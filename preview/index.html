@@ -350,6 +350,13 @@
   .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
   .super-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; margin-top: 5mm; }
+  .nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
+  .super-heart { mask-image:url('assets/notes-heart.svg'); -webkit-mask-image:url('assets/notes-heart.svg'); }
+  #drawerFavorite[aria-pressed="true"] { color:#d04e66; }
+  #superSearch { min-width:0; flex:1; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; padding:10px; }
+  .super-suggestions { margin:4px 0 10px; background:var(--app-card); color:var(--app-text); border-radius:12px; }
+  .super-suggestions button { display:block; width:100%; text-align:left; padding:10px; border:0; background:transparent; color:inherit; cursor:pointer; }
+  .super-suggestions p { padding:10px; margin:0; }
   #superGrid > * { aspect-ratio:1; height:auto; }
   .super-grid .dragging { opacity:.45; }
   .super-page:not(:has(#previewSettings:not([hidden]))) { touch-action:none; }
@@ -922,7 +929,7 @@
       <h1>Preview Launcher</h1>
       <div class="mode-toggle" role="group" aria-label="Pilih tampilan preview" style="margin-top: 14px">
         <button id="tabHome" class="active" type="button" aria-pressed="true">Homescreen</button>
-        <button id="tabSuper" type="button" aria-pressed="false">Super App</button>
+        <button id="tabSuper" type="button" aria-label="Super App" title="Super App" aria-pressed="false"><span class="nav-star" aria-hidden="true"></span></button>
       </div>
     </header>
 
@@ -981,12 +988,13 @@
                 <p id="systemPanelNote">Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.</p>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>
-                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Semua Aplikasi</span><label class="notes-section-control" title="Urutkan aplikasi"><span class="notes-icon notes-icon-list" aria-hidden="true"></span><select id="drawerSort" aria-label="Urutkan aplikasi"><option value="alphabetical">Abjad</option><option value="frequent">Sering dibuka lewat launcher ini</option></select></label><div class="app-theme"><button class="app-theme-button" id="drawerTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="drawerThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="drawerThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="drawerThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="drawerThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="drawerThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="drawerThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Semua Aplikasi</span><button id="drawerFavorite" class="app-theme-button" type="button" aria-label="Urutkan favorit dahulu: nonaktif" aria-pressed="false" title="Urutkan favorit dahulu"><span class="super-heart" aria-hidden="true"></span></button><label class="notes-section-control" title="Urutkan aplikasi"><span class="notes-icon notes-icon-list" aria-hidden="true"></span><select id="drawerSort" aria-label="Urutkan aplikasi"><option value="alphabetical">Abjad</option><option value="frequent">Sering dibuka lewat launcher ini</option></select></label></div>
                 <input type="search" aria-label="Cari aplikasi" placeholder="Cari aplikasi…" disabled>
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
-                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Super App</span><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><button class="app-theme-button" id="openSettingsModule" type="button" aria-label="Setelan" title="Setelan"><span class="super-settings-icon" aria-hidden="true"></span></button><div class="app-theme"><button class="app-theme-button" id="superTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="superThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="superThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="superThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="superThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="super-star" role="img" aria-label="Super App"></span><input id="superSearch" type="search" placeholder="Cari aplikasi" aria-label="Cari di Super App" autocomplete="off"><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><button class="app-theme-button" id="openSettingsModule" type="button" aria-label="Setelan" title="Setelan"><span class="super-settings-icon" aria-hidden="true"></span></button></div>
+                <div id="superSuggestions" class="super-suggestions" aria-live="polite" hidden></div>
                 <p class="super-preview-hint" id="superAppPreviewHint" role="status" hidden>Preview tidak dapat membaca aplikasi perangkat. Di Android, ikon + membuka pemilih aplikasi yang terpasang.</p>
                 <div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
                   <button class="super-icon-button" id="openClockModule" type="button" aria-label="Jam"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>
@@ -1005,7 +1013,7 @@
                 </div>
               </section>
               <section class="clock-page" id="clockPage" aria-label="Jam di Super App" hidden>
-                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Jam</span><div class="app-theme"><button class="app-theme-button" id="clockTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="clockThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="clockThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="clockThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="clockThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="clockThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="clockThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Jam</span></div>
                 <div class="clock-stage">
                   <div class="clock-hud" id="clockHud" role="img" aria-label="Jam digital">
                     <svg class="clock-hud-dial" viewBox="0 0 240 240" aria-hidden="true">
@@ -1068,13 +1076,7 @@
               </section>
               <section class="clock-page calendar-page" id="calendarPage" aria-label="Kalender di Super App" hidden>
                 <div class="calendar-top"><button class="calendar-icon-button" id="calendarBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button>
-                  <span class="calendar-heading">Kalender <span id="calendarYear" aria-label="Tahun"></span></span>
-                  <div class="calendar-theme"><button class="calendar-theme-button" id="calendarTheme" type="button" aria-label="Tema: Sistem. Pilih tema aplikasi" aria-expanded="false" aria-controls="calendarThemeMenu" title="Pilih tema aplikasi"><span class="calendar-theme-icon calendar-theme-system" id="calendarThemeIcon" aria-hidden="true"></span></button>
-                    <div class="calendar-theme-menu" id="calendarThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden>
-                      <button class="calendar-theme-option" id="calendarThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button>
-                      <button class="calendar-theme-option" id="calendarThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button>
-                      <button class="calendar-theme-option" id="calendarThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button>
-                    </div></div></div>
+                  <span class="calendar-heading">Kalender <span id="calendarYear" aria-label="Tahun"></span></span></div>
                 <div class="calendar-card">
                 <div class="calendar-nav">
                   <button class="clock-action calendar-month" id="calendarMonth" type="button" aria-label="Hari ini" aria-expanded="false" aria-controls="calendarMonthMenu" aria-keyshortcuts="Shift+F10" title="Hari ini; tekan lama untuk navigasi"><span id="calendarMonthLabel"></span><span class="calendar-action-icon calendar-today-icon" aria-hidden="true"></span></button>
@@ -1119,7 +1121,7 @@
                 </div>
               </section>
               <section class="weather-page notes-page" id="notesPage" aria-label="Catatan di Super App" hidden>
-                <div class="app-top"><button class="app-back" id="notesBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Catatan</span><div class="app-theme"><button class="app-theme-button" id="notesTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="notesThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="notesThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="notesThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="notesThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="notesThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="notesThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="notesBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Catatan</span></div>
                 <p class="notes-hint" id="notesStatus" role="status">Catatan tersimpan di browser ini, bukan di aplikasi Android. Menghapus data browser menghapus catatan.</p>
                 <div class="notes-list" id="notesListPanel">
                   <div class="notes-toolbar">
@@ -1144,7 +1146,7 @@
                 </form>
               </section>
               <section class="weather-page" id="weatherPage" aria-label="Cuaca di Super App" hidden>
-                <div class="app-top"><button class="app-back" id="weatherBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Cuaca</span><div class="app-theme"><button class="app-theme-button" id="weatherTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="weatherThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="weatherThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="weatherThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="weatherThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="weatherThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="weatherThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="weatherBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Cuaca</span></div>
                 <div class="weather-header"><h2>CUACA</h2><button class="weather-refresh-icon" type="button" id="weatherPageRefresh" aria-label="Aktifkan / perbarui cuaca" title="Aktifkan / perbarui cuaca"><img src="assets/weather-refresh.svg?v=1" alt="" aria-hidden="true"></button></div>
                 <div class="weather-location" id="weatherLocation">LOKASI SAAT INI · PERKIRAAN</div>
                 <div class="weather-summary">
@@ -1161,7 +1163,7 @@
                 </div>
               </section>
               <section class="timetable-page" id="timetablePage" aria-label="Jadwal Mengajar" hidden>
-                <div class="app-top"><button class="app-back" id="timetableBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Jadwal Mengajar</span><div class="app-theme"><button class="app-theme-button" id="timetableTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="timetableThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="timetableThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="timetableThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="timetableThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="timetableThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="timetableThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="timetableBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Jadwal Mengajar</span></div>
                 <p id="ttStorage" class="tt-hint" role="status"></p>
                 <div class="tt-scroll" id="ttScroll"><table class="tt-table"><thead><tr><th scope="col">JAM</th><th scope="col" aria-label="Senin">Sen</th><th scope="col" aria-label="Selasa">Sel</th><th scope="col" aria-label="Rabu">Rab</th><th scope="col" aria-label="Kamis">Kam</th><th scope="col" aria-label="Jumat">Jum</th></tr></thead><tbody id="ttRows"></tbody></table><p id="ttEmpty" class="tt-hint">Belum ada jam. <button type="button" id="ttAddEmpty">Tambah jam</button></p></div>
                 <div class="tt-editor" id="ttEditor" role="dialog" aria-modal="true" aria-labelledby="ttEditorTitle" hidden><form id="ttForm" class="tt-form"><h3 id="ttEditorTitle"></h3>
@@ -1303,7 +1305,6 @@
     document.getElementById('superBack').addEventListener('click', function () { if (!previewSettings.hidden) closeSettings(); else { setTab(false); homeTab.focus(); } });
     settingsOrigin.addEventListener('click', function () { superGrid.hidden=true; previewSettings.hidden=false; superAddApp.hidden=true; settingsOrigin.hidden=true; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false'); document.getElementById('settingsGlow').checked=amberToggle.checked; document.getElementById('superBack').focus(); });
     document.getElementById('settingsGlow').addEventListener('change', function () { amberToggle.checked=this.checked; amberToggle.dispatchEvent(new Event('change')); });
-    ['System','Light','Dark'].forEach(function (choice) { document.getElementById('settingsTheme'+choice).addEventListener('click', function () { document.getElementById('superTheme'+choice).click(); }); });
     function openClock(origin) { clockOrigin = origin; page.hidden = false; if (window.clockShowHud) window.clockShowHud(); back.focus(); }
     document.getElementById('openClockModule').addEventListener('click', function () { openClock(this); });
     function openCalendar(origin) { calendarReturn = origin; calendarPage.hidden = false; calendarBack.focus(); if (window.calendarOnOpen) window.calendarOnOpen(); }
@@ -1635,6 +1636,7 @@
   })();
 </script>
 <script src="super-reorder.js?v=1"></script>
+<script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="voice-preview.js?v=2"></script>

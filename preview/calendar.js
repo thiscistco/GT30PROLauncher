@@ -147,58 +147,23 @@
       updateInfo = updater.getState(); holidayData = updateInfo.data;
     } catch (ignored) { updater = null; }
     var note = byId('calendarStorageNote'), error = byId('calendarError');
-    var theme = byId('calendarTheme'), themeIcon = byId('calendarThemeIcon'), themeMenu = byId('calendarThemeMenu');
     var calendarPage = byId('calendarPage'), media = win.matchMedia ? win.matchMedia('(prefers-color-scheme: dark)') : null;
     var themeChoice = 'system', names = {system:'Sistem', light:'Terang', dark:'Gelap'};
-    var options = {system:byId('calendarThemeSystem'), light:byId('calendarThemeLight'), dark:byId('calendarThemeDark')};
     try { var savedTheme = win.localStorage.getItem('gt30-calendar-theme'); if (Object.prototype.hasOwnProperty.call(names, savedTheme)) themeChoice = savedTheme; } catch (ignored) {}
     function applyTheme() {
       var dark = themeChoice === 'dark' || (themeChoice === 'system' && media && media.matches);
       if (calendarPage) calendarPage.setAttribute('data-theme', dark ? 'dark' : 'light');
       ['clock','weather','super','drawer','timetable','notes'].forEach(function (prefix) {
-        var appPage=byId(prefix+'Page'), appIcon=byId(prefix+'ThemeIcon'), appTheme=byId(prefix+'Theme');
-        if (appPage) appPage.setAttribute('data-theme', dark ? 'dark' : 'light');
-        if (appIcon) appIcon.setAttribute('class','calendar-theme-icon calendar-theme-'+themeChoice);
-        if (appTheme) appTheme.setAttribute('aria-label','Tema aplikasi: '+names[themeChoice]);
-        Object.keys(names).forEach(function (key) { var option=byId(prefix+'Theme'+key.charAt(0).toUpperCase()+key.slice(1)); if (option) option.setAttribute('aria-pressed',String(key===themeChoice)); });
+        var page=byId(prefix+'Page'); if(page) page.setAttribute('data-theme',dark ? 'dark' : 'light');
       });
-      if (themeIcon) themeIcon.setAttribute('class', 'calendar-theme-icon calendar-theme-' + themeChoice);
-      if (theme) theme.setAttribute('aria-label', 'Tema: ' + names[themeChoice] + '. Pilih tema aplikasi');
-      Object.keys(options).forEach(function (key) { if (options[key]) options[key].setAttribute('aria-pressed', String(key === themeChoice)); });
-    }
-    function closeThemeMenu() { if (themeMenu) themeMenu.hidden = true; if (theme) theme.setAttribute('aria-expanded','false'); }
-    if (theme && themeMenu) theme.addEventListener('click', function () { themeMenu.hidden = !themeMenu.hidden; theme.setAttribute('aria-expanded', String(!themeMenu.hidden)); });
-    Object.keys(options).forEach(function (key) {
-      if (!options[key]) return;
-      options[key].addEventListener('click', function () {
-        themeChoice = key; try { win.localStorage.setItem('gt30-calendar-theme', themeChoice); } catch (ignored) {}
-        applyTheme(); closeThemeMenu(); if (theme) theme.focus();
-      });
-    });
-    // Reuse the same choice across all built-in pages, without changing the home wallpaper.
-    ['clock','weather','super','drawer','timetable','notes'].forEach(function (prefix) {
-      var appTheme=byId(prefix+'Theme'), menu=byId(prefix+'ThemeMenu');
-      if (!appTheme || !menu) return;
-      function close() { menu.hidden=true; appTheme.setAttribute('aria-expanded','false'); }
-      appTheme.addEventListener('click',function () { menu.hidden=!menu.hidden; appTheme.setAttribute('aria-expanded',String(!menu.hidden)); });
       Object.keys(names).forEach(function (key) {
-        var option=byId(prefix+'Theme'+key.charAt(0).toUpperCase()+key.slice(1)); if (!option) return;
-        option.addEventListener('click',function () {
-          themeChoice=key; try { win.localStorage.setItem('gt30-calendar-theme',key); } catch (ignored) {}
-          applyTheme(); close(); appTheme.focus();
-        });
+        var option=byId('settingsTheme'+key.charAt(0).toUpperCase()+key.slice(1));
+        if(option) option.setAttribute('aria-pressed',String(key===themeChoice));
       });
-      function escape(event) { if (event.key==='Escape' && !menu.hidden) { event.preventDefault(); event.stopPropagation(); close(); appTheme.focus(); } }
-      menu.addEventListener('keydown',escape); appTheme.addEventListener('keydown',escape);
-      if (doc.addEventListener) doc.addEventListener('click',function (event) { if (!menu.hidden && appTheme.parentNode && !appTheme.parentNode.contains(event.target)) close(); });
-    });
-    function themeEscape(event) {
-      if (event.key === 'Escape' && themeMenu && !themeMenu.hidden) { event.preventDefault(); event.stopPropagation(); closeThemeMenu(); if (theme) theme.focus(); }
     }
-    if (themeMenu) themeMenu.addEventListener('keydown', themeEscape);
-    if (theme) theme.addEventListener('keydown', themeEscape);
-    if (doc.addEventListener) doc.addEventListener('click', function (event) {
-      if (themeMenu && !themeMenu.hidden && theme && theme.parentNode && !theme.parentNode.contains(event.target)) closeThemeMenu();
+    Object.keys(names).forEach(function(key) {
+      var option=byId('settingsTheme'+key.charAt(0).toUpperCase()+key.slice(1));
+      if(option) option.addEventListener('click',function(){ themeChoice=key; try { win.localStorage.setItem('gt30-calendar-theme',key); } catch (ignored) {} applyTheme(); });
     });
     if (media) { if (media.addEventListener) media.addEventListener('change', applyTheme); else if (media.addListener) media.addListener(applyTheme); }
     applyTheme();
@@ -364,7 +329,7 @@
     }
     function changePeriod(delta) { selected = expanded ? shiftMonth(selected, delta) : shiftWeek(selected, delta); discardForm(); render(); animateGrid(delta); }
     function toggleExpanded() { expanded=!expanded; closeMonthMenu(); render(); animateGrid(2); }
-    win.calendarOnOpen = function () { selected = today(); expanded = false; discardForm(); closeThemeMenu(); closeMonthMenu(); render(); if (updater) updater.refresh(true); };
+    win.calendarOnOpen = function () { selected = today(); expanded = false; discardForm(); closeMonthMenu(); render(); if (updater) updater.refresh(true); };
     byId('calendarExpand').addEventListener('click', toggleExpanded);
     byId('calendarRefresh').addEventListener('click', function () { if (updater) updater.refresh(true); });
     var monthMenu = byId('calendarMonthMenu'), monthButton=byId('calendarMonth');

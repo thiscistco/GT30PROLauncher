@@ -27,11 +27,10 @@ class Element {
 const key='gt30-calendar-events-v1', storage=new Map(); let confirmAnswer=true;
 function createUI(openMonth=true){
  const ids = {};
- for (const id of ['calendarGrid','calendarForm','calendarStorageNote','calendarError','calendarMonth','calendarMonthLabel','calendarSelected','calendarPrev','calendarNext','calendarEvents','calendarAdd','calendarCancel','calendarTitle','calendarTime','calendarHolidayDetails','calendarTodayAgendaLabel','calendarHolidayStatus','calendarMonthHolidays','calendarRefresh','calendarPage','calendarTheme','calendarThemeIcon','calendarThemeMenu','calendarThemeSystem','calendarThemeLight','calendarThemeDark','calendarMonthMenu','calendarWarning','calendarDayLabel','calendarExpand','calendarYear','calendarStartDate','calendarEndDate','calendarEndTime','calendarType','calendarRepeat','calendarCustomRepeat','calendarInterval','calendarUnit','calendarReminder','calendarCustomRepeatLabel','calendarCustomReminder','calendarCustomReminderLabel','calendarReminderAmount','calendarReminderUnit']) ids[id]=new Element();
- for (const prefix of ['clock','weather','super','drawer','timetable','notes']) for (const suffix of ['Page','Theme','ThemeIcon','ThemeMenu','ThemeSystem','ThemeLight','ThemeDark']) ids[prefix+suffix]=new Element();
- for (const prefix of ['clock','weather','super','drawer','timetable','notes']) ids[prefix+'ThemeMenu'].hidden=true;
+ for (const id of ['calendarGrid','calendarForm','calendarStorageNote','calendarError','calendarMonth','calendarMonthLabel','calendarSelected','calendarPrev','calendarNext','calendarEvents','calendarAdd','calendarCancel','calendarTitle','calendarTime','calendarHolidayDetails','calendarTodayAgendaLabel','calendarHolidayStatus','calendarMonthHolidays','calendarRefresh','calendarPage','settingsThemeSystem','settingsThemeLight','settingsThemeDark','calendarMonthMenu','calendarWarning','calendarDayLabel','calendarExpand','calendarYear','calendarStartDate','calendarEndDate','calendarEndTime','calendarType','calendarRepeat','calendarCustomRepeat','calendarInterval','calendarUnit','calendarReminder','calendarCustomRepeatLabel','calendarCustomReminder','calendarCustomReminderLabel','calendarReminderAmount','calendarReminderUnit']) ids[id]=new Element();
+ for (const prefix of ['clock','weather','super','drawer','timetable','notes']) for (const suffix of ['Page']) ids[prefix+suffix]=new Element();
  ids.calendarMonth.appendChild(ids.calendarMonthLabel); ids.calendarReminderUnit.value='1'; ids.calendarReminderAmount.value='1'; ids.calendarType.value='Pribadi'; ids.calendarUnit.value='day'; ids.calendarReminder.value='-1'; ids.calendarRepeat.value='none'; ids.calendarInterval.value='1';
- ids.calendarThemeMenu.hidden=true; ids.calendarMonthMenu.hidden=true; ids.calendarForm.hidden=true; ids.calendarForm.reset=()=>{ids.calendarTitle.value='';ids.calendarTime.value='';};
+ ids.calendarMonthMenu.hidden=true; ids.calendarForm.hidden=true; ids.calendarForm.reset=()=>{ids.calendarTitle.value='';ids.calendarTime.value='';};
  const doc={getElementById:id=>ids[id],createElement:()=>new Element()};
  const media={matches:true,addEventListener(type,fn){this.change=fn;}};
  const win={document:doc,localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v)},confirm:()=>confirmAnswer,matchMedia:()=>media,setTimeout,clearTimeout,setInterval:()=>0,alert:message=>{ids._alert=message;}};
@@ -109,23 +108,22 @@ assert.match(nativeCalendar,/dayBackground\(/);assert.match(nativeCalendar,/new 
 assert.equal(calendar.swipeDirection(-60,4,48),1);assert.equal(calendar.swipeDirection(60,4,48),-1);
 assert.equal(calendar.swipeDirection(12,2,48),0);assert.equal(calendar.swipeDirection(60,55,48),0);
 assert.match(nativeCalendar,/refreshHolidays\(true\)/);assert.match(nativeCalendar,/new MonthGrid\(\)/);
-assert.match(html,/id="calendarTheme"/);assert.match(html,/id="calendarMonthMenu"[^>]*hidden/);
+assert(!html.includes('id="calendarTheme"'));assert.match(html,/id="calendarMonthMenu"[^>]*hidden/);
 assert(!html.includes('id="calendarPrev" type="button" aria-label="Bulan sebelumnya">&lt;'));
 
 
 storage.clear(); const interactive=createUI();
-assert.match(interactive.calendarTheme.attrs['aria-label'],/Sistem/); assert.match(interactive.calendarThemeIcon.attrs.class,/system/); assert.equal(interactive.calendarPage.attrs['data-theme'],'dark');
+assert.equal(interactive.settingsThemeSystem.attrs['aria-pressed'],'true'); assert.equal(interactive.calendarPage.attrs['data-theme'],'dark');
 interactive._media.matches=false;interactive._media.change();assert.equal(interactive.calendarPage.attrs['data-theme'],'light');
-interactive.calendarTheme.fire('click');assert(!interactive.calendarThemeMenu.hidden);assert.equal(interactive.calendarTheme.attrs['aria-expanded'],'true');interactive.calendarThemeDark.fire('click');assert(interactive.calendarThemeMenu.hidden);assert.equal(storage.get('gt30-calendar-theme'),'dark');assert.match(interactive.calendarThemeIcon.attrs.class,/dark/);assert.equal(interactive.calendarThemeDark.attrs['aria-pressed'],'true');
+interactive.settingsThemeDark.fire('click');assert.equal(storage.get('gt30-calendar-theme'),'dark');assert.equal(interactive.settingsThemeDark.attrs['aria-pressed'],'true');
 interactive._media.change();assert.equal(interactive.calendarPage.attrs['data-theme'],'dark');
-for (const prefix of ['clock','weather','super','drawer','timetable','notes']) { assert.equal(interactive[prefix+'Page'].attrs['data-theme'],'dark'); assert.equal(interactive[prefix+'ThemeDark'].attrs['aria-pressed'],'true'); }
-interactive.clockTheme.fire('click'); assert(!interactive.clockThemeMenu.hidden); interactive.clockThemeLight.fire('click');
-assert.equal(storage.get('gt30-calendar-theme'),'light'); assert(interactive.clockThemeMenu.hidden);
+for (const prefix of ['clock','weather','super','drawer','timetable','notes']) assert.equal(interactive[prefix+'Page'].attrs['data-theme'],'dark');
+interactive.settingsThemeLight.fire('click'); assert.equal(storage.get('gt30-calendar-theme'),'light');
 for (const prefix of ['calendar','clock','weather','super','drawer','timetable','notes']) assert.equal(interactive[prefix+'Page'].attrs['data-theme'],'light');
-interactive.weatherThemeSystem.fire('click'); assert.equal(storage.get('gt30-calendar-theme'),'system'); assert.equal(interactive.calendarPage.attrs['data-theme'],'light');
+interactive.settingsThemeSystem.fire('click'); assert.equal(storage.get('gt30-calendar-theme'),'system'); assert.equal(interactive.calendarPage.attrs['data-theme'],'light');
 interactive._media.matches=true; interactive._media.change(); for (const prefix of ['calendar','clock','weather','super','drawer','timetable','notes']) assert.equal(interactive[prefix+'Page'].attrs['data-theme'],'dark');
-interactive.calendarThemeDark.fire('click');
-const restored=createUI();assert.match(restored.calendarThemeIcon.attrs.class,/dark/);restored.calendarThemeLight.fire('click');assert.match(restored.calendarThemeIcon.attrs.class,/light/);assert.equal(restored.calendarPage.attrs['data-theme'],'light');restored.calendarThemeSystem.fire('click');assert.match(restored.calendarThemeIcon.attrs.class,/system/);
+interactive.settingsThemeDark.fire('click');
+const restored=createUI();assert.equal(restored.settingsThemeDark.attrs['aria-pressed'],'true');restored.settingsThemeLight.fire('click');assert.equal(restored.calendarPage.attrs['data-theme'],'light');restored.settingsThemeSystem.fire('click');assert.equal(restored.settingsThemeSystem.attrs['aria-pressed'],'true');
 const initialMonth=interactive.calendarMonth.textContent;
 function drag(x,y,x2,y2) {
  const e={pointerId:9,isPrimary:true,button:0,clientX:x,clientY:y,cancelable:true};
@@ -139,11 +137,8 @@ interactive.calendarMonth.fire('click');interactive.calendarAdd.fire('click');in
 interactive.calendarGrid.children.find(e=>e.attrs['aria-pressed']==='false').fire('click');assert(interactive.calendarForm.hidden);assert.equal(interactive.calendarTitle.value,'');
 console.log('Calendar preview: swipe, theme selection, system mode and discarded draft: OK');
 
-assert.match(html,/id="calendarThemeSystem"[^>]*aria-label="Ikuti perangkat"/);
-assert.match(html,/id="calendarThemeLight"[^>]*aria-label="Terang"/);
-assert.match(html,/id="calendarThemeDark"[^>]*aria-label="Gelap"/);
-assert.match(nativeCalendar,/setContentDescription\("Tema: " \+ themeLabel\(\)/);
-assert.match(nativeCalendar,/new PopupWindow\(/);
+for(const mode of ['System','Light','Dark']) assert(html.includes('id="settingsTheme'+mode+'"'));
+assert(!nativeCalendar.includes('chooseTheme('));
 
 assert.deepEqual(calendar.weekDays({year:2027,month:1,day:1}),[{year:2026,month:12,day:28},{year:2026,month:12,day:29},{year:2026,month:12,day:30},{year:2026,month:12,day:31},{year:2027,month:1,day:1},{year:2027,month:1,day:2},{year:2027,month:1,day:3}]);
 assert.deepEqual(calendar.shiftWeek({year:2024,month:2,day:26},1),{year:2024,month:3,day:4});
@@ -178,7 +173,7 @@ assert.deepEqual(calendar.agendaEvents(a,selectedYear,otherToday,false).map(x=>x
 assert.deepEqual(calendar.agendaEvents(a,selectedYear,otherToday,true).map(x=>x.id),['today']);
 assert.equal(a[0].id,'late','agenda sorting must not mutate storage');
 assert.equal(calendar.agendaEvents(a.filter(e=>e.id!=='early'),selectedYear,otherToday,false).length,3);
-assert.match(html,/id="calendarBack"[\s\S]*?id="calendarYear"[\s\S]*?id="calendarTheme"/);
+assert.match(html,/id="calendarBack"[\s\S]*?id="calendarYear"/);
 assert.match(html,/summary aria-label="Info kalender"/);
 assert.match(html,/calendar-weekday \{[^}]*font-weight:900/);
 console.log('Calendar agenda range, sorting, year and accessibility: OK');

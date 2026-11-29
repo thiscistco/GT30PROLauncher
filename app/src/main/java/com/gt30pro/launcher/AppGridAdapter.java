@@ -6,8 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.Filter;
-import android.widget.Filterable;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -16,13 +14,15 @@ import java.util.List;
 import java.util.Locale;
 
 /** Adapter grid untuk laci aplikasi, mendukung filter pencarian. */
-public class AppGridAdapter extends BaseAdapter implements Filterable {
+public class AppGridAdapter extends BaseAdapter {
 
     private final LayoutInflater inflater;
     private final Typeface doto;
     private final List<AppInfo> all = new ArrayList<>();
     private List<AppInfo> shown = new ArrayList<>();
-    private final ItemFilter itemFilter = new ItemFilter();
+    private String query = "";
+    private java.util.Set<String> favorites = new java.util.HashSet<>();
+    public void setFavorites(java.util.Set<String> value) { favorites=new java.util.HashSet<>(value); notifyDataSetChanged(); }
     private int textColor = 0xFFFFFFFF;
     public void setTextColor(int color) { textColor = color; notifyDataSetChanged(); }
 
@@ -34,8 +34,13 @@ public class AppGridAdapter extends BaseAdapter implements Filterable {
     public void setApps(List<AppInfo> apps) {
         all.clear();
         all.addAll(apps);
-        shown = new ArrayList<>(all);
-        notifyDataSetChanged();
+        applyQuery();
+    }
+    public void setQuery(CharSequence value) { query=value==null?"":value.toString().toLowerCase(Locale.ROOT); applyQuery(); }
+    private void applyQuery() {
+        List<AppInfo> filtered=new ArrayList<>();
+        for(AppInfo app:all) if(app.label.toLowerCase(Locale.ROOT).contains(query)) filtered.add(app);
+        shown=filtered; notifyDataSetChanged();
     }
 
     @Override
@@ -61,40 +66,10 @@ public class AppGridAdapter extends BaseAdapter implements Filterable {
         TextView label = view.findViewById(R.id.label);
         label.setTypeface(doto);
         label.setTextColor(textColor);
-        label.setText(info.label);
+        boolean marked=favorites.contains(info.packageName);
+        label.setText(info.label); ImageView badge=view.findViewById(R.id.favorite_badge); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(textColor);
+        view.setContentDescription(info.label+(marked?", favorit":"")+". Tekan lama untuk mengubah favorit");
         return view;
     }
 
-    @Override
-    public Filter getFilter() {
-        return itemFilter;
-    }
-
-    private class ItemFilter extends Filter {
-        @Override
-        protected FilterResults performFiltering(CharSequence constraint) {
-            List<AppInfo> filtered = new ArrayList<>();
-            if (constraint == null || constraint.length() == 0) {
-                filtered.addAll(all);
-            } else {
-                String query = constraint.toString().toLowerCase(Locale.getDefault());
-                for (AppInfo app : all) {
-                    if (app.label.toLowerCase(Locale.getDefault()).contains(query)) {
-                        filtered.add(app);
-                    }
-                }
-            }
-            FilterResults results = new FilterResults();
-            results.values = filtered;
-            results.count = filtered.size();
-            return results;
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        protected void publishResults(CharSequence constraint, FilterResults results) {
-            shown = (List<AppInfo>) results.values;
-            notifyDataSetChanged();
-        }
-    }
 }

@@ -12,7 +12,6 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupWindow;
 import android.widget.TextView;
 
 /** Shared visual language for launcher-owned applications, based on Calendar. */
@@ -70,7 +69,6 @@ final class AppUi {
             }
         };
     }
-    private int themeIcon(String value) { return "dark".equals(value) ? R.drawable.ic_calendar_theme_dark : "light".equals(value) ? R.drawable.ic_calendar_theme_light : R.drawable.ic_calendar_theme_system; }
     private ImageButton icon(Activity a, int resource, String description) {
         ImageButton button = new ImageButton(a); button.setImageResource(resource); button.setColorFilter(ink);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER); button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12));
@@ -88,20 +86,6 @@ final class AppUi {
         TextView label=new TextView(a); label.setText(title); label.setTextSize(20); label.setTextColor(ink);
         label.setTypeface(font); label.setFontVariationSettings("'wght' 800"); label.setSingleLine(true); label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         row.addView(label,new LinearLayout.LayoutParams(0,-2,1));
-        ImageButton theme=icon(a,themeIcon(choice),"Tema aplikasi: " + ("dark".equals(choice) ? "Gelap" : "light".equals(choice) ? "Terang" : "Ikuti perangkat"));
-        row.addView(theme,new LinearLayout.LayoutParams(dp(a,48),dp(a,48)));
-        theme.setOnClickListener(v -> {
-            LinearLayout choices=new LinearLayout(a); choices.setGravity(Gravity.CENTER); choices.setPadding(dp(a,4),dp(a,4),dp(a,4),dp(a,4));
-            PopupWindow popup=new PopupWindow(choices,-2,-2,true); popup.setBackgroundDrawable(surface(a,card)); popup.setOutsideTouchable(true); popup.setElevation(dp(a,6));
-            for (String value : new String[]{"system","light","dark"}) {
-                boolean active=value.equals(choice); String name="system".equals(value)?"Ikuti perangkat":"light".equals(value)?"Terang":"Gelap";
-                ImageButton option=icon(a,themeIcon(value),"Tema " + name + (active ? ", dipilih" : ""));
-                option.setColorFilter(active?selectedText:ink); option.setBackground(surface(a,active?selected:control)); option.setSelected(active);
-                LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(a,48),dp(a,48)); size.setMargins(dp(a,2),0,dp(a,2),0); choices.addView(option,size);
-                option.setOnClickListener(w -> { popup.dismiss(); if (!value.equals(choice)) { a.getSharedPreferences("calendar_appearance",Context.MODE_PRIVATE).edit().putString("theme",value).apply(); a.recreate(); } });
-            }
-            popup.showAsDropDown(theme,0,0,Gravity.END);
-        });
         return row;
     }
 }

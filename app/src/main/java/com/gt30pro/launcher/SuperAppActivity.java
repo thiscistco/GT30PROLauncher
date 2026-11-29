@@ -18,6 +18,9 @@ public class SuperAppActivity extends SwipeBackActivity {
     private AppUi ui;
     private WeatherView weatherView;
     private GridLayout moduleGrid;
+    private android.widget.EditText superSearch;
+    private android.widget.LinearLayout suggestions;
+    private ImageButton settingsButton;
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -37,12 +40,20 @@ public class SuperAppActivity extends SwipeBackActivity {
         Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.super_title));
         android.widget.LinearLayout header=ui.header(this, doto, "Super App");
+        header.removeViewAt(1);
+        ImageView star=new ImageView(this); star.setImageResource(R.drawable.ic_notes_star); star.setColorFilter(ui.ink); star.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        star.setPadding(dp(4),dp(8),dp(4),dp(8)); star.setContentDescription("Super App"); header.addView(star,new android.widget.LinearLayout.LayoutParams(dp(36),dp(48)));
+        superSearch=new android.widget.EditText(this); superSearch.setSingleLine(true); superSearch.setTextSize(14); superSearch.setTypeface(doto); superSearch.setHint("Cari aplikasi"); superSearch.setContentDescription("Cari di Super App");
+        superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); superSearch.setBackground(ui.surface(this,ui.card)); superSearch.setPadding(dp(8),0,dp(8),0);
+        header.addView(superSearch,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
         ImageButton manage=new ImageButton(this); manage.setImageResource(R.drawable.ic_calendar_add); manage.setColorFilter(ui.ink); manage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         manage.setPadding(dp(12),dp(12),dp(12),dp(12)); manage.setBackgroundColor(Color.TRANSPARENT); manage.setContentDescription("Tambah atau hapus aplikasi"); manage.setTooltipText("Tambah atau hapus aplikasi");
-        manage.setOnClickListener(v -> showAppPicker()); header.addView(manage,2,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
-        ImageButton settings=new ImageButton(this); settings.setImageResource(R.drawable.ic_module_settings); settings.setColorFilter(ui.ink); settings.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        manage.setOnClickListener(v -> showAppPicker()); header.addView(manage,3,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
+        ImageButton settings=new ImageButton(this); settingsButton=settings; settings.setImageResource(R.drawable.ic_module_settings); settings.setColorFilter(ui.ink); settings.setScaleType(ImageView.ScaleType.FIT_CENTER);
         settings.setPadding(dp(12),dp(12),dp(12),dp(12)); settings.setBackgroundColor(Color.TRANSPARENT); settings.setContentDescription("Setelan"); settings.setTooltipText("Setelan");
-        settings.setOnClickListener(v -> startActivity(new Intent(this,LauncherSettingsActivity.class))); header.addView(settings,3,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
+        settings.setOnClickListener(v -> startActivity(new Intent(this,LauncherSettingsActivity.class))); header.addView(settings,4,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
+        suggestions=new android.widget.LinearLayout(this); suggestions.setOrientation(android.widget.LinearLayout.VERTICAL); suggestions.setVisibility(View.GONE); content.addView(suggestions,1);
+        superSearch.addTextChangedListener(new android.text.TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){renderSuggestions();} public void afterTextChanged(android.text.Editable e){} });
 
         GridLayout container = findViewById(R.id.modules_container); moduleGrid=container;
         addModule(container, R.drawable.ic_module_clock, "Jam", ClockActivity.class);
@@ -138,7 +149,24 @@ public class SuperAppActivity extends SwipeBackActivity {
             button.setOnClickListener(v -> { if(!InstalledApps.launch(this,key)) android.widget.Toast.makeText(this,"Aplikasi tidak tersedia. Kelola pintasan untuk menghapusnya.",android.widget.Toast.LENGTH_LONG).show(); });
             GridLayout.LayoutParams p=new GridLayout.LayoutParams(); p.width=1; p.height=dp(76); moduleGrid.addView(button,p);
         }
-        setupReordering(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid));
+        setupReordering(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
+    }
+    private void renderSuggestions() {
+        if(suggestions==null || superSearch==null || moduleGrid==null) return;
+        suggestions.removeAllViews(); String query=superSearch.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+        if(query.isEmpty()) { suggestions.setVisibility(View.GONE); return; }
+        suggestions.setVisibility(View.VISIBLE); int count=0;
+        if("setelan".contains(query)) { suggestion("Setelan",settingsButton); count++; }
+        for(int i=0;i<moduleGrid.getChildCount();i++) {
+            View child=moduleGrid.getChildAt(i); CharSequence description=child.getContentDescription();
+            if(description!=null && description.toString().toLowerCase(java.util.Locale.ROOT).contains(query)) { suggestion(description.toString(),child); count++; }
+        }
+        if(count==0) { TextView empty=new TextView(this); empty.setText("Tidak ada hasil di Super App"); empty.setTextColor(ui.muted); empty.setPadding(dp(12),dp(8),dp(12),dp(8)); suggestions.addView(empty); }
+    }
+    private void suggestion(String label,View target) {
+        TextView result=new TextView(this); result.setText(label); result.setTextColor(ui.ink); result.setTextSize(14);
+        result.setPadding(dp(12),dp(10),dp(12),dp(10)); result.setBackground(ui.surface(this,ui.card)); result.setContentDescription("Buka "+label);
+        result.setOnClickListener(v->{ superSearch.setText(""); ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(superSearch.getWindowToken(),0); target.performClick(); }); suggestions.addView(result);
     }
     private void showAppPicker() {
         if(installedApps==null) { android.widget.Toast.makeText(this,"Memuat daftar aplikasi…",android.widget.Toast.LENGTH_SHORT).show(); refreshApps(); return; }

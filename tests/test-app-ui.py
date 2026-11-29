@@ -19,9 +19,12 @@ clock=(java/'ClockActivity.java').read_text()
 for word in ('clock_tab','timer_draft','ClockAlarms.schedule','showWorld','showTimer','showStopwatch','setColorFilter(ui.ink)'):
     assert word in clock,word
 for prefix in ('clock','weather','super','drawer','timetable','notes'):
-    for suffix in ('Page','Theme','ThemeIcon','ThemeMenu','ThemeSystem','ThemeLight','ThemeDark'):
-        assert f'id="{prefix}{suffix}"' in html, prefix+suffix
+    assert f'id="{prefix}Page"' in html
+    assert f'id="{prefix}Theme"' not in html
     assert f'id="{prefix}Back" type="button" aria-label="Kembali"' in html
+for choice in ('System','Light','Dark'):
+    assert f'id="settingsTheme{choice}"' in html
+assert 'id="calendarTheme"' not in html
 assert "['clock','weather','super','drawer','timetable','notes']" in js
 assert "win.localStorage.setItem('gt30-calendar-theme',key)" in js
 assert 'prefers-color-scheme: dark' in js
@@ -35,10 +38,9 @@ for activity in ('CalendarActivity','TimeTableActivity','WeatherActivity','Notes
 assert 'iconGlass(' not in (java/'SuperAppActivity.java').read_text()
 assert 'button.setBackgroundColor(Color.TRANSPARENT)' in (java/'SuperAppActivity.java').read_text()
 assert 'button.setBackgroundColor(Color.TRANSPARENT)' in ui
-assert 'option.setBackground(surface(a,active?selected:control))' in ui
+assert 'chooseTheme(' not in ui
 calendar=(java/'CalendarActivity.java').read_text()
-assert 'theme.setBackgroundColor(Color.TRANSPARENT)' in calendar
-assert 'button.setBackground(bg(selected ? selectionColor : controlColor))' in calendar
+assert 'chooseTheme(' not in calendar
 assert 'positionTabIndicator(true)' in clock and 'ValueAnimator.areAnimatorsEnabled()' in clock
 assert 'data-selected="alarm"' in html and 'prefers-reduced-motion:reduce' in html
 assert 'id="appVoiceFab"' in html and '.calendar-page:not([hidden])' in html

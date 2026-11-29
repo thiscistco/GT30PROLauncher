@@ -44,7 +44,8 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         glow.setMinHeight(dp(48)); glow.setChecked(getSharedPreferences("launcher_effects",MODE_PRIVATE).getBoolean("amber_glow",true));
         glow.setOnCheckedChangeListener((v,checked) -> getSharedPreferences("launcher_effects",MODE_PRIVATE).edit().putBoolean("amber_glow",checked).apply());
         content.addView(glow);
-        button("Tema aplikasi",() -> ui.dialog(this).setTitle("Tema aplikasi").setItems(new String[]{"Ikuti perangkat","Terang","Gelap"},(d,which) -> {
+        String themeLabel="dark".equals(ui.choice)?"Gelap":"light".equals(ui.choice)?"Terang":"Ikuti perangkat";
+        button("Tema aplikasi: "+themeLabel,() -> ui.dialog(this).setTitle("Tema aplikasi").setSingleChoiceItems(new String[]{"Ikuti perangkat","Terang","Gelap"},"dark".equals(ui.choice)?2:"light".equals(ui.choice)?1:0,(d,which) -> {
             String[] values={"system","light","dark"}; getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",values[which]).apply(); recreate();
         }).show());
         button("Izin kunci layar double tap",() -> {

@@ -256,3 +256,10 @@ Pintasan yang aplikasinya tidak lagi tersedia tetap terlihat sebagai placeholder
 Ikon Setelan berada di header Super App tepat di sebelah kiri pemilih tema; urutan modul dan pintasan lainnya tetap dapat diatur. Di daftar aplikasi, ikon urutan menawarkan **Abjad** atau **Sering dibuka lewat launcher ini**. Hitungan disimpan lokal, dapat direset dari menu yang sama, dan hanya bertambah setelah aplikasi dibuka melalui laci atau pintasan Super App launcher ini; pembukaan dari tempat lain tidak dihitung. Tanpa akses riwayat penggunaan Android, urutan sering dibuka bukan statistik seluruh perangkat.
 
 Swipe satu jari ke atas pada homescreen membuka Super App; swipe dua jari bersamaan ke atas membuka daftar aplikasi. Gerakan dua kali satu jari tidak lagi membuka daftar. Preview menyimulasikan gestur tetapi tidak dapat membaca atau mengurutkan aplikasi perangkat.
+
+### Super App dan favorit v0.1.227
+Header Super App memakai bintang dan pencarian dengan saran untuk modul, Setelan, serta pintasan yang dipilih di Super App. Ketuk saran untuk membukanya. Pencarian tidak mencakup aplikasi lain yang belum ditambahkan. Preview hanya memiliki modul simulasi dan tidak dapat mengakses aplikasi perangkat.
+
+Laci aplikasi default **Abjad** (pilihan urutan lama tetap dihormati). Tekan lama aplikasi untuk menambah/menghapus favorit, lalu ketuk ikon hati untuk menampilkan favorit lebih dahulu; kedua kelompok diurutkan abjad. Ketuk lagi untuk kembali ke urutan sebelumnya. Urutan frekuensi tetap tersedia melalui ikon daftar. Favorit disimpan lokal dan dikecualikan dari backup Android.
+
+Tema **Ikuti perangkat / Terang / Gelap** hanya dipilih di Setelan Super App dan diterapkan ke aplikasi bawaan launcher; pengaturan tema aplikasi pihak ketiga tetap dikendalikan masing-masing aplikasi. Homescreen mempertahankan tampilannya.
