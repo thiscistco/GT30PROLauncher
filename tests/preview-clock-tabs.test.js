@@ -4,19 +4,18 @@ const html=fs.readFileSync('preview/index.html','utf8'),java=fs.readFileSync('ap
 const names=['world','alarm','timer','stopwatch'],labels=['Jam','Alarm','Timer','Stopwatch'];
 const matches=[...html.matchAll(/<button([^>]*data-clock-tab="([^"]+)"[^>]*)>([\s\S]*?)<\/button>/g)];
 assert.equal(matches.length,4);
-for(let i=0;i<4;i++) { const [,attrs,name,content]=matches[i];assert.equal(name,names[i]);assert(attrs.includes(`aria-label="${labels[i]}"`));assert(attrs.includes(`title="${labels[i]}"`));assert(attrs.includes(`aria-pressed="${i===0}"`));assert(content.includes(`src="assets/${name==='world'?'module-clock.svg?v=1':`clock-${name}.svg?v=${name==='stopwatch'?4:3}`}"`));assert(content.includes(`<span class="clock-tab-label" aria-hidden="true">${labels[i]}</span>`)); }
+for(let i=0;i<4;i++) { const [,attrs,name,content]=matches[i];assert.equal(name,names[i]);assert(attrs.includes(`aria-label="${labels[i]}"`));assert(attrs.includes(`title="${labels[i]}"`));assert(attrs.includes(`aria-pressed="${i===0}"`));assert(content.includes(`src="assets/${name==='world'?'module-clock.svg?v=1':`clock-${name}.svg?v=${name==='stopwatch'?4:3}`}"`));assert(!content.includes("clock-tab-label")); }
 assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setText\(TAB_NAMES\[i\]\); titleIcon\.setImageResource\(TAB_ICONS\[i\]\)/);
-assert.match(java,/label\.setVisibility\(active \? View\.VISIBLE : View\.INVISIBLE\)/);assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
+assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
 assert.match(java,/soft\(tabsScroll,ui\.card,false,true\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(item,ui\.control,active,!active\)/);
 assert.match(html,/clock-tabs button:first-child \{ margin-left:auto/);assert.match(html,/clock-tabs button:last-child \{ margin-right:auto/);
-// Fixed footprints and reserved label space keep the icon positions stable when switching tabs.
-assert.match(java,/new LinearLayout\.LayoutParams\(dp\(60\),dp\(56\)\)/);
-assert.match(java,/new FrameLayout\.LayoutParams\(dp\(24\),dp\(24\),Gravity\.TOP\|Gravity\.CENTER_HORIZONTAL\)/);
+// Fixed, centered 48 dp icon-only targets preserve stable positions and accessibility.
+assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
+assert.match(java,/new FrameLayout\.LayoutParams\(dp\(24\),dp\(24\),Gravity\.CENTER\)/);
 assert.match(java,/if\(i>0\) itemParams\.leftMargin=dp\(4\)/);
-assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration\(9,10,1/);
-assert.match(html,/#clockPage \.clock-tabs button \{[^}]*flex:0 0 9\.525mm; width:9\.525mm; min-width:9\.525mm; height:8\.89mm/);
-assert.match(html,/#clockPage \.clock-tabs button\.active \{ flex:0 0 9\.525mm; width:9\.525mm/);
+assert.match(html,/#clockPage \.clock-tabs button \{[^}]*flex:0 0 7\.62mm; width:7\.62mm; min-width:7\.62mm; height:7\.62mm/);
+assert.match(html,/#clockPage \.clock-tabs button\.active \{ flex:0 0 7\.62mm; width:7\.62mm/);
 assert.match(html,/#clockPage \.clock-tabs button img \{[^}]*width:3\.81mm; height:3\.81mm/);
 assert.match(html,/\.clock-tabs \{[^}]*overflow-x:auto/);assert.match(java,/ensureActiveTabVisible\(\)/);
 const activeStyle=html.match(/#clockPage \.clock-tabs button\.active \{([^}]+)\}/g).pop();assert(!activeStyle.includes('outline'));assert.match(activeStyle,/box-shadow:var\(--clock-inset\)/);assert.match(html,/#clockPage \.clock-tabs button:focus-visible/);assert.match(java,/tabs\.setGravity\(Gravity\.CENTER\)/);

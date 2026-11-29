@@ -11,13 +11,12 @@ assert.match(activity,/android\.R\.attr\.state_pressed/);assert.match(activity,/
 assert.match(activity,/soft\(button,ui\.control,false,true\); timeIcon\(button\)/);assert.match(activity,/timerPlay\.setImageResource\(running \?[\s\S]*?timeIcon\(timerPlay\)/);
 assert.match(icon,/canvas\.translate\(offset,offset\); shadow\.draw/);assert.match(icon,/canvas\.translate\(-offset,-offset\); light\.draw/);assert.match(icon,/ink\.draw\(canvas\)/);
 assert.match(surface,/setShadowLayer\(blur,-offset,-offset,light\)/);assert.match(surface,/setShadowLayer\(blur,offset,offset,shadow\)/);assert.match(surface,/Path\.FillType\.EVEN_ODD/);assert.match(surface,/canvas\.clipPath\(clip\)/);assert.match(surface,/dark \? Color\.WHITE/);
-assert.match(hud,/ClockSurfaceDrawable\.drawPlate\(canvas,frame/);assert.match(hud,/ClockSurfaceDrawable\.drawPlate\(canvas,dial[^;]*card,dark,false/);assert.match(hud,/innerRadius,card,dark,true/);
+assert.match(hud,/ClockSurfaceDrawable\.drawPlate\(canvas,frame/);assert.match(hud,/ClockSurfaceDrawable\.drawRing\(canvas,cx,cy,radius,innerRadius,card,dark,density\)/);
 for(const css of ['--clock-raised:','--clock-inset:','--clock-icon-shadow:', '#clockPage .clock-hud { box-shadow:var(--clock-inset)', '#clockPage .world-city-row, #clockPage .clock-city { background:var(--app-card); box-shadow:var(--clock-inset)', '#clockPage .clock-hud-face { filter:var(--clock-icon-shadow)', '#clockPage[data-theme="dark"] .clock-tabs { background:var(--app-card); box-shadow:var(--clock-raised)', '#clockPage .clock-tabs button.active { background:var(--app-control); box-shadow:var(--clock-inset); border:0;', '#clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised)', '#clockPage .alarm-wheels::before, #clockPage select { box-shadow:var(--clock-inset)', '#clockPage .alarm-switch-track { box-shadow:var(--clock-inset)', '#clockPage .clock-time-row .clock-control { background:var(--app-control); border:1px solid var(--app-border); box-shadow:var(--clock-raised);', '#clockPage .clock-time-row .clock-control .calendar-action-icon { filter:var(--clock-icon-shadow)']) assert(html.includes(css),css);
 const ui=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/AppUi.java','utf8');
-assert.match(ui,/AppUi\(Context context\) \{ this\(context, false\); \}/);
-assert.match(ui,/canvas = dark \? 0xFF000000 : clockPalette \? 0xFFE5E5E5 : 0xFFF4F1E8/);
-assert.match(activity,/ui = new AppUi\(this,true\)/);
-assert.match(html,/#clockPage:not\(\[data-theme="dark"\]\) \{ --app-bg:#e5e5e5; --app-card:#e5e5e5/);
+assert.match(ui,/canvas = dark \? 0xFF000000 : 0xFFE5E5E5/);
+assert.match(activity,/ui = new AppUi\(this\)/);
+assert.match(html,/--app-bg:#e5e5e5; --app-card:#e5e5e5/);
 assert.match(html,/#clockPage \.clock-tabs \{ background:var\(--app-card\); box-shadow:var\(--clock-raised\)/);
 assert.match(html,/#clockPage \.clock-time-row \.clock-control:active \{ box-shadow:var\(--clock-inset\)/);
 assert.match(html,/#clockPage \.clock-time-row \.clock-control:focus-visible/);

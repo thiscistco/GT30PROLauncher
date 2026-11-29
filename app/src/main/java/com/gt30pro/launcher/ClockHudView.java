@@ -54,10 +54,9 @@ final class ClockHudView extends View {
         float size=dialSize(getWidth(),getHeight(),density,editorOpen);
         if (size <= 0) return;
         float cx=getWidth()/2f, cy=gap+size/2f, radius=size*.43f;
-        RectF dial=new RectF(cx-radius,cy-radius,cx+radius,cy+radius);
-        ClockSurfaceDrawable.drawPlate(canvas,dial,radius,card,dark,false,density,true,null);
-        paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Math.max(1f,size*.002f)); paint.setColor(border);
-        canvas.drawCircle(cx,cy,radius*.78f,paint);
+        float innerRadius=radius*.76f;
+        ClockSurfaceDrawable.drawRing(canvas,cx,cy,radius,innerRadius,card,dark,density);
+        paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         for (int i=0; i<60; i++) {
             double angle=Math.PI * 2 * i/60 - Math.PI/2;
@@ -73,8 +72,6 @@ final class ClockHudView extends View {
         float maxWidth=radius*1.30f, width=paint.measureText(value);
         if (width>maxWidth) paint.setTextSize(paint.getTextSize()*maxWidth/width);
         Paint.FontMetrics metrics=paint.getFontMetrics();
-        float innerRadius=radius*.76f;
-        ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-innerRadius,cy-innerRadius,cx+innerRadius,cy+innerRadius),innerRadius,card,dark,true,density,false,null);
         paint.setColor(ink); canvas.drawText(value,cx,cy-(metrics.ascent+metrics.descent)/2f,paint);
     }
 }

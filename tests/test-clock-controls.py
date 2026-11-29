@@ -21,9 +21,17 @@ assert 'WorldCities.count(chosen)>=MAX_WORLD_CITIES' in java and 'v.setChecked(f
 assert 'R.drawable.ic_module_settings' not in java and 'alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities)' in java
 assert 'id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia"' in html and '<span class="super-settings-icon"' not in html.split('id="clockPage"',1)[1].split('</section>',1)[0]
 assert "cityBox.querySelectorAll('input:checked').length>5" in html
-assert 'world-city-time { flex:none; text-align:right' in html
+assert 'world-city-time { flex:1 1 0; min-width:0; text-align:right' in html
 assert '.clock-stage:has([data-clock-panel="world"]:not([hidden]))' in html
 assert 'hud.setEditorOpen(true)' in java
+# Insets leave room for recessed borders/shadows; both columns shrink without collision.
+assert 'row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64))' in java
+assert 'row.addView(right,new LinearLayout.LayoutParams(0,-2,1))' in java
+assert 'worldList.addView(row,new LinearLayout.LayoutParams(-1,-2))' in java
+assert 'time.setEllipsize(TextUtils.TruncateAt.END)' in java and 'date.setEllipsize(TextUtils.TruncateAt.END)' in java
+assert 'min-height:10.16mm; margin-top:1.27mm; padding:1.59mm 3.175mm' in html
+assert '.world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }' in html
+assert 'name.title=city[0]' in html
 # World content remains scrollable below its pinned heading, with navigation outside the stage.
 assert 'stage.addView(featureHeader,headerParams)' in java
 assert 'headerTop+(tab != 0 ? dp(48) : 0)' in java

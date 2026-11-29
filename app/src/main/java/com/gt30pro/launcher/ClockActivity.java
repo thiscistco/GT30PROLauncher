@@ -101,7 +101,7 @@ public class ClockActivity extends SwipeBackActivity {
         super.onCreate(state);
         doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         restoreStopwatch();
-        ui = new AppUi(this,true); AMBER=ui.ink; MUTED=ui.muted; ui.window(this);
+        ui = new AppUi(this); AMBER=ui.ink; MUTED=ui.muted; ui.window(this);
         if (state != null) {
             int savedTab=state.getInt("clock_tab",1); tab=savedTab>=0 && savedTab<=3 ? savedTab : 1;
             String[] saved=state.getStringArray("timer_draft"); if (saved != null && saved.length == 3) timerDraft=saved;
@@ -268,16 +268,11 @@ public class ClockActivity extends SwipeBackActivity {
         for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); titleIcon.setImageResource(TAB_ICONS[i]); break; }
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;
-            // Every tab has the same 60 x 56 dp footprint. Reserve the label row
-            // even when inactive so icons never shift or collide when selection changes.
+            // Icon-only tabs retain a 48 dp touch target and accessible names.
             FrameLayout item=new FrameLayout(this); item.setFocusable(true);
             ImageView tabIcon=new ImageView(this); tabIcon.setImageResource(TAB_ICONS[i]); tabIcon.setColorFilter(ui.ink);
             tabIcon.setScaleType(ImageView.ScaleType.FIT_CENTER); tabIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(24),dp(24),Gravity.TOP|Gravity.CENTER_HORIZONTAL); iconSlot.topMargin=dp(5); item.addView(tabIcon,iconSlot);
-            TextView label=text(TAB_NAMES[i],10,ui.ink); label.setGravity(Gravity.CENTER); label.setSingleLine(true); label.setEllipsize(TextUtils.TruncateAt.END);
-            label.setAutoSizeTextTypeUniformWithConfiguration(9,10,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-            label.setVisibility(active ? View.VISIBLE : View.INVISIBLE); label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            FrameLayout.LayoutParams labelSlot=new FrameLayout.LayoutParams(-1,dp(16),Gravity.BOTTOM); labelSlot.leftMargin=dp(2); labelSlot.rightMargin=dp(2); labelSlot.bottomMargin=dp(3); item.addView(label,labelSlot);
+            FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER); item.addView(tabIcon,iconSlot);
             soft(item,ui.control,active,!active);
             item.setOnFocusChangeListener((v,focused) -> {
                 if(focused && !active) { GradientDrawable focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.dark ? Color.WHITE : ui.ink); v.setBackground(focus); }
@@ -286,7 +281,7 @@ public class ClockActivity extends SwipeBackActivity {
             item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active);
             item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot).requestFocus(); });
-            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(dp(60),dp(56)); if(i>0) itemParams.leftMargin=dp(4); tabs.addView(item,itemParams);
+            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(dp(48),dp(48)); if(i>0) itemParams.leftMargin=dp(4); tabs.addView(item,itemParams);
             if(active) tabs.post(() -> { if(tab==selected && item.getParent()==tabs) ensureActiveTabVisible(); });
         }
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
@@ -545,13 +540,13 @@ public class ClockActivity extends SwipeBackActivity {
             any=true; TimeZone zone=TimeZone.getTimeZone(ZONES[i]);
             SimpleDateFormat timeFormat=new SimpleDateFormat("HH:mm",new Locale("id","ID")); timeFormat.setTimeZone(zone);
             SimpleDateFormat dateFormat=new SimpleDateFormat("EEE, d MMM",new Locale("id","ID")); dateFormat.setTimeZone(zone);
-            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(12),dp(6),dp(12),dp(6)); soft(row,ui.card,true,true);
+            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64)); soft(row,ui.card,true,true);
             TextView city=text(CITIES[i],16,AMBER); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
             row.addView(city,new LinearLayout.LayoutParams(0,-2,1));
             LinearLayout right=new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setGravity(Gravity.END);
-            TextView time=text(timeFormat.format(now),17,AMBER); time.setGravity(Gravity.END); right.addView(time);
-            TextView date=text(dateFormat.format(now),11,MUTED); date.setGravity(Gravity.END); right.addView(date);
-            row.addView(right,new LinearLayout.LayoutParams(-2,-2)); worldList.addView(row,new LinearLayout.LayoutParams(-1,dp(56))); addSpace(worldList,8);
+            TextView time=text(timeFormat.format(now),17,AMBER); time.setGravity(Gravity.END); time.setSingleLine(true); time.setEllipsize(TextUtils.TruncateAt.END); right.addView(time,new LinearLayout.LayoutParams(-1,-2));
+            TextView date=text(dateFormat.format(now),11,MUTED); date.setGravity(Gravity.END); date.setSingleLine(true); date.setEllipsize(TextUtils.TruncateAt.END); right.addView(date,new LinearLayout.LayoutParams(-1,-2));
+            row.addView(right,new LinearLayout.LayoutParams(0,-2,1)); worldList.addView(row,new LinearLayout.LayoutParams(-1,-2)); addSpace(worldList,8);
         }
         if(!any) worldList.addView(text("Pilih kota untuk ditampilkan.",13,MUTED));
     }

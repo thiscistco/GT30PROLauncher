@@ -295,7 +295,7 @@
   .home-voice.voice-demo .home-voice-bar:nth-child(5) { animation-delay:-.3s; }
   @keyframes voice-wave-demo { from { transform:scaleY(.55); } to { transform:scaleY(1); } }
   @media (prefers-reduced-motion: reduce) { .home-voice.voice-demo .home-voice-bar { animation:none; } }
-  .app-voice-fab { display:none; position:absolute; right:calc(4mm + 10px); bottom:calc(4mm + 10px); z-index:13; width:10mm; height:10mm; border:1px solid #c8bbab; border-radius:50%; background:#e9e2d4; color:#28231f; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 .8mm 2mm #0006; }
+  .app-voice-fab { display:none; position:absolute; right:calc(4mm + 10px); bottom:calc(4mm + 10px); z-index:13; width:10mm; height:10mm; border:1px solid #b8b8b8; border-radius:50%; background:#e5e5e5; color:#242424; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 .8mm 2mm #0006; }
   .screen:has(.super-page:not([hidden]), .clock-page:not([hidden]), .calendar-page:not([hidden]), .weather-page:not([hidden]), .timetable-page:not([hidden]), .drawer-page:not([hidden])):not(:has(#pathDraw:not([hidden]))) .app-voice-fab { display:flex; }
    .app-voice-fab img { width:5mm; height:5mm; filter:brightness(0); }
   .screen:has([data-theme="dark"]:not([hidden])) .app-voice-fab { background:#1e1b16; border-color:#665342; color:#f7f3e8; }
@@ -513,7 +513,7 @@
   .calendar-page .alarm-form, .calendar-page .clock-entry { background: #e5ecf2; border: 0; border-radius: 3mm; }
   .calendar-page .alarm-form input, .calendar-page .alarm-form select { color: #304355; background: #fff; border-color: #a9bbc9; }
   .calendar-page .calendar-event button { background: #fff; }
-  .calendar-page { --cal-bg:#f4f1e8; --cal-card:#fffcf5; --cal-text:#28231f; --cal-muted:#5f564d; --cal-control:#e9e2d4; --cal-day:#e9e2d4; --cal-select:#9f3d12; --cal-selected-text:#fff; --cal-weekend:#a92a1d; --cal-selected-weekend:#ffefbc; --cal-border:#c8bbab; --cal-event:#f1eadc; --cal-observe:#955000; --cal-agenda-holiday:#85132a; --cal-agenda-observe:#743b00; background:var(--cal-bg); color:var(--cal-text); }
+  .calendar-page { --cal-bg:#e5e5e5; --cal-card:#e5e5e5; --cal-text:#242424; --cal-muted:#555555; --cal-control:#e5e5e5; --cal-day:#e5e5e5; --cal-select:#9f3d12; --cal-selected-text:#fff; --cal-weekend:#a92a1d; --cal-selected-weekend:#ffefbc; --cal-border:#b8b8b8; --cal-event:#e5e5e5; --cal-observe:#955000; --cal-agenda-holiday:#85132a; --cal-agenda-observe:#743b00; background:var(--cal-bg); color:var(--cal-text); }
   .calendar-page[data-theme="dark"] { color-scheme:dark; --cal-bg:#000000; --cal-card:#10100e; --cal-text:#f7f3e8; --cal-muted:#c6beb0; --cal-control:#1e1b16; --cal-day:#1e1b16; --cal-select:#ffb000; --cal-selected-text:#1c1200; --cal-weekend:#ff625a; --cal-selected-weekend:#6e1c13; --cal-border:#665342; --cal-event:#181510; --cal-observe:#ff9d32; --cal-agenda-holiday:#ff8279; --cal-agenda-observe:#ffb35b; }
   .calendar-top { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-bottom:2mm; }
   .calendar-heading { margin-right:auto; color:var(--cal-text); font:800 3.6mm 'Doto', monospace; font-variation-settings:'wght' 800; white-space:nowrap; }
@@ -622,8 +622,8 @@
 
   /* Shared Calendar-inspired design tokens for launcher-owned apps. */
   :is(#clockPage,#weatherPage,#superPage,#drawerPage,#timetablePage,#notesPage) {
-    --app-bg:#f4f1e8; --app-card:#fffcf5; --app-text:#28231f; --app-muted:#5f564d;
-    --app-control:#e9e2d4; --app-border:#c8bbab; --app-selected:#9f3d12; --app-selected-text:#fff; --app-event:#f1eadc; --app-accent:#9f3d12; --app-red:#a92a1d;
+    --app-bg:#e5e5e5; --app-card:#e5e5e5; --app-text:#242424; --app-muted:#555555;
+    --app-control:#e5e5e5; --app-border:#b8b8b8; --app-selected:#9f3d12; --app-selected-text:#fff; --app-event:#e5e5e5; --app-accent:#9f3d12; --app-red:#a92a1d;
     background:var(--app-bg); color:var(--app-text); padding:5mm 4mm 8mm;
     font:800 2.8mm 'Doto', monospace; font-variation-settings:'wght' 800;
   }
@@ -631,8 +631,6 @@
     color-scheme:dark; --app-bg:#000000; --app-card:#10100e; --app-text:#f7f3e8; --app-muted:#c6beb0;
     --app-control:#1e1b16; --app-border:#665342; --app-selected:#ffb000; --app-selected-text:#1c1200; --app-event:#181510; --app-accent:#ffb000; --app-red:#ff625a;
   }
-  /* Reference-neutral e-paper surfaces are scoped to Clock only. */
-  #clockPage:not([data-theme="dark"]) { --app-bg:#e5e5e5; --app-card:#e5e5e5; --app-text:#242424; --app-muted:#555555; --app-control:#e5e5e5; --app-border:#b8b8b8; --app-event:#e5e5e5; }
   .app-top { display:flex; align-items:center; gap:2mm; margin-bottom:2mm; }
   .app-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:800 3.6mm 'Doto', monospace; }
   .app-back, .app-theme-button, .app-theme-option { display:grid; place-items:center; flex:none; width:7.62mm; height:7.62mm; padding:0; border:0; border-radius:2.5mm; background:transparent; color:var(--app-text); font:800 4mm 'Doto', monospace; cursor:pointer; }
@@ -749,8 +747,7 @@
   .clock-hud { position:absolute; inset:1.2mm; display:flex; justify-content:center; align-items:flex-start; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   .clock-hud[hidden], .clock-panel-scroll[hidden] { display:none; }
   .clock-hud-dial { width:var(--clock-dial-size); height:var(--clock-dial-size); flex:none; overflow:visible; }
-  .clock-hud-face { fill:var(--app-card); stroke:var(--app-border); stroke-width:1; }
-  .clock-hud-inner { fill:var(--app-card); stroke:var(--app-border); stroke-width:.5; }
+  .clock-hud-face { fill:var(--app-card); fill-rule:evenodd; stroke:var(--app-border); stroke-width:1; }
   .clock-hud-ticks { stroke-linecap:round; }
   .clock-hud-ticks .major { stroke:var(--app-text); stroke-width:1.7; }
   .clock-hud-ticks .minor { stroke:var(--app-muted); stroke-width:.72; }
@@ -759,15 +756,13 @@
   .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
   #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.635mm; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:linear-gradient(135deg,#fffcf5,#eae4d8); border:1px solid var(--app-border); border-radius:3mm; box-shadow:.5mm .5mm 1.2mm #93897955, -.5mm -.5mm 1.2mm #fff9; }
   #clockPage[data-theme="dark"] .clock-tabs { background:linear-gradient(135deg,#292927,#10100e); box-shadow:.5mm .5mm 1.2mm #000b, -.5mm -.5mm 1.2mm #ffffff1c; }
-  #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 9.525mm; width:9.525mm; min-width:9.525mm; height:8.89mm; padding:0; border-radius:2.5mm; }
+  #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:0; border-radius:2.5mm; }
   #clockPage .clock-tabs button { box-sizing:border-box; background:transparent; border:0; }
   #clockPage .clock-tabs button:first-child { margin-left:auto; }
   #clockPage .clock-tabs button:last-child { margin-right:auto; }
-  #clockPage .clock-tabs button.active { flex:0 0 9.525mm; width:9.525mm; padding:0; color:var(--app-text); background:var(--app-control); }
+  #clockPage .clock-tabs button.active { flex:0 0 7.62mm; width:7.62mm; padding:0; color:var(--app-text); background:var(--app-control); }
   #clockPage .clock-tabs button:focus-visible { box-shadow:inset 0 0 0 2px var(--app-text); }
-  #clockPage .clock-tabs button img { position:absolute; top:.79mm; left:50%; transform:translateX(-50%); width:3.81mm; height:3.81mm; }
-  .clock-tab-label { display:none; position:absolute; bottom:.48mm; left:.32mm; right:.32mm; height:2.54mm; overflow:hidden; text-overflow:ellipsis; text-align:center; font:800 1.6mm/2.54mm 'Doto',monospace; white-space:nowrap; }
-  .clock-tabs .active .clock-tab-label { display:inline; }
+  #clockPage .clock-tabs button img { width:3.81mm; height:3.81mm; }
   #clockPage .clock-action { border-radius:2.5mm; }
   #clockPage [data-clock-panel="alarm"] { padding-top:0; }
   .clock-alarm-header h3 { margin:0; line-height:1.2; }
@@ -833,10 +828,11 @@
   #previewCities:not([hidden]) { position:absolute; z-index:4; inset:0; overflow-y:auto; margin:0; box-shadow:0 1mm 3mm #0004; }
   .city-chooser-header { display:flex; align-items:center; justify-content:space-between; gap:1mm; position:sticky; top:-3mm; background:var(--app-card); }
   .city-limit { font-size:2.2mm; color:var(--app-muted); margin:1mm 0; }
-  #clockPage .world-city-row { display:flex; align-items:center; gap:1mm; height:8.89mm; margin-top:1.27mm; padding:.95mm 1.9mm; }
+  #clockPage .world-city-row { display:flex; align-items:center; gap:1.27mm; min-height:10.16mm; margin-top:1.27mm; padding:1.59mm 3.175mm; }
   #previewWorld .world-city-row:first-child { margin-top:0; }
   .world-city-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .world-city-time { flex:none; text-align:right; font-size:2.8mm; }
+  .world-city-time { flex:1 1 0; min-width:0; text-align:right; font-size:2.8mm; }
+  .world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .world-city-date { font-size:1.75mm; color:var(--app-muted); }
   #clockPage .stopwatch-lap { margin-top:1.27mm; }
   .stopwatch-lap-line { display:flex; align-items:center; gap:1mm; }
@@ -869,7 +865,6 @@
   #clockPage[data-theme="dark"] { --clock-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
   #clockPage .clock-hud { box-shadow:var(--clock-inset); }
   #clockPage .clock-hud-face { filter:var(--clock-icon-shadow); }
-  #clockPage .clock-hud-inner { filter:var(--clock-icon-shadow); }
   #clockPage .clock-tabs { background:var(--app-card); box-shadow:var(--clock-raised); }
   #clockPage[data-theme="dark"] .clock-tabs { background:var(--app-card); box-shadow:var(--clock-raised); }
   #clockPage .clock-tabs button { background:var(--app-control); box-shadow:var(--clock-raised); }
@@ -1067,7 +1062,7 @@
                 <div class="clock-stage">
                   <div class="clock-hud" id="clockHud" role="img" aria-label="Jam digital">
                     <svg class="clock-hud-dial" viewBox="0 0 240 240" aria-hidden="true">
-                      <circle class="clock-hud-face" cx="120" cy="120" r="103.2"/><circle class="clock-hud-inner" cx="120" cy="120" r="80.5"/>
+                      <path class="clock-hud-face" d="M 120 16.8 a 103.2 103.2 0 1 0 0 206.4 a 103.2 103.2 0 1 0 0 -206.4 Z M 120 41.568 a 78.432 78.432 0 1 0 0 156.864 a 78.432 78.432 0 1 0 0 -156.864 Z"/>
                       <g class="clock-hud-ticks"><line class="major" x1="120.00" y1="33.31" x2="120.00" y2="22.99"/><line class="minor" x1="129.60" y1="28.66" x2="130.14" y2="23.52"/><line class="minor" x1="139.10" y1="30.16" x2="140.17" y2="25.11"/><line class="minor" x1="148.38" y1="32.65" x2="149.98" y2="27.74"/><line class="minor" x1="157.36" y1="36.09" x2="159.46" y2="31.38"/><line class="major" x1="163.34" y1="44.93" x2="168.50" y2="35.99"/><line class="minor" x1="173.99" y1="45.69" x2="177.02" y2="41.52"/><line class="minor" x1="181.46" y1="51.74" x2="184.91" y2="47.91"/><line class="minor" x1="188.26" y1="58.54" x2="192.09" y2="55.09"/><line class="minor" x1="194.31" y1="66.01" x2="198.48" y2="62.98"/><line class="major" x1="195.07" y1="76.66" x2="204.01" y2="71.50"/><line class="minor" x1="203.91" y1="82.64" x2="208.62" y2="80.54"/><line class="minor" x1="207.35" y1="91.62" x2="212.26" y2="90.02"/><line class="minor" x1="209.84" y1="100.90" x2="214.89" y2="99.83"/><line class="minor" x1="211.34" y1="110.40" x2="216.48" y2="109.86"/><line class="major" x1="206.69" y1="120.00" x2="217.01" y2="120.00"/><line class="minor" x1="211.34" y1="129.60" x2="216.48" y2="130.14"/><line class="minor" x1="209.84" y1="139.10" x2="214.89" y2="140.17"/><line class="minor" x1="207.35" y1="148.38" x2="212.26" y2="149.98"/><line class="minor" x1="203.91" y1="157.36" x2="208.62" y2="159.46"/><line class="major" x1="195.07" y1="163.34" x2="204.01" y2="168.50"/><line class="minor" x1="194.31" y1="173.99" x2="198.48" y2="177.02"/><line class="minor" x1="188.26" y1="181.46" x2="192.09" y2="184.91"/><line class="minor" x1="181.46" y1="188.26" x2="184.91" y2="192.09"/><line class="minor" x1="173.99" y1="194.31" x2="177.02" y2="198.48"/><line class="major" x1="163.34" y1="195.07" x2="168.50" y2="204.01"/><line class="minor" x1="157.36" y1="203.91" x2="159.46" y2="208.62"/><line class="minor" x1="148.38" y1="207.35" x2="149.98" y2="212.26"/><line class="minor" x1="139.10" y1="209.84" x2="140.17" y2="214.89"/><line class="minor" x1="129.60" y1="211.34" x2="130.14" y2="216.48"/><line class="major" x1="120.00" y1="206.69" x2="120.00" y2="217.01"/><line class="minor" x1="110.40" y1="211.34" x2="109.86" y2="216.48"/><line class="minor" x1="100.90" y1="209.84" x2="99.83" y2="214.89"/><line class="minor" x1="91.62" y1="207.35" x2="90.02" y2="212.26"/><line class="minor" x1="82.64" y1="203.91" x2="80.54" y2="208.62"/><line class="major" x1="76.66" y1="195.07" x2="71.50" y2="204.01"/><line class="minor" x1="66.01" y1="194.31" x2="62.98" y2="198.48"/><line class="minor" x1="58.54" y1="188.26" x2="55.09" y2="192.09"/><line class="minor" x1="51.74" y1="181.46" x2="47.91" y2="184.91"/><line class="minor" x1="45.69" y1="173.99" x2="41.52" y2="177.02"/><line class="major" x1="44.93" y1="163.34" x2="35.99" y2="168.50"/><line class="minor" x1="36.09" y1="157.36" x2="31.38" y2="159.46"/><line class="minor" x1="32.65" y1="148.38" x2="27.74" y2="149.98"/><line class="minor" x1="30.16" y1="139.10" x2="25.11" y2="140.17"/><line class="minor" x1="28.66" y1="129.60" x2="23.52" y2="130.14"/><line class="major" x1="33.31" y1="120.00" x2="22.99" y2="120.00"/><line class="minor" x1="28.66" y1="110.40" x2="23.52" y2="109.86"/><line class="minor" x1="30.16" y1="100.90" x2="25.11" y2="99.83"/><line class="minor" x1="32.65" y1="91.62" x2="27.74" y2="90.02"/><line class="minor" x1="36.09" y1="82.64" x2="31.38" y2="80.54"/><line class="major" x1="44.93" y1="76.66" x2="35.99" y2="71.50"/><line class="minor" x1="45.69" y1="66.01" x2="41.52" y2="62.98"/><line class="minor" x1="51.74" y1="58.54" x2="47.91" y2="55.09"/><line class="minor" x1="58.54" y1="51.74" x2="55.09" y2="47.91"/><line class="minor" x1="66.01" y1="45.69" x2="62.98" y2="41.52"/><line class="major" x1="76.66" y1="44.93" x2="71.50" y2="35.99"/><line class="minor" x1="82.64" y1="36.09" x2="80.54" y2="31.38"/><line class="minor" x1="91.62" y1="32.65" x2="90.02" y2="27.74"/><line class="minor" x1="100.90" y1="30.16" x2="99.83" y2="25.11"/><line class="minor" x1="110.40" y1="28.66" x2="109.86" y2="23.52"/></g>
                       <g id="clockHudMarker"><circle class="clock-hud-marker" cx="120" cy="20.4" r="2.88"/></g>
                       <text id="clockHudText" x="120" y="120" text-anchor="middle" dominant-baseline="central">00:00:00</text>
@@ -1118,10 +1113,10 @@
                   <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3></div>
                 </div>
                 <nav class="clock-tabs" id="clockTabs" aria-label="Fitur jam">
-                  <button data-clock-tab="world" type="button" aria-label="Jam" aria-pressed="true" title="Jam" class="active"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Jam</span></button>
-                  <button data-clock-tab="alarm" type="button" aria-label="Alarm" aria-pressed="false" title="Alarm"><img src="assets/clock-alarm.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Alarm</span></button>
-                  <button data-clock-tab="timer" type="button" aria-label="Timer" aria-pressed="false" title="Timer"><img src="assets/clock-timer.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Timer</span></button>
-                  <button data-clock-tab="stopwatch" type="button" aria-label="Stopwatch" aria-pressed="false" title="Stopwatch"><img src="assets/clock-stopwatch.svg?v=4" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Stopwatch</span></button>
+                  <button data-clock-tab="world" type="button" aria-label="Jam" aria-pressed="true" title="Jam" class="active"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>
+                  <button data-clock-tab="alarm" type="button" aria-label="Alarm" aria-pressed="false" title="Alarm"><img src="assets/clock-alarm.svg?v=3" alt="" aria-hidden="true"></button>
+                  <button data-clock-tab="timer" type="button" aria-label="Timer" aria-pressed="false" title="Timer"><img src="assets/clock-timer.svg?v=3" alt="" aria-hidden="true"></button>
+                  <button data-clock-tab="stopwatch" type="button" aria-label="Stopwatch" aria-pressed="false" title="Stopwatch"><img src="assets/clock-stopwatch.svg?v=4" alt="" aria-hidden="true"></button>
                 </nav>
               </section>
               <section class="clock-page calendar-page" id="calendarPage" aria-label="Kalender di Super App" hidden>
@@ -1625,7 +1620,7 @@
     var cityBox = byId('previewCities');
     cityOrder.forEach(function (index) {
       var city=cities[index], row=document.createElement('div'); row.className='clock-city';
-      var name=document.createElement('span'); name.className='clock-city-name'; name.textContent=city[0]; row.appendChild(name);
+      var name=document.createElement('span'); name.className='clock-city-name'; name.textContent=city[0]; name.title=city[0]; row.appendChild(name);
       var label=document.createElement('label'); label.className='alarm-card-switch';
       var input=document.createElement('input'); input.type='checkbox'; input.setAttribute('role','switch'); input.setAttribute('aria-label',city[0]); input.dataset.cityIndex=index; input.checked=[0,3,4,7,9].indexOf(index)!==-1;
       var track=document.createElement('span'); track.className='alarm-switch-track'; track.setAttribute('aria-hidden','true');
@@ -1643,7 +1638,7 @@
       cityBox.querySelectorAll('input').forEach(function (input) {
         if (!input.checked) return; any=true; var city=cities[Number(input.dataset.cityIndex)];
         var row = document.createElement('div'); row.className = 'clock-entry world-city-row';
-        var name=document.createElement('span'); name.className='world-city-name'; name.textContent=city[0]; row.appendChild(name);
+        var name=document.createElement('span'); name.className='world-city-name'; name.textContent=city[0]; name.title=city[0]; row.appendChild(name);
         var right=document.createElement('div'); right.className='world-city-time';
         var time=document.createElement('div'); time.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace('.',':'); right.appendChild(time);
         var date=document.createElement('div'); date.className='world-city-date'; date.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], weekday:'short', day:'numeric', month:'short' }).format(new Date()); right.appendChild(date); row.appendChild(right);

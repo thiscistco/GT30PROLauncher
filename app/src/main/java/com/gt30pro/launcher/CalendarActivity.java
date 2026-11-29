@@ -211,7 +211,7 @@ public class CalendarActivity extends SwipeBackActivity {
         weekend = dark ? 0xFFFF625A : 0xFFA92A1D;
         observance = dark ? 0xFFFF9D32 : 0xFF955000;
         controlColor = palette.control;
-        dayColor = dark ? 0xFF1E1B16 : 0xFFE9E2D4;
+        dayColor = palette.control;
         selectionColor = palette.selected;
         selectedText = palette.selectedText;
         selectedWeekend = dark ? 0xFF6E1C13 : 0xFFFFEFBC;

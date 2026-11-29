@@ -310,3 +310,9 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - Bingkai navigasi cembung; tab aktif tetap cekung sebagai penanda. Tema terang Jam memakai abu-abu netral seperti referensi untuk menonjolkan bayangan.
 - Kontrol waktu Timer dan Stopwatch memakai tombol cembung, dengan umpan balik cekung saat ditekan. Tema gelap dan warna homescreen dipertahankan.
+
+### Tampilan v0.1.239
+
+- Palet terang abu-abu netral Jam diterapkan ke aplikasi bawaan dan daftar aplikasi; homescreen dan tema gelap tidak berubah.
+- HUD Jam berbentuk cincin donat dengan pusat terbuka; tab ikon tanpa label memakai target sentuh 48 dp dan nama aksesibilitas.
+- Baris kota diberi ruang dalam lebih lega dan teks dapat terpotong dengan aman pada layar sempit.
