@@ -526,7 +526,7 @@ public class ClockActivity extends SwipeBackActivity {
         final int[] days = {existing == null ? 0 : existing.optInt("days",0)};
         final boolean[] vibrate = {existing == null || existing.optBoolean("vibrate",true)};
         editingSound = existing == null ? Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : existing.optString("sound", Settings.System.DEFAULT_ALARM_ALERT_URI.toString());
-        alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(8)); soft(alarmEditor,ui.event,false,true); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
+        alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(12)); soft(alarmEditor,ui.event,false,true); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
         panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
@@ -588,7 +588,8 @@ public class ClockActivity extends SwipeBackActivity {
             refresh.run();
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); dayRow.addView(daySlot,params);
         }
-        alarmEditor.addView(dayRow,new LinearLayout.LayoutParams(-1,dp(48))); addSpace(alarmEditor,8);
+        // Bring the actions slightly closer while keeping their recessed/raised shadows separate.
+        alarmEditor.addView(dayRow,new LinearLayout.LayoutParams(-1,dp(48))); addSpace(alarmEditor,4);
         LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.END);
         ImageButton cancelAlarm=alarmOption(R.drawable.ic_calendar_cancel,"Batal",() -> closeAlarmEditor()); compactFeatureButton(cancelAlarm);
         actions.addView(cancelAlarm,new LinearLayout.LayoutParams(dp(48),dp(48)));

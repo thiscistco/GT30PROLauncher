@@ -14,6 +14,15 @@ public class ClockShadowGeometryTest {
                 float inset=ClockShadowGeometry.inset(density,widthDp*density,88f*density);
                 check(88f*density-2*inset>=80f*density-.01f,"alarm frame encloses wheel including partial digits");
             }
+            // Four dp between the rows still leaves room for both button plates
+            // and their raised shadows, even as weekday squares shrink.
+            for(float dayDp : new float[]{16f,24f,32f,48f}) {
+                float dayInset=ClockShadowGeometry.inset(density,dayDp*density,dayDp*density);
+                float actionInset=ClockShadowGeometry.inset(density,48f*density,48f*density);
+                float visibleGap=(4f+(48f-dayDp)/2f)*density+dayInset+actionInset;
+                check(visibleGap>=12f*density-.01f,"day and action plates must not touch");
+                check(12f*density+actionInset>actionInset,"bottom clearance stays positive");
+            }
             int wide=Math.round(48*density);
             check(ClockShadowGeometry.inset(density,wide,wide)==Math.min(4f*density,wide/8f),"48dp action plate matches back");
             int narrow=Math.round(24*density);

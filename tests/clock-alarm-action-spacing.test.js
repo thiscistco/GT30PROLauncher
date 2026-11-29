@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert');
+const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
+const html=fs.readFileSync('preview/index.html','utf8');
+const editor=java.split('private void editAlarm(JSONObject existing)')[1].split('private void closeAlarmEditor()')[0];
+assert(editor.includes('alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(12))'));
+assert(editor.includes('alarmEditor.addView(dayRow,new LinearLayout.LayoutParams(-1,dp(48))); addSpace(alarmEditor,4)'));
+assert(editor.includes('actions.addView(cancelAlarm,new LinearLayout.LayoutParams(dp(48),dp(48)))'));
+assert(editor.includes('new LinearLayout.LayoutParams(dp(48),dp(48)); saveParams.leftMargin=dp(8)'));
+assert(editor.includes('actionScroll.setHorizontalScrollBarEnabled(false)'));
+assert(html.includes('.alarm-editor-content { min-width:0; padding:1.27mm 1.27mm 1.905mm; }'));
+assert(html.includes('gap:.32mm; overflow:visible; padding:1.1mm .4mm; margin:1.27mm 0 .635mm;'));
+assert(html.includes('.alarm-editor-actions { justify-content:safe flex-end; overflow-x:auto; padding:1.1mm; }'));
+console.log('Alarm day/action gap reduced with preserved shadow and bottom-frame clearance');

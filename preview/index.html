@@ -779,7 +779,7 @@
   .alarm-time-options { display:flex; align-items:center; gap:.64mm; }
   .alarm-time-title { flex:1; }
   #previewAlarmForm { margin:0; padding:0; }
-  .alarm-editor-content { min-width:0; padding:1.27mm; }
+  .alarm-editor-content { min-width:0; padding:1.27mm 1.27mm 1.905mm; }
   #previewAlarmForm :is(.alarm-time-options,.alarm-wheels,.alarm-editor-actions) { min-width:0; }
   .alarm-wheels { position:relative; display:flex; justify-content:center; align-items:center; margin:1.27mm 0; }
   .alarm-wheels::before { content:""; position:absolute; z-index:0; left:0; right:0; height:7.62mm; border-radius:2.5mm; border:1px solid var(--app-border); background:var(--app-control); pointer-events:none; }
@@ -794,7 +794,7 @@
   #clockPage .alarm-option:focus-within, #clockPage .alarm-days input:focus-visible + span { outline:2px solid var(--app-text); outline-offset:1px; }
   .alarm-sound-icon { mask-image:url('assets/alarm-sound.svg?v=2'); -webkit-mask-image:url('assets/alarm-sound.svg?v=2'); }
   .alarm-vibrate-icon { mask-image:url('assets/alarm-vibrate.svg?v=2'); -webkit-mask-image:url('assets/alarm-vibrate.svg?v=2'); }
-  #clockPage .alarm-days { display:flex; flex-wrap:nowrap; gap:.32mm; overflow:visible; padding:1.1mm .4mm; margin:1.27mm 0; }
+  #clockPage .alarm-days { display:flex; flex-wrap:nowrap; gap:.32mm; overflow:visible; padding:1.1mm .4mm; margin:1.27mm 0 .635mm; }
   #clockPage .alarm-days label { position:relative; flex:1 1 0; min-width:0; height:7.62mm; margin:0; display:grid; place-items:center; font-size:clamp(1.2mm, 2cqw, 1.75mm); }
   #clockPage .alarm-days label span { display:grid; place-items:center; box-sizing:border-box; width:min(7.62mm, 100%); aspect-ratio:1; height:auto; background:var(--app-control); color:var(--app-text); border:1px solid var(--app-border); border-radius:2mm; }
   .alarm-editor-actions { display:flex; gap:1.27mm; }
@@ -1700,6 +1700,14 @@
     }
     refreshWheels();
     byId('previewAddAlarm').addEventListener('click', function () { if (!byId('previewAlarmForm').hidden && !editingAlarm) byId('previewAlarmForm').hidden=true; else openAlarmEditor(null); });
+    // Focused actions remain fully visible, including their shadow padding, on narrow screens.
+    ['previewCancelAlarm','previewSaveAlarm','previewEditorDelete'].forEach(function(id){
+      var button=byId(id); button.addEventListener('focus',function(){
+        var row=button.parentElement, r=row.getBoundingClientRect(), b=button.getBoundingClientRect(), style=getComputedStyle(row);
+        var left=r.left+parseFloat(style.paddingLeft), right=r.right-parseFloat(style.paddingRight);
+        if(b.left<left) row.scrollLeft-=left-b.left; else if(b.right>right) row.scrollLeft+=b.right-right;
+      });
+    });
     byId('previewCancelAlarm').addEventListener('click', function () { byId('previewAlarmForm').hidden = true; byId('previewAddAlarm').focus(); });
     byId('previewAlarmClose').addEventListener('click', function () { byId('previewAlarmForm').hidden = true; byId('previewAddAlarm').focus(); });
     byId('previewEditorDelete').addEventListener('click', function () { if(editingAlarm) requestAlarmDelete(editingAlarm,this); });
