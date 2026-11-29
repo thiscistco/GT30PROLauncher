@@ -19,19 +19,21 @@ final class AppUi {
     final boolean dark;
     final int canvas, card, ink, muted, control, border, selected, selectedText, event, accent, red;
     final String choice;
-    AppUi(Context context) {
+    AppUi(Context context) { this(context, false); }
+    // The clock has its own neutral soft-UI palette; other launcher pages stay unchanged.
+    AppUi(Context context, boolean clockPalette) {
         choice = context.getSharedPreferences("calendar_appearance", Context.MODE_PRIVATE).getString("theme", "system");
         dark = "dark".equals(choice) || (!"light".equals(choice) &&
                 (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        canvas = dark ? 0xFF000000 : 0xFFF4F1E8;
-        card = dark ? 0xFF10100E : 0xFFFFFCF5;
-        ink = dark ? 0xFFF7F3E8 : 0xFF28231F;
-        muted = dark ? 0xFFC6BEB0 : 0xFF5F564D;
-        control = dark ? 0xFF1E1B16 : 0xFFE9E2D4;
-        border = dark ? 0xFF665342 : 0xFFC8BBAB;
+        canvas = dark ? 0xFF000000 : clockPalette ? 0xFFE5E5E5 : 0xFFF4F1E8;
+        card = dark ? 0xFF10100E : clockPalette ? 0xFFE5E5E5 : 0xFFFFFCF5;
+        ink = dark ? 0xFFF7F3E8 : clockPalette ? 0xFF242424 : 0xFF28231F;
+        muted = dark ? 0xFFC6BEB0 : clockPalette ? 0xFF555555 : 0xFF5F564D;
+        control = dark ? 0xFF1E1B16 : clockPalette ? 0xFFE5E5E5 : 0xFFE9E2D4;
+        border = dark ? 0xFF665342 : clockPalette ? 0xFFB8B8B8 : 0xFFC8BBAB;
         selected = dark ? 0xFFFFB000 : 0xFF9F3D12;
         selectedText = dark ? 0xFF1C1200 : Color.WHITE;
-        event = dark ? 0xFF181510 : 0xFFF1EADC;
+        event = dark ? 0xFF181510 : clockPalette ? 0xFFE5E5E5 : 0xFFF1EADC;
         accent = dark ? 0xFFFFB000 : 0xFF9F3D12;
         red = dark ? 0xFFFF625A : 0xFFA92A1D;
     }

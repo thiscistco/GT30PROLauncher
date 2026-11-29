@@ -5,14 +5,14 @@ import android.graphics.ColorFilter;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 
-/** Emboss icon dots without adding a rectangular background to time controls. */
+/** Emboss icon dots independently of the soft button surface. */
 final class ClockIconDrawable extends Drawable {
     private final Drawable light, shadow, ink;
     private final float offset;
     ClockIconDrawable(Drawable source, boolean dark, int color, float density) {
         Drawable.ConstantState state=source.getConstantState();
         light=state.newDrawable().mutate(); shadow=state.newDrawable().mutate(); ink=state.newDrawable().mutate();
-        light.setTint(dark ? 0xFF666666 : 0xFFFFFFFF); shadow.setTint(dark ? 0xFF000000 : 0xFFB1A695); ink.setTint(color);
+        light.setTint(dark ? 0xFF666666 : 0xFFFFFFFF); shadow.setTint(dark ? 0xFF000000 : 0xFF9B9B9B); ink.setTint(color);
         offset=Math.max(1f,density);
     }
     @Override protected void onBoundsChange(android.graphics.Rect bounds) { light.setBounds(bounds); shadow.setBounds(bounds); ink.setBounds(bounds); }

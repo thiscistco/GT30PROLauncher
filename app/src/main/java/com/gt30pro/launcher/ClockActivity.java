@@ -101,7 +101,7 @@ public class ClockActivity extends SwipeBackActivity {
         super.onCreate(state);
         doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         restoreStopwatch();
-        ui = new AppUi(this); AMBER=ui.ink; MUTED=ui.muted; ui.window(this);
+        ui = new AppUi(this,true); AMBER=ui.ink; MUTED=ui.muted; ui.window(this);
         if (state != null) {
             int savedTab=state.getInt("clock_tab",1); tab=savedTab>=0 && savedTab<=3 ? savedTab : 1;
             String[] saved=state.getStringArray("timer_draft"); if (saved != null && saved.length == 3) timerDraft=saved;
@@ -132,7 +132,7 @@ public class ClockActivity extends SwipeBackActivity {
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
         tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.CENTER);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
-        soft(tabsScroll,ui.card,true,true);
+        soft(tabsScroll,ui.card,false,true);
         LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.leftMargin=dp(8); barParams.rightMargin=dp(72);
         page.addView(tabsScroll,barParams);
         tabsScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> tabsScroll.post(() -> { alignBottomControls(); ensureActiveTabVisible(); }));
@@ -565,7 +565,15 @@ public class ClockActivity extends SwipeBackActivity {
         display.setAutoSizeTextTypeUniformWithConfiguration(12,maxTextSize,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         row.addView(display,new LinearLayout.LayoutParams(0,dp(48),1)); scroll.addView(row); content.addView(scroll); return row;
     }
-    private void addTimeAction(LinearLayout row,ImageButton button) { button.setBackgroundColor(Color.TRANSPARENT); timeIcon(button); button.setPadding(dp(8),dp(8),dp(8),dp(8)); row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48))); }
+    private void addTimeAction(LinearLayout row,ImageButton button) {
+        soft(button,ui.control,false,true); timeIcon(button); button.setPadding(dp(8),dp(8),dp(8),dp(8));
+        button.setOnFocusChangeListener((v,focused) -> {
+            GradientDrawable focus=null;
+            if(focused) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.ink); }
+            v.setForeground(focus);
+        });
+        row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48)));
+    }
     private void showTimer() {
         setFeatureTitle("TIMER");
         timerDisplay=text("00:00:00",36,AMBER); LinearLayout timerRow=timeRow(timerDisplay,240,36);

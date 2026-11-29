@@ -99,14 +99,14 @@ final class VoiceController {
         android.graphics.drawable.GradientDrawable bg;
         if(clock) {
             // Opaque raised surface: a top-left highlight plus the native elevation shadow.
-            int[] colors=lightInk ? new int[]{0xFF373737,0xFF151515} : new int[]{0xFFFFFCF4,0xFFDFD8CA};
+            int[] colors=lightInk ? new int[]{0xFF373737,0xFF151515} : new int[]{0xFFF4F4F4,0xFFD4D4D4};
             bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,colors);
         } else {
             bg=new android.graphics.drawable.GradientDrawable();
             bg.setColor(home ? android.graphics.Color.TRANSPARENT : lightInk ? 0xFF1E1B16 : 0xFFE9E2D4);
         }
         bg.setCornerRadius((home ? 12 : clock ? 18 : 36)*b.getResources().getDisplayMetrics().density);
-        if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? (clock ? 0xFFFFFFFF : 0xFF665342) : 0xFFC8BBAB);
+        if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? (clock ? 0xFFFFFFFF : 0xFF665342) : (clock ? 0xFFB8B8B8 : 0xFFC8BBAB));
         b.setBackground(bg); b.setSelected(mode==VoiceCommands.COMMAND);
         String label=mode==VoiceCommands.COMMAND ? "Hentikan perintah suara" : "Aktifkan perintah suara";
         String state=mode==VoiceCommands.TYPING ? ". Mode mengetik aktif" : "";

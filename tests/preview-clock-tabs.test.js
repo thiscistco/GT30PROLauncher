@@ -7,7 +7,7 @@ assert.equal(matches.length,4);
 for(let i=0;i<4;i++) { const [,attrs,name,content]=matches[i];assert.equal(name,names[i]);assert(attrs.includes(`aria-label="${labels[i]}"`));assert(attrs.includes(`title="${labels[i]}"`));assert(attrs.includes(`aria-pressed="${i===0}"`));assert(content.includes(`src="assets/${name==='world'?'module-clock.svg?v=1':`clock-${name}.svg?v=${name==='stopwatch'?4:3}`}"`));assert(content.includes(`<span class="clock-tab-label" aria-hidden="true">${labels[i]}</span>`)); }
 assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setText\(TAB_NAMES\[i\]\); titleIcon\.setImageResource\(TAB_ICONS\[i\]\)/);
 assert.match(java,/label\.setVisibility\(active \? View\.VISIBLE : View\.INVISIBLE\)/);assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
-assert.match(java,/soft\(tabsScroll,ui\.card,true,true\)/); assert.match(java,/item\.setOnFocusChangeListener/);
+assert.match(java,/soft\(tabsScroll,ui\.card,false,true\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(item,ui\.control,active,!active\)/);
 assert.match(html,/clock-tabs button:first-child \{ margin-left:auto/);assert.match(html,/clock-tabs button:last-child \{ margin-right:auto/);
 // Fixed footprints and reserved label space keep the icon positions stable when switching tabs.

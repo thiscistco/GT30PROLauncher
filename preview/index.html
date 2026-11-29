@@ -631,6 +631,8 @@
     color-scheme:dark; --app-bg:#000000; --app-card:#10100e; --app-text:#f7f3e8; --app-muted:#c6beb0;
     --app-control:#1e1b16; --app-border:#665342; --app-selected:#ffb000; --app-selected-text:#1c1200; --app-event:#181510; --app-accent:#ffb000; --app-red:#ff625a;
   }
+  /* Reference-neutral e-paper surfaces are scoped to Clock only. */
+  #clockPage:not([data-theme="dark"]) { --app-bg:#e5e5e5; --app-card:#e5e5e5; --app-text:#242424; --app-muted:#555555; --app-control:#e5e5e5; --app-border:#b8b8b8; --app-event:#e5e5e5; }
   .app-top { display:flex; align-items:center; gap:2mm; margin-bottom:2mm; }
   .app-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:800 3.6mm 'Doto', monospace; }
   .app-back, .app-theme-button, .app-theme-option { display:grid; place-items:center; flex:none; width:7.62mm; height:7.62mm; padding:0; border:0; border-radius:2.5mm; background:transparent; color:var(--app-text); font:800 4mm 'Doto', monospace; cursor:pointer; }
@@ -695,7 +697,7 @@
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); --clock-content-half:max(10.16mm, min(calc(43cqw - 1.032mm), calc(43cqh - 26.961mm))); }
   /* Clock uses opaque surfaces in both themes. */
   #clockPage[data-theme="dark"] { --app-border:#fff; }
-  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; border-radius:32%; background:linear-gradient(135deg,#fffcf4,#dfd8ca); box-shadow:.9mm .9mm 2mm #8e84745c, -.9mm -.9mm 2mm #ffffffbf; }
+  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; border-radius:32%; border-color:#b8b8b8; background:linear-gradient(135deg,#f4f4f4,#d4d4d4); box-shadow:.9mm .9mm 2mm #5e60645c, -.9mm -.9mm 2mm #ffffffbf; }
   .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; background:linear-gradient(135deg,#373737,#151515); box-shadow:.9mm .9mm 2mm #000c, -.7mm -.7mm 2mm #ffffff24; }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
@@ -855,21 +857,21 @@
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
   .clock-time-scroll, .clock-wheel-scroll { overflow-x:auto; scrollbar-width:thin; }
   .clock-wheel-scroll .alarm-wheels { min-width:34.3mm; }
-  .clock-time-row { display:flex; align-items:center; box-sizing:border-box; padding:0; }
-  .timer-time-row { min-width:38.1mm; } .stopwatch-time-row { min-width:44.45mm; }
+  .clock-time-row { display:flex; align-items:center; gap:.635mm; box-sizing:border-box; padding:.635mm; }
+  .timer-time-row { min-width:40.64mm; } .stopwatch-time-row { min-width:47.625mm; }
   #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:1px solid var(--app-border); background:var(--app-card); white-space:nowrap; font-variant-numeric:tabular-nums; }
   #previewTimerDisplay { font-size:4.4mm; } #previewStopwatchDisplay { font-size:3.3mm; }
   #clockPage #previewTimerDisplay { min-width:9ch; } #clockPage #previewStopwatchDisplay { min-width:13ch; }
-  #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:1.27mm; background:transparent; border:0; box-shadow:none; }
+  #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:1.27mm; }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { width:5.08mm; height:5.08mm; }
   /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */
-  #clockPage { --clock-raised:-1.2px -1.2px 4px #ffffffc9, 2px 2px 5px #968b7970; --clock-inset:inset 2px 2px 4px #9e938666, inset -2px -2px 4px #ffffffd6; --clock-icon-shadow:drop-shadow(1px 1px 1px #9e9386aa) drop-shadow(-1px -1px 1px #fff); }
+  #clockPage { --clock-raised:-2px -2px 5px #ffffffd9, 3px 3px 6px #5e606480; --clock-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; --clock-icon-shadow:drop-shadow(1px 1px 1px #8a8c90aa) drop-shadow(-1px -1px 1px #fff); }
   #clockPage[data-theme="dark"] { --clock-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
   #clockPage .clock-hud { box-shadow:var(--clock-inset); }
   #clockPage .clock-hud-face { filter:var(--clock-icon-shadow); }
   #clockPage .clock-hud-inner { filter:var(--clock-icon-shadow); }
-  #clockPage .clock-tabs { background:var(--app-card); box-shadow:var(--clock-inset); }
-  #clockPage[data-theme="dark"] .clock-tabs { background:var(--app-card); box-shadow:var(--clock-inset); }
+  #clockPage .clock-tabs { background:var(--app-card); box-shadow:var(--clock-raised); }
+  #clockPage[data-theme="dark"] .clock-tabs { background:var(--app-card); box-shadow:var(--clock-raised); }
   #clockPage .clock-tabs button { background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage .clock-tabs button.active { background:var(--app-control); box-shadow:var(--clock-inset); border:0; }
   #clockPage .clock-tabs button:focus-visible { outline:2px solid var(--app-text); outline-offset:-2px; }
@@ -883,7 +885,9 @@
   #clockPage .clock-display, #clockPage .alarm-wheels::before, #clockPage select { box-shadow:var(--clock-inset); }
   #clockPage .alarm-switch-track { box-shadow:var(--clock-inset); }
   #clockPage .alarm-switch-track::after { box-shadow:var(--clock-raised); }
-  #clockPage .clock-time-row .clock-control { background:transparent; border:0; box-shadow:none; }
+  #clockPage .clock-time-row .clock-control { background:var(--app-control); border:1px solid var(--app-border); box-shadow:var(--clock-raised); }
+  #clockPage .clock-time-row .clock-control:active { box-shadow:var(--clock-inset); }
+  #clockPage .clock-time-row .clock-control:focus-visible { outline:2px solid var(--app-text); outline-offset:-2px; }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { filter:var(--clock-icon-shadow); }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {

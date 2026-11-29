@@ -305,3 +305,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - FAB Jam berbentuk squircle; empat tab memakai slot ikon, label, ukuran dan jarak yang konsisten.
 - Daftar kota, bingkai HUD dan bingkai navigasi cekung; lingkaran luar HUD cembung pada kedua tema.
+
+### Jam v0.1.238
+
+- Bingkai navigasi cembung; tab aktif tetap cekung sebagai penanda. Tema terang Jam memakai abu-abu netral seperti referensi untuk menonjolkan bayangan.
+- Kontrol waktu Timer dan Stopwatch memakai tombol cembung, dengan umpan balik cekung saat ditekan. Tema gelap dan warna homescreen dipertahankan.

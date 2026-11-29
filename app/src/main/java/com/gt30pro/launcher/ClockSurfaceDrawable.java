@@ -32,7 +32,7 @@ final class ClockSurfaceDrawable extends Drawable {
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); p.setColorFilter(filter);
         float blur=Math.max(1f,3f*density), offset=1.6f*density;
         int light=dark ? 0x664f4f4f : 0xCCFFFFFF;
-        int shadow=dark ? 0xCC000000 : 0x66928777;
+        int shadow=dark ? 0xCC000000 : 0x805E6064;
         if (!recessed) {
             p.setColor(color); p.setShadowLayer(blur,-offset,-offset,light); canvas.drawRoundRect(area,radius,radius,p);
             p.setShadowLayer(blur,offset,offset,shadow); canvas.drawRoundRect(area,radius,radius,p);
@@ -44,12 +44,12 @@ final class ClockSurfaceDrawable extends Drawable {
             hole.addRoundRect(area,radius,radius,Path.Direction.CW);
             Path clip=new Path(); clip.addRoundRect(area,radius,radius,Path.Direction.CW);
             int save=canvas.save(); canvas.clipPath(clip);
-            p.setColor(dark ? Color.BLACK : 0xFF938A7B); p.setShadowLayer(blur,offset,offset,shadow); canvas.drawPath(hole,p);
+            p.setColor(dark ? Color.BLACK : 0xFF8A8C90); p.setShadowLayer(blur,offset,offset,shadow); canvas.drawPath(hole,p);
             p.setColor(dark ? 0xFF4F4F4F : Color.WHITE); p.setShadowLayer(blur,-offset,-offset,light); canvas.drawPath(hole,p);
             p.clearShadowLayer(); canvas.restoreToCount(save);
         }
         if(outline) {
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f,density)); p.setColor(dark ? Color.WHITE : 0xFFCEC3B1);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f,density)); p.setColor(dark ? Color.WHITE : 0xFFB8B8B8);
             canvas.drawRoundRect(area,radius,radius,p);
         }
     }
