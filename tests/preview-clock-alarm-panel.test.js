@@ -11,7 +11,7 @@ assert(bounds('previewCities').includes('max(1.2mm, calc(50cqw - var(--clock-con
 assert(java.includes('ClockLayout.overlayInset(inset,density)'));
 assert.match(java,/chooserParams\.setMargins\(margin,panelTop,margin,bottom\)/);
 assert.match(java,/editorParams\.setMargins\(margin,panelTop,margin,bottom\)/);
-assert.match(java,/editorScrollParams\.setMargins\(dp\(8\),dp\(64\),dp\(8\),dp\(8\)\)/);
+assert.match(java,/editorScrollParams\.setMargins\(dp\(8\),dp\(64\),dp\(8\),dp\(4\)\)/);
 assert(html.includes('class="city-chooser-scroll alarm-editor-scroll"'));
 assert(html.includes('id="previewAlarmClose" type="button" aria-label="Tutup pengaturan alarm"'));
 assert(java.includes('alarmCloseButton.requestFocus()') && java.includes('alarmAddButton.requestFocus()'));
