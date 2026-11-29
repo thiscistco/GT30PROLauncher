@@ -16,13 +16,13 @@ for(const id of ['previewCitiesButton','previewAddAlarm','previewTimerStart','pr
 }
 assert(html.includes('class="alarm-option alarm-vibrate clock-compact"'));
 assert(html.includes(':not(.clock-compact):active { box-shadow:var(--clock-inset)'));
-const helper=java.match(/private void compactSurface\(View button\) \{([\s\S]*?)\n    \}/)[1];
+const helper=java.match(/private void compactSurface\(View button,int inset\) \{([\s\S]*?)\n    \}/)[1];
 assert(helper.includes('button.setForeground(null)'));
 assert(helper.includes('button.setStateListAnimator(null)') && helper.includes('button.setElevation(0f)') && helper.includes('button.setTranslationZ(0f)'));
 assert(helper.includes('button.setBackgroundTintList(null)'));
 assert(helper.includes('bg(ui.control,true,true)') && !helper.includes('bg(ui.selected'));
 assert(helper.includes('focused && !v.isInTouchMode()'));
 assert(helper.includes('setOnFocusChangeListener'));
-assert(helper.includes('new android.graphics.drawable.InsetDrawable(focus,dp(9))'));
+assert(helper.includes('new android.graphics.drawable.InsetDrawable(focus,inset+dp(4))'));
 assert(java.includes('compactFeatureButton(add)') && java.includes('compactFeatureButton(choose)') && java.includes('compactFeatureButton(button); timeIcon(button)'));
 console.log('Compact clock buttons: one visible plate, plate-aligned focus and unchanged touch targets OK');

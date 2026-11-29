@@ -21,7 +21,7 @@ assert.match(html,/#clockPage \.clock-tabs \{[^}]*background:transparent; border
 assert.match(activity,/tabsScroll\.setBackgroundColor\(Color\.TRANSPARENT\)/);
 assert.match(html,/#clockPage :is\(#previewCitiesButton,\.clock-alarm-add,\.clock-time-row \.clock-control\):active::before \{ box-shadow:var\(--clock-inset\)/);
 assert.match(html,/#clockPage :is\(#previewCitiesButton,\.clock-alarm-add,\.clock-time-row \.clock-control\):focus-visible::before/);
-assert.match(activity,/button\.setOnFocusChangeListener\([\s\S]*?v\.setForeground\(focus==null \? null : new android\.graphics\.drawable\.InsetDrawable\(focus,dp\(9\)\)\)/);
+assert.match(activity,/button\.setOnFocusChangeListener\([\s\S]*?v\.setForeground\(focus==null \? null : new android\.graphics\.drawable\.InsetDrawable\(focus,inset\+dp\(4\)\)\)/);
 assert.match(html,/#clockPage\[data-theme="dark"\] \{ --clock-shadow-dark:#000;[^}]*--clock-raised:/);assert.match(html,/\.clock-tabs button:focus-visible/);assert(!html.includes('backdrop-filter:blur'));assert(!activity.includes('iconGlass('));
 // WCAG contrast for the existing text and selected accent palettes remains strong.
 function contrast(a,b){const l=x=>{let c=x.match(/[\da-f]{2}/gi).map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};const x=l(a),y=l(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}

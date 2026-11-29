@@ -303,8 +303,8 @@ public class ClockActivity extends SwipeBackActivity {
             FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(28),dp(28),Gravity.CENTER); item.addView(tabIcon,iconSlot);
             item.setOnFocusChangeListener((v,focused) -> {
                 GradientDrawable focus=null;
-                if(focused && !active) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.dark ? Color.WHITE : ui.ink); }
-                v.setForeground(focus);
+                if(focused && !active && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.dark ? Color.WHITE : ui.ink); }
+                v.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(4)));
             });
             item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active);
@@ -439,11 +439,12 @@ public class ClockActivity extends SwipeBackActivity {
     private void compactFeatureButton(ImageButton button) {
         compactSurface(button); button.setPadding(dp(16),dp(16),dp(16),dp(16));
     }
-    private void compactSurface(View button) {
+    private void compactSurface(View button) { compactSurface(button,dp(5)); }
+    private void compactSurface(View button,int inset) {
         StateListDrawable states=new StateListDrawable();
-        states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),dp(5)));
-        states.addState(new int[]{android.R.attr.state_selected},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),dp(5)));
-        states.addState(new int[]{},new android.graphics.drawable.InsetDrawable(bg(ui.control,false,true),dp(5)));
+        states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),inset));
+        states.addState(new int[]{android.R.attr.state_selected},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),inset));
+        states.addState(new int[]{},new android.graphics.drawable.InsetDrawable(bg(ui.control,false,true),inset));
         // The platform ImageButton style can add a second elevation shadow around
         // the 48dp hit area. The drawable is the only visible plate/shadow.
         button.setStateListAnimator(null); button.setElevation(0f); button.setTranslationZ(0f);
@@ -452,7 +453,7 @@ public class ClockActivity extends SwipeBackActivity {
             GradientDrawable focus=null;
             if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.ink); }
             // Draw the focus ring on the compact plate rather than a second outer frame.
-            v.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(9)));
+            v.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,inset+dp(4)));
         });
     }
     private void updateSoundDescription() {
@@ -524,14 +525,19 @@ public class ClockActivity extends SwipeBackActivity {
             daySlot.addView(chip,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER));
             daySlot.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
                 int width=Math.min(dp(48),Math.max(0,r-l));
-                if(chip.getLayoutParams().width!=width || chip.getLayoutParams().height!=width) { chip.getLayoutParams().width=width; chip.getLayoutParams().height=width; chip.requestLayout(); }
+                if(chip.getLayoutParams().width!=width || chip.getLayoutParams().height!=width) {
+                    chip.getLayoutParams().width=width; chip.getLayoutParams().height=width;
+                    compactSurface(chip,ClockShadowGeometry.dayInset(width,getResources().getDisplayMetrics().density)); chip.requestLayout();
+                }
             });
             Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; daySlot.setSelected(selected); daySlot.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
             daySlot.setOnClickListener(v -> { days[0]^=1<<day; refresh.run(); });
             daySlot.setOnFocusChangeListener((v,focused) -> {
                 GradientDrawable focus=null;
                 if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(8)); focus.setStroke(dp(2),ui.ink); }
-                chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(9)));
+                int width=chip.getLayoutParams().width, outer=ClockShadowGeometry.dayInset(width,getResources().getDisplayMetrics().density);
+                int inner=Math.round(ClockShadowGeometry.inset(getResources().getDisplayMetrics().density,width-2*outer,width-2*outer));
+                chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,outer+inner));
             });
             refresh.run();
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); dayRow.addView(daySlot,params);
