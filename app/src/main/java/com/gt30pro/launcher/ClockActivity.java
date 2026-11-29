@@ -273,17 +273,13 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private void addSpace(LinearLayout box, int dp) { android.view.View v = new android.view.View(this); box.addView(v, new LinearLayout.LayoutParams(1, dp(dp))); }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
-    private void addTabSpacer() {
-        android.widget.Space spacer=new android.widget.Space(this); spacer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        tabs.addView(spacer,new LinearLayout.LayoutParams(0,1,1));
-    }
     private void showTab(int selected) {
         if(cityChooser!=null) closeCityChooser(false);
         saveTimerDraft(); timerHours = null; timerMinutes = null; timerSeconds = null;
         hud.setEditorOpen(true);
         tab = selected; tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerDisplay = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
         for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i].toUpperCase(Locale.ROOT)); titleIcon.setImageResource(TAB_ICONS[i]); break; }
-        // Keep the first plate aligned to the frame; distribute remaining space between tabs.
+        // Keep 56dp targets adjacent; their inset plates retain a small visual gap.
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;
             FrameLayout item=new FrameLayout(this); item.setFocusable(true);
@@ -300,10 +296,9 @@ public class ClockActivity extends SwipeBackActivity {
             });
             item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active);
-            item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot*2).requestFocus(); });
+            item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot).requestFocus(); });
             tabs.addView(item,new LinearLayout.LayoutParams(dp(56),dp(56)));
             if(active) tabs.post(() -> { if(tab==selected && item.getParent()==tabs) ensureActiveTabVisible(); });
-            if(i<TAB_NAMES.length-1) addTabSpacer();
         }
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
         featureHeader.removeAllViews(); featureHeader.setVisibility(selected != 0 ? View.VISIBLE : View.GONE);

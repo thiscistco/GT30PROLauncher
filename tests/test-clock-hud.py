@@ -29,7 +29,7 @@ assert 'ClockSurfaceDrawable.drawPlate(canvas,frame,corner,card,dark,true,densit
 assert 'RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap)' in hud
 assert '.clock-hud { position:absolute; inset:1.2mm;' in html and 'background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm' in html
 assert 'container-type:size' in html and '100cqh - 62.7mm' in html
-assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:space-between' in html
+assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start' in html
 assert 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html
 assert 'soft(display,ui.card,true,true)' in clock and 'timeRow(timerDisplay,240,36)' in clock and 'timeRow(stopwatchDisplay,280,32)' in clock
 assert 'setContentDescription("Jam " + value)' in hud

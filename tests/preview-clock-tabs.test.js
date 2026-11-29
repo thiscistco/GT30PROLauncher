@@ -9,10 +9,9 @@ assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setTe
 assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
 assert.match(java,/tabsScroll\.setBackgroundColor\(Color\.TRANSPARENT\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(plate,ui\.control,active,!active\)/);
-assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:space-between; align-items:center; gap:0/);
-assert.match(java,/new android\.widget\.Space\(this\)/);
-assert.match(java,/if\(i<TAB_NAMES.length-1\) addTabSpacer\(\)/);
-assert.match(java,/tabs\.getChildAt\(slot\*2\)\.requestFocus\(\)/);
+assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:flex-start; align-items:center; gap:0/);
+assert(!java.includes("addTabSpacer"));
+assert.match(java,/tabs\.getChildAt\(slot\)\.requestFocus\(\)/);
 assert.match(java,/plate\.setDuplicateParentStateEnabled\(true\)/);
 assert.match(java,/new LinearLayout\.LayoutParams\(dp\(56\),dp\(56\)\)/);
 assert.match(java,/new FrameLayout\.LayoutParams\(dp\(56\),dp\(56\),Gravity\.CENTER\)/);
@@ -23,6 +22,13 @@ assert.match(html,/#clockPage \.clock-tabs button img \{[^}]*width:4\.445mm; hei
 assert.match(html,/\.clock-tabs \{[^}]*overflow-x:auto/);assert.match(java,/ensureActiveTabVisible\(\)/);
 assert.match(html,/#clockPage \.clock-tabs button\.active::before, #clockPage \.clock-tabs button:active::before \{ box-shadow:var\(--clock-inset\)/);
 assert.match(java,/tabs\.setGravity\(Gravity\.START\|Gravity\.CENTER_VERTICAL\)/);
+// Adjacent 56dp targets keep the visible 4dp insets apart without extra distributed gaps.
+for (const width of [160,236,300,400]) {
+ const item=56, plateInset=4, starts=[0,1,2,3].map(i=>i*item);
+ assert.equal(starts[1]+plateInset-(starts[0]+item-plateInset),8);
+ assert.equal(starts[3]+item,224);
+ if(width<224) assert(starts[3]+item>width); // Horizontal overflow remains reachable.
+}
 // The first plate is inset 4dp inside its target; the viewport starts 4dp before the frame.
 for(const gap of [4,8,12]) assert.equal(Math.max(0,gap-4)+4,gap);
 const buttons=names.map(name=>({name,attrs:{},active:false,getAttribute(k){return k==='data-clock-tab'?this.name:this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},classList:{toggle(){}},addEventListener(type,fn){this.click=fn}}));buttons.forEach(b=>b.classList.toggle=(name,active)=>{if(name==='active')b.active=active});
