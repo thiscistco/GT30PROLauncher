@@ -302,7 +302,7 @@
   .screen:has([data-theme="dark"]:not([hidden])) .app-voice-fab img { filter:brightness(0) invert(1); }
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
-  .super-weather svg { width: 8mm; height: 8mm; top: 50%; transform:translateY(-50%); left: calc(50% - 4mm); }
+  .super-weather svg { width:min(60%, 8mm); height:min(60%, 8mm); top:50%; left:50%; transform:translate(-50%,-50%); }
   .weather-widget:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
   .weather-refresh { border: 1px solid #856a48; border-radius: 8px; background: #34302b; color: #f5e1c4; font: 700 12px Doto, monospace; padding: 9px 11px; cursor: pointer; }
   .phone-row { display: flex; align-items: stretch; }
@@ -356,7 +356,7 @@
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
-  .super-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; margin-top: 5mm; }
+  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; margin-top: 5mm; }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
   .super-star { color:var(--app-accent); }
@@ -373,7 +373,7 @@
   .super-page:not(:has(#previewSettings:not([hidden]))) { touch-action:none; }
   .super-icon-button { width: 100%; height: 12mm; display: grid; place-items: center;
     border: 0; border-radius: 3mm; background: transparent; color: #fff; cursor: pointer; }
-  .super-icon-button img { display: block; width: 8mm; height: 8mm; }
+  .super-icon-button img { display:block; width:min(60%, 8mm); height:auto; aspect-ratio:1; }
   .super-icon-button:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
   .clock-led { cursor: pointer; }
   .clock-led::before {
@@ -874,7 +874,7 @@
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage) :is(.app-back,.app-theme-button,.app-theme-option,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button:not(.tt-time),.tt-add-row,#ttAddEmpty,.super-suggestions button,.settings-theme-row button) { box-shadow:var(--soft-raised); }
   :is(#superPage,#drawerPage) :is(.app-back,.app-theme-button) { background:var(--app-control); }
-  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:2mm; width:calc(100% - 4mm); height:calc(100% - 4mm); border:1px solid var(--app-border); border-radius:3mm; background:var(--app-control); box-shadow:var(--soft-raised); }
+  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:1mm; width:calc(100% - 2mm); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
   #superPage :is(.super-icon-button,.super-weather):active { box-shadow:var(--soft-inset); }
   :is(#superPage,#drawerPage,#notesPage,#timetablePage) :is(input:not([type="checkbox"]),textarea,select) { box-shadow:var(--soft-inset); }
   #weatherPage :is(.weather-hour,.weather-daily-row) { background:var(--app-card); border-radius:2mm; }
@@ -1737,7 +1737,7 @@
     }, 50);
   })();
 </script>
-<script src="super-reorder.js?v=1"></script>
+<script src="super-reorder.js?v=2"></script>
 <script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>

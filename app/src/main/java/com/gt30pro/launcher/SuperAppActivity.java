@@ -105,7 +105,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     private void sizeGridCells(GridLayout grid) {
         int width = grid.getWidth();
         if (width <= 0) return;
-        int cellWidth = Math.max(1, width / 4);
+        int cellWidth = Math.max(1, width / grid.getColumnCount());
         for (int i = 0; i < grid.getChildCount(); i++) {
             View child = grid.getChildAt(i);
             GridLayout.LayoutParams params = (GridLayout.LayoutParams) child.getLayoutParams();
@@ -113,10 +113,9 @@ public class SuperAppActivity extends SwipeBackActivity {
                 params.width = cellWidth; params.height = cellWidth;
                 child.setLayoutParams(params);
             }
-            if (child instanceof ImageButton) {
-                int pad=Math.max(0,(cellWidth-dp(50))/2);
-                child.setPadding(pad,pad,pad,pad);
-            }
+            // Scale both app and weather artwork to fit inside the square soft plate.
+            int pad=Math.max(Math.round(cellWidth*.22f), (cellWidth-dp(50))/2);
+            child.setPadding(pad,pad,pad,pad);
         }
     }
 

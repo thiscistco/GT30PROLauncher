@@ -60,7 +60,7 @@
     if(!e.altKey || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
     const item=e.target.closest('#superGrid > *'), list=items(), from=list.indexOf(item);
     if(from<0) return;
-    const delta=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:e.key==='ArrowUp'?-4:4;
+    const delta=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:e.key==='ArrowUp'?-6:6;
     const to=Math.max(0,Math.min(list.length-1,from+delta));
     if(from!==to) { grid.insertBefore(item,from<to?list[to].nextSibling:list[to]); save(); item.focus(); }
     e.preventDefault();
