@@ -6,7 +6,7 @@ const chooser=native.split('private void chooseWorldCities()')[1].split('private
 assert(!chooser.includes('HorizontalScrollView') && !chooser.includes('setMinimumWidth(dp(280))'));
 assert(chooser.includes('vertical.addView(list)') && chooser.includes('setEllipsize(TextUtils.TruncateAt.END)'));
 assert(native.includes('alarmListIndicator=new CityScrollIndicator(this,panelScroll,ui)'));
-assert(native.includes('alarmListIndicator.setVisibility(selected==0 ? View.VISIBLE : View.GONE)'));
+assert(native.includes('alarmListIndicator.setVisibility((selected==0 || selected==2) ? View.VISIBLE : View.GONE)'));
 assert(indicator.includes('if(maximum()<=0) return;') && indicator.includes('if(maximum()<=0) return false;'));
 assert(native.includes('Integer.bitCount(a.optInt("days") & 127)+" hari"'));
 for(const x of ['showAlarmInfo(a.optInt("id"),v)','Jangka waktu sampai alarm berbunyi: ','Pengulangan: ','ClockTime.countdown(when,now)','Tidak berulang','ClockAlarms.find(this,id)','getLong("snooze_"+id,0)']) assert(native.includes(x),x);

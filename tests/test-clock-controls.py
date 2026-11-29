@@ -64,7 +64,7 @@ assert html.index("row.appendChild(time);", html.index("var cityBox =")) < html.
 # Feature actions are in the top header; the HUD content has no duplicate title.
 assert 'header.addView(headerActionSlot' in java
 assert 'int panelTop=Math.max(0,Math.min(stage.getHeight(),top))' in java
-assert 'headerActionSlot.setVisibility((selected==0 || selected==1)' in java
+assert 'headerActionSlot.setVisibility((selected==0 || selected==1 || selected==2)' in java
 assert 'page.addView(tabsScroll,barParams)' in java
 assert 'setFeatureTitle(' not in java and 'clock-feature-header' not in html
 assert 'for(int i=0;i<laps.length();i++)' in java and "byId('previewLaps').appendChild(row)" in html

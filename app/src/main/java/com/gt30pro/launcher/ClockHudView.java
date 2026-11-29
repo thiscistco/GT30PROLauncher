@@ -34,6 +34,11 @@ final class ClockHudView extends View {
         setContentDescription("Jam " + value);
         invalidate();
     }
+    void setTimer(long remainingMs, boolean paused) {
+        long seconds=Math.max(0,(remainingMs+999)/1000);
+        value=String.format(Locale.US,"%02d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60);
+        second=(int)(seconds%60); setContentDescription((paused ? "Timer dijeda " : "Timer ")+value); invalidate();
+    }
     // Reserve space for navigation and an inline, scrollable feature panel.
     static float frameGap(int width, int height, float density) {
         return Math.min(8f*density, Math.min(width,height)*.05f);

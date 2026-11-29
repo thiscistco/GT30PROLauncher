@@ -20,7 +20,7 @@ try {
    send('pointerdown',a,1000);send('pointermove',b,1000+dt);send(cancel?'pointercancel':'pointerup',b,1000+dt+20);
   },start,end,duration,cancel);
   await swipe('#alarmHourWheel',160,135,500);const alarmSlow=Number(await page.$eval('#alarmHourWheel',e=>e.getAttribute('aria-valuenow')))-7;
-  await page.evaluate(()=>{document.getElementById('previewCancelAlarm').click();document.querySelector('[data-clock-tab=timer]').click();});
+  await page.evaluate(()=>{document.getElementById('previewCancelAlarm').click();document.querySelector('[data-clock-tab=timer]').click();document.getElementById('previewTimerAdd').click();});
   const geometry=await page.evaluate(()=>['timerHourWheel','timerMinuteWheel','timerSecondWheel'].map(id=>{let e=document.getElementById(id),r=e.getBoundingClientRect(),a=e.querySelector('.wheel-before').getBoundingClientRect(),b=e.querySelector('.wheel-value').getBoundingClientRect(),c=e.querySelector('.wheel-after').getBoundingClientRect();return {height:r.height,top:r.top,bottom:r.bottom,prev:(a.top+a.bottom)/2,selected:(b.top+b.bottom)/2,next:(c.top+c.bottom)/2,overflow:getComputedStyle(e).overflow,text:[...e.querySelectorAll('span')].map(x=>x.textContent),max:e.getAttribute('aria-valuemax')};}));
   for(const g of geometry){assert(Math.abs(g.height-alarmHeight)<.1);assert(Math.abs(g.prev-g.top)<.2 && Math.abs(g.next-g.bottom)<.2 && Math.abs(g.selected-(g.top+g.bottom)/2)<.2);assert.equal(g.overflow,'hidden');}
   const timerFrame=await measureFrame('#clockPage .clock-wheel-scroll .alarm-wheels');
@@ -38,16 +38,17 @@ try {
   // Test faster fling against the alarm using the same pointer sequence.
   await page.evaluate(()=>{document.querySelector('[data-clock-tab=alarm]').click();document.getElementById('previewAddAlarm').click();});
   await swipe('#alarmHourWheel',160,135,40);const alarmFast=Number(await page.$eval('#alarmHourWheel',e=>e.getAttribute('aria-valuenow')))-7;
-  await page.evaluate(()=>{document.getElementById('previewCancelAlarm').click();document.querySelector('[data-clock-tab=timer]').click();});
-  await swipe('#timerHourWheel',160,135,40);assert.equal(Number(await page.$eval('#timerHours',e=>e.value))-before,alarmFast,'fast swipe matches alarm');assert(alarmFast>alarmSlow, "faster fling advances further");
+  await page.evaluate(()=>{document.getElementById('previewCancelAlarm').click();document.querySelector('[data-clock-tab=timer]').click();document.getElementById('previewTimerAdd').click();});
+  await swipe('#timerHourWheel',160,135,40);assert.equal(Number(await page.$eval('#timerHours',e=>e.value)),alarmFast,'fast swipe matches alarm');assert(alarmFast>alarmSlow, "faster fling advances further");
   // Boundary behavior and three-digit hours.
   await page.focus('#timerHourWheel');let n=Number(await page.$eval('#timerHours',e=>e.value));for(let i=0;i<n;i++)await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowDown');
   assert.equal(await page.$eval('#timerHours',e=>e.value),'999');assert.deepEqual(await page.$$eval('#timerHourWheel span',es=>es.map(x=>x.textContent)),['998','999','00']);await page.keyboard.press('ArrowUp');assert.equal(await page.$eval('#timerHours',e=>e.value),'0');
   await page.focus('#timerMinuteWheel');await page.keyboard.press('ArrowDown');assert.equal(await page.$eval('#timerMinutes',e=>e.value),'59');await page.keyboard.press('ArrowUp');
   await page.focus('#timerSecondWheel');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>!document.getElementById('timerSecondWheel')._frame,{timeout:2000});assert.deepEqual(await page.$$eval('#timerSecondWheel span',es=>es.map(x=>x.textContent)),['02','03','04']);
+  await page.click('#previewTimerSave');await page.click('.timer-preset-select');
   await page.click('#previewTimerStart');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Jeda timer');await page.click('#previewTimerStart');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Lanjutkan timer');
-  await page.evaluate(()=>{document.querySelector('[data-clock-tab=world]').click();document.querySelector('[data-clock-tab=timer]').click();});assert.equal(await page.$eval('#timerSeconds',e=>e.value),'3');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Lanjutkan timer');
+  await page.evaluate(()=>{document.querySelector('[data-clock-tab=world]').click();document.querySelector('[data-clock-tab=timer]').click();});assert.equal(await page.$eval('.timer-preset-select',e=>e.getAttribute('aria-pressed')),'true');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Lanjutkan timer');
   await page.click('#previewTimerStart');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Jeda timer');await page.click('#previewTimerCancel');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Mulai timer');
  }
  console.log('Chromium: alarm/timer wheel geometry, slow/fast gestures, cancellation, wrap, animation and timer lifecycle');

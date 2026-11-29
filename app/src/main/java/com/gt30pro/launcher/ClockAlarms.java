@@ -98,7 +98,7 @@ final class ClockAlarms {
     }
     static void cancelTimer(Context c) {
         ((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(broadcast(c, TIMER_FIRE, 0));
-        prefs(c).edit().remove("timer_end").remove("timer_paused_ms").apply();
+        prefs(c).edit().remove("timer_end").remove("timer_paused_ms").remove("timer_hud").apply();
     }
     static void pauseTimer(Context c, long now) {
         long end=prefs(c).getLong("timer_end",0); if(end<=now) return;

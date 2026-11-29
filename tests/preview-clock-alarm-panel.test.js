@@ -2,10 +2,10 @@
 const fs=require('fs'),assert=require('assert');
 const html=fs.readFileSync('preview/index.html','utf8');
 const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
-assert(java.includes('headerActionSlot.setVisibility((selected==0 || selected==1)'));
+assert(java.includes('headerActionSlot.setVisibility((selected==0 || selected==1 || selected==2)'));
 assert(java.includes('int panelTop=Math.max(0,Math.min(stage.getHeight(),top))'));
 assert(!java.includes('setFeatureTitle(') && !html.includes('clock-feature-header'));
-const bounds=id=>html.match(new RegExp(`#${id}:not\\(\\[hidden\\]\\) \\{([^}]+)\\}`))[1].match(/inset:([^;]+);/)[1];
+const bounds=id=>html.match(new RegExp(`#${id}:not\\(\\[hidden\\]\\)(?:, [^{]+)? \\{([^}]+)\\}`))[1].match(/inset:([^;]+);/)[1];
 assert.equal(bounds('previewCities'),bounds('previewAlarmForm'));
 assert(bounds('previewCities').includes('max(1.2mm, calc(50cqw - var(--clock-content-half)))'));
 assert(java.includes('ClockLayout.overlayInset(inset,density)'));

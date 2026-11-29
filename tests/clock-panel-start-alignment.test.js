@@ -8,7 +8,7 @@ assert(java.includes('row.setMinimumHeight(dp(64)); soft(row,ui.card,true,true)'
 const timeRow=java.split('private LinearLayout timeRow(')[1].split('private void addTimeAction(')[0];
 for(const v of ['soft(display,ui.card,true,true)','row.addView(display,new LinearLayout.LayoutParams(0,dp(48),1))','scroll.addView(row); content.addView(scroll)']) assert(timeRow.includes(v),v);
 assert(java.includes('timeRow(stopwatchDisplay,280,32)'));
-assert(java.includes('wheelScroll.addView(frame); content.addView(wheelScroll)')); // timer now begins with the picker
+assert(java.includes('wheelScroll.addView(frame); alarmEditor.addView(wheelScroll)')); // picker is in the timer editor
 assert(html.includes('.clock-time-scroll { padding:1mm 0; margin-top:-1mm; }'));
 assert(html.includes('gap:.635mm; box-sizing:border-box; width:max-content; padding:0 1.1mm 1.1mm 0;'));
 assert(html.includes('height:7.62mm; margin:0; padding:.64mm;'));
