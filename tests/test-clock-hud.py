@@ -13,7 +13,7 @@ assert 'page.addView(tabsScroll,barParams)' in clock and 'stage.addView(tabsScro
 assert 'panelParams.bottomMargin=dp(16)' in clock and 'stage.addOnLayoutChangeListener' in clock
 assert 'ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true)' in clock
 assert 'hud.setEditorOpen(true)' in clock
-assert 'panelParams.topMargin=panelTop' in clock and 'headerTop+dp(48)' in clock
+assert 'panelParams.topMargin=panelTop' in clock and 'int panelTop=Math.max(0,Math.min(stage.getHeight(),top))' in clock
 assert 'panelScroll.setVisibility(View.VISIBLE)' in clock and 'else if (tab != 1) showTab(1); else super.onBackPressed();' in clock
 assert 'hud.setTime(Calendar.getInstance())' in clock and 'second != lastHudSecond' in clock
 assert 'handler.removeCallbacks(tick)' in clock and 'lastHudSecond=-1' in clock

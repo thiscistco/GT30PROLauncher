@@ -10,6 +10,16 @@ public class ClockLayoutTest {
         if(right!=43 || ClockLayout.fabRightMargin(right,372,372)!=right) throw new AssertionError("FAB right alignment/drift");
         if(ClockLayout.fabRightMargin(right,372,382)!=33) throw new AssertionError("FAB right realignment");
         if(ClockLayout.fabRightMargin(0,10,100)!=0) throw new AssertionError("FAB margin bounded");
+        // Visible compact action plate right edge coincides with the frame edge
+        // for multiple densities and short-window frame gaps.
+        for(float density : new float[]{.75f,1f,1.5f,2f,3f}) {
+            int target=Math.round(48*density),outer=Math.round(5*density);
+            int inner=Math.round(ClockShadowGeometry.inset(density,target-2*outer,target-2*outer));
+            for(float gap : new float[]{2*density,8*density}) {
+                int margin=ClockLayout.headerActionMargin(gap,density,target,outer);
+                if(margin+outer+inner!=Math.round(gap)) throw new AssertionError("header plate/frame alignment");
+            }
+        }
         // Panel tracks the visible circle (diameter .86 of dial), not the outer frame.
         if(ClockLayout.contentInset(400,300,1,8)!=71) throw new AssertionError("circle inset");
         if(ClockLayout.contentInset(400,160,1,8)!=131) throw new AssertionError("small circle inset");

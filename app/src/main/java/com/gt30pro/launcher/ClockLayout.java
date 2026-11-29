@@ -21,6 +21,12 @@ final class ClockLayout {
     static int chooserInset(int width,int height,float density,float frameGap) {
         return Math.max(0,Math.min(Math.round(frameGap+8f*density),Math.min(Math.max(0,width),Math.max(0,height))/4));
     }
+    // Header and stage have the same horizontal bounds. Include both the outer
+    // compact inset and the drawable inset to align the visible plate with HUD.
+    static int headerActionMargin(float frameGap,float density,int targetSize,int outerInset) {
+        int innerInset=Math.round(ClockShadowGeometry.inset(density,targetSize-2*outerInset,targetSize-2*outerInset));
+        return Math.round(frameGap)-outerInset-innerInset;
+    }
     // Reserve space for the floating button and its shadow; do not make a negative-width bar.
     static int navigationRightMargin(int stageWidth, int leftMargin, float stageRight, float fabLeft, int gap) {
         return Math.min(Math.max(0,stageWidth-leftMargin),Math.max(0,(int)Math.ceil(stageRight-fabLeft+gap)));

@@ -22,7 +22,7 @@ assert 'R.drawable.ic_module_settings' not in java and 'alarmOption(R.drawable.i
 assert 'id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia"' in html and '<span class="super-settings-icon"' not in html.split('id="clockPage"',1)[1].split('</section>',1)[0]
 assert "cityBox.querySelectorAll('input:checked').length>4" in html
 assert 'world-city-time { flex:1 1 0; min-width:0; text-align:right' in html
-assert '.clock-stage:has([data-clock-panel="world"]:not([hidden]))' in html
+assert "byId('previewCitiesButton').hidden = name !== 'world'" in html
 assert 'hud.setEditorOpen(true)' in java
 # Insets leave room for recessed borders/shadows; both columns shrink without collision.
 assert 'row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64))' in java
@@ -56,21 +56,18 @@ assert 'format.setTimeZone(TimeZone.getTimeZone(ZONES[index]))' in java and 'upd
 assert 'closeCityChooser(true)' in java and 'putString("cities",b.toString()).apply()' in java
 assert '.city-chooser-header { position:absolute; z-index:2;' in html
 assert '.city-chooser-scroll { position:absolute; inset:10.16mm 1.27mm 1.27mm; overflow:auto;' in html
-assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(9.45mm + var(--clock-dial-size)), 100cqh) max(1.2mm, calc(50cqw - var(--clock-content-half))) 2.54mm;' in html
+assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))) max(1.2mm, calc(50cqw - var(--clock-content-half))) 2.54mm;' in html
 assert 'overlayParams.setMargins(margin,chooserTop,margin,bottom)' in java
 assert 'chooserParams.setMargins(margin,panelTop,margin,bottom)' in java
 assert "time.className='clock-city-time'" in html and "timeZone:city[1]" in html
 assert html.index("row.appendChild(time);", html.index("var cityBox =")) < html.index("row.appendChild(label);", html.index("var cityBox ="))
-# World content remains scrollable below its pinned heading, with navigation outside the stage.
-assert 'stage.addView(featureHeader,headerParams)' in java
-assert 'headerTop+dp(48)' in java
-assert 'featureHeader.setVisibility(View.VISIBLE)' in java
+# Feature actions are in the top header; the HUD content has no duplicate title.
+assert 'header.addView(headerActionSlot' in java
+assert 'int panelTop=Math.max(0,Math.min(stage.getHeight(),top))' in java
+assert 'headerActionSlot.setVisibility((selected==0 || selected==1)' in java
 assert 'page.addView(tabsScroll,barParams)' in java
-assert 'setFeatureTitle("JAM")' in java and 'setFeatureTitle("TIMER")' in java and 'setFeatureTitle("STOPWATCH")' in java
+assert 'setFeatureTitle(' not in java and 'clock-feature-header' not in html
 assert 'for(int i=0;i<laps.length();i++)' in java and "byId('previewLaps').appendChild(row)" in html
-for name in ('world','alarm','timer','stopwatch'):
- assert f'data-clock-header="{name}"' in html
-assert 'clock-feature-header { display:none; position:absolute;' in html
 assert 'time.setGravity(Gravity.END)' in java and 'date.setGravity(Gravity.END)' in java
 assert 'lap.addView(lapLine("Total",formatElapsed(total)))' in java
 assert 'duration.setGravity(Gravity.END)' in java

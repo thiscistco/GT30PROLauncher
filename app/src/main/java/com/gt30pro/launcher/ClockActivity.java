@@ -63,7 +63,8 @@ public class ClockActivity extends SwipeBackActivity {
     private static final String[] DAYS = {"Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"};
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Typeface doto;
-    private LinearLayout content, tabs, featureHeader;
+    private LinearLayout content, tabs, header;
+    private FrameLayout headerActionSlot;
     private HorizontalScrollView tabsScroll;
     private FrameLayout stage;
     private ClockHudView hud;
@@ -119,7 +120,7 @@ public class ClockActivity extends SwipeBackActivity {
         page.setOnApplyWindowInsetsListener((v, insets) -> {
             v.setPadding(dp(20), dp(16) + insets.getSystemWindowInsetTop(), dp(20), dp(16) + insets.getSystemWindowInsetBottom()); return insets;
         });
-        LinearLayout header=ui.header(this, doto, "Jam");
+        header=ui.header(this, doto, "Jam");
         soft(header.getChildAt(0),ui.control,false,true);
         header.getChildAt(0).setOnClickListener(v -> onBackPressed());
         headerLabel=(TextView)header.getChildAt(1);
@@ -128,6 +129,8 @@ public class ClockActivity extends SwipeBackActivity {
         headerLabel.getLayoutParams().height=dp(48);
         titleIcon=new ImageView(this); titleIcon.setImageResource(R.drawable.ic_module_clock); titleIcon.setColorFilter(ui.ink); titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         titleIcon.setContentDescription(null); LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(36),dp(36)); iconParams.rightMargin=dp(8); header.addView(titleIcon,1,iconParams);
+        headerActionSlot=new FrameLayout(this);
+        header.addView(headerActionSlot,new LinearLayout.LayoutParams(dp(48),dp(48)));
         page.addView(header);
         stage = new FrameLayout(this); LinearLayout.LayoutParams stageParams=new LinearLayout.LayoutParams(-1,0,1); stageParams.bottomMargin=dp(24); page.addView(stage,stageParams);
         hud = new ClockHudView(this,ui,doto); stage.addView(hud,new FrameLayout.LayoutParams(-1,-1));
@@ -135,9 +138,6 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-1); panelParams.leftMargin=dp(8); panelParams.rightMargin=dp(8); panelParams.bottomMargin=dp(16);
         stage.addView(panelScroll,panelParams);
         content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(0, dp(8), 0, dp(20)); panelScroll.addView(content);
-        featureHeader=new LinearLayout(this); featureHeader.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout.LayoutParams headerParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); headerParams.leftMargin=dp(8); headerParams.rightMargin=dp(8);
-        stage.addView(featureHeader,headerParams);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { positionTabs(); stage.post(this::alignBottomControls); });
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
         tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
@@ -172,14 +172,14 @@ public class ClockActivity extends SwipeBackActivity {
         float density=getResources().getDisplayMetrics().density;
         int top=Math.round(ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density)
                 + ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true) + dp(4));
-        int headerTop=Math.max(0,Math.min(top,stage.getHeight()-dp(48)));
-        FrameLayout.LayoutParams headerParams=(FrameLayout.LayoutParams) featureHeader.getLayoutParams();
         int inset=ClockLayout.contentInset(stage.getWidth(),ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
-        if (headerParams.topMargin != headerTop || headerParams.leftMargin != inset || headerParams.rightMargin != inset) {
-            headerParams.topMargin=headerTop; headerParams.leftMargin=inset; headerParams.rightMargin=inset; featureHeader.setLayoutParams(headerParams);
-        }
+        // The action's plate is inset within its 48dp target. Align that visible
+        // right edge with the HUD frame, even when the frame gap shrinks.
+        LinearLayout.LayoutParams actionParams=(LinearLayout.LayoutParams)headerActionSlot.getLayoutParams();
+        int actionMargin=ClockLayout.headerActionMargin(ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density),density,dp(48),dp(5));
+        if(actionParams.rightMargin!=actionMargin) { actionParams.rightMargin=actionMargin; headerActionSlot.setLayoutParams(actionParams); }
         FrameLayout.LayoutParams panelParams=(FrameLayout.LayoutParams) panelScroll.getLayoutParams();
-        int panelTop=Math.min(stage.getHeight(),headerTop+dp(48));
+        int panelTop=Math.max(0,Math.min(stage.getHeight(),top));
         if (panelParams.topMargin != panelTop || panelParams.leftMargin != inset || panelParams.rightMargin != inset) {
             panelParams.topMargin=panelTop; panelParams.leftMargin=inset; panelParams.rightMargin=inset; panelScroll.setLayoutParams(panelParams);
         }
@@ -313,7 +313,8 @@ public class ClockActivity extends SwipeBackActivity {
             if(active) tabs.post(() -> { if(tab==selected && item.getParent()==tabs) ensureActiveTabVisible(); });
         }
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
-        featureHeader.removeAllViews(); featureHeader.setVisibility(View.VISIBLE);
+        headerActionSlot.removeAllViews(); headerActionSlot.setVisibility((selected==0 || selected==1) ? View.VISIBLE : View.GONE);
+        alarmAddButton=null; worldChooseButton=null;
         panelScroll.setVisibility(View.VISIBLE); panelScroll.scrollTo(0,0); positionTabs();
         if (selected == 0) showAlarms(); else if (selected == 1) showWorld(); else if (selected == 2) showTimer(); else if (selected == 3) showStopwatch();
         updateLive();
@@ -342,10 +343,9 @@ public class ClockActivity extends SwipeBackActivity {
         return b.toString();
     }
     private void showAlarms() {
-        setFeatureTitle("ALARM");
         ImageButton add=alarmOption(R.drawable.ic_calendar_add,"Tambah alarm",() -> editAlarm(null));
         compactFeatureButton(add); alarmAddButton=add;
-        featureHeader.addView(add,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        headerActionSlot.addView(add,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER));
 
         // Same stage bounds as the city chooser; editor remains scrollable on small screens.
         alarmOverlay=new FrameLayout(this); soft(alarmOverlay,ui.card,false,true); alarmOverlay.setClickable(true); alarmOverlay.setVisibility(View.GONE);
@@ -588,23 +588,11 @@ public class ClockActivity extends SwipeBackActivity {
         for (String s : saved.split(",")) try { int i=Integer.parseInt(s); if(i>=0 && i<selected.length) selected[i]=true; } catch(NumberFormatException ignored) { }
         return WorldCities.limit(selected,CITY_ORDER,MAX_WORLD_CITIES);
     }
-    // All HUD feature labels share the world-clock size and shrink only when space is tight.
-    private TextView featureLabel(String title) {
-        TextView label=text(title,26,AMBER); label.setSingleLine(true); label.setEllipsize(TextUtils.TruncateAt.END);
-        label.setGravity(Gravity.CENTER_VERTICAL);
-        label.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        return label;
-    }
-    private TextView setFeatureTitle(String title) {
-        TextView label=featureLabel(title);
-        featureHeader.addView(label,new LinearLayout.LayoutParams(0,dp(48),1)); return label;
-    }
     private void showWorld() {
-        TextView worldTitle=setFeatureTitle("JAM"); worldTitle.setPadding(0,0,dp(8),0);
         ImageButton choose=alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities);
         worldChooseButton=choose; choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         compactFeatureButton(choose);
-        featureHeader.addView(choose,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        headerActionSlot.addView(choose,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER));
         worldList = new LinearLayout(this); worldList.setOrientation(LinearLayout.VERTICAL); content.addView(worldList); lastWorldSecond=-1; updateWorld();
     }
     private void closeCityChooser(boolean restoreFocus) {
@@ -712,7 +700,6 @@ public class ClockActivity extends SwipeBackActivity {
         row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48)));
     }
     private void showTimer() {
-        setFeatureTitle("TIMER");
         timerDisplay=text("00:00:00",36,AMBER); LinearLayout timerRow=timeRow(timerDisplay,240,36);
         timerPlay=alarmOption(R.drawable.ic_clock_action_play,"Mulai timer",this::toggleTimer);
         addTimeAction(timerRow,timerPlay);
@@ -746,7 +733,6 @@ public class ClockActivity extends SwipeBackActivity {
     private long elapsed() { return swAccumulated + (swRunning ? SystemClock.elapsedRealtime()-swStarted : 0); }
     private String formatElapsed(long ms) { return String.format(Locale.US,"%02d:%02d:%02d.%03d",ms/3600000,(ms/60000)%60,(ms/1000)%60,ms%1000); }
     private void showStopwatch() {
-        setFeatureTitle("STOPWATCH");
         stopwatchDisplay=text(formatElapsed(elapsed()),32,AMBER); stopwatchDisplay.setTextScaleX(.85f); LinearLayout stopwatchRow=timeRow(stopwatchDisplay,280,32);
         addTimeAction(stopwatchRow,alarmOption(swRunning ? R.drawable.ic_clock_action_pause : R.drawable.ic_clock_action_play,swRunning ? "Jeda stopwatch" : "Mulai stopwatch",()->{
             if(swRunning){swAccumulated=elapsed();swRunning=false;}else{swStarted=SystemClock.elapsedRealtime();swRunning=true;} saveStopwatch();showTab(3);
