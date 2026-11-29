@@ -34,7 +34,7 @@ assert '.world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-
 assert 'name.title=city[0]' in html
 assert 'TextView city=text(CITIES[i],14,AMBER)' in java and '.world-city-name { flex:1; min-width:0; font-size:2.22mm;' in html
 assert 'choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE)' in java
-# The chooser is inset inside the HUD; time appears immediately before each switch.
+# The chooser is below the world header, inside the HUD; time precedes each switch.
 assert 'ClockLayout.chooserInset(stage.getWidth(),stage.getHeight()' in java
 assert 'scrollParams.topMargin=dp(56)' in java and 'overlay.addView(close,closeParams)' in java
 assert 'Gravity.TOP|Gravity.END' in java and 'list.setMinimumWidth(dp(280))' in java
@@ -43,7 +43,9 @@ assert 'format.setTimeZone(TimeZone.getTimeZone(ZONES[index]))' in java and 'upd
 assert 'closeCityChooser(true)' in java and 'putString("cities",b.toString()).apply()' in java
 assert '.city-chooser-header { position:absolute; z-index:2;' in html
 assert '.city-chooser-scroll { position:absolute; inset:8.89mm 1.27mm 1.27mm; overflow:auto;' in html
-assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:2.54mm;' in html
+assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(9.45mm + var(--clock-dial-size)), 100cqh) 2.54mm 2.54mm;' in html
+assert 'overlayParams.setMargins(margin,chooserTop,margin,margin)' in java
+assert 'chooserParams.setMargins(margin,panelTop,margin,margin)' in java
 assert "time.className='clock-city-time'" in html and "timeZone:city[1]" in html
 assert html.index("row.appendChild(time);", html.index("var cityBox =")) < html.index("row.appendChild(label);", html.index("var cityBox ="))
 # World content remains scrollable below its pinned heading, with navigation outside the stage.

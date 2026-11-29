@@ -35,8 +35,8 @@ assert 'iconGlass(' not in ui and 'iconGlass(' not in clock
 for activity in ('CalendarActivity','TimeTableActivity','WeatherActivity','NotesActivity'):
     assert 'iconGlass(' not in (java/(activity+'.java')).read_text(), activity
 assert 'iconGlass(' not in (java/'SuperAppActivity.java').read_text()
-assert 'button.setBackgroundColor(Color.TRANSPARENT)' in (java/'SuperAppActivity.java').read_text()
-assert 'button.setBackgroundColor(Color.TRANSPARENT)' in ui
+assert 'ui.soft(button,ui.control,false)' in (java/'SuperAppActivity.java').read_text()
+assert 'soft(button,control,false)' in ui
 assert 'chooseTheme(' not in ui
 calendar=(java/'CalendarActivity.java').read_text()
 assert 'chooseTheme(' not in calendar

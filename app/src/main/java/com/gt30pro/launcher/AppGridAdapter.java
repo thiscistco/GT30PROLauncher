@@ -18,6 +18,7 @@ public class AppGridAdapter extends BaseAdapter {
 
     private final LayoutInflater inflater;
     private final Typeface doto;
+    private final AppUi ui;
     private final List<AppInfo> all = new ArrayList<>();
     private List<AppInfo> shown = new ArrayList<>();
     private String query = "";
@@ -29,6 +30,7 @@ public class AppGridAdapter extends BaseAdapter {
 
     public AppGridAdapter(Context context) {
         inflater = LayoutInflater.from(context);
+        ui = new AppUi(context);
         doto = Typeface.createFromAsset(context.getAssets(), "fonts/Doto.ttf");
     }
 
@@ -63,6 +65,7 @@ public class AppGridAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         View view = convertView != null ? convertView : inflater.inflate(R.layout.item_app, parent, false);
         AppInfo info = shown.get(position);
+        ui.soft(view.findViewById(R.id.icon_plate),ui.control,false);
         ((ImageView) view.findViewById(R.id.icon)).setImageDrawable(info.icon);
         TextView label = view.findViewById(R.id.label);
         label.setTypeface(doto);

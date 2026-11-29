@@ -42,10 +42,10 @@ public class WeatherActivity extends SwipeBackActivity {
         TextView title = text("CUACA SAAT INI", 16, WHITE); header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         ImageButton refresh = new ImageButton(this); refresh.setImageResource(R.drawable.ic_weather_refresh);
         refresh.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); refresh.setPadding(dp(12),dp(12),dp(12),dp(12));
-        refresh.setBackground(ui.surface(this,ui.control)); refresh.setColorFilter(ui.ink); refresh.setContentDescription("Aktifkan / perbarui cuaca");
+        ui.soft(refresh,ui.control,false); refresh.setColorFilter(ui.ink); refresh.setContentDescription("Aktifkan / perbarui cuaca");
         refresh.setOnClickListener(v -> weather.requestFromUser()); header.addView(refresh,new LinearLayout.LayoutParams(dp(48),dp(48)));
         location = text("LOKASI SAAT INI · PERKIRAAN", 11, MUTED); add(page,location,0,4,0,0);
-        LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(dp(14),dp(14),dp(14),dp(14)); top.setBackground(ui.surface(this,ui.card)); top.setClipToOutline(true); add(page,top,0,14,0,0);
+        LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(dp(14),dp(14),dp(14),dp(14)); ui.soft(top,ui.card,false);  add(page,top,0,14,0,0);
         LinearLayout summary = new LinearLayout(this); summary.setOrientation(LinearLayout.VERTICAL);
         top.addView(summary,new LinearLayout.LayoutParams(0,-2,1));
         temperature=text("--°",48,ui.ink); summary.addView(temperature);
@@ -79,7 +79,7 @@ public class WeatherActivity extends SwipeBackActivity {
         int start=findHour(times,current.optString("time", ""));
         if (start < 0) add(details,text("Data per jam belum tersedia.",12,MUTED),0,12,0,0);
         else {
-            HorizontalScrollView hscroll=new HorizontalScrollView(this); hscroll.setHorizontalScrollBarEnabled(false); hscroll.setBackground(ui.surface(this,ui.card)); hscroll.setPadding(dp(4),dp(8),dp(4),dp(8));
+            HorizontalScrollView hscroll=new HorizontalScrollView(this); hscroll.setHorizontalScrollBarEnabled(false); ui.soft(hscroll,ui.card,false); hscroll.setPadding(dp(4),dp(8),dp(4),dp(8));
             LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); hscroll.addView(row);
             for (int i=start;i<Math.min(start+24,times.length());i++) {
                 LinearLayout column=new LinearLayout(this); column.setGravity(Gravity.CENTER); column.setOrientation(LinearLayout.VERTICAL);
@@ -97,7 +97,7 @@ public class WeatherActivity extends SwipeBackActivity {
         JSONObject daily=data.optJSONObject("daily"); JSONArray days=daily==null?null:daily.optJSONArray("time");
         if (days == null || days.length()==0) add(details,text("Data harian belum tersedia.",12,MUTED),0,12,0,0);
         else for(int i=0;i<Math.min(days.length(),7);i++) {
-            LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(8),0,dp(8),0);row.setBackground(ui.surface(this,ui.card));add(details,row,0,6,0,0);
+            LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(8),0,dp(8),0);ui.soft(row,ui.card,false);add(details,row,0,6,0,0);
             TextView date=text(dayOf(days.optString(i,""),i),13,WHITE);row.addView(date,new LinearLayout.LayoutParams(0,dp(42),1));date.setGravity(Gravity.CENTER_VERTICAL);
             row.addView(smallIcon(arrayInt(daily,"weather_code",i,-1),true),new LinearLayout.LayoutParams(dp(42),dp(42)));
             TextView rain=text(arrayNumber(daily,"precipitation_probability_max",i,"%"),11,MUTED);rain.setGravity(Gravity.CENTER);row.addView(rain,new LinearLayout.LayoutParams(dp(50),dp(42)));

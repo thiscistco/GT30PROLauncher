@@ -30,7 +30,7 @@ for(const [name,ids] of [['timer',['previewTimerDisplay','previewTimerStart','pr
 assert.match(java,/timeRow\(timerDisplay,240,36\)/);assert.match(java,/timeRow\(stopwatchDisplay,280,32\)/);
 assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
 assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert.match(html,/#clockPage #previewTimerDisplay \{ min-width:9ch/);assert.match(html,/#clockPage #previewStopwatchDisplay \{ min-width:13ch/);
-assert.match(java,/int navLeft=Math\.max\(0,Math\.round\(frameGap\)\)/);assert.match(java,/button\.setPadding\(dp\(8\),dp\(8\),dp\(8\),dp\(8\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
+assert.match(java,/int navLeft=Math\.max\(0,Math\.round\(frameGap\)-dp\(4\)\)/);assert.match(java,/button\.setPadding\(dp\(8\),dp\(8\),dp\(8\),dp\(8\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
 assert.match(html,/#previewTimerDisplay \{ font-size:4\.4mm; \} #previewStopwatchDisplay \{ font-size:3\.3mm/);
 // CSS face-radius formula must agree with the native .43 dial-size radius.
 for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {

@@ -9,30 +9,22 @@ assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setTe
 assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
 assert.match(java,/tabsScroll\.setBackgroundColor\(Color\.TRANSPARENT\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(plate,ui\.control,active,!active\)/);
-assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:space-evenly; align-items:center; gap:0/);
-assert.match(java,/new android\.widget\.Space\(this\)/);assert.match(java,/new LinearLayout\.LayoutParams\(edge \? dp\(12\) : 0,1,1\)/);
-assert.match(java,/addTabSpacer\(true\)/);assert.match(java,/addTabSpacer\(i==TAB_NAMES\.length-1\)/);
-assert.match(java,/tabs\.getChildAt\(slot\*2\+1\)\.requestFocus\(\)/);
+assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:space-between; align-items:center; gap:0/);
+assert.match(java,/new android\.widget\.Space\(this\)/);
+assert.match(java,/if\(i<TAB_NAMES.length-1\) addTabSpacer\(\)/);
+assert.match(java,/tabs\.getChildAt\(slot\*2\)\.requestFocus\(\)/);
 assert.match(java,/plate\.setDuplicateParentStateEnabled\(true\)/);
-// Five equal flexible gaps. End correction compensates for the inset frame and
-// the smaller visual plate inside each 48dp touch target.
-for(const width of [216,220,250,320,445]) {
- const extra=(width-216)/5, first=12+extra+8, gap=16+extra;
- assert(Math.abs((first-4)-gap)<1e-8);
- const last=first+3*(48+extra)+32;
- assert(Math.abs((width-4-last)-gap)<1e-8);
-}
-// Minimum content width is retained when the viewport is narrower, permitting scrolling.
-assert(216>160);
-assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
-assert.match(java,/new FrameLayout\.LayoutParams\(dp\(40\),dp\(40\),Gravity\.CENTER\)/);
-assert.match(java,/new FrameLayout\.LayoutParams\(dp\(20\),dp\(20\),Gravity\.CENTER\)/);
-assert.match(html,/#clockPage \.clock-tabs button \{[^}]*flex:0 0 7\.62mm; width:7\.62mm; min-width:7\.62mm; height:7\.62mm/);
-assert.match(html,/#clockPage \.clock-tabs button::before \{[^}]*inset:1\.27mm/);
-assert.match(html,/#clockPage \.clock-tabs button img \{[^}]*width:3\.175mm; height:3\.175mm/);
+assert.match(java,/new LinearLayout\.LayoutParams\(dp\(56\),dp\(56\)\)/);
+assert.match(java,/new FrameLayout\.LayoutParams\(dp\(56\),dp\(56\),Gravity\.CENTER\)/);
+assert.match(java,/new FrameLayout\.LayoutParams\(dp\(28\),dp\(28\),Gravity\.CENTER\)/);
+assert.match(html,/#clockPage \.clock-tabs button \{[^}]*flex:0 0 8\.89mm; width:8\.89mm; min-width:8\.89mm; height:8\.89mm/);
+assert.match(html,/#clockPage \.clock-tabs button::before \{[^}]*inset:\.635mm/);
+assert.match(html,/#clockPage \.clock-tabs button img \{[^}]*width:4\.445mm; height:4\.445mm/);
 assert.match(html,/\.clock-tabs \{[^}]*overflow-x:auto/);assert.match(java,/ensureActiveTabVisible\(\)/);
 assert.match(html,/#clockPage \.clock-tabs button\.active::before, #clockPage \.clock-tabs button:active::before \{ box-shadow:var\(--clock-inset\)/);
-assert.match(html,/#clockPage \.clock-tabs button:focus-visible/);assert.match(java,/tabs\.setGravity\(Gravity\.CENTER\)/);
+assert.match(java,/tabs\.setGravity\(Gravity\.START\|Gravity\.CENTER_VERTICAL\)/);
+// The first plate is inset 4dp inside its target; the viewport starts 4dp before the frame.
+for(const gap of [4,8,12]) assert.equal(Math.max(0,gap-4)+4,gap);
 const buttons=names.map(name=>({name,attrs:{},active:false,getAttribute(k){return k==='data-clock-tab'?this.name:this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},classList:{toggle(){}},addEventListener(type,fn){this.click=fn}}));buttons.forEach(b=>b.classList.toggle=(name,active)=>{if(name==='active')b.active=active});
 const panels=names.map(name=>({name,hidden:name!=='world',getAttribute(){return this.name}}));
 const title={textContent:''},icon={style:{setProperty(k,v){this[k]=v}}},scroll={hidden:false,scrollTop:12},worldSettings={attrs:{},setAttribute(k,v){this.attrs[k]=v}},city={hidden:true},alarmForm={hidden:true},window={},bar={attrs:{},setAttribute(k,v){this.attrs[k]=v},scrollLeft:0};

@@ -39,6 +39,14 @@ final class AppUi {
     GradientDrawable surface(Context c, int color) {
         GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(c,12)); d.setStroke(dp(c,1),border); return d;
     }
+    /** Clock-style soft surfaces for launcher-owned pages; never applied to home. */
+    void soft(View view, int color, boolean recessed) {
+        float density=view.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,true));
+        states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,true));
+        view.setLayerType(View.LAYER_TYPE_SOFTWARE,null); view.setBackground(states);
+    }
     void window(Activity activity) {
         activity.getWindow().setStatusBarColor(canvas); activity.getWindow().setNavigationBarColor(canvas);
         activity.getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
@@ -67,7 +75,7 @@ final class AppUi {
     private ImageButton icon(Activity a, int resource, String description) {
         ImageButton button = new ImageButton(a); button.setImageResource(resource); button.setColorFilter(ink);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER); button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12));
-        button.setBackgroundColor(Color.TRANSPARENT); button.setContentDescription(description); button.setTooltipText(description); return button;
+        soft(button,control,false); button.setContentDescription(description); button.setTooltipText(description); return button;
     }
     /** Same dot-matrix arrow and 48 dp touch target as Calendar. */
     ImageButton backButton(Activity a) {

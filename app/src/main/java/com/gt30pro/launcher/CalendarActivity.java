@@ -289,12 +289,12 @@ public class CalendarActivity extends SwipeBackActivity {
         view.setTypeface(doto); view.setFontVariationSettings("'wght' 800");
         return view;
     }
-    private GradientDrawable bg(int color) {
-        GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(12)); d.setStroke(dp(1), borderColor); return d;
+    private Drawable bg(int color) {
+        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,dark,false,true);
     }
     private TextView button(String label, Runnable click) {
         TextView v = text(label, 13, ink); v.setGravity(Gravity.CENTER); v.setMinHeight(dp(48));
-        v.setPadding(dp(8), dp(8), dp(8), dp(8)); v.setBackground(bg(controlColor));
+        v.setPadding(dp(8), dp(8), dp(8), dp(8)); v.setLayerType(View.LAYER_TYPE_SOFTWARE,null); v.setBackground(bg(controlColor));
         v.setOnClickListener(w -> click.run()); return v;
     }
     private void space(int height) { page.addView(new View(this), new LinearLayout.LayoutParams(1, dp(height))); }
@@ -366,7 +366,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if (event) marks[count++] = chosen ? (dark ? 0xFF795500 : 0xFFFFD335) : (dark ? 0xFFFFD335 : 0xFF795500);
         if (count == 0 && isToday) marks[count++] = borderColor;
         Drawable[] parts = new Drawable[count + 1];
-        GradientDrawable base = new GradientDrawable(); base.setColor(fill); base.setCornerRadius(dp(11)); parts[0] = base;
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen,true);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;
@@ -378,7 +378,7 @@ public class CalendarActivity extends SwipeBackActivity {
     private ImageButton actionIcon(int resource, String description, Runnable click) {
         ImageButton action = new ImageButton(this); action.setImageResource(resource); action.setColorFilter(ink);
         action.setScaleType(ImageView.ScaleType.FIT_CENTER); action.setPadding(dp(12),dp(12),dp(12),dp(12));
-        action.setBackground(bg(controlColor)); action.setContentDescription(description); action.setTooltipText(description);
+        action.setLayerType(View.LAYER_TYPE_SOFTWARE,null); action.setBackground(bg(controlColor)); action.setContentDescription(description); action.setTooltipText(description);
         action.setOnClickListener(v -> click.run()); return action;
     }
     private TextView singleLine(String value, int size, int color, boolean bold) {
@@ -402,7 +402,7 @@ public class CalendarActivity extends SwipeBackActivity {
             JSONObject entry=entries.optJSONObject(i); if(entry==null) continue;
             String kind=holidayKind(entry), name=entry.optString("name");
             LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(dp(12),dp(8),dp(12),dp(8)); row.setBackground(bg(eventColor));
+            row.setPadding(dp(12),dp(8),dp(12),dp(8)); row.setLayerType(View.LAYER_TYPE_SOFTWARE,null); row.setBackground(bg(eventColor));
             int kindColor = "libur".equals(entry.optString("type")) ? (dark ? 0xFFFF8279 : 0xFF85132A) : (dark ? 0xFFFFB35B : 0xFF743B00);
             row.addView(singleLine(kind + " · " + dateLabel(date),13,kindColor,true));
             row.addView(eventTitle(name));
@@ -427,14 +427,14 @@ public class CalendarActivity extends SwipeBackActivity {
         page.addView(top); space(8);
         LinearLayout root = page;
         LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(8),dp(8),dp(8),dp(8)); card.setBackground(bg(cardColor));
+        card.setPadding(dp(8),dp(8),dp(8),dp(8)); card.setLayerType(View.LAYER_TYPE_SOFTWARE,null); card.setBackground(bg(cardColor));
         root.addView(card); page = card;
         LinearLayout month = new LinearLayout(this) {
             @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(info); info.setClassName(android.widget.Button.class.getName());
             }
         };
-        month.setGravity(Gravity.CENTER_VERTICAL); month.setPadding(dp(12),0,dp(12),0); month.setBackground(bg(controlColor));
+        month.setGravity(Gravity.CENTER_VERTICAL); month.setPadding(dp(12),0,dp(12),0); month.setLayerType(View.LAYER_TYPE_SOFTWARE,null); month.setBackground(bg(controlColor));
         TextView monthText=text(MONTHS[selected.getMonthValue()-1],13,ink);
         monthText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); month.addView(monthText);
         ImageView todayIcon=new ImageView(this); todayIcon.setImageResource(R.drawable.ic_calendar_today); todayIcon.setColorFilter(ink);
@@ -447,7 +447,7 @@ public class CalendarActivity extends SwipeBackActivity {
         nav.addView(month,new LinearLayout.LayoutParams(-2,dp(48)));
         nav.addView(new View(this),new LinearLayout.LayoutParams(0,dp(1),1));
         ImageButton add = actionIcon(R.drawable.ic_calendar_add,"Tambah acara",this::addEvent);
-        add.setBackground(bg(controlColor)); nav.addView(add,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        add.setLayerType(View.LAYER_TYPE_SOFTWARE,null); add.setBackground(bg(controlColor)); nav.addView(add,new LinearLayout.LayoutParams(dp(48),dp(48)));
         page.addView(nav); space(8);
         MonthGrid grid = new MonthGrid(); page.addView(grid);
         if(calendarAnimation!=0 && android.animation.ValueAnimator.areAnimatorsEnabled()) {
@@ -485,7 +485,7 @@ public class CalendarActivity extends SwipeBackActivity {
                         col >= 5 || isHoliday ? (chosen ? selectedWeekend : weekend) : (chosen ? selectedText : ink));
                 number.setGravity(Gravity.CENTER);
                 number.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                number.setBackground(dayBackground(chosen ? selectionColor : day.equals(actualToday) ? todayColor : dayColor, day.equals(actualToday), chosen, isHoliday, isObservance, has));
+                number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayBackground(chosen ? selectionColor : day.equals(actualToday) ? todayColor : dayColor, day.equals(actualToday), chosen, isHoliday, isObservance, has));
                 item.addView(number, new FrameLayout.LayoutParams(dp(38), dp(38), Gravity.CENTER));
                 StringBuilder description = new StringBuilder(dateLabel(day));
                 for (int i = 0; i < dayHolidays.length(); i++) {
@@ -535,7 +535,7 @@ public class CalendarActivity extends SwipeBackActivity {
             }
             String type = e.optString("type", "");
             LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(12), dp(8), dp(12), dp(8)); row.setBackground(bg(eventColor));
+            row.setPadding(dp(12), dp(8), dp(12), dp(8)); row.setLayerType(View.LAYER_TYPE_SOFTWARE,null); row.setBackground(bg(eventColor));
             String details="";
             if (e.has("endDate")) {
                 String unit=e.optString("repeat","none");
@@ -652,13 +652,14 @@ public class CalendarActivity extends SwipeBackActivity {
         AlertDialog.Builder builder=dialog(); android.content.Context ctx=builder.getContext();
         LinearLayout form = new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL); form.setPadding(dp(20), dp(8), dp(20), dp(8));
         EditText title = new EditText(ctx); title.setTypeface(doto); title.setSingleLine(true); title.setHint("Nama acara"); title.setContentDescription("Nama acara");
-        title.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)}); formRow(form,"Nama acara",title);
+        title.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)}); new AppUi(this).soft(title,cardColor,true); title.setTextColor(ink); title.setHintTextColor(muted); title.setPadding(dp(12),dp(8),dp(12),dp(8)); formRow(form,"Nama acara",title);
         String[] types={"Pribadi","Pekerjaan","Keluarga","Lainnya"}; Spinner type=choices(ctx,types); type.setContentDescription("Jenis acara"); formRow(form,"Jenis acara",type);
         LocalDateTime[] values={selected.atTime(9,0),selected.atTime(10,0)};
         dateTimeFields(form,"Tanggal mulai",values,0); dateTimeFields(form,"Tanggal selesai",values,1);
         Spinner repeat=choices(ctx,new String[]{"Tidak","Harian","Mingguan","Bulanan","Tahunan","Khusus"}); repeat.setContentDescription("Ulangi"); formRow(form,"Ulangi",repeat);
         LinearLayout custom=new LinearLayout(this); custom.setGravity(Gravity.CENTER_VERTICAL);
         EditText interval=new EditText(ctx); interval.setInputType(InputType.TYPE_CLASS_NUMBER); interval.setText("1"); interval.setContentDescription("Interval pengulangan"); interval.setFilters(new InputFilter[]{new InputFilter.LengthFilter(3)});
+        new AppUi(this).soft(interval,cardColor,true); interval.setTextColor(ink); interval.setPadding(dp(8),dp(8),dp(8),dp(8));
         custom.addView(interval,new LinearLayout.LayoutParams(dp(52),-2));
         Spinner unit=choices(ctx,new String[]{"hari","minggu","bulan","tahun"}); unit.setContentDescription("Satuan pengulangan"); custom.addView(unit,new LinearLayout.LayoutParams(0,-2,1));
         LinearLayout customRow=new LinearLayout(this); customRow.setOrientation(LinearLayout.VERTICAL); formRow(customRow,"Setiap",custom); form.addView(customRow); customRow.setVisibility(View.GONE);
@@ -669,6 +670,7 @@ public class CalendarActivity extends SwipeBackActivity {
         int[] reminders={-1,0,10,60,1440}; Spinner reminder=choices(ctx,new String[]{"Tidak","Saat dimulai","10 menit","1 jam","1 hari","Khusus"}); reminder.setContentDescription("Pengingat"); formRow(form,"Pengingat",reminder);
         LinearLayout customReminder=new LinearLayout(this); customReminder.setGravity(Gravity.CENTER_VERTICAL);
         EditText reminderAmount=new EditText(ctx); reminderAmount.setInputType(InputType.TYPE_CLASS_NUMBER); reminderAmount.setText("1"); reminderAmount.setFilters(new InputFilter[]{new InputFilter.LengthFilter(3)}); reminderAmount.setContentDescription("Jumlah waktu pengingat");
+        new AppUi(this).soft(reminderAmount,cardColor,true); reminderAmount.setTextColor(ink); reminderAmount.setPadding(dp(8),dp(8),dp(8),dp(8));
         customReminder.addView(reminderAmount,new LinearLayout.LayoutParams(dp(52),-2));
         Spinner reminderUnit=choices(ctx,new String[]{"menit","jam","hari"}); reminderUnit.setContentDescription("Satuan waktu pengingat"); customReminder.addView(reminderUnit,new LinearLayout.LayoutParams(0,-2,1));
         LinearLayout reminderRow=new LinearLayout(this); reminderRow.setOrientation(LinearLayout.VERTICAL); formRow(reminderRow,"Sebelum",customReminder); form.addView(reminderRow); reminderRow.setVisibility(View.GONE);

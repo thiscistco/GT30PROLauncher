@@ -67,7 +67,7 @@ public class TimeTableActivity extends SwipeBackActivity {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(width==0?0:dp(width),height,width==0?1:0); p.setMargins(dp(1),dp(1),dp(1),dp(1)); row.addView(child,p);
     }
     private TextView box(String label,int size,int color,int bg) {
-        TextView t=text(label,size,color); t.setGravity(Gravity.CENTER); t.setPadding(dp(2),dp(1),dp(2),dp(1)); t.setBackground(ui.surface(this,bg)); return t;
+        TextView t=text(label,size,color); t.setGravity(Gravity.CENTER); t.setPadding(dp(2),dp(1),dp(2),dp(1)); ui.soft(t,bg,false); return t;
     }
     private void emphasizeHeader(TextView view) {
         view.setTypeface(font,Typeface.BOLD); view.setFontVariationSettings("'wght' 900");
@@ -94,7 +94,7 @@ public class TimeTableActivity extends SwipeBackActivity {
                     String subject=cell==null?"":cell.optString("subject",""); String room=cell==null?"":cell.optString("class","");
                     String value=room.isEmpty()?subject:subject.isEmpty()?room:room+"\n"+subject;
                     int color=value.isEmpty()?ui.card:TimeTableData.COLORS[TimeTableData.colorIndex(room,subject,cell.optString("color","auto"),rows)];
-                    LinearLayout entry=new LinearLayout(this); entry.setOrientation(LinearLayout.VERTICAL); entry.setGravity(Gravity.CENTER); entry.setPadding(dp(2),dp(1),dp(2),dp(1)); entry.setBackground(ui.surface(this,color));
+                    LinearLayout entry=new LinearLayout(this); entry.setOrientation(LinearLayout.VERTICAL); entry.setGravity(Gravity.CENTER); entry.setPadding(dp(2),dp(1),dp(2),dp(1)); ui.soft(entry,color,false);
                     if(!room.isEmpty()) entry.addView(cellLine(room));
                     if(!subject.isEmpty()) entry.addView(cellLine(subject));
                     entry.setFocusable(true); entry.setContentDescription(DAYS[d]+", "+start+" sampai "+end+", "+(value.isEmpty()?"kosong":value)+". Ubah jadwal");
@@ -137,12 +137,12 @@ public class TimeTableActivity extends SwipeBackActivity {
         ui.dialog(this).setTitle("Hapus jam?").setMessage("Semua jadwal pada baris jam ini juga akan dihapus.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w)->{JSONArray kept=new JSONArray();for(int i=0;i<rows.length();i++)if(i!=index)kept.put(rows.opt(i));rows=kept;persist();render();}).show();
     }
     private EditText field(String hint,String value) {
-        EditText f=new EditText(this); f.setSingleLine(true); f.setTextSize(16); f.setTypeface(font); f.setTextColor(ui.ink); f.setHintTextColor(ui.muted); f.setHint(hint); f.setText(value); f.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)}); return f;
+        EditText f=new EditText(this); f.setSingleLine(true); f.setTextSize(16); f.setTypeface(font); f.setTextColor(ui.ink); f.setHintTextColor(ui.muted); f.setHint(hint); f.setText(value); f.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)}); ui.soft(f,ui.card,true); f.setPadding(dp(12),dp(8),dp(12),dp(8)); return f;
     }
     private ImageButton action(int resource,String description) {
         ImageButton button=new ImageButton(this); button.setImageResource(resource); button.setColorFilter(ui.ink);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER); button.setPadding(dp(12),dp(12),dp(12),dp(12));
-        button.setBackground(ui.surface(this,ui.control)); button.setContentDescription(description); button.setTooltipText(description); return button;
+        ui.soft(button,ui.control,false); button.setContentDescription(description); button.setTooltipText(description); return button;
     }
     private void storeCell(JSONObject row,int day,JSONObject value) throws org.json.JSONException {
         JSONArray cells=row.optJSONArray("cells"); if(cells==null)cells=new JSONArray(); cells.put(day,value==null?JSONObject.NULL:value); row.put("cells",cells); persist(); render();

@@ -55,7 +55,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
         frequent=getPreferences(MODE_PRIVATE).getBoolean("frequent",false);
         TextView favoriteHint=new TextView(this); favoriteHint.setText("Tekan lama aplikasi untuk menambah atau menghapus favorit."); favoriteHint.setTextColor(ui.muted); favoriteHint.setTextSize(12); favoriteHint.setPadding(0,dp(4),0,dp(4)); content.addView(favoriteHint,1);
         EditText searchBox = findViewById(R.id.search); searchBox.setTypeface(doto);
-        searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); searchBox.setBackground(ui.surface(this, ui.card));
+        searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); ui.soft(searchBox,ui.card,true);
 
         GridView grid = findViewById(R.id.grid);
         adapter = new AppGridAdapter(this);

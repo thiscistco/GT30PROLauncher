@@ -41,7 +41,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         section("Launcher");
         button("Pilih launcher bawaan",() -> open(new Intent(Settings.ACTION_HOME_SETTINGS)));
         Switch glow=new Switch(this); glow.setText("Animasi lampu jalur"); glow.setTextColor(ui.ink); glow.setTypeface(font);
-        glow.setMinHeight(dp(48)); glow.setChecked(getSharedPreferences("launcher_effects",MODE_PRIVATE).getBoolean("amber_glow",true));
+        ui.soft(glow,ui.control,true); glow.setPadding(dp(12),0,dp(12),0); glow.setMinHeight(dp(48)); glow.setChecked(getSharedPreferences("launcher_effects",MODE_PRIVATE).getBoolean("amber_glow",true));
         glow.setOnCheckedChangeListener((v,checked) -> getSharedPreferences("launcher_effects",MODE_PRIVATE).edit().putBoolean("amber_glow",checked).apply());
         content.addView(glow);
         themeChoices();
@@ -97,7 +97,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             final String value=values[i]; boolean active=value.equals(ui.choice);
             android.widget.ImageButton choice=new android.widget.ImageButton(this); choice.setImageResource(icons[i]);
             choice.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); choice.setPadding(dp(12),dp(12),dp(12),dp(12));
-            choice.setBackground(ui.surface(this,active?ui.selected:ui.control)); choice.setColorFilter(active?ui.selectedText:ui.ink);
+            ui.soft(choice,active?ui.selected:ui.control,false); choice.setColorFilter(active?ui.selectedText:ui.ink);
             choice.setContentDescription("Tema "+names[i]+(active?", dipilih":"")); choice.setTooltipText("Tema "+names[i]); choice.setSelected(active);
             LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48)); size.setMargins(0,dp(8),dp(8),dp(8)); row.addView(choice,size);
             choice.setOnClickListener(v->{ if(!value.equals(ui.choice)) { getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",value).apply(); recreate(); } });
@@ -105,7 +105,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         content.addView(row);
     }
     private void button(String label,Runnable action) {
-        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font); b.setBackground(ui.surface(this,ui.control));
+        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font); ui.soft(b,ui.control,false);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,dp(4),0,dp(4)); content.addView(b,p);
         b.setMinHeight(dp(48)); b.setOnClickListener(v -> action.run());
     }

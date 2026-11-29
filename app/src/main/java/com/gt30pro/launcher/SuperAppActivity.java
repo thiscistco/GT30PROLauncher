@@ -46,13 +46,13 @@ public class SuperAppActivity extends SwipeBackActivity {
         superSearch=new android.widget.EditText(this); superSearch.setSingleLine(true); superSearch.setTextSize(14); superSearch.setTypeface(doto); superSearch.setHint("Cari..."); superSearch.setContentDescription("Cari di Super App");
         android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
         superSearch.setCompoundDrawablesRelative(searchIcon,null,null,null); superSearch.setCompoundDrawablePadding(dp(4));
-        superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); superSearch.setBackground(ui.surface(this,ui.card)); superSearch.setPadding(dp(8),0,dp(8),0);
+        superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); ui.soft(superSearch,ui.card,true); superSearch.setPadding(dp(8),0,dp(8),0);
         header.addView(superSearch,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
         ImageButton manage=new ImageButton(this); manage.setImageResource(R.drawable.ic_calendar_add); manage.setColorFilter(ui.ink); manage.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        manage.setPadding(dp(12),dp(12),dp(12),dp(12)); manage.setBackgroundColor(Color.TRANSPARENT); manage.setContentDescription("Tambah atau hapus aplikasi"); manage.setTooltipText("Tambah atau hapus aplikasi");
+        manage.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(manage,ui.control,false); manage.setContentDescription("Tambah atau hapus aplikasi"); manage.setTooltipText("Tambah atau hapus aplikasi");
         manage.setOnClickListener(v -> showAppPicker()); header.addView(manage,3,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
         ImageButton settings=new ImageButton(this); settingsButton=settings; settings.setImageResource(R.drawable.ic_module_settings); settings.setColorFilter(ui.ink); settings.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        settings.setPadding(dp(12),dp(12),dp(12),dp(12)); settings.setBackgroundColor(Color.TRANSPARENT); settings.setContentDescription("Setelan"); settings.setTooltipText("Setelan");
+        settings.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(settings,ui.control,false); settings.setContentDescription("Setelan"); settings.setTooltipText("Setelan");
         settings.setOnClickListener(v -> startActivity(new Intent(this,LauncherSettingsActivity.class))); header.addView(settings,4,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
         suggestions=new android.widget.LinearLayout(this); suggestions.setOrientation(android.widget.LinearLayout.VERTICAL); suggestions.setVisibility(View.GONE); content.addView(suggestions,1);
         superSearch.addTextChangedListener(new android.text.TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){renderSuggestions();} public void afterTextChanged(android.text.Editable e){} });
@@ -61,7 +61,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         addModule(container, R.drawable.ic_module_clock, "Jam", ClockActivity.class);
         addModule(container, R.drawable.ic_module_calendar, "Kalender", CalendarActivity.class);
         weatherView = new WeatherView(this, false);
-        weatherView.setIconColor(ui.ink);
+        weatherView.setIconColor(ui.ink); ui.soft(weatherView,ui.control,false);
         GridLayout.LayoutParams weatherParams = new GridLayout.LayoutParams();
         weatherParams.width = 1; weatherParams.height = dp(76);
         container.addView(weatherView, weatherParams);
@@ -93,7 +93,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         button.setColorFilter(ui.ink);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER);
         button.setPadding(dp(13), dp(13), dp(13), dp(13));
-        button.setBackgroundColor(Color.TRANSPARENT);
+        ui.soft(button,ui.control,false);
         button.setContentDescription(name);
         button.setOnClickListener(v -> startActivity(new Intent(this, activity)));
         GridLayout.LayoutParams params = new GridLayout.LayoutParams();
@@ -145,7 +145,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         for(int i=moduleGrid.getChildCount()-1;i>=0;i--) { Object tag=moduleGrid.getChildAt(i).getTag(); if(tag instanceof String && ((String)tag).startsWith("app:")) moduleGrid.removeViewAt(i); }
         for(String key:selectedApps()) {
             AppInfo app=lookup.get(key); ImageButton button=new ImageButton(this); button.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            button.setBackgroundColor(Color.TRANSPARENT); button.setImageTintList(null); button.clearColorFilter(); button.setImageDrawable(app==null?getPackageManager().getDefaultActivityIcon():app.icon);
+            ui.soft(button,ui.control,false); button.setImageTintList(null); button.clearColorFilter(); button.setImageDrawable(app==null?getPackageManager().getDefaultActivityIcon():app.icon);
             String name=app==null?"Aplikasi tidak tersedia: "+key:app.label;
             button.setContentDescription(name); button.setTooltipText(name); button.setTag("app:"+key);
             button.setOnClickListener(v -> { if(!InstalledApps.launch(this,key)) android.widget.Toast.makeText(this,"Aplikasi tidak tersedia. Kelola pintasan untuk menghapusnya.",android.widget.Toast.LENGTH_LONG).show(); });
@@ -167,7 +167,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     }
     private void suggestion(String label,View target) {
         TextView result=new TextView(this); result.setText(label); result.setTextColor(ui.ink); result.setTextSize(14);
-        result.setPadding(dp(12),dp(10),dp(12),dp(10)); result.setBackground(ui.surface(this,ui.card)); result.setContentDescription("Buka "+label);
+        result.setPadding(dp(12),dp(10),dp(12),dp(10)); ui.soft(result,ui.card,false); result.setContentDescription("Buka "+label);
         result.setOnClickListener(v->{ superSearch.setText(""); ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(superSearch.getWindowToken(),0); target.performClick(); }); suggestions.addView(result);
     }
     private void showAppPicker() {
@@ -177,7 +177,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         for(AppInfo app:catalog) available.add(app.component);
         final java.util.ArrayList<String> missing=new java.util.ArrayList<>(); for(String key:chosen) if(!available.contains(key)) missing.add(key); java.util.Collections.sort(missing);
         android.widget.LinearLayout box=new android.widget.LinearLayout(this); box.setOrientation(android.widget.LinearLayout.VERTICAL); box.setPadding(dp(16),0,dp(16),0);
-        android.widget.EditText filter=new android.widget.EditText(this); filter.setSingleLine(true); filter.setHint("Cari aplikasi"); filter.setTextColor(ui.ink); filter.setHintTextColor(ui.muted); filter.setContentDescription("Cari aplikasi"); box.addView(filter);
+        android.widget.EditText filter=new android.widget.EditText(this); filter.setSingleLine(true); filter.setHint("Cari aplikasi"); filter.setTextColor(ui.ink); filter.setHintTextColor(ui.muted); filter.setContentDescription("Cari aplikasi"); ui.soft(filter,ui.card,true); filter.setPadding(dp(12),dp(8),dp(12),dp(8)); box.addView(filter);
         android.widget.ScrollView scroll=new android.widget.ScrollView(this); android.widget.LinearLayout list=new android.widget.LinearLayout(this); list.setOrientation(android.widget.LinearLayout.VERTICAL); scroll.addView(list); box.addView(scroll,new android.widget.LinearLayout.LayoutParams(-1,dp(320)));
         Runnable render=() -> {
             list.removeAllViews(); String q=filter.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
@@ -194,7 +194,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     }
     private void addPickerItem(android.widget.LinearLayout list,String label,String key,android.graphics.drawable.Drawable icon,java.util.Set<String> chosen) {
         android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(52));
-        ImageView image=new ImageView(this); image.setImageDrawable(icon); image.setScaleType(ImageView.ScaleType.FIT_CENTER); image.setContentDescription(null); row.addView(image,new android.widget.LinearLayout.LayoutParams(dp(40),dp(40)));
+        ImageView image=new ImageView(this); image.setImageDrawable(icon); image.setScaleType(ImageView.ScaleType.FIT_CENTER); image.setContentDescription(null); ui.soft(image,ui.control,false); image.setPadding(dp(7),dp(7),dp(7),dp(7)); row.addView(image,new android.widget.LinearLayout.LayoutParams(dp(40),dp(40)));
         android.widget.CheckBox check=new android.widget.CheckBox(this); check.setText(label); check.setTextColor(ui.ink); check.setChecked(chosen.contains(key)); check.setPadding(dp(8),0,0,0); check.setOnCheckedChangeListener((v,on)->{if(on) chosen.add(key); else chosen.remove(key);});
         row.addView(check,new android.widget.LinearLayout.LayoutParams(0,-2,1)); list.addView(row);
     }

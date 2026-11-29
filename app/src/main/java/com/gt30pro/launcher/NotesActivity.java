@@ -41,11 +41,11 @@ public final class NotesActivity extends SwipeBackActivity {
     private TextView text(String value,int size,int color) { TextView t=new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color); t.setTypeface(font); return t; }
     private Button button(String label,Runnable click) {
         Button b=new Button(this); b.setAllCaps(false); b.setText(label); b.setTypeface(font); b.setTextColor(ui.ink);
-        b.setMinHeight(dp(48)); b.setBackground(ui.surface(this,ui.control)); b.setOnClickListener(v -> click.run()); return b;
+        b.setMinHeight(dp(48)); ui.soft(b,ui.control,false); b.setOnClickListener(v -> click.run()); return b;
     }
     private ImageButton icon(int resource,String description,Runnable click) {
         ImageButton b=new ImageButton(this); b.setImageResource(resource); b.setColorFilter(ui.ink); b.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        b.setPadding(dp(12),dp(12),dp(12),dp(12)); b.setBackground(ui.surface(this,ui.control)); b.setContentDescription(description); b.setTooltipText(description); b.setOnClickListener(v->click.run()); return b;
+        b.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(b,ui.control,false); b.setContentDescription(description); b.setTooltipText(description); b.setOnClickListener(v->click.run()); return b;
     }
     private void addIcon(LinearLayout row,int resource,String description,Runnable click) {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(48),dp(48)); p.setMargins(0,0,dp(6),0); row.addView(icon(resource,description,click),p);
@@ -121,7 +121,7 @@ public final class NotesActivity extends SwipeBackActivity {
     }
     private View card(NoteStore.Note note) {
         LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL); card.setPadding(dp(12),dp(10),dp(12),dp(10));
-        int index=Math.max(0,Math.min(note.color,LIGHT.length-1)); int color=index==0?ui.card:(ui.dark?DARK[index]:LIGHT[index]); card.setBackground(ui.surface(this,color));
+        int index=Math.max(0,Math.min(note.color,LIGHT.length-1)); int color=index==0?ui.card:(ui.dark?DARK[index]:LIGHT[index]); ui.soft(card,color,false);
         TextView heading=text((note.pinned!=0?"📌 ":"")+NoteText.displayTitle(note.title),16,ui.ink); heading.setTypeface(font,Typeface.BOLD); heading.setMaxLines(1); heading.setEllipsize(android.text.TextUtils.TruncateAt.END); card.addView(heading);
         if(!note.body.trim().isEmpty()) { TextView summary=text(note.body,13,ui.muted); summary.setMaxLines(2); summary.setEllipsize(android.text.TextUtils.TruncateAt.END); card.addView(summary); }
         String tags=tagDisplay(note); if(!tags.isEmpty()) card.addView(text(tags,12,ui.muted));
@@ -256,7 +256,7 @@ public final class NotesActivity extends SwipeBackActivity {
     }
     private EditText field(String hint,int limit,boolean multiline) {
         EditText e=new EditText(this); e.setHint(hint); e.setTextColor(ui.ink); e.setHintTextColor(ui.muted); e.setTypeface(font); e.setTextSize(16);
-        e.setPadding(dp(12),dp(12),dp(12),dp(12)); e.setBackground(ui.surface(this,ui.card)); e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(limit)});
+        e.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(e,ui.card,true); e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(limit)});
         if(multiline) { e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); e.setGravity(Gravity.TOP|Gravity.START); e.setMinLines(7); }
         else { e.setSingleLine(true); e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); }
         return e;

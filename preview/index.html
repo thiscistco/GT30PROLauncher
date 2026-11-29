@@ -757,13 +757,13 @@
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:space-evenly; align-items:center; gap:0; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0 1.27mm; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:transparent; border:0; box-shadow:none; }
-  #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:0; border-radius:2.5mm; }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:space-between; align-items:center; gap:0; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:transparent; border:0; box-shadow:none; }
+  #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 8.89mm; width:8.89mm; min-width:8.89mm; height:8.89mm; padding:0; border-radius:2.5mm; }
   #clockPage .clock-tabs button { box-sizing:border-box; background:transparent; border:0; }
-  #clockPage .clock-tabs button::before { content:""; position:absolute; inset:1.27mm; border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
-  #clockPage .clock-tabs button.active { flex:0 0 7.62mm; width:7.62mm; padding:0; color:var(--app-text); background:transparent; }
+  #clockPage .clock-tabs button::before { content:""; position:absolute; inset:.635mm; border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
+  #clockPage .clock-tabs button.active { flex:0 0 8.89mm; width:8.89mm; padding:0; color:var(--app-text); background:transparent; }
   #clockPage .clock-tabs button:focus-visible { box-shadow:inset 0 0 0 2px var(--app-text); }
-  #clockPage .clock-tabs button img { position:relative; width:3.175mm; height:3.175mm; }
+  #clockPage .clock-tabs button img { position:relative; width:4.445mm; height:4.445mm; }
   #clockPage .clock-action { border-radius:2.5mm; }
   #clockPage [data-clock-panel="alarm"] { padding-top:0; }
   .clock-alarm-header h3 { margin:0; line-height:1.2; }
@@ -827,7 +827,7 @@
   .clock-cities-icon { mask-image:url('assets/clock-world.svg?v=3'); -webkit-mask-image:url('assets/clock-world.svg?v=3'); }
   #clockPage .clock-world-choose { min-height:7.62mm; width:7.62mm; height:7.62mm; padding:2.54mm; display:grid; place-items:center; }
   #clockPage .clock-world-choose .calendar-action-icon { width:2.54mm; height:2.54mm; }
-  #previewCities:not([hidden]) { position:absolute; z-index:6; inset:2.54mm; overflow:hidden; padding:0; margin:0; background:var(--app-card); box-shadow:var(--clock-raised); }
+  #previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(9.45mm + var(--clock-dial-size)), 100cqh) 2.54mm 2.54mm; overflow:hidden; padding:0; margin:0; background:var(--app-card); box-shadow:var(--clock-raised); }
   .city-chooser-header { position:absolute; z-index:2; inset:1.27mm 1.27mm auto 3.175mm; height:7.62mm; display:flex; align-items:center; justify-content:space-between; gap:1mm; background:var(--app-card); }
   .city-chooser-header > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .city-chooser-scroll { position:absolute; inset:8.89mm 1.27mm 1.27mm; overflow:auto; overscroll-behavior:contain; }
@@ -869,6 +869,23 @@
   /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */
   #clockPage { --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; --clock-raised:-2px -2px 5px #ffffffd9, 3px 3px 6px #5e606480; --clock-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; --clock-icon-shadow:drop-shadow(1px 1px 1px #8a8c90aa) drop-shadow(-1px -1px 1px #fff); }
   #clockPage[data-theme="dark"] { --clock-shadow-dark:#000; --clock-shadow-light:#777; --clock-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
+  /* Soft surfaces only inside launcher-owned pages, never on the homescreen. */
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage) { --soft-raised:-2px -2px 5px #ffffffd9, 3px 3px 6px #5e606480; --soft-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; }
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage) :is(.app-back,.app-theme-button,.app-theme-option,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button:not(.tt-time),.tt-add-row,#ttAddEmpty,.super-suggestions button,.settings-theme-row button) { box-shadow:var(--soft-raised); }
+  :is(#superPage,#drawerPage) :is(.app-back,.app-theme-button) { background:var(--app-control); }
+  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:2mm; width:calc(100% - 4mm); height:calc(100% - 4mm); border:1px solid var(--app-border); border-radius:3mm; background:var(--app-control); box-shadow:var(--soft-raised); }
+  #superPage :is(.super-icon-button,.super-weather):active { box-shadow:var(--soft-inset); }
+  :is(#superPage,#drawerPage,#notesPage,#timetablePage) :is(input:not([type="checkbox"]),textarea,select) { box-shadow:var(--soft-inset); }
+  #weatherPage :is(.weather-hour,.weather-daily-row) { background:var(--app-card); border-radius:2mm; }
+  #superPage .preview-settings label { display:block; padding:2mm; border-radius:2mm; background:var(--app-control); box-shadow:var(--soft-inset); }
+  #calendarPage :is(.calendar-card,.calendar-day,.clock-action,.calendar-theme-button,.calendar-theme-option,.calendar-event) { box-shadow:var(--soft-raised); }
+  #calendarPage :is(.calendar-day.selected,.clock-action:active) { box-shadow:var(--soft-inset); }
+  #calendarPage :is(input,textarea,select) { box-shadow:var(--soft-inset); }
+  #clockPage #previewCitiesButton { position:relative; background:transparent; border:0; box-shadow:none; }
+  #clockPage #previewCitiesButton::before { content:""; position:absolute; inset:.8mm; border:1px solid var(--app-border); border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
+  #clockPage #previewCitiesButton:active::before { box-shadow:var(--clock-inset); }
+  #clockPage #previewCitiesButton .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
   #clockPage .clock-hud { box-shadow:var(--clock-inset); }
   #clockPage .clock-hud-face { filter:url(#clockHudInset); }
   #clockPage .clock-hud-inner { filter:var(--clock-icon-shadow); }
@@ -878,8 +895,8 @@
   #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
   #clockPage .world-city-row, #clockPage .clock-city { background:var(--app-card); box-shadow:var(--clock-inset); }
   #clockPage .clock-city { box-sizing:border-box; padding:1.27mm 3.175mm; margin-bottom:.635mm; border-radius:2.5mm; }
-  #clockPage :is(.app-back,.clock-action,.alarm-option), #clockPage #previewCitiesButton { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
-  #clockPage :is(.app-back,.clock-action,.alarm-option):active, #clockPage #previewCitiesButton:active { box-shadow:var(--clock-inset); }
+  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton),.alarm-option) { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
+  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton),.alarm-option):active { box-shadow:var(--clock-inset); }
   #clockPage .alarm-option:has(input:checked), #clockPage .alarm-days input:checked + span { background:var(--app-selected); color:var(--app-selected-text); box-shadow:var(--clock-inset); }
   #clockPage .alarm-days label span { box-shadow:var(--clock-raised); }
   #clockPage .clock-display, #clockPage .alarm-wheels::before, #clockPage select { box-shadow:var(--clock-inset); }

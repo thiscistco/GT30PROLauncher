@@ -6,9 +6,10 @@
     android:orientation="vertical"
     android:padding="8dp">
 
-    <FrameLayout android:layout_width="48dp" android:layout_height="48dp">
+    <FrameLayout android:id="@+id/icon_plate" android:layout_width="48dp" android:layout_height="48dp">
     <ImageView
         android:id="@+id/icon"
+        android:padding="7dp"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:contentDescription="@null" />

@@ -8,7 +8,7 @@
   function margins(stage,hud,fab,scale,gap) {
     if (!Number.isFinite(scale) || scale<=0 || stage.width<=0) return null;
     var width=stage.width/scale;
-    var left=Math.max(0,Math.min(width,(hud.left-stage.left)/scale));
+    var left=Math.max(0,Math.min(width,(hud.left-stage.left)/scale - 0.635*96/25.4));
     var right=Math.max(0,Math.min(width-left,(stage.right-fab.left)/scale+gap));
     return {left:left,right:right};
   }
