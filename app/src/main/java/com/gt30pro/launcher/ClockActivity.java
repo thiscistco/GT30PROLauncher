@@ -429,14 +429,20 @@ public class ClockActivity extends SwipeBackActivity {
     }
     /** Match the city button's plate and artwork while retaining a 48dp touch target. */
     private void compactFeatureButton(ImageButton button) {
+        compactSurface(button); button.setPadding(dp(16),dp(16),dp(16),dp(16));
+    }
+    private void compactSurface(View button) {
         StateListDrawable states=new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),dp(5)));
-        states.addState(new int[]{android.R.attr.state_selected},new android.graphics.drawable.InsetDrawable(bg(ui.selected,true,true),dp(5)));
+        states.addState(new int[]{android.R.attr.state_selected},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),dp(5)));
         states.addState(new int[]{},new android.graphics.drawable.InsetDrawable(bg(ui.control,false,true),dp(5)));
-        button.setBackground(states); button.setForeground(null); button.setPadding(dp(16),dp(16),dp(16),dp(16));
+        // The platform ImageButton style can add a second elevation shadow around
+        // the 48dp hit area. The drawable is the only visible plate/shadow.
+        button.setStateListAnimator(null); button.setElevation(0f); button.setTranslationZ(0f);
+        button.setBackgroundTintList(null); button.setBackground(states); button.setForeground(null);
         button.setOnFocusChangeListener((v,focused) -> {
             GradientDrawable focus=null;
-            if(focused) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.ink); }
+            if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.ink); }
             // Draw the focus ring on the compact plate rather than a second outer frame.
             v.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(9)));
         });
@@ -445,7 +451,7 @@ public class ClockActivity extends SwipeBackActivity {
         if (soundButton==null) return;
         String description="Nada alarm: " + soundName(editingSound);
         soundButton.setContentDescription(description); soundButton.setTooltipText(description);
-        soundButton.setSelected(!editingSound.isEmpty()); soundButton.setColorFilter(editingSound.isEmpty() ? ui.ink : ui.selectedText);
+        soundButton.setSelected(!editingSound.isEmpty()); soundButton.setColorFilter(ui.ink);
     }
     private NumberPicker alarmWheel(int maximum, int value, String description) {
         NumberPicker picker=new NumberPicker(this); picker.setMinValue(0); picker.setMaxValue(maximum); picker.setWrapSelectorWheel(true);
@@ -474,7 +480,7 @@ public class ClockActivity extends SwipeBackActivity {
         soundButton=alarmOption(R.drawable.ic_alarm_sound,"Nada alarm",() -> pickSound()); compactFeatureButton(soundButton);
         LinearLayout.LayoutParams soundParams=new LinearLayout.LayoutParams(dp(48),dp(48)); soundParams.leftMargin=dp(4); row.addView(soundButton,soundParams); updateSoundDescription();
         ImageButton vibration=alarmOption(R.drawable.ic_alarm_vibrate,"Getar",() -> {}); compactFeatureButton(vibration);
-        Runnable updateVibrate=() -> { vibration.setSelected(vibrate[0]); vibration.setColorFilter(vibrate[0] ? ui.selectedText : ui.ink); vibration.setContentDescription("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); vibration.setTooltipText("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); };
+        Runnable updateVibrate=() -> { vibration.setSelected(vibrate[0]); vibration.setColorFilter(ui.ink); vibration.setContentDescription("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); vibration.setTooltipText("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); };
         vibration.setOnClickListener(v -> { vibrate[0]=!vibrate[0]; updateVibrate.run(); }); updateVibrate.run();
         LinearLayout.LayoutParams vibParams=new LinearLayout.LayoutParams(dp(48),dp(48)); vibParams.leftMargin=dp(4); row.addView(vibration,vibParams); alarmEditor.addView(row); addSpace(alarmEditor,8);
         FrameLayout wheelFrame=new FrameLayout(this);
@@ -489,8 +495,8 @@ public class ClockActivity extends SwipeBackActivity {
         LinearLayout dayRow=new LinearLayout(this); dayRow.setOrientation(LinearLayout.HORIZONTAL); dayRow.setGravity(Gravity.CENTER);
         final int[] order={1,2,3,4,5,6,0};
         for (int day : order) {
-            TextView chip=text(DAYS[day],11,AMBER); chip.setGravity(Gravity.CENTER); chip.setMinHeight(dp(48)); chip.setSingleLine(true); chip.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-            Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; soft(chip,selected ? ui.selected : ui.control,selected,true); chip.setTextColor(selected ? ui.selectedText : ui.ink); chip.setSelected(selected); chip.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
+            TextView chip=text(DAYS[day],11,AMBER); chip.setGravity(Gravity.CENTER); chip.setMinHeight(dp(48)); compactSurface(chip); chip.setTextColor(ui.ink); chip.setSingleLine(true); chip.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; chip.setSelected(selected); chip.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
             chip.setOnClickListener(v -> { days[0]^=1<<day; refresh.run(); }); refresh.run();
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); if (day!=1) params.leftMargin=dp(2); dayRow.addView(chip,params);
         }

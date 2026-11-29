@@ -785,14 +785,12 @@
 
   #clockPage .alarm-option { min-height:7.62mm; position:relative; box-sizing:border-box; flex:0 0 7.62mm; width:7.62mm; height:7.62mm; display:grid; place-items:center; padding:1.905mm; margin:0; background:var(--app-control); border:1px solid var(--app-border); border-radius:2.5mm; color:var(--app-text); cursor:pointer; }
   #clockPage .alarm-option input, #clockPage .alarm-days input { position:absolute; opacity:0; width:1px; height:1px; padding:0; margin:0; }
-  #clockPage .alarm-vibrate:has(input:checked) { background:var(--app-selected); color:var(--app-selected-text); }
   #clockPage .alarm-option:focus-within, #clockPage .alarm-days label:focus-within { outline:2px solid var(--app-text); outline-offset:1px; }
   .alarm-sound-icon { mask-image:url('assets/alarm-sound.svg?v=2'); -webkit-mask-image:url('assets/alarm-sound.svg?v=2'); }
   .alarm-vibrate-icon { mask-image:url('assets/alarm-vibrate.svg?v=2'); -webkit-mask-image:url('assets/alarm-vibrate.svg?v=2'); }
   #clockPage .alarm-days { display:flex; flex-wrap:nowrap; gap:.32mm; overflow:hidden; margin:1.27mm 0; }
   #clockPage .alarm-days label { position:relative; flex:1 1 0; min-width:0; height:7.62mm; margin:0; font-size:clamp(1.2mm, 2cqw, 1.75mm); }
   #clockPage .alarm-days label span { display:grid; place-items:center; box-sizing:border-box; width:100%; height:100%; background:var(--app-control); color:var(--app-text); border:1px solid var(--app-border); border-radius:2mm; }
-  #clockPage .alarm-days input:checked + span { background:var(--app-selected); color:var(--app-selected-text); }
   .alarm-editor-actions { display:flex; gap:1.27mm; }
    .alarm-editor-actions { justify-content:flex-end; }
   #clockPage .alarm-editor-actions .alarm-cancel, #clockPage .alarm-editor-actions .alarm-editor-delete, #clockPage .alarm-editor-actions .alarm-save { min-height:7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; display:grid; place-items:center; }
@@ -901,10 +899,10 @@
   #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
   #clockPage .world-city-row, #clockPage .clock-city { background:var(--app-card); box-shadow:var(--clock-inset); }
   #clockPage .clock-city { box-sizing:border-box; padding:1.27mm 3.175mm; margin-bottom:.635mm; border-radius:2.5mm; }
-  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton):not(.clock-alarm-add):not(.clock-control),.alarm-option) { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
-  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton):not(.clock-alarm-add):not(.clock-control),.alarm-option):active { box-shadow:var(--clock-inset); }
-  #clockPage .alarm-option:has(input:checked), #clockPage .alarm-days input:checked + span { background:var(--app-selected); color:var(--app-selected-text); box-shadow:var(--clock-inset); }
+  #clockPage :is(.app-back,.clock-action,.alarm-option):not(.clock-compact) { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
+  #clockPage :is(.app-back,.clock-action,.alarm-option):not(.clock-compact):active { box-shadow:var(--clock-inset); }
   #clockPage .alarm-days label span { box-shadow:var(--clock-raised); }
+  #clockPage .alarm-days input:checked + span, #clockPage .alarm-days label:active span { box-shadow:var(--clock-inset); }
   #clockPage .clock-display, #clockPage .alarm-wheels::before, #clockPage select { box-shadow:var(--clock-inset); }
   #clockPage .alarm-switch-track { box-shadow:var(--clock-inset); }
   #clockPage #previewCities .alarm-switch-track { box-shadow:none; }
@@ -921,8 +919,7 @@
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm) { position:relative; box-sizing:border-box; min-height:7.62mm; width:7.62mm; height:7.62mm; padding:0; border:0; background:transparent; box-shadow:none; }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm)::before { content:""; position:absolute; inset:.8mm; border:1px solid var(--app-border); border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):active::before { box-shadow:var(--clock-inset); }
-  #clockPage :is(#previewSoundButton[data-sound-active="true"],.alarm-vibrate:has(input:checked))::before { background:var(--app-selected); box-shadow:var(--clock-inset); }
-  #clockPage :is(#previewSoundButton[data-sound-active="true"],.alarm-vibrate:has(input:checked)) { color:var(--app-selected-text); }
+  #clockPage :is(#previewSoundButton[data-sound-active="true"],.alarm-vibrate:has(input:checked))::before { background:var(--app-control); box-shadow:var(--clock-inset); }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):focus-visible, #clockPage .alarm-vibrate:focus-within { outline:none; }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):focus-visible::before, #clockPage .alarm-vibrate:focus-within::before { outline:2px solid var(--app-text); }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
@@ -1130,7 +1127,7 @@
                   <div id="previewWorld"></div>
                 </div>
                 <div class="clock-section" data-clock-panel="timer" hidden>
-                  <div class="clock-time-scroll"><div class="clock-time-row timer-time-row"><div class="clock-display" id="previewTimerDisplay">00:00:00</div><button class="clock-action clock-control" id="previewTimerStart" type="button" aria-label="Mulai timer" title="Mulai timer"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewTimerCancel" type="button" aria-label="Batalkan timer" title="Batalkan timer"><span class="calendar-action-icon clock-action-stop" aria-hidden="true"></span></button></div></div>
+                  <div class="clock-time-scroll"><div class="clock-time-row timer-time-row"><div class="clock-display" id="previewTimerDisplay">00:00:00</div><button class="clock-action clock-control clock-compact" id="previewTimerStart" type="button" aria-label="Mulai timer" title="Mulai timer"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewTimerCancel" type="button" aria-label="Batalkan timer" title="Batalkan timer"><span class="calendar-action-icon clock-action-stop" aria-hidden="true"></span></button></div></div>
                   <div class="clock-wheel-scroll"><div class="alarm-wheels" aria-label="Pemilih durasi timer">
                     <input type="hidden" id="timerHours" value="0"><input type="hidden" id="timerMinutes" value="0"><input type="hidden" id="timerSeconds" value="0">
                     <div class="alarm-wheel" id="timerHourWheel" role="spinbutton" tabindex="0" aria-label="Jam timer" aria-valuemin="0" aria-valuemax="999"><button type="button" class="wheel-prev" aria-label="Jam sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Jam berikutnya"></button></div>
@@ -1140,21 +1137,21 @@
                   <p class="clock-muted" id="previewTimerMessage">Pratinjau hanya simulasi; alarm berjalan di Android.</p>
                 </div>
                 <div class="clock-section" data-clock-panel="stopwatch" hidden>
-                  <div class="clock-time-scroll"><div class="clock-time-row stopwatch-time-row"><div class="clock-display" id="previewStopwatchDisplay">00:00:00.000</div><button class="clock-action clock-control" id="previewStopwatchStart" type="button" aria-label="Mulai stopwatch" title="Mulai stopwatch"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewLap" type="button" aria-label="Catat lap" title="Catat lap"><span class="calendar-action-icon clock-action-lap" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewReset" type="button" aria-label="Reset stopwatch" title="Reset stopwatch"><span class="calendar-action-icon clock-action-reset" aria-hidden="true"></span></button></div></div>
+                  <div class="clock-time-scroll"><div class="clock-time-row stopwatch-time-row"><div class="clock-display" id="previewStopwatchDisplay">00:00:00.000</div><button class="clock-action clock-control clock-compact" id="previewStopwatchStart" type="button" aria-label="Mulai stopwatch" title="Mulai stopwatch"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewLap" type="button" aria-label="Catat lap" title="Catat lap"><span class="calendar-action-icon clock-action-lap" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewReset" type="button" aria-label="Reset stopwatch" title="Reset stopwatch"><span class="calendar-action-icon clock-action-reset" aria-hidden="true"></span></button></div></div>
                   <div id="previewLaps"></div>
                 </div>
                   </div>
-                  <div class="clock-feature-header" data-clock-header="world"><h3><span>JAM</span></h3><button class="clock-action" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities" title="Pilih kota"><span class="calendar-action-icon clock-cities-icon" aria-hidden="true"></span></button></div>
+                  <div class="clock-feature-header" data-clock-header="world"><h3><span>JAM</span></h3><button class="clock-action clock-compact" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities" title="Pilih kota"><span class="calendar-action-icon clock-cities-icon" aria-hidden="true"></span></button></div>
                   <div class="clock-feature-header" data-clock-header="timer"><h3><span>TIMER</span></h3></div>
                   <div class="clock-feature-header" data-clock-header="stopwatch"><h3><span>STOPWATCH</span></h3></div>
-                  <div class="clock-feature-header clock-alarm-header" data-clock-header="alarm"><h3><span>ALARM</span></h3><button class="clock-action clock-alarm-add" id="previewAddAlarm" type="button" aria-label="Tambah alarm" title="Tambah alarm"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button></div>
+                  <div class="clock-feature-header clock-alarm-header" data-clock-header="alarm"><h3><span>ALARM</span></h3><button class="clock-action clock-alarm-add clock-compact" id="previewAddAlarm" type="button" aria-label="Tambah alarm" title="Tambah alarm"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button></div>
                   <div class="alarm-form" id="previewAlarmForm" role="group" aria-label="Pengaturan alarm" hidden>
-                    <div class="city-chooser-header"><span>Pengaturan alarm</span><button class="clock-action clock-world-choose" id="previewAlarmClose" type="button" aria-label="Tutup pengaturan alarm" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div>
+                    <div class="city-chooser-header"><span>Pengaturan alarm</span><button class="clock-action clock-world-choose clock-compact" id="previewAlarmClose" type="button" aria-label="Tutup pengaturan alarm" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div>
                     <div class="city-chooser-scroll alarm-editor-scroll"><div class="alarm-editor-content">
                     <div class="alarm-time-options">
                       <span class="alarm-time-title">Waktu</span><input id="previewAlarmTime" type="hidden" value="07:00">
-                      <button class="clock-action alarm-option" id="previewSoundButton" type="button" aria-label="Nada alarm" title="Nada alarm" data-sound-active="true" aria-expanded="false" aria-controls="previewSound"><span class="calendar-action-icon alarm-sound-icon" aria-hidden="true"></span></button>
-                      <label class="alarm-option alarm-vibrate" title="Getar"><input id="previewVibrate" type="checkbox" aria-label="Getar" checked><span class="calendar-action-icon alarm-vibrate-icon" aria-hidden="true"></span></label>
+                      <button class="clock-action alarm-option clock-compact" id="previewSoundButton" type="button" aria-label="Nada alarm" title="Nada alarm" data-sound-active="true" aria-expanded="false" aria-controls="previewSound"><span class="calendar-action-icon alarm-sound-icon" aria-hidden="true"></span></button>
+                      <label class="alarm-option alarm-vibrate clock-compact" title="Getar"><input id="previewVibrate" type="checkbox" aria-label="Getar" checked><span class="calendar-action-icon alarm-vibrate-icon" aria-hidden="true"></span></label>
                     </div>
                     <select id="previewSound" aria-label="Nada alarm" hidden><option>Nada alarm</option><option>Hening</option></select>
                     <div class="alarm-wheels" aria-label="Pemilih waktu alarm">
@@ -1165,10 +1162,10 @@
                     <div class="alarm-days" id="previewAlarmDays" role="group" aria-label="Hari pengulangan">
                       <label><input type="checkbox" value="1"><span>Sen</span></label><label><input type="checkbox" value="2"><span>Sel</span></label><label><input type="checkbox" value="3"><span>Rab</span></label><label><input type="checkbox" value="4"><span>Kam</span></label><label><input type="checkbox" value="5"><span>Jum</span></label><label><input type="checkbox" value="6"><span>Sab</span></label><label><input type="checkbox" value="0"><span>Min</span></label>
                     </div>
-                    <div class="alarm-editor-actions"><button class="clock-action alarm-cancel" id="previewCancelAlarm" type="button" aria-label="Batal" title="Batal"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button><button class="clock-action alarm-save" id="previewSaveAlarm" type="button" aria-label="Simpan alarm" title="Simpan alarm"><span class="calendar-action-icon calendar-save-icon" aria-hidden="true"></span></button><button class="clock-action alarm-editor-delete" id="previewEditorDelete" type="button" aria-label="Hapus alarm" title="Hapus alarm" hidden><span class="calendar-action-icon alarm-delete-icon" aria-hidden="true"></span></button></div>
+                    <div class="alarm-editor-actions"><button class="clock-action alarm-cancel clock-compact" id="previewCancelAlarm" type="button" aria-label="Batal" title="Batal"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button><button class="clock-action alarm-save clock-compact" id="previewSaveAlarm" type="button" aria-label="Simpan alarm" title="Simpan alarm"><span class="calendar-action-icon calendar-save-icon" aria-hidden="true"></span></button><button class="clock-action alarm-editor-delete" id="previewEditorDelete" type="button" aria-label="Hapus alarm" title="Hapus alarm" hidden><span class="calendar-action-icon alarm-delete-icon" aria-hidden="true"></span></button></div>
                     </div></div>
                   </div>
-                  <div class="alarm-form" id="previewCities" role="group" aria-label="Pilih kota" hidden><div class="city-chooser-header"><span>Pilih kota</span><button class="clock-action clock-world-choose" id="previewCitiesClose" type="button" aria-label="Tutup pilihan kota" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div><div class="city-chooser-scroll"><div class="city-chooser-content"><p id="previewCityLimit" class="city-limit" role="status">Maksimal 4 kota</p><div id="previewCityList"></div></div></div></div>
+                  <div class="alarm-form" id="previewCities" role="group" aria-label="Pilih kota" hidden><div class="city-chooser-header"><span>Pilih kota</span><button class="clock-action clock-world-choose clock-compact" id="previewCitiesClose" type="button" aria-label="Tutup pilihan kota" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div><div class="city-chooser-scroll"><div class="city-chooser-content"><p id="previewCityLimit" class="city-limit" role="status">Maksimal 4 kota</p><div id="previewCityList"></div></div></div></div>
                 </div>
                 <nav class="clock-tabs" id="clockTabs" aria-label="Fitur jam">
                   <button data-clock-tab="world" type="button" aria-label="Jam" aria-pressed="true" title="Jam" class="active"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>

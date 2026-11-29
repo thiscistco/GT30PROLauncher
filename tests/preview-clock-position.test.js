@@ -4,7 +4,7 @@ const html=fs.readFileSync('preview/index.html','utf8');
 const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
 assert(!java.includes('R.drawable.ic_module_settings'));assert.match(java,/alarmOption\(R\.drawable\.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities\)/);
 const header=html.match(/<div class="app-top"><button class="app-back" id="clockBack"[\s\S]*?<\/div>/)[0];assert(!header.includes('previewCitiesButton'));assert(!header.includes('settings-icon'));
-assert.match(html,/data-clock-header="world"><h3><span>JAM<\/span><\/h3><button class="clock-action" id="previewCitiesButton"/);
+assert.match(html,/data-clock-header="world"><h3><span>JAM<\/span><\/h3><button class="clock-action clock-compact" id="previewCitiesButton"/);
 assert.match(java,/TextView worldTitle=setFeatureTitle\("JAM"\);[\s\S]*?featureHeader\.addView\(choose/);
 assert.match(html,/#clockPage \.app-title \{ font-size:5\.08mm/);
 assert.match(html,/\.clock-title-icon \{ flex:none; width:5\.715mm; height:5\.715mm/);
