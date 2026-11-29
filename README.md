@@ -285,3 +285,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - Tab Jam menggunakan ikon jam; ikon setelan dihapus dan pemilihan kota tersedia melalui tombol pada area Jam.
 - Konten sejajar bingkai HUD, FAB sejajar sisi kanan bingkai, jarak dirapikan, ikon kontrol lebih rapat dan tampilan waktu lebih besar.
+
+### Jam v0.1.234
+
+- Navigasi dipusatkan dalam background, tab aktif diberi outline, dan FAB Jam menggunakan permukaan timbul neumorphism pada tema terang dan gelap.
+- Area konten mengikuti diameter lingkaran HUD; pada viewport sangat pendek tersedia batas minimum dan scroll horizontal untuk menjaga kontrol tetap terjangkau.

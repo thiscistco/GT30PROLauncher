@@ -6,6 +6,12 @@ final class ClockLayout {
     static float alignedTranslation(float current, float fabTop, float fabHeight, float barTop, float barHeight) {
         return current + (fabTop + fabHeight/2f) - (barTop + barHeight/2f);
     }
+    // The drawn face is 0.86 times the dial's square size. Keep a usable
+    // minimum for very short windows where the dial shrinks almost to zero.
+    static int contentInset(int stageWidth, float dialSize, float density, float frameGap) {
+        float width=Math.min(Math.max(0f,stageWidth-2f*frameGap),Math.max(dialSize*.86f,128f*density));
+        return Math.max(0,Math.round((stageWidth-width)/2f));
+    }
     static int fabRightMargin(int currentMargin, float fabRight, float frameRight) {
         return Math.max(0,currentMargin+Math.round(fabRight-frameRight));
     }

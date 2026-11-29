@@ -10,6 +10,12 @@ public class ClockLayoutTest {
         if(right!=43 || ClockLayout.fabRightMargin(right,372,372)!=right) throw new AssertionError("FAB right alignment/drift");
         if(ClockLayout.fabRightMargin(right,372,382)!=33) throw new AssertionError("FAB right realignment");
         if(ClockLayout.fabRightMargin(0,10,100)!=0) throw new AssertionError("FAB margin bounded");
+        // Panel tracks the visible circle (diameter .86 of dial), not the outer frame.
+        if(ClockLayout.contentInset(400,300,1,8)!=71) throw new AssertionError("circle inset");
+        if(ClockLayout.contentInset(400,160,1,8)!=131) throw new AssertionError("small circle inset");
+        if(ClockLayout.contentInset(400,0,1,8)!=136) throw new AssertionError("short-screen fallback");
+        if(ClockLayout.contentInset(100,0,1,5)!=5) throw new AssertionError("width cap");
+        if(ClockLayout.contentInset(800,600,2,16)!=142) throw new AssertionError("density scaling");
         // Frame bottom plus 12px gap never reaches the FAB when enough space exists.
         int margin=ClockLayout.frameMargin(80,600,24,8,650,12,24,500);
         if(margin!=58) throw new AssertionError("gap: "+margin);

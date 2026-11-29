@@ -688,15 +688,15 @@
   #ttColors button[aria-checked="true"] { border:2px solid var(--app-text); }
   .tt-add-row, #ttAddEmpty { padding:1.5mm; border:1px solid var(--app-border); border-radius:2mm; background:var(--app-control); color:var(--app-text); font:inherit; cursor:pointer; }
 
-  /* The clock keeps the world view as its home and a left-aligned bottom bar. */
+  /* The clock keeps the world view as its home with centered navigation. */
   #clockPage:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; padding:2.54mm 3.175mm; }
   #clockPage .app-top { flex:none; }
   .clock-title-icon { flex:none; width:3.81mm; height:3.81mm; background:var(--app-text); mask:var(--clock-header-icon, url('assets/module-clock.svg?v=1')) center/contain no-repeat; -webkit-mask:var(--clock-header-icon, url('assets/module-clock.svg?v=1')) center/contain no-repeat; }
-  .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); }
+  .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); --clock-content-half:max(10.16mm, min(calc(43cqw - 1.032mm), calc(43cqh - 26.961mm))); }
   /* Clock uses opaque surfaces in both themes. */
   #clockPage[data-theme="dark"] { --app-border:#fff; }
-  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; }
-  .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; }
+  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; background:linear-gradient(135deg,#fffcf4,#dfd8ca); box-shadow:.9mm .9mm 2mm #8e84745c, -.9mm -.9mm 2mm #ffffffbf; }
+  .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; background:linear-gradient(135deg,#373737,#151515); box-shadow:.9mm .9mm 2mm #000c, -.7mm -.7mm 2mm #ffffff24; }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
   .notes-hint { color:var(--app-muted); font-size:2.5mm; line-height:1.4; }
@@ -754,11 +754,15 @@
   .clock-hud-ticks .minor { stroke:var(--app-muted); stroke-width:.72; }
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
-  .clock-panel-scroll { position:absolute; left:1.2mm; right:1.2mm; bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
+  .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
   #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 12mm 0 1.2mm; padding:0; overflow-x:auto; transform:translateY(calc(-1.38mm - 10px)); background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   #clockPage .clock-tabs button { display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:1.905mm; border-radius:2.5mm; }
-  #clockPage .clock-tabs button { background:transparent; border:0; }
-  #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; color:var(--app-text); background:var(--app-control); }
+  #clockPage .clock-tabs button { box-sizing:border-box; background:transparent; border:0; }
+  #clockPage .clock-tabs button:first-child { margin-left:auto; }
+  #clockPage .clock-tabs button:last-child { margin-right:auto; }
+  #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; color:var(--app-text); background:var(--app-control); outline:2px solid var(--app-text); outline-offset:-2px; }
+  #clockPage[data-theme="dark"] .clock-tabs button.active { outline-color:#fff; }
+  #clockPage .clock-tabs button:focus-visible { box-shadow:inset 0 0 0 2px var(--app-text); }
   #clockPage .clock-tabs button img { flex:none; width:3.81mm; height:3.81mm; }
   .clock-tab-label { display:none; font:800 1.9mm 'Doto',monospace; white-space:nowrap; }
   .clock-tabs .active .clock-tab-label { display:inline; }
@@ -770,7 +774,8 @@
   #clockPage .clock-alarm-add .calendar-action-icon { width:1.905mm; height:1.905mm; }
   .alarm-time-options { display:flex; align-items:center; gap:.64mm; }
   .alarm-time-title { flex:1; }
-  #previewAlarmForm { margin-top:0; padding:1.27mm; }
+  #previewAlarmForm { margin-top:0; padding:1.27mm; overflow-x:auto; }
+  #previewAlarmForm :is(.alarm-time-options,.alarm-wheels,.alarm-editor-actions) { min-width:30.48mm; }
   .alarm-wheels { position:relative; display:flex; justify-content:center; align-items:center; margin:1.27mm 0; }
   .alarm-wheels::before { content:""; position:absolute; z-index:0; left:0; right:0; height:7.62mm; border-radius:2.5mm; border:1px solid var(--app-border); background:var(--app-control); pointer-events:none; }
   .alarm-wheel { position:relative; z-index:1; width:12.7mm; display:flex; flex-direction:column; align-items:stretch; touch-action:pan-x; }
@@ -794,7 +799,8 @@
   #clockPage .alarm-editor-actions .alarm-cancel, #clockPage .alarm-editor-actions .alarm-editor-delete, #clockPage .alarm-editor-actions .alarm-save { min-height:7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; display:grid; place-items:center; }
   #previewEditorDelete[hidden] { display:none !important; }
   #previewSound { width:100%; margin-top:1mm; }
-  #clockPage .alarm-card { margin-top:1.27mm; display:flex; align-items:center; gap:.64mm; padding:1.27mm; }
+  #previewAlarms { overflow-x:auto; }
+  #clockPage .alarm-card { box-sizing:border-box; min-width:40.64mm; margin-top:1.27mm; display:flex; align-items:center; gap:.64mm; padding:1.27mm; }
   .alarm-card-details { flex:1; min-width:0; }
   #clockPage .alarm-card-time { display:block; border:0; padding:0; background:transparent; text-align:left; color:var(--app-text); font:800 4.3mm 'Doto', monospace; cursor:pointer; }
   .alarm-card-time-row { display:flex; align-items:center; gap:.64mm; }
@@ -809,7 +815,7 @@
   #clockPage .alarm-delete { min-height:7.62mm; flex:0 0 7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; display:grid; place-items:center; }
   .alarm-delete-icon { mask-image:url('assets/alarm-delete.svg?v=1'); -webkit-mask-image:url('assets/alarm-delete.svg?v=1'); }
   #clockPage [data-clock-panel="world"] { padding-top:0; }
-  .clock-feature-header { display:none; position:absolute; left:1.2mm; right:1.2mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); height:7.62mm; align-items:center; gap:.64mm; }
+  .clock-feature-header { display:none; position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); height:7.62mm; align-items:center; gap:.64mm; }
   .clock-feature-header h3 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; color:var(--app-text); font-size:3.2mm; }
   .clock-stage:has([data-clock-panel="world"]:not([hidden])) [data-clock-header="world"],
   .clock-stage:has([data-clock-panel="timer"]:not([hidden])) [data-clock-header="timer"],
@@ -846,7 +852,8 @@
   .clock-alarm-countdown { margin:.8mm 0; font-size:2.2mm; color:var(--app-muted); }
   #clockPage .clock-entry, #clockPage .alarm-form, #clockPage input, #clockPage select { border-radius:3mm; }
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
-  .clock-time-scroll { overflow-x:auto; scrollbar-width:thin; }
+  .clock-time-scroll, .clock-wheel-scroll { overflow-x:auto; scrollbar-width:thin; }
+  .clock-wheel-scroll .alarm-wheels { min-width:34.3mm; }
   .clock-time-row { display:flex; align-items:center; box-sizing:border-box; padding:0; }
   .timer-time-row { min-width:38.1mm; } .stopwatch-time-row { min-width:44.45mm; }
   #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:1px solid var(--app-border); background:var(--app-card); white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -1065,12 +1072,12 @@
                 </div>
                 <div class="clock-section" data-clock-panel="timer" hidden>
                   <div class="clock-time-scroll"><div class="clock-time-row timer-time-row"><div class="clock-display" id="previewTimerDisplay">00:00:00</div><button class="clock-action clock-control" id="previewTimerStart" type="button" aria-label="Mulai timer" title="Mulai timer"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewTimerCancel" type="button" aria-label="Batalkan timer" title="Batalkan timer"><span class="calendar-action-icon clock-action-stop" aria-hidden="true"></span></button></div></div>
-                  <div class="alarm-wheels" aria-label="Pemilih durasi timer">
+                  <div class="clock-wheel-scroll"><div class="alarm-wheels" aria-label="Pemilih durasi timer">
                     <input type="hidden" id="timerHours" value="0"><input type="hidden" id="timerMinutes" value="0"><input type="hidden" id="timerSeconds" value="0">
                     <div class="alarm-wheel" id="timerHourWheel" role="spinbutton" tabindex="0" aria-label="Jam timer" aria-valuemin="0" aria-valuemax="999"><button type="button" class="wheel-prev" aria-label="Jam sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Jam berikutnya"></button></div>
                     <div class="alarm-wheel" id="timerMinuteWheel" role="spinbutton" tabindex="0" aria-label="Menit timer" aria-valuemin="0" aria-valuemax="59"><button type="button" class="wheel-prev" aria-label="Menit sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Menit berikutnya"></button></div>
                     <div class="alarm-wheel" id="timerSecondWheel" role="spinbutton" tabindex="0" aria-label="Detik timer" aria-valuemin="0" aria-valuemax="59"><button type="button" class="wheel-prev" aria-label="Detik sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Detik berikutnya"></button></div>
-                  </div>
+                  </div></div>
                   <p class="clock-muted" id="previewTimerMessage">Pratinjau hanya simulasi; alarm berjalan di Android.</p>
                 </div>
                 <div class="clock-section" data-clock-panel="stopwatch" hidden>
