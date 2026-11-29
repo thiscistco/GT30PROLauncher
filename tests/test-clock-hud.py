@@ -23,22 +23,22 @@ assert 'i<60' in hud and 'i%5==0' in hud and 'second/60' in hud
 assert 'ui.ink' in hud and 'ui.card' in hud and 'ui.border' in hud
 assert 'float size=dialSize(getWidth(),getHeight(),density,editorOpen)' in hud
 assert 'height-2f*gap-(editorOpen ? 380f : 220f)*density' in hud and 'cy=gap+size/2f' in hud
-assert 'ClockSurfaceDrawable.drawRing(canvas,cx,cy,radius,innerRadius,card,dark,density)' in hud and 'setTextSize(size*.105f)' in hud
+assert 'radius,card,dark,true,density,true,null)' in hud and 'innerRadius,card,dark,false,density,true,null)' in hud and 'setTextSize(size*.105f)' in hud
 assert 'innerRadius=radius*.76f' in hud and 'paint.setColor(ink); canvas.drawText' in hud
-assert 'ClockSurfaceDrawable.drawPlate(canvas,frame,corner,card,dark,true,density,true,null)' in hud and 'clock-hud-face { fill:var(--app-card); fill-rule:evenodd;' in html
+assert 'ClockSurfaceDrawable.drawPlate(canvas,frame,corner,card,dark,true,density,true,null)' in hud and 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html
 assert 'RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap)' in hud
 assert '.clock-hud { position:absolute; inset:1.2mm;' in html and 'background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm' in html
 assert 'container-type:size' in html and '100cqh - 62.7mm' in html
-assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:space-between' in html
-assert 'clock-hud-face { fill:var(--app-card); fill-rule:evenodd;' in html and "fill:var(--app-text); font:800 25.2px" in html
+assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:space-evenly' in html
+assert 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html
 assert 'soft(display,ui.card,true,true)' in clock and 'timeRow(timerDisplay,240,36)' in clock and 'timeRow(stopwatchDisplay,280,32)' in clock
 assert 'setContentDescription("Jam " + value)' in hud
 assert 'ClockAlarms.schedule' in clock and 'timer_draft' in clock and 'saveStopwatch()' in clock
-surface=(root/'app/src/main/java/com/gt30pro/launcher/ClockSurfaceDrawable.java').read_text()
-ring=surface.split('static void drawRing',1)[1].split('@Override public void setAlpha',1)[0]
-assert 'Path.FillType.EVEN_ODD' in ring and 'ring.addCircle(cx,cy,outer' in ring and 'ring.addCircle(cx,cy,inner' in ring
-assert 'setShadowLayer' in ring and 'canvas.drawPath(ring,p)' in ring
-assert '<path class="clock-hud-face"' in html and '78.432 78.432' in html
+# The outer well is recessed, the inner disc is raised, and each theme supplies shadow colors.
+assert hud.index('radius,card,dark,true,density,true,null)') < hud.index('innerRadius,card,dark,false,density,true,null)')
+assert '<circle class="clock-hud-face"' in html and '<circle class="clock-hud-inner"' in html
+assert 'filter:url(#clockHudInset)' in html and 'operator="out"' in html
+assert '--clock-shadow-dark:#5e6064' in html and '--clock-shadow-dark:#000' in html
 hud_markup=html.split('<div class="clock-hud"',1)[1].split('</svg>',1)[0]
 assert len(re.findall(r'<line class="major"',hud_markup))==12
 assert len(re.findall(r'<line class="minor"',hud_markup))==48

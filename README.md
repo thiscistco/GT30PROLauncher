@@ -321,3 +321,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - Empat tab ikon berjarak merata dengan target sentuh 48 dp; layar sempit tetap dapat menggulir navigasi.
 - Ikon dan judul header diperbesar, label kota diperkecil, dan judul JAM disejajarkan di kanan tombol pilih kota dengan ikon terpusat.
+
+### Jam v0.1.241
+
+- HUD memakai lingkaran tengah cembung dan cincin luar cekung; tombol pilih kota kembali di kanan.
+- Permukaan tab diperkecil dengan target sentuh 48 dp dan jarak seragam, termasuk tepi bingkai; judul header lebih besar dan kapital.

@@ -53,19 +53,6 @@ final class ClockSurfaceDrawable extends Drawable {
             canvas.drawRoundRect(area,radius,radius,p);
         }
     }
-    /** Raised annulus: the center is an actual opening onto the HUD frame. */
-    static void drawRing(Canvas canvas,float cx,float cy,float outer,float inner,int color,boolean dark,float density) {
-        if(outer<=0 || inner<=0 || inner>=outer) return;
-        Path ring=new Path(); ring.setFillType(Path.FillType.EVEN_ODD);
-        ring.addCircle(cx,cy,outer,Path.Direction.CW); ring.addCircle(cx,cy,inner,Path.Direction.CW);
-        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(color);
-        float blur=Math.max(1f,3f*density), offset=1.6f*density;
-        p.setShadowLayer(blur,-offset,-offset,dark ? 0x664f4f4f : 0xCCFFFFFF); canvas.drawPath(ring,p);
-        p.setShadowLayer(blur,offset,offset,dark ? 0xCC000000 : 0x805E6064); canvas.drawPath(ring,p);
-        p.clearShadowLayer(); canvas.drawPath(ring,p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f,density)); p.setColor(dark ? Color.WHITE : 0xFFB8B8B8);
-        canvas.drawCircle(cx,cy,outer,p); canvas.drawCircle(cx,cy,inner,p);
-    }
     @Override public void setAlpha(int value) { alpha=value; invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter value) { filter=value; invalidateSelf(); }
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }

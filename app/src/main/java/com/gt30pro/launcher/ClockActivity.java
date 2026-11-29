@@ -116,8 +116,8 @@ public class ClockActivity extends SwipeBackActivity {
         soft(header.getChildAt(0),ui.control,false,true);
         header.getChildAt(0).setOnClickListener(v -> onBackPressed());
         headerLabel=(TextView)header.getChildAt(1);
-        headerLabel.setTextSize(26); headerLabel.setGravity(Gravity.CENTER_VERTICAL);
-        headerLabel.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        headerLabel.setTextSize(32); headerLabel.setGravity(Gravity.CENTER_VERTICAL);
+        headerLabel.setAutoSizeTextTypeUniformWithConfiguration(14,32,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         headerLabel.getLayoutParams().height=dp(48);
         titleIcon=new ImageView(this); titleIcon.setImageResource(R.drawable.ic_module_clock); titleIcon.setColorFilter(ui.ink); titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         titleIcon.setContentDescription(null); LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(36),dp(36)); iconParams.rightMargin=dp(8); header.addView(titleIcon,1,iconParams);
@@ -133,7 +133,7 @@ public class ClockActivity extends SwipeBackActivity {
         stage.addView(featureHeader,headerParams);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { positionTabs(); stage.post(this::alignBottomControls); });
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
-        tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.CENTER); tabs.setPadding(dp(8),0,dp(8),0);
+        tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.CENTER);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
         soft(tabsScroll,ui.card,false,true);
         LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.leftMargin=dp(8); barParams.rightMargin=dp(72);
@@ -264,33 +264,38 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private void addSpace(LinearLayout box, int dp) { android.view.View v = new android.view.View(this); box.addView(v, new LinearLayout.LayoutParams(1, dp(dp))); }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+    private void addTabSpacer(boolean edge) {
+        android.widget.Space spacer=new android.widget.Space(this); spacer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        tabs.addView(spacer,new LinearLayout.LayoutParams(edge ? dp(12) : 0,1,1));
+    }
     private void showTab(int selected) {
         saveTimerDraft(); timerHours = null; timerMinutes = null; timerSeconds = null;
         hud.setEditorOpen(true);
         tab = selected; tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerDisplay = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
-        for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); titleIcon.setImageResource(TAB_ICONS[i]); break; }
+        for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i].toUpperCase(Locale.ROOT)); titleIcon.setImageResource(TAB_ICONS[i]); break; }
+        // Equal weighted spaces plus a 12 dp end correction match the visible
+        // button-to-frame spacing to the spacing between button surfaces.
+        addTabSpacer(true);
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;
-            // Equal flexible spacers distribute free width; narrow bars scroll rather than shrink targets.
-            if(i>0) {
-                android.widget.Space spacer=new android.widget.Space(this); spacer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                tabs.addView(spacer,new LinearLayout.LayoutParams(dp(4),1,1));
-            }
-            // Icon-only tabs retain a 48 dp touch target and accessible names.
             FrameLayout item=new FrameLayout(this); item.setFocusable(true);
+            View plate=new View(this); plate.setDuplicateParentStateEnabled(true); plate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            soft(plate,ui.control,active,!active);
+            item.addView(plate,new FrameLayout.LayoutParams(dp(40),dp(40),Gravity.CENTER));
             ImageView tabIcon=new ImageView(this); tabIcon.setImageResource(TAB_ICONS[i]); tabIcon.setColorFilter(ui.ink);
             tabIcon.setScaleType(ImageView.ScaleType.FIT_CENTER); tabIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER); item.addView(tabIcon,iconSlot);
-            soft(item,ui.control,active,!active);
+            FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(20),dp(20),Gravity.CENTER); item.addView(tabIcon,iconSlot);
             item.setOnFocusChangeListener((v,focused) -> {
-                if(focused && !active) { GradientDrawable focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.dark ? Color.WHITE : ui.ink); v.setBackground(focus); }
-                else soft(v,ui.control,active,!active);
+                GradientDrawable focus=null;
+                if(focused && !active) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.dark ? Color.WHITE : ui.ink); }
+                v.setForeground(focus);
             });
             item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active);
-            item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot*2).requestFocus(); });
-            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(dp(48),dp(48)); tabs.addView(item,itemParams);
+            item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot*2+1).requestFocus(); });
+            tabs.addView(item,new LinearLayout.LayoutParams(dp(48),dp(48)));
             if(active) tabs.post(() -> { if(tab==selected && item.getParent()==tabs) ensureActiveTabVisible(); });
+            addTabSpacer(i==TAB_NAMES.length-1);
         }
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
         featureHeader.removeAllViews(); featureHeader.setVisibility(selected != 0 ? View.VISIBLE : View.GONE);
@@ -510,11 +515,11 @@ public class ClockActivity extends SwipeBackActivity {
         featureHeader.addView(label,new LinearLayout.LayoutParams(0,dp(48),1)); label.setGravity(Gravity.CENTER_VERTICAL); return label;
     }
     private void showWorld() {
+        TextView worldTitle=setFeatureTitle("JAM"); worldTitle.setPadding(0,0,dp(8),0);
+        worldTitle.setTextSize(26); worldTitle.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         ImageButton choose=alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities);
         choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         featureHeader.addView(choose,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        TextView worldTitle=setFeatureTitle("JAM"); worldTitle.setPadding(dp(8),0,0,0);
-        worldTitle.setTextSize(26); worldTitle.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         worldList = new LinearLayout(this); worldList.setOrientation(LinearLayout.VERTICAL); content.addView(worldList); lastWorldSecond=-1; updateWorld();
     }
     private void chooseWorldCities() {

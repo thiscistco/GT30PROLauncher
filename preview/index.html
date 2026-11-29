@@ -691,7 +691,7 @@
   /* The clock keeps the world view as its home with centered navigation. */
   #clockPage:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; padding:2.54mm 3.175mm; }
   #clockPage .app-top { flex:none; }
-  #clockPage .app-title { font-size:4.13mm; line-height:1.2; }
+  #clockPage .app-title { font-size:5.08mm; line-height:1.2; }
   .clock-title-icon { flex:none; width:5.715mm; height:5.715mm; background:var(--app-text); mask:var(--clock-header-icon, url('assets/module-clock.svg?v=1')) center/contain no-repeat; -webkit-mask:var(--clock-header-icon, url('assets/module-clock.svg?v=1')) center/contain no-repeat; }
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); --clock-content-half:max(10.16mm, min(calc(43cqw - 1.032mm), calc(43cqh - 26.961mm))); }
   /* Clock uses opaque surfaces in both themes. */
@@ -748,20 +748,23 @@
   .clock-hud { position:absolute; inset:1.2mm; display:flex; justify-content:center; align-items:flex-start; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   .clock-hud[hidden], .clock-panel-scroll[hidden] { display:none; }
   .clock-hud-dial { width:var(--clock-dial-size); height:var(--clock-dial-size); flex:none; overflow:visible; }
-  .clock-hud-face { fill:var(--app-card); fill-rule:evenodd; stroke:var(--app-border); stroke-width:1; }
+  .clock-hud-face, .clock-hud-inner { fill:var(--app-card); stroke:var(--app-border); stroke-width:1; }
+  .clock-hud-shadow-dark { flood-color:var(--clock-shadow-dark); flood-opacity:.55; }
+  .clock-hud-shadow-light { flood-color:var(--clock-shadow-light); flood-opacity:.8; }
   .clock-hud-ticks { stroke-linecap:round; }
   .clock-hud-ticks .major { stroke:var(--app-text); stroke-width:1.7; }
   .clock-hud-ticks .minor { stroke:var(--app-muted); stroke-width:.72; }
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:space-between; align-items:center; gap:.635mm; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0 1.27mm; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:linear-gradient(135deg,#fffcf5,#eae4d8); border:1px solid var(--app-border); border-radius:3mm; box-shadow:.5mm .5mm 1.2mm #93897955, -.5mm -.5mm 1.2mm #fff9; }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:space-evenly; align-items:center; gap:0; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0 1.27mm; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:linear-gradient(135deg,#fffcf5,#eae4d8); border:1px solid var(--app-border); border-radius:3mm; box-shadow:.5mm .5mm 1.2mm #93897955, -.5mm -.5mm 1.2mm #fff9; }
   #clockPage[data-theme="dark"] .clock-tabs { background:linear-gradient(135deg,#292927,#10100e); box-shadow:.5mm .5mm 1.2mm #000b, -.5mm -.5mm 1.2mm #ffffff1c; }
   #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:0; border-radius:2.5mm; }
   #clockPage .clock-tabs button { box-sizing:border-box; background:transparent; border:0; }
-  #clockPage .clock-tabs button.active { flex:0 0 7.62mm; width:7.62mm; padding:0; color:var(--app-text); background:var(--app-control); }
+  #clockPage .clock-tabs button::before { content:""; position:absolute; inset:1.27mm; border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
+  #clockPage .clock-tabs button.active { flex:0 0 7.62mm; width:7.62mm; padding:0; color:var(--app-text); background:transparent; }
   #clockPage .clock-tabs button:focus-visible { box-shadow:inset 0 0 0 2px var(--app-text); }
-  #clockPage .clock-tabs button img { width:3.81mm; height:3.81mm; }
+  #clockPage .clock-tabs button img { position:relative; width:3.175mm; height:3.175mm; }
   #clockPage .clock-action { border-radius:2.5mm; }
   #clockPage [data-clock-panel="alarm"] { padding-top:0; }
   .clock-alarm-header h3 { margin:0; line-height:1.2; }
@@ -861,14 +864,15 @@
   #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:1.27mm; }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { width:5.08mm; height:5.08mm; }
   /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */
-  #clockPage { --clock-raised:-2px -2px 5px #ffffffd9, 3px 3px 6px #5e606480; --clock-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; --clock-icon-shadow:drop-shadow(1px 1px 1px #8a8c90aa) drop-shadow(-1px -1px 1px #fff); }
-  #clockPage[data-theme="dark"] { --clock-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
+  #clockPage { --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; --clock-raised:-2px -2px 5px #ffffffd9, 3px 3px 6px #5e606480; --clock-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; --clock-icon-shadow:drop-shadow(1px 1px 1px #8a8c90aa) drop-shadow(-1px -1px 1px #fff); }
+  #clockPage[data-theme="dark"] { --clock-shadow-dark:#000; --clock-shadow-light:#777; --clock-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
   #clockPage .clock-hud { box-shadow:var(--clock-inset); }
-  #clockPage .clock-hud-face { filter:var(--clock-icon-shadow); }
+  #clockPage .clock-hud-face { filter:url(#clockHudInset); }
+  #clockPage .clock-hud-inner { filter:var(--clock-icon-shadow); }
   #clockPage .clock-tabs { background:var(--app-card); box-shadow:var(--clock-raised); }
   #clockPage[data-theme="dark"] .clock-tabs { background:var(--app-card); box-shadow:var(--clock-raised); }
-  #clockPage .clock-tabs button { background:var(--app-control); box-shadow:var(--clock-raised); }
-  #clockPage .clock-tabs button.active { background:var(--app-control); box-shadow:var(--clock-inset); border:0; }
+  #clockPage .clock-tabs button, #clockPage .clock-tabs button.active { background:transparent; border:0; box-shadow:none; }
+  #clockPage .clock-tabs button.active::before, #clockPage .clock-tabs button:active::before { box-shadow:var(--clock-inset); }
   #clockPage .clock-tabs button:focus-visible { outline:2px solid var(--app-text); outline-offset:-2px; }
   #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
   #clockPage .world-city-row, #clockPage .clock-city { background:var(--app-card); box-shadow:var(--clock-inset); }
@@ -1058,11 +1062,12 @@
                 </div>
               </section>
               <section class="clock-page" id="clockPage" aria-label="Jam di Super App" hidden>
-                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="clock-title-icon" id="clockTitleIcon" aria-hidden="true"></span><span class="app-title" id="clockTitle">Jam</span></div>
+                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="clock-title-icon" id="clockTitleIcon" aria-hidden="true"></span><span class="app-title" id="clockTitle">JAM</span></div>
                 <div class="clock-stage">
                   <div class="clock-hud" id="clockHud" role="img" aria-label="Jam digital">
                     <svg class="clock-hud-dial" viewBox="0 0 240 240" aria-hidden="true">
-                      <path class="clock-hud-face" d="M 120 16.8 a 103.2 103.2 0 1 0 0 206.4 a 103.2 103.2 0 1 0 0 -206.4 Z M 120 41.568 a 78.432 78.432 0 1 0 0 156.864 a 78.432 78.432 0 1 0 0 -156.864 Z"/>
+                      <defs><filter id="clockHudInset" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="3" dy="3" result="offsetDark"/><feGaussianBlur in="offsetDark" stdDeviation="3" result="blurDark"/><feComposite in="SourceAlpha" in2="blurDark" operator="out" result="edgeDark"/><feFlood class="clock-hud-shadow-dark" result="darkColor"/><feComposite in="darkColor" in2="edgeDark" operator="in" result="darkEdge"/><feOffset in="SourceAlpha" dx="-3" dy="-3" result="offsetLight"/><feGaussianBlur in="offsetLight" stdDeviation="3" result="blurLight"/><feComposite in="SourceAlpha" in2="blurLight" operator="out" result="edgeLight"/><feFlood class="clock-hud-shadow-light" result="lightColor"/><feComposite in="lightColor" in2="edgeLight" operator="in" result="lightEdge"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="darkEdge"/><feMergeNode in="lightEdge"/></feMerge></filter></defs>
+                      <circle class="clock-hud-face" cx="120" cy="120" r="103.2"/><circle class="clock-hud-inner" cx="120" cy="120" r="78.432"/>
                       <g class="clock-hud-ticks"><line class="major" x1="120.00" y1="33.31" x2="120.00" y2="22.99"/><line class="minor" x1="129.60" y1="28.66" x2="130.14" y2="23.52"/><line class="minor" x1="139.10" y1="30.16" x2="140.17" y2="25.11"/><line class="minor" x1="148.38" y1="32.65" x2="149.98" y2="27.74"/><line class="minor" x1="157.36" y1="36.09" x2="159.46" y2="31.38"/><line class="major" x1="163.34" y1="44.93" x2="168.50" y2="35.99"/><line class="minor" x1="173.99" y1="45.69" x2="177.02" y2="41.52"/><line class="minor" x1="181.46" y1="51.74" x2="184.91" y2="47.91"/><line class="minor" x1="188.26" y1="58.54" x2="192.09" y2="55.09"/><line class="minor" x1="194.31" y1="66.01" x2="198.48" y2="62.98"/><line class="major" x1="195.07" y1="76.66" x2="204.01" y2="71.50"/><line class="minor" x1="203.91" y1="82.64" x2="208.62" y2="80.54"/><line class="minor" x1="207.35" y1="91.62" x2="212.26" y2="90.02"/><line class="minor" x1="209.84" y1="100.90" x2="214.89" y2="99.83"/><line class="minor" x1="211.34" y1="110.40" x2="216.48" y2="109.86"/><line class="major" x1="206.69" y1="120.00" x2="217.01" y2="120.00"/><line class="minor" x1="211.34" y1="129.60" x2="216.48" y2="130.14"/><line class="minor" x1="209.84" y1="139.10" x2="214.89" y2="140.17"/><line class="minor" x1="207.35" y1="148.38" x2="212.26" y2="149.98"/><line class="minor" x1="203.91" y1="157.36" x2="208.62" y2="159.46"/><line class="major" x1="195.07" y1="163.34" x2="204.01" y2="168.50"/><line class="minor" x1="194.31" y1="173.99" x2="198.48" y2="177.02"/><line class="minor" x1="188.26" y1="181.46" x2="192.09" y2="184.91"/><line class="minor" x1="181.46" y1="188.26" x2="184.91" y2="192.09"/><line class="minor" x1="173.99" y1="194.31" x2="177.02" y2="198.48"/><line class="major" x1="163.34" y1="195.07" x2="168.50" y2="204.01"/><line class="minor" x1="157.36" y1="203.91" x2="159.46" y2="208.62"/><line class="minor" x1="148.38" y1="207.35" x2="149.98" y2="212.26"/><line class="minor" x1="139.10" y1="209.84" x2="140.17" y2="214.89"/><line class="minor" x1="129.60" y1="211.34" x2="130.14" y2="216.48"/><line class="major" x1="120.00" y1="206.69" x2="120.00" y2="217.01"/><line class="minor" x1="110.40" y1="211.34" x2="109.86" y2="216.48"/><line class="minor" x1="100.90" y1="209.84" x2="99.83" y2="214.89"/><line class="minor" x1="91.62" y1="207.35" x2="90.02" y2="212.26"/><line class="minor" x1="82.64" y1="203.91" x2="80.54" y2="208.62"/><line class="major" x1="76.66" y1="195.07" x2="71.50" y2="204.01"/><line class="minor" x1="66.01" y1="194.31" x2="62.98" y2="198.48"/><line class="minor" x1="58.54" y1="188.26" x2="55.09" y2="192.09"/><line class="minor" x1="51.74" y1="181.46" x2="47.91" y2="184.91"/><line class="minor" x1="45.69" y1="173.99" x2="41.52" y2="177.02"/><line class="major" x1="44.93" y1="163.34" x2="35.99" y2="168.50"/><line class="minor" x1="36.09" y1="157.36" x2="31.38" y2="159.46"/><line class="minor" x1="32.65" y1="148.38" x2="27.74" y2="149.98"/><line class="minor" x1="30.16" y1="139.10" x2="25.11" y2="140.17"/><line class="minor" x1="28.66" y1="129.60" x2="23.52" y2="130.14"/><line class="major" x1="33.31" y1="120.00" x2="22.99" y2="120.00"/><line class="minor" x1="28.66" y1="110.40" x2="23.52" y2="109.86"/><line class="minor" x1="30.16" y1="100.90" x2="25.11" y2="99.83"/><line class="minor" x1="32.65" y1="91.62" x2="27.74" y2="90.02"/><line class="minor" x1="36.09" y1="82.64" x2="31.38" y2="80.54"/><line class="major" x1="44.93" y1="76.66" x2="35.99" y2="71.50"/><line class="minor" x1="45.69" y1="66.01" x2="41.52" y2="62.98"/><line class="minor" x1="51.74" y1="58.54" x2="47.91" y2="55.09"/><line class="minor" x1="58.54" y1="51.74" x2="55.09" y2="47.91"/><line class="minor" x1="66.01" y1="45.69" x2="62.98" y2="41.52"/><line class="major" x1="76.66" y1="44.93" x2="71.50" y2="35.99"/><line class="minor" x1="82.64" y1="36.09" x2="80.54" y2="31.38"/><line class="minor" x1="91.62" y1="32.65" x2="90.02" y2="27.74"/><line class="minor" x1="100.90" y1="30.16" x2="99.83" y2="25.11"/><line class="minor" x1="110.40" y1="28.66" x2="109.86" y2="23.52"/></g>
                       <g id="clockHudMarker"><circle class="clock-hud-marker" cx="120" cy="20.4" r="2.88"/></g>
                       <text id="clockHudText" x="120" y="120" text-anchor="middle" dominant-baseline="central">00:00:00</text>
@@ -1108,7 +1113,7 @@
                   <div id="previewLaps"></div>
                 </div>
                   </div>
-                  <div class="clock-feature-header" data-clock-header="world"><button class="clock-action" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities" title="Pilih kota"><span class="calendar-action-icon clock-cities-icon" aria-hidden="true"></span></button><h3>JAM</h3></div>
+                  <div class="clock-feature-header" data-clock-header="world"><h3>JAM</h3><button class="clock-action" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities" title="Pilih kota"><span class="calendar-action-icon clock-cities-icon" aria-hidden="true"></span></button></div>
                   <div class="clock-feature-header" data-clock-header="timer"><h3>TIMER</h3></div>
                   <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3></div>
                 </div>
@@ -1475,7 +1480,7 @@
     function selectClockTab(name) {
       activeClockTab = name;
       byId('clockTabs').setAttribute('data-selected',name);
-      byId('clockTitle').textContent = {world:'Jam',alarm:'Alarm',timer:'Timer',stopwatch:'Stopwatch'}[name];
+      byId('clockTitle').textContent = {world:'JAM',alarm:'ALARM',timer:'TIMER',stopwatch:'STOPWATCH'}[name];
       byId('clockTitleIcon').style.setProperty('--clock-header-icon', name==='world' ? "url('assets/module-clock.svg?v=1')" : "url('assets/clock-"+name+".svg?v="+(name==='stopwatch'?4:3)+"')");
       byId('clockPanelScroll').hidden = false;
       if (name !== 'world' && byId('previewCities')) { byId('previewCities').hidden=true; byId('previewCitiesButton').setAttribute('aria-expanded','false'); }

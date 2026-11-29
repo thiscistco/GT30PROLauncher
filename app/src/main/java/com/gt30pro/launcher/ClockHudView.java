@@ -55,7 +55,9 @@ final class ClockHudView extends View {
         if (size <= 0) return;
         float cx=getWidth()/2f, cy=gap+size/2f, radius=size*.43f;
         float innerRadius=radius*.76f;
-        ClockSurfaceDrawable.drawRing(canvas,cx,cy,radius,innerRadius,card,dark,density);
+        // A recessed outer well surrounds a raised, button-like central disc.
+        ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-radius,cy-radius,cx+radius,cy+radius),radius,card,dark,true,density,true,null);
+        ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-innerRadius,cy-innerRadius,cx+innerRadius,cy+innerRadius),innerRadius,card,dark,false,density,true,null);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         for (int i=0; i<60; i++) {
