@@ -962,9 +962,11 @@
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):active::before,
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):active::before,
   #clockPage :is(#previewSoundButton[data-sound-active="true"],.alarm-vibrate:has(input:checked))::before { background-image:none; }
-  #previewAlarmForm .alarm-wheel { width:min(12.7mm, 40%); height:12.7mm; overflow:hidden; touch-action:pan-x; }
-  #previewAlarmForm .alarm-wheel :is(.wheel-value,.wheel-neighbor,.wheel-old) { position:absolute; inset:0; height:100%; display:grid; place-items:center; font:800 4mm 'Doto', monospace; color:var(--app-text); }
-  #previewAlarmForm .alarm-wheel :is(.wheel-neighbor,.wheel-old) { opacity:.5; }
+  #previewAlarmForm .alarm-wheel, #clockPage .clock-wheel-scroll .alarm-wheel { height:12.7mm; overflow:hidden; touch-action:pan-x; }
+  #previewAlarmForm .alarm-wheel { width:min(12.7mm, 40%); }
+  #clockPage .clock-wheel-scroll .alarm-wheel { width:min(12.7mm, 30%); }
+  #previewAlarmForm .alarm-wheel :is(.wheel-value,.wheel-neighbor,.wheel-old), #clockPage .clock-wheel-scroll .alarm-wheel :is(.wheel-value,.wheel-neighbor,.wheel-old) { position:absolute; inset:0; height:100%; display:grid; place-items:center; font:800 4mm 'Doto', monospace; color:var(--app-text); }
+  #previewAlarmForm .alarm-wheel :is(.wheel-neighbor,.wheel-old), #clockPage .clock-wheel-scroll .alarm-wheel :is(.wheel-neighbor,.wheel-old) { opacity:.5; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1162,9 +1164,9 @@
                   <div class="clock-time-scroll"><div class="clock-time-row timer-time-row"><div class="clock-display" id="previewTimerDisplay">00:00:00</div><button class="clock-action clock-control clock-compact" id="previewTimerStart" type="button" aria-label="Mulai timer" title="Mulai timer"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewTimerCancel" type="button" aria-label="Batalkan timer" title="Batalkan timer"><span class="calendar-action-icon clock-action-stop" aria-hidden="true"></span></button></div></div>
                   <div class="clock-wheel-scroll"><div class="alarm-wheels" aria-label="Pemilih durasi timer">
                     <input type="hidden" id="timerHours" value="0"><input type="hidden" id="timerMinutes" value="0"><input type="hidden" id="timerSeconds" value="0">
-                    <div class="alarm-wheel" id="timerHourWheel" role="spinbutton" tabindex="0" aria-label="Jam timer" aria-valuemin="0" aria-valuemax="999"><button type="button" class="wheel-prev" aria-label="Jam sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Jam berikutnya"></button></div>
-                    <div class="alarm-wheel" id="timerMinuteWheel" role="spinbutton" tabindex="0" aria-label="Menit timer" aria-valuemin="0" aria-valuemax="59"><button type="button" class="wheel-prev" aria-label="Menit sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Menit berikutnya"></button></div>
-                    <div class="alarm-wheel" id="timerSecondWheel" role="spinbutton" tabindex="0" aria-label="Detik timer" aria-valuemin="0" aria-valuemax="59"><button type="button" class="wheel-prev" aria-label="Detik sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Detik berikutnya"></button></div>
+                    <div class="alarm-wheel" id="timerHourWheel" role="spinbutton" tabindex="0" aria-label="Jam timer" aria-valuemin="0" aria-valuemax="999"><span class="wheel-neighbor wheel-before" aria-hidden="true"></span><span class="wheel-value" aria-hidden="true"></span><span class="wheel-neighbor wheel-after" aria-hidden="true"></span></div><span class="wheel-separator" aria-hidden="true">:</span>
+                    <div class="alarm-wheel" id="timerMinuteWheel" role="spinbutton" tabindex="0" aria-label="Menit timer" aria-valuemin="0" aria-valuemax="59"><span class="wheel-neighbor wheel-before" aria-hidden="true"></span><span class="wheel-value" aria-hidden="true"></span><span class="wheel-neighbor wheel-after" aria-hidden="true"></span></div><span class="wheel-separator" aria-hidden="true">:</span>
+                    <div class="alarm-wheel" id="timerSecondWheel" role="spinbutton" tabindex="0" aria-label="Detik timer" aria-valuemin="0" aria-valuemax="59"><span class="wheel-neighbor wheel-before" aria-hidden="true"></span><span class="wheel-value" aria-hidden="true"></span><span class="wheel-neighbor wheel-after" aria-hidden="true"></span></div>
                   </div></div>
                   <p class="clock-muted" id="previewTimerMessage">Pratinjau hanya simulasi; alarm berjalan di Android.</p>
                 </div>
@@ -1638,7 +1640,7 @@
     function cancelWheelAnimation(wheel) {
       if(wheel._frame) cancelAnimationFrame(wheel._frame);
       wheel._frame=0; wheel.querySelectorAll('.wheel-old').forEach(function(node){node.remove();});
-      var max=wheel.id==='alarmHourWheel' ? 24 : 60;
+      var max=Number(wheel.getAttribute('aria-valuemax'))+1;
       renderAlarmWheel(wheel,Number(wheel.getAttribute('aria-valuenow') || 0),max,0);
     }
     function animateAlarmWheel(wheel, from, delta, max) {
@@ -1665,20 +1667,24 @@
       wheel.setAttribute('aria-valuenow',String(parts[index])); wheel.setAttribute('aria-valuetext',String(parts[index]).padStart(2,'0'));
       animateAlarmWheel(wheel,from,delta,max);
     }
-    [['alarmHourWheel',true],['alarmMinuteWheel',false]].forEach(function (entry) {
-      var wheel=byId(entry[0]), startY=null, startValue=0, applied=0, scale=1, samples=[];
+    // Both alarm and timer wheels share the same drag, fling, wrap, keyboard and cancellation rules.
+    function bindClockWheel(wheel,move) {
+      var startY=null, applied=0, scale=1, samples=[];
       function sample(e) { samples.push({y:e.clientY,t:e.timeStamp}); while(samples.length>1 && e.timeStamp-samples[0].t>120) samples.shift(); }
-      wheel.addEventListener('keydown',function(e){ if (e.key==='ArrowUp'||e.key==='ArrowDown') { e.preventDefault(); moveWheel(entry[1],e.key==='ArrowUp'?1:-1); } });
-      wheel.addEventListener('wheel',function(e){ if(e.deltaY===0) return; e.preventDefault(); moveWheel(entry[1],e.deltaY>0?1:-1); },{passive:false});
-      wheel.addEventListener('pointerdown',function(e){ startY=e.clientY; startValue=Number(wheel.getAttribute('aria-valuenow')); applied=0; samples=[]; scale=(wheel.clientHeight || 48)/48; sample(e); if(wheel.setPointerCapture && e.pointerId!==undefined) wheel.setPointerCapture(e.pointerId); });
-      wheel.addEventListener('pointermove',function(e){ if(startY===null) return; sample(e); var steps=alarmDistanceSteps(startY-e.clientY,scale,false); moveWheel(entry[1],steps-applied); applied=steps; });
+      wheel.addEventListener('keydown',function(e){ if (e.key==='ArrowUp'||e.key==='ArrowDown') { e.preventDefault(); move(e.key==='ArrowUp'?1:-1); } });
+      wheel.addEventListener('wheel',function(e){ if(e.deltaY===0) return; e.preventDefault(); move(e.deltaY>0?1:-1); },{passive:false});
+      wheel.addEventListener('pointerdown',function(e){ startY=e.clientY; applied=0; samples=[]; scale=(wheel.clientHeight || 80)/80; sample(e); if(wheel.setPointerCapture && e.pointerId!==undefined) wheel.setPointerCapture(e.pointerId); });
+      wheel.addEventListener('pointermove',function(e){ if(startY===null) return; sample(e); var steps=alarmDistanceSteps(startY-e.clientY,scale,false); move(steps-applied); applied=steps; });
       wheel.addEventListener('pointerup',function(e){
         if(startY===null) return; sample(e);
         var steps=alarmDistanceSteps(startY-e.clientY,scale,true), direction=Math.sign(steps), speed=0;
         if(samples.length>1) { var first=samples[0], last=samples[samples.length-1], elapsed=last.t-first.t; if(elapsed>=16) speed=(first.y-last.y)/scale*1000/elapsed; }
-        var total=steps+alarmFlingSteps(speed,direction); moveWheel(entry[1],total-applied); startY=null; samples=[]; applied=0;
+        var total=steps+alarmFlingSteps(speed,direction); move(total-applied); startY=null; samples=[]; applied=0;
       });
-      wheel.addEventListener('pointercancel',function(){if(startY!==null) moveWheel(entry[1],startValue-Number(wheel.getAttribute('aria-valuenow'))); startY=null;samples=[];applied=0;});
+      wheel.addEventListener('pointercancel',function(){if(startY!==null) move(-applied); startY=null;samples=[];applied=0;});
+    }
+    [['alarmHourWheel',true],['alarmMinuteWheel',false]].forEach(function (entry) {
+      bindClockWheel(byId(entry[0]),function(delta){moveWheel(entry[1],delta);});
     });
     function openAlarmEditor(alarm) {
       editingAlarm=alarm || null;
@@ -1835,18 +1841,16 @@
     }
     renderWorld(); setInterval(function () { renderWorld(); updateCityChooserTimes(); }, 1000);
     [['timerHourWheel','timerHours',1000],['timerMinuteWheel','timerMinutes',60],['timerSecondWheel','timerSeconds',60]].forEach(function(entry) {
-      var wheel=byId(entry[0]), input=byId(entry[1]), max=entry[2], startY=null, moved=false;
-      function refresh() { var n=Number(input.value), two=function(x){return String(x).padStart(2,'0');};
-        wheel.querySelector('.wheel-prev').textContent=two((n+max-1)%max); wheel.querySelector('.wheel-value').textContent=two(n); wheel.querySelector('.wheel-next').textContent=two((n+1)%max);
-        wheel.setAttribute('aria-valuenow',String(n)); wheel.setAttribute('aria-valuetext',two(n)); }
-      function move(delta) { input.value=String((Number(input.value)+delta+max)%max); refresh(); }
-      wheel.querySelector('.wheel-prev').addEventListener('click',function(){if(!moved)move(-1);moved=false;});
-      wheel.querySelector('.wheel-next').addEventListener('click',function(){if(!moved)move(1);moved=false;});
-      wheel.addEventListener('keydown',function(e){if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();move(e.key==='ArrowUp'?1:-1);}});
-      wheel.addEventListener('wheel',function(e){e.preventDefault();move(e.deltaY>0?1:-1);},{passive:false});
-      wheel.addEventListener('pointerdown',function(e){startY=e.clientY;moved=false;});
-      wheel.addEventListener('pointerup',function(e){if(startY!==null && Math.abs(startY-e.clientY)>15){moved=true;move(startY>e.clientY?1:-1);}startY=null;});
-      wheel.addEventListener('pointercancel',function(){startY=null;moved=false;}); refresh();
+      var wheel=byId(entry[0]), input=byId(entry[1]), max=entry[2];
+      function refresh() { var value=Number(input.value), text=String(value).padStart(2,'0');
+        wheel.setAttribute('aria-valuenow',String(value)); wheel.setAttribute('aria-valuetext',text); renderAlarmWheel(wheel,value,max,0); }
+      function move(delta) {
+        if(!delta) return;
+        var from=Number(input.value), target=wrapAlarmValue(from,delta,max);
+        input.value=String(target); wheel.setAttribute('aria-valuenow',String(target)); wheel.setAttribute('aria-valuetext',String(target).padStart(2,'0'));
+        animateAlarmWheel(wheel,from,delta,max);
+      }
+      bindClockWheel(wheel,move); refresh();
     });
     var timerEnd = 0, timerPaused = 0, timerDone = false;
     function pad(n, width) { return String(n).padStart(width || 2, '0'); }

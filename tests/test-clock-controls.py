@@ -74,7 +74,7 @@ assert 'duration.setGravity(Gravity.END)' in java
 assert "['Total',format(value,true)]" in html and 'stopwatch-lap-time { flex:none; text-align:right' in html
 assert 'row.setGravity(Gravity.CENTER_VERTICAL)' in java and 'new LinearLayout.LayoutParams(0,-2,1)' in java
 assert 'input.setAttribute(\'role\',\'switch\')' in html and 'clock-city-name { flex:1; min-width:0' in html
-for value in ('timerHours=alarmWheel(999','timerMinutes=alarmWheel(59','timerSeconds=alarmWheel(59','String.valueOf(timerHours.getValue())','ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE','ClockAlarms.cancelTimer(this)'):
+for value in ('timerHours=new AlarmTimeWheel(this,999','timerMinutes=new AlarmTimeWheel(this,59','timerSeconds=new AlarmTimeWheel(this,59','String.valueOf(timerHours.getValue())','ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE','ClockAlarms.cancelTimer(this)'):
  assert value in java
 for value in ('timerHourWheel','timerMinuteWheel','timerSecondWheel','aria-label="Mulai timer"','aria-label="Batalkan timer"','aria-label="Catat lap"','aria-label="Reset stopwatch"'):
  assert value in html

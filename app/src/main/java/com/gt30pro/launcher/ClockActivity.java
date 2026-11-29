@@ -29,7 +29,6 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.NumberPicker;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -49,7 +48,7 @@ public class ClockActivity extends SwipeBackActivity {
     @Override protected boolean supportsBottomSwipe() { return true; }
     private int AMBER, MUTED;
     private AppUi ui;
-    private NumberPicker timerHours, timerMinutes, timerSeconds;
+    private AlarmTimeWheel timerHours, timerMinutes, timerSeconds;
     private String[] timerDraft = {"", "", ""};
     private static final String[] TAB_NAMES = {"Jam Dunia", "Alarm", "Timer", "Stopwatch"};
     private static final int[] TAB_IDS = {1,0,2,3};
@@ -520,18 +519,6 @@ public class ClockActivity extends SwipeBackActivity {
         soundButton.setContentDescription(description); soundButton.setTooltipText(description);
         soundButton.setSelected(!editingSound.isEmpty()); soundButton.setColorFilter(ui.ink);
     }
-    private NumberPicker alarmWheel(int maximum, int value, String description) {
-        NumberPicker picker=new NumberPicker(this); picker.setMinValue(0); picker.setMaxValue(maximum); picker.setWrapSelectorWheel(true);
-        picker.setFormatter(n -> String.format(Locale.US,"%02d",n)); picker.setValue(value);
-        picker.setContentDescription(description); picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
-        if (Build.VERSION.SDK_INT >= 29) picker.setTextColor(ui.ink);
-        picker.setOnTouchListener((v,event) -> {
-            if (event.getActionMasked()==MotionEvent.ACTION_DOWN) v.getParent().requestDisallowInterceptTouchEvent(true);
-            else if (event.getActionMasked()==MotionEvent.ACTION_UP || event.getActionMasked()==MotionEvent.ACTION_CANCEL) v.getParent().requestDisallowInterceptTouchEvent(false);
-            return false;
-        });
-        return picker;
-    }
     private void editAlarm(JSONObject existing) {
         if (alarmEditor==null) return;
         final int[] hour = {existing == null ? 7 : existing.optInt("hour",7)};
@@ -763,11 +750,15 @@ public class ClockActivity extends SwipeBackActivity {
         addSpace(content,8);
         FrameLayout frame=new FrameLayout(this); View band=new View(this); soft(band,ui.control,true,true); frame.addView(band,new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
-        timerHours=alarmWheel(999,draftValue(timerDraft[0],999),"Jam timer"); timerMinutes=alarmWheel(59,draftValue(timerDraft[1],59),"Menit timer"); timerSeconds=alarmWheel(59,draftValue(timerDraft[2],59),"Detik timer");
-        wheels.addView(timerHours,new LinearLayout.LayoutParams(0,dp(120),1));
-        wheels.addView(timerMinutes,new LinearLayout.LayoutParams(0,dp(120),1));
-        wheels.addView(timerSeconds,new LinearLayout.LayoutParams(0,dp(120),1));
-        frame.addView(wheels,new FrameLayout.LayoutParams(-1,dp(120),Gravity.CENTER));
+        timerHours=new AlarmTimeWheel(this,999,draftValue(timerDraft[0],999),"Jam timer",ui.ink,doto);
+        timerMinutes=new AlarmTimeWheel(this,59,draftValue(timerDraft[1],59),"Menit timer",ui.ink,doto);
+        timerSeconds=new AlarmTimeWheel(this,59,draftValue(timerDraft[2],59),"Detik timer",ui.ink,doto);
+        wheels.addView(timerHours,new LinearLayout.LayoutParams(0,dp(80),1));
+        TextView firstSeparator=text(":",24,AMBER); firstSeparator.setGravity(Gravity.CENTER); wheels.addView(firstSeparator,new LinearLayout.LayoutParams(dp(16),dp(48)));
+        wheels.addView(timerMinutes,new LinearLayout.LayoutParams(0,dp(80),1));
+        TextView secondSeparator=text(":",24,AMBER); secondSeparator.setGravity(Gravity.CENTER); wheels.addView(secondSeparator,new LinearLayout.LayoutParams(dp(16),dp(48)));
+        wheels.addView(timerSeconds,new LinearLayout.LayoutParams(0,dp(80),1));
+        frame.addView(wheels,new FrameLayout.LayoutParams(-1,dp(80),Gravity.CENTER));
         HorizontalScrollView wheelScroll=new HorizontalScrollView(this); wheelScroll.setFillViewport(true); wheelScroll.setHorizontalScrollBarEnabled(true); wheelScroll.setScrollbarFadingEnabled(false);
         frame.setMinimumWidth(dp(216)); wheelScroll.addView(frame); content.addView(wheelScroll); addSpace(content,8); content.addView(text("Timer tetap berjalan saat halaman ditutup.",12,MUTED));
     }

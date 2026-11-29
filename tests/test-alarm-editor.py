@@ -26,7 +26,8 @@ assert 'a.put("vibrate",vibrate[0])' in java and 'a.put("sound",editingSound)' i
 assert 'new TimePickerDialog' not in java
 assert 'new AlarmTimeWheel(this,23,hour[0],"Jam"' in java and 'new AlarmTimeWheel(this,59,minute[0],"Menit"' in java
 assert 'a.put("hour",hours.getValue())' in java and 'a.put("minute",minutes.getValue())' in java
-assert 'picker.setWrapSelectorWheel(true)' in java and 'requestDisallowInterceptTouchEvent(true)' in java
+wheel=(root/'app/src/main/java/com/gt30pro/launcher/AlarmTimeWheel.java').read_text()
+assert 'AlarmWheelMotion.wrap' in wheel and 'requestDisallowInterceptTouchEvent(true)' in wheel
 assert 'R.drawable.ic_alarm_delete' in java and '"Hapus alarm " + label.getText()' in java
 assert 'enabled.setText("Aktif")' not in java and 'enabled.setContentDescription("Alarm "' in java
 assert java.index('timeRow.addView(soundIcon') < java.index('meta.addView(countdown') < java.index('meta.addView(daysText')

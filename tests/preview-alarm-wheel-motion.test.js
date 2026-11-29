@@ -9,5 +9,5 @@ for (const [velocity,direction,want] of [[399,1,0],[500,1,1],[1500,1,3],[-1500,-
 for(const [start,delta,max,want] of [[0,-1,60,59],[23,2,24,1],[0,-120,60,0]]) assert.equal(ctx.wrapAlarmValue(start,delta,max),want);
 assert(native.includes('VelocityTracker.obtain()') && native.includes('AlarmWheelMotion.distanceSteps') && native.includes('AlarmWheelMotion.flingSteps'));
 assert(native.includes('animationSteps=Math.abs(delta)') && native.includes('(offset-direction*fraction)*step'));
-assert(html.includes("wheel.addEventListener('pointermove'") && html.includes('moveWheel(entry[1],steps-applied)'));
+assert(html.includes("wheel.addEventListener('pointermove'") && html.includes('move(steps-applied)') && html.includes('bindClockWheel(byId(entry[0])'));
 console.log('Preview alarm wheel: distance, fling, wrap and native parity OK');
