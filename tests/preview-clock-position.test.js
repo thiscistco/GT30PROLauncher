@@ -10,7 +10,7 @@ assert.match(java,/fabParams\.rightMargin=rightMargin; fab\.setLayoutParams\(fab
 assert.match(java,/panelParams\.leftMargin=inset; panelParams\.rightMargin=inset/);assert.match(java,/headerParams\.leftMargin=inset; headerParams\.rightMargin=inset/);assert.match(java,/ClockLayout\.contentInset\(stage\.getWidth\(\),ClockHudView\.dialSize/);
 assert.match(html,/\.clock-stage \{[^}]*margin-bottom:calc\(2mm \+ 10px\)/);assert.match(html,/\.clock-panel-scroll \{ position:absolute; left:max\(1\.2mm, calc\(50cqw - var\(--clock-content-half\)\)\); right:max\(1\.2mm, calc\(50cqw - var\(--clock-content-half\)\)\)/);assert.match(html,/\.clock-feature-header \{ display:none; position:absolute; left:max\(1\.2mm, calc\(50cqw - var\(--clock-content-half\)\)\)/);assert.match(html,/--clock-content-half:max\(10\.16mm, min\(calc\(43cqw - 1\.032mm\), calc\(43cqh - 26\.961mm\)\)\)/);
 assert.match(html,/#clockPage \.clock-tabs \{[^}]*margin:0 13\.74mm 0 1\.2mm;[^}]*transform:translateY\(calc\(-1\.38mm - 10px\)\)/);
-assert.match(html,/\.screen:has\(#clockPage:not\(\[hidden\]\)\) \.app-voice-fab \{ right:4\.375mm; background:linear-gradient\(135deg,#fffcf4,#dfd8ca\); box-shadow:/);assert.match(html,/\.screen:has\(#clockPage\[data-theme="dark"\]:not\(\[hidden\]\)\) \.app-voice-fab \{ border-color:#fff; background:linear-gradient/);
+assert.match(html,/\.screen:has\(#clockPage:not\(\[hidden\]\)\) \.app-voice-fab \{ right:4\.375mm; border-radius:32%; background:linear-gradient\(135deg,#fffcf4,#dfd8ca\); box-shadow:/);assert.match(html,/\.screen:has\(#clockPage\[data-theme="dark"\]:not\(\[hidden\]\)\) \.app-voice-fab \{ border-color:#fff; background:linear-gradient/);
 // Screen right edge to HUD and FAB edges coincide. Navigation clears the FAB.
 assert.equal(3.175+1.2,4.375); assert(3.175+13.74 >= 4.375+10+2.54-1e-8);
 assert(Math.abs((2.54+10.16/2+1.38)-(4+10/2))<1e-9);
@@ -33,6 +33,6 @@ for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
  assert(Math.abs(inset-expected)<1e-8);
 }
 assert.match(java,/editorScroll\.setFillViewport\(true\)/); assert.match(java,/box\.setMinimumWidth\(dp\(256\)\)/);assert.match(java,/wheelScroll\.setFillViewport\(true\)/);
-const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert.match(voice,/boolean clock=b\.getContext\(\) instanceof ClockActivity/);assert.match(voice,/GradientDrawable\.Orientation\.TL_BR,colors/);assert.match(voice,/button\.setElevation\(12/);
+const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert.match(voice,/boolean clock=b\.getContext\(\) instanceof ClockActivity/);assert.match(voice,/GradientDrawable\.Orientation\.TL_BR,colors/);assert.match(voice,/home \? 12 : clock \? 18 : 36/);assert.match(voice,/button\.setElevation\(12/);
 assert.match(html,/class="calendar-action-icon clock-cities-icon" aria-hidden="true"/);assert.match(html,/src="clock-nav-layout\.js\?v=2"/);
 console.log('Clock placement: aligned navigation, circle panels, raised FAB and accessible time controls OK');

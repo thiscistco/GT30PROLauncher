@@ -25,7 +25,7 @@ assert 'float size=dialSize(getWidth(),getHeight(),density,editorOpen)' in hud
 assert 'height-2f*gap-(editorOpen ? 380f : 220f)*density' in hud and 'cy=gap+size/2f' in hud
 assert 'new RectF(cx-radius,cy-radius,cx+radius,cy+radius)' in hud and 'ClockSurfaceDrawable.drawPlate(canvas,dial' in hud and 'setTextSize(size*.105f)' in hud
 assert 'innerRadius=radius*.76f' in hud and 'card,dark,true,density,false,null)' in hud and 'paint.setColor(ink); canvas.drawText' in hud
-assert 'ClockSurfaceDrawable.drawPlate(canvas,frame,corner,card,dark,false,density,true,null)' in hud and 'clock-hud-inner { fill:var(--app-card);' in html
+assert 'ClockSurfaceDrawable.drawPlate(canvas,frame,corner,card,dark,true,density,true,null)' in hud and 'clock-hud-inner { fill:var(--app-card);' in html
 assert 'RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap)' in hud
 assert '.clock-hud { position:absolute; inset:1.2mm;' in html and 'background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm' in html
 assert 'container-type:size' in html and '100cqh - 62.7mm' in html

@@ -695,7 +695,7 @@
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); --clock-content-half:max(10.16mm, min(calc(43cqw - 1.032mm), calc(43cqh - 26.961mm))); }
   /* Clock uses opaque surfaces in both themes. */
   #clockPage[data-theme="dark"] { --app-border:#fff; }
-  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; background:linear-gradient(135deg,#fffcf4,#dfd8ca); box-shadow:.9mm .9mm 2mm #8e84745c, -.9mm -.9mm 2mm #ffffffbf; }
+  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; border-radius:32%; background:linear-gradient(135deg,#fffcf4,#dfd8ca); box-shadow:.9mm .9mm 2mm #8e84745c, -.9mm -.9mm 2mm #ffffffbf; }
   .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; background:linear-gradient(135deg,#373737,#151515); box-shadow:.9mm .9mm 2mm #000c, -.7mm -.7mm 2mm #ffffff24; }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
@@ -755,16 +755,16 @@
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:linear-gradient(135deg,#fffcf5,#eae4d8); border:1px solid var(--app-border); border-radius:3mm; box-shadow:.5mm .5mm 1.2mm #93897955, -.5mm -.5mm 1.2mm #fff9; }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.635mm; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:linear-gradient(135deg,#fffcf5,#eae4d8); border:1px solid var(--app-border); border-radius:3mm; box-shadow:.5mm .5mm 1.2mm #93897955, -.5mm -.5mm 1.2mm #fff9; }
   #clockPage[data-theme="dark"] .clock-tabs { background:linear-gradient(135deg,#292927,#10100e); box-shadow:.5mm .5mm 1.2mm #000b, -.5mm -.5mm 1.2mm #ffffff1c; }
-  #clockPage .clock-tabs button { display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:1.905mm; border-radius:2.5mm; }
+  #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 9.525mm; width:9.525mm; min-width:9.525mm; height:8.89mm; padding:0; border-radius:2.5mm; }
   #clockPage .clock-tabs button { box-sizing:border-box; background:transparent; border:0; }
   #clockPage .clock-tabs button:first-child { margin-left:auto; }
   #clockPage .clock-tabs button:last-child { margin-right:auto; }
-  #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; color:var(--app-text); background:var(--app-control); }
+  #clockPage .clock-tabs button.active { flex:0 0 9.525mm; width:9.525mm; padding:0; color:var(--app-text); background:var(--app-control); }
   #clockPage .clock-tabs button:focus-visible { box-shadow:inset 0 0 0 2px var(--app-text); }
-  #clockPage .clock-tabs button img { flex:none; width:3.81mm; height:3.81mm; }
-  .clock-tab-label { display:none; font:800 1.9mm 'Doto',monospace; white-space:nowrap; }
+  #clockPage .clock-tabs button img { position:absolute; top:.79mm; left:50%; transform:translateX(-50%); width:3.81mm; height:3.81mm; }
+  .clock-tab-label { display:none; position:absolute; bottom:.48mm; left:.32mm; right:.32mm; height:2.54mm; overflow:hidden; text-overflow:ellipsis; text-align:center; font:800 1.6mm/2.54mm 'Doto',monospace; white-space:nowrap; }
   .clock-tabs .active .clock-tab-label { display:inline; }
   #clockPage .clock-action { border-radius:2.5mm; }
   #clockPage [data-clock-panel="alarm"] { padding-top:0; }
@@ -865,14 +865,17 @@
   /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */
   #clockPage { --clock-raised:-1.2px -1.2px 4px #ffffffc9, 2px 2px 5px #968b7970; --clock-inset:inset 2px 2px 4px #9e938666, inset -2px -2px 4px #ffffffd6; --clock-icon-shadow:drop-shadow(1px 1px 1px #9e9386aa) drop-shadow(-1px -1px 1px #fff); }
   #clockPage[data-theme="dark"] { --clock-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
-  #clockPage .clock-hud { box-shadow:var(--clock-raised); }
+  #clockPage .clock-hud { box-shadow:var(--clock-inset); }
   #clockPage .clock-hud-face { filter:var(--clock-icon-shadow); }
   #clockPage .clock-hud-inner { filter:var(--clock-icon-shadow); }
-  #clockPage .clock-tabs { box-shadow:var(--clock-raised); }
+  #clockPage .clock-tabs { background:var(--app-card); box-shadow:var(--clock-inset); }
+  #clockPage[data-theme="dark"] .clock-tabs { background:var(--app-card); box-shadow:var(--clock-inset); }
   #clockPage .clock-tabs button { background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage .clock-tabs button.active { background:var(--app-control); box-shadow:var(--clock-inset); border:0; }
   #clockPage .clock-tabs button:focus-visible { outline:2px solid var(--app-text); outline-offset:-2px; }
   #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
+  #clockPage .world-city-row, #clockPage .clock-city { background:var(--app-card); box-shadow:var(--clock-inset); }
+  #clockPage .clock-city { box-sizing:border-box; padding:0 1.9mm; margin-bottom:.635mm; border-radius:2.5mm; }
   #clockPage :is(.app-back,.clock-action,.alarm-option), #clockPage #previewCitiesButton { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
   #clockPage :is(.app-back,.clock-action,.alarm-option):active, #clockPage #previewCitiesButton:active { box-shadow:var(--clock-inset); }
   #clockPage .alarm-option:has(input:checked), #clockPage .alarm-days input:checked + span { background:var(--app-selected); color:var(--app-selected-text); box-shadow:var(--clock-inset); }
@@ -1482,8 +1485,9 @@
         b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active));
         if (active && b.getBoundingClientRect) {
           var bar=byId('clockTabs'), bounds=bar.getBoundingClientRect(), item=b.getBoundingClientRect();
-          if (item.right>bounds.right) bar.scrollLeft+=item.right-bounds.right;
-          else if(item.left<bounds.left) bar.scrollLeft-=bounds.left-item.left;
+          var scale=bar.offsetWidth ? bounds.width/bar.offsetWidth : 1; if(!scale) scale=1;
+          if (item.right>bounds.right) bar.scrollLeft+=(item.right-bounds.right)/scale;
+          else if(item.left<bounds.left) bar.scrollLeft-=(bounds.left-item.left)/scale;
         }
       });
       if(name==='world') byId('clockTabs').scrollLeft=0;

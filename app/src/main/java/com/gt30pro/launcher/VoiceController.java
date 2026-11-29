@@ -105,7 +105,7 @@ final class VoiceController {
             bg=new android.graphics.drawable.GradientDrawable();
             bg.setColor(home ? android.graphics.Color.TRANSPARENT : lightInk ? 0xFF1E1B16 : 0xFFE9E2D4);
         }
-        bg.setCornerRadius((home ? 12 : 36)*b.getResources().getDisplayMetrics().density);
+        bg.setCornerRadius((home ? 12 : clock ? 18 : 36)*b.getResources().getDisplayMetrics().density);
         if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? (clock ? 0xFFFFFFFF : 0xFF665342) : 0xFFC8BBAB);
         b.setBackground(bg); b.setSelected(mode==VoiceCommands.COMMAND);
         String label=mode==VoiceCommands.COMMAND ? "Hentikan perintah suara" : "Aktifkan perintah suara";

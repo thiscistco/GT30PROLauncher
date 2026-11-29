@@ -300,3 +300,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - Permukaan Jam memakai soft neumorphism: timbul untuk kartu dan tombol, cekung untuk tab aktif dan tampilan waktu, dengan warna e-paper/AMOLED tetap terjaga.
 - Background navigasi melebar ke kiri sejajar bingkai HUD dan tetap berjarak dari FAB; ikon kontrol waktu tetap tanpa kotak latar.
+
+### Jam v0.1.237
+
+- FAB Jam berbentuk squircle; empat tab memakai slot ikon, label, ukuran dan jarak yang konsisten.
+- Daftar kota, bingkai HUD dan bingkai navigasi cekung; lingkaran luar HUD cembung pada kedua tema.
