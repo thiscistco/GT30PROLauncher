@@ -1,18 +1,20 @@
 package com.gt30pro.launcher;
 
-/** Selection limit independent of stored city indices and display order. */
+/** Persistent city indices, independent of display order and without a selection cap. */
 final class WorldCities {
-    static int count(boolean[] selected) {
-        int count=0; for (boolean value : selected) if (value) count++; return count;
+    static boolean[] parse(String saved, int cityCount) {
+        boolean[] selected=new boolean[Math.max(0,cityCount)];
+        if(saved==null) return selected;
+        for(String value : saved.split(",")) try {
+            int index=Integer.parseInt(value.trim());
+            if(index>=0 && index<selected.length) selected[index]=true;
+        } catch(NumberFormatException ignored) { }
+        return selected;
     }
-    static boolean[] limit(boolean[] selected, int[] order, int maximum) {
-        boolean[] result=new boolean[selected.length]; int count=0;
-        for (int index : order) {
-            if (index>=0 && index<selected.length && selected[index] && !result[index] && count<maximum) {
-                result[index]=true; count++;
-            }
-        }
-        return result;
+    static String serialize(boolean[] selected) {
+        StringBuilder result=new StringBuilder();
+        for(int i=0;i<selected.length;i++) if(selected[i]) { if(result.length()>0) result.append(','); result.append(i); }
+        return result.toString();
     }
     private WorldCities() {}
 }

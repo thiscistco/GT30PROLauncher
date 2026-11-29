@@ -15,12 +15,12 @@ assert sorted(order)==list(range(len(old)))
 assert [old[i] for i in order]==['Jakarta','Makassar','Jayapura','Singapore','Seoul','Sydney','Tokyo','Dubai','Paris','London','Los Angeles','New York']
 assert 'var cityOrder=[0,1,2,3,5,11,4,6,8,7,10,9]' in html
 assert 'getString("cities", "0,3,4,7")' in java
-assert 'setMultiChoiceItems(CITIES' not in java and 'toggle.setOnCheckedChangeListener((v,on) -> {' in java
-assert 'MAX_WORLD_CITIES = 4' in java and 'WorldCities.limit(selected,CITY_ORDER,MAX_WORLD_CITIES)' in java
-assert 'WorldCities.count(chosen)>=MAX_WORLD_CITIES' in java and 'v.setChecked(false)' in java
+assert 'setMultiChoiceItems(CITIES' not in java and 'toggle.setOnCheckedChangeListener((v,on) -> chosen[index]=on)'  in java
+assert 'MAX_WORLD_CITIES' not in java and 'WorldCities.parse(saved,CITIES.length)' in java
+assert 'WorldCities.serialize(chosen)' in java and 'WorldCities.limit(' not in java
 assert 'R.drawable.ic_module_settings' not in java and 'alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities)' in java
 assert 'id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia"' in html and '<span class="super-settings-icon"' not in html.split('id="clockPage"',1)[1].split('</section>',1)[0]
-assert "cityBox.querySelectorAll('input:checked').length>4" in html
+assert "cityBox.querySelectorAll('input:checked').length>4" not in html
 assert 'world-city-time { flex:1 1 0; min-width:0; text-align:right' in html
 assert "byId('previewCitiesButton').hidden = name !== 'world'" in html
 assert 'hud.setEditorOpen(true)' in java
@@ -35,7 +35,7 @@ assert 'name.title=city[0]' in html
 assert 'TextView city=text(CITIES[i],14,AMBER)' in java and '.world-city-name { flex:1; min-width:0; font-size:2.22mm;' in html
 assert 'choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE)' in java
 # The chooser is below the world header, inside the HUD; time precedes each switch.
-assert 'ClockLayout.chooserInset(stage.getWidth(),stage.getHeight()' in java
+assert 'ClockLayout.overlayBottomInset(stage.getHeight()' in java
 assert 'scrollParams.topMargin=dp(64)' in java and 'overlay.addView(close,closeParams)' in java
 assert 'well.setBackground(ui.surface(this,ui.card))' in java and 'well.addView(vertical,listParams)' in java
 assert 'new CityScrollIndicator(this,vertical,ui)' in java and 'well.addView(indicator,indicatorParams)' in java
@@ -43,7 +43,7 @@ assert 'vertical.setVerticalScrollBarEnabled(false)' in java and 'vertical.addVi
 indicator=(root/'app/src/main/java/com/gt30pro/launcher/CityScrollIndicator.java').read_text()
 for part in ('setOnScrollChangeListener', 'CityScrollGeometry.scrollForOffset', 'MotionEvent.ACTION_MOVE', 'requestDisallowInterceptTouchEvent(true)', 'IMPORTANT_FOR_ACCESSIBILITY_NO', 'canvas.drawRoundRect(track', 'ui.dark,false,density'):
  assert part in indicator
-assert 'Maksimal 4 kota' in java and 'Maksimal 4 kota' in html
+assert 'Maksimal 4 kota' not in java and 'Maksimal 4 kota' not in html
 assert 'row.setPadding(dp(8),dp(8),dp(8),dp(8)); soft(row,ui.card,true,true)' in java
 assert 'styleSwitch(toggle); toggle.setBackgroundColor(Color.TRANSPARENT)' in java
 assert '#clockPage #previewCities .alarm-switch-track { box-shadow:none; }' in html
@@ -53,10 +53,10 @@ assert 'drawPlate(canvas,track' not in indicator
 assert 'Gravity.TOP|Gravity.END' in java and 'list.setMinimumWidth(dp(280))' not in java
 assert java.index('row.addView(time,timeParams)') < java.index('row.addView(toggle,new LinearLayout.LayoutParams(-2,dp(48)))')
 assert 'format.setTimeZone(TimeZone.getTimeZone(ZONES[index]))' in java and 'updateCityChooserTimes()' in java
-assert 'closeCityChooser(true)' in java and 'putString("cities",b.toString()).apply()' in java
+assert 'closeCityChooser(true)' in java and 'putString("cities",WorldCities.serialize(chosen)).apply()' in java
 assert '.city-chooser-header { position:absolute; z-index:2;' in html
 assert '.city-chooser-scroll { position:absolute; inset:10.16mm 1.27mm 1.27mm; overflow-y:auto; overflow-x:hidden;' in html
-assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))) max(1.2mm, calc(50cqw - var(--clock-content-half))) 2.54mm;' in html
+assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:var(--clock-settings-top) max(1.2mm, calc(50cqw - var(--clock-content-half))) var(--clock-settings-bottom);' in html
 assert 'overlayParams.setMargins(margin,chooserTop,margin,bottom)' in java
 assert 'chooserParams.setMargins(margin,panelTop,margin,bottom)' in java
 assert "time.className='clock-city-time'" in html and "timeZone:city[1]" in html

@@ -29,11 +29,22 @@ public class ClockLayoutTest {
         // Visible overlay surface includes its drawable's 4dp inset and tracks the circle.
         if(ClockLayout.overlayInset(71,1)!=67 || ClockLayout.overlayInset(142,2)!=134) throw new AssertionError("overlay circle edge");
         if(ClockLayout.overlayInset(2,1)!=0 || ClockLayout.overlayInset(0,1)!=0) throw new AssertionError("overlay bounded");
-        // The chooser bottom remains inside the HUD, even on short or narrow layouts.
-        if(ClockLayout.chooserInset(400,700,1,8)!=16) throw new AssertionError("chooser inset");
-        if(ClockLayout.chooserInset(800,1000,2,16)!=32) throw new AssertionError("chooser density");
-        if(ClockLayout.chooserInset(40,50,1,2)!=10) throw new AssertionError("chooser small window");
-        if(ClockLayout.chooserInset(0,50,1,0)!=0) throw new AssertionError("chooser empty window");
+        // Settings visible border gaps match around the dial, including stroke.
+        for(float density : new float[]{.75f,1f,1.5f,2f,3f}) for(int logicalWidth : new int[]{180,240,320,400,600}) for(int logicalHeight : new int[]{400,600,800,1200}) {
+            int width=Math.round(logicalWidth*density), height=Math.round(logicalHeight*density);
+            float gap=Math.min(8*density,Math.min(width,height)*.05f);
+            float dial=Math.max(0,Math.min(width-2*gap,height-2*gap-380*density));
+            int top=Math.max(0,Math.min(height,Math.round(gap+dial+4*density)));
+            int bottom=ClockLayout.overlayBottomInset(height,top,dial,density);
+            if(bottom<0 || bottom>height-top) throw new AssertionError("bounded settings panel");
+            float stroke=Math.max(1,density), inset=4*density;
+            float above=top+inset-gap-.93f*dial-stroke;
+            float below=bottom+inset-gap;
+            // When there is insufficient height, the bounded panel is more important.
+            float desired=top-.93f*dial-stroke;
+            if(dial>0 && desired>=0 && desired<=height-top && Math.abs(above-below)>.51f) throw new AssertionError("unequal visible spacing: "+above+" vs "+below);
+        }
+        if(ClockLayout.overlayBottomInset(50,50,0,1)!=0) throw new AssertionError("zero available space");
         // The transparent tab viewport begins at the HUD edge and clears the FAB.
         int navLeft=8;
         int navRight=ClockLayout.navigationRightMargin(400,navLeft,420,345,16);

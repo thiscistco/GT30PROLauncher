@@ -17,9 +17,12 @@ final class ClockLayout {
     static int overlayInset(int contentInset,float density) {
         return Math.max(0,contentInset-Math.round(4f*density));
     }
-    // Keep an overlay inside the HUD frame, also bounded in extremely small windows.
-    static int chooserInset(int width,int height,float density,float frameGap) {
-        return Math.max(0,Math.min(Math.round(frameGap+8f*density),Math.min(Math.max(0,width),Math.max(0,height))/4));
+    // Equal visible vertical gaps above/below a settings plate. The overlay's
+    // drawable inset cancels on both edges. Account for the outer circle stroke.
+    static int overlayBottomInset(int height,int panelTop,float dialSize,float density) {
+        float outline=Math.max(1f,density);
+        int desired=Math.round(panelTop-.93f*Math.max(0f,dialSize)-outline);
+        return Math.max(0,Math.min(desired,Math.max(0,height-panelTop)));
     }
     // Header and stage have the same horizontal bounds. Include both the outer
     // target inset and the drawable inset to align the visible plate with HUD.
