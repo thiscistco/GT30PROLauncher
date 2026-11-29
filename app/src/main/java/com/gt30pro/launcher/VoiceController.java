@@ -59,7 +59,7 @@ final class VoiceController {
         int margin=Math.round(16*a.getResources().getDisplayMetrics().density);
         android.widget.FrameLayout.LayoutParams params=new android.widget.FrameLayout.LayoutParams(size,size,android.view.Gravity.BOTTOM|android.view.Gravity.RIGHT);
         params.rightMargin=margin; params.bottomMargin=margin;
-        button.setElevation(12*a.getResources().getDisplayMetrics().density);
+        // Added last in the content frame; the drawable supplies its only shadow.
         content.addView(button,params);
         // Match preview CSS pixels to the actual width of the home design, across densities.
         Runnable updatePosition=() -> {
@@ -96,26 +96,29 @@ final class VoiceController {
                 : mode==VoiceCommands.TYPING ? (lightInk ? 0xFFFF625A : 0xFFA92A1D) : color;
         b.setColorFilter(tint);
         boolean clock=b.getContext() instanceof ClockActivity;
-        android.graphics.drawable.GradientDrawable bg;
-        if(clock) {
-            // Opaque raised surface: a top-left highlight plus the native elevation shadow.
-            int[] colors=lightInk ? new int[]{0xFF373737,0xFF151515} : new int[]{0xFFF4F4F4,0xFFD4D4D4};
-            bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,colors);
+        if(home) {
+            // Keep the homescreen icon unchanged.
+            android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+            bg.setColor(android.graphics.Color.TRANSPARENT); bg.setCornerRadius(12*b.getResources().getDisplayMetrics().density); b.setBackground(bg);
         } else {
-            bg=new android.graphics.drawable.GradientDrawable();
-            bg.setColor(home ? android.graphics.Color.TRANSPARENT : lightInk ? 0xFF1E1B16 : 0xFFE5E5E5);
+            AppUi ui=new AppUi(b.getContext());
+            if(clock) {
+                int[] colors=lightInk ? new int[]{0xFF373737,0xFF151515} : new int[]{0xFFF4F4F4,0xFFD4D4D4};
+                ui.softGradient(b,colors,18);
+            } else ui.soft(b,ui.control,false,36);
         }
-        bg.setCornerRadius((home ? 12 : clock ? 18 : 36)*b.getResources().getDisplayMetrics().density);
-        if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? (clock ? 0xFFFFFFFF : 0xFF665342) : 0xFFB8B8B8);
-        b.setBackground(bg); b.setSelected(mode==VoiceCommands.COMMAND);
+        b.setSelected(mode==VoiceCommands.COMMAND);
         String label=mode==VoiceCommands.COMMAND ? "Hentikan perintah suara" : "Aktifkan perintah suara";
         String state=mode==VoiceCommands.TYPING ? ". Mode mengetik aktif" : "";
         b.setContentDescription(label+state+". Tekan lama untuk pilihan suara");
         b.setTooltipText(label+" · tekan lama untuk pilihan suara");
     }
+    private static AlertDialog.Builder voiceDialog(BottomSwipeActivity a) {
+        return a instanceof MainActivity ? new AlertDialog.Builder(a) : new AppUi(a).dialog(a);
+    }
     static void menu(BottomSwipeActivity a) {
         String mode=VoiceService.mode==VoiceCommands.COMMAND ? "Perintah" : VoiceService.mode==VoiceCommands.TYPING ? "Ketik" : "Tidak aktif";
-        new AlertDialog.Builder(a).setTitle("Kontrol suara · " + mode)
+        voiceDialog(a).setTitle("Kontrol suara · " + mode)
             .setMessage("Pendengaran berlanjut di latar belakang sampai dihentikan. Suara dapat dikirim ke penyedia pengenalan perangkat. Ucapkan yo, kalender, atau set untuk perintah; ketik untuk mendikte. Volume naik dua kali: perintah; turun dua kali: ketik.")
             .setItems(new String[]{"Mulai perintah · yo", "Mulai mengetik · ketik", "Hentikan suara"}, (d,which) -> {
                 if (which==2) stop(a); else start(a, which==0 ? VoiceCommands.COMMAND : VoiceCommands.TYPING);
@@ -126,7 +129,7 @@ final class VoiceController {
     }
     static void start(BottomSwipeActivity a, int mode) {
         if (!a.getSharedPreferences("voice_consent",Context.MODE_PRIVATE).getBoolean("accepted",false)) {
-            new AlertDialog.Builder(a).setTitle("Aktifkan mikrofon?")
+            voiceDialog(a).setTitle("Aktifkan mikrofon?")
                 .setMessage("Mikrofon akan mendengarkan berulang kali, termasuk di latar belakang, sampai dihentikan atau Android menghentikannya. Suara dapat dikirim ke penyedia pengenalan suara perangkat. Notifikasi berisi tombol Hentikan. Dikte hanya di kolom launcher dan aplikasi bawaannya. Pengenalan pemilik belum tersedia: suara orang lain juga dapat menjalankan perintah.")
                 .setNegativeButton("Batal",null).setPositiveButton("Lanjutkan",(d,w) -> {
                     a.getSharedPreferences("voice_consent",Context.MODE_PRIVATE).edit().putBoolean("accepted",true).apply(); start(a,mode);

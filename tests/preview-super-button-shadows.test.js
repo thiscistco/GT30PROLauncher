@@ -1,0 +1,27 @@
+// All launcher-owned page buttons share Clock-style raised/pressed shadows; home stays separate.
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('preview/index.html','utf8');
+const base='app/src/main/java/com/gt30pro/launcher/';
+const ui=fs.readFileSync(base+'AppUi.java','utf8'),surface=fs.readFileSync(base+'ClockSurfaceDrawable.java','utf8');
+const calendar=fs.readFileSync(base+'CalendarActivity.java','utf8'),clock=fs.readFileSync(base+'ClockActivity.java','utf8');
+const voice=fs.readFileSync(base+'VoiceController.java','utf8'),drawer=fs.readFileSync(base+'AppDrawerActivity.java','utf8');
+const timetable=fs.readFileSync(base+'TimeTableActivity.java','utf8'),notes=fs.readFileSync(base+'NotesActivity.java','utf8');
+const pages=':is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)';
+const normal=pages+' :is(button,summary):not([hidden]):not(.calendar-entry-main) { box-shadow:var(--soft-raised); }';
+const selected=pages+' :is(button:active,button[aria-pressed="true"],button[aria-checked="true"],button.selected,summary:active,details[open] > summary):not([hidden]):not(.calendar-entry-main) { box-shadow:var(--soft-inset); }';
+assert(html.includes(normal) && html.includes(selected) && html.indexOf(normal)<html.indexOf(selected));
+assert(html.includes('#calendarPage .calendar-event:has(.calendar-entry-main:active) { box-shadow:var(--soft-inset); }'));
+assert(html.includes('#clockPage .alarm-card:has(.alarm-card-time:active) { box-shadow:var(--clock-inset); }'));
+assert(html.includes('data-theme="dark"]:not([hidden])) .app-voice-fab:active { box-shadow:inset'));
+assert(html.includes('grid-template-columns: repeat(6, minmax(0, 1fr))'));
+assert(ui.includes('android.R.attr.state_pressed') && ui.includes('android.R.attr.state_selected') && ui.includes('android.R.attr.state_focused'));
+assert(ui.includes('setStateListAnimator(null)') && ui.includes('setBackgroundTintList(null)') && ui.includes('focusSurface('));
+assert(ui.includes('if(!(a instanceof MainActivity))') && !fs.readFileSync(base+'MainActivity.java','utf8').includes('ui.soft('));
+assert(surface.includes('new LinearGradient(') && surface.includes('Path.FillType.EVEN_ODD'));
+assert(voice.includes('if(home)') && voice.includes('Color.TRANSPARENT') && voice.includes('ui.softGradient(b,colors,18)') && voice.includes('ui.soft(b,ui.control,false,36)'));
+assert(drawer.includes('ui.soft(sort,ui.control,false)') && drawer.includes('ui.soft(favoriteSort,ui.control,false)'));
+assert(calendar.includes('number.setDuplicateParentStateEnabled(true)') && calendar.includes('chosen || pressed') && calendar.includes('row.setPressed(true)'));
+assert(clock.includes('box.setPressed(true)') && clock.includes('compactFeatureButton(add)'));
+assert(timetable.includes('ui.soft(swatches[i],color,selected)') && timetable.includes('ui.styleDialogButtons(dialog)'));
+assert(notes.includes('ui.styleDialogButtons(timePicker)') && notes.includes('ui.styleDialogButtons(datePicker)'));
+console.log('Owned-page button shadows, state feedback, dialogs and home exclusion OK');

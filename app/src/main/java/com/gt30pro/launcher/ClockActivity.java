@@ -371,7 +371,10 @@ public class ClockActivity extends SwipeBackActivity {
             LinearLayout box = new LinearLayout(this); box.setGravity(Gravity.CENTER_VERTICAL); box.setPadding(dp(12),dp(8),dp(8),dp(8)); soft(box,ui.card,false,true);
             LinearLayout details=new LinearLayout(this); details.setOrientation(LinearLayout.VERTICAL);
             TextView label = text(String.format(Locale.US, "%02d:%02d", a.optInt("hour"), a.optInt("minute")), 27, AMBER);
-            label.setContentDescription("Ubah alarm " + label.getText()); label.setOnClickListener(v -> editAlarm(a));
+            label.setContentDescription("Ubah alarm " + label.getText());
+            // The surrounding card is the visual button; do not add a second plate.
+            label.setOnTouchListener((v,e) -> { int action=e.getActionMasked(); if(action==MotionEvent.ACTION_DOWN) box.setPressed(true); else if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) box.setPressed(false); return false; });
+            label.setOnClickListener(v -> editAlarm(a));
             LinearLayout timeRow=new LinearLayout(this); timeRow.setGravity(Gravity.CENTER_VERTICAL); timeRow.addView(label);
 
             String alarmSound=a.optString("sound",Settings.System.DEFAULT_ALARM_ALERT_URI.toString());

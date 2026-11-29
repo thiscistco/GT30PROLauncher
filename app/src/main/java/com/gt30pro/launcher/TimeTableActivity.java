@@ -82,7 +82,7 @@ public class TimeTableActivity extends SwipeBackActivity {
             final int index=i; JSONObject data=rows.optJSONObject(i); if(data==null) continue;
             String start=data.optString("start"), end=data.optString("end"), label=data.optString("label","");
             LinearLayout line=row(); TextView time=box(start+"\n"+end,12,ui.ink,ui.control);
-            emphasizeHeader(time); time.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+            emphasizeHeader(time);
             time.setContentDescription("Ubah jam " + start + " sampai " + end); time.setOnClickListener(v->editTime(index)); addBox(line,time,62,rowHeight);
             if(!label.isEmpty()) {
                 TextView breakLabel=box(label,11,ui.ink,ui.event); breakLabel.setSingleLine(true); breakLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -131,7 +131,8 @@ public class TimeTableActivity extends SwipeBackActivity {
     }
     private void pickTime(String[] values,int i,TextView view,String label) {
         int value=TimeTableData.minutes(values[i]); if(value<0)value=0;
-        new TimePickerDialog(this,(picker,h,m)->{values[i]=String.format(Locale.US,"%02d:%02d",h,m);view.setText(label+"  "+values[i]);},value/60,value%60,true).show();
+        TimePickerDialog dialog=new TimePickerDialog(this,(picker,h,m)->{values[i]=String.format(Locale.US,"%02d:%02d",h,m);view.setText(label+"  "+values[i]);},value/60,value%60,true);
+        dialog.show(); ui.styleDialogButtons(dialog);
     }
     private void confirmDelete(int index) {
         ui.dialog(this).setTitle("Hapus jam?").setMessage("Semua jadwal pada baris jam ini juga akan dihapus.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w)->{JSONArray kept=new JSONArray();for(int i=0;i<rows.length();i++)if(i!=index)kept.put(rows.opt(i));rows=kept;persist();render();}).show();
@@ -162,7 +163,9 @@ public class TimeTableActivity extends SwipeBackActivity {
         Runnable updatePalette=()->{
             for(int i=0;i<swatches.length;i++) {
                 String key=i==0?"auto":TimeTableData.COLOR_KEYS[i-1]; boolean selected=key.equals(choice[0]);
-                int color=i==0?ui.control:TimeTableData.COLORS[i-1]; GradientDrawable bg=ui.surface(this,color); bg.setStroke(dp(selected?3:1),selected?ui.ink:ui.border); swatches[i].setBackground(bg);
+                int color=i==0?ui.control:TimeTableData.COLORS[i-1]; ui.soft(swatches[i],color,selected);
+                GradientDrawable ring=new GradientDrawable(); ring.setColor(android.graphics.Color.TRANSPARENT); ring.setCornerRadius(dp(12)); ring.setStroke(dp(selected?3:1),selected?ui.ink:ui.border);
+                swatches[i].setForeground(new android.graphics.drawable.InsetDrawable(ring,dp(4)));
                 swatches[i].setContentDescription((i==0?"Warna background otomatis":"Warna background "+key)+(selected?", dipilih":"")); swatches[i].setSelected(selected);
             }
         };

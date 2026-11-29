@@ -231,7 +231,7 @@ public class CalendarActivity extends SwipeBackActivity {
         View title = titleId == 0 ? null : popup.findViewById(titleId);
         if (title instanceof TextView) ((TextView) title).setTypeface(doto);
         for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
-            TextView button = popup.getButton(which); if (button != null) button.setTypeface(doto);
+            TextView button = popup.getButton(which); if (button != null) { button.setTypeface(doto); new AppUi(this).soft(button,controlColor,false); button.setTextColor(ink); }
         }
         android.widget.ListView list = popup.getListView();
         if (list != null) list.post(() -> {
@@ -294,7 +294,7 @@ public class CalendarActivity extends SwipeBackActivity {
     }
     private TextView button(String label, Runnable click) {
         TextView v = text(label, 13, ink); v.setGravity(Gravity.CENTER); v.setMinHeight(dp(48));
-        v.setPadding(dp(8), dp(8), dp(8), dp(8)); v.setLayerType(View.LAYER_TYPE_SOFTWARE,null); v.setBackground(bg(controlColor));
+        v.setPadding(dp(8), dp(8), dp(8), dp(8)); new AppUi(this).soft(v,controlColor,false);
         v.setOnClickListener(w -> click.run()); return v;
     }
     private void space(int height) { page.addView(new View(this), new LinearLayout.LayoutParams(1, dp(height))); }
@@ -359,14 +359,14 @@ public class CalendarActivity extends SwipeBackActivity {
         }
         return false;
     }
-    private Drawable dayBackground(int fill, boolean isToday, boolean chosen, boolean holiday, boolean observanceDay, boolean event) {
+    private Drawable dayBackground(int fill, boolean isToday, boolean chosen, boolean holiday, boolean observanceDay, boolean event, boolean pressed) {
         int[] marks = new int[3]; int count = 0;
         if (holiday) marks[count++] = chosen ? selectedWeekend : weekend;
         if (observanceDay) marks[count++] = chosen ? (dark ? 0xFF6E1C13 : 0xFFFFEFBC) : observance;
         if (event) marks[count++] = chosen ? (dark ? 0xFF795500 : 0xFFFFD335) : (dark ? 0xFFFFD335 : 0xFF795500);
         if (count == 0 && isToday) marks[count++] = borderColor;
         Drawable[] parts = new Drawable[count + 1];
-        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen,true);
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,true);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;
@@ -378,7 +378,7 @@ public class CalendarActivity extends SwipeBackActivity {
     private ImageButton actionIcon(int resource, String description, Runnable click) {
         ImageButton action = new ImageButton(this); action.setImageResource(resource); action.setColorFilter(ink);
         action.setScaleType(ImageView.ScaleType.FIT_CENTER); action.setPadding(dp(12),dp(12),dp(12),dp(12));
-        action.setLayerType(View.LAYER_TYPE_SOFTWARE,null); action.setBackground(bg(controlColor)); action.setContentDescription(description); action.setTooltipText(description);
+        new AppUi(this).soft(action,controlColor,false); action.setContentDescription(description); action.setTooltipText(description);
         action.setOnClickListener(v -> click.run()); return action;
     }
     private TextView singleLine(String value, int size, int color, boolean bold) {
@@ -402,7 +402,7 @@ public class CalendarActivity extends SwipeBackActivity {
             JSONObject entry=entries.optJSONObject(i); if(entry==null) continue;
             String kind=holidayKind(entry), name=entry.optString("name");
             LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL);
-            row.setPadding(dp(12),dp(8),dp(12),dp(8)); row.setLayerType(View.LAYER_TYPE_SOFTWARE,null); row.setBackground(bg(eventColor));
+            row.setPadding(dp(12),dp(8),dp(12),dp(8)); new AppUi(this).soft(row,eventColor,false);
             int kindColor = "libur".equals(entry.optString("type")) ? (dark ? 0xFFFF8279 : 0xFF85132A) : (dark ? 0xFFFFB35B : 0xFF743B00);
             row.addView(singleLine(kind + " · " + dateLabel(date),13,kindColor,true));
             row.addView(eventTitle(name));
@@ -434,7 +434,7 @@ public class CalendarActivity extends SwipeBackActivity {
                 super.onInitializeAccessibilityNodeInfo(info); info.setClassName(android.widget.Button.class.getName());
             }
         };
-        month.setGravity(Gravity.CENTER_VERTICAL); month.setPadding(dp(12),0,dp(12),0); month.setLayerType(View.LAYER_TYPE_SOFTWARE,null); month.setBackground(bg(controlColor));
+        month.setGravity(Gravity.CENTER_VERTICAL); month.setPadding(dp(12),0,dp(12),0); new AppUi(this).soft(month,controlColor,false);
         TextView monthText=text(MONTHS[selected.getMonthValue()-1],13,ink);
         monthText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); month.addView(monthText);
         ImageView todayIcon=new ImageView(this); todayIcon.setImageResource(R.drawable.ic_calendar_today); todayIcon.setColorFilter(ink);
@@ -447,7 +447,7 @@ public class CalendarActivity extends SwipeBackActivity {
         nav.addView(month,new LinearLayout.LayoutParams(-2,dp(48)));
         nav.addView(new View(this),new LinearLayout.LayoutParams(0,dp(1),1));
         ImageButton add = actionIcon(R.drawable.ic_calendar_add,"Tambah acara",this::addEvent);
-        add.setLayerType(View.LAYER_TYPE_SOFTWARE,null); add.setBackground(bg(controlColor)); nav.addView(add,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        nav.addView(add,new LinearLayout.LayoutParams(dp(48),dp(48)));
         page.addView(nav); space(8);
         MonthGrid grid = new MonthGrid(); page.addView(grid);
         if(calendarAnimation!=0 && android.animation.ValueAnimator.areAnimatorsEnabled()) {
@@ -485,7 +485,11 @@ public class CalendarActivity extends SwipeBackActivity {
                         col >= 5 || isHoliday ? (chosen ? selectedWeekend : weekend) : (chosen ? selectedText : ink));
                 number.setGravity(Gravity.CENTER);
                 number.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayBackground(chosen ? selectionColor : day.equals(actualToday) ? todayColor : dayColor, day.equals(actualToday), chosen, isHoliday, isObservance, has));
+                int fill=chosen ? selectionColor : day.equals(actualToday) ? todayColor : dayColor;
+                android.graphics.drawable.StateListDrawable dayStates=new android.graphics.drawable.StateListDrawable();
+                dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,day.equals(actualToday),chosen,isHoliday,isObservance,has,true));
+                dayStates.addState(new int[]{},dayBackground(fill,day.equals(actualToday),chosen,isHoliday,isObservance,has,false));
+                number.setDuplicateParentStateEnabled(true); number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayStates);
                 item.addView(number, new FrameLayout.LayoutParams(dp(38), dp(38), Gravity.CENTER));
                 StringBuilder description = new StringBuilder(dateLabel(day));
                 for (int i = 0; i < dayHolidays.length(); i++) {
@@ -535,7 +539,7 @@ public class CalendarActivity extends SwipeBackActivity {
             }
             String type = e.optString("type", "");
             LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(12), dp(8), dp(12), dp(8)); row.setLayerType(View.LAYER_TYPE_SOFTWARE,null); row.setBackground(bg(eventColor));
+            row.setPadding(dp(12), dp(8), dp(12), dp(8)); new AppUi(this).soft(row,eventColor,false);
             String details="";
             if (e.has("endDate")) {
                 String unit=e.optString("repeat","none");
@@ -553,6 +557,7 @@ public class CalendarActivity extends SwipeBackActivity {
             final String eventInfo=kind + "\n" + when + details;
             final String fullDetails=kind + "\n" + title + "\n" + when + details;
             label.setContentDescription(fullDetails + ". Lihat rincian acara"); label.setFocusable(true);
+            label.setOnTouchListener((v,event) -> { int action=event.getActionMasked(); if(action==MotionEvent.ACTION_DOWN) row.setPressed(true); else if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) row.setPressed(false); return false; });
             label.setOnClickListener(v -> showDialog(dialog().setTitle(title).setMessage(eventInfo).setNegativeButton("Tutup",null).create()));
             row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
             TextView remove = button("Hapus", () -> confirmDelete(id, title));
@@ -607,12 +612,13 @@ public class CalendarActivity extends SwipeBackActivity {
             DatePickerDialog picker=new DatePickerDialog(this, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert,
                 (view,y,m,day) -> { value[index]=value[index].withDayOfMonth(1).withYear(y).withMonth(m+1).withDayOfMonth(day); date.setText(value[index].toLocalDate().toString()); },
                 d.getYear(),d.getMonthValue()-1,d.getDayOfMonth());
-            picker.show();
+            picker.show(); new AppUi(this).styleDialogButtons(picker);
         });
         time.setOnClickListener(v -> {
             LocalDateTime d=value[index];
-            new TimePickerDialog(this, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert,
-                (view,h,m) -> { value[index]=value[index].withHour(h).withMinute(m); time.setText(String.format(Locale.ROOT,"%02d:%02d",h,m)); }, d.getHour(),d.getMinute(),true).show();
+            TimePickerDialog picker=new TimePickerDialog(this, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert,
+                (view,h,m) -> { value[index]=value[index].withHour(h).withMinute(m); time.setText(String.format(Locale.ROOT,"%02d:%02d",h,m)); }, d.getHour(),d.getMinute(),true);
+            picker.show(); new AppUi(this).styleDialogButtons(picker);
         });
         fields.addView(date,new LinearLayout.LayoutParams(-1,-2)); fields.addView(time,new LinearLayout.LayoutParams(-1,-2)); formRow(form,label,fields);
     }

@@ -40,6 +40,6 @@ for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
  assert(Math.abs(inset-expected)<1e-8);
 }
 assert.match(java,/actionScroll\.setFillViewport\(true\)/); assert.match(java,/box\.setMinimumWidth\(dp\(256\)\)/);assert.match(java,/wheelScroll\.setFillViewport\(true\)/);
-const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert.match(voice,/boolean clock=b\.getContext\(\) instanceof ClockActivity/);assert.match(voice,/GradientDrawable\.Orientation\.TL_BR,colors/);assert.match(voice,/home \? 12 : clock \? 18 : 36/);assert.match(voice,/button\.setElevation\(12/);
+const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert.match(voice,/boolean clock=b\.getContext\(\) instanceof ClockActivity/);assert.match(voice,/ui\.softGradient\(b,colors,18\)/);assert.match(voice,/ui\.soft\(b,ui\.control,false,36\)/);assert.match(voice,/bg\.setCornerRadius\(12\*/);
 assert.match(html,/class="calendar-action-icon clock-cities-icon" aria-hidden="true"/);assert.match(html,/src="clock-nav-layout\.js\?v=2"/);
 console.log('Clock placement: aligned navigation, circle panels, raised FAB and accessible time controls OK');

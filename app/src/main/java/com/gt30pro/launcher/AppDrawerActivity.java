@@ -44,11 +44,11 @@ public class AppDrawerActivity extends SwipeBackActivity {
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.drawer_title));
         android.widget.LinearLayout header=ui.header(this, doto, "Semua Aplikasi");
         android.widget.ImageButton sort=new android.widget.ImageButton(this); sort.setImageResource(R.drawable.ic_notes_list); sort.setColorFilter(ui.ink); sort.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        sort.setPadding(dp(12),dp(12),dp(12),dp(12)); sort.setBackgroundColor(android.graphics.Color.TRANSPARENT); sort.setContentDescription("Urutkan aplikasi"); sort.setTooltipText("Urutkan aplikasi");
+        sort.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(sort,ui.control,false); sort.setContentDescription("Urutkan aplikasi"); sort.setTooltipText("Urutkan aplikasi");
         sort.setOnClickListener(v->showSort());
         favoriteFirst=getPreferences(MODE_PRIVATE).getBoolean("favorite_first",false);
         favoriteSort=new android.widget.ImageButton(this); favoriteSort.setImageResource(R.drawable.ic_notes_heart); favoriteSort.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        favoriteSort.setPadding(dp(12),dp(12),dp(12),dp(12)); favoriteSort.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        favoriteSort.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(favoriteSort,ui.control,false);
         favoriteSort.setOnClickListener(v->{favoriteFirst=!favoriteFirst; getPreferences(MODE_PRIVATE).edit().putBoolean("favorite_first",favoriteFirst).apply(); updateFavoriteIcon(); applySort();});
         updateFavoriteIcon(); header.addView(favoriteSort,2,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
         header.addView(sort,3,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);

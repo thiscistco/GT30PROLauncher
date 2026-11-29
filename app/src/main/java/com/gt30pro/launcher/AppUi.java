@@ -40,12 +40,36 @@ final class AppUi {
         GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(c,12)); d.setStroke(dp(c,1),border); return d;
     }
     /** Clock-style soft surfaces for launcher-owned pages; never applied to home. */
-    void soft(View view, int color, boolean recessed) {
+    void soft(View view, int color, boolean recessed) { soft(view,color,recessed,12f); }
+    void soft(View view, int color, boolean recessed, float cornerDp) { soft(view,color,recessed,cornerDp,null); }
+    void softGradient(View view, int[] colors, float cornerDp) { soft(view,colors[0],false,cornerDp,colors); }
+    private void soft(View view, int color, boolean recessed, float cornerDp, int[] gradient) {
         float density=view.getResources().getDisplayMetrics().density;
         android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
-        states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,true));
-        states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,true));
+        states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,true,cornerDp,gradient));
+        boolean button=view instanceof android.widget.Button || view instanceof ImageButton;
+        if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},focusSurface(view,color,true,cornerDp,gradient));
+        if(button) states.addState(new int[]{android.R.attr.state_focused},focusSurface(view,color,recessed,cornerDp,gradient));
+        states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,true,cornerDp,gradient));
+        states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,true,cornerDp,gradient));
+        if(button) {
+            // Avoid a second platform elevation/foreground plate around the soft drawable.
+            view.setStateListAnimator(null); view.setElevation(0f); view.setTranslationZ(0f);
+            view.setBackgroundTintList(null); view.setForeground(null);
+        }
         view.setLayerType(View.LAYER_TYPE_SOFTWARE,null); view.setBackground(states);
+    }
+    private android.graphics.drawable.Drawable focusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient) {
+        float density=view.getResources().getDisplayMetrics().density;
+        GradientDrawable ring=new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(cornerDp*density); ring.setStroke(Math.max(1,Math.round(2*density)),ink);
+        android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,true,cornerDp,gradient),ring});
+        int inset=Math.round(4*density); layers.setLayerInset(1,inset,inset,inset,inset); return layers;
+    }
+    void styleDialogButtons(AlertDialog dialog) {
+        for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}) {
+            TextView button=dialog.getButton(which);
+            if(button!=null) { soft(button,control,false); button.setTextColor(ink); }
+        }
     }
     void window(Activity activity) {
         activity.getWindow().setStatusBarColor(canvas); activity.getWindow().setNavigationBarColor(canvas);
@@ -61,7 +85,7 @@ final class AppUi {
                     int titleId=a.getResources().getIdentifier("alertTitle","id","android");
                     View title=titleId == 0 ? null : dialog.findViewById(titleId); if (title instanceof TextView) ((TextView)title).setTypeface(font);
                     for (int which : new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}) {
-                        TextView button=dialog.getButton(which); if (button != null) button.setTypeface(font);
+                        TextView button=dialog.getButton(which); if (button != null) { button.setTypeface(font); if(!(a instanceof MainActivity)) { soft(button,control,false); button.setTextColor(ink); } }
                     }
                     android.widget.ListView list=dialog.getListView();
                     if (list != null) list.post(() -> { for (int i=0;i<list.getChildCount();i++) { View row=list.getChildAt(i); if (row instanceof TextView) ((TextView)row).setTypeface(font); } });

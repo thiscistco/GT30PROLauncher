@@ -65,7 +65,7 @@ public class AppGridAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         View view = convertView != null ? convertView : inflater.inflate(R.layout.item_app, parent, false);
         AppInfo info = shown.get(position);
-        ui.soft(view.findViewById(R.id.icon_plate),ui.control,false);
+        View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true); ui.soft(plate,ui.control,false);
         ((ImageView) view.findViewById(R.id.icon)).setImageDrawable(info.icon);
         TextView label = view.findViewById(R.id.label);
         label.setTypeface(doto);
