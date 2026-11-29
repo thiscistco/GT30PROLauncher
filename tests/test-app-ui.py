@@ -41,7 +41,7 @@ assert 'button.setBackgroundColor(Color.TRANSPARENT)' in ui
 assert 'chooseTheme(' not in ui
 calendar=(java/'CalendarActivity.java').read_text()
 assert 'chooseTheme(' not in calendar
-assert 'positionTabIndicator(true)' in clock and 'ValueAnimator.areAnimatorsEnabled()' in clock
-assert 'data-selected="alarm"' in html and 'prefers-reduced-motion:reduce' in html
+assert 'item.setBackground(ui.iconGlass(this,active))' in clock and '.clock-tabs button.active' in html
+assert 'data-clock-tab="alarm"' in html and 'prefers-reduced-motion:reduce' in html
 assert 'id="appVoiceFab"' in html and '.calendar-page:not([hidden])' in html
 print('Shared app theme, header, palettes, clock state, preview and glass-free homescreen: OK')

@@ -38,7 +38,7 @@ final class ClockHudView extends View {
     }
     static float dialSize(int width, int height, float density, boolean editorOpen) {
         float gap=frameGap(width,height,density);
-        return Math.max(0f,Math.min(width-2f*gap,height-2f*gap-(editorOpen ? 480f : 220f)*density));
+        return Math.max(0f,Math.min(width-2f*gap,height-2f*gap-(editorOpen ? 380f : 220f)*density));
     }
     void setEditorOpen(boolean open) { if (editorOpen != open) { editorOpen=open; invalidate(); } }
     @Override protected void onDraw(Canvas canvas) {

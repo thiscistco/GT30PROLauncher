@@ -18,20 +18,17 @@ assert 'getString("cities", "0,3,4,7,9")' in java
 assert 'setMultiChoiceItems(CITIES' not in java and 'toggle.setOnCheckedChangeListener((v,on) -> {' in java
 assert 'MAX_WORLD_CITIES = 5' in java and 'WorldCities.limit(selected,CITY_ORDER,MAX_WORLD_CITIES)' in java
 assert 'WorldCities.count(chosen)>=MAX_WORLD_CITIES' in java and 'v.setChecked(false)' in java
-assert 'R.drawable.ic_calendar_add,"Pilih kota"' in java
-assert 'id="previewCitiesButton" type="button" aria-label="Pilih kota"' in html
+assert 'R.drawable.ic_module_settings,"Setelan jam dunia: pilih kota"' in java and 'chooseWorldCities()' in java
+assert 'id="previewCitiesButton" type="button" aria-label="Setelan jam dunia: pilih kota"' in html
 assert "cityBox.querySelectorAll('input:checked').length>5" in html
 assert 'world-city-time { flex:none; text-align:right' in html
 assert '.clock-stage:has([data-clock-panel="world"]:not([hidden]))' in html
-assert 'hud.setEditorOpen(selected >= 0)' in java
-# At the target phone size, the pinned title and five rows fit without scrolling.
-width,height=405,854; gap=8; dial=min(width-2*gap,height-2*gap-480)
-panel=height-(gap+dial+4+64)-16
-assert panel >= 48+8+5*(56+6)+20
-
+assert 'hud.setEditorOpen(true)' in java
+# World content remains scrollable below its pinned heading, with navigation outside the stage.
 assert 'stage.addView(featureHeader,headerParams)' in java
-assert 'headerTop+(tab >= 1 ? dp(48) : 0)' in java
-assert 'featureHeader.setVisibility(selected >= 1 ? View.VISIBLE : View.GONE)' in java
+assert 'headerTop+(tab != 0 ? dp(48) : 0)' in java
+assert 'featureHeader.setVisibility(selected != 0 ? View.VISIBLE : View.GONE)' in java
+assert 'page.addView(tabsScroll,barParams)' in java
 assert 'setFeatureTitle("JAM DUNIA")' in java and 'setFeatureTitle("TIMER")' in java and 'setFeatureTitle("STOPWATCH")' in java
 assert 'for(int i=0;i<laps.length();i++)' in java and "byId('previewLaps').appendChild(row)" in html
 for name in ('world','timer','stopwatch'):

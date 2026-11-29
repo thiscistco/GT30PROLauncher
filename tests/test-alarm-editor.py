@@ -39,13 +39,11 @@ assert 'R.drawable.ic_calendar_cancel,"Batal"' in java and 'id="previewCancelAla
 assert 'if (existing != null)' in java and '"Hapus alarm",() -> deleteAlarm(existing)' in java
 assert 'id="previewEditorDelete" type="button" aria-label="Hapus alarm"' in html
 assert 'hud.setEditorOpen(true); positionTabs(); panelScroll.scrollTo(0,0);' in java
-assert 'hud.setEditorOpen(tab >= 0); positionTabs();' in java
-assert 'dp(80),dp(120)' in java and '100cqh - 78.6mm' in html
-# A target-sized stage reserves at least enough vertical room for the editor.
-width,height=405,854; gap=8; dial=min(width-2*gap,height-2*gap-480)
-panel_height=height-(gap+dial+4+64)-16
-editor_content=8+48+16+48+8+120+8+48+8+48
-assert panel_height>=editor_content
+assert 'hud.setEditorOpen(true); positionTabs();' in java
+assert 'dp(80),dp(120)' in java and '100cqh - 62.7mm' in html
+# The panel is scrollable when the editor does not fit; the bottom bar is separate.
+assert 'panelScroll = new ScrollView(this)' in java and 'page.addView(tabsScroll,barParams)' in java
+width=405
 # Seven 48dp day targets and their gaps fit the target editor width.
 assert width-32-16 >= 7*48+6*3
 spec=importlib.util.spec_from_file_location('icons',root/'tools/generate_alarm_option_icons.py')

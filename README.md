@@ -269,3 +269,6 @@ Kolom pencarian di samping bintang menampilkan ikon kaca pembesar dan petunjuk â
 
 ### Tampilan v0.1.229
 Navigasi preview menggunakan ikon rumah. Di Setelan, tiga ikon berturut-turut memilih tema mengikuti perangkat, terang, dan gelap; ikon aktif memiliki latar aksen dan tetap memiliki label aksesibilitas. Aplikasi bawaan memakai permukaan e-paper hangat pada tema terang dan latar hitam AMOLED pada tema gelap, dengan aksen merah, kuning dan jingga. Tampilan homescreen tidak berubah. Warna khusus yang sudah dipilih untuk catatan atau jadwal tetap dipertahankan.
+
+### Jam v0.1.230
+Jam dibuka pada tampilan Jam Dunia bersama jam lokal. Ikon roda gigi di kanan header membuka pengaturan kota Jam Dunia (maksimal lima kota). Tombol Alarm, Timer dan Stopwatch berada di bottom bar rata kiri; tab aktif menampilkan nama di samping ikon. Ketuk kembali tab aktif atau gunakan kembali untuk kembali ke Jam Dunia. Pada layar sempit bottom bar dapat digeser mendatar.
