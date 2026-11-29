@@ -1,0 +1,20 @@
+// A generic raised background must not be applied underneath a compact plate.
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('preview/index.html','utf8');
+const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
+const generic='#clockPage :is(.app-back,.clock-action:not(#previewCitiesButton):not(.clock-alarm-add):not(.clock-control),.alarm-option)';
+assert(html.includes(generic+' { background:var(--app-control)'));
+assert(html.includes(generic+':active { box-shadow:var(--clock-inset)'));
+const compact='#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control)';
+assert(html.includes(compact+' { position:relative; box-sizing:border-box; background:transparent; border:0; box-shadow:none; padding:0; }'));
+assert(html.includes(compact+'::before { content:"";'));
+assert(html.includes(compact+':focus-visible::before { outline:2px solid var(--app-text)'));
+assert(!html.includes('#clockPage .clock-time-row .clock-control { background:'));
+assert(!html.includes('#clockPage #previewCitiesButton::before {'));
+for(const id of ['previewAddAlarm','previewTimerStart','previewTimerCancel','previewStopwatchStart','previewLap','previewReset']) assert(html.includes(`id="${id}"`),id);
+const helper=java.match(/private void compactFeatureButton\(ImageButton button\) \{([\s\S]*?)\n    \}/)[1];
+assert(helper.includes('button.setForeground(null)'));
+assert(helper.includes('setOnFocusChangeListener'));
+assert(helper.includes('new android.graphics.drawable.InsetDrawable(focus,dp(9))'));
+assert(java.includes('compactFeatureButton(add)') && java.includes('compactFeatureButton(choose)') && java.includes('compactFeatureButton(button); timeIcon(button)'));
+console.log('Compact clock buttons: one visible plate, plate-aligned focus and unchanged touch targets OK');

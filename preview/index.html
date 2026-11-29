@@ -892,10 +892,6 @@
   #calendarPage :is(.calendar-card,.calendar-day,.clock-action,.calendar-theme-button,.calendar-theme-option,.calendar-event) { box-shadow:var(--soft-raised); }
   #calendarPage :is(.calendar-day.selected,.clock-action:active) { box-shadow:var(--soft-inset); }
   #calendarPage :is(input,textarea,select) { box-shadow:var(--soft-inset); }
-  #clockPage #previewCitiesButton { position:relative; background:transparent; border:0; box-shadow:none; }
-  #clockPage #previewCitiesButton::before { content:""; position:absolute; inset:.8mm; border:1px solid var(--app-border); border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
-  #clockPage #previewCitiesButton:active::before { box-shadow:var(--clock-inset); }
-  #clockPage #previewCitiesButton .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
   #clockPage .clock-hud { box-shadow:var(--clock-inset); }
   #clockPage .clock-hud-face { filter:url(#clockHudInset); }
   #clockPage .clock-hud-inner { filter:var(--clock-icon-shadow); }
@@ -905,22 +901,21 @@
   #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
   #clockPage .world-city-row, #clockPage .clock-city { background:var(--app-card); box-shadow:var(--clock-inset); }
   #clockPage .clock-city { box-sizing:border-box; padding:1.27mm 3.175mm; margin-bottom:.635mm; border-radius:2.5mm; }
-  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton),.alarm-option) { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
-  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton),.alarm-option):active { box-shadow:var(--clock-inset); }
+  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton):not(.clock-alarm-add):not(.clock-control),.alarm-option) { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
+  #clockPage :is(.app-back,.clock-action:not(#previewCitiesButton):not(.clock-alarm-add):not(.clock-control),.alarm-option):active { box-shadow:var(--clock-inset); }
   #clockPage .alarm-option:has(input:checked), #clockPage .alarm-days input:checked + span { background:var(--app-selected); color:var(--app-selected-text); box-shadow:var(--clock-inset); }
   #clockPage .alarm-days label span { box-shadow:var(--clock-raised); }
   #clockPage .clock-display, #clockPage .alarm-wheels::before, #clockPage select { box-shadow:var(--clock-inset); }
   #clockPage .alarm-switch-track { box-shadow:var(--clock-inset); }
   #clockPage #previewCities .alarm-switch-track { box-shadow:none; }
   #clockPage .alarm-switch-track::after { box-shadow:var(--clock-raised); }
-  #clockPage .clock-time-row .clock-control { background:var(--app-control); border:1px solid var(--app-border); box-shadow:var(--clock-raised); }
-  #clockPage .clock-time-row .clock-control:active { box-shadow:var(--clock-inset); }
-  #clockPage .clock-time-row .clock-control:focus-visible { outline:2px solid var(--app-text); outline-offset:-2px; }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { filter:var(--clock-icon-shadow); }
   /* The add, city and time buttons share the same compact plate and 48dp target. */
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) { position:relative; box-sizing:border-box; background:transparent; border:0; box-shadow:none; padding:0; }
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control)::before { content:""; position:absolute; inset:.8mm; border:1px solid var(--app-border); border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):active::before { box-shadow:var(--clock-inset); }
+  #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):focus-visible { outline:none; }
+  #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):focus-visible::before { outline:2px solid var(--app-text); outline-offset:0; }
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {

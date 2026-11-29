@@ -432,7 +432,13 @@ public class ClockActivity extends SwipeBackActivity {
         StateListDrawable states=new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),dp(5)));
         states.addState(new int[]{},new android.graphics.drawable.InsetDrawable(bg(ui.control,false,true),dp(5)));
-        button.setBackground(states); button.setPadding(dp(16),dp(16),dp(16),dp(16));
+        button.setBackground(states); button.setForeground(null); button.setPadding(dp(16),dp(16),dp(16),dp(16));
+        button.setOnFocusChangeListener((v,focused) -> {
+            GradientDrawable focus=null;
+            if(focused) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.ink); }
+            // Draw the focus ring on the compact plate rather than a second outer frame.
+            v.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(9)));
+        });
     }
     private void updateSoundDescription() {
         if (soundButton==null) return;
@@ -661,11 +667,6 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private void addTimeAction(LinearLayout row,ImageButton button) {
         compactFeatureButton(button); timeIcon(button);
-        button.setOnFocusChangeListener((v,focused) -> {
-            GradientDrawable focus=null;
-            if(focused) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.ink); }
-            v.setForeground(focus);
-        });
         row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48)));
     }
     private void showTimer() {
