@@ -883,13 +883,14 @@
   #clockPage .clock-entry, #clockPage .alarm-form, #clockPage input, #clockPage select { border-radius:3mm; }
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
   .clock-time-scroll, .clock-wheel-scroll { overflow-x:auto; scrollbar-width:thin; }
-  .clock-time-scroll { padding:1mm 0; }
+  /* Shift the scroll clearance upward so the visible display starts at the city row. */
+  .clock-time-scroll { padding:1mm 0; margin-top:-1mm; }
   .clock-wheel-scroll .alarm-wheels { min-width:34.3mm; }
-  .clock-time-row { display:flex; align-items:center; gap:.635mm; box-sizing:border-box; padding:1.1mm; }
-  .timer-time-row { min-width:40.64mm; } .stopwatch-time-row { min-width:47.625mm; }
-  #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:1px solid var(--app-border); background:var(--app-card); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  #previewTimerDisplay { font-size:4.4mm; } #previewStopwatchDisplay { font-size:3.3mm; }
-  #clockPage #previewTimerDisplay { min-width:9ch; } #clockPage #previewStopwatchDisplay { min-width:13ch; }
+  .clock-time-row { display:flex; align-items:flex-start; gap:.635mm; box-sizing:border-box; width:max-content; padding:0 1.1mm 1.1mm 0; }
+  .timer-time-row { min-width:max(100%, 40.64mm); } .stopwatch-time-row { min-width:max(100%, 47.625mm); }
+  #clockPage .clock-time-row .clock-display { display:flex; align-items:center; justify-content:center; box-sizing:border-box; flex:1; min-width:0; height:7.62mm; margin:0; padding:.64mm; border:1px solid var(--app-border); background:var(--app-card); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #previewTimerDisplay { font-size:4.4mm; } #previewStopwatchDisplay { font-size:3.1mm; }
+  #clockPage #previewTimerDisplay { min-width:9ch; } #clockPage #previewStopwatchDisplay { min-width:max-content; }
   #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:0; }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { width:3.81mm; height:3.81mm; }
   /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */

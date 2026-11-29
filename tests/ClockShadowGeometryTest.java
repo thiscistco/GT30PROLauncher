@@ -23,6 +23,13 @@ public class ClockShadowGeometryTest {
                 check(visibleGap>=12f*density-.01f,"day and action plates must not touch");
                 check(12f*density+actionInset>actionInset,"bottom clearance stays positive");
             }
+            // A 64dp city card and each 48dp time display begin at the
+            // same content origin; both draw their plate 4dp inside it.
+            float cityInset=ClockShadowGeometry.inset(density,200f*density,64f*density);
+            for(float displayWidthDp : new float[]{136f,144f,250f}) {
+                float timeInset=ClockShadowGeometry.inset(density,displayWidthDp*density,48f*density);
+                check(Math.abs(cityInset-timeInset)<.01f,"native city/time visible origins align");
+            }
             int wide=Math.round(48*density);
             check(ClockShadowGeometry.inset(density,wide,wide)==Math.min(4f*density,wide/8f),"48dp action plate matches back");
             int narrow=Math.round(24*density);
