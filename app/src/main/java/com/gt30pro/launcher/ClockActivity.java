@@ -354,10 +354,10 @@ public class ClockActivity extends SwipeBackActivity {
         alarmEditorScroll=new ScrollView(this); alarmEditorScroll.setFillViewport(false);
         FrameLayout.LayoutParams editorScrollParams=new FrameLayout.LayoutParams(-1,-1); editorScrollParams.setMargins(dp(8),dp(64),dp(8),dp(8)); alarmOverlay.addView(alarmEditorScroll,editorScrollParams);
         HorizontalScrollView editorScroll=new HorizontalScrollView(this); editorScroll.setFillViewport(true); editorScroll.setHorizontalScrollBarEnabled(true); editorScroll.setScrollbarFadingEnabled(false);
-        alarmEditor=new LinearLayout(this); alarmEditor.setOrientation(LinearLayout.VERTICAL); alarmEditor.setMinimumWidth(dp(208)); alarmEditor.setVisibility(View.GONE); editorScroll.addView(alarmEditor); alarmEditorScroll.addView(editorScroll);
+        alarmEditor=new LinearLayout(this); alarmEditor.setOrientation(LinearLayout.VERTICAL); alarmEditor.setVisibility(View.GONE); editorScroll.addView(alarmEditor); alarmEditorScroll.addView(editorScroll);
         TextView editorTitle=text("Pengaturan alarm",16,ui.ink); editorTitle.setGravity(Gravity.CENTER_VERTICAL); editorTitle.setSingleLine(true); editorTitle.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams titleParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); titleParams.leftMargin=dp(20); titleParams.rightMargin=dp(64); titleParams.topMargin=dp(8); alarmOverlay.addView(editorTitle,titleParams);
-        alarmCloseButton=alarmOption(R.drawable.ic_calendar_cancel,"Tutup pengaturan alarm",this::closeAlarmEditor);
+        alarmCloseButton=alarmOption(R.drawable.ic_calendar_cancel,"Tutup pengaturan alarm",this::closeAlarmEditor); compactFeatureButton(alarmCloseButton);
         FrameLayout.LayoutParams closeParams=new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.TOP|Gravity.END); closeParams.topMargin=dp(8); closeParams.rightMargin=dp(8); alarmOverlay.addView(alarmCloseButton,closeParams);
         JSONArray all = ClockAlarms.read(this);
         if (all.length() == 0) content.addView(text("Belum ada alarm. Tambahkan pengingat pertama.", 13, MUTED));
@@ -431,6 +431,7 @@ public class ClockActivity extends SwipeBackActivity {
     private void compactFeatureButton(ImageButton button) {
         StateListDrawable states=new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),dp(5)));
+        states.addState(new int[]{android.R.attr.state_selected},new android.graphics.drawable.InsetDrawable(bg(ui.selected,true,true),dp(5)));
         states.addState(new int[]{},new android.graphics.drawable.InsetDrawable(bg(ui.control,false,true),dp(5)));
         button.setBackground(states); button.setForeground(null); button.setPadding(dp(16),dp(16),dp(16),dp(16));
         button.setOnFocusChangeListener((v,focused) -> {
@@ -444,7 +445,7 @@ public class ClockActivity extends SwipeBackActivity {
         if (soundButton==null) return;
         String description="Nada alarm: " + soundName(editingSound);
         soundButton.setContentDescription(description); soundButton.setTooltipText(description);
-        soundButton.setAlpha(editingSound.isEmpty() ? .55f : 1f);
+        soundButton.setSelected(!editingSound.isEmpty()); soundButton.setColorFilter(editingSound.isEmpty() ? ui.ink : ui.selectedText);
     }
     private NumberPicker alarmWheel(int maximum, int value, String description) {
         NumberPicker picker=new NumberPicker(this); picker.setMinValue(0); picker.setMaxValue(maximum); picker.setWrapSelectorWheel(true);
@@ -470,35 +471,35 @@ public class ClockActivity extends SwipeBackActivity {
         hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
         TextView timeLabel=text("Waktu",13,AMBER); row.addView(timeLabel,new LinearLayout.LayoutParams(0,dp(48),1));
-        soundButton=alarmOption(R.drawable.ic_alarm_sound,"Nada alarm",() -> pickSound());
+        soundButton=alarmOption(R.drawable.ic_alarm_sound,"Nada alarm",() -> pickSound()); compactFeatureButton(soundButton);
         LinearLayout.LayoutParams soundParams=new LinearLayout.LayoutParams(dp(48),dp(48)); soundParams.leftMargin=dp(4); row.addView(soundButton,soundParams); updateSoundDescription();
-        ImageButton vibration=alarmOption(R.drawable.ic_alarm_vibrate,"Getar",() -> {});
-        Runnable updateVibrate=() -> { vibration.setSelected(vibrate[0]); soft(vibration,vibrate[0] ? ui.selected : ui.control,vibrate[0],true); vibration.setColorFilter(vibrate[0] ? ui.selectedText : ui.ink); vibration.setContentDescription("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); vibration.setTooltipText("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); };
+        ImageButton vibration=alarmOption(R.drawable.ic_alarm_vibrate,"Getar",() -> {}); compactFeatureButton(vibration);
+        Runnable updateVibrate=() -> { vibration.setSelected(vibrate[0]); vibration.setColorFilter(vibrate[0] ? ui.selectedText : ui.ink); vibration.setContentDescription("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); vibration.setTooltipText("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); };
         vibration.setOnClickListener(v -> { vibrate[0]=!vibrate[0]; updateVibrate.run(); }); updateVibrate.run();
         LinearLayout.LayoutParams vibParams=new LinearLayout.LayoutParams(dp(48),dp(48)); vibParams.leftMargin=dp(4); row.addView(vibration,vibParams); alarmEditor.addView(row); addSpace(alarmEditor,8);
         FrameLayout wheelFrame=new FrameLayout(this);
         View selectionBand=new View(this); soft(selectionBand,ui.control,true,true);
         wheelFrame.addView(selectionBand,new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
-        NumberPicker hours=alarmWheel(23,hour[0],"Jam"), minutes=alarmWheel(59,minute[0],"Menit");
-        wheels.addView(hours,new LinearLayout.LayoutParams(dp(80),dp(120)));
+        AlarmTimeWheel hours=new AlarmTimeWheel(this,23,hour[0],"Jam",ui.ink,doto), minutes=new AlarmTimeWheel(this,59,minute[0],"Menit",ui.ink,doto);
+        wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(48),1));
         TextView separator=text(":",24,AMBER); separator.setGravity(Gravity.CENTER); wheels.addView(separator,new LinearLayout.LayoutParams(dp(24),dp(48)));
-        wheels.addView(minutes,new LinearLayout.LayoutParams(dp(80),dp(120)));
-        wheelFrame.addView(wheels,new FrameLayout.LayoutParams(-1,dp(120),Gravity.CENTER)); alarmEditor.addView(wheelFrame); addSpace(alarmEditor,8);
-        HorizontalScrollView daysScroll=new HorizontalScrollView(this); daysScroll.setHorizontalScrollBarEnabled(false);
+        wheels.addView(minutes,new LinearLayout.LayoutParams(0,dp(48),1));
+        wheelFrame.addView(wheels,new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER)); alarmEditor.addView(wheelFrame); addSpace(alarmEditor,8);
         LinearLayout dayRow=new LinearLayout(this); dayRow.setOrientation(LinearLayout.HORIZONTAL); dayRow.setGravity(Gravity.CENTER);
         final int[] order={1,2,3,4,5,6,0};
         for (int day : order) {
-            TextView chip=text(DAYS[day],11,AMBER); chip.setGravity(Gravity.CENTER); chip.setMinHeight(dp(48));
+            TextView chip=text(DAYS[day],11,AMBER); chip.setGravity(Gravity.CENTER); chip.setMinHeight(dp(48)); chip.setSingleLine(true); chip.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
             Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; soft(chip,selected ? ui.selected : ui.control,selected,true); chip.setTextColor(selected ? ui.selectedText : ui.ink); chip.setSelected(selected); chip.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
             chip.setOnClickListener(v -> { days[0]^=1<<day; refresh.run(); }); refresh.run();
-            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(dp(48),dp(48)); if (day!=1) params.leftMargin=dp(3); dayRow.addView(chip,params);
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); if (day!=1) params.leftMargin=dp(2); dayRow.addView(chip,params);
         }
-        daysScroll.addView(dayRow); alarmEditor.addView(daysScroll); addSpace(alarmEditor,8);
+        alarmEditor.addView(dayRow,new LinearLayout.LayoutParams(-1,dp(48))); addSpace(alarmEditor,8);
         LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.END);
-        actions.addView(alarmOption(R.drawable.ic_calendar_cancel,"Batal",() -> closeAlarmEditor()),new LinearLayout.LayoutParams(dp(48),dp(48)));
+        ImageButton cancelAlarm=alarmOption(R.drawable.ic_calendar_cancel,"Batal",() -> closeAlarmEditor()); compactFeatureButton(cancelAlarm);
+        actions.addView(cancelAlarm,new LinearLayout.LayoutParams(dp(48),dp(48)));
         LinearLayout.LayoutParams saveParams=new LinearLayout.LayoutParams(dp(48),dp(48)); saveParams.leftMargin=dp(8);
-        actions.addView(alarmOption(R.drawable.ic_calendar_save,"Simpan alarm",() -> {
+        ImageButton saveAlarm=alarmOption(R.drawable.ic_calendar_save,"Simpan alarm",() -> {
             boolean enabled=existing == null || existing.optBoolean("enabled",false);
             if (enabled && !ensureExact()) return;
             try {
@@ -511,7 +512,7 @@ public class ClockActivity extends SwipeBackActivity {
                 if (enabled && !ClockAlarms.schedule(this,a)) Toast.makeText(this,"Alarm belum terjadwal. Periksa izin alarm.",Toast.LENGTH_LONG).show();
                 showTab(0);
             } catch (JSONException ignored) { }
-        }),saveParams);
+        }); compactFeatureButton(saveAlarm); actions.addView(saveAlarm,saveParams);
         if (existing != null) {
             LinearLayout.LayoutParams deleteParams=new LinearLayout.LayoutParams(dp(48),dp(48)); deleteParams.leftMargin=dp(8);
             actions.addView(alarmOption(R.drawable.ic_alarm_delete,"Hapus alarm",() -> deleteAlarm(existing)),deleteParams);
@@ -635,7 +636,7 @@ public class ClockActivity extends SwipeBackActivity {
         // Fixed overlay above the scrolling switches: it never scrolls away or obscures a row.
         TextView title=text("Pilih kota",16,ui.ink); title.setGravity(Gravity.CENTER_VERTICAL); title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams titleParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); titleParams.leftMargin=dp(20); titleParams.rightMargin=dp(64); titleParams.topMargin=dp(8); overlay.addView(title,titleParams);
-        ImageButton close=alarmOption(R.drawable.ic_calendar_cancel,"Tutup pilihan kota",()->closeCityChooser(true));
+        ImageButton close=alarmOption(R.drawable.ic_calendar_cancel,"Tutup pilihan kota",()->closeCityChooser(true)); compactFeatureButton(close);
         FrameLayout.LayoutParams closeParams=new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.TOP|Gravity.END); closeParams.topMargin=dp(8); closeParams.rightMargin=dp(8); overlay.addView(close,closeParams); close.requestFocus();
         updateCityChooserTimes();
     }

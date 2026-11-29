@@ -12,7 +12,8 @@ assert '#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .cl
 assert 'Simulasi preview; alarm aktif di aplikasi Android.' not in html
 assert 'kosong = sekali' not in java and 'kosong = sekali' not in html
 assert 'final int[] order={1,2,3,4,5,6,0}' in java
-assert 'days[0]^=1<<day' in java and 'new HorizontalScrollView(this)' in java
+assert 'days[0]^=1<<day' in java and 'daysScroll' not in java
+assert 'new LinearLayout.LayoutParams(0,dp(48),1)' in java
 markup=html.split('<div class="alarm-days" id="previewAlarmDays"',1)[1].split('</div>',1)[0]
 assert re.findall(r'value="([0-6])"',markup)==['1','2','3','4','5','6','0']
 assert re.findall(r'<span>(\w+)</span>',markup)==['Sen','Sel','Rab','Kam','Jum','Sab','Min']
@@ -23,7 +24,7 @@ assert 'aria-label="Nada alarm"' in html and 'aria-label="Getar"' in html
 assert 'alarmEditor.setVisibility(View.VISIBLE)' in java and 'a.put("days",days[0])' in java
 assert 'a.put("vibrate",vibrate[0])' in java and 'a.put("sound",editingSound)' in java
 assert 'new TimePickerDialog' not in java
-assert 'alarmWheel(23,hour[0],"Jam")' in java and 'alarmWheel(59,minute[0],"Menit")' in java
+assert 'new AlarmTimeWheel(this,23,hour[0],"Jam"' in java and 'new AlarmTimeWheel(this,59,minute[0],"Menit"' in java
 assert 'a.put("hour",hours.getValue())' in java and 'a.put("minute",minutes.getValue())' in java
 assert 'picker.setWrapSelectorWheel(true)' in java and 'requestDisallowInterceptTouchEvent(true)' in java
 assert 'R.drawable.ic_alarm_delete' in java and '"Hapus alarm " + label.getText()' in java
@@ -40,12 +41,12 @@ assert 'if (existing != null)' in java and '"Hapus alarm",() -> deleteAlarm(exis
 assert 'id="previewEditorDelete" type="button" aria-label="Hapus alarm"' in html
 assert 'hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();' in java
 assert 'hud.setEditorOpen(true); positionTabs();' in java
-assert 'dp(80),dp(120)' in java and '100cqh - 62.7mm' in html
+assert 'wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(48),1))' in java and '100cqh - 62.7mm' in html
 # The panel is scrollable when the editor does not fit; the bottom bar is separate.
 assert 'panelScroll = new ScrollView(this)' in java and 'page.addView(tabsScroll,barParams)' in java
-width=405
-# Seven 48dp day targets and their gaps fit the target editor width.
-assert width-32-16 >= 7*48+6*3
+# Day chips share the available width rather than scrolling horizontally.
+assert 'flex:1 1 0; min-width:0; height:7.62mm' in html
+assert 'daysScroll' not in java
 spec=importlib.util.spec_from_file_location('icons',root/'tools/generate_alarm_option_icons.py')
 module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
 for path, content in module.generate(): assert path.read_text()==content, f'stale icon: {path}'
