@@ -9,11 +9,21 @@ assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setTe
 assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
 assert.match(java,/soft\(tabsScroll,ui\.card,false,true\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(item,ui\.control,active,!active\)/);
-assert.match(html,/clock-tabs button:first-child \{ margin-left:auto/);assert.match(html,/clock-tabs button:last-child \{ margin-right:auto/);
+assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:space-between; align-items:center; gap:\.635mm/);
+assert(!html.includes('clock-tabs button:first-child { margin-left:auto'));
+assert.match(java,/new android\.widget\.Space\(this\)/);assert.match(java,/new LinearLayout\.LayoutParams\(dp\(4\),1,1\)/);
+assert.match(java,/tabs\.setPadding\(dp\(8\),0,dp\(8\),0\)/);assert.match(java,/tabs\.getChildAt\(slot\*2\)\.requestFocus\(\)/);
+// Three equal spacers share extra room; underflow retains the minimum and scrolls.
+for(const width of [160,220,250,320,445]) {
+ const inner=Math.max(0,width-16), fixed=4*48, gap=Math.max(4,(inner-fixed)/3);
+ const positions=[0,1,2,3].map(i=>8+i*(48+gap));
+ for(let i=1;i<4;i++) assert(Math.abs(positions[i]-positions[i-1]-48-gap)<1e-8);
+ if(inner<fixed+12) assert(positions[3]+48+8>width);
+}
 // Fixed, centered 48 dp icon-only targets preserve stable positions and accessibility.
 assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
 assert.match(java,/new FrameLayout\.LayoutParams\(dp\(24\),dp\(24\),Gravity\.CENTER\)/);
-assert.match(java,/if\(i>0\) itemParams\.leftMargin=dp\(4\)/);
+assert.match(java,/if\(i>0\) \{[\s\S]*?tabs\.addView\(spacer/);
 assert.match(html,/#clockPage \.clock-tabs button \{[^}]*flex:0 0 7\.62mm; width:7\.62mm; min-width:7\.62mm; height:7\.62mm/);
 assert.match(html,/#clockPage \.clock-tabs button\.active \{ flex:0 0 7\.62mm; width:7\.62mm/);
 assert.match(html,/#clockPage \.clock-tabs button img \{[^}]*width:3\.81mm; height:3\.81mm/);

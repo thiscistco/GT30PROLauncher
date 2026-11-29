@@ -32,6 +32,8 @@ assert 'time.setEllipsize(TextUtils.TruncateAt.END)' in java and 'date.setEllips
 assert 'min-height:10.16mm; margin-top:1.27mm; padding:1.59mm 3.175mm' in html
 assert '.world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }' in html
 assert 'name.title=city[0]' in html
+assert 'TextView city=text(CITIES[i],14,AMBER)' in java and '.world-city-name { flex:1; min-width:0; font-size:2.22mm;' in html
+assert 'choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE)' in java
 # World content remains scrollable below its pinned heading, with navigation outside the stage.
 assert 'stage.addView(featureHeader,headerParams)' in java
 assert 'headerTop+(tab != 0 ? dp(48) : 0)' in java

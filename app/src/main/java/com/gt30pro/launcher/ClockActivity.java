@@ -116,8 +116,11 @@ public class ClockActivity extends SwipeBackActivity {
         soft(header.getChildAt(0),ui.control,false,true);
         header.getChildAt(0).setOnClickListener(v -> onBackPressed());
         headerLabel=(TextView)header.getChildAt(1);
+        headerLabel.setTextSize(26); headerLabel.setGravity(Gravity.CENTER_VERTICAL);
+        headerLabel.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        headerLabel.getLayoutParams().height=dp(48);
         titleIcon=new ImageView(this); titleIcon.setImageResource(R.drawable.ic_module_clock); titleIcon.setColorFilter(ui.ink); titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        titleIcon.setContentDescription(null); LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(24),dp(24)); iconParams.rightMargin=dp(8); header.addView(titleIcon,1,iconParams);
+        titleIcon.setContentDescription(null); LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(36),dp(36)); iconParams.rightMargin=dp(8); header.addView(titleIcon,1,iconParams);
         page.addView(header);
         stage = new FrameLayout(this); LinearLayout.LayoutParams stageParams=new LinearLayout.LayoutParams(-1,0,1); stageParams.bottomMargin=dp(24); page.addView(stage,stageParams);
         hud = new ClockHudView(this,ui,doto); stage.addView(hud,new FrameLayout.LayoutParams(-1,-1));
@@ -130,7 +133,7 @@ public class ClockActivity extends SwipeBackActivity {
         stage.addView(featureHeader,headerParams);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { positionTabs(); stage.post(this::alignBottomControls); });
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
-        tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.CENTER);
+        tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.CENTER); tabs.setPadding(dp(8),0,dp(8),0);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
         soft(tabsScroll,ui.card,false,true);
         LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.leftMargin=dp(8); barParams.rightMargin=dp(72);
@@ -268,6 +271,11 @@ public class ClockActivity extends SwipeBackActivity {
         for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); titleIcon.setImageResource(TAB_ICONS[i]); break; }
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;
+            // Equal flexible spacers distribute free width; narrow bars scroll rather than shrink targets.
+            if(i>0) {
+                android.widget.Space spacer=new android.widget.Space(this); spacer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                tabs.addView(spacer,new LinearLayout.LayoutParams(dp(4),1,1));
+            }
             // Icon-only tabs retain a 48 dp touch target and accessible names.
             FrameLayout item=new FrameLayout(this); item.setFocusable(true);
             ImageView tabIcon=new ImageView(this); tabIcon.setImageResource(TAB_ICONS[i]); tabIcon.setColorFilter(ui.ink);
@@ -280,8 +288,8 @@ public class ClockActivity extends SwipeBackActivity {
             });
             item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active);
-            item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot).requestFocus(); });
-            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(dp(48),dp(48)); if(i>0) itemParams.leftMargin=dp(4); tabs.addView(item,itemParams);
+            item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot*2).requestFocus(); });
+            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(dp(48),dp(48)); tabs.addView(item,itemParams);
             if(active) tabs.post(() -> { if(tab==selected && item.getParent()==tabs) ensureActiveTabVisible(); });
         }
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
@@ -497,14 +505,16 @@ public class ClockActivity extends SwipeBackActivity {
         for (String s : saved.split(",")) try { int i=Integer.parseInt(s); if(i>=0 && i<selected.length) selected[i]=true; } catch(NumberFormatException ignored) { }
         return WorldCities.limit(selected,CITY_ORDER,MAX_WORLD_CITIES);
     }
-    private void setFeatureTitle(String title) {
+    private TextView setFeatureTitle(String title) {
         TextView label=text(title,19,AMBER); label.setSingleLine(true); label.setEllipsize(TextUtils.TruncateAt.END);
-        featureHeader.addView(label,new LinearLayout.LayoutParams(0,dp(48),1)); label.setGravity(Gravity.CENTER_VERTICAL);
+        featureHeader.addView(label,new LinearLayout.LayoutParams(0,dp(48),1)); label.setGravity(Gravity.CENTER_VERTICAL); return label;
     }
     private void showWorld() {
-        setFeatureTitle("JAM");
         ImageButton choose=alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities);
+        choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         featureHeader.addView(choose,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        TextView worldTitle=setFeatureTitle("JAM"); worldTitle.setPadding(dp(8),0,0,0);
+        worldTitle.setTextSize(26); worldTitle.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         worldList = new LinearLayout(this); worldList.setOrientation(LinearLayout.VERTICAL); content.addView(worldList); lastWorldSecond=-1; updateWorld();
     }
     private void chooseWorldCities() {
@@ -541,7 +551,7 @@ public class ClockActivity extends SwipeBackActivity {
             SimpleDateFormat timeFormat=new SimpleDateFormat("HH:mm",new Locale("id","ID")); timeFormat.setTimeZone(zone);
             SimpleDateFormat dateFormat=new SimpleDateFormat("EEE, d MMM",new Locale("id","ID")); dateFormat.setTimeZone(zone);
             LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64)); soft(row,ui.card,true,true);
-            TextView city=text(CITIES[i],16,AMBER); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
+            TextView city=text(CITIES[i],14,AMBER); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
             row.addView(city,new LinearLayout.LayoutParams(0,-2,1));
             LinearLayout right=new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setGravity(Gravity.END);
             TextView time=text(timeFormat.format(now),17,AMBER); time.setGravity(Gravity.END); time.setSingleLine(true); time.setEllipsize(TextUtils.TruncateAt.END); right.addView(time,new LinearLayout.LayoutParams(-1,-2));

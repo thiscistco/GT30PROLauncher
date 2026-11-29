@@ -316,3 +316,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 - Palet terang abu-abu netral Jam diterapkan ke aplikasi bawaan dan daftar aplikasi; homescreen dan tema gelap tidak berubah.
 - HUD Jam berbentuk cincin donat dengan pusat terbuka; tab ikon tanpa label memakai target sentuh 48 dp dan nama aksesibilitas.
 - Baris kota diberi ruang dalam lebih lega dan teks dapat terpotong dengan aman pada layar sempit.
+
+### Jam v0.1.240
+
+- Empat tab ikon berjarak merata dengan target sentuh 48 dp; layar sempit tetap dapat menggulir navigasi.
+- Ikon dan judul header diperbesar, label kota diperkecil, dan judul JAM disejajarkan di kanan tombol pilih kota dengan ikon terpusat.
