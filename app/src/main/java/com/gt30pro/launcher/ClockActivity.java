@@ -65,6 +65,7 @@ public class ClockActivity extends SwipeBackActivity {
     private FrameLayout stage;
     private ClockHudView hud;
     private ScrollView panelScroll;
+    private View alignedFab;
     private long lastHudSecond = -1;
     private TextView timerDisplay, stopwatchDisplay;
     private LinearLayout worldList;
@@ -110,8 +111,9 @@ public class ClockActivity extends SwipeBackActivity {
         ImageView titleIcon=new ImageView(this); titleIcon.setImageResource(R.drawable.ic_module_clock); titleIcon.setColorFilter(ui.ink); titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         titleIcon.setContentDescription(null); LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(24),dp(24)); iconParams.rightMargin=dp(8); header.addView(titleIcon,1,iconParams);
         ImageButton worldSettings=alarmOption(R.drawable.ic_module_settings,"Setelan jam dunia: pilih kota",() -> { if(tab!=1) showTab(1); chooseWorldCities(); });
+        worldSettings.setPadding(dp(16),dp(16),dp(16),dp(16));
         header.addView(worldSettings,new LinearLayout.LayoutParams(dp(48),dp(48))); page.addView(header);
-        stage = new FrameLayout(this); page.addView(stage,new LinearLayout.LayoutParams(-1,0,1));
+        stage = new FrameLayout(this); LinearLayout.LayoutParams stageParams=new LinearLayout.LayoutParams(-1,0,1); stageParams.bottomMargin=dp(24); page.addView(stage,stageParams);
         hud = new ClockHudView(this,ui,doto); stage.addView(hud,new FrameLayout.LayoutParams(-1,-1));
         panelScroll = new ScrollView(this); panelScroll.setFillViewport(false);
         FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-1); panelParams.leftMargin=dp(16); panelParams.rightMargin=dp(16); panelParams.bottomMargin=dp(16);
@@ -120,12 +122,13 @@ public class ClockActivity extends SwipeBackActivity {
         featureHeader=new LinearLayout(this); featureHeader.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams headerParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); headerParams.leftMargin=dp(16); headerParams.rightMargin=dp(16);
         stage.addView(featureHeader,headerParams);
-        stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> positionTabs());
+        stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { positionTabs(); stage.post(this::alignBottomControls); });
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(false); tabsScroll.setFillViewport(true);
         tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
-        LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.rightMargin=dp(72);
+        LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.leftMargin=dp(8); barParams.rightMargin=dp(72);
         page.addView(tabsScroll,barParams);
+        tabsScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> tabsScroll.post(this::alignBottomControls));
         setContentView(root);
         showTab(tab);
         String action=getIntent().getStringExtra("voice_action");
@@ -158,6 +161,25 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout.LayoutParams panelParams=(FrameLayout.LayoutParams) panelScroll.getLayoutParams();
         int panelTop=Math.min(stage.getHeight(),headerTop+(tab != 0 ? dp(48) : 0));
         if (panelParams.topMargin != panelTop) { panelParams.topMargin=panelTop; panelScroll.setLayoutParams(panelParams); }
+    }
+    /** Align the navigation to the actual FAB without moving the FAB itself. */
+    private void alignBottomControls() {
+        View container=findViewById(android.R.id.content); View fab=container==null?null:container.findViewWithTag("voice_fab");
+        if(fab==null) return;
+        if(alignedFab!=fab) {
+            alignedFab=fab;
+            fab.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob)->tabsScroll.post(this::alignBottomControls));
+        }
+        if(fab.getHeight()==0 || stage.getHeight()==0 || tabsScroll.getHeight()==0) return;
+        int[] fabPos=new int[2],barPos=new int[2],stagePos=new int[2];
+        fab.getLocationInWindow(fabPos); tabsScroll.getLocationInWindow(barPos); stage.getLocationInWindow(stagePos);
+        float target=ClockLayout.alignedTranslation(tabsScroll.getTranslationY(),fabPos[1],fab.getHeight(),barPos[1],tabsScroll.getHeight());
+        if(Math.abs(target-tabsScroll.getTranslationY())>.5f) tabsScroll.setTranslationY(target);
+        LinearLayout.LayoutParams params=(LinearLayout.LayoutParams)stage.getLayoutParams();
+        float frameGap=ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density);
+        int maxMargin=Math.max(dp(24),stage.getHeight()+params.bottomMargin-dp(96));
+        int required=ClockLayout.frameMargin(stagePos[1],stage.getHeight(),params.bottomMargin,frameGap,fabPos[1],dp(12),dp(24),maxMargin);
+        if(params.bottomMargin!=required) { params.bottomMargin=required; stage.setLayoutParams(params); }
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         saveTimerDraft(); state.putInt("clock_tab",tab); state.putStringArray("timer_draft",timerDraft); super.onSaveInstanceState(state);
@@ -414,10 +436,6 @@ public class ClockActivity extends SwipeBackActivity {
         TextView label=text(title,19,AMBER); label.setSingleLine(true); label.setEllipsize(TextUtils.TruncateAt.END);
         featureHeader.addView(label,new LinearLayout.LayoutParams(0,dp(48),1)); label.setGravity(Gravity.CENTER_VERTICAL);
     }
-    private void addFeatureAction(ImageButton button) {
-        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(dp(48),dp(48)); params.leftMargin=dp(4);
-        featureHeader.addView(button,params);
-    }
     private void showWorld() {
         setFeatureTitle("JAM DUNIA");
         worldList = new LinearLayout(this); worldList.setOrientation(LinearLayout.VERTICAL); content.addView(worldList); lastWorldSecond=-1; updateWorld();
@@ -468,9 +486,26 @@ public class ClockActivity extends SwipeBackActivity {
     private int draftValue(String value,int max) {
         try { return Math.max(0,Math.min(max,Integer.parseInt(value))); } catch (Exception ignored) { return 0; }
     }
+    private LinearLayout timeRow(TextView display,int minimumWidth,int maxTextSize) {
+        HorizontalScrollView scroll=new HorizontalScrollView(this); scroll.setHorizontalScrollBarEnabled(false); scroll.setFillViewport(true);
+        LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(minimumWidth)); row.setPadding(dp(4),dp(4),dp(4),dp(4)); row.setBackground(bg(ui.card));
+        display.setSingleLine(true); display.setGravity(Gravity.CENTER); display.setPadding(dp(4),0,dp(4),0);
+        display.setAutoSizeTextTypeUniformWithConfiguration(12,maxTextSize,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        row.addView(display,new LinearLayout.LayoutParams(0,dp(48),1)); scroll.addView(row); content.addView(scroll); return row;
+    }
+    private void addTimeAction(LinearLayout row,ImageButton button) { row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48))); }
     private void showTimer() {
         setFeatureTitle("TIMER");
-        timerDisplay=text("00:00:00",32,AMBER); timerDisplay.setGravity(Gravity.CENTER); timerDisplay.setBackground(bg(ui.card)); timerDisplay.setPadding(dp(8),dp(12),dp(8),dp(12)); content.addView(timerDisplay); addSpace(content,8);
+        timerDisplay=text("00:00:00",32,AMBER); LinearLayout timerRow=timeRow(timerDisplay,216,32);
+        addTimeAction(timerRow,alarmOption(R.drawable.ic_clock_action_play,"Mulai timer",()->{
+            long hours=timerHours.getValue(), minutes=timerMinutes.getValue(), seconds=timerSeconds.getValue();
+            if(hours==0&&minutes==0&&seconds==0) { Toast.makeText(this,"Pilih durasi timer",Toast.LENGTH_LONG).show();return; }
+            if(!ensureExact())return; long end=System.currentTimeMillis()+(hours*3600+minutes*60+seconds)*1000;
+            if(ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE,0,end)){ClockAlarms.prefs(this).edit().putLong("timer_end",end).apply(); updateLive();}
+            else Toast.makeText(this,"Timer belum terjadwal. Periksa izin alarm.",Toast.LENGTH_LONG).show();
+        }));
+        addTimeAction(timerRow,alarmOption(R.drawable.ic_clock_action_stop,"Batalkan timer",()->{ClockAlarms.cancelTimer(this); ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(2000000); updateLive();}));
+        addSpace(content,8);
         FrameLayout frame=new FrameLayout(this); View band=new View(this); band.setBackground(bg(ui.control)); frame.addView(band,new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
         timerHours=alarmWheel(999,draftValue(timerDraft[0],999),"Jam timer"); timerMinutes=alarmWheel(59,draftValue(timerDraft[1],59),"Menit timer"); timerSeconds=alarmWheel(59,draftValue(timerDraft[2],59),"Detik timer");
@@ -478,26 +513,19 @@ public class ClockActivity extends SwipeBackActivity {
         wheels.addView(timerMinutes,new LinearLayout.LayoutParams(0,dp(120),1));
         wheels.addView(timerSeconds,new LinearLayout.LayoutParams(0,dp(120),1));
         frame.addView(wheels,new FrameLayout.LayoutParams(-1,dp(120),Gravity.CENTER)); content.addView(frame); addSpace(content,8);
-        addFeatureAction(alarmOption(R.drawable.ic_clock_action_play,"Mulai timer",()->{
-            long hours=timerHours.getValue(), minutes=timerMinutes.getValue(), seconds=timerSeconds.getValue();
-            if(hours==0&&minutes==0&&seconds==0) { Toast.makeText(this,"Pilih durasi timer",Toast.LENGTH_LONG).show();return; }
-            if(!ensureExact())return; long end=System.currentTimeMillis()+(hours*3600+minutes*60+seconds)*1000;
-            if(ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE,0,end)){ClockAlarms.prefs(this).edit().putLong("timer_end",end).apply(); updateLive();}
-            else Toast.makeText(this,"Timer belum terjadwal. Periksa izin alarm.",Toast.LENGTH_LONG).show();
-        }));
-        addFeatureAction(alarmOption(R.drawable.ic_clock_action_stop,"Batalkan timer",()->{ClockAlarms.cancelTimer(this); ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(2000000); updateLive();}));
         addSpace(content,10); content.addView(text("Timer tetap berjalan saat halaman ditutup.",12,MUTED));
     }
     private long elapsed() { return swAccumulated + (swRunning ? SystemClock.elapsedRealtime()-swStarted : 0); }
     private String formatElapsed(long ms) { return String.format(Locale.US,"%02d:%02d:%02d.%03d",ms/3600000,(ms/60000)%60,(ms/1000)%60,ms%1000); }
     private void showStopwatch() {
         setFeatureTitle("STOPWATCH");
-        stopwatchDisplay=text(formatElapsed(elapsed()),27,AMBER);stopwatchDisplay.setGravity(Gravity.CENTER);stopwatchDisplay.setBackground(bg(ui.card));stopwatchDisplay.setPadding(dp(8),dp(12),dp(8),dp(12));content.addView(stopwatchDisplay);addSpace(content,12);
-        addFeatureAction(alarmOption(swRunning ? R.drawable.ic_clock_action_pause : R.drawable.ic_clock_action_play,swRunning ? "Jeda stopwatch" : "Mulai stopwatch",()->{
+        stopwatchDisplay=text(formatElapsed(elapsed()),27,AMBER); LinearLayout stopwatchRow=timeRow(stopwatchDisplay,264,27);
+        addTimeAction(stopwatchRow,alarmOption(swRunning ? R.drawable.ic_clock_action_pause : R.drawable.ic_clock_action_play,swRunning ? "Jeda stopwatch" : "Mulai stopwatch",()->{
             if(swRunning){swAccumulated=elapsed();swRunning=false;}else{swStarted=SystemClock.elapsedRealtime();swRunning=true;} saveStopwatch();showTab(3);
         }));
-        addFeatureAction(alarmOption(R.drawable.ic_clock_action_lap,"Catat lap",()->{ if(!swRunning)return;laps.put(elapsed());saveStopwatch();showTab(3); }));
-        addFeatureAction(alarmOption(R.drawable.ic_clock_action_reset,"Reset stopwatch",()->{swRunning=false;swAccumulated=0;swStarted=0;laps=new JSONArray();saveStopwatch();showTab(3);}));
+        addTimeAction(stopwatchRow,alarmOption(R.drawable.ic_clock_action_lap,"Catat lap",()->{ if(!swRunning)return;laps.put(elapsed());saveStopwatch();showTab(3); }));
+        addTimeAction(stopwatchRow,alarmOption(R.drawable.ic_clock_action_reset,"Reset stopwatch",()->{swRunning=false;swAccumulated=0;swStarted=0;laps=new JSONArray();saveStopwatch();showTab(3);}));
+        addSpace(content,12);
         for(int i=0;i<laps.length();i++) {
             long total=laps.optLong(i); long prior=i>0?laps.optLong(i-1):0;
             LinearLayout lap=new LinearLayout(this); lap.setOrientation(LinearLayout.VERTICAL); lap.setPadding(dp(8),dp(6),dp(8),dp(6));
@@ -526,6 +554,6 @@ public class ClockActivity extends SwipeBackActivity {
         if(worldList!=null&&second!=lastWorldSecond){lastWorldSecond=second;updateWorld();}
         if(tab==0&&second!=lastAlarmSecond){lastAlarmSecond=second;updateAlarmCountdowns();}
     }
-    @Override protected void onResume() { super.onResume(); AppUi current=new AppUi(this); if (ui.dark != current.dark || !ui.choice.equals(current.choice)) { recreate(); return; } if(awaitingExactPermission){awaitingExactPermission=false;if(ClockAlarms.canSchedule(this))requestAlerts();} ClockAlarms.restore(this);lastHudSecond=-1;handler.removeCallbacks(tick);tick.run(); }
+    @Override protected void onResume() { super.onResume(); tabsScroll.post(this::alignBottomControls); AppUi current=new AppUi(this); if (ui.dark != current.dark || !ui.choice.equals(current.choice)) { recreate(); return; } if(awaitingExactPermission){awaitingExactPermission=false;if(ClockAlarms.canSchedule(this))requestAlerts();} ClockAlarms.restore(this);lastHudSecond=-1;handler.removeCallbacks(tick);tick.run(); }
     @Override protected void onPause() { handler.removeCallbacks(tick); super.onPause(); }
 }

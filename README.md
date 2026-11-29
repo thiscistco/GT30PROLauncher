@@ -272,3 +272,6 @@ Navigasi preview menggunakan ikon rumah. Di Setelan, tiga ikon berturut-turut me
 
 ### Jam v0.1.230
 Jam dibuka pada tampilan Jam Dunia bersama jam lokal. Ikon roda gigi di kanan header membuka pengaturan kota Jam Dunia (maksimal lima kota). Tombol Alarm, Timer dan Stopwatch berada di bottom bar rata kiri; tab aktif menampilkan nama di samping ikon. Ketuk kembali tab aktif atau gunakan kembali untuk kembali ke Jam Dunia. Pada layar sempit bottom bar dapat digeser mendatar.
+
+### Jam v0.1.231
+Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejajarkan vertikal dengan FAB suara, dimulai di tepi bingkai dan memiliki jarak dari bingkai. Kontrol Timer dan Stopwatch berada di sebelah kanan waktu; pada layar sempit baris waktu dapat digeser mendatar.

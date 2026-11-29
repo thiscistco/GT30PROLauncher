@@ -691,8 +691,9 @@
   /* The clock keeps the world view as its home and a left-aligned bottom bar. */
   #clockPage:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; padding:2.54mm 3.175mm; }
   #clockPage .app-top { flex:none; }
+  #previewCitiesButton .super-settings-icon { width:2.54mm; height:2.54mm; }
   .clock-title-icon { flex:none; width:3.81mm; height:3.81mm; background:var(--app-text); mask:url('assets/module-clock.svg?v=1') center/contain no-repeat; -webkit-mask:url('assets/module-clock.svg?v=1') center/contain no-repeat; }
-  .clock-stage { flex:1; min-height:0; position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); }
+  .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); }
   /* Glass remains limited to controls inside Clock. */
   #clockPage :is(.calendar-icon-button,.clock-action:has(.calendar-action-icon),#previewCitiesButton) {
     background:linear-gradient(145deg,rgba(255,245,225,.28),rgba(174,140,105,.12)); border:1px solid rgba(172,139,103,.5); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:blur(5px); border-radius:2.5mm;
@@ -758,7 +759,7 @@
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   .clock-panel-scroll { position:absolute; left:2.54mm; right:2.54mm; bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 11.43mm 0 0; padding:0; overflow-x:auto; }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 calc(11mm + 10px) 0 1.2mm; padding:0; overflow-x:auto; transform:translateY(calc(-1.38mm - 10px)); }
   #clockPage .clock-tabs button { display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:1.905mm; border-radius:2.5mm; }
   #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; }
   #clockPage .clock-tabs button img { flex:none; width:3.81mm; height:3.81mm; }
@@ -845,6 +846,12 @@
   .clock-alarm-countdown { margin:.8mm 0; font-size:2.2mm; color:var(--app-muted); }
   #clockPage .clock-entry, #clockPage .alarm-form, #clockPage input, #clockPage select { border-radius:3mm; }
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
+  .clock-time-scroll { overflow-x:auto; scrollbar-width:thin; }
+  .clock-time-row { display:flex; align-items:center; box-sizing:border-box; padding:.64mm; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
+  .timer-time-row { min-width:34.3mm; } .stopwatch-time-row { min-width:41.9mm; }
+  #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:0; background:transparent; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #previewTimerDisplay { font-size:3.6mm; } #previewStopwatchDisplay { font-size:2.5mm; }
+  #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1055,7 +1062,7 @@
                   <div class="alarm-form" id="previewCities" hidden><div class="city-chooser-header"><span>Pilih kota</span><button class="clock-action clock-world-choose" id="previewCitiesClose" type="button" aria-label="Tutup pilihan kota" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div><p id="previewCityLimit" class="city-limit" role="status">Maksimal 5 kota</p></div><div id="previewWorld"></div>
                 </div>
                 <div class="clock-section" data-clock-panel="timer" hidden>
-                  <div class="clock-display" id="previewTimerDisplay">00:00:00</div>
+                  <div class="clock-time-scroll"><div class="clock-time-row timer-time-row"><div class="clock-display" id="previewTimerDisplay">00:00:00</div><button class="clock-action clock-control" id="previewTimerStart" type="button" aria-label="Mulai timer" title="Mulai timer"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewTimerCancel" type="button" aria-label="Batalkan timer" title="Batalkan timer"><span class="calendar-action-icon clock-action-stop" aria-hidden="true"></span></button></div></div>
                   <div class="alarm-wheels" aria-label="Pemilih durasi timer">
                     <input type="hidden" id="timerHours" value="0"><input type="hidden" id="timerMinutes" value="0"><input type="hidden" id="timerSeconds" value="0">
                     <div class="alarm-wheel" id="timerHourWheel" role="spinbutton" tabindex="0" aria-label="Jam timer" aria-valuemin="0" aria-valuemax="999"><button type="button" class="wheel-prev" aria-label="Jam sebelumnya"></button><span class="wheel-value" aria-hidden="true"></span><button type="button" class="wheel-next" aria-label="Jam berikutnya"></button></div>
@@ -1065,13 +1072,13 @@
                   <p class="clock-muted" id="previewTimerMessage">Pratinjau hanya simulasi; alarm berjalan di Android.</p>
                 </div>
                 <div class="clock-section" data-clock-panel="stopwatch" hidden>
-                  <div class="clock-display" id="previewStopwatchDisplay">00:00:00.000</div>
+                  <div class="clock-time-scroll"><div class="clock-time-row stopwatch-time-row"><div class="clock-display" id="previewStopwatchDisplay">00:00:00.000</div><button class="clock-action clock-control" id="previewStopwatchStart" type="button" aria-label="Mulai stopwatch" title="Mulai stopwatch"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewLap" type="button" aria-label="Catat lap" title="Catat lap"><span class="calendar-action-icon clock-action-lap" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewReset" type="button" aria-label="Reset stopwatch" title="Reset stopwatch"><span class="calendar-action-icon clock-action-reset" aria-hidden="true"></span></button></div></div>
                   <div id="previewLaps"></div>
                 </div>
                   </div>
                   <div class="clock-feature-header" data-clock-header="world"><h3>JAM DUNIA</h3></div>
-                  <div class="clock-feature-header" data-clock-header="timer"><h3>TIMER</h3><button class="clock-action clock-control" id="previewTimerStart" type="button" aria-label="Mulai timer" title="Mulai timer"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewTimerCancel" type="button" aria-label="Batalkan timer" title="Batalkan timer"><span class="calendar-action-icon clock-action-stop" aria-hidden="true"></span></button></div>
-                  <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3><button class="clock-action clock-control" id="previewStopwatchStart" type="button" aria-label="Mulai stopwatch" title="Mulai stopwatch"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewLap" type="button" aria-label="Catat lap" title="Catat lap"><span class="calendar-action-icon clock-action-lap" aria-hidden="true"></span></button><button class="clock-action clock-control" id="previewReset" type="button" aria-label="Reset stopwatch" title="Reset stopwatch"><span class="calendar-action-icon clock-action-reset" aria-hidden="true"></span></button></div>
+                  <div class="clock-feature-header" data-clock-header="timer"><h3>TIMER</h3></div>
+                  <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3></div>
                 </div>
                 <nav class="clock-tabs" id="clockTabs" aria-label="Fitur jam">
                   <button data-clock-tab="alarm" type="button" aria-label="Alarm" aria-pressed="false" title="Alarm"><img src="assets/clock-alarm.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Alarm</span></button>
