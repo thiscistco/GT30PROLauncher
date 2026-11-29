@@ -12,7 +12,7 @@ try {
   await page.evaluate(theme=>{document.getElementById('clockPage').dataset.theme=theme;document.getElementById('clockLed').click();},theme);
   const point=sel=>page.$eval(sel,e=>{let r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom};});
   const city=await point('.world-city-row');
-  for(const [tab,id] of [['timer','previewTimerDisplay'],['stopwatch','previewStopwatchDisplay']]) {
+  for(const [tab,id] of [['stopwatch','previewStopwatchDisplay']]) {
    await page.$eval(`[data-clock-tab="${tab}"]`,e=>e.click());const actual=await point('#'+id);
    assert(Math.abs(actual.left-city.left)<.2 && Math.abs(actual.top-city.top)<.2,`${width} ${theme} ${tab} ${JSON.stringify({city,actual})}`);
    const available=await page.evaluate(tab=>{const sc=document.querySelector(`[data-clock-panel="${tab}"] .clock-time-scroll`),s=sc.getBoundingClientRect(),bs=[...sc.querySelectorAll('.clock-control')].map(e=>{let r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,right:r.right,w:r.width,h:r.height,shadow:getComputedStyle(e,'::before').boxShadow};});return {s:{top:s.top,right:s.right,bottom:s.bottom},scroll:sc.scrollWidth,client:sc.clientWidth,buttons:bs};},tab);
@@ -29,5 +29,5 @@ try {
   assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Jeda timer');await page.click('#previewTimerCancel');
   await page.$eval('[data-clock-tab=stopwatch]',e=>e.click());await page.click('#previewStopwatchStart');await page.click('#previewLap');assert.equal(await page.$$('#previewLaps .stopwatch-lap').then(a=>a.length),1);await page.click('#previewReset');
  }
- console.log('Chromium: world/timer/stopwatch visible origins align; controls and shadows remain accessible');
+ console.log('Chromium: world/stopwatch visible origins align; controls and shadows remain accessible');
 } finally {await browser.close();}

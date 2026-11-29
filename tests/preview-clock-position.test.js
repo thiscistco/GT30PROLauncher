@@ -5,7 +5,7 @@ const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity
 assert(!java.includes('R.drawable.ic_module_settings'));assert.match(java,/alarmOption\(R\.drawable\.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities\)/);
 const header=html.match(/<div class="app-top"><button class="app-back" id="clockBack"[\s\S]*?<\/div>/)[0];assert(header.includes('previewCitiesButton') && header.includes('previewAddAlarm'));assert(!header.includes('settings-icon'));
 assert.match(html,/#clockPage \.clock-header-action \{ flex:0 0 7\.62mm; margin-right:1\.2mm/);
-assert.match(html,/#clockPage :is\(#previewCitiesButton,\.clock-alarm-add,\.clock-time-row \.clock-control\)::before \{[^}]*inset:0/);
+assert.match(html,/#clockPage :is\(#previewCitiesButton,\.clock-alarm-add,\.clock-time-row \.clock-control,\.timer-preset \.clock-control\)::before \{[^}]*inset:0/);
 assert.match(java,/headerActionSlot\.addView\(choose/);
 assert.match(html,/\.app-title \{[^}]*font:800 3\.6mm/);
 assert(!html.includes('clockTitleIcon'));
@@ -22,16 +22,15 @@ assert.match(html,/\.screen:has\(#clockPage:not\(\[hidden\]\)\) \.app-voice-fab 
 assert.equal(3.175+1.2,4.375); assert(3.175+13.74 >= 4.375+10+2.54-1e-8);
 assert(Math.abs((2.54+10.16/2+1.38)-(4+10/2))<1e-9);
 assert((2.54+10.16+2+1.2)-(4+10)>=1.9-1e-9);
-for(const [name,ids] of [['timer',['previewTimerDisplay','previewTimerStart','previewTimerCancel']],['stopwatch',['previewStopwatchDisplay','previewStopwatchStart','previewLap','previewReset']]]) {
- const row=html.match(new RegExp('<div class="clock-time-row '+name+'-time-row">([\\s\\S]*?)</div></div>'));
- assert(row,name); let previous=-1;for(const id of ids) {const at=row[1].indexOf('id="'+id+'"');assert(at>previous,id);previous=at;}
- for(const id of ids.slice(1)) assert(!header.includes('id="'+id+'"'));
-}
-assert.match(java,/timeRow\(timerDisplay,240,36\)/);assert.match(java,/timeRow\(stopwatchDisplay,280,32\)/);
+const row=html.match(/<div class="clock-time-row stopwatch-time-row">([\s\S]*?)<\/div><\/div>/);
+assert(row);let previous=-1;for(const id of ['previewStopwatchDisplay','previewStopwatchStart','previewLap','previewReset']) {const at=row[1].indexOf('id="'+id+'"');assert(at>previous,id);previous=at;}
+const timer=html.match(/<div class="clock-section" data-clock-panel="timer" hidden>([\s\S]*?)<p class="clock-muted" id="previewTimerMessage">/)[1];
+assert(!timer.includes('previewTimerDisplay')); let order=-1;for(const id of ['timerHourWheel','previewTimerStart','previewTimerCancel','previewTimerAdd']) {let at=timer.indexOf('id="'+id+'"');assert(at>order,id);order=at;}
+assert.match(java,/timeRow\(stopwatchDisplay,280,32\)/);assert.match(java,/timerRow.setGravity\(Gravity.CENTER\)/);
 assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
-assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert.match(html,/#clockPage #previewTimerDisplay \{ min-width:9ch/);assert.match(html,/#clockPage #previewStopwatchDisplay \{ min-width:max-content/);
+assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert.match(html,/#clockPage #previewStopwatchDisplay \{ min-width:max-content/);
 assert.match(java,/int navLeft=Math\.max\(0,Math\.round\(frameGap\)-dp\(4\)\)/);assert.match(java,/button\.setPadding\(dp\(12\),dp\(12\),dp\(12\),dp\(12\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
-assert.match(html,/#previewTimerDisplay \{ font-size:4\.4mm; \} #previewStopwatchDisplay \{ font-size:3\.1mm/);
+assert.match(html,/#previewStopwatchDisplay \{ font-size:3\.1mm/);
 // CSS face-radius formula must agree with the native .43 dial-size radius.
 for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
  const size=Math.max(0,Math.min(width-2.4,height-62.7));

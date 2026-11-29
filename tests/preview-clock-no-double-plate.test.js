@@ -5,7 +5,7 @@ const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity
 const generic='#clockPage :is(.app-back,.clock-action,.alarm-option):not(.clock-compact)';
 assert(html.includes(generic+' { background:var(--app-control)'));
 assert(html.includes(generic+':active { box-shadow:var(--clock-inset)'));
-const compact='#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control)';
+const compact='#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control,.timer-preset .clock-control)';
 assert(html.includes(compact+' { position:relative; box-sizing:border-box; background:transparent; border:0; box-shadow:none; padding:0; }'));
 assert(html.includes(compact+'::before { content:"";'));
 assert(html.includes(compact+':focus-visible::before { outline:2px solid var(--app-text)'));

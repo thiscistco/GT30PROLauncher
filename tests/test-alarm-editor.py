@@ -8,7 +8,7 @@ java=(root/'app/src/main/java/com/gt30pro/launcher/ClockActivity.java').read_tex
 html=(root/'preview/index.html').read_text()
 assert 'compactFeatureButton(add)' in java
 assert 'new LinearLayout.LayoutParams(dp(48),dp(48))' in java
-assert '#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:3.81mm; height:3.81mm;' in html
+assert '#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control,.timer-preset .clock-control) .calendar-action-icon { position:relative; width:3.81mm; height:3.81mm;' in html
 assert 'Simulasi preview; alarm aktif di aplikasi Android.' not in html
 assert 'kosong = sekali' not in java and 'kosong = sekali' not in html
 assert 'final int[] order={1,2,3,4,5,6,0}' in java

@@ -29,6 +29,12 @@ public final class AlarmTimeWheel extends View {
         setFocusable(true); setContentDescription(label); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
     public int getValue() { return value; }
+    /** Replace the selection without a gesture, for saved timer presets. */
+    public void setValue(int next) {
+        if(animator!=null) animator.cancel();
+        value=Math.max(0,Math.min(max,next)); progress=1; animationSteps=0;
+        invalidate(); sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED);
+    }
     private String format(int n) { return String.format(Locale.US,"%02d",n); }
     private void change(int delta) {
         if(delta==0) return;
