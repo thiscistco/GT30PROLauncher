@@ -19,7 +19,7 @@ final class ClockHudView extends View {
     private String value = "00:00:00";
     private long hour;
     private int minute, second;
-    private boolean editorOpen, lineMarker;
+    private boolean editorOpen, lineMarker, timerInnerMarker;
 
     ClockHudView(Context context, AppUi ui, Typeface font) {
         super(context);
@@ -36,6 +36,13 @@ final class ClockHudView extends View {
         invalidate();
     }
     void setLineMarker(boolean line) { if(lineMarker!=line) { lineMarker=line; invalidate(); } }
+    void setTimerInnerMarker(boolean enabled) { if(timerInnerMarker!=enabled) { timerInnerMarker=enabled; invalidate(); } }
+    void setStopwatch(long elapsedMs, boolean paused) {
+        long ms=Math.max(0,elapsedMs), totalSeconds=ms/1000;
+        value=String.format(Locale.US,"%02d:%02d:%02d.%03d",totalSeconds/3600,(totalSeconds/60)%60,totalSeconds%60,ms%1000);
+        hour=totalSeconds/3600; minute=(int)((totalSeconds/60)%60); second=(int)(totalSeconds%60);
+        setContentDescription((paused ? "Stopwatch dijeda " : "Stopwatch ")+value); invalidate();
+    }
     void setTimer(long remainingMs, boolean paused) {
         long seconds=Math.max(0,(remainingMs+999)/1000);
         value=String.format(Locale.US,"%02d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60);
@@ -87,6 +94,14 @@ final class ClockHudView extends View {
         } else {
             double angle=Math.PI*2*second/60-Math.PI/2;
             paint.setStyle(Paint.Style.FILL); canvas.drawCircle(cx+(float)Math.cos(angle)*radius*.965f,cy+(float)Math.sin(angle)*radius*.965f,Math.max(2f,size*.012f),paint);
+        }
+        // A separate seconds indicator sits wholly inside the inner disc in Timer.
+        // The existing three hour/minute/second segments remain in the annulus.
+        if(timerInnerMarker) {
+            double angle=Math.PI*2*second/60-Math.PI/2;
+            float orbit=innerRadius*.955f, markerRadius=innerRadius*.025f;
+            paint.setStyle(Paint.Style.FILL); paint.setColor(accent);
+            canvas.drawCircle(cx+(float)Math.cos(angle)*orbit,cy+(float)Math.sin(angle)*orbit,markerRadius,paint);
         }
         paint.setTypeface(doto); paint.setFontVariationSettings("'wght' 800"); paint.setTextSize(size*.105f); paint.setTextAlign(Paint.Align.CENTER);
         float maxWidth=radius*1.30f, width=paint.measureText(value);

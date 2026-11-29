@@ -31,7 +31,7 @@ assert '.clock-hud { position:absolute; inset:1.2mm;' in html and 'background:va
 assert 'container-type:size' in html and '100cqh - 62.7mm' in html
 assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start' in html
 assert 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html
-assert 'soft(display,ui.card,true,true)' in clock and 'timerRow.setGravity(Gravity.CENTER)' in clock and 'timeRow(stopwatchDisplay,280,32)' in clock
+assert 'stopwatchRow.setGravity(Gravity.CENTER)' in clock and 'timerRow.setGravity(Gravity.CENTER)' in clock and 'hud.setStopwatch(stopwatchMs,!swRunning)' in clock
 assert 'setContentDescription("Jam " + value)' in hud
 assert 'ClockAlarms.schedule' in clock and 'timer_draft' in clock and 'saveStopwatch()' in clock
 # The outer well is recessed, the inner disc is raised, and each theme supplies shadow colors.

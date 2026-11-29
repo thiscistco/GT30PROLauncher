@@ -22,15 +22,15 @@ assert.match(html,/\.screen:has\(#clockPage:not\(\[hidden\]\)\) \.app-voice-fab 
 assert.equal(3.175+1.2,4.375); assert(3.175+13.74 >= 4.375+10+2.54-1e-8);
 assert(Math.abs((2.54+10.16/2+1.38)-(4+10/2))<1e-9);
 assert((2.54+10.16+2+1.2)-(4+10)>=1.9-1e-9);
-const row=html.match(/<div class="clock-time-row stopwatch-time-row">([\s\S]*?)<\/div><\/div>/);
-assert(row);let previous=-1;for(const id of ['previewStopwatchDisplay','previewStopwatchStart','previewLap','previewReset']) {const at=row[1].indexOf('id="'+id+'"');assert(at>previous,id);previous=at;}
+const row=html.match(/<div class="clock-time-row stopwatch-actions">([\s\S]*?)<\/div><\/div>/);
+assert(row);let previous=-1;for(const id of ['previewStopwatchStart','previewLap','previewReset']) {const at=row[1].indexOf('id="'+id+'"');assert(at>previous,id);previous=at;}
 const timer=html.match(/<div class="clock-section" data-clock-panel="timer" hidden>([\s\S]*?)<p class="clock-muted" id="previewTimerMessage">/)[1];
 assert(!timer.includes('previewTimerDisplay') && !timer.includes('timerHourWheel') && !timer.includes('previewTimerAdd')); assert(timer.indexOf('id="previewTimerStart"')<timer.indexOf('id="previewTimerCancel"')); assert(header.includes('previewTimerAdd')); assert(html.includes('id="previewTimerForm"') && html.includes('id="timerHourWheel"'));
-assert.match(java,/timeRow\(stopwatchDisplay,280,32\)/);assert.match(java,/timerRow.setGravity\(Gravity.CENTER\)/);
+assert.match(java,/stopwatchRow.setGravity\(Gravity.CENTER\)/);assert.match(java,/timerRow.setGravity\(Gravity.CENTER\)/);
 assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
-assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert.match(html,/#clockPage #previewStopwatchDisplay \{ min-width:max-content/);
+assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert(!html.includes('id="previewStopwatchDisplay"'));
 assert.match(java,/int navLeft=Math\.max\(0,Math\.round\(frameGap\)-dp\(4\)\)/);assert.match(java,/button\.setPadding\(dp\(12\),dp\(12\),dp\(12\),dp\(12\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
-assert.match(html,/#previewStopwatchDisplay \{ font-size:3\.1mm/);
+
 // CSS face-radius formula must agree with the native .43 dial-size radius.
 for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
  const size=Math.max(0,Math.min(width-2.4,height-62.7));

@@ -69,9 +69,9 @@ public class ClockActivity extends SwipeBackActivity {
     private ClockHudView hud;
     private ScrollView panelScroll;
     private View alignedFab;
-    private long lastHudSecond = -1, lastHudTimerSecond = -1;
+    private long lastHudSecond = -1, lastHudTimerSecond = -1, lastHudStopwatchMs = -1;
     private boolean lastHudWasTimer, lastHudPaused;
-    private TextView stopwatchDisplay, headerLabel;
+    private TextView headerLabel;
     private LinearLayout timerPresets;
     private ImageButton timerPlay;
     private String timerButtonLabel = "";
@@ -303,7 +303,7 @@ public class ClockActivity extends SwipeBackActivity {
         panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         saveTimerDraft(); timerHours = null; timerMinutes = null; timerSeconds = null;
         hud.setEditorOpen(true);
-        tab = selected; hud.setLineMarker(selected==0 || selected==1 || selected==2); tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerPresets = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
+        tab = selected; lastHudSecond=-1; lastHudStopwatchMs=-1; hud.setLineMarker(selected==0 || selected==1 || selected==2); hud.setTimerInnerMarker(selected==2); tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerPresets = null; timerPlay = null; timerButtonLabel = ""; worldList = null;
         for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); break; }
         // Keep 56dp targets adjacent; their inset plates retain a small visual gap.
         for (int i = 0; i < TAB_NAMES.length; i++) {
@@ -758,13 +758,6 @@ public class ClockActivity extends SwipeBackActivity {
     private int draftValue(String value,int max) {
         try { return Math.max(0,Math.min(max,Integer.parseInt(value))); } catch (Exception ignored) { return 0; }
     }
-    private LinearLayout timeRow(TextView display,int minimumWidth,int maxTextSize) {
-        HorizontalScrollView scroll=new HorizontalScrollView(clockScrollContext()); scroll.setHorizontalScrollBarEnabled(true); scroll.setScrollbarFadingEnabled(false); scroll.setFillViewport(true); styleClockHorizontalScroll(scroll);
-        LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(minimumWidth));
-        display.setSingleLine(true); display.setGravity(Gravity.CENTER); display.setPadding(dp(4),0,dp(4),0); soft(display,ui.card,true,true);
-        display.setAutoSizeTextTypeUniformWithConfiguration(12,maxTextSize,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-        row.addView(display,new LinearLayout.LayoutParams(0,dp(48),1)); scroll.addView(row); content.addView(scroll); return row;
-    }
     private void addTimeAction(LinearLayout row,ImageButton button) {
         compactFeatureButton(button); timeIcon(button);
         row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48)));
@@ -881,7 +874,9 @@ public class ClockActivity extends SwipeBackActivity {
     private long elapsed() { return swAccumulated + (swRunning ? SystemClock.elapsedRealtime()-swStarted : 0); }
     private String formatElapsed(long ms) { return String.format(Locale.US,"%02d:%02d:%02d.%03d",ms/3600000,(ms/60000)%60,(ms/1000)%60,ms%1000); }
     private void showStopwatch() {
-        stopwatchDisplay=text(formatElapsed(elapsed()),32,AMBER); stopwatchDisplay.setTextScaleX(.85f); LinearLayout stopwatchRow=timeRow(stopwatchDisplay,280,32);
+        HorizontalScrollView actionsScroll=new HorizontalScrollView(clockScrollContext()); actionsScroll.setFillViewport(true); styleClockHorizontalScroll(actionsScroll);
+        LinearLayout stopwatchRow=new LinearLayout(this); stopwatchRow.setGravity(Gravity.CENTER); stopwatchRow.setMinimumWidth(dp(144));
+        actionsScroll.addView(stopwatchRow); content.addView(actionsScroll,new LinearLayout.LayoutParams(-1,dp(48)));
         addTimeAction(stopwatchRow,alarmOption(swRunning ? R.drawable.ic_clock_action_pause : R.drawable.ic_clock_action_play,swRunning ? "Jeda stopwatch" : "Mulai stopwatch",()->{
             if(swRunning){swAccumulated=elapsed();swRunning=false;}else{swStarted=SystemClock.elapsedRealtime();swRunning=true;} saveStopwatch();showTab(3);
         }));
@@ -909,7 +904,6 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private void saveStopwatch() { ClockAlarms.prefs(this).edit().putLong("sw_acc",swAccumulated).putLong("sw_start",swStarted).putBoolean("sw_running",swRunning).putInt("sw_boot",bootCount()).putString("sw_laps",laps.toString()).apply(); }
     private void updateLive() {
-        if(stopwatchDisplay!=null) stopwatchDisplay.setText(formatElapsed(elapsed()));
         SharedPreferences p=ClockAlarms.prefs(this); long now=System.currentTimeMillis(), end=p.getLong("timer_end",0), paused=p.getLong("timer_paused_ms",0);
         boolean running=end>now; long remaining=running ? end-now : paused;
         if(timerPlay!=null) {
@@ -920,7 +914,10 @@ public class ClockActivity extends SwipeBackActivity {
         if(hud!=null) {
             boolean timerMode=tab==2 && (running || paused>0 || p.getBoolean("timer_hud",false));
             long timerSecond=(remaining+999)/1000; boolean timerPaused=paused>0;
-            if(timerMode) {
+            if(tab==3) {
+                long stopwatchMs=elapsed();
+                if(stopwatchMs!=lastHudStopwatchMs) { hud.setStopwatch(stopwatchMs,!swRunning); lastHudStopwatchMs=stopwatchMs; }
+            } else if(timerMode) {
                 if(!lastHudWasTimer || timerSecond!=lastHudTimerSecond || timerPaused!=lastHudPaused) hud.setTimer(remaining,timerPaused);
                 lastHudTimerSecond=timerSecond; lastHudPaused=timerPaused;
             } else if(lastHudWasTimer || second != lastHudSecond) { hud.setTime(Calendar.getInstance()); lastHudSecond=second; }
