@@ -33,10 +33,7 @@ public class WeatherActivity extends SwipeBackActivity {
         ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
         page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(dp(20),dp(24),dp(20),dp(28));
         scroll.addView(page, new ScrollView.LayoutParams(-1,-2));
-        page.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(dp(20), dp(24)+AppUi.safeTopInset(insets), dp(20), dp(28)+insets.getSystemWindowInsetBottom()); return insets;
-        });
-        setContentView(scroll);
+        AppUi.setPageContent(this,scroll,page,28);
         page.addView(ui.header(this, doto, "Cuaca"));
         LinearLayout header = new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); add(page,header,0,8,0,0);
         TextView title = text("CUACA SAAT INI", 16, WHITE); header.addView(title,new LinearLayout.LayoutParams(0,-2,1));

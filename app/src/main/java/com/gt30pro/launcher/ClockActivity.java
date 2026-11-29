@@ -116,9 +116,7 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(ui.canvas);
         LinearLayout page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(20), dp(24), dp(20), dp(16)); root.addView(page, new FrameLayout.LayoutParams(-1, -1));
-        page.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(dp(20), dp(24) + AppUi.safeTopInset(insets), dp(20), dp(16) + insets.getSystemWindowInsetBottom()); return insets;
-        });
+        AppUi.pageInsets(root,page,16);
         header=ui.header(this, doto, "Jam Dunia");
         soft(header.getChildAt(0),ui.control,false,true);
         header.getChildAt(0).setOnClickListener(v -> onBackPressed());

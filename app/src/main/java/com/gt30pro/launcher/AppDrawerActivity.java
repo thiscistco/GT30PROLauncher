@@ -34,11 +34,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
         View root = findViewById(R.id.root);
         android.widget.LinearLayout content = findViewById(R.id.content);
         root.setBackgroundColor(ui.canvas);
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
-            content.setPadding(dp(20), dp(24) + AppUi.safeTopInset(insets),
-                    dp(20), dp(24) + insets.getSystemWindowInsetBottom());
-            return insets;
-        });
+        AppUi.pageInsets(root,content,24);
 
         Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.drawer_title));

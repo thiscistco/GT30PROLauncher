@@ -7,11 +7,15 @@ const clock=fs.readFileSync(base+'ClockActivity.java','utf8');
 assert(ui.includes('label.setTextSize(20)') && ui.includes('setAutoSizeTextTypeUniformWithConfiguration(14,20,1'));
 assert(ui.includes('insets.getSystemWindowInsetTop()') && ui.includes('insets.getDisplayCutout().getSafeInsetTop()') && ui.includes('Math.max(top,'));
 assert(ui.includes('android.os.Build.VERSION.SDK_INT>=28'));
-for(const name of ['SuperAppActivity','AppDrawerActivity','WeatherActivity','CalendarActivity','ClockActivity','NotesActivity','TimeTableActivity','LauncherSettingsActivity']) {
- const src=fs.readFileSync(base+name+'.java','utf8');
- assert(/dp\(24\)\s*\+\s*AppUi\.safeTopInset\(insets\)/.test(src),name);
- assert(/setPadding\(dp\(20\),\s*dp\(24\)/.test(src),name+' initial edge');
+assert(ui.includes('top+safeTopInset(insets)') && ui.includes('content.setPadding(side,top,side,bottom)'));
+assert(ui.includes('row.setBaselineAligned(false)') && ui.includes('new LinearLayout.LayoutParams(-1,dp(a,48))'));
+assert(ui.includes('new android.widget.FrameLayout(activity)') && ui.includes('pageInsets(root,content,bottomDp)'));
+for(const [name,call] of [['SuperAppActivity','pageInsets(root,content,24)'],['AppDrawerActivity','pageInsets(root,content,24)'],['ClockActivity','pageInsets(root,page,16)'],['WeatherActivity','setPageContent(this,scroll,page,28)'],['CalendarActivity','setPageContent(this,scroll,page,24)'],['NotesActivity','setPageContent(this,page,page,16)'],['TimeTableActivity','setPageContent(this,page,page,12)'],['LauncherSettingsActivity','setPageContent(this,scroll,content,24)']]) {
+ const src=fs.readFileSync(base+name+'.java','utf8'); assert(src.includes('AppUi.'+call),name);
 }
+assert(fs.readFileSync(base+'CalendarActivity.java','utf8').includes('new AppUi(this).header(this,doto,"Kalender "'));
+assert(html.includes('.app-top, .calendar-top { height:37px; min-height:37px; flex-shrink:0; }'));
+assert(html.includes('align-items:center; height:37px; }') && html.includes('height:100%; padding:0 8px 0 30px;'));
 assert(clock.includes('TAB_NAMES = {"Jam Dunia", "Alarm", "Timer", "Stopwatch"}'));
 assert(!clock.includes('titleIcon') && !clock.includes('toUpperCase(Locale.ROOT)'));
 assert(clock.includes('headerLabel.setText(TAB_NAMES[i])'));

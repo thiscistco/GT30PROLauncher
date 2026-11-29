@@ -82,6 +82,23 @@ final class AppUi {
             top=Math.max(top,insets.getDisplayCutout().getSafeInsetTop());
         return top;
     }
+    /** Apply exactly the same outer header origin to every launcher-owned page. */
+    static void pageInsets(View root, View content, int bottomDp) {
+        float density=content.getResources().getDisplayMetrics().density;
+        int side=Math.round(20*density), top=Math.round(24*density), bottom=Math.round(bottomDp*density);
+        content.setPadding(side,top,side,bottom);
+        root.setOnApplyWindowInsetsListener((view,insets) -> {
+            content.setPadding(side,top+safeTopInset(insets),side,bottom+insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+    }
+    /** Match Super App's FrameLayout root even when the body is a ScrollView. */
+    static void setPageContent(Activity activity, View body, View content, int bottomDp) {
+        android.widget.FrameLayout root=new android.widget.FrameLayout(activity);
+        root.addView(body,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        pageInsets(root,content,bottomDp);
+        activity.setContentView(root);
+    }
     AlertDialog.Builder dialog(Activity a) {
         return new AlertDialog.Builder(a, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert) {
             @Override public AlertDialog show() {
@@ -114,7 +131,8 @@ final class AppUi {
         back.setOnClickListener(v -> a.finish()); return back;
     }
     LinearLayout header(Activity a, Typeface font, String title) {
-        LinearLayout row = new LinearLayout(a); row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout row = new LinearLayout(a); row.setGravity(Gravity.CENTER_VERTICAL); row.setBaselineAligned(false);
+        row.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(a,48)));
         ImageButton back=backButton(a);
         row.addView(back,new LinearLayout.LayoutParams(dp(a,48),dp(a,48)));
         TextView label=new TextView(a); label.setText(title); label.setTextSize(20); label.setTextColor(ink);

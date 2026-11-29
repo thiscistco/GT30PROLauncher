@@ -33,10 +33,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf");
         ScrollView scroll=new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(20),dp(24),dp(20),dp(24));
-        scroll.addView(content); setContentView(scroll);
-        scroll.setOnApplyWindowInsetsListener((v,insets) -> {
-            content.setPadding(dp(20),dp(24)+AppUi.safeTopInset(insets),dp(20),dp(24)+insets.getSystemWindowInsetBottom()); return insets;
-        });
+        scroll.addView(content); AppUi.setPageContent(this,scroll,content,24);
         content.addView(ui.header(this,font,"Setelan"));
         section("Launcher");
         button("Pilih launcher bawaan",() -> open(new Intent(Settings.ACTION_HOME_SETTINGS)));

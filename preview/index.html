@@ -362,9 +362,9 @@
   .super-star { color:var(--app-accent); }
   .super-heart { mask-image:url('assets/notes-heart.svg'); -webkit-mask-image:url('assets/notes-heart.svg'); }
   #drawerFavorite[aria-pressed="true"] { color:var(--app-red); }
-  .super-search-field { min-width:0; flex:1; position:relative; }
+  .super-search-field { min-width:0; flex:1; position:relative; display:flex; align-items:center; height:37px; }
   .super-search-icon { position:absolute; left:8px; top:50%; transform:translateY(-50%); width:18px; height:18px; background:var(--app-muted); mask:url('assets/notes-search.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-search.svg') center/contain no-repeat; pointer-events:none; }
-  #superSearch { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; padding:10px 8px 10px 30px; }
+  #superSearch { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; height:100%; padding:0 8px 0 30px; }
   .super-suggestions { margin:4px 0 10px; background:var(--app-card); color:var(--app-text); border-radius:12px; }
   .super-suggestions button { display:block; width:100%; text-align:left; padding:10px; border:0; background:transparent; color:inherit; cursor:pointer; }
   .super-suggestions p { padding:10px; margin:0; }
@@ -633,6 +633,9 @@
   }
   /* All internal headers share the same safe starting edge below the camera. */
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage):not([hidden]) { padding:8mm 3.175mm 8mm; }
+  /* The Super App search used to enlarge only its row, shifting its back arrow.
+     Keep that row's original 37px height as the shared reference for all pages. */
+  .app-top, .calendar-top { height:37px; min-height:37px; flex-shrink:0; }
   .app-top { display:flex; align-items:center; gap:2mm; margin-bottom:2mm; }
   .app-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:800 3.6mm 'Doto', monospace; }
   .app-back, .app-theme-button, .app-theme-option { display:grid; place-items:center; flex:none; width:7.62mm; height:7.62mm; padding:0; border:0; border-radius:2.5mm; background:transparent; color:var(--app-text); font:800 4mm 'Doto', monospace; cursor:pointer; }
