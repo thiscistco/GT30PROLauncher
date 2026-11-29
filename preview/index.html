@@ -830,8 +830,14 @@
   #previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(9.45mm + var(--clock-dial-size)), 100cqh) 2.54mm 2.54mm; overflow:hidden; padding:0; margin:0; background:var(--app-card); box-shadow:var(--clock-raised); }
   .city-chooser-header { position:absolute; z-index:2; inset:1.27mm 1.27mm auto 3.175mm; height:7.62mm; display:flex; align-items:center; justify-content:space-between; gap:1mm; background:var(--app-card); }
   .city-chooser-header > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .city-chooser-scroll { position:absolute; inset:8.89mm 1.27mm 1.27mm; overflow:auto; overscroll-behavior:contain; }
-  .city-chooser-content { min-width:44.45mm; padding:.635mm; }
+  .city-chooser-scroll { position:absolute; inset:8.89mm 1.27mm 1.27mm; overflow:auto; overscroll-behavior:contain; border:1px solid var(--app-border); border-radius:2.5mm; background:var(--app-card); box-shadow:var(--clock-inset); }
+  @supports not selector(::-webkit-scrollbar) { .city-chooser-scroll { scrollbar-width:thin; scrollbar-color:var(--city-scroll-thumb) var(--city-scroll-track); } }
+  .city-chooser-scroll::-webkit-scrollbar { width:2.54mm; height:2.54mm; }
+  .city-chooser-scroll::-webkit-scrollbar-track { border-radius:2mm; background:var(--city-scroll-track); box-shadow:var(--clock-inset); }
+  .city-chooser-scroll::-webkit-scrollbar-thumb { border:1px solid var(--app-border); border-radius:2mm; background:var(--city-scroll-thumb); box-shadow:var(--clock-raised); }
+  #clockPage { --city-scroll-thumb:#eeeeee; --city-scroll-track:#c9c9c9; }
+  #clockPage[data-theme="dark"] { --city-scroll-thumb:#4b4b4b; --city-scroll-track:#161616; }
+  .city-chooser-content { min-width:44.45mm; padding:1.27mm; }
   .city-limit { font-size:2.2mm; color:var(--app-muted); margin:1mm 0; }
   #clockPage .world-city-row { display:flex; align-items:center; gap:1.27mm; min-height:10.16mm; margin-top:1.27mm; padding:1.59mm 3.175mm; }
   #previewWorld .world-city-row:first-child { margin-top:0; }
@@ -1134,7 +1140,7 @@
                   <div class="clock-feature-header" data-clock-header="world"><h3>JAM</h3><button class="clock-action" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities" title="Pilih kota"><span class="calendar-action-icon clock-cities-icon" aria-hidden="true"></span></button></div>
                   <div class="clock-feature-header" data-clock-header="timer"><h3>TIMER</h3></div>
                   <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3></div>
-                  <div class="alarm-form" id="previewCities" role="group" aria-label="Pilih kota" hidden><div class="city-chooser-header"><span>Pilih kota</span><button class="clock-action clock-world-choose" id="previewCitiesClose" type="button" aria-label="Tutup pilihan kota" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div><div class="city-chooser-scroll"><div class="city-chooser-content"><p id="previewCityLimit" class="city-limit" role="status">Maksimal 5 kota</p><div id="previewCityList"></div></div></div></div>
+                  <div class="alarm-form" id="previewCities" role="group" aria-label="Pilih kota" hidden><div class="city-chooser-header"><span>Pilih kota</span><button class="clock-action clock-world-choose" id="previewCitiesClose" type="button" aria-label="Tutup pilihan kota" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div><div class="city-chooser-scroll"><div class="city-chooser-content"><p id="previewCityLimit" class="city-limit" role="status">Maksimal 4 kota</p><div id="previewCityList"></div></div></div></div>
                 </div>
                 <nav class="clock-tabs" id="clockTabs" aria-label="Fitur jam">
                   <button data-clock-tab="world" type="button" aria-label="Jam" aria-pressed="true" title="Jam" class="active"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>
@@ -1647,11 +1653,11 @@
       var name=document.createElement('span'); name.className='clock-city-name'; name.textContent=city[0]; name.title=city[0]; row.appendChild(name);
       var time=document.createElement('span'); time.className='clock-city-time'; time.dataset.cityIndex=index; row.appendChild(time);
       var label=document.createElement('label'); label.className='alarm-card-switch';
-      var input=document.createElement('input'); input.type='checkbox'; input.setAttribute('role','switch'); input.setAttribute('aria-label',city[0]); input.dataset.cityIndex=index; input.checked=[0,3,4,7,9].indexOf(index)!==-1;
+      var input=document.createElement('input'); input.type='checkbox'; input.setAttribute('role','switch'); input.setAttribute('aria-label',city[0]); input.dataset.cityIndex=index; input.checked=[0,3,4,7].indexOf(index)!==-1;
       var track=document.createElement('span'); track.className='alarm-switch-track'; track.setAttribute('aria-hidden','true');
       input.addEventListener('change',function(){
-        if (input.checked && cityBox.querySelectorAll('input:checked').length>5) { input.checked=false; byId('previewCityLimit').textContent='Maksimal 5 kota. Nonaktifkan kota lain terlebih dahulu.'; }
-        else byId('previewCityLimit').textContent='Maksimal 5 kota';
+        if (input.checked && cityBox.querySelectorAll('input:checked').length>4) { input.checked=false; byId('previewCityLimit').textContent='Maksimal 4 kota. Nonaktifkan kota lain terlebih dahulu.'; }
+        else byId('previewCityLimit').textContent='Maksimal 4 kota';
         renderWorld();
       }); label.appendChild(input); label.appendChild(track); row.appendChild(label); byId('previewCityList').appendChild(row);
     });

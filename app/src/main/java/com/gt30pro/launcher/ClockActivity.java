@@ -57,7 +57,7 @@ public class ClockActivity extends SwipeBackActivity {
     private static final String[] CITIES = {"Jakarta", "Makassar", "Jayapura", "Singapore", "Tokyo", "Seoul", "Dubai", "London", "Paris", "New York", "Los Angeles", "Sydney"};
     // Keep the original city indices for existing saved selections. Overseas order is
     // approximate great-circle distance from Jakarta; Indonesian cities come first.
-    private static final int MAX_WORLD_CITIES = 5;
+    private static final int MAX_WORLD_CITIES = 4;
     private static final int[] CITY_ORDER = {0,1,2,3,5,11,4,6,8,7,10,9};
     private static final String[] ZONES = {"Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "Asia/Singapore", "Asia/Tokyo", "Asia/Seoul", "Asia/Dubai", "Europe/London", "Europe/Paris", "America/New_York", "America/Los_Angeles", "Australia/Sydney"};
     private static final String[] DAYS = {"Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"};
@@ -509,7 +509,7 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private boolean[] selectedCities() {
         boolean[] selected = new boolean[CITIES.length];
-        String saved = ClockAlarms.prefs(this).getString("cities", "0,3,4,7,9");
+        String saved = ClockAlarms.prefs(this).getString("cities", "0,3,4,7");
         for (String s : saved.split(",")) try { int i=Integer.parseInt(s); if(i>=0 && i<selected.length) selected[i]=true; } catch(NumberFormatException ignored) { }
         return WorldCities.limit(selected,CITY_ORDER,MAX_WORLD_CITIES);
     }
@@ -554,12 +554,17 @@ public class ClockActivity extends SwipeBackActivity {
         int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density));
         int chooserTop=((FrameLayout.LayoutParams)panelScroll.getLayoutParams()).topMargin;
         overlayParams.setMargins(margin,chooserTop,margin,margin); stage.addView(overlay,overlayParams);
-        ScrollView vertical=new ScrollView(this); vertical.setFillViewport(true);
+        // A recessed scrolling well with a fixed, draggable track like the reference.
+        FrameLayout well=new FrameLayout(this); soft(well,ui.card,true,true);
         FrameLayout.LayoutParams scrollParams=new FrameLayout.LayoutParams(-1,-1); scrollParams.topMargin=dp(56); scrollParams.bottomMargin=dp(8); scrollParams.leftMargin=dp(8); scrollParams.rightMargin=dp(8);
-        overlay.addView(vertical,scrollParams);
+        overlay.addView(well,scrollParams);
+        ScrollView vertical=new ScrollView(this); vertical.setFillViewport(true); vertical.setVerticalScrollBarEnabled(false);
+        FrameLayout.LayoutParams listParams=new FrameLayout.LayoutParams(-1,-1); listParams.setMargins(dp(6),dp(6),dp(28),dp(6)); well.addView(vertical,listParams);
+        CityScrollIndicator indicator=new CityScrollIndicator(this,vertical,ui);
+        FrameLayout.LayoutParams indicatorParams=new FrameLayout.LayoutParams(dp(24),-1,Gravity.END); indicatorParams.setMargins(0,dp(6),dp(4),dp(6)); well.addView(indicator,indicatorParams);
         HorizontalScrollView horizontal=new HorizontalScrollView(this); horizontal.setFillViewport(true); horizontal.setHorizontalScrollBarEnabled(true);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); list.setMinimumWidth(dp(280)); list.setPadding(dp(4),0,dp(4),dp(8));
-        TextView hint=text("Maksimal 5 kota",12,MUTED); hint.setPadding(dp(12),dp(4),dp(12),dp(8)); list.addView(hint);
+        TextView hint=text("Maksimal 4 kota",12,MUTED); hint.setPadding(dp(12),dp(4),dp(12),dp(8)); list.addView(hint);
         for (int index : CITY_ORDER) {
             LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(64)); row.setPadding(dp(20),dp(8),dp(20),dp(8)); soft(row,ui.card,true,true);
             TextView city=text(CITIES[index],14,AMBER); city.setGravity(Gravity.CENTER_VERTICAL); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
@@ -573,7 +578,7 @@ public class ClockActivity extends SwipeBackActivity {
             toggle.setContentDescription(CITIES[index]); toggle.setChecked(chosen[index]);
             toggle.setOnCheckedChangeListener((v,on) -> {
                 if (on && WorldCities.count(chosen)>=MAX_WORLD_CITIES) {
-                    v.setChecked(false); Toast.makeText(this,"Maksimal 5 kota. Nonaktifkan kota lain terlebih dahulu.",Toast.LENGTH_SHORT).show(); return;
+                    v.setChecked(false); Toast.makeText(this,"Maksimal 4 kota. Nonaktifkan kota lain terlebih dahulu.",Toast.LENGTH_SHORT).show(); return;
                 }
                 chosen[index]=on;
             }); row.addView(toggle,new LinearLayout.LayoutParams(-2,dp(48)));
@@ -588,6 +593,7 @@ public class ClockActivity extends SwipeBackActivity {
         });
         actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(48),1)); actions.addView(save,new LinearLayout.LayoutParams(0,dp(48),1)); list.addView(actions);
         horizontal.addView(list); vertical.addView(horizontal);
+        horizontal.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->indicator.invalidate());
         // Fixed overlay above the scrolling switches: it never scrolls away or obscures a row.
         TextView title=text("Pilih kota",16,ui.ink); title.setGravity(Gravity.CENTER_VERTICAL); title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams titleParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); titleParams.leftMargin=dp(20); titleParams.rightMargin=dp(64); titleParams.topMargin=dp(8); overlay.addView(title,titleParams);
