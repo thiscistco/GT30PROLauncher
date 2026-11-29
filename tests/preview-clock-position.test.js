@@ -2,14 +2,17 @@
 const fs=require('fs'),assert=require('assert');
 const html=fs.readFileSync('preview/index.html','utf8');
 const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
-assert.match(java,/worldSettings\.setPadding\(dp\(16\),dp\(16\),dp\(16\),dp\(16\)\)/);
-assert.match(java,/header\.addView\(worldSettings,new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)\)/);
-assert.match(html,/#previewCitiesButton \.super-settings-icon \{ width:2\.54mm; height:2\.54mm/);
-assert.match(java,/barParams\.leftMargin=dp\(8\)/);assert.match(java,/ClockLayout\.alignedTranslation/);assert.match(java,/ClockLayout\.frameMargin/);
-assert.match(java,/findViewWithTag\("voice_fab"\)/);assert.match(java,/fab\.addOnLayoutChangeListener/);
-assert.match(html,/\.clock-stage \{[^}]*margin-bottom:calc\(2mm \+ 10px\)/);
-assert.match(html,/#clockPage \.clock-tabs \{[^}]*margin:0 calc\(11mm \+ 10px\) 0 1\.2mm;[^}]*transform:translateY\(calc\(-1\.38mm - 10px\)\)/);
-// Derive bottom-center and clearance in mm: the 10px term cancels in both.
+assert(!java.includes('R.drawable.ic_module_settings'));assert.match(java,/button\("Pilih kota",this::chooseWorldCities\)/);
+const header=html.match(/<div class="app-top"><button class="app-back" id="clockBack"[\s\S]*?<\/div>/)[0];assert(!header.includes('previewCitiesButton'));assert(!header.includes('settings-icon'));
+assert.match(html,/data-clock-header="world"><h3>JAM<\/h3><button class="clock-action" id="previewCitiesButton"/);
+assert.match(java,/barParams\.leftMargin=dp\(8\)/);assert.match(java,/ClockLayout\.alignedTranslation/);assert.match(java,/ClockLayout\.frameMargin/);assert.match(java,/ClockLayout\.fabRightMargin/);
+assert.match(java,/fabParams\.rightMargin=rightMargin; fab\.setLayoutParams\(fabParams\)/);assert.match(java,/findViewWithTag\("voice_fab"\)/);assert.match(java,/fab\.addOnLayoutChangeListener/);
+assert.match(java,/panelParams\.leftMargin=inset; panelParams\.rightMargin=inset/);assert.match(java,/headerParams\.leftMargin=inset; headerParams\.rightMargin=inset/);assert.match(java,/Math\.round\(ClockHudView\.frameGap/);
+assert.match(html,/\.clock-stage \{[^}]*margin-bottom:calc\(2mm \+ 10px\)/);assert.match(html,/\.clock-panel-scroll \{ position:absolute; left:1\.2mm; right:1\.2mm/);assert.match(html,/\.clock-feature-header \{ display:none; position:absolute; left:1\.2mm; right:1\.2mm/);
+assert.match(html,/#clockPage \.clock-tabs \{[^}]*margin:0 12mm 0 1\.2mm;[^}]*transform:translateY\(calc\(-1\.38mm - 10px\)\)/);
+assert.match(html,/\.screen:has\(#clockPage:not\(\[hidden\]\)\) \.app-voice-fab \{ right:4\.375mm; \}/);
+// Screen right edge to HUD and FAB edges coincide. Navigation clears the FAB.
+assert.equal(3.175+1.2,4.375); assert(3.175+12 > 4.375+10);
 assert(Math.abs((2.54+10.16/2+1.38)-(4+10/2))<1e-9);
 assert((2.54+10.16+2+1.2)-(4+10)>=1.9-1e-9);
 for(const [name,ids] of [['timer',['previewTimerDisplay','previewTimerStart','previewTimerCancel']],['stopwatch',['previewStopwatchDisplay','previewStopwatchStart','previewLap','previewReset']]]) {
@@ -17,7 +20,9 @@ for(const [name,ids] of [['timer',['previewTimerDisplay','previewTimerStart','pr
  assert(row,name); let previous=-1;for(const id of ids) {const at=row[1].indexOf('id="'+id+'"');assert(at>previous,id);previous=at;}
  const header=html.match(new RegExp('<div class="clock-feature-header" data-clock-header="'+name+'">([\\s\\S]*?)</div>'));assert(header);for(const id of ids.slice(1))assert(!header[1].includes(id));
 }
-assert.match(java,/timeRow\(timerDisplay,216,32\)/);assert.match(java,/timeRow\(stopwatchDisplay,264,27\)/);
+assert.match(java,/timeRow\(timerDisplay,240,36\)/);assert.match(java,/timeRow\(stopwatchDisplay,280,32\)/);
 assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
-assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll \{ overflow-x:auto/);
-console.log('Clock placement: FAB alignment, frame clearance, smaller settings and time-row controls OK');
+assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll \{ overflow-x:auto/);assert.match(html,/#clockPage #previewTimerDisplay \{ min-width:9ch/);assert.match(html,/#clockPage #previewStopwatchDisplay \{ min-width:13ch/);
+assert.match(java,/button\.setPadding\(dp\(8\),dp\(8\),dp\(8\),dp\(8\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
+assert.match(html,/#previewTimerDisplay \{ font-size:4\.4mm; \} #previewStopwatchDisplay \{ font-size:3\.3mm/);
+console.log('Clock placement: FAB and panels aligned to HUD, city picker, larger time and tight controls OK');

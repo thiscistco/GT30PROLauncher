@@ -31,7 +31,7 @@ assert '.clock-hud { position:absolute; inset:1.2mm;' in html and 'background:va
 assert 'container-type:size' in html and '100cqh - 62.7mm' in html
 assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start' in html
 assert 'clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html
-assert 'display.setBackground(bg(ui.card))' in clock and 'timeRow(timerDisplay,216,32)' in clock and 'timeRow(stopwatchDisplay,264,27)' in clock
+assert 'display.setBackground(bg(ui.card))' in clock and 'timeRow(timerDisplay,240,36)' in clock and 'timeRow(stopwatchDisplay,280,32)' in clock
 assert 'setContentDescription("Jam " + value)' in hud
 assert 'ClockAlarms.schedule' in clock and 'timer_draft' in clock and 'saveStopwatch()' in clock
 hud_markup=html.split('<div class="clock-hud"',1)[1].split('</svg>',1)[0]

@@ -18,8 +18,8 @@ assert 'getString("cities", "0,3,4,7,9")' in java
 assert 'setMultiChoiceItems(CITIES' not in java and 'toggle.setOnCheckedChangeListener((v,on) -> {' in java
 assert 'MAX_WORLD_CITIES = 5' in java and 'WorldCities.limit(selected,CITY_ORDER,MAX_WORLD_CITIES)' in java
 assert 'WorldCities.count(chosen)>=MAX_WORLD_CITIES' in java and 'v.setChecked(false)' in java
-assert 'R.drawable.ic_module_settings,"Setelan jam dunia: pilih kota"' in java and 'chooseWorldCities()' in java
-assert 'id="previewCitiesButton" type="button" aria-label="Setelan jam dunia: pilih kota"' in html
+assert 'R.drawable.ic_module_settings' not in java and 'button("Pilih kota",this::chooseWorldCities)' in java
+assert 'id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia"' in html and '<span class="super-settings-icon"' not in html.split('id="clockPage"',1)[1].split('</section>',1)[0]
 assert "cityBox.querySelectorAll('input:checked').length>5" in html
 assert 'world-city-time { flex:none; text-align:right' in html
 assert '.clock-stage:has([data-clock-panel="world"]:not([hidden]))' in html
@@ -29,7 +29,7 @@ assert 'stage.addView(featureHeader,headerParams)' in java
 assert 'headerTop+(tab != 0 ? dp(48) : 0)' in java
 assert 'featureHeader.setVisibility(selected != 0 ? View.VISIBLE : View.GONE)' in java
 assert 'page.addView(tabsScroll,barParams)' in java
-assert 'setFeatureTitle("JAM DUNIA")' in java and 'setFeatureTitle("TIMER")' in java and 'setFeatureTitle("STOPWATCH")' in java
+assert 'setFeatureTitle("JAM")' in java and 'setFeatureTitle("TIMER")' in java and 'setFeatureTitle("STOPWATCH")' in java
 assert 'for(int i=0;i<laps.length();i++)' in java and "byId('previewLaps').appendChild(row)" in html
 for name in ('world','timer','stopwatch'):
  assert f'data-clock-header="{name}"' in html

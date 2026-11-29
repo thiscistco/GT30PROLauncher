@@ -691,11 +691,11 @@
   /* The clock keeps the world view as its home and a left-aligned bottom bar. */
   #clockPage:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; padding:2.54mm 3.175mm; }
   #clockPage .app-top { flex:none; }
-  #previewCitiesButton .super-settings-icon { width:2.54mm; height:2.54mm; }
-  .clock-title-icon { flex:none; width:3.81mm; height:3.81mm; background:var(--app-text); mask:var(--clock-header-icon, url('assets/clock-world.svg?v=3')) center/contain no-repeat; -webkit-mask:var(--clock-header-icon, url('assets/clock-world.svg?v=3')) center/contain no-repeat; }
+  .clock-title-icon { flex:none; width:3.81mm; height:3.81mm; background:var(--app-text); mask:var(--clock-header-icon, url('assets/module-clock.svg?v=1')) center/contain no-repeat; -webkit-mask:var(--clock-header-icon, url('assets/module-clock.svg?v=1')) center/contain no-repeat; }
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); }
   /* Clock uses opaque surfaces in both themes. */
   #clockPage[data-theme="dark"] { --app-border:#fff; }
+  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; }
   .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
@@ -754,8 +754,8 @@
   .clock-hud-ticks .minor { stroke:var(--app-muted); stroke-width:.72; }
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
-  .clock-panel-scroll { position:absolute; left:2.54mm; right:2.54mm; bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 calc(11mm + 10px) 0 1.2mm; padding:0; overflow-x:auto; transform:translateY(calc(-1.38mm - 10px)); background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
+  .clock-panel-scroll { position:absolute; left:1.2mm; right:1.2mm; bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 12mm 0 1.2mm; padding:0; overflow-x:auto; transform:translateY(calc(-1.38mm - 10px)); background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   #clockPage .clock-tabs button { display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:1.905mm; border-radius:2.5mm; }
   #clockPage .clock-tabs button { background:transparent; border:0; }
   #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; color:var(--app-text); background:var(--app-control); }
@@ -794,7 +794,7 @@
   #clockPage .alarm-editor-actions .alarm-cancel, #clockPage .alarm-editor-actions .alarm-editor-delete, #clockPage .alarm-editor-actions .alarm-save { min-height:7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; display:grid; place-items:center; }
   #previewEditorDelete[hidden] { display:none !important; }
   #previewSound { width:100%; margin-top:1mm; }
-  #clockPage .alarm-card { display:flex; align-items:center; gap:.64mm; padding:1.27mm; }
+  #clockPage .alarm-card { margin-top:1.27mm; display:flex; align-items:center; gap:.64mm; padding:1.27mm; }
   .alarm-card-details { flex:1; min-width:0; }
   #clockPage .alarm-card-time { display:block; border:0; padding:0; background:transparent; text-align:left; color:var(--app-text); font:800 4.3mm 'Doto', monospace; cursor:pointer; }
   .alarm-card-time-row { display:flex; align-items:center; gap:.64mm; }
@@ -809,7 +809,7 @@
   #clockPage .alarm-delete { min-height:7.62mm; flex:0 0 7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; display:grid; place-items:center; }
   .alarm-delete-icon { mask-image:url('assets/alarm-delete.svg?v=1'); -webkit-mask-image:url('assets/alarm-delete.svg?v=1'); }
   #clockPage [data-clock-panel="world"] { padding-top:0; }
-  .clock-feature-header { display:none; position:absolute; left:2.54mm; right:2.54mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); height:7.62mm; align-items:center; gap:.64mm; }
+  .clock-feature-header { display:none; position:absolute; left:1.2mm; right:1.2mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); height:7.62mm; align-items:center; gap:.64mm; }
   .clock-feature-header h3 { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; color:var(--app-text); font-size:3.2mm; }
   .clock-stage:has([data-clock-panel="world"]:not([hidden])) [data-clock-header="world"],
   .clock-stage:has([data-clock-panel="timer"]:not([hidden])) [data-clock-header="timer"],
@@ -818,15 +818,18 @@
   .clock-stage:has([data-clock-panel="timer"]:not([hidden])) .clock-panel-scroll,
   .clock-stage:has([data-clock-panel="stopwatch"]:not([hidden])) .clock-panel-scroll { top:min(calc(9.45mm + var(--clock-dial-size)), 100cqh); }
   #clockPage [data-clock-panel="timer"], #clockPage [data-clock-panel="stopwatch"] { padding-top:0; }
+  #previewCitiesButton { min-height:7.62mm; padding:0 1.9mm; font-size:2mm; }
   #clockPage .clock-world-choose { min-height:7.62mm; width:7.62mm; height:7.62mm; padding:2.54mm; display:grid; place-items:center; }
   #clockPage .clock-world-choose .calendar-action-icon { width:2.54mm; height:2.54mm; }
   #previewCities:not([hidden]) { position:absolute; z-index:4; inset:0; overflow-y:auto; margin:0; box-shadow:0 1mm 3mm #0004; }
   .city-chooser-header { display:flex; align-items:center; justify-content:space-between; gap:1mm; position:sticky; top:-3mm; background:var(--app-card); }
   .city-limit { font-size:2.2mm; color:var(--app-muted); margin:1mm 0; }
-  #clockPage .world-city-row { display:flex; align-items:center; gap:1mm; height:8.89mm; margin-top:.95mm; padding:.95mm 1.9mm; }
+  #clockPage .world-city-row { display:flex; align-items:center; gap:1mm; height:8.89mm; margin-top:1.27mm; padding:.95mm 1.9mm; }
+  #previewWorld .world-city-row:first-child { margin-top:0; }
   .world-city-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .world-city-time { flex:none; text-align:right; font-size:2.8mm; }
   .world-city-date { font-size:1.75mm; color:var(--app-muted); }
+  #clockPage .stopwatch-lap { margin-top:1.27mm; }
   .stopwatch-lap-line { display:flex; align-items:center; gap:1mm; }
   .stopwatch-lap-caption { flex:1; min-width:0; }
   .stopwatch-lap-time { flex:none; text-align:right; font-variant-numeric:tabular-nums; }
@@ -844,11 +847,13 @@
   #clockPage .clock-entry, #clockPage .alarm-form, #clockPage input, #clockPage select { border-radius:3mm; }
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
   .clock-time-scroll { overflow-x:auto; scrollbar-width:thin; }
-  .clock-time-row { display:flex; align-items:center; box-sizing:border-box; padding:.64mm; }
-  .timer-time-row { min-width:34.3mm; } .stopwatch-time-row { min-width:41.9mm; }
+  .clock-time-row { display:flex; align-items:center; box-sizing:border-box; padding:0; }
+  .timer-time-row { min-width:38.1mm; } .stopwatch-time-row { min-width:44.45mm; }
   #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:1px solid var(--app-border); background:var(--app-card); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  #previewTimerDisplay { font-size:3.6mm; } #previewStopwatchDisplay { font-size:2.5mm; }
-  #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; background:transparent; border:0; box-shadow:none; }
+  #previewTimerDisplay { font-size:4.4mm; } #previewStopwatchDisplay { font-size:3.3mm; }
+  #clockPage #previewTimerDisplay { min-width:9ch; } #clockPage #previewStopwatchDisplay { min-width:13ch; }
+  #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:1.27mm; background:transparent; border:0; box-shadow:none; }
+  #clockPage .clock-time-row .clock-control .calendar-action-icon { width:5.08mm; height:5.08mm; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1023,7 +1028,7 @@
                 </div>
               </section>
               <section class="clock-page" id="clockPage" aria-label="Jam di Super App" hidden>
-                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="clock-title-icon" id="clockTitleIcon" aria-hidden="true"></span><span class="app-title" id="clockTitle">Jam Dunia</span><button class="app-theme-button" id="previewCitiesButton" type="button" aria-label="Setelan jam dunia: pilih kota" title="Pilih kota" aria-expanded="false" aria-controls="previewCities"><span class="super-settings-icon" aria-hidden="true"></span></button></div>
+                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="clock-title-icon" id="clockTitleIcon" aria-hidden="true"></span><span class="app-title" id="clockTitle">Jam</span></div>
                 <div class="clock-stage">
                   <div class="clock-hud" id="clockHud" role="img" aria-label="Jam digital">
                     <svg class="clock-hud-dial" viewBox="0 0 240 240" aria-hidden="true">
@@ -1073,12 +1078,12 @@
                   <div id="previewLaps"></div>
                 </div>
                   </div>
-                  <div class="clock-feature-header" data-clock-header="world"><h3>JAM DUNIA</h3></div>
+                  <div class="clock-feature-header" data-clock-header="world"><h3>JAM</h3><button class="clock-action" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities">Pilih kota</button></div>
                   <div class="clock-feature-header" data-clock-header="timer"><h3>TIMER</h3></div>
                   <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3></div>
                 </div>
                 <nav class="clock-tabs" id="clockTabs" aria-label="Fitur jam">
-                  <button data-clock-tab="world" type="button" aria-label="Jam Dunia" aria-pressed="true" title="Jam Dunia" class="active"><img src="assets/clock-world.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Jam Dunia</span></button>
+                  <button data-clock-tab="world" type="button" aria-label="Jam" aria-pressed="true" title="Jam" class="active"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Jam</span></button>
                   <button data-clock-tab="alarm" type="button" aria-label="Alarm" aria-pressed="false" title="Alarm"><img src="assets/clock-alarm.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Alarm</span></button>
                   <button data-clock-tab="timer" type="button" aria-label="Timer" aria-pressed="false" title="Timer"><img src="assets/clock-timer.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Timer</span></button>
                   <button data-clock-tab="stopwatch" type="button" aria-label="Stopwatch" aria-pressed="false" title="Stopwatch"><img src="assets/clock-stopwatch.svg?v=4" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Stopwatch</span></button>
@@ -1440,8 +1445,8 @@
     function selectClockTab(name) {
       activeClockTab = name;
       byId('clockTabs').setAttribute('data-selected',name);
-      byId('clockTitle').textContent = {world:'Jam Dunia',alarm:'Alarm',timer:'Timer',stopwatch:'Stopwatch'}[name];
-      byId('clockTitleIcon').style.setProperty('--clock-header-icon', "url('assets/clock-"+name+".svg?v="+(name==='stopwatch'?4:3)+"')");
+      byId('clockTitle').textContent = {world:'Jam',alarm:'Alarm',timer:'Timer',stopwatch:'Stopwatch'}[name];
+      byId('clockTitleIcon').style.setProperty('--clock-header-icon', name==='world' ? "url('assets/module-clock.svg?v=1')" : "url('assets/clock-"+name+".svg?v="+(name==='stopwatch'?4:3)+"')");
       byId('clockPanelScroll').hidden = false;
       if (name !== 'world' && byId('previewCities')) { byId('previewCities').hidden=true; byId('previewCitiesButton').setAttribute('aria-expanded','false'); }
       document.querySelectorAll('[data-clock-tab]').forEach(function (b) {
