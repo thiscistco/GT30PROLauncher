@@ -263,3 +263,6 @@ Header Super App memakai bintang dan pencarian dengan saran untuk modul, Setelan
 Laci aplikasi default **Abjad** (pilihan urutan lama tetap dihormati). Tekan lama aplikasi untuk menambah/menghapus favorit, lalu ketuk ikon hati untuk menampilkan favorit lebih dahulu; kedua kelompok diurutkan abjad. Ketuk lagi untuk kembali ke urutan sebelumnya. Urutan frekuensi tetap tersedia melalui ikon daftar. Favorit disimpan lokal dan dikecualikan dari backup Android.
 
 Tema **Ikuti perangkat / Terang / Gelap** hanya dipilih di Setelan Super App dan diterapkan ke aplikasi bawaan launcher; pengaturan tema aplikasi pihak ketiga tetap dikendalikan masing-masing aplikasi. Homescreen mempertahankan tampilannya.
+
+### Super App v0.1.228
+Kolom pencarian di samping bintang menampilkan ikon kaca pembesar dan petunjuk “Cari...”.

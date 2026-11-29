@@ -36,3 +36,7 @@ print('Search and local favorites wiring OK')
 
 # Filtering is synchronous and retained when the list is re-sorted, avoiding stale asynchronous results.
 assert 'adapter.setQuery(s)' in drawer and 'applyQuery();' in adapter and 'query=value' in adapter
+
+assert 'superSearch.setHint("Cari...")' in superapp and 'setCompoundDrawablesRelative(searchIcon' in superapp
+assert 'id="superSearch" type="search" placeholder="Cari..."' in html and 'class="super-search-icon" aria-hidden="true"' in html
+assert 'pointer-events:none' in html and 'assets/notes-search.svg' in html
