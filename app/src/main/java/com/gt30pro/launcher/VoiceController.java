@@ -98,7 +98,7 @@ final class VoiceController {
         android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
         bg.setCornerRadius((home ? 12 : 36)*b.getResources().getDisplayMetrics().density);
         bg.setColor(home ? android.graphics.Color.TRANSPARENT : lightInk ? 0xFF1E1B16 : 0xFFE9E2D4);
-        if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? 0xFF665342 : 0xFFC8BBAB);
+        if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? (b.getContext() instanceof ClockActivity ? 0xFFFFFFFF : 0xFF665342) : 0xFFC8BBAB);
         b.setBackground(bg); b.setSelected(mode==VoiceCommands.COMMAND);
         String label=mode==VoiceCommands.COMMAND ? "Hentikan perintah suara" : "Aktifkan perintah suara";
         String state=mode==VoiceCommands.TYPING ? ". Mode mengetik aktif" : "";

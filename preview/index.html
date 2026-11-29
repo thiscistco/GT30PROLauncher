@@ -692,15 +692,11 @@
   #clockPage:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; padding:2.54mm 3.175mm; }
   #clockPage .app-top { flex:none; }
   #previewCitiesButton .super-settings-icon { width:2.54mm; height:2.54mm; }
-  .clock-title-icon { flex:none; width:3.81mm; height:3.81mm; background:var(--app-text); mask:url('assets/module-clock.svg?v=1') center/contain no-repeat; -webkit-mask:url('assets/module-clock.svg?v=1') center/contain no-repeat; }
+  .clock-title-icon { flex:none; width:3.81mm; height:3.81mm; background:var(--app-text); mask:var(--clock-header-icon, url('assets/clock-world.svg?v=3')) center/contain no-repeat; -webkit-mask:var(--clock-header-icon, url('assets/clock-world.svg?v=3')) center/contain no-repeat; }
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); }
-  /* Glass remains limited to controls inside Clock. */
-  #clockPage :is(.calendar-icon-button,.clock-action:has(.calendar-action-icon),#previewCitiesButton) {
-    background:linear-gradient(145deg,rgba(255,245,225,.28),rgba(174,140,105,.12)); border:1px solid rgba(172,139,103,.5); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:blur(5px); border-radius:2.5mm;
-  }
-  #clockPage .clock-tabs button { background:linear-gradient(145deg,rgba(255,245,225,.28),rgba(174,140,105,.12)); border:1px solid rgba(172,139,103,.5); backdrop-filter:blur(4px); }
-  #clockPage .clock-tabs button.active { color:var(--app-text); background:linear-gradient(145deg,rgba(238,188,119,.75),rgba(154,99,48,.45)); border-color:rgba(216,169,110,.7); }
-  #clockPage[data-theme="dark"] .clock-tabs button.active { background:linear-gradient(145deg,rgba(122,79,22,.8),rgba(58,38,15,.8)); }
+  /* Clock uses opaque surfaces in both themes. */
+  #clockPage[data-theme="dark"] { --app-border:#fff; }
+  .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
   .notes-hint { color:var(--app-muted); font-size:2.5mm; line-height:1.4; }
@@ -759,9 +755,10 @@
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   .clock-panel-scroll { position:absolute; left:2.54mm; right:2.54mm; bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 calc(11mm + 10px) 0 1.2mm; padding:0; overflow-x:auto; transform:translateY(calc(-1.38mm - 10px)); }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 calc(11mm + 10px) 0 1.2mm; padding:0; overflow-x:auto; transform:translateY(calc(-1.38mm - 10px)); background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   #clockPage .clock-tabs button { display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:1.905mm; border-radius:2.5mm; }
-  #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; }
+  #clockPage .clock-tabs button { background:transparent; border:0; }
+  #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; color:var(--app-text); background:var(--app-control); }
   #clockPage .clock-tabs button img { flex:none; width:3.81mm; height:3.81mm; }
   .clock-tab-label { display:none; font:800 1.9mm 'Doto',monospace; white-space:nowrap; }
   .clock-tabs .active .clock-tab-label { display:inline; }
@@ -847,11 +844,11 @@
   #clockPage .clock-entry, #clockPage .alarm-form, #clockPage input, #clockPage select { border-radius:3mm; }
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
   .clock-time-scroll { overflow-x:auto; scrollbar-width:thin; }
-  .clock-time-row { display:flex; align-items:center; box-sizing:border-box; padding:.64mm; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
+  .clock-time-row { display:flex; align-items:center; box-sizing:border-box; padding:.64mm; }
   .timer-time-row { min-width:34.3mm; } .stopwatch-time-row { min-width:41.9mm; }
-  #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:0; background:transparent; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:1px solid var(--app-border); background:var(--app-card); white-space:nowrap; font-variant-numeric:tabular-nums; }
   #previewTimerDisplay { font-size:3.6mm; } #previewStopwatchDisplay { font-size:2.5mm; }
-  #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; }
+  #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; background:transparent; border:0; box-shadow:none; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1026,7 +1023,7 @@
                 </div>
               </section>
               <section class="clock-page" id="clockPage" aria-label="Jam di Super App" hidden>
-                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="clock-title-icon" aria-hidden="true"></span><span class="app-title">Jam</span><button class="app-theme-button" id="previewCitiesButton" type="button" aria-label="Setelan jam dunia: pilih kota" title="Pilih kota" aria-expanded="false" aria-controls="previewCities"><span class="super-settings-icon" aria-hidden="true"></span></button></div>
+                <div class="app-top"><button class="app-back" id="clockBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="clock-title-icon" id="clockTitleIcon" aria-hidden="true"></span><span class="app-title" id="clockTitle">Jam Dunia</span><button class="app-theme-button" id="previewCitiesButton" type="button" aria-label="Setelan jam dunia: pilih kota" title="Pilih kota" aria-expanded="false" aria-controls="previewCities"><span class="super-settings-icon" aria-hidden="true"></span></button></div>
                 <div class="clock-stage">
                   <div class="clock-hud" id="clockHud" role="img" aria-label="Jam digital">
                     <svg class="clock-hud-dial" viewBox="0 0 240 240" aria-hidden="true">
@@ -1081,6 +1078,7 @@
                   <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3></div>
                 </div>
                 <nav class="clock-tabs" id="clockTabs" aria-label="Fitur jam">
+                  <button data-clock-tab="world" type="button" aria-label="Jam Dunia" aria-pressed="true" title="Jam Dunia" class="active"><img src="assets/clock-world.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Jam Dunia</span></button>
                   <button data-clock-tab="alarm" type="button" aria-label="Alarm" aria-pressed="false" title="Alarm"><img src="assets/clock-alarm.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Alarm</span></button>
                   <button data-clock-tab="timer" type="button" aria-label="Timer" aria-pressed="false" title="Timer"><img src="assets/clock-timer.svg?v=3" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Timer</span></button>
                   <button data-clock-tab="stopwatch" type="button" aria-label="Stopwatch" aria-pressed="false" title="Stopwatch"><img src="assets/clock-stopwatch.svg?v=4" alt="" aria-hidden="true"><span class="clock-tab-label" aria-hidden="true">Stopwatch</span></button>
@@ -1441,7 +1439,9 @@
     var activeClockTab = 'world';
     function selectClockTab(name) {
       activeClockTab = name;
-      if (name === 'world') byId('clockTabs').removeAttribute('data-selected'); else byId('clockTabs').setAttribute('data-selected',name);
+      byId('clockTabs').setAttribute('data-selected',name);
+      byId('clockTitle').textContent = {world:'Jam Dunia',alarm:'Alarm',timer:'Timer',stopwatch:'Stopwatch'}[name];
+      byId('clockTitleIcon').style.setProperty('--clock-header-icon', "url('assets/clock-"+name+".svg?v="+(name==='stopwatch'?4:3)+"')");
       byId('clockPanelScroll').hidden = false;
       if (name !== 'world' && byId('previewCities')) { byId('previewCities').hidden=true; byId('previewCitiesButton').setAttribute('aria-expanded','false'); }
       document.querySelectorAll('[data-clock-tab]').forEach(function (b) {
@@ -1465,7 +1465,7 @@
     };
     document.querySelectorAll('[data-clock-tab]').forEach(function (button) {
       button.addEventListener('click', function () {
-        var name = button.getAttribute('data-clock-tab'); selectClockTab(activeClockTab === name ? 'world' : name);
+        var name = button.getAttribute('data-clock-tab'); selectClockTab(name);
       });
     });
     function updateHud() {
@@ -1625,16 +1625,24 @@
       wheel.addEventListener('pointerup',function(e){if(startY!==null && Math.abs(startY-e.clientY)>15){moved=true;move(startY>e.clientY?1:-1);}startY=null;});
       wheel.addEventListener('pointercancel',function(){startY=null;moved=false;}); refresh();
     });
-    var timerEnd = 0, timerDone = false;
+    var timerEnd = 0, timerPaused = 0, timerDone = false;
     function pad(n, width) { return String(n).padStart(width || 2, '0'); }
     function format(ms, withMillis) { var s = Math.floor(ms / 1000); return pad(Math.floor(s/3600)) + ':' + pad(Math.floor(s/60)%60) + ':' + pad(s%60) + (withMillis ? '.' + pad(Math.floor(ms%1000),3) : ''); }
+    function updateTimerButton() {
+      var b=byId('previewTimerStart'), label=timerEnd?'Jeda timer':timerPaused?'Lanjutkan timer':'Mulai timer';
+      b.setAttribute('aria-label',label); b.title=label; b.querySelector('span').className='calendar-action-icon clock-action-'+(timerEnd?'pause':'play');
+    }
     byId('previewTimerStart').addEventListener('click', function () {
+      if(timerEnd) {
+        timerPaused=Math.max(0,timerEnd-Date.now()); timerEnd=0;
+        byId('previewTimerMessage').textContent = timerPaused?'Timer dijeda.':'Timer selesai (simulasi).'; updateTimerButton(); return;
+      }
       var h = Number(byId('timerHours').value || 0), m = Number(byId('timerMinutes').value || 0), s = Number(byId('timerSeconds').value || 0);
-      if (h < 0 || h > 999 || m < 0 || m > 59 || s < 0 || s > 59 || h+m+s === 0) { byId('previewTimerMessage').textContent = 'Masukkan durasi yang valid.'; return; }
-      timerEnd = Date.now() + (h*3600+m*60+s)*1000; timerDone = false;
+      if (!timerPaused && (h < 0 || h > 999 || m < 0 || m > 59 || s < 0 || s > 59 || h+m+s === 0)) { byId('previewTimerMessage').textContent = 'Masukkan durasi yang valid.'; return; }
+      timerEnd = Date.now() + (timerPaused || (h*3600+m*60+s)*1000); timerPaused=0; timerDone=false; updateTimerButton();
       byId('previewTimerMessage').textContent = 'Timer simulasi berjalan di preview.';
     });
-    byId('previewTimerCancel').addEventListener('click', function () { timerEnd = 0; byId('previewTimerMessage').textContent = 'Timer dibatalkan.'; });
+    byId('previewTimerCancel').addEventListener('click', function () { timerEnd = 0; timerPaused=0; updateTimerButton(); byId('previewTimerMessage').textContent = 'Timer dibatalkan.'; });
     var elapsed = 0, started = 0, running = false, laps = [];
     function current() { return elapsed + (running ? performance.now() - started : 0); }
     function updateStopwatchButton() { var b=byId('previewStopwatchStart'), label=running?'Jeda stopwatch':'Mulai stopwatch'; b.setAttribute('aria-label',label); b.title=label; b.querySelector('span').className='calendar-action-icon clock-action-'+(running?'pause':'play'); }
@@ -1653,9 +1661,9 @@
     });
     byId('previewReset').addEventListener('click', function () { elapsed = 0; running = false; laps = []; byId('previewLaps').textContent = ''; updateStopwatchButton(); });
     setInterval(function () {
-      var remaining = timerEnd ? Math.max(0, timerEnd-Date.now()) : 0;
+      var remaining = timerEnd ? Math.max(0, timerEnd-Date.now()) : timerPaused;
       byId('previewTimerDisplay').textContent = format(Math.ceil(remaining/1000)*1000, false);
-      if (timerEnd && !remaining && !timerDone) { timerDone = true; timerEnd = 0; byId('previewTimerMessage').textContent = 'Timer selesai (simulasi).'; }
+      if (timerEnd && !remaining && !timerDone) { timerDone = true; timerEnd = 0; updateTimerButton(); byId('previewTimerMessage').textContent = 'Timer selesai (simulasi).'; }
       byId('previewStopwatchDisplay').textContent = format(current(), true);
     }, 50);
   })();

@@ -18,6 +18,6 @@ for(const [name,ids] of [['timer',['previewTimerDisplay','previewTimerStart','pr
  const header=html.match(new RegExp('<div class="clock-feature-header" data-clock-header="'+name+'">([\\s\\S]*?)</div>'));assert(header);for(const id of ids.slice(1))assert(!header[1].includes(id));
 }
 assert.match(java,/timeRow\(timerDisplay,216,32\)/);assert.match(java,/timeRow\(stopwatchDisplay,264,27\)/);
-assert.match(java,/addTimeAction\(timerRow,alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
+assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
 assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll \{ overflow-x:auto/);
 console.log('Clock placement: FAB alignment, frame clearance, smaller settings and time-row controls OK');

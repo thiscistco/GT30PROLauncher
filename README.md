@@ -275,3 +275,8 @@ Jam dibuka pada tampilan Jam Dunia bersama jam lokal. Ikon roda gigi di kanan he
 
 ### Jam v0.1.231
 Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejajarkan vertikal dengan FAB suara, dimulai di tepi bingkai dan memiliki jarak dari bingkai. Kontrol Timer dan Stopwatch berada di sebelah kanan waktu; pada layar sempit baris waktu dapat digeser mendatar.
+
+### Jam v0.1.232
+
+- Tab Jam Dunia ditambahkan; judul dan ikon header mengikuti tab, navigasi memiliki satu latar, dan ikon kontrol waktu tanpa latar.
+- Timer dapat dijeda dan dilanjutkan; status jeda tersimpan dan alarm dibatalkan selama jeda. Outline Jam putih di mode gelap dan ikon tanpa efek kaca di kedua tema.

@@ -31,8 +31,7 @@ assert 'prefers-color-scheme: dark' in js
 for css in ('--app-bg:#f4f1e8','--app-bg:#000000','--app-text:#28231f','--app-text:#f7f3e8','--app-control:#e9e2d4','--app-control:#1e1b16','--app-accent:#ffb000','--app-red:#ff625a'):
     assert css in html, css
 assert 'home-screen-glass' not in html
-assert 'iconGlass(Context c, boolean selected)' in ui and 'GradientDrawable.Orientation.TOP_BOTTOM' in ui
-assert 'iconGlass(' in (java/'ClockActivity.java').read_text()
+assert 'iconGlass(' not in ui and 'iconGlass(' not in clock
 for activity in ('CalendarActivity','TimeTableActivity','WeatherActivity','NotesActivity'):
     assert 'iconGlass(' not in (java/(activity+'.java')).read_text(), activity
 assert 'iconGlass(' not in (java/'SuperAppActivity.java').read_text()
@@ -41,7 +40,7 @@ assert 'button.setBackgroundColor(Color.TRANSPARENT)' in ui
 assert 'chooseTheme(' not in ui
 calendar=(java/'CalendarActivity.java').read_text()
 assert 'chooseTheme(' not in calendar
-assert 'item.setBackground(ui.iconGlass(this,active))' in clock and '.clock-tabs button.active' in html
+assert 'item.setBackground(active ? bg(ui.control) : null)' in clock and '.clock-tabs button.active' in html
 assert 'data-clock-tab="alarm"' in html and 'prefers-reduced-motion:reduce' in html
 assert 'id="appVoiceFab"' in html and '.calendar-page:not([hidden])' in html
 print('Shared app theme, header, palettes, clock state, preview and glass-free homescreen: OK')

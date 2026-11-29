@@ -39,13 +39,6 @@ final class AppUi {
     GradientDrawable surface(Context c, int color) {
         GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(c,12)); d.setStroke(dp(c,1),border); return d;
     }
-    /** Frosted-looking translucent placeholder; no screen capture or platform blur. */
-    GradientDrawable iconGlass(Context c, boolean selected) {
-        int top=dark ? (selected ? 0xCC7A4F16 : 0x8867523B) : (selected ? 0xDDE8BE89 : 0xAAFFFAEC);
-        int bottom=dark ? (selected ? 0xCC3A260F : 0x88332A20) : (selected ? 0xDDCDAA84 : 0xAAD9CFBD);
-        GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
-        d.setCornerRadius(dp(c,12)); d.setStroke(dp(c,1),dark ? 0xAADB9C48 : 0xAAA68C71); return d;
-    }
     void window(Activity activity) {
         activity.getWindow().setStatusBarColor(canvas); activity.getWindow().setNavigationBarColor(canvas);
         activity.getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);

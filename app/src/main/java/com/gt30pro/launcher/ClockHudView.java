@@ -21,7 +21,7 @@ final class ClockHudView extends View {
 
     ClockHudView(Context context, AppUi ui, Typeface font) {
         super(context);
-        doto=font; ink=ui.ink; muted=ui.muted; border=ui.border; card=ui.card; accent=ui.accent;
+        doto=font; ink=ui.ink; muted=ui.muted; border=ui.dark ? Color.WHITE : ui.border; card=ui.card; accent=ui.accent;
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         setTime(Calendar.getInstance());
     }

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
@@ -48,9 +49,9 @@ public class ClockActivity extends SwipeBackActivity {
     private AppUi ui;
     private NumberPicker timerHours, timerMinutes, timerSeconds;
     private String[] timerDraft = {"", "", ""};
-    private static final String[] TAB_NAMES = {"Alarm", "Timer", "Stopwatch"};
-    private static final int[] TAB_IDS = {0,2,3};
-    private static final int[] TAB_ICONS = {R.drawable.ic_clock_alarm, R.drawable.ic_clock_timer, R.drawable.ic_clock_stopwatch};
+    private static final String[] TAB_NAMES = {"Jam Dunia", "Alarm", "Timer", "Stopwatch"};
+    private static final int[] TAB_IDS = {1,0,2,3};
+    private static final int[] TAB_ICONS = {R.drawable.ic_clock_world, R.drawable.ic_clock_alarm, R.drawable.ic_clock_timer, R.drawable.ic_clock_stopwatch};
     private static final String[] CITIES = {"Jakarta", "Makassar", "Jayapura", "Singapore", "Tokyo", "Seoul", "Dubai", "London", "Paris", "New York", "Los Angeles", "Sydney"};
     // Keep the original city indices for existing saved selections. Overseas order is
     // approximate great-circle distance from Jakarta; Indonesian cities come first.
@@ -67,7 +68,10 @@ public class ClockActivity extends SwipeBackActivity {
     private ScrollView panelScroll;
     private View alignedFab;
     private long lastHudSecond = -1;
-    private TextView timerDisplay, stopwatchDisplay;
+    private TextView timerDisplay, stopwatchDisplay, headerLabel;
+    private ImageView titleIcon;
+    private ImageButton timerPlay;
+    private String timerButtonLabel = "";
     private LinearLayout worldList;
     private int tab = 1;
     private String editingSound = Settings.System.DEFAULT_ALARM_ALERT_URI.toString();
@@ -108,7 +112,8 @@ public class ClockActivity extends SwipeBackActivity {
         });
         LinearLayout header=ui.header(this, doto, "Jam");
         header.getChildAt(0).setOnClickListener(v -> onBackPressed());
-        ImageView titleIcon=new ImageView(this); titleIcon.setImageResource(R.drawable.ic_module_clock); titleIcon.setColorFilter(ui.ink); titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        headerLabel=(TextView)header.getChildAt(1);
+        titleIcon=new ImageView(this); titleIcon.setImageResource(R.drawable.ic_clock_world); titleIcon.setColorFilter(ui.ink); titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         titleIcon.setContentDescription(null); LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(24),dp(24)); iconParams.rightMargin=dp(8); header.addView(titleIcon,1,iconParams);
         ImageButton worldSettings=alarmOption(R.drawable.ic_module_settings,"Setelan jam dunia: pilih kota",() -> { if(tab!=1) showTab(1); chooseWorldCities(); });
         worldSettings.setPadding(dp(16),dp(16),dp(16),dp(16));
@@ -126,6 +131,7 @@ public class ClockActivity extends SwipeBackActivity {
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(false); tabsScroll.setFillViewport(true);
         tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
+        tabsScroll.setBackground(bg(ui.card));
         LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.leftMargin=dp(8); barParams.rightMargin=dp(72);
         page.addView(tabsScroll,barParams);
         tabsScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> tabsScroll.post(this::alignBottomControls));
@@ -192,7 +198,9 @@ public class ClockActivity extends SwipeBackActivity {
         v.setTypeface(doto); v.setFontVariationSettings("'wght' 800"); return v;
     }
     private GradientDrawable bg(int color) {
-        return ui.surface(this, color);
+        GradientDrawable surface=ui.surface(this, color);
+        if(ui.dark) surface.setStroke(dp(1),Color.WHITE);
+        return surface;
     }
     private TextView button(String label, Runnable click) {
         TextView v = text(label, 13, AMBER); v.setGravity(Gravity.CENTER); v.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -208,16 +216,17 @@ public class ClockActivity extends SwipeBackActivity {
     private void showTab(int selected) {
         saveTimerDraft(); timerHours = null; timerMinutes = null; timerSeconds = null;
         hud.setEditorOpen(true);
-        tab = selected; tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerDisplay = null; stopwatchDisplay = null; worldList = null;
+        tab = selected; tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerDisplay = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
+        for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); titleIcon.setImageResource(TAB_ICONS[i]); break; }
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;
             TextView item=text(active ? TAB_NAMES[i] : "",12,ui.ink);
             android.graphics.drawable.Drawable icon=getDrawable(TAB_ICONS[i]).mutate(); icon.setTint(ui.ink); icon.setBounds(0,0,dp(24),dp(24));
             item.setCompoundDrawablesRelative(icon,null,null,null); item.setCompoundDrawablePadding(active?dp(8):0);
             item.setGravity(Gravity.CENTER); item.setPadding(dp(12),0,dp(12),0); item.setMinWidth(dp(48));
-            item.setBackground(ui.iconGlass(this,active)); item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
+            item.setBackground(active ? bg(ui.control) : null); item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active); item.setFocusable(true);
-            item.setOnClickListener(v -> { showTab(tab == index ? 1 : index); tabs.getChildAt(slot).requestFocus(); });
+            item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot).requestFocus(); });
             LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(-2,dp(48)); if(i>0) itemParams.leftMargin=dp(5); tabs.addView(item,itemParams);
             if(active) tabs.post(() -> { if(tab!=selected || item.getParent()!=tabs) return; int end=item.getRight(); int start=item.getLeft(); int scroll=tabsScroll.getScrollX(); int width=tabsScroll.getWidth(); if(end>scroll+width) tabsScroll.scrollTo(end-width,0); else if(start<scroll) tabsScroll.scrollTo(start,0); });
         }
@@ -255,7 +264,7 @@ public class ClockActivity extends SwipeBackActivity {
         heading.addView(text("ALARM",19,AMBER),new LinearLayout.LayoutParams(0,-2,1));
         ImageButton add=new ImageButton(this); add.setImageResource(R.drawable.ic_calendar_add); add.setColorFilter(ui.ink);
         add.setScaleType(ImageView.ScaleType.FIT_CENTER); add.setPadding(dp(18),dp(18),dp(18),dp(18));
-        add.setBackground(ui.iconGlass(this,false)); add.setContentDescription("Tambah alarm"); add.setTooltipText("Tambah alarm");
+        add.setBackgroundColor(Color.TRANSPARENT); add.setContentDescription("Tambah alarm"); add.setTooltipText("Tambah alarm");
         add.setOnClickListener(v -> editAlarm(null)); heading.addView(add,new LinearLayout.LayoutParams(dp(48),dp(48)));
         content.addView(heading);
         alarmEditor=new LinearLayout(this); alarmEditor.setOrientation(LinearLayout.VERTICAL); alarmEditor.setVisibility(View.GONE); content.addView(alarmEditor); addSpace(content, 12);
@@ -323,7 +332,7 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private ImageButton alarmOption(int icon, String description, Runnable action) {
         ImageButton v=new ImageButton(this); v.setImageResource(icon); v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setPadding(dp(12),dp(12),dp(12),dp(12)); v.setBackground(ui.iconGlass(this,false)); v.setColorFilter(ui.ink);
+        v.setPadding(dp(12),dp(12),dp(12),dp(12)); v.setBackgroundColor(Color.TRANSPARENT); v.setColorFilter(ui.ink);
         v.setContentDescription(description); v.setTooltipText(description); v.setOnClickListener(w -> action.run()); return v;
     }
     private void updateSoundDescription() {
@@ -488,22 +497,17 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private LinearLayout timeRow(TextView display,int minimumWidth,int maxTextSize) {
         HorizontalScrollView scroll=new HorizontalScrollView(this); scroll.setHorizontalScrollBarEnabled(false); scroll.setFillViewport(true);
-        LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(minimumWidth)); row.setPadding(dp(4),dp(4),dp(4),dp(4)); row.setBackground(bg(ui.card));
-        display.setSingleLine(true); display.setGravity(Gravity.CENTER); display.setPadding(dp(4),0,dp(4),0);
+        LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(minimumWidth)); row.setPadding(dp(4),dp(4),dp(4),dp(4));
+        display.setSingleLine(true); display.setGravity(Gravity.CENTER); display.setPadding(dp(4),0,dp(4),0); display.setBackground(bg(ui.card));
         display.setAutoSizeTextTypeUniformWithConfiguration(12,maxTextSize,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         row.addView(display,new LinearLayout.LayoutParams(0,dp(48),1)); scroll.addView(row); content.addView(scroll); return row;
     }
-    private void addTimeAction(LinearLayout row,ImageButton button) { row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48))); }
+    private void addTimeAction(LinearLayout row,ImageButton button) { button.setBackgroundColor(Color.TRANSPARENT); row.addView(button,new LinearLayout.LayoutParams(dp(48),dp(48))); }
     private void showTimer() {
         setFeatureTitle("TIMER");
         timerDisplay=text("00:00:00",32,AMBER); LinearLayout timerRow=timeRow(timerDisplay,216,32);
-        addTimeAction(timerRow,alarmOption(R.drawable.ic_clock_action_play,"Mulai timer",()->{
-            long hours=timerHours.getValue(), minutes=timerMinutes.getValue(), seconds=timerSeconds.getValue();
-            if(hours==0&&minutes==0&&seconds==0) { Toast.makeText(this,"Pilih durasi timer",Toast.LENGTH_LONG).show();return; }
-            if(!ensureExact())return; long end=System.currentTimeMillis()+(hours*3600+minutes*60+seconds)*1000;
-            if(ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE,0,end)){ClockAlarms.prefs(this).edit().putLong("timer_end",end).apply(); updateLive();}
-            else Toast.makeText(this,"Timer belum terjadwal. Periksa izin alarm.",Toast.LENGTH_LONG).show();
-        }));
+        timerPlay=alarmOption(R.drawable.ic_clock_action_play,"Mulai timer",this::toggleTimer);
+        addTimeAction(timerRow,timerPlay);
         addTimeAction(timerRow,alarmOption(R.drawable.ic_clock_action_stop,"Batalkan timer",()->{ClockAlarms.cancelTimer(this); ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(2000000); updateLive();}));
         addSpace(content,8);
         FrameLayout frame=new FrameLayout(this); View band=new View(this); band.setBackground(bg(ui.control)); frame.addView(band,new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER));
@@ -514,6 +518,21 @@ public class ClockActivity extends SwipeBackActivity {
         wheels.addView(timerSeconds,new LinearLayout.LayoutParams(0,dp(120),1));
         frame.addView(wheels,new FrameLayout.LayoutParams(-1,dp(120),Gravity.CENTER)); content.addView(frame); addSpace(content,8);
         addSpace(content,10); content.addView(text("Timer tetap berjalan saat halaman ditutup.",12,MUTED));
+    }
+    private void toggleTimer() {
+        SharedPreferences p=ClockAlarms.prefs(this); long now=System.currentTimeMillis();
+        long end=p.getLong("timer_end",0);
+        if(end>now) { ClockAlarms.pauseTimer(this,now); updateLive(); return; }
+        long remaining=p.getLong("timer_paused_ms",0);
+        if(remaining<=0) remaining=(timerHours.getValue()*3600L+timerMinutes.getValue()*60L+timerSeconds.getValue())*1000L;
+        if(remaining<=0) { Toast.makeText(this,"Pilih durasi timer",Toast.LENGTH_LONG).show(); return; }
+        if(!ensureExact()) return;
+        long newEnd=now+remaining;
+        // Publish the deadline before scheduling: a very short resumed timer can fire immediately.
+        p.edit().putLong("timer_end",newEnd).remove("timer_paused_ms").apply();
+        if(ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE,0,newEnd)) updateLive();
+        else { p.edit().remove("timer_end").putLong("timer_paused_ms",remaining).apply(); updateLive();
+            Toast.makeText(this,"Timer belum terjadwal. Periksa izin alarm.",Toast.LENGTH_LONG).show(); }
     }
     private long elapsed() { return swAccumulated + (swRunning ? SystemClock.elapsedRealtime()-swStarted : 0); }
     private String formatElapsed(long ms) { return String.format(Locale.US,"%02d:%02d:%02d.%03d",ms/3600000,(ms/60000)%60,(ms/1000)%60,ms%1000); }
@@ -548,7 +567,13 @@ public class ClockActivity extends SwipeBackActivity {
     private void saveStopwatch() { ClockAlarms.prefs(this).edit().putLong("sw_acc",swAccumulated).putLong("sw_start",swStarted).putBoolean("sw_running",swRunning).putInt("sw_boot",bootCount()).putString("sw_laps",laps.toString()).apply(); }
     private void updateLive() {
         if(stopwatchDisplay!=null) stopwatchDisplay.setText(formatElapsed(elapsed()));
-        if(timerDisplay!=null){long end=ClockAlarms.prefs(this).getLong("timer_end",0);long seconds=Math.max(0,(end-System.currentTimeMillis()+999)/1000);timerDisplay.setText(String.format(Locale.US,"%02d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60));}
+        if(timerDisplay!=null){
+            SharedPreferences p=ClockAlarms.prefs(this); long now=System.currentTimeMillis(), end=p.getLong("timer_end",0), paused=p.getLong("timer_paused_ms",0);
+            boolean running=end>now; long remaining=running ? end-now : paused;
+            long seconds=Math.max(0,(remaining+999)/1000); timerDisplay.setText(String.format(Locale.US,"%02d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60));
+            String label=running ? "Jeda timer" : paused>0 ? "Lanjutkan timer" : "Mulai timer";
+            if(timerPlay!=null && !label.equals(timerButtonLabel)) { timerButtonLabel=label; timerPlay.setImageResource(running ? R.drawable.ic_clock_action_pause : R.drawable.ic_clock_action_play); timerPlay.setContentDescription(label); timerPlay.setTooltipText(label); }
+        }
         long second=System.currentTimeMillis()/1000;
         if (hud != null && second != lastHudSecond) { lastHudSecond=second; hud.setTime(Calendar.getInstance()); }
         if(worldList!=null&&second!=lastWorldSecond){lastWorldSecond=second;updateWorld();}
