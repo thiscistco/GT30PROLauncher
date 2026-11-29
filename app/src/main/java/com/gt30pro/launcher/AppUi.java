@@ -61,7 +61,9 @@ final class AppUi {
     }
     private android.graphics.drawable.Drawable focusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient) {
         float density=view.getResources().getDisplayMetrics().density;
-        GradientDrawable ring=new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(cornerDp*density); ring.setStroke(Math.max(1,Math.round(2*density)),ink);
+        android.graphics.drawable.Drawable ring;
+        if(cornerDp==12f) ring=new SoftFocusDrawable(ink,Math.max(1,Math.round(2*density)),density);
+        else { GradientDrawable fixed=new GradientDrawable(); fixed.setColor(Color.TRANSPARENT); fixed.setCornerRadius(cornerDp*density); fixed.setStroke(Math.max(1,Math.round(2*density)),ink); ring=fixed; }
         android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,true,cornerDp,gradient),ring});
         int inset=Math.round(4*density); layers.setLayerInset(1,inset,inset,inset,inset); return layers;
     }

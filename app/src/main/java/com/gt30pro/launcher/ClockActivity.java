@@ -316,8 +316,8 @@ public class ClockActivity extends SwipeBackActivity {
             tabIcon.setScaleType(ImageView.ScaleType.FIT_CENTER); tabIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(28),dp(28),Gravity.CENTER); item.addView(tabIcon,iconSlot);
             item.setOnFocusChangeListener((v,focused) -> {
-                GradientDrawable focus=null;
-                if(focused && !active && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.dark ? Color.WHITE : ui.ink); }
+                android.graphics.drawable.Drawable focus=null;
+                if(focused && !active && !v.isInTouchMode()) focus=new SoftFocusDrawable(ui.dark ? Color.WHITE : ui.ink,dp(2),getResources().getDisplayMetrics().density);
                 v.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(4)));
             });
             item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
@@ -501,8 +501,8 @@ public class ClockActivity extends SwipeBackActivity {
         button.setStateListAnimator(null); button.setElevation(0f); button.setTranslationZ(0f);
         button.setBackgroundTintList(null); button.setBackground(states); button.setForeground(null);
         button.setOnFocusChangeListener((v,focused) -> {
-            GradientDrawable focus=null;
-            if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(12)); focus.setStroke(dp(2),ui.ink); }
+            android.graphics.drawable.Drawable focus=null;
+            if(focused && !v.isInTouchMode()) focus=new SoftFocusDrawable(ui.ink,dp(2),getResources().getDisplayMetrics().density);
             // Draw the focus ring on the compact plate rather than a second outer frame.
             v.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,inset+dp(4)));
         });
@@ -556,7 +556,7 @@ public class ClockActivity extends SwipeBackActivity {
         final int[] days = {existing == null ? 0 : existing.optInt("days",0)};
         final boolean[] vibrate = {existing == null || existing.optBoolean("vibrate",true)};
         editingSound = existing == null ? Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : existing.optString("sound", Settings.System.DEFAULT_ALARM_ALERT_URI.toString());
-        alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(4)); soft(alarmEditor,ui.event,false,true); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
+        alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(4)); alarmEditor.setBackground(null); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
         panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();
         View priorDelete=alarmOverlay.findViewWithTag("clock_editor_delete"); if(priorDelete!=null) alarmOverlay.removeView(priorDelete);
@@ -612,8 +612,8 @@ public class ClockActivity extends SwipeBackActivity {
             Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; daySlot.setSelected(selected); daySlot.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
             daySlot.setOnClickListener(v -> { days[0]^=1<<day; refresh.run(); });
             daySlot.setOnFocusChangeListener((v,focused) -> {
-                GradientDrawable focus=null;
-                if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(8)); focus.setStroke(dp(2),ui.ink); }
+                android.graphics.drawable.Drawable focus=null;
+                if(focused && !v.isInTouchMode()) focus=new SoftFocusDrawable(ui.ink,dp(2),getResources().getDisplayMetrics().density);
                 int width=chip.getLayoutParams().width;
                 int inner=Math.round(ClockShadowGeometry.inset(getResources().getDisplayMetrics().density,width,width));
                 chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,inner));
@@ -799,7 +799,7 @@ public class ClockActivity extends SwipeBackActivity {
     private String formatTimerDuration(long seconds) { return String.format(Locale.US,"%02d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60); }
     private void editTimer() {
         if(alarmEditor==null) return;
-        alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(4)); soft(alarmEditor,ui.event,false,true); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
+        alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(4)); alarmEditor.setBackground(null); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
         panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();
         EditText name=new EditText(this); name.setSingleLine(true); name.setHint("Nama timer"); name.setContentDescription("Nama timer"); name.setTextColor(ui.ink); name.setHintTextColor(ui.muted); name.setTextSize(16); name.setPadding(dp(16),0,dp(16),0); name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(60)}); soft(name,ui.control,true,true); alarmEditor.addView(name,new LinearLayout.LayoutParams(-1,dp(56)));
         addSpace(alarmEditor,8);
