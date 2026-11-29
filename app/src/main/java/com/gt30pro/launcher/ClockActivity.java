@@ -547,7 +547,8 @@ public class ClockActivity extends SwipeBackActivity {
         LinearLayout.LayoutParams vibParams=new LinearLayout.LayoutParams(dp(48),dp(48)); vibParams.leftMargin=dp(4); row.addView(vibration,vibParams); alarmEditor.addView(row); addSpace(alarmEditor,8);
         FrameLayout wheelFrame=new FrameLayout(this);
         View selectionBand=new View(this); soft(selectionBand,ui.control,true,true);
-        wheelFrame.addView(selectionBand,new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER));
+        // The visible inset plate surrounds the entire 80dp wheel, including its clipped neighbors.
+        wheelFrame.addView(selectionBand,new FrameLayout.LayoutParams(-1,dp(88),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
         AlarmTimeWheel hours=new AlarmTimeWheel(this,23,hour[0],"Jam",ui.ink,doto), minutes=new AlarmTimeWheel(this,59,minute[0],"Menit",ui.ink,doto);
         wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(80),1));

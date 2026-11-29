@@ -7,6 +7,8 @@ for(const value of ['findViewById(android.R.id.content)','overlay.setOnClickList
 assert(java.includes('if(alarmInfoOverlay!=null) { closeAlarmInfo(true); }'));
 assert(java.includes('new android.graphics.drawable.InsetDrawable(removePlate,dp(12),dp(12),dp(12),dp(12))'));
 assert(java.includes('clockDialog().setMessage("Hapus alarm ini?").setPositiveButton("Hapus"') && java.includes('setNegativeButton("Batal",null)'));
+assert(java.includes('wheelFrame.addView(selectionBand,new FrameLayout.LayoutParams(-1,dp(88),Gravity.CENTER))'));
+assert(html.includes('#previewAlarmForm .alarm-wheels::before { box-sizing:border-box; height:13.97mm; }'));
 assert(java.includes('wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(80),1))') && java.includes('wheels.addView(minutes,new LinearLayout.LayoutParams(0,dp(80),1))'));
 assert(wheel.includes('c.clipRect(0,0,getWidth(),getHeight())') && wheel.includes('float step=getHeight()/2f') && wheel.includes('AlarmWheelMotion.wrap(current,offset,max)'));
 for(const part of ['previewAlarmInfoOverlay','alarm-modal-area','aria-label="Tutup keterangan"','previewAlarmConfirmOverlay','previewAlarmDeleteCancel','previewAlarmDeleteConfirm','requestAlarmDelete(alarm,remove)','requestAlarmDelete(editingAlarm,this)','height:12.7mm; overflow:hidden','wheel-before','wheel-after']) assert(html.includes(part),part);

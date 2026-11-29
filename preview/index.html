@@ -962,6 +962,9 @@
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):active::before,
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):active::before,
   #clockPage :is(#previewSoundButton[data-sound-active="true"],.alarm-vibrate:has(input:checked))::before { background-image:none; }
+  /* Extend the alarm frame around the clipped halves, with clearance for the inset edge. */
+  #previewAlarmForm .alarm-wheels { padding-block:.635mm; }
+  #previewAlarmForm .alarm-wheels::before { box-sizing:border-box; height:13.97mm; }
   #previewAlarmForm .alarm-wheel, #clockPage .clock-wheel-scroll .alarm-wheel { height:12.7mm; overflow:hidden; touch-action:pan-x; }
   #previewAlarmForm .alarm-wheel { width:min(12.7mm, 40%); }
   #clockPage .clock-wheel-scroll .alarm-wheel { width:min(12.7mm, 30%); }

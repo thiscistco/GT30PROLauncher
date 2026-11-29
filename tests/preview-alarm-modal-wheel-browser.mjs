@@ -18,6 +18,11 @@ try {
   const wheel=await page.evaluate(()=>{const result=[];for(const id of ['alarmHourWheel','alarmMinuteWheel']) {const e=document.getElementById(id),r=e.getBoundingClientRect(),prev=e.querySelector('.wheel-before'),current=e.querySelector('.wheel-value'),next=e.querySelector('.wheel-after'),p=prev.getBoundingClientRect(),c=current.getBoundingClientRect(),n=next.getBoundingClientRect();result.push({height:r.height,top:r.top,bottom:r.bottom,prevMid:(p.top+p.bottom)/2,curMid:(c.top+c.bottom)/2,nextMid:(n.top+n.bottom)/2,prev:prev.textContent,current:current.textContent,next:next.textContent,overflow:getComputedStyle(e).overflow});}return result;});
   for(const w of wheel){assert(Math.abs(w.prevMid-w.top)<.2 && Math.abs(w.nextMid-w.bottom)<.2,JSON.stringify(w));assert(Math.abs(w.curMid-(w.top+w.bottom)/2)<.2);assert.equal(w.overflow,'hidden');}
   assert.deepEqual(wheel.map(w=>[w.prev,w.current,w.next]),[['06','07','08'],['59','00','01']]);
+  // Verify the visible inner edge of the recessed frame actually surrounds
+  // both full clipped wheel viewports, not merely their central values.
+  const frame=await page.evaluate(()=>{const container=document.querySelector('#previewAlarmForm .alarm-wheels'), r=container.getBoundingClientRect(), css=getComputedStyle(container,'::before'); return {top:r.top+parseFloat(css.top)+parseFloat(css.borderTopWidth), bottom:r.top+parseFloat(css.top)+parseFloat(css.height)-parseFloat(css.borderBottomWidth), shadow:css.boxShadow};});
+  assert.match(frame.shadow,/inset/);
+  for(const w of wheel) assert(w.top>=frame.top-.1 && w.bottom<=frame.bottom+.1,`clipped halves must remain inside frame: ${JSON.stringify({w,frame})}`);
   await page.focus('#alarmMinuteWheel');await page.keyboard.press('ArrowDown');
   assert.equal(await page.$eval('#alarmMinuteWheel',e=>e.getAttribute('aria-valuenow')),'59');
   assert.deepEqual(await page.$$eval('#alarmMinuteWheel span',es=>es.map(e=>e.textContent)),['58','59','00']);
