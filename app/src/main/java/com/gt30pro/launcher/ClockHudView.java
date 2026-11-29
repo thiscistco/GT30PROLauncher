@@ -19,7 +19,9 @@ final class ClockHudView extends View {
     private String value = "00:00:00";
     private long hour;
     private int minute, second;
-    private boolean editorOpen, lineMarker, timerInnerMarker;
+    private boolean editorOpen, lineMarker;
+    private long timerFinish;
+    private String nextAlarm="";
 
     ClockHudView(Context context, AppUi ui, Typeface font) {
         super(context);
@@ -32,11 +34,16 @@ final class ClockHudView extends View {
         int h=time.get(Calendar.HOUR_OF_DAY), m=time.get(Calendar.MINUTE), s=time.get(Calendar.SECOND);
         value=String.format(Locale.US,"%02d:%02d:%02d",h,m,s);
         hour=h; minute=m; second=s;
-        setContentDescription("Jam " + value);
+        setContentDescription("Jam " + value + (nextAlarm.isEmpty() ? "" : ", alarm terdekat " + nextAlarm));
         invalidate();
     }
     void setLineMarker(boolean line) { if(lineMarker!=line) { lineMarker=line; invalidate(); } }
-    void setTimerInnerMarker(boolean enabled) { if(timerInnerMarker!=enabled) { timerInnerMarker=enabled; invalidate(); } }
+    void setTimerFinish(long finish) { if(timerFinish!=finish) { timerFinish=finish; invalidate(); } }
+    void setNextAlarm(long when) {
+        String label="";
+        if(when>0) { Calendar c=Calendar.getInstance(); c.setTimeInMillis(when); label=String.format(Locale.US,"%02d:%02d",c.get(Calendar.HOUR_OF_DAY),c.get(Calendar.MINUTE)); }
+        if(!nextAlarm.equals(label)) { nextAlarm=label; invalidate(); }
+    }
     void setStopwatch(long elapsedMs, boolean paused) {
         long ms=Math.max(0,elapsedMs), totalSeconds=ms/1000;
         value=String.format(Locale.US,"%02d:%02d:%02d.%03d",totalSeconds/3600,(totalSeconds/60)%60,totalSeconds%60,ms%1000);
@@ -83,7 +90,7 @@ final class ClockHudView extends View {
         paint.setColor(accent);
         if(lineMarker) {
             double[] degrees={ClockMarkerGeometry.hourDegrees(hour,minute,second),ClockMarkerGeometry.minuteDegrees(minute,second),ClockMarkerGeometry.secondDegrees(second)};
-            float[] widths={Math.max(.55f*density,size*.004f),Math.max(.9f*density,size*.007f),Math.max(1.25f*density,size*.01f)};
+            float[] widths={Math.max(1.25f*density,size*.01f),Math.max(1.25f*density,size*.01f),Math.max(1.25f*density,size*.01f)};
             paint.setStyle(Paint.Style.STROKE); paint.setStrokeCap(Paint.Cap.ROUND);
             for(int i=0;i<3;i++) {
                 double angle=Math.toRadians(degrees[i]-90); float start=ClockMarkerGeometry.edge(innerRadius,radius,i), end=ClockMarkerGeometry.edge(innerRadius,radius,i+1);
@@ -93,12 +100,14 @@ final class ClockHudView extends View {
             paint.setStyle(Paint.Style.FILL);
         } else {
             double angle=Math.PI*2*second/60-Math.PI/2;
-            paint.setStyle(Paint.Style.FILL); canvas.drawCircle(cx+(float)Math.cos(angle)*radius*.965f,cy+(float)Math.sin(angle)*radius*.965f,Math.max(2f,size*.012f),paint);
+            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Math.max(1.25f*density,size*.01f)); paint.setStrokeCap(Paint.Cap.ROUND);
+            canvas.drawLine(cx+(float)Math.cos(angle)*innerRadius,cy+(float)Math.sin(angle)*innerRadius,
+                    cx+(float)Math.cos(angle)*radius,cy+(float)Math.sin(angle)*radius,paint);
         }
-        // A separate seconds indicator sits wholly inside the inner disc in Timer.
-        // The existing three hour/minute/second segments remain in the annulus.
-        if(timerInnerMarker) {
-            double angle=Math.PI*2*second/60-Math.PI/2;
+        // Absolute finish time is meaningful only while the timer is running.
+        if(timerFinish>0) {
+            Calendar end=Calendar.getInstance(); end.setTimeInMillis(timerFinish);
+            double angle=Math.toRadians(ClockMarkerGeometry.hourDegrees(end.get(Calendar.HOUR_OF_DAY),end.get(Calendar.MINUTE),end.get(Calendar.SECOND))-90);
             float orbit=innerRadius*.955f, markerRadius=innerRadius*.025f;
             paint.setStyle(Paint.Style.FILL); paint.setColor(accent);
             canvas.drawCircle(cx+(float)Math.cos(angle)*orbit,cy+(float)Math.sin(angle)*orbit,markerRadius,paint);
@@ -108,5 +117,10 @@ final class ClockHudView extends View {
         if (width>maxWidth) paint.setTextSize(paint.getTextSize()*maxWidth/width);
         Paint.FontMetrics metrics=paint.getFontMetrics();
         paint.setColor(ink); canvas.drawText(value,cx,cy-(metrics.ascent+metrics.descent)/2f,paint);
+        if(!nextAlarm.isEmpty()) {
+            paint.setTextSize(size*.055f); String label="Alarm "+nextAlarm;
+            float labelWidth=paint.measureText(label); if(labelWidth>maxWidth) paint.setTextSize(paint.getTextSize()*maxWidth/labelWidth);
+            paint.setColor(muted); canvas.drawText(label,cx,cy+size*.095f,paint);
+        }
     }
 }

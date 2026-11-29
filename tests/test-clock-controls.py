@@ -63,7 +63,7 @@ assert "time.className='clock-city-time'" in html and "timeZone:city[1]" in html
 assert html.index("row.appendChild(time);", html.index("var cityBox =")) < html.index("row.appendChild(label);", html.index("var cityBox ="))
 # Feature actions are in the top header; the HUD content has no duplicate title.
 assert 'header.addView(headerActionSlot' in java
-assert 'int panelTop=Math.max(0,Math.min(stage.getHeight(),top))' in java
+assert 'int baseTop=Math.max(0,Math.min(stage.getHeight(),top))' in java
 assert 'headerActionSlot.setVisibility((selected==0 || selected==1 || selected==2)' in java
 assert 'page.addView(tabsScroll,barParams)' in java
 assert 'setFeatureTitle(' not in java and 'clock-feature-header' not in html

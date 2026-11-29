@@ -762,14 +762,14 @@
   .clock-hud-ticks .minor { stroke:var(--app-muted); stroke-width:.72; }
   .clock-hud-marker { fill:var(--app-accent); display:none; }
   .clock-hud-marker-line { stroke:var(--app-accent); stroke-linecap:round; }
-  .clock-hud-hour-marker { stroke-width:.96; }
-  .clock-hud-minute-marker { stroke-width:1.68; }
-  .clock-hud-second-marker { stroke-width:2.4; }
-  #clockPage:has(#clockTabs[data-selected="stopwatch"]) .clock-hud-marker { display:block; }
+  .clock-hud-hour-marker, .clock-hud-minute-marker, .clock-hud-second-marker, .clock-hud-stopwatch-marker { stroke-width:2.4; }
   #clockPage:has(#clockTabs[data-selected="stopwatch"]) .clock-hud-marker-line { display:none; }
+  .clock-hud-stopwatch-marker { stroke:var(--app-accent); stroke-linecap:round; display:none; }
+  #clockPage:has(#clockTabs[data-selected="stopwatch"]) .clock-hud-stopwatch-marker { display:block; }
   .clock-hud-timer-inner-marker { fill:var(--app-accent); display:none; }
-  #clockPage:has(#clockTabs[data-selected="timer"]) .clock-hud-timer-inner-marker { display:block; }
+  #clockPage:has(#clockTabs[data-selected="timer"][data-timer-finish="true"]) .clock-hud-timer-inner-marker { display:block; }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
+  #clockHudNextAlarm { fill:var(--app-muted); font:800 13.2px 'Doto', monospace; }
   .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
   #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:0; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 .7mm; padding:0 .5mm; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:transparent; border:0; box-shadow:none; }
   #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 8.89mm; width:8.89mm; min-width:8.89mm; height:8.89mm; padding:0; border-radius:2.5mm; }
@@ -903,6 +903,10 @@
   .clock-wheel-scroll .alarm-wheels { min-width:34.3mm; }
   .clock-time-row { display:flex; align-items:flex-start; gap:.635mm; box-sizing:border-box; width:max-content; padding:0 1.1mm 1.1mm 0; }
   .stopwatch-actions { width:max(100%, 26.33mm); justify-content:center; padding:0 1.1mm; }
+  /* Stopwatch controls sit outside the scrolling lap viewport, as on Android. */
+  .stopwatch-fixed-actions { position:absolute; z-index:4; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); padding-top:1.27mm; }
+  #previewStopwatchActions[hidden] { display:none; }
+  #clockPage:has(#clockTabs[data-selected="stopwatch"]) .clock-panel-scroll { top:min(calc(min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))) + 10.16mm), calc(100cqh - 1.27mm)); }
   /* Retain the top shadow padding while aligning the plates with the first city row. */
   .timer-actions-scroll { overflow-x:auto; padding:1.1mm 0; margin-top:-1.1mm; }
   .timer-actions { width:max(100%, 25.4mm); justify-content:center; padding:0 1.1mm; }
@@ -1193,11 +1197,13 @@
                       <circle class="clock-hud-face" cx="120" cy="120" r="103.2"/><circle class="clock-hud-inner" cx="120" cy="120" r="78.432"/>
                       <g class="clock-hud-ticks"><line class="major" x1="120.00" y1="33.31" x2="120.00" y2="22.99"/><line class="minor" x1="129.60" y1="28.66" x2="130.14" y2="23.52"/><line class="minor" x1="139.10" y1="30.16" x2="140.17" y2="25.11"/><line class="minor" x1="148.38" y1="32.65" x2="149.98" y2="27.74"/><line class="minor" x1="157.36" y1="36.09" x2="159.46" y2="31.38"/><line class="major" x1="163.34" y1="44.93" x2="168.50" y2="35.99"/><line class="minor" x1="173.99" y1="45.69" x2="177.02" y2="41.52"/><line class="minor" x1="181.46" y1="51.74" x2="184.91" y2="47.91"/><line class="minor" x1="188.26" y1="58.54" x2="192.09" y2="55.09"/><line class="minor" x1="194.31" y1="66.01" x2="198.48" y2="62.98"/><line class="major" x1="195.07" y1="76.66" x2="204.01" y2="71.50"/><line class="minor" x1="203.91" y1="82.64" x2="208.62" y2="80.54"/><line class="minor" x1="207.35" y1="91.62" x2="212.26" y2="90.02"/><line class="minor" x1="209.84" y1="100.90" x2="214.89" y2="99.83"/><line class="minor" x1="211.34" y1="110.40" x2="216.48" y2="109.86"/><line class="major" x1="206.69" y1="120.00" x2="217.01" y2="120.00"/><line class="minor" x1="211.34" y1="129.60" x2="216.48" y2="130.14"/><line class="minor" x1="209.84" y1="139.10" x2="214.89" y2="140.17"/><line class="minor" x1="207.35" y1="148.38" x2="212.26" y2="149.98"/><line class="minor" x1="203.91" y1="157.36" x2="208.62" y2="159.46"/><line class="major" x1="195.07" y1="163.34" x2="204.01" y2="168.50"/><line class="minor" x1="194.31" y1="173.99" x2="198.48" y2="177.02"/><line class="minor" x1="188.26" y1="181.46" x2="192.09" y2="184.91"/><line class="minor" x1="181.46" y1="188.26" x2="184.91" y2="192.09"/><line class="minor" x1="173.99" y1="194.31" x2="177.02" y2="198.48"/><line class="major" x1="163.34" y1="195.07" x2="168.50" y2="204.01"/><line class="minor" x1="157.36" y1="203.91" x2="159.46" y2="208.62"/><line class="minor" x1="148.38" y1="207.35" x2="149.98" y2="212.26"/><line class="minor" x1="139.10" y1="209.84" x2="140.17" y2="214.89"/><line class="minor" x1="129.60" y1="211.34" x2="130.14" y2="216.48"/><line class="major" x1="120.00" y1="206.69" x2="120.00" y2="217.01"/><line class="minor" x1="110.40" y1="211.34" x2="109.86" y2="216.48"/><line class="minor" x1="100.90" y1="209.84" x2="99.83" y2="214.89"/><line class="minor" x1="91.62" y1="207.35" x2="90.02" y2="212.26"/><line class="minor" x1="82.64" y1="203.91" x2="80.54" y2="208.62"/><line class="major" x1="76.66" y1="195.07" x2="71.50" y2="204.01"/><line class="minor" x1="66.01" y1="194.31" x2="62.98" y2="198.48"/><line class="minor" x1="58.54" y1="188.26" x2="55.09" y2="192.09"/><line class="minor" x1="51.74" y1="181.46" x2="47.91" y2="184.91"/><line class="minor" x1="45.69" y1="173.99" x2="41.52" y2="177.02"/><line class="major" x1="44.93" y1="163.34" x2="35.99" y2="168.50"/><line class="minor" x1="36.09" y1="157.36" x2="31.38" y2="159.46"/><line class="minor" x1="32.65" y1="148.38" x2="27.74" y2="149.98"/><line class="minor" x1="30.16" y1="139.10" x2="25.11" y2="140.17"/><line class="minor" x1="28.66" y1="129.60" x2="23.52" y2="130.14"/><line class="major" x1="33.31" y1="120.00" x2="22.99" y2="120.00"/><line class="minor" x1="28.66" y1="110.40" x2="23.52" y2="109.86"/><line class="minor" x1="30.16" y1="100.90" x2="25.11" y2="99.83"/><line class="minor" x1="32.65" y1="91.62" x2="27.74" y2="90.02"/><line class="minor" x1="36.09" y1="82.64" x2="31.38" y2="80.54"/><line class="major" x1="44.93" y1="76.66" x2="35.99" y2="71.50"/><line class="minor" x1="45.69" y1="66.01" x2="41.52" y2="62.98"/><line class="minor" x1="51.74" y1="58.54" x2="47.91" y2="55.09"/><line class="minor" x1="58.54" y1="51.74" x2="55.09" y2="47.91"/><line class="minor" x1="66.01" y1="45.69" x2="62.98" y2="41.52"/><line class="major" x1="76.66" y1="44.93" x2="71.50" y2="35.99"/><line class="minor" x1="82.64" y1="36.09" x2="80.54" y2="31.38"/><line class="minor" x1="91.62" y1="32.65" x2="90.02" y2="27.74"/><line class="minor" x1="100.90" y1="30.16" x2="99.83" y2="25.11"/><line class="minor" x1="110.40" y1="28.66" x2="109.86" y2="23.52"/></g>
                       <g id="clockHudMarker"><circle class="clock-hud-marker" cx="120" cy="20.4" r="2.88"/></g>
+                      <g id="clockHudStopwatchMarker"><line class="clock-hud-stopwatch-marker" x1="120" y1="41.568" x2="120" y2="16.8"/></g>
                       <g id="clockHudTimerInnerMarker"><circle class="clock-hud-timer-inner-marker" cx="120" cy="45.09744" r="1.9608"/></g>
                       <g id="clockHudHourMarker"><line class="clock-hud-marker-line clock-hud-hour-marker" x1="120" y1="41.568" x2="120" y2="33.312"/></g>
                       <g id="clockHudMinuteMarker"><line class="clock-hud-marker-line clock-hud-minute-marker" x1="120" y1="33.312" x2="120" y2="25.056"/></g>
                       <g id="clockHudSecondMarker"><line class="clock-hud-marker-line clock-hud-second-marker" x1="120" y1="25.056" x2="120" y2="16.8"/></g>
                       <text id="clockHudText" x="120" y="120" text-anchor="middle" dominant-baseline="central">00:00:00</text>
+                      <text id="clockHudNextAlarm" x="120" y="142.8" text-anchor="middle" display="none"></text>
                     </svg>
                   </div>
                   <div class="clock-panel-scroll" id="clockPanelScroll">
@@ -1213,9 +1219,11 @@
                   <p class="clock-muted" id="previewTimerMessage">Pratinjau hanya simulasi; alarm berjalan di Android.</p>
                 </div>
                 <div class="clock-section" data-clock-panel="stopwatch" hidden>
-                  <div class="timer-actions-scroll"><div class="clock-time-row stopwatch-actions"><button class="clock-action clock-control clock-compact" id="previewStopwatchStart" type="button" aria-label="Mulai stopwatch" title="Mulai stopwatch"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewLap" type="button" aria-label="Catat lap" title="Catat lap"><span class="calendar-action-icon clock-action-lap" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewReset" type="button" aria-label="Reset stopwatch" title="Reset stopwatch"><span class="calendar-action-icon clock-action-reset" aria-hidden="true"></span></button></div></div>
                   <div id="previewLaps"></div>
                 </div>
+                  </div>
+                  <div class="stopwatch-fixed-actions" id="previewStopwatchActions" hidden>
+                  <div class="timer-actions-scroll"><div class="clock-time-row stopwatch-actions"><button class="clock-action clock-control clock-compact" id="previewStopwatchStart" type="button" aria-label="Mulai stopwatch" title="Mulai stopwatch"><span class="calendar-action-icon clock-action-play" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewLap" type="button" aria-label="Catat lap" title="Catat lap"><span class="calendar-action-icon clock-action-lap" aria-hidden="true"></span></button><button class="clock-action clock-control clock-compact" id="previewReset" type="button" aria-label="Reset stopwatch" title="Reset stopwatch"><span class="calendar-action-icon clock-action-reset" aria-hidden="true"></span></button></div></div>
                   </div>
                   <div class="alarm-form" id="previewAlarmForm" role="group" aria-label="Pengaturan alarm" hidden>
                     <div class="city-chooser-header"><span>Pengaturan alarm</span><button class="clock-action clock-world-choose clock-compact" id="previewEditorDelete" type="button" aria-label="Hapus alarm" title="Hapus alarm" hidden><span class="calendar-action-icon alarm-delete-icon" aria-hidden="true"></span></button><button class="clock-action clock-world-choose clock-compact" id="previewAlarmClose" type="button" aria-label="Tutup pengaturan alarm" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div>
@@ -1616,6 +1624,7 @@
       byId('clockTabs').setAttribute('data-selected',name);
       byId('clockTitle').textContent = {world:'Jam Dunia',alarm:'Alarm',timer:'Timer',stopwatch:'Stopwatch'}[name];
       byId('clockPanelScroll').hidden = false;
+      byId('previewStopwatchActions').hidden = name !== 'stopwatch';
       byId('clockPanelScroll').classList.toggle('alarm-list-scroll',true);
       byId('previewCitiesButton').hidden = name !== 'world';
       byId('previewAddAlarm').hidden = name !== 'alarm';
@@ -1662,10 +1671,17 @@
       var text=byId('clockHudText');
       if(activeClockTab==='stopwatch') { text.setAttribute('textLength','134.16'); text.setAttribute('lengthAdjust','spacingAndGlyphs'); } else { text.removeAttribute('textLength'); text.removeAttribute('lengthAdjust'); }
       text.textContent = value;
-      byId('clockHud').setAttribute('aria-label', description + value);
+      var nextAlarm=0;
+      if(activeClockTab==='alarm' && alarms) alarms.forEach(function(a){ if(a.enabled && a.next>Date.now() && (!nextAlarm || a.next<nextAlarm)) nextAlarm=a.next; });
+      var nextText=byId('clockHudNextAlarm');
+      if(nextAlarm) { var d=new Date(nextAlarm), label=padClock(d.getHours())+':'+padClock(d.getMinutes()); nextText.textContent='Alarm '+label; nextText.removeAttribute('display'); description+=value+', alarm terdekat '+label; }
+      else { nextText.textContent=''; nextText.setAttribute('display','none'); description+=value; }
+      byId('clockHud').setAttribute('aria-label',description);
+      byId('clockTabs').setAttribute('data-timer-finish',String(activeClockTab==='timer' && !!timerEnd && timerEnd>Date.now()));
       function rotate(id,degrees) { byId(id).setAttribute('transform', 'rotate(' + degrees + ' 120 120)'); }
       rotate('clockHudMarker',second*6);
-      rotate('clockHudTimerInnerMarker',second*6);
+      if(timerEnd && timerEnd>Date.now()) { var finish=new Date(timerEnd); rotate('clockHudTimerInnerMarker',((finish.getHours()%12)+finish.getMinutes()/60+finish.getSeconds()/3600)*30); }
+      rotate('clockHudStopwatchMarker',second*6);
       rotate('clockHudHourMarker',((hour%12)+minute/60+second/3600)*30);
       rotate('clockHudMinuteMarker',(minute+second/60)*6);
       rotate('clockHudSecondMarker',second*6);
@@ -1774,14 +1790,14 @@
     byId('previewAlarmClose').addEventListener('click', function () { byId('previewAlarmForm').hidden = true; byId('previewAddAlarm').focus(); });
     byId('previewEditorDelete').addEventListener('click', function () { if(editingAlarm) requestAlarmDelete(editingAlarm,this); });
     byId('previewSoundButton').addEventListener('click', function () { soundEnabled=!soundEnabled; updateSoundButton(); });
-    var alarms = [], infoAlarm=null, modalAnchor=null, pendingDelete=null;
+    var alarms = [], infoAlarm=null, modalAnchor=null, pendingDelete=null, pendingClockAction=null;
     function placeAlarmModal(overlay) {
       var page=byId('clockPage').getBoundingClientRect(), panel=byId('clockPanelScroll').getBoundingClientRect();
       var area=overlay.querySelector('.alarm-modal-area');
       area.style.left=(panel.left-page.left)+'px'; area.style.top=(panel.top-page.top)+'px'; area.style.width=panel.width+'px'; area.style.height=panel.height+'px';
     }
     function closeAlarmModal(overlay,restore) {
-      overlay.hidden=true; infoAlarm=null; pendingDelete=null;
+      overlay.hidden=true; infoAlarm=null; pendingDelete=null; pendingClockAction=null;
       if(restore && modalAnchor && modalAnchor.isConnected) modalAnchor.focus(); modalAnchor=null;
     }
     function showAlarmModal(overlay,anchor,focus) {
@@ -1801,12 +1817,17 @@
     }
     byId('previewAlarmInfoClose').addEventListener('click',function(){closeAlarmModal(byId('previewAlarmInfoOverlay'),true);});
     function requestAlarmDelete(alarm,anchor) {
-      pendingDelete=alarm; byId('previewAlarmConfirmText').textContent='Alarm '+alarm.time+' akan dihapus.';
+      pendingDelete=alarm; pendingClockAction=null; byId('previewAlarmConfirmTitle').textContent='Hapus alarm ini?'; byId('previewAlarmDeleteConfirm').textContent='Hapus'; byId('previewAlarmConfirmText').textContent='Alarm '+alarm.time+' akan dihapus.';
+      showAlarmModal(byId('previewAlarmConfirmOverlay'),anchor,byId('previewAlarmDeleteCancel'));
+    }
+    function requestClockConfirm(title,text,action,anchor,run) {
+      pendingDelete=null; pendingClockAction=run; byId('previewAlarmConfirmTitle').textContent=title; byId('previewAlarmConfirmText').textContent=text; byId('previewAlarmDeleteConfirm').textContent=action;
       showAlarmModal(byId('previewAlarmConfirmOverlay'),anchor,byId('previewAlarmDeleteCancel'));
     }
     byId('previewAlarmDeleteCancel').addEventListener('click',function(){closeAlarmModal(byId('previewAlarmConfirmOverlay'),true);});
     byId('previewAlarmDeleteConfirm').addEventListener('click',function(){
-      var alarm=pendingDelete, index=alarms.indexOf(alarm); closeAlarmModal(byId('previewAlarmConfirmOverlay'),false);
+      var run=pendingClockAction, alarm=pendingDelete, index=alarms.indexOf(alarm); closeAlarmModal(byId('previewAlarmConfirmOverlay'),false);
+      if(run) { run(); return; }
       if(index<0) return; alarms.splice(index,1);
       if(editingAlarm===alarm) { editingAlarm=null; byId('previewAlarmForm').hidden=true; }
       renderAlarms(); byId('previewAddAlarm').focus();
@@ -1833,7 +1854,7 @@
         }
         if (alarm.countdown) { alarm.countdown.textContent=alarm.enabled ? previewCountdown(alarm.next,now) : '—'; alarm.countdown.title=alarm.countdown.textContent; }
       });
-      updateAlarmInfo();
+      updateAlarmInfo(); if(activeClockTab==='alarm') updateHud();
     }
     byId('previewSaveAlarm').addEventListener('click', function () {
       var time = byId('previewAlarmTime').value;
@@ -1847,7 +1868,7 @@
     });
     function renderAlarms() {
       var list = byId('previewAlarms'); list.textContent = '';
-      if (!alarms.length) { list.textContent = 'Belum ada alarm. Tambahkan pengingat pertama.'; return; }
+      if (!alarms.length) { list.textContent = 'Belum ada alarm. Tambahkan pengingat pertama.'; if(activeClockTab==='alarm') updateHud(); return; }
       alarms.forEach(function (alarm, i) {
         var card = document.createElement('div'); card.className = 'clock-entry alarm-card';
         var scroller=document.createElement('div'); scroller.className='alarm-card-scroll'; var row=document.createElement('div'); row.className='alarm-card-content'; card.appendChild(scroller); scroller.appendChild(row);
@@ -1937,32 +1958,40 @@
       var b=byId('previewTimerStart'), label=timerEnd?'Jeda timer':timerPaused?'Lanjutkan timer':'Mulai timer';
       b.setAttribute('aria-label',label); b.title=label; b.querySelector('span').className='calendar-action-icon clock-action-'+(timerEnd?'pause':'play');
     }
+    var editingTimer=null;
     function closeTimerEditor() { byId('previewTimerForm').hidden=true; byId('previewTimerAdd').focus(); }
-    byId('previewTimerAdd').addEventListener('click',function(){
-      byId('previewTimerName').value=''; byId('previewTimerEditorMessage').textContent='';
-      [['timerHours','timerHourWheel'],['timerMinutes','timerMinuteWheel'],['timerSeconds','timerSecondWheel']].forEach(function(pair){byId(pair[0]).value='0';byId(pair[1])._refreshTimer();});
+    function openTimerEditor(item) {
+      if(item && (timerEnd || timerPaused) && item.id===selectedTimerId) { byId('previewTimerMessage').textContent='Hentikan timer sebelum mengubahnya.'; return; }
+      editingTimer=item || null; byId('previewTimerName').value=item ? item.name : ''; byId('previewTimerEditorMessage').textContent='';
+      var duration=item ? item.seconds : 0;
+      [['timerHours','timerHourWheel',Math.floor(duration/3600)],['timerMinutes','timerMinuteWheel',Math.floor(duration/60)%60],['timerSeconds','timerSecondWheel',duration%60]].forEach(function(pair){byId(pair[0]).value=String(pair[2]);byId(pair[1])._refreshTimer();});
       byId('previewTimerForm').hidden=false;byId('previewTimerForm').querySelector('.alarm-editor-scroll').scrollTop=0;byId('previewTimerClose').focus();
-    });
+    }
+    byId('previewTimerAdd').addEventListener('click',function(){openTimerEditor(null);});
     byId('previewTimerClose').addEventListener('click',closeTimerEditor); byId('previewTimerEditorCancel').addEventListener('click',closeTimerEditor);
     byId('previewTimerSave').addEventListener('click',function(){
       var seconds=Number(byId('timerHours').value)*3600+Number(byId('timerMinutes').value)*60+Number(byId('timerSeconds').value);
       if(!seconds) { byId('previewTimerEditorMessage').textContent='Pilih durasi timer.'; return; }
-      var name=byId('previewTimerName').value.trim() || 'Timer'; timerPresets.push({id:newTimerId(),name:name,seconds:seconds}); saveTimerPresets(); renderTimerPresets(); closeTimerEditor(); byId('previewTimerMessage').textContent='Timer disimpan; pilih dari daftar untuk memulai.';
+      var name=byId('previewTimerName').value.trim() || 'Timer';
+      if(editingTimer) { editingTimer.name=name; editingTimer.seconds=seconds; } else timerPresets.push({id:newTimerId(),name:name,seconds:seconds});
+      saveTimerPresets(); renderTimerPresets(); closeTimerEditor(); byId('previewTimerMessage').textContent='Timer disimpan; pilih dari daftar untuk memulai.';
     });
     function renderTimerPresets() {
       var list=byId('previewTimerPresets'); list.textContent='';
       if(!timerPresets.length) list.textContent='Belum ada timer. Tambahkan timer pertama.';
       timerPresets.forEach(function(item,index) {
-        var row=document.createElement('div'); row.className='alarm-card timer-preset';
+        var row=document.createElement('div'); row.className='clock-entry alarm-card timer-preset';
         var scroll=document.createElement('div');scroll.className='alarm-card-scroll'; var inner=document.createElement('div');inner.className='alarm-card-content';
-        var select=document.createElement('button'); select.type='button'; select.className='timer-preset-select'; select.setAttribute('aria-pressed',String(item.id===selectedTimerId)); select.setAttribute('aria-label','Pilih timer '+item.name+' '+format(item.seconds*1000,false));
-        var duration=document.createElement('span');duration.textContent=format(item.seconds*1000,false)+(item.id===selectedTimerId?'  ✓':'');select.appendChild(duration);
-        var name=document.createElement('span');name.className='timer-preset-name';name.textContent=item.name;select.appendChild(name);
-        select.addEventListener('click',function(){ if(timerEnd || timerPaused) { byId('previewTimerMessage').textContent='Hentikan timer sebelum memilih durasi lain.'; return; } selectedTimerId=item.id; saveTimerPresets(); renderTimerPresets(); byId('previewTimerMessage').textContent='Timer dipilih; tekan Play untuk memulai.'; });
-        var remove=document.createElement('button'); remove.type='button'; remove.className='clock-action clock-control clock-compact'; remove.setAttribute('aria-label','Hapus timer '+item.name); remove.title='Hapus timer';
-        var icon=document.createElement('span'); icon.className='calendar-action-icon calendar-cancel-icon'; icon.setAttribute('aria-hidden','true'); remove.appendChild(icon);
-        remove.addEventListener('click',function(){if(!window.confirm('Hapus timer '+item.name+'?'))return;timerPresets.splice(index,1);if(selectedTimerId===item.id)selectedTimerId='';saveTimerPresets();renderTimerPresets();});
-        inner.appendChild(select); inner.appendChild(remove);scroll.appendChild(inner);row.appendChild(scroll);list.appendChild(row);
+        var details=document.createElement('div');details.className='alarm-card-details';
+        var edit=document.createElement('button'); edit.type='button'; edit.className='alarm-card-time timer-preset-edit'; edit.setAttribute('aria-label','Ubah timer '+item.name+' '+format(item.seconds*1000,false)); edit.textContent=format(item.seconds*1000,false); edit.addEventListener('click',function(){openTimerEditor(item)}); details.appendChild(edit);
+        var name=document.createElement('span');name.className='timer-preset-name';name.textContent=item.name;details.appendChild(name);inner.appendChild(details);
+        var toggle=document.createElement('label'), checkbox=document.createElement('input'),track=document.createElement('span'); toggle.className='alarm-card-switch'; checkbox.type='checkbox'; checkbox.setAttribute('role','switch'); checkbox.setAttribute('aria-label','Pilih timer '+item.name); checkbox.checked=item.id===selectedTimerId; track.className='alarm-switch-track';track.setAttribute('aria-hidden','true');
+        checkbox.addEventListener('change',function(){ if(timerEnd || timerPaused) { checkbox.checked=item.id===selectedTimerId; byId('previewTimerMessage').textContent='Hentikan timer sebelum mengubah pilihan.'; return; } selectedTimerId=checkbox.checked?item.id:''; saveTimerPresets(); renderTimerPresets(); byId('previewTimerMessage').textContent=selectedTimerId?'Timer dipilih; tekan Play untuk memulai.':'Pilihan timer dibatalkan.'; });
+        toggle.appendChild(checkbox);toggle.appendChild(track);inner.appendChild(toggle);
+        var remove=document.createElement('button');remove.type='button';remove.className='clock-action clock-compact alarm-delete';remove.setAttribute('aria-label','Hapus timer '+item.name);remove.title='Hapus timer '+item.name;
+        var icon=document.createElement('span');icon.className='calendar-action-icon alarm-delete-icon';icon.setAttribute('aria-hidden','true');remove.appendChild(icon);
+        remove.addEventListener('click',function(){if((timerEnd || timerPaused) && item.id===selectedTimerId) {byId('previewTimerMessage').textContent='Hentikan timer sebelum menghapusnya.';return;}requestClockConfirm('Hapus timer ini?','Timer '+item.name+' akan dihapus.','Hapus',remove,function(){timerPresets.splice(timerPresets.indexOf(item),1);if(selectedTimerId===item.id)selectedTimerId='';saveTimerPresets();renderTimerPresets();byId('previewTimerAdd').focus();});});
+        inner.appendChild(remove);scroll.appendChild(inner);row.appendChild(scroll);list.appendChild(row);
       });
     }
     byId('previewTimerStart').addEventListener('click', function () {
@@ -1971,7 +2000,7 @@
       if(!remaining) { byId('previewTimerMessage').textContent='Pilih timer dari daftar.'; return; }
       timerEnd=Date.now()+remaining;timerPaused=0;timerDone=false;timerHud=true;updateTimerButton();updateHud();byId('previewTimerMessage').textContent='Timer simulasi berjalan di preview.';
     });
-    byId('previewTimerCancel').addEventListener('click', function () { timerEnd=0;timerPaused=0;timerHud=false;updateTimerButton();updateHud();byId('previewTimerMessage').textContent='Timer dibatalkan.'; });
+    byId('previewTimerCancel').addEventListener('click', function () { requestClockConfirm('Hentikan timer ini?','Timer akan dihentikan.','Hentikan',this,function(){timerEnd=0;timerPaused=0;timerHud=false;updateTimerButton();updateHud();byId('previewTimerMessage').textContent='Timer dibatalkan.';byId('previewTimerCancel').focus();}); });
     renderTimerPresets();
     var elapsed = 0, started = 0, running = false, laps = [];
     function current() { return elapsed + (running ? performance.now() - started : 0); }
@@ -1989,7 +2018,7 @@
         var duration=document.createElement('span'); duration.className='stopwatch-lap-time'; duration.textContent=pair[1]; line.appendChild(duration); row.appendChild(line);
       }); byId('previewLaps').appendChild(row);
     });
-    byId('previewReset').addEventListener('click', function () { elapsed = 0; running = false; laps = []; byId('previewLaps').textContent = ''; updateStopwatchButton(); updateHud(); });
+    byId('previewReset').addEventListener('click', function () { requestClockConfirm('Reset stopwatch?','Waktu dan semua lap akan dihapus.','Reset',this,function(){elapsed=0;running=false;laps=[];byId('previewLaps').textContent='';updateStopwatchButton();updateHud();byId('previewReset').focus();}); });
     setInterval(function () {
       var remaining = timerEnd ? Math.max(0, timerEnd-Date.now()) : timerPaused;
       if(activeClockTab==='timer' && timerHud) updateHud();

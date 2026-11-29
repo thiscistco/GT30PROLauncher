@@ -57,6 +57,8 @@
             android:label="@string/clock_app_name"
             android:exported="false" />
 
+        <activity android:name=".ClockDismissConfirmActivity" android:exported="false" android:excludeFromRecents="true" />
+
         <activity
             android:name=".CalendarActivity"
             android:exported="false" />

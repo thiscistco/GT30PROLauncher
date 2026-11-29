@@ -9,7 +9,7 @@ try {
  const page=await browser.newPage();
  for(const [width,height] of [[320,720],[600,900],[1100,1000]]) for(const theme of ['light','dark']) {
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await page.setViewport({width,height});
-  await page.goto(pathToFileURL(resolve('preview/index.html')).href);await page.evaluate(()=>document.fonts.ready);
+  await page.goto(pathToFileURL(resolve('preview/index.html')).href);await page.evaluate(()=>{localStorage.removeItem('clock_timer_presets');localStorage.removeItem('clock_timer_selected');location.reload()});await page.waitForSelector('#clockLed');await page.evaluate(()=>document.fonts.ready);
   await page.evaluate(theme=>{document.getElementById('clockPage').dataset.theme=theme;document.getElementById('clockLed').click();document.querySelector('[data-clock-tab=alarm]').click();document.getElementById('previewAddAlarm').click();},theme);
   const alarmHeight=await page.$eval('#alarmHourWheel',e=>e.getBoundingClientRect().height);
   const measureFrame=async selector=>page.$eval(selector,e=>{const r=e.getBoundingClientRect(),css=getComputedStyle(e,'::before');return {height:parseFloat(css.height),top:r.top+parseFloat(css.top)+parseFloat(css.borderTopWidth),bottom:r.top+parseFloat(css.top)+parseFloat(css.height)-parseFloat(css.borderBottomWidth),shadow:css.boxShadow,background:css.backgroundColor,border:css.borderColor};});
@@ -46,10 +46,10 @@ try {
   await page.focus('#timerMinuteWheel');await page.keyboard.press('ArrowDown');assert.equal(await page.$eval('#timerMinutes',e=>e.value),'59');await page.keyboard.press('ArrowUp');
   await page.focus('#timerSecondWheel');await page.keyboard.press('ArrowUp');await page.keyboard.press('ArrowUp');
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>!document.getElementById('timerSecondWheel')._frame,{timeout:2000});assert.deepEqual(await page.$$eval('#timerSecondWheel span',es=>es.map(x=>x.textContent)),['02','03','04']);
-  await page.click('#previewTimerSave');await page.click('.timer-preset-select');
+  await page.click('#previewTimerSave');await page.click('.timer-preset input[role=switch]');
   await page.click('#previewTimerStart');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Jeda timer');await page.click('#previewTimerStart');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Lanjutkan timer');
-  await page.evaluate(()=>{document.querySelector('[data-clock-tab=world]').click();document.querySelector('[data-clock-tab=timer]').click();});assert.equal(await page.$eval('.timer-preset-select',e=>e.getAttribute('aria-pressed')),'true');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Lanjutkan timer');
-  await page.click('#previewTimerStart');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Jeda timer');await page.click('#previewTimerCancel');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Mulai timer');
+  await page.evaluate(()=>{document.querySelector('[data-clock-tab=world]').click();document.querySelector('[data-clock-tab=timer]').click();});assert.equal(await page.$eval('.timer-preset input[role=switch]',e=>String(e.checked)),'true');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Lanjutkan timer');
+  await page.click('#previewTimerStart');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Jeda timer');await page.click('#previewTimerCancel');await page.click('#previewAlarmDeleteConfirm');assert.equal(await page.$eval('#previewTimerStart',e=>e.getAttribute('aria-label')),'Mulai timer');
  }
  console.log('Chromium: alarm/timer wheel geometry, slow/fast gestures, cancellation, wrap, animation and timer lifecycle');
 } finally {await browser.close();}

@@ -63,13 +63,17 @@ public class ClockAlertReceiver extends BroadcastReceiver {
         if (vibrate) channel.setVibrationPattern(new long[]{0, 500, 500});
         nm.createNotificationChannel(channel);
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, ClockActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent confirmStop = new Intent(c, ClockDismissConfirmActivity.class).putExtra("id",id)
+                .setData(Uri.parse("gt30clock://confirm-stop/" + id))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | Intent.FLAG_ACTIVITY_NO_HISTORY);
+        PendingIntent confirmStopPi=PendingIntent.getActivity(c,id,confirmStop,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = new Notification.Builder(c, channelId)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle(timer ? "Timer selesai" : "Alarm")
                 .setContentText(timer ? "Waktu yang ditentukan telah habis." : "Waktunya bangun atau mengingatkan Anda.")
                 .setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX)
                 .setContentIntent(open).setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Hentikan", ClockAlarms.broadcast(c, ClockAlarms.DISMISS, id)).build());
+                .addAction(new Notification.Action.Builder(null, "Hentikan", confirmStopPi).build());
         if (!timer) builder.addAction(new Notification.Action.Builder(null, "Tunda 10 menit", ClockAlarms.broadcast(c, ClockAlarms.SNOOZE, id)).build());
         Notification n = builder.build();
         n.flags |= Notification.FLAG_INSISTENT;

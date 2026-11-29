@@ -13,7 +13,7 @@ assert 'page.addView(tabsScroll,barParams)' in clock and 'stage.addView(tabsScro
 assert 'panelParams.bottomMargin=dp(16)' in clock and 'stage.addOnLayoutChangeListener' in clock
 assert 'ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true)' in clock
 assert 'hud.setEditorOpen(true)' in clock
-assert 'panelParams.topMargin=panelTop' in clock and 'int panelTop=Math.max(0,Math.min(stage.getHeight(),top))' in clock
+assert 'panelParams.topMargin=panelTop' in clock and 'int baseTop=Math.max(0,Math.min(stage.getHeight(),top))' in clock
 assert 'panelScroll.setVisibility(View.VISIBLE)' in clock and 'else if (tab != 1) showTab(1); else super.onBackPressed();' in clock
 assert 'hud.setTime(Calendar.getInstance())' in clock and 'second != lastHudSecond' in clock
 assert 'handler.removeCallbacks(tick)' in clock and 'lastHudSecond=-1' in clock
@@ -32,7 +32,7 @@ assert 'container-type:size' in html and '100cqh - 62.7mm' in html
 assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start' in html
 assert 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html
 assert 'stopwatchRow.setGravity(Gravity.CENTER)' in clock and 'timerRow.setGravity(Gravity.CENTER)' in clock and 'hud.setStopwatch(stopwatchMs,!swRunning)' in clock
-assert 'setContentDescription("Jam " + value)' in hud
+assert 'setContentDescription("Jam " + value +' in hud
 assert 'ClockAlarms.schedule' in clock and 'timer_draft' in clock and 'saveStopwatch()' in clock
 # The outer well is recessed, the inner disc is raised, and each theme supplies shadow colors.
 assert hud.index('radius,card,dark,true,density,true,null)') < hud.index('innerRadius,card,dark,false,density,true,null)')

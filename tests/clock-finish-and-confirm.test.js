@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('assert');const dir='app/src/main/java/com/gt30pro/launcher/';
+const clock=fs.readFileSync(dir+'ClockActivity.java','utf8'),hud=fs.readFileSync(dir+'ClockHudView.java','utf8'),receiver=fs.readFileSync(dir+'ClockAlertReceiver.java','utf8'),confirm=fs.readFileSync(dir+'ClockDismissConfirmActivity.java','utf8'),manifest=fs.readFileSync('app/src/main/AndroidManifest.xml','utf8');
+assert(clock.includes('hud.setNextAlarm(nearestAlarm(now))'));
+for(const token of ['a.optBoolean("enabled",false)?ClockAlarms.nextTime(a,now):0','p.getLong("snooze_"+a.optInt("id"),0)','when<nearest']) assert(clock.includes(token),token);
+assert(hud.includes('String label="Alarm "+nextAlarm') && hud.includes('alarm terdekat '));
+assert(clock.includes('hud.setTimerFinish(tab==2 && running ? end : 0)'));
+assert(hud.includes('end.setTimeInMillis(timerFinish)') && hud.includes('ClockMarkerGeometry.hourDegrees(end.get(Calendar.HOUR_OF_DAY),end.get(Calendar.MINUTE),end.get(Calendar.SECOND))'));
+assert(hud.includes('float[] widths={Math.max(1.25f*density,size*.01f),Math.max(1.25f*density,size*.01f),Math.max(1.25f*density,size*.01f)}'));
+assert(hud.includes('Math.cos(angle)*innerRadius') && hud.includes('Math.cos(angle)*radius'));
+assert(clock.includes('stage.addView(actionsScroll,new FrameLayout.LayoutParams(-1,dp(48)))') && clock.includes('baseTop+(tab==3?dp(60):0)') && clock.includes('stage.removeView(stopwatchActions)'));
+assert(clock.includes('choice.setOnCheckedChangeListener((v,checked)->setTimerSelection(id,checked))') && clock.includes('time.setOnClickListener(v->editTimer(item))'));
+assert(clock.includes('confirmClockAction("Hentikan timer ini?"') && clock.includes('confirmClockAction("Reset stopwatch dan hapus semua lap?"'));
+assert(receiver.includes('ClockDismissConfirmActivity.class') && receiver.includes('"Hentikan", confirmStopPi'));assert(confirm.includes('setNegativeButton("Batal",(d,w)->finish())') && confirm.includes('setPositiveButton("Hentikan"') && confirm.includes('manager.cancel('));
+assert(manifest.includes('android:name=".ClockDismissConfirmActivity" android:exported="false"'));
+console.log('Native nearest alarm, absolute finish marker, fixed controls, single timer selection and confirmations OK');

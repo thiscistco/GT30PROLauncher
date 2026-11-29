@@ -6,7 +6,7 @@ assert(java.includes('content.setPadding(0, dp(8), 0, dp(20)); panelScroll.addVi
 assert(java.includes('content.addView(worldList)') && java.includes('worldList.addView(row,new LinearLayout.LayoutParams(-1,-2))'));
 assert(java.includes('row.setMinimumHeight(dp(64)); soft(row,ui.card,true,true)'));
 assert(java.includes('stopwatchRow.setGravity(Gravity.CENTER)') && java.includes('stopwatchRow.setMinimumWidth(dp(144))'));
-assert(java.includes('actionsScroll.addView(stopwatchRow); content.addView(actionsScroll,new LinearLayout.LayoutParams(-1,dp(48)))'));
+assert(java.includes('stopwatchActions=actionsScroll; stage.addView(actionsScroll,new FrameLayout.LayoutParams(-1,dp(48)))'));
 assert(!java.includes('stopwatchDisplay'));
 assert(java.includes('wheelScroll.addView(frame); alarmEditor.addView(wheelScroll)'));
 assert(html.includes('.timer-actions-scroll { overflow-x:auto; padding:1.1mm 0; margin-top:-1.1mm; }'));
