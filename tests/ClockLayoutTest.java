@@ -16,7 +16,10 @@ public class ClockLayoutTest {
         if(ClockLayout.contentInset(400,0,1,8)!=136) throw new AssertionError("short-screen fallback");
         if(ClockLayout.contentInset(100,0,1,5)!=5) throw new AssertionError("width cap");
         if(ClockLayout.contentInset(800,600,2,16)!=142) throw new AssertionError("density scaling");
-        // The chooser remains inside the HUD, even on short or narrow layouts.
+        // Visible overlay surface includes its drawable's 4dp inset and tracks the circle.
+        if(ClockLayout.overlayInset(71,1)!=67 || ClockLayout.overlayInset(142,2)!=134) throw new AssertionError("overlay circle edge");
+        if(ClockLayout.overlayInset(2,1)!=0 || ClockLayout.overlayInset(0,1)!=0) throw new AssertionError("overlay bounded");
+        // The chooser bottom remains inside the HUD, even on short or narrow layouts.
         if(ClockLayout.chooserInset(400,700,1,8)!=16) throw new AssertionError("chooser inset");
         if(ClockLayout.chooserInset(800,1000,2,16)!=32) throw new AssertionError("chooser density");
         if(ClockLayout.chooserInset(40,50,1,2)!=10) throw new AssertionError("chooser small window");

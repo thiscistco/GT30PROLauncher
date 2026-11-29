@@ -184,14 +184,16 @@ public class ClockActivity extends SwipeBackActivity {
             panelParams.topMargin=panelTop; panelParams.leftMargin=inset; panelParams.rightMargin=inset; panelScroll.setLayoutParams(panelParams);
         }
         if(cityChooser!=null) {
-            int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
+            int margin=ClockLayout.overlayInset(inset,density);
+            int bottom=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
             FrameLayout.LayoutParams chooserParams=(FrameLayout.LayoutParams)cityChooser.getLayoutParams();
-            if(chooserParams.leftMargin!=margin || chooserParams.topMargin!=panelTop || chooserParams.bottomMargin!=margin) { chooserParams.setMargins(margin,panelTop,margin,margin); cityChooser.setLayoutParams(chooserParams); }
+            if(chooserParams.leftMargin!=margin || chooserParams.rightMargin!=margin || chooserParams.topMargin!=panelTop || chooserParams.bottomMargin!=bottom) { chooserParams.setMargins(margin,panelTop,margin,bottom); cityChooser.setLayoutParams(chooserParams); }
         }
         if(alarmOverlay!=null) {
-            int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
+            int margin=ClockLayout.overlayInset(inset,density);
+            int bottom=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
             FrameLayout.LayoutParams editorParams=(FrameLayout.LayoutParams)alarmOverlay.getLayoutParams();
-            if(editorParams.leftMargin!=margin || editorParams.topMargin!=panelTop || editorParams.bottomMargin!=margin) { editorParams.setMargins(margin,panelTop,margin,margin); alarmOverlay.setLayoutParams(editorParams); }
+            if(editorParams.leftMargin!=margin || editorParams.rightMargin!=margin || editorParams.topMargin!=panelTop || editorParams.bottomMargin!=bottom) { editorParams.setMargins(margin,panelTop,margin,bottom); alarmOverlay.setLayoutParams(editorParams); }
         }
     }
     /** Align the FAB right edge to the HUD frame, and the navigation to the FAB center. */
@@ -347,14 +349,17 @@ public class ClockActivity extends SwipeBackActivity {
 
         // Same stage bounds as the city chooser; editor remains scrollable on small screens.
         alarmOverlay=new FrameLayout(this); soft(alarmOverlay,ui.card,false,true); alarmOverlay.setClickable(true); alarmOverlay.setVisibility(View.GONE);
-        int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density));
+        float density=getResources().getDisplayMetrics().density;
+        float frameGap=ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density);
+        int inset=ClockLayout.contentInset(stage.getWidth(),ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true),density,frameGap);
+        int margin=ClockLayout.overlayInset(inset,density);
+        int bottom=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,frameGap);
         FrameLayout.LayoutParams overlayParams=new FrameLayout.LayoutParams(-1,-1);
         int chooserTop=((FrameLayout.LayoutParams)panelScroll.getLayoutParams()).topMargin;
-        overlayParams.setMargins(margin,chooserTop,margin,margin); stage.addView(alarmOverlay,overlayParams);
+        overlayParams.setMargins(margin,chooserTop,margin,bottom); stage.addView(alarmOverlay,overlayParams);
         alarmEditorScroll=new ScrollView(this); alarmEditorScroll.setFillViewport(false);
         FrameLayout.LayoutParams editorScrollParams=new FrameLayout.LayoutParams(-1,-1); editorScrollParams.setMargins(dp(8),dp(64),dp(8),dp(8)); alarmOverlay.addView(alarmEditorScroll,editorScrollParams);
-        HorizontalScrollView editorScroll=new HorizontalScrollView(this); editorScroll.setFillViewport(true); editorScroll.setHorizontalScrollBarEnabled(true); editorScroll.setScrollbarFadingEnabled(false);
-        alarmEditor=new LinearLayout(this); alarmEditor.setOrientation(LinearLayout.VERTICAL); alarmEditor.setVisibility(View.GONE); editorScroll.addView(alarmEditor); alarmEditorScroll.addView(editorScroll);
+        alarmEditor=new LinearLayout(this); alarmEditor.setOrientation(LinearLayout.VERTICAL); alarmEditor.setVisibility(View.GONE); alarmEditorScroll.addView(alarmEditor);
         TextView editorTitle=text("Pengaturan alarm",16,ui.ink); editorTitle.setGravity(Gravity.CENTER_VERTICAL); editorTitle.setSingleLine(true); editorTitle.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams titleParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); titleParams.leftMargin=dp(20); titleParams.rightMargin=dp(64); titleParams.topMargin=dp(8); alarmOverlay.addView(editorTitle,titleParams);
         alarmCloseButton=alarmOption(R.drawable.ic_calendar_cancel,"Tutup pengaturan alarm",this::closeAlarmEditor); compactFeatureButton(alarmCloseButton);
@@ -449,7 +454,7 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private void updateSoundDescription() {
         if (soundButton==null) return;
-        String description="Nada alarm: " + soundName(editingSound);
+        String description=editingSound.isEmpty() ? "Nada alarm tidak aktif, hening" : "Nada alarm aktif";
         soundButton.setContentDescription(description); soundButton.setTooltipText(description);
         soundButton.setSelected(!editingSound.isEmpty()); soundButton.setColorFilter(ui.ink);
     }
@@ -477,7 +482,15 @@ public class ClockActivity extends SwipeBackActivity {
         hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
         TextView timeLabel=text("Waktu",13,AMBER); row.addView(timeLabel,new LinearLayout.LayoutParams(0,dp(48),1));
-        soundButton=alarmOption(R.drawable.ic_alarm_sound,"Nada alarm",() -> pickSound()); compactFeatureButton(soundButton);
+        soundButton=alarmOption(R.drawable.ic_alarm_sound,"Nada alarm",() -> {
+            editingSound=editingSound.isEmpty() ? Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : "";
+            updateSoundDescription();
+        }); compactFeatureButton(soundButton);
+        soundButton.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host,info); info.setCheckable(true); info.setChecked(!editingSound.isEmpty());
+            }
+        });
         LinearLayout.LayoutParams soundParams=new LinearLayout.LayoutParams(dp(48),dp(48)); soundParams.leftMargin=dp(4); row.addView(soundButton,soundParams); updateSoundDescription();
         ImageButton vibration=alarmOption(R.drawable.ic_alarm_vibrate,"Getar",() -> {}); compactFeatureButton(vibration);
         Runnable updateVibrate=() -> { vibration.setSelected(vibrate[0]); vibration.setColorFilter(ui.ink); vibration.setContentDescription("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); vibration.setTooltipText("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); };
@@ -495,10 +508,30 @@ public class ClockActivity extends SwipeBackActivity {
         LinearLayout dayRow=new LinearLayout(this); dayRow.setOrientation(LinearLayout.HORIZONTAL); dayRow.setGravity(Gravity.CENTER);
         final int[] order={1,2,3,4,5,6,0};
         for (int day : order) {
-            TextView chip=text(DAYS[day],11,AMBER); chip.setGravity(Gravity.CENTER); chip.setMinHeight(dp(48)); compactSurface(chip); chip.setTextColor(ui.ink); chip.setSingleLine(true); chip.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-            Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; chip.setSelected(selected); chip.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
-            chip.setOnClickListener(v -> { days[0]^=1<<day; refresh.run(); }); refresh.run();
-            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); if (day!=1) params.leftMargin=dp(2); dayRow.addView(chip,params);
+            // Keep a full-height tap slot while limiting the visible plate to the label.
+            FrameLayout daySlot=new FrameLayout(this); daySlot.setFocusable(true);
+            daySlot.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host,info); info.setCheckable(true); info.setChecked((days[0] & (1<<day))!=0);
+                }
+            });
+            TextView chip=text(DAYS[day],11,ui.ink); chip.setGravity(Gravity.CENTER); chip.setSingleLine(true);
+            chip.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); chip.setDuplicateParentStateEnabled(true);
+            daySlot.addView(chip,new FrameLayout.LayoutParams(dp(36),dp(36),Gravity.CENTER));
+            daySlot.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
+                int width=Math.min(dp(36),Math.max(0,r-l));
+                if(chip.getLayoutParams().width!=width) { chip.getLayoutParams().width=width; chip.requestLayout(); }
+            });
+            Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; soft(chip,ui.control,selected,true); daySlot.setSelected(selected); daySlot.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
+            daySlot.setOnClickListener(v -> { days[0]^=1<<day; refresh.run(); });
+            daySlot.setOnFocusChangeListener((v,focused) -> {
+                GradientDrawable focus=null;
+                if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(8)); focus.setStroke(dp(2),ui.ink); }
+                chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(4)));
+            });
+            refresh.run();
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); dayRow.addView(daySlot,params);
         }
         alarmEditor.addView(dayRow,new LinearLayout.LayoutParams(-1,dp(48))); addSpace(alarmEditor,8);
         LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.END);
@@ -523,7 +556,10 @@ public class ClockActivity extends SwipeBackActivity {
             LinearLayout.LayoutParams deleteParams=new LinearLayout.LayoutParams(dp(48),dp(48)); deleteParams.leftMargin=dp(8);
             actions.addView(alarmOption(R.drawable.ic_alarm_delete,"Hapus alarm",() -> deleteAlarm(existing)),deleteParams);
         }
-        alarmEditor.addView(actions);
+        // Only the actions scroll horizontally on an exceptionally narrow editor;
+        // the seven day slots stay together within the visible editor width.
+        HorizontalScrollView actionScroll=new HorizontalScrollView(this); actionScroll.setFillViewport(true); actionScroll.setHorizontalScrollBarEnabled(false);
+        actionScroll.addView(actions); alarmEditor.addView(actionScroll);
     }
     private void closeAlarmEditor() {
         if (alarmEditor != null) alarmEditor.setVisibility(View.GONE);
@@ -536,20 +572,6 @@ public class ClockActivity extends SwipeBackActivity {
         if (value.isEmpty()) return "Hening";
         try { Ringtone r = RingtoneManager.getRingtone(this,Uri.parse(value)); return r == null ? "Nada alarm" : r.getTitle(this); }
         catch (Exception e) { return "Nada alarm"; }
-    }
-    private void pickSound() {
-        Intent i = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
-        i.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM);
-        i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true);
-        i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, editingSound.isEmpty() ? null : Uri.parse(editingSound));
-        try { startActivityForResult(i, 42); } catch (Exception e) { Toast.makeText(this,"Pemilih nada tidak tersedia",Toast.LENGTH_SHORT).show(); }
-    }
-    @Override protected void onActivityResult(int request, int result, Intent data) {
-        super.onActivityResult(request,result,data);
-        if (request == 42 && result == RESULT_OK && data != null) {
-            Uri picked = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-            editingSound = picked == null ? "" : picked.toString(); updateSoundDescription();
-        }
     }
     private boolean[] selectedCities() {
         boolean[] selected = new boolean[CITIES.length];
@@ -596,9 +618,13 @@ public class ClockActivity extends SwipeBackActivity {
         boolean[] chosen=selectedCities(); cityChooserTimes=new TextView[CITIES.length]; lastCitySecond=-1;
         FrameLayout overlay=new FrameLayout(this); cityChooser=overlay; overlay.setClickable(true); soft(overlay,ui.card,false,true);
         FrameLayout.LayoutParams overlayParams=new FrameLayout.LayoutParams(-1,-1);
-        int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density));
+        float density=getResources().getDisplayMetrics().density;
+        float frameGap=ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density);
+        int inset=ClockLayout.contentInset(stage.getWidth(),ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true),density,frameGap);
+        int margin=ClockLayout.overlayInset(inset,density);
+        int bottom=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,frameGap);
         int chooserTop=((FrameLayout.LayoutParams)panelScroll.getLayoutParams()).topMargin;
-        overlayParams.setMargins(margin,chooserTop,margin,margin); stage.addView(overlay,overlayParams);
+        overlayParams.setMargins(margin,chooserTop,margin,bottom); stage.addView(overlay,overlayParams);
         // Flat scroll container, slightly below the fixed header; only city rows are recessed.
         FrameLayout well=new FrameLayout(this); well.setBackground(ui.surface(this,ui.card));
         FrameLayout.LayoutParams scrollParams=new FrameLayout.LayoutParams(-1,-1); scrollParams.topMargin=dp(64); scrollParams.bottomMargin=dp(8); scrollParams.leftMargin=dp(8); scrollParams.rightMargin=dp(8);

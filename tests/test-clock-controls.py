@@ -56,9 +56,9 @@ assert 'format.setTimeZone(TimeZone.getTimeZone(ZONES[index]))' in java and 'upd
 assert 'closeCityChooser(true)' in java and 'putString("cities",b.toString()).apply()' in java
 assert '.city-chooser-header { position:absolute; z-index:2;' in html
 assert '.city-chooser-scroll { position:absolute; inset:10.16mm 1.27mm 1.27mm; overflow:auto;' in html
-assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(9.45mm + var(--clock-dial-size)), 100cqh) 2.54mm 2.54mm;' in html
-assert 'overlayParams.setMargins(margin,chooserTop,margin,margin)' in java
-assert 'chooserParams.setMargins(margin,panelTop,margin,margin)' in java
+assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(9.45mm + var(--clock-dial-size)), 100cqh) max(1.2mm, calc(50cqw - var(--clock-content-half))) 2.54mm;' in html
+assert 'overlayParams.setMargins(margin,chooserTop,margin,bottom)' in java
+assert 'chooserParams.setMargins(margin,panelTop,margin,bottom)' in java
 assert "time.className='clock-city-time'" in html and "timeZone:city[1]" in html
 assert html.index("row.appendChild(time);", html.index("var cityBox =")) < html.index("row.appendChild(label);", html.index("var cityBox ="))
 # World content remains scrollable below its pinned heading, with navigation outside the stage.

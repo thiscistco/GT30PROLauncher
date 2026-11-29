@@ -14,8 +14,17 @@ for(const id of ['alarmHourWheel','alarmMinuteWheel']) {
 }
 assert(html.includes('@keyframes alarm-enter-up') && html.includes('@keyframes alarm-enter-down') && html.includes('prefers-reduced-motion'));
 assert(wheel.includes('ValueAnimator.ofFloat(0,1)') && wheel.includes('ACTION_SCROLL_FORWARD') && wheel.includes('ACTION_SCROLL_BACKWARD') && wheel.includes('KEYCODE_DPAD_UP'));
-assert(!java.includes('daysScroll') && java.includes('dayRow.addView(chip,params)'));
-assert(java.includes('compactSurface(chip)') && java.includes('chip.setTextColor(ui.ink)'));
+assert(!java.includes('daysScroll') && java.includes('dayRow.addView(daySlot,params)'));
+assert(java.includes('soft(chip,ui.control,selected,true)') && java.includes('text(DAYS[day],11,ui.ink)'));
+assert(java.includes('new FrameLayout.LayoutParams(dp(36),dp(36),Gravity.CENTER)'));
+assert(html.includes('width:min(100%, 4.45mm); height:4.45mm'));
+assert(!html.includes('id="previewSound"') && !java.includes('ACTION_RINGTONE_PICKER'));
+assert(html.includes("soundEnabled=!soundEnabled; updateSoundButton()") && java.includes('Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : ""'));
+assert(html.includes("button.setAttribute('aria-pressed',String(soundEnabled))"));
+assert(java.includes('info.setCheckable(true); info.setChecked(!editingSound.isEmpty())'));
+assert(java.includes('a.put("sound",editingSound)') && java.includes('a.put("vibrate",vibrate[0])'));
+const receiver=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockAlertReceiver.java','utf8');
+assert(receiver.includes('Uri uri = sound.isEmpty() ? null : Uri.parse(sound)') && receiver.includes('channel.setSound(uri'));
 assert(!java.includes('soft(chip,selected ? ui.selected'));
 assert(html.includes('#clockPage .alarm-days input:checked + span, #clockPage .alarm-days label:active span { box-shadow:var(--clock-inset); }'));
 assert(html.includes('::before { background:var(--app-control); box-shadow:var(--clock-inset); }'));

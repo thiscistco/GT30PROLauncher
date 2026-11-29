@@ -12,6 +12,11 @@ final class ClockLayout {
         float width=Math.min(Math.max(0f,stageWidth-2f*frameGap),Math.max(dialSize*.86f,128f*density));
         return Math.max(0,Math.round((stageWidth-width)/2f));
     }
+    // ClockSurfaceDrawable insets the visible overlay plate by 4dp; compensate so
+    // its edge aligns with the circle/content edge rather than the larger View.
+    static int overlayInset(int contentInset,float density) {
+        return Math.max(0,contentInset-Math.round(4f*density));
+    }
     // Keep an overlay inside the HUD frame, also bounded in extremely small windows.
     static int chooserInset(int width,int height,float density,float frameGap) {
         return Math.max(0,Math.min(Math.round(frameGap+8f*density),Math.min(Math.max(0,width),Math.max(0,height))/4));
