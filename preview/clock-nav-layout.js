@@ -1,29 +1,29 @@
-/* Keep the navigation surface aligned with the city panel and clear of the FAB. */
+/* Keep the navigation surface aligned with the HUD frame and clear of the FAB. */
 (function (root, factory) {
   var api=factory();
   if (typeof module==='object' && module.exports) module.exports=api;
   if (root && root.document) api.mount(root);
 })(typeof window!=='undefined' ? window : null, function () {
   'use strict';
-  function margins(stage,panel,fab,scale,gap) {
+  function margins(stage,hud,fab,scale,gap) {
     if (!Number.isFinite(scale) || scale<=0 || stage.width<=0) return null;
     var width=stage.width/scale;
-    var left=Math.max(0,Math.min(width,(panel.left-stage.left)/scale));
+    var left=Math.max(0,Math.min(width,(hud.left-stage.left)/scale));
     var right=Math.max(0,Math.min(width-left,(stage.right-fab.left)/scale+gap));
     return {left:left,right:right};
   }
   function mount(win) {
     var doc=win.document, page=doc.getElementById('clockPage'), stage=page && page.querySelector('.clock-stage');
-    var panel=doc.getElementById('clockPanelScroll'), bar=doc.getElementById('clockTabs'), fab=doc.getElementById('appVoiceFab');
-    if(!page || !stage || !panel || !bar || !fab) return;
+    var hud=doc.getElementById('clockHud'), bar=doc.getElementById('clockTabs'), fab=doc.getElementById('appVoiceFab');
+    if(!page || !stage || !hud || !bar || !fab) return;
     var scheduled=false;
     function update() {
       scheduled=false;
       if(page.hidden) return;
-      var box=stage.getBoundingClientRect(), panelBox=panel.getBoundingClientRect(), fabBox=fab.getBoundingClientRect();
+      var box=stage.getBoundingClientRect(), hudBox=hud.getBoundingClientRect(), fabBox=fab.getBoundingClientRect();
       var scale=box.width/stage.offsetWidth;
-      if(!fabBox.width || !panelBox.width) return;
-      var m=margins(box,panelBox,fabBox,scale,2.54*96/25.4);
+      if(!fabBox.width || !hudBox.width) return;
+      var m=margins(box,hudBox,fabBox,scale,2.54*96/25.4);
       if(!m) return;
       var left=m.left+'px',right=m.right+'px';
       if(bar.style.marginLeft!==left) bar.style.marginLeft=left;
@@ -36,7 +36,7 @@
       }
     }
     function schedule() { if(!scheduled) { scheduled=true; win.requestAnimationFrame(update); } }
-    if(win.ResizeObserver) { var observer=new win.ResizeObserver(schedule); observer.observe(stage); observer.observe(panel); observer.observe(fab); }
+    if(win.ResizeObserver) { var observer=new win.ResizeObserver(schedule); observer.observe(stage); observer.observe(hud); observer.observe(fab); }
     if(win.MutationObserver) new win.MutationObserver(schedule).observe(page,{attributes:true,attributeFilter:['hidden']});
     win.addEventListener('resize',schedule);
     schedule();

@@ -862,6 +862,26 @@
   #clockPage #previewTimerDisplay { min-width:9ch; } #clockPage #previewStopwatchDisplay { min-width:13ch; }
   #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:1.27mm; background:transparent; border:0; box-shadow:none; }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { width:5.08mm; height:5.08mm; }
+  /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */
+  #clockPage { --clock-raised:-1.2px -1.2px 4px #ffffffc9, 2px 2px 5px #968b7970; --clock-inset:inset 2px 2px 4px #9e938666, inset -2px -2px 4px #ffffffd6; --clock-icon-shadow:drop-shadow(1px 1px 1px #9e9386aa) drop-shadow(-1px -1px 1px #fff); }
+  #clockPage[data-theme="dark"] { --clock-raised:-1px -1px 4px #ffffff30, 2px 2px 5px #000c; --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
+  #clockPage .clock-hud { box-shadow:var(--clock-raised); }
+  #clockPage .clock-hud-face { filter:var(--clock-icon-shadow); }
+  #clockPage .clock-hud-inner { filter:var(--clock-icon-shadow); }
+  #clockPage .clock-tabs { box-shadow:var(--clock-raised); }
+  #clockPage .clock-tabs button { background:var(--app-control); box-shadow:var(--clock-raised); }
+  #clockPage .clock-tabs button.active { background:var(--app-control); box-shadow:var(--clock-inset); border:0; }
+  #clockPage .clock-tabs button:focus-visible { outline:2px solid var(--app-text); outline-offset:-2px; }
+  #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
+  #clockPage :is(.app-back,.clock-action,.alarm-option), #clockPage #previewCitiesButton { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
+  #clockPage :is(.app-back,.clock-action,.alarm-option):active, #clockPage #previewCitiesButton:active { box-shadow:var(--clock-inset); }
+  #clockPage .alarm-option:has(input:checked), #clockPage .alarm-days input:checked + span { background:var(--app-selected); color:var(--app-selected-text); box-shadow:var(--clock-inset); }
+  #clockPage .alarm-days label span { box-shadow:var(--clock-raised); }
+  #clockPage .clock-display, #clockPage .alarm-wheels::before, #clockPage select { box-shadow:var(--clock-inset); }
+  #clockPage .alarm-switch-track { box-shadow:var(--clock-inset); }
+  #clockPage .alarm-switch-track::after { box-shadow:var(--clock-raised); }
+  #clockPage .clock-time-row .clock-control { background:transparent; border:0; box-shadow:none; }
+  #clockPage .clock-time-row .clock-control .calendar-action-icon { filter:var(--clock-icon-shadow); }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1685,7 +1705,7 @@
 <script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
-<script src="clock-nav-layout.js?v=1"></script>
+<script src="clock-nav-layout.js?v=2"></script>
 <script src="voice-preview.js?v=2"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>

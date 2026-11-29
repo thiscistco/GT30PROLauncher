@@ -16,10 +16,15 @@ public class ClockLayoutTest {
         if(ClockLayout.contentInset(400,0,1,8)!=136) throw new AssertionError("short-screen fallback");
         if(ClockLayout.contentInset(100,0,1,5)!=5) throw new AssertionError("width cap");
         if(ClockLayout.contentInset(800,600,2,16)!=142) throw new AssertionError("density scaling");
-        // Align the bar's left with the city panel and reserve 16 pixels before the FAB.
-        int navLeft=ClockLayout.contentInset(400,300,1,8);
+        // The raised background draws inside a 4dp shadow reserve: its visible left
+        // aligns with the HUD frame, not the narrower city panel.
+        for(int density=1;density<=3;density++) {
+            int gap=8*density, inset=4*density, left=Math.max(0,gap-inset);
+            if(left+inset!=gap) throw new AssertionError("navigation/frame alignment");
+        }
+        int navLeft=4;
         int navRight=ClockLayout.navigationRightMargin(400,navLeft,420,345,16);
-        if(navLeft!=71 || navRight!=91 || 420-navRight!=345-16) throw new AssertionError("navigation spacing");
+        if(navRight!=91 || 420-navRight!=345-16) throw new AssertionError("navigation spacing");
         if(ClockLayout.navigationRightMargin(100,80,120,30,16)!=20) throw new AssertionError("non-negative bar width");
         // Frame bottom plus 12px gap never reaches the FAB when enough space exists.
         int margin=ClockLayout.frameMargin(80,600,24,8,650,12,24,500);

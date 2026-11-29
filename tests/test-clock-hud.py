@@ -23,15 +23,15 @@ assert 'i<60' in hud and 'i%5==0' in hud and 'second/60' in hud
 assert 'ui.ink' in hud and 'ui.card' in hud and 'ui.border' in hud
 assert 'float size=dialSize(getWidth(),getHeight(),density,editorOpen)' in hud
 assert 'height-2f*gap-(editorOpen ? 380f : 220f)*density' in hud and 'cy=gap+size/2f' in hud
-assert 'canvas.drawCircle(cx,cy,radius,paint)' in hud and 'setTextSize(size*.105f)' in hud
-assert 'paint.setColor(card); canvas.drawCircle(cx,cy,radius*.78f,paint)' in hud and 'paint.setColor(ink); canvas.drawText' in hud
-assert 'canvas.drawRoundRect(frame,corner,corner,paint)' in hud and 'clock-hud-inner { fill:var(--app-card);' in html
+assert 'new RectF(cx-radius,cy-radius,cx+radius,cy+radius)' in hud and 'ClockSurfaceDrawable.drawPlate(canvas,dial' in hud and 'setTextSize(size*.105f)' in hud
+assert 'innerRadius=radius*.76f' in hud and 'card,dark,true,density,false,null)' in hud and 'paint.setColor(ink); canvas.drawText' in hud
+assert 'ClockSurfaceDrawable.drawPlate(canvas,frame,corner,card,dark,false,density,true,null)' in hud and 'clock-hud-inner { fill:var(--app-card);' in html
 assert 'RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap)' in hud
 assert '.clock-hud { position:absolute; inset:1.2mm;' in html and 'background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm' in html
 assert 'container-type:size' in html and '100cqh - 62.7mm' in html
 assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start' in html
 assert 'clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html
-assert 'display.setBackground(bg(ui.card))' in clock and 'timeRow(timerDisplay,240,36)' in clock and 'timeRow(stopwatchDisplay,280,32)' in clock
+assert 'soft(display,ui.card,true,true)' in clock and 'timeRow(timerDisplay,240,36)' in clock and 'timeRow(stopwatchDisplay,280,32)' in clock
 assert 'setContentDescription("Jam " + value)' in hud
 assert 'ClockAlarms.schedule' in clock and 'timer_draft' in clock and 'saveStopwatch()' in clock
 hud_markup=html.split('<div class="clock-hud"',1)[1].split('</svg>',1)[0]

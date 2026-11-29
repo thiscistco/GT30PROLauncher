@@ -295,3 +295,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - Tab aktif tanpa outline; pilih kota menggunakan ikon globe yang berlabel aksesibilitas.
 - Background navigasi disejajarkan dengan sisi kiri daftar kota dan diberi jarak dari FAB; permukaan navigasi dan FAB memakai neumorphism halus.
+
+### Jam v0.1.236
+
+- Permukaan Jam memakai soft neumorphism: timbul untuk kartu dan tombol, cekung untuk tab aktif dan tampilan waktu, dengan warna e-paper/AMOLED tetap terjaga.
+- Background navigasi melebar ke kiri sejajar bingkai HUD dan tetap berjarak dari FAB; ikon kontrol waktu tetap tanpa kotak latar.
