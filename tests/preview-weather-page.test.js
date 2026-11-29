@@ -24,7 +24,7 @@ assert.match(html, /aria-label="Aktifkan \/ perbarui cuaca"/);
 assert(!html.includes('class="weather-action"'));
 assert.match(html, /weather-sky\.jpg/);
 assert.deepEqual(fs.readFileSync('preview/assets/weather-sky.jpg'), fs.readFileSync('app/src/main/assets/weather_sky.jpg'));
-assert.match(activity, /new WeatherSkyDrawable\(this\)/);
+assert.match(activity, /top\.setBackground\(ui\.surface\(this,ui\.card\)\)/); assert.match(activity,/hero\.setIconColor\(ui\.ink\)/);
 assert.match(activity, /setContentDescription\("Aktifkan \/ perbarui cuaca"\)/);
 assert.match(controller, /geocode_consent/);
 assert.match(controller, /Koordinat saja/);

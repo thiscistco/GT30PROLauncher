@@ -266,3 +266,6 @@ Tema **Ikuti perangkat / Terang / Gelap** hanya dipilih di Setelan Super App dan
 
 ### Super App v0.1.228
 Kolom pencarian di samping bintang menampilkan ikon kaca pembesar dan petunjuk “Cari...”.
+
+### Tampilan v0.1.229
+Navigasi preview menggunakan ikon rumah. Di Setelan, tiga ikon berturut-turut memilih tema mengikuti perangkat, terang, dan gelap; ikon aktif memiliki latar aksen dan tetap memiliki label aksesibilitas. Aplikasi bawaan memakai permukaan e-paper hangat pada tema terang dan latar hitam AMOLED pada tema gelap, dengan aksen merah, kuning dan jingga. Tampilan homescreen tidak berubah. Warna khusus yang sudah dipilih untuk catatan atau jadwal tetap dipertahankan.

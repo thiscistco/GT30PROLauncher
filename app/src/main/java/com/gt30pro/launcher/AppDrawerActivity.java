@@ -59,7 +59,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
 
         GridView grid = findViewById(R.id.grid);
         adapter = new AppGridAdapter(this);
-        adapter.setTextColor(ui.ink);
+        adapter.setTextColor(ui.ink); adapter.setFavoriteColor(ui.red);
         grid.setAdapter(adapter);
         grid.setOnItemClickListener((parent, view, position, id) -> {
             AppInfo info = adapter.getItem(position);
@@ -101,7 +101,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
 
     private java.util.Set<String> favorites() { return new java.util.HashSet<>(getSharedPreferences("launcher_favorites",MODE_PRIVATE).getStringSet("apps",java.util.Collections.emptySet())); }
     private void updateFavoriteIcon() {
-        favoriteSort.setColorFilter(favoriteFirst?ui.ink:ui.muted); favoriteSort.setSelected(favoriteFirst);
+        favoriteSort.setColorFilter(favoriteFirst?ui.red:ui.muted); favoriteSort.setSelected(favoriteFirst);
         String label="Urutkan favorit dahulu: "+(favoriteFirst?"aktif":"nonaktif"); favoriteSort.setContentDescription(label); favoriteSort.setTooltipText(label);
     }
     private void showSort() {

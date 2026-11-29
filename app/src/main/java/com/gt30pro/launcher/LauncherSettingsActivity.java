@@ -44,10 +44,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         glow.setMinHeight(dp(48)); glow.setChecked(getSharedPreferences("launcher_effects",MODE_PRIVATE).getBoolean("amber_glow",true));
         glow.setOnCheckedChangeListener((v,checked) -> getSharedPreferences("launcher_effects",MODE_PRIVATE).edit().putBoolean("amber_glow",checked).apply());
         content.addView(glow);
-        String themeLabel="dark".equals(ui.choice)?"Gelap":"light".equals(ui.choice)?"Terang":"Ikuti perangkat";
-        button("Tema aplikasi: "+themeLabel,() -> ui.dialog(this).setTitle("Tema aplikasi").setSingleChoiceItems(new String[]{"Ikuti perangkat","Terang","Gelap"},"dark".equals(ui.choice)?2:"light".equals(ui.choice)?1:0,(d,which) -> {
-            String[] values={"system","light","dark"}; getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",values[which]).apply(); recreate();
-        }).show());
+        themeChoices();
         button("Izin kunci layar double tap",() -> {
             android.content.ComponentName admin=new android.content.ComponentName(this,ScreenLockAdmin.class);
             android.app.admin.DevicePolicyManager policy=(android.app.admin.DevicePolicyManager)getSystemService(DEVICE_POLICY_SERVICE);
@@ -90,6 +87,22 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
     private void text(String value) {
         TextView t=new TextView(this); t.setText(value); t.setTextColor(ui.muted); t.setTextSize(14); t.setTypeface(font);
         t.setPadding(0,dp(4),0,dp(10)); content.addView(t);
+    }
+    private void themeChoices() {
+        LinearLayout row=new LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setContentDescription("Pilihan tema aplikasi");
+        String[] values={"system","light","dark"}; String[] names={"Ikuti perangkat","Terang","Gelap"};
+        int[] icons={R.drawable.ic_calendar_theme_system,R.drawable.ic_calendar_theme_light,R.drawable.ic_calendar_theme_dark};
+        for(int i=0;i<values.length;i++) {
+            final String value=values[i]; boolean active=value.equals(ui.choice);
+            android.widget.ImageButton choice=new android.widget.ImageButton(this); choice.setImageResource(icons[i]);
+            choice.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); choice.setPadding(dp(12),dp(12),dp(12),dp(12));
+            choice.setBackground(ui.surface(this,active?ui.selected:ui.control)); choice.setColorFilter(active?ui.selectedText:ui.ink);
+            choice.setContentDescription("Tema "+names[i]+(active?", dipilih":"")); choice.setTooltipText("Tema "+names[i]); choice.setSelected(active);
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48)); size.setMargins(0,dp(8),dp(8),dp(8)); row.addView(choice,size);
+            choice.setOnClickListener(v->{ if(!value.equals(ui.choice)) { getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",value).apply(); recreate(); } });
+        }
+        content.addView(row);
     }
     private void button(String label,Runnable action) {
         Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font); b.setBackground(ui.surface(this,ui.control));

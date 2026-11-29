@@ -23,7 +23,8 @@ public class AppGridAdapter extends BaseAdapter {
     private String query = "";
     private java.util.Set<String> favorites = new java.util.HashSet<>();
     public void setFavorites(java.util.Set<String> value) { favorites=new java.util.HashSet<>(value); notifyDataSetChanged(); }
-    private int textColor = 0xFFFFFFFF;
+    private int textColor = 0xFFFFFFFF, favoriteColor = 0xFFFFFFFF;
+    public void setFavoriteColor(int color) { favoriteColor=color; notifyDataSetChanged(); }
     public void setTextColor(int color) { textColor = color; notifyDataSetChanged(); }
 
     public AppGridAdapter(Context context) {
@@ -67,7 +68,7 @@ public class AppGridAdapter extends BaseAdapter {
         label.setTypeface(doto);
         label.setTextColor(textColor);
         boolean marked=favorites.contains(info.packageName);
-        label.setText(info.label); ImageView badge=view.findViewById(R.id.favorite_badge); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(textColor);
+        label.setText(info.label); ImageView badge=view.findViewById(R.id.favorite_badge); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(favoriteColor);
         view.setContentDescription(info.label+(marked?", favorit":"")+". Tekan lama untuk mengubah favorit");
         return view;
     }

@@ -45,13 +45,13 @@ public class WeatherActivity extends SwipeBackActivity {
         refresh.setBackground(ui.surface(this,ui.control)); refresh.setColorFilter(ui.ink); refresh.setContentDescription("Aktifkan / perbarui cuaca");
         refresh.setOnClickListener(v -> weather.requestFromUser()); header.addView(refresh,new LinearLayout.LayoutParams(dp(48),dp(48)));
         location = text("LOKASI SAAT INI · PERKIRAAN", 11, MUTED); add(page,location,0,4,0,0);
-        LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(dp(14),dp(14),dp(14),dp(14)); top.setBackground(new WeatherSkyDrawable(this)); top.setClipToOutline(true); add(page,top,0,14,0,0);
+        LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(dp(14),dp(14),dp(14),dp(14)); top.setBackground(ui.surface(this,ui.card)); top.setClipToOutline(true); add(page,top,0,14,0,0);
         LinearLayout summary = new LinearLayout(this); summary.setOrientation(LinearLayout.VERTICAL);
         top.addView(summary,new LinearLayout.LayoutParams(0,-2,1));
-        temperature=text("--°",48,0xFFF5F5F5); summary.addView(temperature);
-        condition=text("Cuaca belum tersedia",14,0xFFFFD49D); add(summary,condition,0,4,0,0);
-        observed=text("",10,0xFFE5ECF2); add(summary,observed,0,5,0,0);
-        hero=new WeatherView(this,false); top.addView(hero,new LinearLayout.LayoutParams(dp(90),dp(90)));
+        temperature=text("--°",48,ui.ink); summary.addView(temperature);
+        condition=text("Cuaca belum tersedia",14,ui.accent); add(summary,condition,0,4,0,0);
+        observed=text("",10,ui.muted); add(summary,observed,0,5,0,0);
+        hero=new WeatherView(this,false); hero.setIconColor(ui.ink); top.addView(hero,new LinearLayout.LayoutParams(dp(90),dp(90)));
         status=text("Aktifkan lokasi untuk memuat cuaca.",11,MUTED); add(page,status,0,10,0,0);
         details = new LinearLayout(this); details.setOrientation(LinearLayout.VERTICAL); add(page,details,0,22,0,0);
         weather = new WeatherController(this, hero); weather.setDetailsListener(this::render);

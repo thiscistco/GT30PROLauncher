@@ -5,7 +5,7 @@ import re
 root=Path(__file__).resolve().parents[1]
 java=root/'app/src/main/java/com/gt30pro/launcher'
 ui=(java/'AppUi.java').read_text(); html=(root/'preview/index.html').read_text(); js=(root/'preview/calendar.js').read_text()
-for color in ('FFF4F7FA','FF101820','FF19252F','FF142A3A','FFF5F8FA','FFE3EAF0','FF2A3B49','FF304355','FFDCE8F0'):
+for color in ('FFF4F1E8','FF000000','FF10100E','FF28231F','FFF7F3E8','FFE9E2D4','FF1E1B16','FF9F3D12','FFFFB000'):
     assert color in ui, color
 assert 'calendar_appearance' in ui and '"system"' in ui
 assert 'Configuration.UI_MODE_NIGHT_MASK' in ui
@@ -28,7 +28,7 @@ assert 'id="calendarTheme"' not in html
 assert "['clock','weather','super','drawer','timetable','notes']" in js
 assert "win.localStorage.setItem('gt30-calendar-theme',key)" in js
 assert 'prefers-color-scheme: dark' in js
-for css in ('--app-bg:#f4f7fa','--app-bg:#101820','--app-text:#142a3a','--app-text:#f5f8fa','--app-control:#e3eaf0','--app-control:#2a3b49'):
+for css in ('--app-bg:#f4f1e8','--app-bg:#000000','--app-text:#28231f','--app-text:#f7f3e8','--app-control:#e9e2d4','--app-control:#1e1b16','--app-accent:#ffb000','--app-red:#ff625a'):
     assert css in html, css
 assert 'home-screen-glass' not in html
 assert 'iconGlass(Context c, boolean selected)' in ui and 'GradientDrawable.Orientation.TOP_BOTTOM' in ui

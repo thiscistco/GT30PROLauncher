@@ -104,7 +104,7 @@ const mainActivity=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/MainA
 assert.match(html,/class="calendar-card"/);assert.match(html,/calendar-day::before[^}]+border-radius:30%/);
 assert.match(html,/id="homeDate" role="button" tabindex="0"/);
 assert.match(mainActivity,/dateBox\.setOnClickListener\(v -> startActivity\(new Intent\(this, CalendarActivity\.class\)\)\)/);
-assert.match(nativeCalendar,/dayBackground\(/);assert.match(nativeCalendar,/new AppUi\(this\)/);assert.match(fs.readFileSync("app/src/main/java/com/gt30pro/launcher/AppUi.java","utf8"),/0xFFF4F7FA/);assert.match(nativeCalendar,/fonts\/Doto\.ttf/);
+assert.match(nativeCalendar,/dayBackground\(/);assert.match(nativeCalendar,/new AppUi\(this\)/);assert.match(fs.readFileSync("app/src/main/java/com/gt30pro/launcher/AppUi.java","utf8"),/0xFFF4F1E8/);assert.match(nativeCalendar,/fonts\/Doto\.ttf/);
 assert.equal(calendar.swipeDirection(-60,4,48),1);assert.equal(calendar.swipeDirection(60,4,48),-1);
 assert.equal(calendar.swipeDirection(12,2,48),0);assert.equal(calendar.swipeDirection(60,55,48),0);
 assert.match(nativeCalendar,/refreshHolidays\(true\)/);assert.match(nativeCalendar,/new MonthGrid\(\)/);

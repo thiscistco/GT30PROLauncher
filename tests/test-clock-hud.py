@@ -28,13 +28,13 @@ assert 'ui.ink' in hud and 'ui.card' in hud and 'ui.border' in hud
 assert 'float size=dialSize(getWidth(),getHeight(),density,editorOpen)' in hud
 assert 'height-2f*gap-(editorOpen ? 480f : 220f)*density' in hud and 'cy=gap+size/2f' in hud
 assert 'canvas.drawCircle(cx,cy,radius,paint)' in hud and 'setTextSize(size*.105f)' in hud
-assert 'paint.setColor(0xFF19252F); canvas.drawCircle(cx,cy,radius*.78f,paint)' in hud and 'paint.setColor(Color.WHITE); canvas.drawText' in hud
-assert 'canvas.drawRoundRect(frame,corner,corner,paint)' in hud and 'clock-hud-inner { fill:#19252f;' in html
+assert 'paint.setColor(card); canvas.drawCircle(cx,cy,radius*.78f,paint)' in hud and 'paint.setColor(ink); canvas.drawText' in hud
+assert 'canvas.drawRoundRect(frame,corner,corner,paint)' in hud and 'clock-hud-inner { fill:var(--app-card);' in html
 assert 'RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap)' in hud
 assert '.clock-hud { position:absolute; inset:1.2mm;' in html and 'background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm' in html
 assert 'container-type:size' in html and '100cqh - 37.3mm' in html and '100cqh - 78.6mm' in html
 assert '#clockPage .clock-tabs { top:' in html and 'align-items:flex-start' in html
-assert 'clock-hud-inner { fill:#19252f;' in html and "fill:#fff; font:800 25.2px" in html
+assert 'clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html
 assert 'width:7.62mm; min-width:0; height:7.62mm' in html
 assert 'new LinearLayout.LayoutParams(dp(48), dp(48))' in clock
 assert 'timerDisplay.setBackground(bg(ui.card))' in clock and 'stopwatchDisplay.setBackground(bg(ui.card))' in clock

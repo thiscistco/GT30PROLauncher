@@ -208,16 +208,16 @@ public class CalendarActivity extends SwipeBackActivity {
         AppUi palette = new AppUi(this);
         dark = palette.dark; canvasColor = palette.canvas; cardColor = palette.card;
         ink = palette.ink; muted = palette.muted;
-        weekend = dark ? 0xFFFF9FAA : 0xFFB3263B;
-        observance = dark ? 0xFFFFC077 : 0xFF9B5700;
+        weekend = dark ? 0xFFFF625A : 0xFFA92A1D;
+        observance = dark ? 0xFFFF9D32 : 0xFF955000;
         controlColor = palette.control;
-        dayColor = dark ? 0xFF344957 : 0xFFDCE5ED;
+        dayColor = dark ? 0xFF1E1B16 : 0xFFE9E2D4;
         selectionColor = palette.selected;
         selectedText = palette.selectedText;
-        selectedWeekend = dark ? 0xFFA6152B : 0xFFFF9EA8;
+        selectedWeekend = dark ? 0xFF6E1C13 : 0xFFFFEFBC;
         borderColor = palette.border;
         eventColor = palette.event;
-        todayColor = dark ? cardColor : Color.WHITE;
+        todayColor = cardColor;
         palette.window(this);
         if (scroll != null) scroll.setBackgroundColor(canvasColor);
     }
@@ -362,8 +362,8 @@ public class CalendarActivity extends SwipeBackActivity {
     private Drawable dayBackground(int fill, boolean isToday, boolean chosen, boolean holiday, boolean observanceDay, boolean event) {
         int[] marks = new int[3]; int count = 0;
         if (holiday) marks[count++] = chosen ? selectedWeekend : weekend;
-        if (observanceDay) marks[count++] = chosen ? (dark ? 0xFF9B5700 : 0xFFFFC077) : observance;
-        if (event) marks[count++] = chosen ? (dark ? 0xFF0064A5 : 0xFF77C8FF) : (dark ? 0xFF77C8FF : 0xFF0064A5);
+        if (observanceDay) marks[count++] = chosen ? (dark ? 0xFF6E1C13 : 0xFFFFEFBC) : observance;
+        if (event) marks[count++] = chosen ? (dark ? 0xFF795500 : 0xFFFFD335) : (dark ? 0xFFFFD335 : 0xFF795500);
         if (count == 0 && isToday) marks[count++] = borderColor;
         Drawable[] parts = new Drawable[count + 1];
         GradientDrawable base = new GradientDrawable(); base.setColor(fill); base.setCornerRadius(dp(11)); parts[0] = base;
@@ -403,7 +403,7 @@ public class CalendarActivity extends SwipeBackActivity {
             String kind=holidayKind(entry), name=entry.optString("name");
             LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL);
             row.setPadding(dp(12),dp(8),dp(12),dp(8)); row.setBackground(bg(eventColor));
-            int kindColor = "libur".equals(entry.optString("type")) ? (dark ? 0xFFFFB0B9 : 0xFF85132A) : (dark ? 0xFFFFC98D : 0xFF743B00);
+            int kindColor = "libur".equals(entry.optString("type")) ? (dark ? 0xFFFF8279 : 0xFF85132A) : (dark ? 0xFFFFB35B : 0xFF743B00);
             row.addView(singleLine(kind + " · " + dateLabel(date),13,kindColor,true));
             row.addView(eventTitle(name));
             row.setContentDescription(kind + ", " + dateLabel(date) + ", " + name + ". Lihat rincian");

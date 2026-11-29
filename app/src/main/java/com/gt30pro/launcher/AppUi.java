@@ -17,21 +17,23 @@ import android.widget.TextView;
 /** Shared visual language for launcher-owned applications, based on Calendar. */
 final class AppUi {
     final boolean dark;
-    final int canvas, card, ink, muted, control, border, selected, selectedText, event;
+    final int canvas, card, ink, muted, control, border, selected, selectedText, event, accent, red;
     final String choice;
     AppUi(Context context) {
         choice = context.getSharedPreferences("calendar_appearance", Context.MODE_PRIVATE).getString("theme", "system");
         dark = "dark".equals(choice) || (!"light".equals(choice) &&
                 (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        canvas = dark ? 0xFF101820 : 0xFFF4F7FA;
-        card = dark ? 0xFF19252F : Color.WHITE;
-        ink = dark ? 0xFFF5F8FA : 0xFF142A3A;
-        muted = dark ? 0xFFC7D3DD : 0xFF405465;
-        control = dark ? 0xFF2A3B49 : 0xFFE3EAF0;
-        border = dark ? 0xFF516776 : 0xFFC9D5DE;
-        selected = dark ? 0xFFDCE8F0 : 0xFF304355;
-        selectedText = dark ? 0xFF172A38 : Color.WHITE;
-        event = dark ? 0xFF263743 : 0xFFE5ECF2;
+        canvas = dark ? 0xFF000000 : 0xFFF4F1E8;
+        card = dark ? 0xFF10100E : 0xFFFFFCF5;
+        ink = dark ? 0xFFF7F3E8 : 0xFF28231F;
+        muted = dark ? 0xFFC6BEB0 : 0xFF5F564D;
+        control = dark ? 0xFF1E1B16 : 0xFFE9E2D4;
+        border = dark ? 0xFF665342 : 0xFFC8BBAB;
+        selected = dark ? 0xFFFFB000 : 0xFF9F3D12;
+        selectedText = dark ? 0xFF1C1200 : Color.WHITE;
+        event = dark ? 0xFF181510 : 0xFFF1EADC;
+        accent = dark ? 0xFFFFB000 : 0xFF9F3D12;
+        red = dark ? 0xFFFF625A : 0xFFA92A1D;
     }
     int dp(Context c, int n) { return Math.round(n*c.getResources().getDisplayMetrics().density); }
     GradientDrawable surface(Context c, int color) {
@@ -39,10 +41,10 @@ final class AppUi {
     }
     /** Frosted-looking translucent placeholder; no screen capture or platform blur. */
     GradientDrawable iconGlass(Context c, boolean selected) {
-        int top=dark ? (selected ? 0xCC7893A4 : 0x88728A9A) : (selected ? 0xDD91AAB8 : 0xAAF8FCFF);
-        int bottom=dark ? (selected ? 0xCC344D5D : 0x88314958) : (selected ? 0xDDB2CAD5 : 0xAAB8CFDB);
+        int top=dark ? (selected ? 0xCC7A4F16 : 0x8867523B) : (selected ? 0xDDE8BE89 : 0xAAFFFAEC);
+        int bottom=dark ? (selected ? 0xCC3A260F : 0x88332A20) : (selected ? 0xDDCDAA84 : 0xAAD9CFBD);
         GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
-        d.setCornerRadius(dp(c,12)); d.setStroke(dp(c,1),dark ? 0xAAADC5D2 : 0xAA7B98A7); return d;
+        d.setCornerRadius(dp(c,12)); d.setStroke(dp(c,1),dark ? 0xAADB9C48 : 0xAAA68C71); return d;
     }
     void window(Activity activity) {
         activity.getWindow().setStatusBarColor(canvas); activity.getWindow().setNavigationBarColor(canvas);

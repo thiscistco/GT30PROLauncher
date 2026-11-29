@@ -14,14 +14,14 @@ import java.util.Locale;
 final class ClockHudView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Typeface doto;
-    private final int ink, muted, border, card;
+    private final int ink, muted, border, card, accent;
     private String value = "00:00:00";
     private int second;
     private boolean editorOpen;
 
     ClockHudView(Context context, AppUi ui, Typeface font) {
         super(context);
-        doto=font; ink=ui.ink; muted=ui.muted; border=ui.border; card=ui.card;
+        doto=font; ink=ui.ink; muted=ui.muted; border=ui.border; card=ui.card; accent=ui.accent;
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         setTime(Calendar.getInstance());
     }
@@ -67,13 +67,13 @@ final class ClockHudView extends View {
                     cx+(float)Math.cos(angle)*outer,cy+(float)Math.sin(angle)*outer,paint);
         }
         double angle=Math.PI*2*second/60-Math.PI/2;
-        paint.setStyle(Paint.Style.FILL); paint.setColor(ink);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(accent);
         canvas.drawCircle(cx+(float)Math.cos(angle)*radius*.965f,cy+(float)Math.sin(angle)*radius*.965f,Math.max(2f,size*.012f),paint);
         paint.setTypeface(doto); paint.setFontVariationSettings("'wght' 800"); paint.setTextSize(size*.105f); paint.setTextAlign(Paint.Align.CENTER);
         float maxWidth=radius*1.30f, width=paint.measureText(value);
         if (width>maxWidth) paint.setTextSize(paint.getTextSize()*maxWidth/width);
         Paint.FontMetrics metrics=paint.getFontMetrics();
-        paint.setColor(0xFF19252F); canvas.drawCircle(cx,cy,radius*.78f,paint);
-        paint.setColor(Color.WHITE); canvas.drawText(value,cx,cy-(metrics.ascent+metrics.descent)/2f,paint);
+        paint.setColor(card); canvas.drawCircle(cx,cy,radius*.78f,paint);
+        paint.setColor(ink); canvas.drawText(value,cx,cy-(metrics.ascent+metrics.descent)/2f,paint);
     }
 }

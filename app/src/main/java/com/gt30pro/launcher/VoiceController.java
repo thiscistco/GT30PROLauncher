@@ -92,13 +92,13 @@ final class VoiceController {
         int mode=VoiceService.mode;
         boolean lightInk=android.graphics.Color.red(color)+android.graphics.Color.green(color)+android.graphics.Color.blue(color)>420;
         boolean home=b.getContext() instanceof MainActivity;
-        int tint=home ? color : mode==VoiceCommands.COMMAND ? (lightInk ? 0xFFFFCB66 : 0xFF8C4800)
-                : mode==VoiceCommands.TYPING ? (lightInk ? 0xFF9CE9FF : 0xFF005B7C) : color;
+        int tint=home ? color : mode==VoiceCommands.COMMAND ? (lightInk ? 0xFFFFB000 : 0xFF9F3D12)
+                : mode==VoiceCommands.TYPING ? (lightInk ? 0xFFFF625A : 0xFFA92A1D) : color;
         b.setColorFilter(tint);
         android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
         bg.setCornerRadius((home ? 12 : 36)*b.getResources().getDisplayMetrics().density);
-        bg.setColor(home ? android.graphics.Color.TRANSPARENT : mode==VoiceCommands.COMMAND ? 0xE6D1A55A : mode==VoiceCommands.TYPING ? 0xE68EC3D2 : lightInk ? 0xE6384A56 : 0xE6E3ECF1);
-        if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? 0xFF8DA3B2 : 0xFF8295A0);
+        bg.setColor(home ? android.graphics.Color.TRANSPARENT : lightInk ? 0xFF1E1B16 : 0xFFE9E2D4);
+        if (!home) bg.setStroke(Math.max(1,Math.round(b.getResources().getDisplayMetrics().density)), lightInk ? 0xFF665342 : 0xFFC8BBAB);
         b.setBackground(bg); b.setSelected(mode==VoiceCommands.COMMAND);
         String label=mode==VoiceCommands.COMMAND ? "Hentikan perintah suara" : "Aktifkan perintah suara";
         String state=mode==VoiceCommands.TYPING ? ". Mode mengetik aktif" : "";

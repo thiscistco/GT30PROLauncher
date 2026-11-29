@@ -73,6 +73,7 @@
     font-weight: 600;
     letter-spacing: 0.2px;
     padding: 7px 14px;
+    min-width:48px; min-height:44px;
     border-radius: 999px;
     cursor: pointer;
     transition: all .18s ease;
@@ -294,9 +295,11 @@
   .home-voice.voice-demo .home-voice-bar:nth-child(5) { animation-delay:-.3s; }
   @keyframes voice-wave-demo { from { transform:scaleY(.55); } to { transform:scaleY(1); } }
   @media (prefers-reduced-motion: reduce) { .home-voice.voice-demo .home-voice-bar { animation:none; } }
-  .app-voice-fab { display:none; position:absolute; right:calc(4mm + 10px); bottom:calc(4mm + 10px); z-index:13; width:10mm; height:10mm; border:1px solid #9aacb8; border-radius:50%; background:rgba(52,70,82,.92); color:#f5f8fa; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 .8mm 2mm #0006; }
+  .app-voice-fab { display:none; position:absolute; right:calc(4mm + 10px); bottom:calc(4mm + 10px); z-index:13; width:10mm; height:10mm; border:1px solid #c8bbab; border-radius:50%; background:#e9e2d4; color:#28231f; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 .8mm 2mm #0006; }
   .screen:has(.super-page:not([hidden]), .clock-page:not([hidden]), .calendar-page:not([hidden]), .weather-page:not([hidden]), .timetable-page:not([hidden]), .drawer-page:not([hidden])):not(:has(#pathDraw:not([hidden]))) .app-voice-fab { display:flex; }
-  .app-voice-fab img { width:5mm; height:5mm; filter:brightness(0) invert(1); }
+   .app-voice-fab img { width:5mm; height:5mm; filter:brightness(0); }
+  .screen:has([data-theme="dark"]:not([hidden])) .app-voice-fab { background:#1e1b16; border-color:#665342; color:#f7f3e8; }
+  .screen:has([data-theme="dark"]:not([hidden])) .app-voice-fab img { filter:brightness(0) invert(1); }
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
   .super-weather svg { width: 8mm; height: 8mm; top: 50%; transform:translateY(-50%); left: calc(50% - 4mm); }
@@ -342,6 +345,10 @@
   .super-page h2 { margin-top: 2mm; font-size: 6.5mm; color: #eceff4; }
   .preview-settings { overflow-y:auto; max-height:75%; color:var(--app-text); font:600 2.7mm/1.5 'Doto',monospace; }
   .preview-settings[hidden] { display:none; }
+  .settings-theme-row { display:flex; gap:1mm; margin:2mm 0; }
+  .settings-theme-row button { display:grid; place-items:center; width:7.62mm; height:7.62mm; padding:0; border:1px solid var(--app-border); border-radius:2.5mm; background:var(--app-control); color:var(--app-text); cursor:pointer; }
+  .settings-theme-row button[aria-pressed="true"] { background:var(--app-selected); color:var(--app-selected-text); }
+  .settings-theme-row button:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
   .preview-settings h3 { margin:4mm 0 1mm; }
   .preview-settings p { margin:1mm 0 2mm; }
   #superAddApp[hidden], #openSettingsModule[hidden] { display:none; }
@@ -350,9 +357,11 @@
   .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
   .super-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; margin-top: 5mm; }
-  .nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
+  .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
+  .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
+  .super-star { color:var(--app-accent); }
   .super-heart { mask-image:url('assets/notes-heart.svg'); -webkit-mask-image:url('assets/notes-heart.svg'); }
-  #drawerFavorite[aria-pressed="true"] { color:#d04e66; }
+  #drawerFavorite[aria-pressed="true"] { color:var(--app-red); }
   .super-search-field { min-width:0; flex:1; position:relative; }
   .super-search-icon { position:absolute; left:8px; top:50%; transform:translateY(-50%); width:18px; height:18px; background:var(--app-muted); mask:url('assets/notes-search.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-search.svg') center/contain no-repeat; pointer-events:none; }
   #superSearch { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; padding:10px 8px 10px 30px; }
@@ -504,8 +513,8 @@
   .calendar-page .alarm-form, .calendar-page .clock-entry { background: #e5ecf2; border: 0; border-radius: 3mm; }
   .calendar-page .alarm-form input, .calendar-page .alarm-form select { color: #304355; background: #fff; border-color: #a9bbc9; }
   .calendar-page .calendar-event button { background: #fff; }
-  .calendar-page { --cal-bg:#f4f7fa; --cal-card:#fff; --cal-text:#142a3a; --cal-muted:#405465; --cal-control:#e3eaf0; --cal-day:#dce5ed; --cal-select:#304355; --cal-selected-text:#fff; --cal-weekend:#b3263b; --cal-selected-weekend:#ff9ea8; --cal-border:#cbd6df; --cal-event:#e5ecf2; --cal-observe:#9b5700; --cal-agenda-holiday:#85132a; --cal-agenda-observe:#743b00; background:var(--cal-bg); color:var(--cal-text); }
-  .calendar-page[data-theme="dark"] { color-scheme:dark; --cal-bg:#101820; --cal-card:#19252f; --cal-text:#f5f8fa; --cal-muted:#c7d3dd; --cal-control:#2a3b49; --cal-day:#344957; --cal-select:#dce8f0; --cal-selected-text:#172a38; --cal-weekend:#ff9faa; --cal-selected-weekend:#a6152b; --cal-border:#516776; --cal-event:#263743; --cal-observe:#ffc077; --cal-agenda-holiday:#ffb0b9; --cal-agenda-observe:#ffc98d; }
+  .calendar-page { --cal-bg:#f4f1e8; --cal-card:#fffcf5; --cal-text:#28231f; --cal-muted:#5f564d; --cal-control:#e9e2d4; --cal-day:#e9e2d4; --cal-select:#9f3d12; --cal-selected-text:#fff; --cal-weekend:#a92a1d; --cal-selected-weekend:#ffefbc; --cal-border:#c8bbab; --cal-event:#f1eadc; --cal-observe:#955000; --cal-agenda-holiday:#85132a; --cal-agenda-observe:#743b00; background:var(--cal-bg); color:var(--cal-text); }
+  .calendar-page[data-theme="dark"] { color-scheme:dark; --cal-bg:#000000; --cal-card:#10100e; --cal-text:#f7f3e8; --cal-muted:#c6beb0; --cal-control:#1e1b16; --cal-day:#1e1b16; --cal-select:#ffb000; --cal-selected-text:#1c1200; --cal-weekend:#ff625a; --cal-selected-weekend:#6e1c13; --cal-border:#665342; --cal-event:#181510; --cal-observe:#ff9d32; --cal-agenda-holiday:#ff8279; --cal-agenda-observe:#ffb35b; }
   .calendar-top { display:flex; align-items:center; justify-content:space-between; gap:2mm; margin-bottom:2mm; }
   .calendar-heading { margin-right:auto; color:var(--cal-text); font:800 3.6mm 'Doto', monospace; font-variation-settings:'wght' 800; white-space:nowrap; }
   .calendar-page { font-weight:800; font-variation-settings:'wght' 800; }
@@ -587,8 +596,8 @@
   .calendar-icon-button[aria-expanded="true"] .calendar-expand-icon { transform:rotate(180deg); }
   .calendar-nav { justify-content:space-between; }
   .calendar-expand-row { display:flex; justify-content:center; }
-  .calendar-page { --cal-event-ring:#0064a5; --cal-selected-event:#77c8ff; --cal-selected-observe:#ffc077; }
-  .calendar-page[data-theme="dark"] { --cal-event-ring:#77c8ff; --cal-selected-event:#0064a5; --cal-selected-observe:#9b5700; }
+  .calendar-page { --cal-event-ring:#795500; --cal-selected-event:#ffd335; --cal-selected-observe:#ffefbc; }
+  .calendar-page[data-theme="dark"] { --cal-event-ring:#ffd335; --cal-selected-event:#795500; --cal-selected-observe:#6e1c13; }
   .calendar-day, .calendar-day.today, .calendar-day.selected { isolation:isolate; background:transparent; border:0; border-radius:0; }
   .calendar-day::before { content:''; position:absolute; z-index:-1; width:6.4mm; height:6.4mm; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:30%; background:var(--cal-day); }
   .calendar-day.today::before { background:var(--cal-card); box-shadow:inset 0 0 0 .3mm var(--cal-border); }
@@ -613,14 +622,14 @@
 
   /* Shared Calendar-inspired design tokens for launcher-owned apps. */
   :is(#clockPage,#weatherPage,#superPage,#drawerPage,#timetablePage,#notesPage) {
-    --app-bg:#f4f7fa; --app-card:#fff; --app-text:#142a3a; --app-muted:#405465;
-    --app-control:#e3eaf0; --app-border:#c9d5de; --app-selected:#304355; --app-selected-text:#fff; --app-event:#e5ecf2;
+    --app-bg:#f4f1e8; --app-card:#fffcf5; --app-text:#28231f; --app-muted:#5f564d;
+    --app-control:#e9e2d4; --app-border:#c8bbab; --app-selected:#9f3d12; --app-selected-text:#fff; --app-event:#f1eadc; --app-accent:#9f3d12; --app-red:#a92a1d;
     background:var(--app-bg); color:var(--app-text); padding:5mm 4mm 8mm;
     font:800 2.8mm 'Doto', monospace; font-variation-settings:'wght' 800;
   }
   :is(#clockPage,#weatherPage,#superPage,#drawerPage,#timetablePage,#notesPage)[data-theme="dark"] {
-    color-scheme:dark; --app-bg:#101820; --app-card:#19252f; --app-text:#f5f8fa; --app-muted:#c7d3dd;
-    --app-control:#2a3b49; --app-border:#516776; --app-selected:#dce8f0; --app-selected-text:#172a38; --app-event:#263743;
+    color-scheme:dark; --app-bg:#000000; --app-card:#10100e; --app-text:#f7f3e8; --app-muted:#c6beb0;
+    --app-control:#1e1b16; --app-border:#665342; --app-selected:#ffb000; --app-selected-text:#1c1200; --app-event:#181510; --app-accent:#ffb000; --app-red:#ff625a;
   }
   .app-top { display:flex; align-items:center; gap:2mm; margin-bottom:2mm; }
   .app-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:800 3.6mm 'Doto', monospace; }
@@ -647,10 +656,10 @@
   #weatherPage .weather-refresh-icon { background:var(--app-control); border-radius:2.5mm; }
   #weatherPage .weather-refresh-icon img { filter:brightness(0); }
   #weatherPage[data-theme="dark"] .weather-refresh-icon img { filter:brightness(0) invert(1); }
-  #weatherPage .weather-summary { background:linear-gradient(#0005,#000a),url('assets/weather-sky.jpg?v=1') center / cover; border-radius:3mm; padding:3mm; color:#fff; }
-  #weatherPage .weather-observed { color:#e5ecf2; }
-  #weatherPage .weather-condition { color:#ffd49d; }
-  #weatherPage .weather-hour svg, #weatherPage .weather-daily-row svg { fill:var(--app-text); }
+  #weatherPage .weather-summary { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:3mm; color:var(--app-text); }
+  #weatherPage .weather-observed { color:var(--app-muted); }
+  #weatherPage .weather-condition { color:var(--app-accent); }
+  #weatherPage .weather-summary svg, #weatherPage .weather-hour svg, #weatherPage .weather-daily-row svg { fill:var(--app-text); }
 
   .timetable-page { position:absolute; inset:0; z-index:10; overflow:hidden; }
   .timetable-page[hidden] { display:none; }
@@ -686,15 +695,15 @@
   .clock-stage:has([data-clock-panel="alarm"]:not([hidden])), .clock-stage:has([data-clock-panel="timer"]:not([hidden])), .clock-stage:has([data-clock-panel="world"]:not([hidden])), .clock-stage:has([data-clock-panel="stopwatch"]:not([hidden])) { --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 78.6mm))); }
   /* Glass-inspired controls: translucent layers, border and soft highlight. */
   #clockPage :is(.calendar-icon-button,.clock-action:has(.calendar-action-icon)) {
-    background:linear-gradient(145deg,rgba(245,252,255,.28),rgba(128,158,174,.12)); border:1px solid rgba(149,177,192,.5); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:blur(5px); border-radius:2.5mm;
+    background:linear-gradient(145deg,rgba(255,245,225,.28),rgba(174,140,105,.12)); border:1px solid rgba(172,139,103,.5); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:blur(5px); border-radius:2.5mm;
   }
-  #clockPage .clock-tabs::before { content:""; position:absolute; width:7.62mm; height:7.62mm; top:2mm; left:calc(50% - 3.81mm); border-radius:2.5mm; background:linear-gradient(145deg,rgba(190,225,240,.75),rgba(104,144,164,.45)); border:1px solid rgba(184,215,229,.7); box-shadow:inset 0 1px 0 #fff8,0 .5mm 1mm #0003; opacity:0; pointer-events:none; transition:transform .24s ease,opacity .18s ease; }
+  #clockPage .clock-tabs::before { content:""; position:absolute; width:7.62mm; height:7.62mm; top:2mm; left:calc(50% - 3.81mm); border-radius:2.5mm; background:linear-gradient(145deg,rgba(238,188,119,.75),rgba(154,99,48,.45)); border:1px solid rgba(216,169,110,.7); box-shadow:inset 0 1px 0 #fff8,0 .5mm 1mm #0003; opacity:0; pointer-events:none; transition:transform .24s ease,opacity .18s ease; }
   #clockPage .clock-tabs[data-selected]::before { opacity:1; }
   #clockPage .clock-tabs[data-selected="alarm"]::before { transform:translateX(-12.615mm); }
   #clockPage .clock-tabs[data-selected="world"]::before { transform:translateX(-4.205mm); }
   #clockPage .clock-tabs[data-selected="timer"]::before { transform:translateX(4.205mm); }
   #clockPage .clock-tabs[data-selected="stopwatch"]::before { transform:translateX(12.615mm); }
-  #clockPage .clock-tabs button, #clockPage .clock-tabs button.active { position:relative; z-index:1; background:linear-gradient(145deg,rgba(245,252,255,.28),rgba(128,158,174,.12)); border:1px solid rgba(149,177,192,.5); backdrop-filter:blur(4px); }
+  #clockPage .clock-tabs button, #clockPage .clock-tabs button.active { position:relative; z-index:1; background:linear-gradient(145deg,rgba(255,245,225,.28),rgba(174,140,105,.12)); border:1px solid rgba(172,139,103,.5); backdrop-filter:blur(4px); }
   @media (prefers-reduced-motion:reduce) { #clockPage .clock-tabs::before { transition:none; } }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
@@ -747,12 +756,12 @@
   .clock-hud[hidden], .clock-panel-scroll[hidden] { display:none; }
   .clock-hud-dial { width:var(--clock-dial-size); height:var(--clock-dial-size); flex:none; overflow:visible; }
   .clock-hud-face { fill:var(--app-card); stroke:var(--app-border); stroke-width:1; }
-  .clock-hud-inner { fill:#19252f; stroke:var(--app-border); stroke-width:.5; }
+  .clock-hud-inner { fill:var(--app-card); stroke:var(--app-border); stroke-width:.5; }
   .clock-hud-ticks { stroke-linecap:round; }
   .clock-hud-ticks .major { stroke:var(--app-text); stroke-width:1.7; }
   .clock-hud-ticks .minor { stroke:var(--app-muted); stroke-width:.72; }
-  .clock-hud-marker { fill:var(--app-text); }
-  #clockHudText { fill:#fff; font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
+  .clock-hud-marker { fill:var(--app-accent); }
+  #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   .clock-panel-scroll { position:absolute; left:2.54mm; right:2.54mm; bottom:2.54mm; top:min(calc(12mm + var(--clock-dial-size)), 100cqh); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
   #clockPage .clock-tabs { position:absolute; left:0; right:0; height:10.16mm; box-sizing:border-box; display:flex; gap:.79mm; margin:0; padding-top:2mm; overflow-x:auto; }
   #clockPage .clock-tabs { top:min(calc(1.2mm + var(--clock-dial-size) + .63mm), max(0px, calc(100cqh - 10.16mm))); }
@@ -930,7 +939,7 @@
       <div class="kicker">GT30 PRO LAUNCHER</div>
       <h1>Preview Launcher</h1>
       <div class="mode-toggle" role="group" aria-label="Pilih tampilan preview" style="margin-top: 14px">
-        <button id="tabHome" class="active" type="button" aria-pressed="true">Homescreen</button>
+        <button id="tabHome" class="active" type="button" aria-label="Homescreen" title="Homescreen" aria-pressed="true"><span class="nav-home" aria-hidden="true"></span></button>
         <button id="tabSuper" type="button" aria-label="Super App" title="Super App" aria-pressed="false"><span class="nav-star" aria-hidden="true"></span></button>
       </div>
     </header>
@@ -1008,7 +1017,7 @@
                 <div class="preview-settings" id="previewSettings" hidden>
                   <h3>Launcher · preview</h3>
                   <label><input type="checkbox" id="settingsGlow" checked> Animasi lampu jalur</label>
-                  <p>Tema aplikasi</p><button type="button" id="settingsThemeSystem">Ikuti perangkat</button> <button type="button" id="settingsThemeLight">Terang</button> <button type="button" id="settingsThemeDark">Gelap</button>
+                  <div class="settings-theme-row" role="group" aria-label="Tema aplikasi"><button type="button" id="settingsThemeSystem" aria-label="Tema ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button type="button" id="settingsThemeLight" aria-label="Tema terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button type="button" id="settingsThemeDark" aria-label="Tema gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div>
                   <h3>Izin dan penguncian</h3><p>Hanya APK Android dapat mengelola izin dan mengunci layar; double tap memerlukan persetujuan admin perangkat.</p>
                   <h3>Voice command dan typing</h3><p>Di Android, gunakan tombol mulai dan hentikan di Setelan. Pengenalan khusus suara pemilik belum tersedia.</p>
                   <h3>Model AI lokal</h3><p>Di Android tersedia pengunduhan model resmi Qwen 639 MB dengan verifikasi. Runtime AI belum tersedia, jadi model belum dapat dipakai. Preview tidak mengunduh model.</p>
