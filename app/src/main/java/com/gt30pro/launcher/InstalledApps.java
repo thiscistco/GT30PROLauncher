@@ -32,7 +32,14 @@ final class InstalledApps {
     static boolean launch(Context context,String key) {
         ComponentName component=ComponentName.unflattenFromString(key); if(component==null || context.getPackageName().equals(component.getPackageName())) return false;
         Intent intent=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try { context.startActivity(intent); return true; } catch(android.content.ActivityNotFoundException | SecurityException e) { return false; }
+        try { context.startActivity(intent); }
+        catch(android.content.ActivityNotFoundException | SecurityException e) { return false; }
+        try {
+            android.content.SharedPreferences usage=context.getSharedPreferences("launcher_app_usage",Context.MODE_PRIVATE);
+            String name=component.getPackageName(); long count=Math.max(0,usage.getLong(name,0));
+            usage.edit().putLong(name,count==Long.MAX_VALUE?count:count+1).apply();
+        } catch(RuntimeException ignored) { /* Launch succeeded even if the counter cannot be saved. */ }
+        return true;
     }
     private InstalledApps() {}
 }

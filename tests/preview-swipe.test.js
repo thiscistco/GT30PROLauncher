@@ -91,8 +91,16 @@ for (const [x,y] of [[200,950],[200,750],[20,200],[430,500]]) {
   elements.tabHome.fire('click');
 }
 swipe(200,500,200,400); assert.strictEqual(elements.superPage.hidden,false);
-swipe(200,500,200,400); assert.strictEqual(elements.drawerPage.hidden,false,'two consecutive swipes open drawer');
+swipe(200,500,200,400); assert.strictEqual(elements.drawerPage.hidden,true,'consecutive one-finger swipes do not open drawer');
+elements.tabHome.fire('click');
+screen.fire('pointerdown',{isPrimary:true,button:0,pointerId:20,clientX:160,clientY:600});
+screen.fire('pointerdown',{isPrimary:false,button:0,pointerId:21,clientX:220,clientY:600});
+doc.fire('pointermove',{pointerId:20,clientX:160,clientY:480}); doc.fire('pointermove',{pointerId:21,clientX:220,clientY:480});
+doc.fire('pointerup',{pointerId:20,clientX:160,clientY:480}); assert.strictEqual(elements.drawerPage.hidden,false,'simultaneous two-finger upward swipe opens drawer');
+doc.fire('pointerup',{pointerId:21,clientX:220,clientY:480});
 elements.drawerBack.fire('click'); assert.strictEqual(elements.drawerPage.hidden,true);
+screen.fire('pointerdown',{isPrimary:true,button:0,pointerId:22,clientX:160,clientY:600}); screen.fire('pointerdown',{isPrimary:false,button:0,pointerId:23,clientX:220,clientY:600});
+doc.fire('pointermove',{pointerId:22,clientX:160,clientY:480}); doc.fire('pointerup',{pointerId:22,clientX:160,clientY:480}); assert.strictEqual(elements.drawerPage.hidden,true,'both fingers must move'); doc.fire('pointerup',{pointerId:23,clientX:220,clientY:600});
 swipe(200,500,200,520); assert.strictEqual(elements.systemPanelPreview.hidden,true,'short down ignored');
 swipe(100,500,200,560); assert.strictEqual(elements.systemPanelPreview.hidden,true,'diagonal ignored');
 swipe(100,300,100,400); assert.strictEqual(elements.systemPanelPreview.hidden,false);

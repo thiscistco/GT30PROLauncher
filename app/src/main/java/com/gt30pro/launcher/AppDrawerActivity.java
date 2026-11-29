@@ -17,6 +17,9 @@ public class AppDrawerActivity extends SwipeBackActivity {
 
     private AppGridAdapter adapter;
     private AppUi ui;
+    private List<AppInfo> apps;
+    private boolean frequent;
+    private int generation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,7 +41,11 @@ public class AppDrawerActivity extends SwipeBackActivity {
 
         Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.drawer_title));
-        content.addView(ui.header(this, doto, "Semua Aplikasi"),0);
+        android.widget.LinearLayout header=ui.header(this, doto, "Semua Aplikasi");
+        android.widget.ImageButton sort=new android.widget.ImageButton(this); sort.setImageResource(R.drawable.ic_notes_list); sort.setColorFilter(ui.ink); sort.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        sort.setPadding(dp(12),dp(12),dp(12),dp(12)); sort.setBackgroundColor(android.graphics.Color.TRANSPARENT); sort.setContentDescription("Urutkan aplikasi"); sort.setTooltipText("Urutkan aplikasi");
+        sort.setOnClickListener(v->showSort()); header.addView(sort,2,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
+        frequent=getPreferences(MODE_PRIVATE).getBoolean("frequent",false);
         EditText searchBox = findViewById(R.id.search); searchBox.setTypeface(doto);
         searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); searchBox.setBackground(ui.surface(this, ui.card));
 
@@ -71,19 +78,35 @@ public class AppDrawerActivity extends SwipeBackActivity {
         loadApps();
     }
 
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) recreate(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(apps!=null) applySort(); }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
+    private void showSort() {
+        ui.dialog(this).setTitle("Urutkan aplikasi").setSingleChoiceItems(new String[]{"Abjad", "Sering dibuka lewat launcher ini"},frequent?1:0,(dialog,which)->{
+            frequent=which==1; getPreferences(MODE_PRIVATE).edit().putBoolean("frequent",frequent).apply(); dialog.dismiss(); applySort();
+        }).setNeutralButton("Reset hitungan",(dialog,which)->ui.dialog(this).setTitle("Reset hitungan?")
+            .setMessage("Hanya hitungan pembukaan dari launcher ini yang dihapus.").setNegativeButton("Batal",null)
+            .setPositiveButton("Reset",(d,w)->{getSharedPreferences("launcher_app_usage",MODE_PRIVATE).edit().clear().apply(); applySort();}).show())
+          .setNegativeButton("Batal",null).show();
+    }
+    private void applySort() {
+        if(apps==null || adapter==null) return;
+        android.content.SharedPreferences usage=getSharedPreferences("launcher_app_usage",MODE_PRIVATE);
+        java.util.ArrayList<AppInfo> sorted=new java.util.ArrayList<>(apps);
+        java.util.Collections.sort(sorted,(a,b)->AppSort.compare(a.label,a.component,usage.getLong(a.packageName,0),b.label,b.component,usage.getLong(b.packageName,0),frequent));
+        adapter.setApps(sorted); EditText search=findViewById(R.id.search); adapter.getFilter().filter(search.getText());
+    }
     private void loadApps() {
+        final int token=++generation;
         new Thread(() -> {
-            List<AppInfo> apps = InstalledApps.load(getApplicationContext());
+            List<AppInfo> found; try { found=InstalledApps.load(getApplicationContext()); } catch(RuntimeException e) { found=null; }
+            final List<AppInfo> loaded=found;
             runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                adapter.setApps(apps);
-                EditText search = findViewById(R.id.search);
-                adapter.getFilter().filter(search.getText());
+                if (isFinishing() || isDestroyed() || token!=generation) return;
+                if(loaded==null) { android.widget.Toast.makeText(this,"Daftar aplikasi tidak dapat dibaca.",android.widget.Toast.LENGTH_LONG).show(); return; }
+                apps=loaded; applySort();
             });
-        }).start();
+        },"drawer-catalog").start();
     }
 }

@@ -5,10 +5,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
-import android.view.MotionEvent;
 import android.view.DragEvent;
 import android.content.ClipData;
-import android.os.SystemClock;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -22,46 +20,8 @@ public class SuperAppActivity extends SwipeBackActivity {
     private GridLayout moduleGrid;
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
-    private long firstHomeSwipe;
-    private boolean secondCandidate, secondIntercepting;
-    private float secondX, secondY;
-    private boolean doubleSwipeWindow() {
-        long age=SystemClock.elapsedRealtime()-firstHomeSwipe;
-        return firstHomeSwipe>0 && age>=0 && age<=2000;
-    }
-    @Override protected boolean supportsBottomSwipe() { return !doubleSwipeWindow(); }
-    @Override public boolean dispatchTouchEvent(MotionEvent event) {
-        int action=event.getActionMasked();
-        if (action==MotionEvent.ACTION_DOWN) {
-            secondCandidate=doubleSwipeWindow(); secondIntercepting=false;
-            secondX=event.getX(); secondY=event.getY();
-            boolean handled=super.dispatchTouchEvent(event);
-            return secondCandidate || handled;
-        }
-        if(action==MotionEvent.ACTION_POINTER_DOWN) secondCandidate=false;
-        float density=getResources().getDisplayMetrics().density;
-        if(action==MotionEvent.ACTION_MOVE && secondCandidate && !secondIntercepting &&
-                HomeGesture.vertical(event.getX()-secondX,event.getY()-secondY,12f*density) && event.getY()<secondY) {
-            MotionEvent cancel=MotionEvent.obtain(event); cancel.setAction(MotionEvent.ACTION_CANCEL);
-            super.dispatchTouchEvent(cancel); cancel.recycle(); secondIntercepting=true;
-        }
-        if(secondIntercepting) {
-            if(action==MotionEvent.ACTION_UP) {
-                int gesture=HomeGesture.action(secondX,secondY,event.getX(),event.getY(),getWindow().getDecorView().getWidth(),getWindow().getDecorView().getHeight(),density);
-                boolean open=secondCandidate && doubleSwipeWindow() && gesture==HomeGesture.SUPER;
-                secondCandidate=false; secondIntercepting=false;
-                if(open) { firstHomeSwipe=0; startActivity(new Intent(this,AppDrawerActivity.class)); }
-            } else if(action==MotionEvent.ACTION_CANCEL) { secondCandidate=false; secondIntercepting=false; }
-            return true;
-        }
-        boolean handled=super.dispatchTouchEvent(event);
-        if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) secondCandidate=false;
-        return handled;
-    }
-
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        firstHomeSwipe=getIntent().getLongExtra("home_swipe_time",0);
         setContentView(R.layout.activity_super_app);
         ui = new AppUi(this); ui.window(this);
 
@@ -79,7 +39,10 @@ public class SuperAppActivity extends SwipeBackActivity {
         android.widget.LinearLayout header=ui.header(this, doto, "Super App");
         ImageButton manage=new ImageButton(this); manage.setImageResource(R.drawable.ic_calendar_add); manage.setColorFilter(ui.ink); manage.setScaleType(ImageView.ScaleType.FIT_CENTER);
         manage.setPadding(dp(12),dp(12),dp(12),dp(12)); manage.setBackgroundColor(Color.TRANSPARENT); manage.setContentDescription("Tambah atau hapus aplikasi"); manage.setTooltipText("Tambah atau hapus aplikasi");
-        manage.setOnClickListener(v -> showAppPicker()); header.addView(manage,2,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
+        manage.setOnClickListener(v -> showAppPicker()); header.addView(manage,2,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
+        ImageButton settings=new ImageButton(this); settings.setImageResource(R.drawable.ic_module_settings); settings.setColorFilter(ui.ink); settings.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        settings.setPadding(dp(12),dp(12),dp(12),dp(12)); settings.setBackgroundColor(Color.TRANSPARENT); settings.setContentDescription("Setelan"); settings.setTooltipText("Setelan");
+        settings.setOnClickListener(v -> startActivity(new Intent(this,LauncherSettingsActivity.class))); header.addView(settings,3,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
 
         GridLayout container = findViewById(R.id.modules_container); moduleGrid=container;
         addModule(container, R.drawable.ic_module_clock, "Jam", ClockActivity.class);
@@ -94,9 +57,8 @@ public class SuperAppActivity extends SwipeBackActivity {
         weatherView.setContentDescription("Buka Cuaca");
         weatherView.setOnClickListener(v -> startActivity(new Intent(this, WeatherActivity.class)));
         addModule(container, R.drawable.ic_module_timetable, "Jadwal Mengajar", TimeTableActivity.class);
-        addModule(container, R.drawable.ic_module_settings, "Setelan", LauncherSettingsActivity.class);
         addModule(container, R.drawable.ic_module_notes, "Catatan", NotesActivity.class);
-        String[] ids={"clock","calendar","weather","timetable","settings","notes"};
+        String[] ids={"clock","calendar","weather","timetable","notes"};
         for (int i=0;i<ids.length;i++) container.getChildAt(i).setTag(ids[i]);
         setupReordering(container);
         container.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {

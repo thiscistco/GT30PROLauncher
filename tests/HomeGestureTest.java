@@ -17,6 +17,11 @@ public class HomeGestureTest {
         eq(HomeGesture.action(-1,2,0,100,400,800,1),HomeGesture.NONE,"outside");
         eq(HomeGesture.action(1,2,0,100,0,800,1),HomeGesture.NONE,"unmeasured");
         if (HomeGesture.vertical(20,5,12) || HomeGesture.vertical(0,5,12) || !HomeGesture.vertical(1,-12,12)) throw new AssertionError("intercept thresholds");
+        if(!HomeGesture.twoFingerUp(10,300,50,300,10,220,50,220,1)) throw new AssertionError("two fingers up");
+        if(HomeGesture.twoFingerUp(10,300,50,300,10,220,50,290,1)) throw new AssertionError("both fingers must move");
+        if(HomeGesture.twoFingerUp(10,300,50,300,100,220,50,220,1)) throw new AssertionError("diagonal movement rejected");
+        if(HomeGesture.twoFingerUp(10,300,50,300,10,380,50,220,1)) throw new AssertionError("opposing directions rejected");
+        if(HomeGesture.twoFingerUp(10,300,50,300,10,220,50,220,0)) throw new AssertionError("invalid density");
         System.out.println("Home vertical gestures: Super App anywhere, left/right panels and cancellation thresholds OK");
     }
 }

@@ -344,7 +344,8 @@
   .preview-settings[hidden] { display:none; }
   .preview-settings h3 { margin:4mm 0 1mm; }
   .preview-settings p { margin:1mm 0 2mm; }
-  #superAddApp[hidden] { display:none; }
+  #superAddApp[hidden], #openSettingsModule[hidden] { display:none; }
+  .super-settings-icon { display:block; width:3.81mm; height:3.81mm; background:currentColor; mask:url('assets/module-settings.svg?v=1') center/contain no-repeat; -webkit-mask:url('assets/module-settings.svg?v=1') center/contain no-repeat; }
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
@@ -980,19 +981,18 @@
                 <p id="systemPanelNote">Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.</p>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>
-                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Semua Aplikasi</span><div class="app-theme"><button class="app-theme-button" id="drawerTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="drawerThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="drawerThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="drawerThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="drawerThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="drawerThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="drawerThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Semua Aplikasi</span><label class="notes-section-control" title="Urutkan aplikasi"><span class="notes-icon notes-icon-list" aria-hidden="true"></span><select id="drawerSort" aria-label="Urutkan aplikasi"><option value="alphabetical">Abjad</option><option value="frequent">Sering dibuka lewat launcher ini</option></select></label><div class="app-theme"><button class="app-theme-button" id="drawerTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="drawerThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="drawerThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="drawerThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="drawerThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="drawerThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="drawerThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
                 <input type="search" aria-label="Cari aplikasi" placeholder="Cari aplikasi…" disabled>
-                <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pencarian tersedia di Android.</p>
+                <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
-                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Super App</span><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><div class="app-theme"><button class="app-theme-button" id="superTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="superThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="superThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="superThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="superThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Super App</span><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><button class="app-theme-button" id="openSettingsModule" type="button" aria-label="Setelan" title="Setelan"><span class="super-settings-icon" aria-hidden="true"></span></button><div class="app-theme"><button class="app-theme-button" id="superTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="superThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="superThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="superThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="superThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
                 <p class="super-preview-hint" id="superAppPreviewHint" role="status" hidden>Preview tidak dapat membaca aplikasi perangkat. Di Android, ikon + membuka pemilih aplikasi yang terpasang.</p>
                 <div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
                   <button class="super-icon-button" id="openClockModule" type="button" aria-label="Jam"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="super-icon-button" id="openCalendarModule" type="button" aria-label="Kalender"><img src="assets/module-calendar.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="weather-widget super-weather" id="superWeather" type="button" aria-label="Cuaca belum tersedia. Ketuk untuk membuka Cuaca"><svg viewBox="0 0 13 13" aria-hidden="true"></svg></button>
                   <button class="super-icon-button" id="openTimetableModule" type="button" aria-label="Jadwal Mengajar"><img src="assets/module-timetable.svg?v=1" alt="" aria-hidden="true"></button>
-                  <button class="super-icon-button" id="openSettingsModule" type="button" aria-label="Setelan"><img src="assets/module-settings.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="super-icon-button" id="openNotesModule" type="button" aria-label="Catatan"><img src="assets/module-notes.svg?v=1" alt="" aria-hidden="true"></button>
                 </div>
                 <div class="preview-settings" id="previewSettings" hidden>
@@ -1275,19 +1275,17 @@
     var superGrid = document.getElementById('superGrid');
     var superAddApp = document.getElementById('superAddApp'), superAppPreviewHint=document.getElementById('superAppPreviewHint');
     superAddApp.addEventListener('click',function(){superAppPreviewHint.hidden=!superAppPreviewHint.hidden; superAddApp.setAttribute('aria-expanded',String(!superAppPreviewHint.hidden));});
-    function closeSettings() { previewSettings.hidden=true; superGrid.hidden=false; superAddApp.hidden=false; settingsOrigin.focus(); }
+    function closeSettings() { previewSettings.hidden=true; superGrid.hidden=false; superAddApp.hidden=false; settingsOrigin.hidden=false; settingsOrigin.focus(); }
     var drawerPage = document.getElementById('drawerPage');
     var drawerBack = document.getElementById('drawerBack');
     var homeTab = document.getElementById('tabHome');
     var superTab = document.getElementById('tabSuper');
-    var lastHomeSwipe = 0;
     var clockOrigin = clockLed;
     function setTab(superActive) {
       if (!notesPage.hidden && window.notesConfirmLeave && !window.notesConfirmLeave()) return;
       notesPage.hidden = true;
-      if (!superActive) lastHomeSwipe = 0;
       systemPanel.hidden = true;
-      previewSettings.hidden = true; superGrid.hidden = false; superAddApp.hidden=false; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false');
+      previewSettings.hidden = true; superGrid.hidden = false; superAddApp.hidden=false; settingsOrigin.hidden=false; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false');
       page.hidden = true;
       calendarPage.hidden = true;
       weatherPage.hidden = true;
@@ -1303,7 +1301,7 @@
     homeTab.addEventListener('click', function () { setTab(false); });
     superTab.addEventListener('click', function () { setTab(true); });
     document.getElementById('superBack').addEventListener('click', function () { if (!previewSettings.hidden) closeSettings(); else { setTab(false); homeTab.focus(); } });
-    settingsOrigin.addEventListener('click', function () { superGrid.hidden=true; previewSettings.hidden=false; superAddApp.hidden=true; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false'); document.getElementById('settingsGlow').checked=amberToggle.checked; document.getElementById('superBack').focus(); });
+    settingsOrigin.addEventListener('click', function () { superGrid.hidden=true; previewSettings.hidden=false; superAddApp.hidden=true; settingsOrigin.hidden=true; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false'); document.getElementById('settingsGlow').checked=amberToggle.checked; document.getElementById('superBack').focus(); });
     document.getElementById('settingsGlow').addEventListener('change', function () { amberToggle.checked=this.checked; amberToggle.dispatchEvent(new Event('change')); });
     ['System','Light','Dark'].forEach(function (choice) { document.getElementById('settingsTheme'+choice).addEventListener('click', function () { document.getElementById('superTheme'+choice).click(); }); });
     function openClock(origin) { clockOrigin = origin; page.hidden = false; if (window.clockShowHud) window.clockShowHud(); back.focus(); }
@@ -1348,10 +1346,15 @@
 
     // Gesture dimulai dalam layar; editor jalur tetap mendapat semua sentuhan.
     var screen = document.querySelector('.screen');
-    var swipe = null;
+    var swipe = null, twoFinger = null;
     var suppressClick = false;
     screen.addEventListener('pointerdown', function (event) {
-      if (event.isPrimary === false) { swipe = null; return; }
+      if (event.isPrimary === false) {
+        if(swipe && !swipe.internal && !twoFinger && Date.now()-swipe.time<=350 && Math.hypot(swipe.currentX-swipe.x,swipe.currentY-swipe.y)<=swipe.width*(24/445)) {
+          twoFinger={a:{id:swipe.id,x:swipe.currentX,y:swipe.currentY,cx:swipe.currentX,cy:swipe.currentY},b:{id:event.pointerId,x:event.clientX,y:event.clientY,cx:event.clientX,cy:event.clientY},width:swipe.width};
+        } else twoFinger=null;
+        swipe=null; return;
+      }
       var drawing = document.getElementById('pathDraw');
       if (window.superDragActive) return;
       if (event.button !== 0 || (drawing && !drawing.hidden)) return;
@@ -1359,37 +1362,46 @@
       var internal = !page.hidden || !calendarPage.hidden || !weatherPage.hidden || !notesPage.hidden || !timetablePage.hidden || !superPage.hidden || !drawerPage.hidden || !systemPanel.hidden;
       var bottom = drawerPage.hidden && event.clientY >= rect.top + rect.height * .80 && event.clientY <= rect.bottom;
       var right = internal && event.clientX >= rect.right - rect.width * (32 / 445);
-      var second = internal && !superPage.hidden && page.hidden && calendarPage.hidden && weatherPage.hidden && notesPage.hidden && timetablePage.hidden && drawerPage.hidden && systemPanel.hidden && lastHomeSwipe>0 && Date.now()-lastHomeSwipe<=2000;
-      if (!internal || bottom || right || second) swipe = { id: event.pointerId, x: event.clientX, y: event.clientY,
-        width: rect.width, height: rect.height, top: rect.top, left: rect.left, bottom: bottom, right: right, internal: internal, second: second };
+      if (!internal || bottom || right) swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, currentX:event.clientX,currentY:event.clientY,time:Date.now(),
+        width: rect.width, height: rect.height, top: rect.top, left: rect.left, bottom: bottom, right: right, internal: internal };
+    });
+    document.addEventListener('pointermove', function(event) {
+      if(swipe && swipe.id===event.pointerId) { swipe.currentX=event.clientX; swipe.currentY=event.clientY; }
+      if(twoFinger) [twoFinger.a,twoFinger.b].forEach(function(p){if(p.id===event.pointerId) {p.cx=event.clientX;p.cy=event.clientY;}});
     });
     // Prevent browser scrolling only after an upward drag from the bottom edge begins.
     screen.addEventListener('touchmove', function (event) {
-      if (!swipe || (swipe.internal && !swipe.bottom && !swipe.second)) return;
+      if(twoFinger && event.touches.length===2) { if(event.cancelable) event.preventDefault(); return; }
+      if (!swipe || (swipe.internal && !swipe.bottom)) return;
       if (event.touches.length !== 1) { swipe = null; return; }
       var point = event.touches[0], up = swipe.y - point.clientY;
       if ((swipe.internal ? up : Math.abs(up)) >= swipe.width * (12 / 445) && Math.abs(up) > Math.abs(point.clientX - swipe.x) * 1.5 && event.cancelable) event.preventDefault();
     }, { passive: false });
     document.addEventListener('pointerup', function (event) {
+      if(twoFinger && (event.pointerId===twoFinger.a.id || event.pointerId===twoFinger.b.id)) {
+        var active=event.pointerId===twoFinger.a.id?twoFinger.a:twoFinger.b; active.cx=event.clientX; active.cy=event.clientY;
+        var threshold=twoFinger.width*(48/445);
+        function up(p){var dy=p.y-p.cy; return dy>=threshold && dy>Math.abs(p.cx-p.x)*1.5;}
+        if(up(twoFinger.a) && up(twoFinger.b)) { suppressClick=true; openDrawer(); setTimeout(function(){suppressClick=false;},0); }
+        twoFinger=null; swipe=null; return;
+      }
       if (!swipe || event.pointerId !== swipe.id) return;
       var dx = swipe.x - event.clientX, up = swipe.y - event.clientY;
       var homeGesture = swipe.internal && swipe.bottom && event.clientY <= swipe.top + swipe.height * .62 &&
         up >= swipe.height * .28 && up > Math.abs(dx) * 1.5;
       var homeVertical = !swipe.internal && Math.abs(up) >= swipe.width * (48 / 445) && Math.abs(up) > Math.abs(dx) * 1.5;
-      var secondGesture = swipe.second && Date.now()-lastHomeSwipe<=2000 && up >= swipe.width*(48/445) && up > Math.abs(dx)*1.5;
       var backGesture = swipe.right && dx >= swipe.width * (64 / 445) && dx > Math.abs(up) * 1.5;
-      if (secondGesture || homeGesture || homeVertical || backGesture) {
+      if (homeGesture || homeVertical || backGesture) {
         suppressClick = true;
-        if (secondGesture) { openDrawer(); }
-        else if (homeGesture) { setTab(false); homeTab.focus(); }
-        else if (homeVertical && up > 0) { setTab(true); lastHomeSwipe=Date.now(); document.getElementById('superBack').focus(); }
+        if (homeGesture) { setTab(false); homeTab.focus(); }
+        else if (homeVertical && up > 0) { setTab(true); document.getElementById('superBack').focus(); }
         else if (homeVertical) { systemPanelTitle.textContent=swipe.x < swipe.left + swipe.width/2 ? 'Panel notifikasi · simulasi' : 'Panel kontrol · simulasi'; systemPanelNote.textContent='Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.'; systemPanel.hidden=false; systemPanelBack.focus(); }
         else goBack();
         setTimeout(function () { suppressClick = false; }, 0);
       }
       swipe = null;
     });
-    document.addEventListener('pointercancel', function () { swipe = null; });
+    document.addEventListener('pointercancel', function () { swipe = null; twoFinger = null; });
     screen.addEventListener('dblclick', function (event) {
       if (!superPage.hidden || !page.hidden || !calendarPage.hidden || !weatherPage.hidden || !notesPage.hidden || !timetablePage.hidden || !drawerPage.hidden || !systemPanel.hidden || !document.getElementById('pathDraw').hidden) return;
       if (event.target.closest('button, [role="button"]')) return;

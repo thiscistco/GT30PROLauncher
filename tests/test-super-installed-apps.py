@@ -17,3 +17,11 @@ assert 'startDragAndDrop' in superapp and 'ModuleOrder.parse(' in superapp
 assert 'ACTION_DELETE' not in superapp and 'DELETE_PACKAGES' not in superapp
 assert 'id="superAddApp"' in html and 'Preview tidak dapat membaca aplikasi perangkat' in html
 print('Installed app shortcuts: shared icon source, selection, removal, reorder, unavailable handling and preview notice wired OK')
+# User's frequency option counts successful launcher-initiated openings, not global usage.
+assert 'context.startActivity(intent)' in catalog and 'launcher_app_usage' in catalog
+assert catalog.index('context.startActivity(intent)') < catalog.index('usage.edit().putLong')
+assert 'Sering dibuka lewat launcher ini' in drawer and 'Reset hitungan' in drawer and 'AppSort.compare' in drawer
+assert 'PACKAGE_USAGE_STATS' not in (root/'app/src/main/AndroidManifest.xml').read_text()
+for file in ('backup_rules.xml','data_extraction_rules.xml'):
+ assert 'path="launcher_app_usage.xml"' in (root/'app/src/main/res/xml'/file).read_text()
+print('Drawer sort and privacy wiring OK')

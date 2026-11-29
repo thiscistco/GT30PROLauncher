@@ -42,20 +42,32 @@ import java.util.Locale;
  */
 public class MainActivity extends BottomSwipeActivity {
     private float homeStartX, homeStartY, homeWidth, homeHeight;
-    private boolean homeTracking, homeIntercepting, homeCancelled;
+    private boolean homeTracking, homeIntercepting, homeCancelled, twoTracking;
+    private int firstPointer, secondPointer;
+    private float twoX1,twoY1,twoX2,twoY2;
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             homeStartX=event.getX(); homeStartY=event.getY();
             homeWidth=getWindow().getDecorView().getWidth(); homeHeight=getWindow().getDecorView().getHeight();
-            homeTracking=homeWidth>0 && homeHeight>0; homeIntercepting=false; homeCancelled=false;
+            homeTracking=homeWidth>0 && homeHeight>0; homeIntercepting=false; homeCancelled=false; twoTracking=false; firstPointer=event.getPointerId(0);
             boolean handled=super.dispatchTouchEvent(event);
             return homeTracking || handled;
         }
         if (action == MotionEvent.ACTION_POINTER_DOWN) {
-            homeTracking=false; homeCancelled=true;
-            if (homeIntercepting) return true;
+            int a=event.findPointerIndex(firstPointer), b=event.getActionIndex(); float density=getResources().getDisplayMetrics().density;
+            boolean simultaneous=event.getPointerCount()==2 && a>=0 && event.getEventTime()-event.getDownTime()<=350 &&
+                    Math.hypot(event.getX(a)-homeStartX,event.getY(a)-homeStartY)<=24f*density;
+            if(!homeIntercepting) { MotionEvent cancel=MotionEvent.obtain(event); cancel.setAction(MotionEvent.ACTION_CANCEL); super.dispatchTouchEvent(cancel); cancel.recycle(); }
+            homeTracking=false; homeCancelled=true; homeIntercepting=true; twoTracking=simultaneous;
+            if(simultaneous) { secondPointer=event.getPointerId(b); twoX1=event.getX(a); twoY1=event.getY(a); twoX2=event.getX(b); twoY2=event.getY(b); }
+            return true;
+        }
+        if(action==MotionEvent.ACTION_POINTER_UP && homeIntercepting && twoTracking) {
+            int a=event.findPointerIndex(firstPointer), b=event.findPointerIndex(secondPointer);
+            boolean open=a>=0 && b>=0 && HomeGesture.twoFingerUp(twoX1,twoY1,twoX2,twoY2,event.getX(a),event.getY(a),event.getX(b),event.getY(b),getResources().getDisplayMetrics().density);
+            twoTracking=false; if(open) startActivity(new Intent(this,AppDrawerActivity.class)); return true;
         }
         if (action == MotionEvent.ACTION_MOVE && homeTracking && !homeIntercepting &&
                 HomeGesture.vertical(event.getX()-homeStartX,event.getY()-homeStartY,
@@ -638,7 +650,7 @@ public class MainActivity extends BottomSwipeActivity {
     }
 
     private void openSuperAppFromSwipe() {
-        startActivity(new Intent(this,SuperAppActivity.class).putExtra("home_swipe_time",SystemClock.elapsedRealtime()));
+        startActivity(new Intent(this,SuperAppActivity.class));
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
