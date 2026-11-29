@@ -4,8 +4,8 @@ const html=fs.readFileSync('preview/index.html','utf8');
 const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
 assert(!java.includes('R.drawable.ic_module_settings'));assert.match(java,/alarmOption\(R\.drawable\.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities\)/);
 const header=html.match(/<div class="app-top"><button class="app-back" id="clockBack"[\s\S]*?<\/div>/)[0];assert(header.includes('previewCitiesButton') && header.includes('previewAddAlarm'));assert(!header.includes('settings-icon'));
-assert.match(html,/#clockPage \.clock-header-action \{ flex:0 0 7\.62mm; margin-right:\.4mm/);
-assert(Math.abs(.4+.8-1.2)<1e-9);
+assert.match(html,/#clockPage \.clock-header-action \{ flex:0 0 7\.62mm; margin-right:1\.2mm/);
+assert.match(html,/#clockPage :is\(#previewCitiesButton,\.clock-alarm-add,\.clock-time-row \.clock-control\)::before \{[^}]*inset:0/);
 assert.match(java,/headerActionSlot\.addView\(choose/);
 assert.match(html,/\.app-title \{[^}]*font:800 3\.6mm/);
 assert(!html.includes('clockTitleIcon'));
@@ -30,7 +30,7 @@ for(const [name,ids] of [['timer',['previewTimerDisplay','previewTimerStart','pr
 assert.match(java,/timeRow\(timerDisplay,240,36\)/);assert.match(java,/timeRow\(stopwatchDisplay,280,32\)/);
 assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
 assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert.match(html,/#clockPage #previewTimerDisplay \{ min-width:9ch/);assert.match(html,/#clockPage #previewStopwatchDisplay \{ min-width:13ch/);
-assert.match(java,/int navLeft=Math\.max\(0,Math\.round\(frameGap\)-dp\(4\)\)/);assert.match(java,/button\.setPadding\(dp\(16\),dp\(16\),dp\(16\),dp\(16\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
+assert.match(java,/int navLeft=Math\.max\(0,Math\.round\(frameGap\)-dp\(4\)\)/);assert.match(java,/button\.setPadding\(dp\(12\),dp\(12\),dp\(12\),dp\(12\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
 assert.match(html,/#previewTimerDisplay \{ font-size:4\.4mm; \} #previewStopwatchDisplay \{ font-size:3\.3mm/);
 // CSS face-radius formula must agree with the native .43 dial-size radius.
 for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
@@ -39,7 +39,7 @@ for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
  const expected=Math.max(1.2,(width-Math.max(20.32,.86*size))/2);
  assert(Math.abs(inset-expected)<1e-8);
 }
-assert.match(java,/actionScroll\.setFillViewport\(true\)/); assert.match(java,/box\.setMinimumWidth\(dp\(256\)\)/);assert.match(java,/wheelScroll\.setFillViewport\(true\)/);
+assert.match(java,/actionScroll\.setFillViewport\(true\)/); assert.match(java,/row\.setMinimumWidth\(dp\(200\)\)/);assert.match(java,/wheelScroll\.setFillViewport\(true\)/);
 const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert.match(voice,/boolean clock=b\.getContext\(\) instanceof ClockActivity/);assert.match(voice,/ui\.softGradient\(b,colors,18\)/);assert.match(voice,/ui\.soft\(b,ui\.control,false,36\)/);assert.match(voice,/bg\.setCornerRadius\(12\*/);
 assert.match(html,/class="calendar-action-icon clock-cities-icon" aria-hidden="true"/);assert.match(html,/src="clock-nav-layout\.js\?v=2"/);
 console.log('Clock placement: aligned navigation, circle panels, raised FAB and accessible time controls OK');

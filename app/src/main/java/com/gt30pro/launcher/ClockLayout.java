@@ -22,7 +22,7 @@ final class ClockLayout {
         return Math.max(0,Math.min(Math.round(frameGap+8f*density),Math.min(Math.max(0,width),Math.max(0,height))/4));
     }
     // Header and stage have the same horizontal bounds. Include both the outer
-    // compact inset and the drawable inset to align the visible plate with HUD.
+    // target inset and the drawable inset to align the visible plate with HUD.
     static int headerActionMargin(float frameGap,float density,int targetSize,int outerInset) {
         int innerInset=Math.round(ClockShadowGeometry.inset(density,targetSize-2*outerInset,targetSize-2*outerInset));
         return Math.round(frameGap)-outerInset-innerInset;

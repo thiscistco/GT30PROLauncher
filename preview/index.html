@@ -697,7 +697,7 @@
   #clockPage:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; padding:8mm 3.175mm 2.54mm; }
   #clockPage .app-top { flex:none; }
   /* Align the visible compact plate, not its larger touch target, to the HUD frame. */
-  #clockPage .clock-header-action { flex:0 0 7.62mm; margin-right:.4mm; }
+  #clockPage .clock-header-action { flex:0 0 7.62mm; margin-right:1.2mm; }
   #clockPage #previewCitiesButton[hidden], #clockPage #previewAddAlarm[hidden] { display:none; }
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); --clock-content-half:max(10.16mm, min(calc(43cqw - 1.032mm), calc(43cqh - 26.961mm))); }
   /* Clock uses opaque surfaces in both themes. */
@@ -775,7 +775,7 @@
   .clock-alarm-header h3 { margin:0; line-height:1.2; }
   .clock-alarm-header { display:flex; align-items:center; justify-content:space-between; gap:2mm; }
   #clockPage .clock-alarm-add { min-height:7.62mm; width:7.62mm; height:7.62mm; padding:0; display:grid; place-items:center; }
-  #clockPage .clock-alarm-add .calendar-action-icon { width:2.54mm; height:2.54mm; }
+  #clockPage .clock-alarm-add .calendar-action-icon { width:3.81mm; height:3.81mm; }
   .alarm-time-options { display:flex; align-items:center; gap:.64mm; }
   .alarm-time-title { flex:1; }
   #previewAlarmForm { margin:0; padding:0; }
@@ -794,17 +794,20 @@
   #clockPage .alarm-option:focus-within, #clockPage .alarm-days input:focus-visible + span { outline:2px solid var(--app-text); outline-offset:1px; }
   .alarm-sound-icon { mask-image:url('assets/alarm-sound.svg?v=2'); -webkit-mask-image:url('assets/alarm-sound.svg?v=2'); }
   .alarm-vibrate-icon { mask-image:url('assets/alarm-vibrate.svg?v=2'); -webkit-mask-image:url('assets/alarm-vibrate.svg?v=2'); }
-  #clockPage .alarm-days { display:flex; flex-wrap:nowrap; gap:.32mm; overflow:visible; padding:1mm .4mm; margin:1.27mm 0; }
+  #clockPage .alarm-days { display:flex; flex-wrap:nowrap; gap:.32mm; overflow:visible; padding:1.1mm .4mm; margin:1.27mm 0; }
   #clockPage .alarm-days label { position:relative; flex:1 1 0; min-width:0; height:7.62mm; margin:0; display:grid; place-items:center; font-size:clamp(1.2mm, 2cqw, 1.75mm); }
-  #clockPage .alarm-days label span { display:grid; place-items:center; box-sizing:border-box; width:min(6.02mm, max(0px, calc(100% - .64mm))); aspect-ratio:1; height:auto; background:var(--app-control); color:var(--app-text); border:1px solid var(--app-border); border-radius:2mm; }
+  #clockPage .alarm-days label span { display:grid; place-items:center; box-sizing:border-box; width:min(7.62mm, 100%); aspect-ratio:1; height:auto; background:var(--app-control); color:var(--app-text); border:1px solid var(--app-border); border-radius:2mm; }
   .alarm-editor-actions { display:flex; gap:1.27mm; }
-   .alarm-editor-actions { justify-content:safe flex-end; overflow-x:auto; padding:1mm .4mm; }
+   .alarm-editor-actions { justify-content:safe flex-end; overflow-x:auto; padding:1.1mm; }
   #clockPage .alarm-editor-actions .alarm-cancel, #clockPage .alarm-editor-actions .alarm-editor-delete, #clockPage .alarm-editor-actions .alarm-save { flex:0 0 7.62mm; min-height:7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; display:grid; place-items:center; }
   #previewEditorDelete[hidden] { display:none !important; }
-  #previewAlarms { overflow-x:auto; }
-  #clockPage .alarm-card { box-sizing:border-box; min-width:40.64mm; margin-top:1.27mm; display:flex; align-items:center; gap:.64mm; padding:1.27mm; }
+  #clockPage .alarm-card { box-sizing:border-box; height:11mm; margin-top:1.27mm; padding:0 3.175mm; }
+  #previewAlarms .alarm-card:first-child { margin-top:0; }
+  .alarm-card-scroll { box-sizing:border-box; width:100%; height:100%; padding:1.1mm 0; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+  .alarm-card-content { display:flex; align-items:center; height:100%; min-width:31.75mm; gap:.64mm; }
   .alarm-card-details { flex:1; min-width:0; }
-  #clockPage .alarm-card-time { display:block; border:0; padding:0; background:transparent; text-align:left; color:var(--app-text); font:800 4.3mm 'Doto', monospace; cursor:pointer; }
+  #clockPage .alarm-card-time { display:block; border:0; padding:0; background:transparent; text-align:left; color:var(--app-text); font:800 2.8mm 'Doto', monospace; cursor:pointer; }
+  #clockPage .alarm-card-time:focus-visible { outline:2px solid var(--app-text); outline-offset:1px; }
   .alarm-card-time-row { display:flex; align-items:center; gap:.64mm; }
   .alarm-card-time-row .calendar-action-icon { width:2.54mm; height:2.54mm; flex:none; }
   .alarm-card-switch { position:relative; display:inline-flex; align-items:center; flex:0 0 8mm; height:7.62mm; cursor:pointer; }
@@ -835,7 +838,7 @@
   #clockPage[data-theme="dark"] { --city-scroll-thumb:#4b4b4b; --city-scroll-track:#161616; }
   .city-chooser-content { min-width:44.45mm; padding:1.27mm; }
   .city-limit { font-size:2.2mm; color:var(--app-muted); margin:1mm 0; }
-  #clockPage .world-city-row { display:flex; align-items:center; gap:1.27mm; min-height:10.16mm; margin-top:1.27mm; padding:1.59mm 3.175mm; }
+  #clockPage .world-city-row { box-sizing:border-box; height:11mm; display:flex; align-items:center; gap:1.27mm; margin-top:1.27mm; padding:1.59mm 3.175mm; }
   #previewWorld .world-city-row:first-child { margin-top:0; }
   .world-city-name { flex:1; min-width:0; font-size:2.22mm; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .world-city-time { flex:1 1 0; min-width:0; text-align:right; font-size:2.8mm; }
@@ -856,19 +859,20 @@
   .clock-action-stop { mask-image:url('assets/clock-action-stop.svg?v=1'); -webkit-mask-image:url('assets/clock-action-stop.svg?v=1'); }
   .clock-action-lap { mask-image:url('assets/clock-action-lap.svg?v=1'); -webkit-mask-image:url('assets/clock-action-lap.svg?v=1'); }
   .clock-action-reset { mask-image:url('assets/clock-action-reset.svg?v=1'); -webkit-mask-image:url('assets/clock-action-reset.svg?v=1'); }
-  .clock-alarm-countdown { margin:.8mm 0; font-size:2.2mm; color:var(--app-muted); }
+  .alarm-card-meta { display:flex; min-width:0; gap:.64mm; font-size:1.75mm; color:var(--app-muted); }
+  .clock-alarm-countdown, .alarm-card-days { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #clockPage .clock-entry, #clockPage .alarm-form, #clockPage input, #clockPage select { border-radius:3mm; }
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
   .clock-time-scroll, .clock-wheel-scroll { overflow-x:auto; scrollbar-width:thin; }
   .clock-time-scroll { padding:1mm 0; }
   .clock-wheel-scroll .alarm-wheels { min-width:34.3mm; }
-  .clock-time-row { display:flex; align-items:center; gap:.635mm; box-sizing:border-box; padding:.635mm; }
+  .clock-time-row { display:flex; align-items:center; gap:.635mm; box-sizing:border-box; padding:1.1mm; }
   .timer-time-row { min-width:40.64mm; } .stopwatch-time-row { min-width:47.625mm; }
   #clockPage .clock-time-row .clock-display { flex:1; min-width:0; margin:0; padding:.64mm; border:1px solid var(--app-border); background:var(--app-card); white-space:nowrap; font-variant-numeric:tabular-nums; }
   #previewTimerDisplay { font-size:4.4mm; } #previewStopwatchDisplay { font-size:3.3mm; }
   #clockPage #previewTimerDisplay { min-width:9ch; } #clockPage #previewStopwatchDisplay { min-width:13ch; }
   #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:0; }
-  #clockPage .clock-time-row .clock-control .calendar-action-icon { width:2.54mm; height:2.54mm; }
+  #clockPage .clock-time-row .clock-control .calendar-action-icon { width:3.81mm; height:3.81mm; }
   /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */
   #clockPage { --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; --clock-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa, inset 0 1px 1px #ffffff99, inset 0 -1px 1px #5e606433; --clock-button-raised-fill:linear-gradient(145deg,#ededed,#d8d8d8); --clock-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; --clock-icon-shadow:drop-shadow(1px 1px 1px #8a8c90aa) drop-shadow(-1px -1px 1px #fff); }
   #clockPage[data-theme="dark"] { --clock-shadow-dark:#000; --clock-shadow-light:#777; --clock-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --clock-button-raised-fill:linear-gradient(145deg,#302d28,#181612); --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
@@ -904,7 +908,7 @@
   #clockPage .clock-tabs button:focus-visible { outline:2px solid var(--app-text); outline-offset:-2px; }
   #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
   #clockPage .alarm-card:has(.alarm-card-time:active) { box-shadow:var(--clock-inset); }
-  #clockPage .world-city-row, #clockPage .clock-city { background:var(--app-card); box-shadow:var(--clock-inset); }
+  #clockPage .world-city-row, #clockPage .clock-city, #clockPage .alarm-card { background:var(--app-card); box-shadow:var(--clock-inset); }
   #clockPage .clock-city { box-sizing:border-box; padding:1.27mm 3.175mm; margin-bottom:.635mm; border-radius:2.5mm; }
   #clockPage :is(.app-back,.clock-action,.alarm-option):not(.clock-compact) { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
   #clockPage :is(.app-back,.clock-action,.alarm-option):not(.clock-compact):active { box-shadow:var(--clock-inset); }
@@ -915,21 +919,21 @@
   #clockPage #previewCities .alarm-switch-track { box-shadow:none; }
   #clockPage .alarm-switch-track::after { box-shadow:var(--clock-raised); }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { filter:var(--clock-icon-shadow); }
-  /* The add, city and time buttons share the same compact plate and 48dp target. */
+  /* The add, city and time buttons share the back button plate and 48dp target. */
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) { position:relative; box-sizing:border-box; background:transparent; border:0; box-shadow:none; padding:0; }
-  #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control)::before { content:""; position:absolute; inset:.8mm; border:1px solid var(--app-border); border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
+  #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control)::before { content:""; position:absolute; inset:0; border:1px solid var(--app-border); border-radius:2.5mm; background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):active::before { box-shadow:var(--clock-inset); }
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):focus-visible { outline:none; }
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):focus-visible::before { outline:2px solid var(--app-text); outline-offset:0; }
-  #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
+  #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:3.81mm; height:3.81mm; }
   /* The editor and chooser controls use the same inset plate as the add button. */
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm) { position:relative; box-sizing:border-box; min-height:7.62mm; width:7.62mm; height:7.62mm; padding:0; border:0; background:transparent; box-shadow:none; }
-  #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm)::before { content:""; position:absolute; inset:.8mm; border:1px solid var(--app-border); border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
+  #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm)::before { content:""; position:absolute; inset:0; border:1px solid var(--app-border); border-radius:2.5mm; background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):active::before { box-shadow:var(--clock-inset); }
   #clockPage :is(#previewSoundButton[data-sound-active="true"],.alarm-vibrate:has(input:checked))::before { background:var(--app-control); box-shadow:var(--clock-inset); }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):focus-visible, #clockPage .alarm-vibrate:focus-within { outline:none; }
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):focus-visible::before, #clockPage .alarm-vibrate:focus-within::before { outline:2px solid var(--app-text); }
-  #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
+  #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm) .calendar-action-icon { position:relative; width:3.81mm; height:3.81mm; }
   /* Same single, subtly bevelled raised plate for all Clock controls. */
   #clockPage .clock-tabs button::before, #clockPage .alarm-days label span,
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control)::before,
@@ -1681,7 +1685,7 @@
           if (!alarm.days.length) { alarm.enabled=false; if (alarm.checkbox) alarm.checkbox.checked=false; }
           else alarm.next=nextPreviewAlarm(alarm,now);
         }
-        if (alarm.countdown) alarm.countdown.textContent = alarm.enabled ? previewCountdown(alarm.next,now) : '—';
+        if (alarm.countdown) { alarm.countdown.textContent=alarm.enabled ? previewCountdown(alarm.next,now) : '—'; alarm.countdown.title=alarm.countdown.textContent; }
       });
     }
     byId('previewSaveAlarm').addEventListener('click', function () {
@@ -1699,21 +1703,23 @@
       if (!alarms.length) { list.textContent = 'Belum ada alarm. Tambahkan pengingat pertama.'; return; }
       alarms.forEach(function (alarm, i) {
         var card = document.createElement('div'); card.className = 'clock-entry alarm-card';
+        var scroller=document.createElement('div'); scroller.className='alarm-card-scroll'; var row=document.createElement('div'); row.className='alarm-card-content'; card.appendChild(scroller); scroller.appendChild(row);
         var details=document.createElement('div'); details.className='alarm-card-details';
         var timeRow=document.createElement('div'); timeRow.className='alarm-card-time-row';
         var time = document.createElement('button'); time.type='button'; time.className='alarm-card-time'; time.textContent=alarm.time; time.setAttribute('aria-label','Ubah alarm '+alarm.time); time.addEventListener('click',function(){openAlarmEditor(alarm);}); timeRow.appendChild(time);
         [['alarm-sound-icon','Nada alarm: '+alarm.sound,alarm.sound !== 'Hening'],['alarm-vibrate-icon',alarm.vibrate ? 'Getar aktif' : 'Getar tidak aktif',alarm.vibrate]].forEach(function (option) {
           var icon=document.createElement('span'); icon.className='calendar-action-icon '+option[0]; icon.setAttribute('role','img'); icon.setAttribute('aria-label',option[1]); icon.title=option[1]; if (!option[2]) icon.style.opacity='.4'; timeRow.appendChild(icon);
         }); details.appendChild(timeRow);
-        var countdown = document.createElement('div'); countdown.className = 'clock-alarm-countdown'; details.appendChild(countdown); alarm.countdown=countdown;
-        if (alarm.days.length) { var text = document.createElement('div'); text.className='alarm-card-days'; text.textContent=alarm.days.map(function (d) { return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d]; }).join(' · '); details.appendChild(text); }
-        card.appendChild(details);
+        var meta=document.createElement('div'); meta.className='alarm-card-meta';
+        var countdown = document.createElement('div'); countdown.className = 'clock-alarm-countdown'; meta.appendChild(countdown); alarm.countdown=countdown;
+        if (alarm.days.length) { var dayText=document.createElement('div'); dayText.className='alarm-card-days'; dayText.textContent=alarm.days.map(function(d){return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][d];}).join(' · '); dayText.title=dayText.textContent; meta.appendChild(dayText); }
+        details.appendChild(meta); row.appendChild(details);
         var toggle = document.createElement('label'), checkbox=document.createElement('input'), track=document.createElement('span'); toggle.className='alarm-card-switch'; checkbox.type='checkbox'; checkbox.setAttribute('role','switch'); checkbox.setAttribute('aria-label','Alarm '+alarm.time); checkbox.checked=alarm.enabled; track.className='alarm-switch-track'; track.setAttribute('aria-hidden','true');
         alarm.checkbox=checkbox; checkbox.addEventListener('change', function () { alarm.enabled=checkbox.checked; if (alarm.enabled) alarm.next=nextPreviewAlarm(alarm,Date.now()); updatePreviewCountdowns(); });
-        toggle.appendChild(checkbox); toggle.appendChild(track); card.appendChild(toggle);
+        toggle.appendChild(checkbox); toggle.appendChild(track); row.appendChild(toggle);
         var remove = document.createElement('button'); remove.type='button'; remove.className = 'clock-action alarm-delete'; remove.setAttribute('aria-label','Hapus alarm '+alarm.time); remove.title='Hapus alarm '+alarm.time;
         var icon=document.createElement('span'); icon.className='calendar-action-icon alarm-delete-icon'; icon.setAttribute('aria-hidden','true'); remove.appendChild(icon);
-        remove.addEventListener('click', function () { if (editingAlarm===alarm) { editingAlarm=null; byId('previewAlarmForm').hidden=true; } alarms.splice(i, 1); renderAlarms(); }); card.appendChild(remove); list.appendChild(card);
+        remove.addEventListener('click', function () { if (editingAlarm===alarm) { editingAlarm=null; byId('previewAlarmForm').hidden=true; } alarms.splice(i, 1); renderAlarms(); }); row.appendChild(remove); list.appendChild(card);
       });
       updatePreviewCountdowns();
     }

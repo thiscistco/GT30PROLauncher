@@ -19,9 +19,9 @@ assert(java.includes('stage.removeView(alarmOverlay)') && java.includes('alarmOv
 assert(java.includes('panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS)'));
 for(const text of ['compactFeatureButton(add)','compactFeatureButton(choose)','compactFeatureButton(button); timeIcon(button)']) assert(java.includes(text),text);
 const compact=java.match(/private void compactFeatureButton\(ImageButton button\) \{([\s\S]*?)\n    \}/)[1];
-assert(compact.includes('compactSurface(button)') && compact.includes('button.setPadding(dp(16),dp(16),dp(16),dp(16))'));
-assert(java.match(/private void compactSurface\(View button\) \{([\s\S]*?)\n    \}/)[1].includes('dp(5)'));
+assert(compact.includes('compactSurface(button)') && compact.includes('button.setPadding(dp(12),dp(12),dp(12),dp(12))'));
+assert(java.match(/private void compactSurface\(View button\) \{([\s\S]*?)\n    \}/)[1].includes('compactSurface(button,0)'));
 assert(html.includes('#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control)::before'));
-assert(html.includes('#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }'));
+assert(html.includes('#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:3.81mm; height:3.81mm; }'));
 assert(java.includes('new LinearLayout.LayoutParams(dp(48),dp(48))'));
 console.log('Clock labels, alarm overlay and compact add/time controls: shared geometry and accessible targets OK');

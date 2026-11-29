@@ -17,7 +17,7 @@ assert(wheel.includes('ValueAnimator.ofFloat(0,1)') && wheel.includes('ACTION_SC
 assert(!java.includes('daysScroll') && java.includes('dayRow.addView(daySlot,params)'));
 assert(java.includes('compactSurface(chip)') && java.includes('text(DAYS[day],11,ui.ink)'));
 assert(java.includes('new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER)'));
-assert(html.includes('width:min(6.02mm, max(0px, calc(100% - .64mm))); aspect-ratio:1; height:auto'));
+assert(html.includes('width:min(7.62mm, 100%); aspect-ratio:1; height:auto'));
 assert(!html.includes('id="previewSound"') && !java.includes('ACTION_RINGTONE_PICKER'));
 assert(html.includes("soundEnabled=!soundEnabled; updateSoundButton()") && java.includes('Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : ""'));
 assert(html.includes("button.setAttribute('aria-pressed',String(soundEnabled))"));
@@ -29,5 +29,5 @@ assert(!java.includes('soft(chip,selected ? ui.selected'));
 assert(html.includes('#clockPage .alarm-days input:checked + span, #clockPage .alarm-days label:active span { box-shadow:var(--clock-inset); }'));
 assert(html.includes('::before { background:var(--app-control); box-shadow:var(--clock-inset); }'));
 assert(!html.includes('#clockPage .alarm-days input:checked + span { background:var(--app-selected)'));
-assert(html.includes('gap:.32mm; overflow:visible; padding:1mm .4mm') && html.includes('flex:1 1 0; min-width:0; height:7.62mm'));
+assert(html.includes('gap:.32mm; overflow:visible; padding:1.1mm .4mm') && html.includes('flex:1 1 0; min-width:0; height:7.62mm'));
 console.log('Compact alarm controls, single-value animated swipe wheels, responsive day row OK');

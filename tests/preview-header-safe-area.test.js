@@ -32,5 +32,5 @@ assert(html.includes('#clockPage:not([hidden]) { display:flex; flex-direction:co
 const camera=html.match(/\.punch-hole \{([^}]+)\}/)[1];
 assert(camera.includes('z-index: 1000') && camera.includes('pointer-events: none'));
 assert(8 > 2.7+3.9+.5); assert(html.includes('<div class="punch-hole" aria-hidden="true"></div>'));
-assert(html.includes('#clockPage .clock-header-action { flex:0 0 7.62mm; margin-right:.4mm; }'));
+assert(html.includes('#clockPage .clock-header-action { flex:0 0 7.62mm; margin-right:1.2mm; }'));
 console.log('Shared header sizes, aligned safe area, clock names and camera overlay OK');

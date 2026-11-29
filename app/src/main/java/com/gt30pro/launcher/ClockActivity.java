@@ -170,7 +170,7 @@ public class ClockActivity extends SwipeBackActivity {
         // The action's plate is inset within its 48dp target. Align that visible
         // right edge with the HUD frame, even when the frame gap shrinks.
         LinearLayout.LayoutParams actionParams=(LinearLayout.LayoutParams)headerActionSlot.getLayoutParams();
-        int actionMargin=ClockLayout.headerActionMargin(ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density),density,dp(48),dp(5));
+        int actionMargin=ClockLayout.headerActionMargin(ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density),density,dp(48),0);
         if(actionParams.rightMargin!=actionMargin) { actionParams.rightMargin=actionMargin; headerActionSlot.setLayoutParams(actionParams); }
         FrameLayout.LayoutParams panelParams=(FrameLayout.LayoutParams) panelScroll.getLayoutParams();
         int panelTop=Math.max(0,Math.min(stage.getHeight(),top));
@@ -362,11 +362,20 @@ public class ClockActivity extends SwipeBackActivity {
         if (all.length() == 0) content.addView(text("Belum ada alarm. Tambahkan pengingat pertama.", 13, MUTED));
         for (int i = 0; i < all.length(); i++) {
             JSONObject a = all.optJSONObject(i); if (a == null) continue;
-            LinearLayout box = new LinearLayout(this); box.setGravity(Gravity.CENTER_VERTICAL); box.setPadding(dp(12),dp(8),dp(8),dp(8)); soft(box,ui.card,false,true);
+            // One recessed, city-sized frame; only its contents scroll on a narrow HUD.
+            FrameLayout box=new FrameLayout(this); box.setMinimumHeight(dp(64)); soft(box,ui.card,true,true);
+            HorizontalScrollView cardScroll=new HorizontalScrollView(this); cardScroll.setFillViewport(true); cardScroll.setHorizontalScrollBarEnabled(true);
+            FrameLayout.LayoutParams cardParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER_VERTICAL); cardParams.leftMargin=dp(20); cardParams.rightMargin=dp(20); box.addView(cardScroll,cardParams);
+            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(200)); cardScroll.addView(row);
             LinearLayout details=new LinearLayout(this); details.setOrientation(LinearLayout.VERTICAL);
-            TextView label = text(String.format(Locale.US, "%02d:%02d", a.optInt("hour"), a.optInt("minute")), 27, AMBER);
+            TextView label = text(String.format(Locale.US, "%02d:%02d", a.optInt("hour"), a.optInt("minute")), 17, AMBER);
             label.setContentDescription("Ubah alarm " + label.getText());
-            // The surrounding card is the visual button; do not add a second plate.
+            // Focus ring stays on the text; the surrounding city-style card is the only plate.
+            label.setOnFocusChangeListener((v,focused) -> {
+                GradientDrawable ring=null;
+                if(focused && !v.isInTouchMode()) { ring=new GradientDrawable(); ring.setColor(Color.TRANSPARENT); ring.setCornerRadius(dp(4)); ring.setStroke(dp(2),ui.ink); }
+                v.setForeground(ring);
+            });
             label.setOnTouchListener((v,e) -> { int action=e.getActionMasked(); if(action==MotionEvent.ACTION_DOWN) box.setPressed(true); else if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) box.setPressed(false); return false; });
             label.setOnClickListener(v -> editAlarm(a));
             LinearLayout timeRow=new LinearLayout(this); timeRow.setGravity(Gravity.CENTER_VERTICAL); timeRow.addView(label);
@@ -376,9 +385,14 @@ public class ClockActivity extends SwipeBackActivity {
             LinearLayout.LayoutParams soundInfoParams=new LinearLayout.LayoutParams(dp(16),dp(16)); soundInfoParams.leftMargin=dp(8); timeRow.addView(soundIcon,soundInfoParams);
             ImageView vibrationIcon=new ImageView(this); vibrationIcon.setImageResource(R.drawable.ic_alarm_vibrate); vibrationIcon.setColorFilter(ui.muted); vibrationIcon.setAlpha(a.optBoolean("vibrate",true) ? 1f : .4f); vibrationIcon.setContentDescription(a.optBoolean("vibrate",true) ? "Getar aktif" : "Getar tidak aktif");
             LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(16),dp(16)); iconParams.leftMargin=dp(4); timeRow.addView(vibrationIcon,iconParams); details.addView(timeRow);
-            TextView countdown=text("",13,MUTED); details.addView(countdown);
-            if (a.optInt("days") != 0) details.addView(text(dayLabel(a.optInt("days")), 12, MUTED));
-            box.addView(details,new LinearLayout.LayoutParams(0,-2,1));
+            LinearLayout meta=new LinearLayout(this); meta.setGravity(Gravity.CENTER_VERTICAL);
+            TextView countdown=text("",11,MUTED); countdown.setSingleLine(true); countdown.setEllipsize(TextUtils.TruncateAt.END);
+            meta.addView(countdown,new LinearLayout.LayoutParams(0,-2,1));
+            if(a.optInt("days")!=0) {
+                TextView daysText=text(dayLabel(a.optInt("days")),11,MUTED); daysText.setSingleLine(true); daysText.setEllipsize(TextUtils.TruncateAt.END);
+                daysText.setPadding(dp(4),0,0,0); meta.addView(daysText,new LinearLayout.LayoutParams(0,-2,1));
+            }
+            details.addView(meta); row.addView(details,new LinearLayout.LayoutParams(0,-2,1));
             Switch enabled = new Switch(this); styleSwitch(enabled);
             int[][] switchStates={new int[]{android.R.attr.state_checked},new int[]{}};
             enabled.setThumbTintList(new ColorStateList(switchStates,new int[]{ui.selectedText,ui.dark ? ui.card : ui.ink}));
@@ -397,11 +411,10 @@ public class ClockActivity extends SwipeBackActivity {
                     }
                 } catch (JSONException ignored) { }
                 lastAlarmSecond=-1; updateAlarmCountdowns();
-            }); box.addView(enabled);
+            }); row.addView(enabled,new LinearLayout.LayoutParams(dp(48),dp(48)));
             ImageButton remove=alarmOption(R.drawable.ic_alarm_delete,"Hapus alarm " + label.getText(),() -> deleteAlarm(a));
-            LinearLayout.LayoutParams deleteParams=new LinearLayout.LayoutParams(dp(48),dp(48)); deleteParams.leftMargin=dp(4); box.addView(remove,deleteParams);
-            HorizontalScrollView cardScroll=new HorizontalScrollView(this); cardScroll.setFillViewport(true); cardScroll.setHorizontalScrollBarEnabled(true); cardScroll.setScrollbarFadingEnabled(false);
-            box.setMinimumWidth(dp(256)); cardScroll.addView(box); content.addView(cardScroll); addSpace(content,8);
+            row.addView(remove,new LinearLayout.LayoutParams(dp(48),dp(48)));
+            content.addView(box,new LinearLayout.LayoutParams(-1,-2)); addSpace(content,8);
         }
     }
     private void deleteAlarm(JSONObject alarm) {
@@ -421,7 +434,8 @@ public class ClockActivity extends SwipeBackActivity {
             long snooze=ClockAlarms.prefs(this).getLong("snooze_"+row.id,0);
             long when=enabled ? ClockAlarms.nextTime(a,now) : 0;
             if (snooze>now && (when==0 || snooze<when)) when=snooze;
-            row.countdown.setText(when==0 ? "—" : (!ClockAlarms.canSchedule(this) ? "Izin alarm diperlukan" : ClockTime.countdown(when,now)));
+            String value=when==0 ? "—" : (!ClockAlarms.canSchedule(this) ? "Izin alarm diperlukan" : ClockTime.countdown(when,now));
+            row.countdown.setText(value);
         }
     }
     private ImageButton alarmOption(int icon, String description, Runnable action) {
@@ -429,11 +443,11 @@ public class ClockActivity extends SwipeBackActivity {
         v.setPadding(dp(12),dp(12),dp(12),dp(12)); soft(v,ui.control,false,true); v.setColorFilter(ui.ink);
         v.setContentDescription(description); v.setTooltipText(description); v.setOnClickListener(w -> action.run()); return v;
     }
-    /** Match the city button's plate and artwork while retaining a 48dp touch target. */
+    /** Match the back button's visible plate and artwork within the same 48dp target. */
     private void compactFeatureButton(ImageButton button) {
-        compactSurface(button); button.setPadding(dp(16),dp(16),dp(16),dp(16));
+        compactSurface(button); button.setPadding(dp(12),dp(12),dp(12),dp(12));
     }
-    private void compactSurface(View button) { compactSurface(button,dp(5)); }
+    private void compactSurface(View button) { compactSurface(button,0); }
     private void compactSurface(View button,int inset) {
         StateListDrawable states=new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),inset));
@@ -521,7 +535,7 @@ public class ClockActivity extends SwipeBackActivity {
                 int width=Math.min(dp(48),Math.max(0,r-l));
                 if(chip.getLayoutParams().width!=width || chip.getLayoutParams().height!=width) {
                     chip.getLayoutParams().width=width; chip.getLayoutParams().height=width;
-                    compactSurface(chip,ClockShadowGeometry.dayInset(width,getResources().getDisplayMetrics().density)); chip.requestLayout();
+                    compactSurface(chip); chip.requestLayout();
                 }
             });
             Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; daySlot.setSelected(selected); daySlot.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
@@ -529,9 +543,9 @@ public class ClockActivity extends SwipeBackActivity {
             daySlot.setOnFocusChangeListener((v,focused) -> {
                 GradientDrawable focus=null;
                 if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(8)); focus.setStroke(dp(2),ui.ink); }
-                int width=chip.getLayoutParams().width, outer=ClockShadowGeometry.dayInset(width,getResources().getDisplayMetrics().density);
-                int inner=Math.round(ClockShadowGeometry.inset(getResources().getDisplayMetrics().density,width-2*outer,width-2*outer));
-                chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,outer+inner));
+                int width=chip.getLayoutParams().width;
+                int inner=Math.round(ClockShadowGeometry.inset(getResources().getDisplayMetrics().density,width,width));
+                chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,inner));
             });
             refresh.run();
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); dayRow.addView(daySlot,params);

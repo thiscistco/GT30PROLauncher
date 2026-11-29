@@ -13,7 +13,4 @@ final class ClockShadowGeometry {
         return Math.max(0f,Math.min(inset*.25f,limit));
     }
     static float raisedOffset(float inset) { return Math.max(0f,inset*.125f); }
-    static int dayInset(int width,float density) {
-        return Math.min(Math.round(5*density),Math.max(0,(width-Math.round(24*density))/2));
-    }
 }

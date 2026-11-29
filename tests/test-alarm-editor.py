@@ -8,7 +8,7 @@ java=(root/'app/src/main/java/com/gt30pro/launcher/ClockActivity.java').read_tex
 html=(root/'preview/index.html').read_text()
 assert 'compactFeatureButton(add)' in java
 assert 'new LinearLayout.LayoutParams(dp(48),dp(48))' in java
-assert '#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm;' in html
+assert '#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:3.81mm; height:3.81mm;' in html
 assert 'Simulasi preview; alarm aktif di aplikasi Android.' not in html
 assert 'kosong = sekali' not in java and 'kosong = sekali' not in html
 assert 'final int[] order={1,2,3,4,5,6,0}' in java
@@ -29,13 +29,13 @@ assert 'a.put("hour",hours.getValue())' in java and 'a.put("minute",minutes.getV
 assert 'picker.setWrapSelectorWheel(true)' in java and 'requestDisallowInterceptTouchEvent(true)' in java
 assert 'R.drawable.ic_alarm_delete' in java and '"Hapus alarm " + label.getText()' in java
 assert 'enabled.setText("Aktif")' not in java and 'enabled.setContentDescription("Alarm "' in java
-assert java.index('timeRow.addView(soundIcon') < java.index('details.addView(countdown)') < java.index('details.addView(text(dayLabel')
-assert 'if (mask == 0) return ""' in java and 'if (a.optInt("days") != 0)' in java
+assert java.index('timeRow.addView(soundIcon') < java.index('meta.addView(countdown') < java.index('meta.addView(daysText')
+assert 'if (mask == 0) return ""' in java and 'if(a.optInt("days")!=0)' in java
 assert 'if (enabled && !ensureExact()) return;' in java and 'a.put("enabled",enabled)' in java
 assert 'alarmHourWheel' in html and 'alarmMinuteWheel' in html and 'role="spinbutton"' in html
 assert 'alarm-card-switch' in html and 'alarm-delete-icon' in html
-assert html.index('timeRow.appendChild(icon)') < html.index('details.appendChild(countdown)') < html.index('details.appendChild(text)')
-assert 'if (alarm.days.length) { var text' in html
+assert html.index('timeRow.appendChild(icon)') < html.index('meta.appendChild(countdown)') < html.index('meta.appendChild(dayText)')
+assert 'if (alarm.days.length) { var dayText' in html
 assert 'R.drawable.ic_calendar_cancel,"Batal"' in java and 'id="previewCancelAlarm" type="button" aria-label="Batal"' in html
 assert 'if (existing != null)' in java and '"Hapus alarm",() -> deleteAlarm(existing)' in java
 assert 'id="previewEditorDelete" type="button" aria-label="Hapus alarm"' in html

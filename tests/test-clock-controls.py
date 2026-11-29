@@ -29,7 +29,7 @@ assert 'row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64)
 assert 'row.addView(right,new LinearLayout.LayoutParams(0,-2,1))' in java
 assert 'worldList.addView(row,new LinearLayout.LayoutParams(-1,-2))' in java
 assert 'time.setEllipsize(TextUtils.TruncateAt.END)' in java and 'date.setEllipsize(TextUtils.TruncateAt.END)' in java
-assert 'min-height:10.16mm; margin-top:1.27mm; padding:1.59mm 3.175mm' in html
+assert 'height:11mm; display:flex; align-items:center; gap:1.27mm; margin-top:1.27mm; padding:1.59mm 3.175mm' in html
 assert '.world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }' in html
 assert 'name.title=city[0]' in html
 assert 'TextView city=text(CITIES[i],14,AMBER)' in java and '.world-city-name { flex:1; min-width:0; font-size:2.22mm;' in html

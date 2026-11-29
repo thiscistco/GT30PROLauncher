@@ -1,0 +1,25 @@
+// Card geometry and actions stay consistent with the city list, including narrow HUDs.
+const fs=require('fs'), assert=require('assert');
+const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
+const ui=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/AppUi.java','utf8');
+const html=fs.readFileSync('preview/index.html','utf8');
+const compact=java.match(/private void compactFeatureButton\(ImageButton button\) \{([\s\S]*?)\n    \}/)[1];
+assert(compact.includes('compactSurface(button)') && compact.includes('button.setPadding(dp(12),dp(12),dp(12),dp(12))'));
+assert(java.includes('compactSurface(View button) { compactSurface(button,0); }'));
+assert(ui.includes('button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12))'));
+assert(java.includes('density,dp(48),0)'));
+assert(java.includes('box.setMinimumHeight(dp(64)); soft(box,ui.card,true,true)'));
+assert(java.includes('row.setMinimumHeight(dp(64)); soft(row,ui.card,true,true)'));
+assert(java.includes('content.addView(box,new LinearLayout.LayoutParams(-1,-2))'));
+assert(java.includes('worldList.addView(row,new LinearLayout.LayoutParams(-1,-2))'));
+assert(java.includes('row.setMinimumWidth(dp(200)); cardScroll.addView(row)'));
+assert(java.includes('box.addView(cardScroll,cardParams)') && !java.includes('box.setMinimumWidth(dp(256))'));
+for(const x of ['meta.addView(countdown','meta.addView(daysText','row.addView(enabled','row.addView(remove','label.setOnClickListener(v -> editAlarm(a))','label.setOnFocusChangeListener']) assert(java.includes(x),x);
+assert(html.includes('#clockPage .alarm-card { box-sizing:border-box; height:11mm;'));
+assert(html.includes('#clockPage .world-city-row { box-sizing:border-box; height:11mm;'));
+assert(html.includes('#clockPage .world-city-row, #clockPage .clock-city, #clockPage .alarm-card { background:var(--app-card); box-shadow:var(--clock-inset); }'));
+assert(html.includes('.alarm-card-scroll { box-sizing:border-box; width:100%; height:100%; padding:1.1mm 0; overflow-x:auto;'));
+assert(html.includes("meta.appendChild(countdown)") && html.includes("meta.appendChild(dayText)") && html.includes("row.appendChild(toggle)") && html.includes("row.appendChild(remove)"));
+assert(html.includes('width:min(7.62mm, 100%); aspect-ratio:1; height:auto'));
+assert(html.includes('#clockPage .alarm-card-time:focus-visible'));
+console.log('Alarm and city cards: equal recessed frames, responsive contents, accessible controls and full-size actions OK');

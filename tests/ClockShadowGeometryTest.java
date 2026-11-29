@@ -9,10 +9,10 @@ public class ClockShadowGeometryTest {
                 check(inset>=0 && blur>=0 && offset>=0,"non-negative");
                 if(blur>0) check(3f*(.57735f*blur+.5f)+offset<=inset+.01f,"shadow exceeds drawable on "+size+"dp density "+density);
             }
-            int wide=Math.round(48*density),normal=Math.round(5*density);
-            check(ClockShadowGeometry.dayInset(wide,density)==normal,"match compact add plate");
+            int wide=Math.round(48*density);
+            check(ClockShadowGeometry.inset(density,wide,wide)==Math.min(4f*density,wide/8f),"48dp action plate matches back");
             int narrow=Math.round(24*density);
-            check(ClockShadowGeometry.dayInset(narrow,density)==0,"narrow labels retain space");
+            check(ClockShadowGeometry.inset(density,narrow,narrow)<=narrow/8f,"responsive day plates retain shadow space");
         }
         check(ClockShadowGeometry.inset(1,0,0)==0,"empty view");
         System.out.println("Clock raised shadow bounds and adaptive day-plate geometry OK");

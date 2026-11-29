@@ -13,7 +13,7 @@ public class ClockLayoutTest {
         // Visible compact action plate right edge coincides with the frame edge
         // for multiple densities and short-window frame gaps.
         for(float density : new float[]{.75f,1f,1.5f,2f,3f}) {
-            int target=Math.round(48*density),outer=Math.round(5*density);
+            int target=Math.round(48*density),outer=0;
             int inner=Math.round(ClockShadowGeometry.inset(density,target-2*outer,target-2*outer));
             for(float gap : new float[]{2*density,8*density}) {
                 int margin=ClockLayout.headerActionMargin(gap,density,target,outer);
