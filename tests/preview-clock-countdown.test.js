@@ -12,5 +12,5 @@ assert.equal(context.previewCountdown(monday+3500,monday),'Dalam 00:00:04');
 assert.equal(context.previewCountdown(monday+90061000,monday),'Dalam 1 hari 01:01:01');
 assert(html.includes('aria-label="Tambah alarm"'));
 assert(html.includes("alarm.enabled=checkbox.checked"));
-assert(html.includes("alarms.splice(i, 1); renderAlarms()"));
+assert(html.includes("alarms.splice(index,1);"));
 console.log('Preview alarm countdown: one-off, weekly, day duration and accessible add: OK');

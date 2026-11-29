@@ -30,7 +30,7 @@ assert 'picker.setWrapSelectorWheel(true)' in java and 'requestDisallowIntercept
 assert 'R.drawable.ic_alarm_delete' in java and '"Hapus alarm " + label.getText()' in java
 assert 'enabled.setText("Aktif")' not in java and 'enabled.setContentDescription("Alarm "' in java
 assert java.index('timeRow.addView(soundIcon') < java.index('meta.addView(countdown') < java.index('meta.addView(daysText')
-assert 'Integer.bitCount(a.optInt("days") & 127)+" hari"' in java and 'showAlarmInfo(a.optInt("id"))' in java
+assert 'Integer.bitCount(a.optInt("days") & 127)+" hari"' in java and 'showAlarmInfo(a.optInt("id"),v)' in java
 assert 'if (enabled && !ensureExact()) return;' in java and 'a.put("enabled",enabled)' in java
 assert 'alarmHourWheel' in html and 'alarmMinuteWheel' in html and 'role="spinbutton"' in html
 assert 'alarm-card-switch' in html and 'alarm-delete-icon' in html
@@ -41,7 +41,7 @@ assert 'if (existing != null)' in java and '"Hapus alarm",() -> deleteAlarm(exis
 assert 'id="previewEditorDelete" type="button" aria-label="Hapus alarm"' in html
 assert 'hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();' in java
 assert 'hud.setEditorOpen(true); positionTabs();' in java
-assert 'wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(48),1))' in java and '100cqh - 62.7mm' in html
+assert 'wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(80),1))' in java and '100cqh - 62.7mm' in html
 # The panel is scrollable when the editor does not fit; the bottom bar is separate.
 assert 'panelScroll = new ScrollView(this)' in java and 'page.addView(tabsScroll,barParams)' in java
 # Day chips share the available width rather than scrolling horizontally.

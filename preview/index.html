@@ -818,7 +818,7 @@
   .alarm-card-switch input:checked + .alarm-switch-track::after { transform:translateX(4mm); }
   .alarm-card-switch input:focus-visible + .alarm-switch-track { outline:2px solid var(--app-text); outline-offset:2px; }
   #clockPage .alarm-delete { position:relative; border:0; background:transparent; box-shadow:none; min-height:7.62mm; flex:0 0 8mm; width:8mm; height:7.62mm; padding:0; display:grid; place-items:center; }
-  #clockPage .alarm-delete::before { content:""; position:absolute; width:8mm; height:4mm; box-sizing:border-box; border:1px solid var(--app-border); border-radius:3mm; background:var(--app-control); box-shadow:var(--clock-raised); }
+  #clockPage .alarm-delete::before { content:""; position:absolute; width:4mm; height:4mm; box-sizing:border-box; border:1px solid var(--app-border); border-radius:1.2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage .alarm-delete:active::before { box-shadow:var(--clock-inset); }
   #clockPage .alarm-delete:focus-visible::before { outline:2px solid var(--app-text); }
   #clockPage .alarm-delete .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
@@ -868,11 +868,18 @@
   .clock-alarm-countdown, .alarm-card-days { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #clockPage .alarm-card-days { border:0; background:transparent; color:inherit; font:inherit; text-align:left; padding:0; cursor:pointer; }
   #clockPage .alarm-card-days:focus-visible { outline:2px solid var(--app-text); }
-  #clockPage .alarm-info { box-sizing:border-box; width:min(68mm,90vw); border:1px solid var(--app-border); border-radius:2.5mm; background:var(--app-card); color:var(--app-text); box-shadow:var(--clock-raised); font:800 2.8mm 'Doto',monospace; padding:4mm; }
-  #clockPage .alarm-info::backdrop { background:#0008; }
-  #clockPage .alarm-info h3 { margin:0 0 3mm; font-size:3.6mm; }
+  .screen:has(#clockPage .alarm-modal-overlay:not([hidden])) .app-voice-fab { pointer-events:none; }
+  #clockPage .alarm-modal-overlay { position:absolute; inset:0; z-index:30; }
+  #clockPage .alarm-modal-overlay[hidden] { display:none; }
+  .alarm-modal-area { position:absolute; display:flex; align-items:center; justify-content:center; }
+  #clockPage .alarm-info { box-sizing:border-box; width:calc(100% - 2.54mm); max-height:100%; overflow:auto; border:1px solid var(--app-border); border-radius:2.5mm; background:var(--app-card); color:var(--app-text); box-shadow:var(--clock-raised); font:800 2.8mm 'Doto',monospace; padding:2mm; }
+  #clockPage .alarm-info-heading { display:flex; align-items:center; justify-content:space-between; gap:1mm; }
+  #clockPage .alarm-info h3 { margin:0; font-size:3.6mm; }
   #clockPage .alarm-info p { line-height:1.5; }
-  #clockPage .alarm-info button { color:var(--app-text); background:var(--app-control); border:1px solid var(--app-border); border-radius:2mm; padding:2mm 4mm; box-shadow:var(--clock-raised); font:inherit; cursor:pointer; }
+  #clockPage .alarm-info .alarm-info-close { flex:none; box-sizing:border-box; width:7.62mm; height:7.62mm; padding:1.9mm; display:grid; place-items:center; }
+  #clockPage .alarm-info .alarm-info-close .calendar-action-icon { width:3.81mm; height:3.81mm; }
+  #clockPage .alarm-confirm-actions { display:flex; justify-content:flex-end; gap:1mm; }
+  #clockPage .alarm-confirm-actions button { color:var(--app-text); background:var(--app-control); border:1px solid var(--app-border); border-radius:2mm; padding:2mm; box-shadow:var(--clock-raised); font:inherit; cursor:pointer; }
   #clockPage .clock-entry, #clockPage .alarm-form, #clockPage input, #clockPage select { border-radius:3mm; }
   #clockPage .clock-display { background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; padding:2mm; }
   .clock-time-scroll, .clock-wheel-scroll { overflow-x:auto; scrollbar-width:thin; }
@@ -955,8 +962,9 @@
   #clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control):active::before,
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm):active::before,
   #clockPage :is(#previewSoundButton[data-sound-active="true"],.alarm-vibrate:has(input:checked))::before { background-image:none; }
-  #previewAlarmForm .alarm-wheel { width:min(12.7mm, 40%); height:7.62mm; overflow:hidden; touch-action:pan-x; }
-  #previewAlarmForm .alarm-wheel .wheel-value, #previewAlarmForm .alarm-wheel .wheel-old { position:absolute; inset:0; height:100%; display:grid; place-items:center; font:800 4mm 'Doto', monospace; color:var(--app-text); }
+  #previewAlarmForm .alarm-wheel { width:min(12.7mm, 40%); height:12.7mm; overflow:hidden; touch-action:pan-x; }
+  #previewAlarmForm .alarm-wheel :is(.wheel-value,.wheel-neighbor,.wheel-old) { position:absolute; inset:0; height:100%; display:grid; place-items:center; font:800 4mm 'Doto', monospace; color:var(--app-text); }
+  #previewAlarmForm .alarm-wheel :is(.wheel-neighbor,.wheel-old) { opacity:.5; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1143,7 +1151,6 @@
                       <text id="clockHudText" x="120" y="120" text-anchor="middle" dominant-baseline="central">00:00:00</text>
                     </svg>
                   </div>
-                  <dialog id="previewAlarmInfo" class="alarm-info" aria-labelledby="previewAlarmInfoTitle"><h3 id="previewAlarmInfoTitle">Keterangan</h3><p id="previewAlarmInfoCountdown"></p><p id="previewAlarmInfoDays"></p><button type="button" id="previewAlarmInfoClose">Tutup</button></dialog>
                   <div class="clock-panel-scroll" id="clockPanelScroll">
                 <div class="clock-section" data-clock-panel="alarm" hidden>
                   <div id="previewAlarms" class="clock-muted">Belum ada alarm. Tambahkan pengingat pertama.</div>
@@ -1175,9 +1182,9 @@
                       <label class="alarm-option alarm-vibrate clock-compact" title="Getar"><input id="previewVibrate" type="checkbox" aria-label="Getar" checked><span class="calendar-action-icon alarm-vibrate-icon" aria-hidden="true"></span></label>
                     </div>
                     <div class="alarm-wheels" aria-label="Pemilih waktu alarm">
-                      <div class="alarm-wheel" id="alarmHourWheel" role="spinbutton" tabindex="0" aria-label="Jam" aria-valuemin="0" aria-valuemax="23"><span class="wheel-value" aria-hidden="true"></span></div>
+                      <div class="alarm-wheel" id="alarmHourWheel" role="spinbutton" tabindex="0" aria-label="Jam" aria-valuemin="0" aria-valuemax="23"><span class="wheel-neighbor wheel-before" aria-hidden="true"></span><span class="wheel-value" aria-hidden="true"></span><span class="wheel-neighbor wheel-after" aria-hidden="true"></span></div>
                       <span class="wheel-separator" aria-hidden="true">:</span>
-                      <div class="alarm-wheel" id="alarmMinuteWheel" role="spinbutton" tabindex="0" aria-label="Menit" aria-valuemin="0" aria-valuemax="59"><span class="wheel-value" aria-hidden="true"></span></div>
+                      <div class="alarm-wheel" id="alarmMinuteWheel" role="spinbutton" tabindex="0" aria-label="Menit" aria-valuemin="0" aria-valuemax="59"><span class="wheel-neighbor wheel-before" aria-hidden="true"></span><span class="wheel-value" aria-hidden="true"></span><span class="wheel-neighbor wheel-after" aria-hidden="true"></span></div>
                     </div>
                     <div class="alarm-days" id="previewAlarmDays" role="group" aria-label="Hari pengulangan">
                       <label><input type="checkbox" value="1"><span>Sen</span></label><label><input type="checkbox" value="2"><span>Sel</span></label><label><input type="checkbox" value="3"><span>Rab</span></label><label><input type="checkbox" value="4"><span>Kam</span></label><label><input type="checkbox" value="5"><span>Jum</span></label><label><input type="checkbox" value="6"><span>Sab</span></label><label><input type="checkbox" value="0"><span>Min</span></label>
@@ -1193,6 +1200,8 @@
                   <button data-clock-tab="timer" type="button" aria-label="Timer" aria-pressed="false" title="Timer"><img src="assets/clock-timer.svg?v=3" alt="" aria-hidden="true"></button>
                   <button data-clock-tab="stopwatch" type="button" aria-label="Stopwatch" aria-pressed="false" title="Stopwatch"><img src="assets/clock-stopwatch.svg?v=4" alt="" aria-hidden="true"></button>
                 </nav>
+                <div id="previewAlarmInfoOverlay" class="alarm-modal-overlay" hidden><div class="alarm-modal-area"><section id="previewAlarmInfo" class="alarm-info" role="dialog" aria-modal="true" aria-labelledby="previewAlarmInfoTitle"><div class="alarm-info-heading"><h3 id="previewAlarmInfoTitle">Keterangan</h3><button type="button" class="clock-action alarm-info-close" id="previewAlarmInfoClose" aria-label="Tutup keterangan" title="Tutup keterangan"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div><p id="previewAlarmInfoCountdown"></p><p id="previewAlarmInfoDays"></p></section></div></div>
+                <div id="previewAlarmConfirmOverlay" class="alarm-modal-overlay" hidden><div class="alarm-modal-area"><section id="previewAlarmConfirm" class="alarm-info" role="alertdialog" aria-modal="true" aria-labelledby="previewAlarmConfirmTitle"><h3 id="previewAlarmConfirmTitle">Hapus alarm ini?</h3><p id="previewAlarmConfirmText"></p><div class="alarm-confirm-actions"><button type="button" id="previewAlarmDeleteCancel">Batal</button><button type="button" id="previewAlarmDeleteConfirm">Hapus</button></div></section></div></div>
               </section>
               <section class="clock-page calendar-page" id="calendarPage" aria-label="Kalender di Super App" hidden>
                 <div class="calendar-top"><button class="calendar-icon-button" id="calendarBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button>
@@ -1572,8 +1581,11 @@
       document.querySelectorAll('[data-clock-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-clock-panel') !== name; });
       byId('clockPanelScroll').scrollTop = 0;
     }
-    window.clockShowHud = function () { byId('previewCities').hidden=true; byId('previewCitiesButton').setAttribute('aria-expanded','false'); byId('previewAlarmForm').hidden=true; selectClockTab('world'); updateHud(); };
+    window.clockShowHud = function () { ['previewAlarmInfoOverlay','previewAlarmConfirmOverlay'].forEach(function(id){var overlay=byId(id); if(overlay && !overlay.hidden) closeAlarmModal(overlay,false);}); byId('previewCities').hidden=true; byId('previewCitiesButton').setAttribute('aria-expanded','false'); byId('previewAlarmForm').hidden=true; selectClockTab('world'); updateHud(); };
     window.clockReturnToHud = function () {
+      var modal=byId('previewAlarmInfoOverlay'), confirmation=byId('previewAlarmConfirmOverlay');
+      if(modal && !modal.hidden) { closeAlarmModal(modal,true); return true; }
+      if(confirmation && !confirmation.hidden) { closeAlarmModal(confirmation,true); return true; }
       if (!byId('previewCities').hidden) { byId('previewCities').hidden=true; byId('previewCitiesButton').setAttribute('aria-expanded','false'); return true; }
       if (activeClockTab === 'alarm' && !byId('previewAlarmForm').hidden) { byId('previewAlarmForm').hidden=true; var add=byId('previewAddAlarm'); if(add) add.focus(); return true; }
       if (activeClockTab === 'world') return false; selectClockTab('world'); return true;
@@ -1598,11 +1610,16 @@
       var button=byId('previewSoundButton'), description=soundEnabled ? 'Nada alarm aktif' : 'Nada alarm tidak aktif, hening';
       button.setAttribute('data-sound-active',String(soundEnabled)); button.setAttribute('aria-pressed',String(soundEnabled)); button.setAttribute('aria-label',description); button.title=description;
     }
+    function renderAlarmWheel(wheel,value,max,shift) {
+      var nodes=[[wheel.querySelector('.wheel-before'),-1],[wheel.querySelector('.wheel-value'),0],[wheel.querySelector('.wheel-after'),1]];
+      wheel.querySelectorAll('.wheel-old').forEach(function(node){nodes.push([node,Number(node.dataset.offset)]);});
+      nodes.forEach(function(item){ item[0].textContent=String(wrapAlarmValue(value,item[1],max)).padStart(2,'0'); item[0].style.transform='translateY('+((item[1]-shift)*50)+'%)'; });
+    }
     function refreshWheels() {
       var parts=byId('previewAlarmTime').value.split(':');
       [['alarmHourWheel',Number(parts[0]),24],['alarmMinuteWheel',Number(parts[1]),60]].forEach(function (entry) {
         var wheel=byId(entry[0]), value=entry[1], max=entry[2], two=function (n) { return String(n).padStart(2,'0'); };
-        wheel.querySelector('.wheel-value').textContent=two(value);
+        renderAlarmWheel(wheel,value,max,0);
         wheel.setAttribute('aria-valuenow',String(value)); wheel.setAttribute('aria-valuetext',two(value));
       });
     }
@@ -1620,21 +1637,21 @@
     function wrapAlarmValue(value, delta, max) { return ((value+delta)%max+max)%max; }
     function cancelWheelAnimation(wheel) {
       if(wheel._frame) cancelAnimationFrame(wheel._frame);
-      wheel._frame=0; var old=wheel.querySelector('.wheel-old'); if(old) old.remove();
-      wheel.querySelector('.wheel-value').style.transform='';
+      wheel._frame=0; wheel.querySelectorAll('.wheel-old').forEach(function(node){node.remove();});
+      var max=wheel.id==='alarmHourWheel' ? 24 : 60;
+      renderAlarmWheel(wheel,Number(wheel.getAttribute('aria-valuenow') || 0),max,0);
     }
     function animateAlarmWheel(wheel, from, delta, max) {
       cancelWheelAnimation(wheel);
-      var current=wheel.querySelector('.wheel-value'), target=wrapAlarmValue(from,delta,max);
-      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { current.textContent=String(target).padStart(2,'0'); return; }
-      var next=document.createElement('span'); next.className='wheel-old'; next.setAttribute('aria-hidden','true'); wheel.appendChild(next);
+      var target=wrapAlarmValue(from,delta,max);
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { renderAlarmWheel(wheel,target,max,0); return; }
+      [-2,2].forEach(function(offset){var node=document.createElement('span'); node.className='wheel-old'; node.dataset.offset=offset; node.setAttribute('aria-hidden','true'); wheel.appendChild(node);});
       var start=performance.now(), count=Math.abs(delta), direction=delta>0?1:-1, duration=Math.min(420,120+45*count);
       function frame(now) {
         var progress=Math.min(1,Math.max(0,(now-start)/duration)), advance=progress*count, whole=Math.floor(advance), fraction=advance-whole;
-        if(progress>=1) { current.textContent=String(target).padStart(2,'0'); cancelWheelAnimation(wheel); return; }
+        if(progress>=1) { cancelWheelAnimation(wheel); return; }
         var n=wrapAlarmValue(from,whole*direction,max);
-        current.textContent=String(n).padStart(2,'0'); next.textContent=String(wrapAlarmValue(n,direction,max)).padStart(2,'0');
-        current.style.transform='translateY('+(-direction*fraction*100)+'%)'; next.style.transform='translateY('+(direction*(1-fraction)*100)+'%)';
+        renderAlarmWheel(wheel,n,max,direction*fraction);
         wheel._frame=requestAnimationFrame(frame);
       }
       frame(start);
@@ -1676,19 +1693,45 @@
     byId('previewAddAlarm').addEventListener('click', function () { if (!byId('previewAlarmForm').hidden && !editingAlarm) byId('previewAlarmForm').hidden=true; else openAlarmEditor(null); });
     byId('previewCancelAlarm').addEventListener('click', function () { byId('previewAlarmForm').hidden = true; byId('previewAddAlarm').focus(); });
     byId('previewAlarmClose').addEventListener('click', function () { byId('previewAlarmForm').hidden = true; byId('previewAddAlarm').focus(); });
-    byId('previewEditorDelete').addEventListener('click', function () { var i=alarms.indexOf(editingAlarm); if(i>=0) alarms.splice(i,1); editingAlarm=null; byId('previewAlarmForm').hidden=true; renderAlarms(); });
+    byId('previewEditorDelete').addEventListener('click', function () { if(editingAlarm) requestAlarmDelete(editingAlarm,this); });
     byId('previewSoundButton').addEventListener('click', function () { soundEnabled=!soundEnabled; updateSoundButton(); });
-    var alarms = [], infoAlarm=null;
+    var alarms = [], infoAlarm=null, modalAnchor=null, pendingDelete=null;
+    function placeAlarmModal(overlay) {
+      var page=byId('clockPage').getBoundingClientRect(), panel=byId('clockPanelScroll').getBoundingClientRect();
+      var area=overlay.querySelector('.alarm-modal-area');
+      area.style.left=(panel.left-page.left)+'px'; area.style.top=(panel.top-page.top)+'px'; area.style.width=panel.width+'px'; area.style.height=panel.height+'px';
+    }
+    function closeAlarmModal(overlay,restore) {
+      overlay.hidden=true; infoAlarm=null; pendingDelete=null;
+      if(restore && modalAnchor && modalAnchor.isConnected) modalAnchor.focus(); modalAnchor=null;
+    }
+    function showAlarmModal(overlay,anchor,focus) {
+      modalAnchor=anchor; overlay.hidden=false; placeAlarmModal(overlay); focus.focus();
+    }
+    window.addEventListener('resize',function(){['previewAlarmInfoOverlay','previewAlarmConfirmOverlay'].forEach(function(id){var overlay=byId(id); if(!overlay.hidden) placeAlarmModal(overlay);});});
+    ['previewAlarmInfoOverlay','previewAlarmConfirmOverlay'].forEach(function(id){
+      var overlay=byId(id); overlay.addEventListener('click',function(event){if(event.target===overlay || event.target===overlay.querySelector('.alarm-modal-area')) closeAlarmModal(overlay,true);});
+      overlay.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeAlarmModal(overlay,true);} else if(event.key==='Tab') { var buttons=Array.from(overlay.querySelectorAll('button')); var i=buttons.indexOf(document.activeElement); event.preventDefault(); buttons[(i+(event.shiftKey ? -1 : 1)+buttons.length)%buttons.length].focus(); }});
+    });
     function updateAlarmInfo() {
-      if (!infoAlarm || !byId('previewAlarmInfo').open) return;
+      if (!infoAlarm || byId('previewAlarmInfoOverlay').hidden) return;
       byId('previewAlarmInfoCountdown').textContent='Jangka waktu sampai alarm berbunyi: '+(infoAlarm.enabled ? previewCountdown(infoAlarm.next,Date.now()) : 'Alarm tidak aktif');
       var names=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
       var days=[1,2,3,4,5,6,0].filter(function(d){return infoAlarm.days.indexOf(d)!==-1;}).map(function(d){return names[d];});
       byId('previewAlarmInfoDays').textContent='Pengulangan: '+(days.length ? days.join(', ') : 'Tidak berulang');
     }
-    byId('previewAlarmInfo').addEventListener('keydown',function(event){if(event.key==='Escape') event.stopPropagation();});
-    byId('previewAlarmInfoClose').addEventListener('click',function(){byId('previewAlarmInfo').close();});
-    byId('previewAlarmInfo').addEventListener('close',function(){infoAlarm=null;});
+    byId('previewAlarmInfoClose').addEventListener('click',function(){closeAlarmModal(byId('previewAlarmInfoOverlay'),true);});
+    function requestAlarmDelete(alarm,anchor) {
+      pendingDelete=alarm; byId('previewAlarmConfirmText').textContent='Alarm '+alarm.time+' akan dihapus.';
+      showAlarmModal(byId('previewAlarmConfirmOverlay'),anchor,byId('previewAlarmDeleteCancel'));
+    }
+    byId('previewAlarmDeleteCancel').addEventListener('click',function(){closeAlarmModal(byId('previewAlarmConfirmOverlay'),true);});
+    byId('previewAlarmDeleteConfirm').addEventListener('click',function(){
+      var alarm=pendingDelete, index=alarms.indexOf(alarm); closeAlarmModal(byId('previewAlarmConfirmOverlay'),false);
+      if(index<0) return; alarms.splice(index,1);
+      if(editingAlarm===alarm) { editingAlarm=null; byId('previewAlarmForm').hidden=true; }
+      renderAlarms(); byId('previewAddAlarm').focus();
+    });
     function nextPreviewAlarm(alarm, now) {
       var parts = alarm.time.split(':'), hour = Number(parts[0]), minute = Number(parts[1]);
       for (var offset = 0; offset <= 7; offset++) {
@@ -1737,14 +1780,14 @@
         }); details.appendChild(timeRow);
         var meta=document.createElement('div'); meta.className='alarm-card-meta';
         var countdown = document.createElement('div'); countdown.className = 'clock-alarm-countdown'; meta.appendChild(countdown); alarm.countdown=countdown;
-        var dayText=document.createElement('button'); dayText.type='button'; dayText.className='alarm-card-days'; dayText.textContent=alarm.days.length+' hari'; dayText.setAttribute('aria-label','Keterangan alarm '+alarm.time); dayText.addEventListener('click',function(){infoAlarm=alarm; byId('previewAlarmInfo').showModal(); updateAlarmInfo(); byId('previewAlarmInfoClose').focus();}); meta.appendChild(dayText);
+        var dayText=document.createElement('button'); dayText.type='button'; dayText.className='alarm-card-days'; dayText.textContent=alarm.days.length+' hari'; dayText.setAttribute('aria-label','Keterangan alarm '+alarm.time); dayText.addEventListener('click',function(){infoAlarm=alarm; showAlarmModal(byId('previewAlarmInfoOverlay'),dayText,byId('previewAlarmInfoClose')); updateAlarmInfo();}); meta.appendChild(dayText);
         details.appendChild(meta); row.appendChild(details);
         var toggle = document.createElement('label'), checkbox=document.createElement('input'), track=document.createElement('span'); toggle.className='alarm-card-switch'; checkbox.type='checkbox'; checkbox.setAttribute('role','switch'); checkbox.setAttribute('aria-label','Alarm '+alarm.time); checkbox.checked=alarm.enabled; track.className='alarm-switch-track'; track.setAttribute('aria-hidden','true');
         alarm.checkbox=checkbox; checkbox.addEventListener('change', function () { alarm.enabled=checkbox.checked; if (alarm.enabled) alarm.next=nextPreviewAlarm(alarm,Date.now()); updatePreviewCountdowns(); });
         toggle.appendChild(checkbox); toggle.appendChild(track); row.appendChild(toggle);
         var remove = document.createElement('button'); remove.type='button'; remove.className = 'clock-action clock-compact alarm-delete'; remove.setAttribute('aria-label','Hapus alarm '+alarm.time); remove.title='Hapus alarm '+alarm.time;
         var icon=document.createElement('span'); icon.className='calendar-action-icon alarm-delete-icon'; icon.setAttribute('aria-hidden','true'); remove.appendChild(icon);
-        remove.addEventListener('click', function () { if (editingAlarm===alarm) { editingAlarm=null; byId('previewAlarmForm').hidden=true; } alarms.splice(i, 1); renderAlarms(); }); row.appendChild(remove); list.appendChild(card);
+        remove.addEventListener('click', function () { requestAlarmDelete(alarm,remove); }); row.appendChild(remove); list.appendChild(card);
       });
       updatePreviewCountdowns();
     }

@@ -1,0 +1,14 @@
+const fs=require('fs'),assert=require('assert');
+const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
+const wheel=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/AlarmTimeWheel.java','utf8');
+const html=fs.readFileSync('preview/index.html','utf8');
+const info=java.split('private void showAlarmInfo(int id, View anchor)')[1].split('private void deleteAlarm')[0];
+for(const value of ['findViewById(android.R.id.content)','overlay.setOnClickListener(v -> closeAlarmInfo(true))','panelScroll.getLocationInWindow','panelScroll.getWidth()','panelScroll.getHeight()','area.setOnClickListener(v -> closeAlarmInfo(true))','box.setClickable(true)','R.drawable.ic_calendar_cancel,"Tutup keterangan"','pageContainer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS)','alarmInfoAnchor.requestFocus()']) assert(info.includes(value),value);
+assert(java.includes('if(alarmInfoOverlay!=null) { closeAlarmInfo(true); }'));
+assert(java.includes('new android.graphics.drawable.InsetDrawable(removePlate,dp(12),dp(12),dp(12),dp(12))'));
+assert(java.includes('clockDialog().setMessage("Hapus alarm ini?").setPositiveButton("Hapus"') && java.includes('setNegativeButton("Batal",null)'));
+assert(java.includes('wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(80),1))') && java.includes('wheels.addView(minutes,new LinearLayout.LayoutParams(0,dp(80),1))'));
+assert(wheel.includes('c.clipRect(0,0,getWidth(),getHeight())') && wheel.includes('float step=getHeight()/2f') && wheel.includes('AlarmWheelMotion.wrap(current,offset,max)'));
+for(const part of ['previewAlarmInfoOverlay','alarm-modal-area','aria-label="Tutup keterangan"','previewAlarmConfirmOverlay','previewAlarmDeleteCancel','previewAlarmDeleteConfirm','requestAlarmDelete(alarm,remove)','requestAlarmDelete(editingAlarm,this)','height:12.7mm; overflow:hidden','wheel-before','wheel-after']) assert(html.includes(part),part);
+assert(!html.includes('<dialog id="previewAlarmInfo"'));
+console.log('Alarm detail overlay, square delete, confirmation and partial neighbor wheels: native/preview parity checks OK');

@@ -14,7 +14,7 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.Locale;
 
-/** One visible value with distance-sensitive dragging, bounded fling and cyclic animation. */
+/** Centered value with partially visible neighbors, distance-sensitive cyclic scrolling. */
 public final class AlarmTimeWheel extends View {
     private final int max;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -42,14 +42,15 @@ public final class AlarmTimeWheel extends View {
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c); c.save(); c.clipRect(0,0,getWidth(),getHeight());
         float baseline=getHeight()/2f-(paint.ascent()+paint.descent())/2f;
-        if(progress>=1 || animationSteps==0) c.drawText(format(value),getWidth()/2f,baseline,paint);
-        else {
-            float advance=progress*animationSteps; int whole=(int)advance; float fraction=advance-whole;
-            int current=AlarmWheelMotion.wrap(animationStart,direction*whole,max);
-            int next=AlarmWheelMotion.wrap(current,direction,max);
-            c.drawText(format(current),getWidth()/2f,baseline-direction*fraction*getHeight(),paint);
-            c.drawText(format(next),getWidth()/2f,baseline+direction*(1-fraction)*getHeight(),paint);
+        float advance=(progress>=1 || animationSteps==0) ? 0 : progress*animationSteps;
+        int whole=(int)advance; float fraction=advance-whole;
+        int current=(progress>=1 || animationSteps==0) ? value : AlarmWheelMotion.wrap(animationStart,direction*whole,max);
+        float step=getHeight()/2f;
+        for(int offset=-2;offset<=2;offset++) {
+            paint.setAlpha(offset==0 ? 255 : 125);
+            c.drawText(format(AlarmWheelMotion.wrap(current,offset,max)),getWidth()/2f,baseline+(offset-direction*fraction)*step,paint);
         }
+        paint.setAlpha(255);
         c.restore();
         if(isFocused()) {
             Paint outline=new Paint(Paint.ANTI_ALIAS_FLAG); outline.setColor(paint.getColor()); outline.setStyle(Paint.Style.STROKE); outline.setStrokeWidth(2*getResources().getDisplayMetrics().density);

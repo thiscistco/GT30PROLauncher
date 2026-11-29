@@ -9,8 +9,8 @@ assert(native.includes('alarmListIndicator=new CityScrollIndicator(this,panelScr
 assert(native.includes('alarmListIndicator.setVisibility(selected==0 ? View.VISIBLE : View.GONE)'));
 assert(indicator.includes('if(maximum()<=0) return;') && indicator.includes('if(maximum()<=0) return false;'));
 assert(native.includes('Integer.bitCount(a.optInt("days") & 127)+" hari"'));
-for(const x of ['showAlarmInfo(a.optInt("id"))','Jangka waktu sampai alarm berbunyi: ','Pengulangan: ','ClockTime.countdown(when,now)','Tidak berulang','ClockAlarms.find(this,id)','getLong("snooze_"+id,0)']) assert(native.includes(x),x);
-assert(native.includes('new android.graphics.drawable.InsetDrawable(removePlate,0,dp(12),0,dp(12))'));
+for(const x of ['showAlarmInfo(a.optInt("id"),v)','Jangka waktu sampai alarm berbunyi: ','Pengulangan: ','ClockTime.countdown(when,now)','Tidak berulang','ClockAlarms.find(this,id)','getLong("snooze_"+id,0)']) assert(native.includes(x),x);
+assert(native.includes('new android.graphics.drawable.InsetDrawable(removePlate,dp(12),dp(12),dp(12),dp(12))'));
 assert(native.includes('row.addView(remove,new LinearLayout.LayoutParams(dp(48),dp(48)))'));
 assert(html.includes('#clockPage [data-clock-panel="world"], #clockPage [data-clock-panel="alarm"] { padding-top:0; }'));
 assert(html.includes('#clockPage #previewAlarms { margin-top:0; }'));
