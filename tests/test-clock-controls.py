@@ -34,6 +34,18 @@ assert '.world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-
 assert 'name.title=city[0]' in html
 assert 'TextView city=text(CITIES[i],14,AMBER)' in java and '.world-city-name { flex:1; min-width:0; font-size:2.22mm;' in html
 assert 'choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE)' in java
+# The chooser is inset inside the HUD; time appears immediately before each switch.
+assert 'ClockLayout.chooserInset(stage.getWidth(),stage.getHeight()' in java
+assert 'scrollParams.topMargin=dp(56)' in java and 'overlay.addView(close,closeParams)' in java
+assert 'Gravity.TOP|Gravity.END' in java and 'list.setMinimumWidth(dp(280))' in java
+assert java.index('row.addView(time,timeParams)') < java.index('row.addView(toggle,new LinearLayout.LayoutParams(-2,dp(48)))')
+assert 'format.setTimeZone(TimeZone.getTimeZone(ZONES[index]))' in java and 'updateCityChooserTimes()' in java
+assert 'closeCityChooser(true)' in java and 'putString("cities",b.toString()).apply()' in java
+assert '.city-chooser-header { position:absolute; z-index:2;' in html
+assert '.city-chooser-scroll { position:absolute; inset:8.89mm 1.27mm 1.27mm; overflow:auto;' in html
+assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:2.54mm;' in html
+assert "time.className='clock-city-time'" in html and "timeZone:city[1]" in html
+assert html.index("row.appendChild(time);", html.index("var cityBox =")) < html.index("row.appendChild(label);", html.index("var cityBox ="))
 # World content remains scrollable below its pinned heading, with navigation outside the stage.
 assert 'stage.addView(featureHeader,headerParams)' in java
 assert 'headerTop+(tab != 0 ? dp(48) : 0)' in java
@@ -48,7 +60,7 @@ assert 'time.setGravity(Gravity.END)' in java and 'date.setGravity(Gravity.END)'
 assert 'lap.addView(lapLine("Total",formatElapsed(total)))' in java
 assert 'duration.setGravity(Gravity.END)' in java
 assert "['Total',format(value,true)]" in html and 'stopwatch-lap-time { flex:none; text-align:right' in html
-assert 'row.setGravity(Gravity.CENTER_VERTICAL)' in java and 'new LinearLayout.LayoutParams(0,-1,1)' in java
+assert 'row.setGravity(Gravity.CENTER_VERTICAL)' in java and 'new LinearLayout.LayoutParams(0,-2,1)' in java
 assert 'input.setAttribute(\'role\',\'switch\')' in html and 'clock-city-name { flex:1; min-width:0' in html
 for value in ('timerHours=alarmWheel(999','timerMinutes=alarmWheel(59','timerSeconds=alarmWheel(59','String.valueOf(timerHours.getValue())','ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE','ClockAlarms.cancelTimer(this)'):
  assert value in java

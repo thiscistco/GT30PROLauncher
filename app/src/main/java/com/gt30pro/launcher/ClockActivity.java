@@ -75,6 +75,10 @@ public class ClockActivity extends SwipeBackActivity {
     private ImageButton timerPlay;
     private String timerButtonLabel = "";
     private LinearLayout worldList;
+    private FrameLayout cityChooser;
+    private ImageButton worldChooseButton;
+    private TextView[] cityChooserTimes;
+    private long lastCitySecond=-1;
     private int tab = 1;
     private String editingSound = Settings.System.DEFAULT_ALARM_ALERT_URI.toString();
     private ImageButton soundButton;
@@ -135,7 +139,7 @@ public class ClockActivity extends SwipeBackActivity {
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
         tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.CENTER);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
-        soft(tabsScroll,ui.card,false,true);
+        tabsScroll.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.leftMargin=dp(8); barParams.rightMargin=dp(72);
         page.addView(tabsScroll,barParams);
         tabsScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> tabsScroll.post(() -> { alignBottomControls(); ensureActiveTabVisible(); }));
@@ -176,6 +180,11 @@ public class ClockActivity extends SwipeBackActivity {
         if (panelParams.topMargin != panelTop || panelParams.leftMargin != inset || panelParams.rightMargin != inset) {
             panelParams.topMargin=panelTop; panelParams.leftMargin=inset; panelParams.rightMargin=inset; panelScroll.setLayoutParams(panelParams);
         }
+        if(cityChooser!=null) {
+            int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
+            FrameLayout.LayoutParams chooserParams=(FrameLayout.LayoutParams)cityChooser.getLayoutParams();
+            if(chooserParams.leftMargin!=margin || chooserParams.topMargin!=margin) { chooserParams.setMargins(margin,margin,margin,margin); cityChooser.setLayoutParams(chooserParams); }
+        }
     }
     /** Align the FAB right edge to the HUD frame, and the navigation to the FAB center. */
     private void alignBottomControls() {
@@ -196,8 +205,8 @@ public class ClockActivity extends SwipeBackActivity {
         int rightMargin=ClockLayout.fabRightMargin(fabParams.rightMargin,fabPos[0]+fab.getWidth(),stagePos[0]+stage.getWidth()-frameGap);
         if(fabParams.rightMargin!=rightMargin) { fabParams.rightMargin=rightMargin; fab.setLayoutParams(fabParams); }
         float density=getResources().getDisplayMetrics().density;
-        // The soft navigation drawable reserves four dp for its own shadow.
-        int navLeft=Math.max(0,Math.round(frameGap)-dp(4));
+        // Align the transparent tab viewport with the HUD frame edge.
+        int navLeft=Math.max(0,Math.round(frameGap));
         int navRight=ClockLayout.navigationRightMargin(stage.getWidth(),navLeft,stagePos[0]+stage.getWidth(),fabPos[0],dp(16));
         LinearLayout.LayoutParams nav=(LinearLayout.LayoutParams)tabsScroll.getLayoutParams();
         if(nav.leftMargin!=navLeft || nav.rightMargin!=navRight) { nav.leftMargin=navLeft; nav.rightMargin=navRight; tabsScroll.setLayoutParams(nav); }
@@ -269,6 +278,7 @@ public class ClockActivity extends SwipeBackActivity {
         tabs.addView(spacer,new LinearLayout.LayoutParams(edge ? dp(12) : 0,1,1));
     }
     private void showTab(int selected) {
+        if(cityChooser!=null) closeCityChooser(false);
         saveTimerDraft(); timerHours = null; timerMinutes = null; timerSeconds = null;
         hud.setEditorOpen(true);
         tab = selected; tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerDisplay = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
@@ -303,7 +313,7 @@ public class ClockActivity extends SwipeBackActivity {
         if (selected == 0) showAlarms(); else if (selected == 1) showWorld(); else if (selected == 2) showTimer(); else if (selected == 3) showStopwatch();
         updateLive();
     }
-    @Override public void onBackPressed() { if (tab == 0 && alarmEditor != null && alarmEditor.getVisibility() == View.VISIBLE) { closeAlarmEditor(); } else if (tab != 1) showTab(1); else super.onBackPressed(); }
+    @Override public void onBackPressed() { if(cityChooser!=null) { closeCityChooser(true); } else if (tab == 0 && alarmEditor != null && alarmEditor.getVisibility() == View.VISIBLE) { closeAlarmEditor(); } else if (tab != 1) showTab(1); else super.onBackPressed(); }
     private void requestAlerts() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 41);
@@ -518,36 +528,72 @@ public class ClockActivity extends SwipeBackActivity {
         TextView worldTitle=setFeatureTitle("JAM"); worldTitle.setPadding(0,0,dp(8),0);
         worldTitle.setTextSize(26); worldTitle.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         ImageButton choose=alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities);
-        choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        worldChooseButton=choose; choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         featureHeader.addView(choose,new LinearLayout.LayoutParams(dp(48),dp(48)));
         worldList = new LinearLayout(this); worldList.setOrientation(LinearLayout.VERTICAL); content.addView(worldList); lastWorldSecond=-1; updateWorld();
     }
+    private void closeCityChooser(boolean restoreFocus) {
+        if(cityChooser==null) return;
+        stage.removeView(cityChooser); cityChooser=null; cityChooserTimes=null;
+        if(restoreFocus && worldChooseButton!=null) worldChooseButton.requestFocus();
+    }
+    private void updateCityChooserTimes() {
+        if(cityChooserTimes==null) return;
+        Date now=new Date();
+        for(int index : CITY_ORDER) if(cityChooserTimes[index]!=null) {
+            SimpleDateFormat format=new SimpleDateFormat("HH:mm",new Locale("id","ID"));
+            format.setTimeZone(TimeZone.getTimeZone(ZONES[index]));
+            String value=format.format(now); cityChooserTimes[index].setText(value);
+            cityChooserTimes[index].setContentDescription("Waktu " + CITIES[index] + " " + value);
+        }
+    }
     private void chooseWorldCities() {
-            boolean[] chosen=selectedCities();
-            ScrollView chooser=new ScrollView(this);
-            LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); list.setPadding(dp(16),0,dp(16),0);
-            for (int index : CITY_ORDER) {
-                LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(56)); row.setPadding(dp(12),0,dp(12),0); soft(row,ui.card,true,true);
-                TextView city=text(CITIES[index],15,AMBER); city.setGravity(Gravity.CENTER_VERTICAL); city.setPadding(0,dp(8),dp(12),dp(8));
-                row.addView(city,new LinearLayout.LayoutParams(0,-1,1));
-                Switch toggle=new Switch(this); styleSwitch(toggle);
-                int[][] states={new int[]{android.R.attr.state_checked},new int[]{}};
-                toggle.setThumbTintList(new ColorStateList(states,new int[]{ui.selectedText,ui.dark ? ui.card : ui.ink}));
-                toggle.setTrackTintList(new ColorStateList(states,new int[]{ui.selected,ui.border}));
-                toggle.setContentDescription(CITIES[index]); toggle.setChecked(chosen[index]);
-                toggle.setOnCheckedChangeListener((v,on) -> {
-                    if (on && WorldCities.count(chosen)>=MAX_WORLD_CITIES) {
-                        v.setChecked(false); Toast.makeText(this,"Maksimal 5 kota. Nonaktifkan kota lain terlebih dahulu.",Toast.LENGTH_SHORT).show(); return;
-                    }
-                    chosen[index]=on;
-                }); row.addView(toggle,new LinearLayout.LayoutParams(-2,dp(48)));
-                LinearLayout.LayoutParams cityRow=new LinearLayout.LayoutParams(-1,dp(56)); cityRow.bottomMargin=dp(4); list.addView(row,cityRow);
-            }
-            chooser.addView(list);
-            clockDialog().setTitle("Pilih kota").setView(chooser).setPositiveButton("Simpan",(d,w)->{
-                StringBuilder b=new StringBuilder(); for(int i=0;i<chosen.length;i++) if(chosen[i]) { if(b.length()>0)b.append(',');b.append(i); }
-                ClockAlarms.prefs(this).edit().putString("cities",b.toString()).apply(); showTab(1);
-            }).setNegativeButton("Batal",null).show();
+        if(cityChooser!=null) return;
+        boolean[] chosen=selectedCities(); cityChooserTimes=new TextView[CITIES.length]; lastCitySecond=-1;
+        FrameLayout overlay=new FrameLayout(this); cityChooser=overlay; overlay.setClickable(true); soft(overlay,ui.card,false,true);
+        FrameLayout.LayoutParams overlayParams=new FrameLayout.LayoutParams(-1,-1);
+        int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density));
+        overlayParams.setMargins(margin,margin,margin,margin); stage.addView(overlay,overlayParams);
+        ScrollView vertical=new ScrollView(this); vertical.setFillViewport(true);
+        FrameLayout.LayoutParams scrollParams=new FrameLayout.LayoutParams(-1,-1); scrollParams.topMargin=dp(56); scrollParams.bottomMargin=dp(8); scrollParams.leftMargin=dp(8); scrollParams.rightMargin=dp(8);
+        overlay.addView(vertical,scrollParams);
+        HorizontalScrollView horizontal=new HorizontalScrollView(this); horizontal.setFillViewport(true); horizontal.setHorizontalScrollBarEnabled(true);
+        LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); list.setMinimumWidth(dp(280)); list.setPadding(dp(4),0,dp(4),dp(8));
+        TextView hint=text("Maksimal 5 kota",12,MUTED); hint.setPadding(dp(12),dp(4),dp(12),dp(8)); list.addView(hint);
+        for (int index : CITY_ORDER) {
+            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(64)); row.setPadding(dp(20),dp(8),dp(20),dp(8)); soft(row,ui.card,true,true);
+            TextView city=text(CITIES[index],14,AMBER); city.setGravity(Gravity.CENTER_VERTICAL); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
+            row.addView(city,new LinearLayout.LayoutParams(0,-2,1));
+            TextView time=text("",13,ui.ink); time.setGravity(Gravity.CENTER); time.setSingleLine(true); time.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP); cityChooserTimes[index]=time;
+            LinearLayout.LayoutParams timeParams=new LinearLayout.LayoutParams(dp(56),dp(48)); timeParams.rightMargin=dp(8); row.addView(time,timeParams);
+            Switch toggle=new Switch(this); styleSwitch(toggle);
+            int[][] states={new int[]{android.R.attr.state_checked},new int[]{}};
+            toggle.setThumbTintList(new ColorStateList(states,new int[]{ui.selectedText,ui.dark ? ui.card : ui.ink}));
+            toggle.setTrackTintList(new ColorStateList(states,new int[]{ui.selected,ui.border}));
+            toggle.setContentDescription(CITIES[index]); toggle.setChecked(chosen[index]);
+            toggle.setOnCheckedChangeListener((v,on) -> {
+                if (on && WorldCities.count(chosen)>=MAX_WORLD_CITIES) {
+                    v.setChecked(false); Toast.makeText(this,"Maksimal 5 kota. Nonaktifkan kota lain terlebih dahulu.",Toast.LENGTH_SHORT).show(); return;
+                }
+                chosen[index]=on;
+            }); row.addView(toggle,new LinearLayout.LayoutParams(-2,dp(48)));
+            LinearLayout.LayoutParams cityRow=new LinearLayout.LayoutParams(-1,-2); cityRow.bottomMargin=dp(4); list.addView(row,cityRow);
+        }
+        LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.CENTER_VERTICAL);
+        TextView cancel=text("Batal",14,ui.ink); cancel.setGravity(Gravity.CENTER); soft(cancel,ui.control,false,true); cancel.setOnClickListener(v->closeCityChooser(true));
+        TextView save=text("Simpan",14,ui.ink); save.setGravity(Gravity.CENTER); soft(save,ui.control,false,true);
+        save.setOnClickListener(v->{
+            StringBuilder b=new StringBuilder(); for(int i=0;i<chosen.length;i++) if(chosen[i]) { if(b.length()>0)b.append(',');b.append(i); }
+            ClockAlarms.prefs(this).edit().putString("cities",b.toString()).apply(); closeCityChooser(false); showTab(1);
+        });
+        actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(48),1)); actions.addView(save,new LinearLayout.LayoutParams(0,dp(48),1)); list.addView(actions);
+        horizontal.addView(list); vertical.addView(horizontal);
+        // Fixed overlay above the scrolling switches: it never scrolls away or obscures a row.
+        TextView title=text("Pilih kota",16,ui.ink); title.setGravity(Gravity.CENTER_VERTICAL); title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
+        FrameLayout.LayoutParams titleParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); titleParams.leftMargin=dp(20); titleParams.rightMargin=dp(64); titleParams.topMargin=dp(8); overlay.addView(title,titleParams);
+        ImageButton close=alarmOption(R.drawable.ic_calendar_cancel,"Tutup pilihan kota",()->closeCityChooser(true));
+        FrameLayout.LayoutParams closeParams=new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.TOP|Gravity.END); closeParams.topMargin=dp(8); closeParams.rightMargin=dp(8); overlay.addView(close,closeParams); close.requestFocus();
+        updateCityChooserTimes();
     }
     private void updateWorld() {
         if (worldList == null) return; worldList.removeAllViews(); boolean[] chosen=selectedCities(); Date now=new Date(); boolean any=false;
@@ -659,6 +705,7 @@ public class ClockActivity extends SwipeBackActivity {
         long second=System.currentTimeMillis()/1000;
         if (hud != null && second != lastHudSecond) { lastHudSecond=second; hud.setTime(Calendar.getInstance()); }
         if(worldList!=null&&second!=lastWorldSecond){lastWorldSecond=second;updateWorld();}
+        if(cityChooserTimes!=null&&second!=lastCitySecond){lastCitySecond=second;updateCityChooserTimes();}
         if(tab==0&&second!=lastAlarmSecond){lastAlarmSecond=second;updateAlarmCountdowns();}
     }
     @Override protected void onResume() { super.onResume(); tabsScroll.post(this::alignBottomControls); AppUi current=new AppUi(this); if (ui.dark != current.dark || !ui.choice.equals(current.choice)) { recreate(); return; } if(awaitingExactPermission){awaitingExactPermission=false;if(ClockAlarms.canSchedule(this))requestAlerts();} ClockAlarms.restore(this);lastHudSecond=-1;handler.removeCallbacks(tick);tick.run(); }

@@ -7,7 +7,7 @@ assert.equal(matches.length,4);
 for(let i=0;i<4;i++) { const [,attrs,name,content]=matches[i];assert.equal(name,names[i]);assert(attrs.includes(`aria-label="${labels[i]}"`));assert(attrs.includes(`title="${labels[i]}"`));assert(attrs.includes(`aria-pressed="${i===0}"`));assert(content.includes(`src="assets/${name==='world'?'module-clock.svg?v=1':`clock-${name}.svg?v=${name==='stopwatch'?4:3}`}"`));assert(!content.includes("clock-tab-label")); }
 assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setText\(TAB_NAMES\[i\]\.toUpperCase\(Locale\.ROOT\)\); titleIcon\.setImageResource\(TAB_ICONS\[i\]\)/);
 assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
-assert.match(java,/soft\(tabsScroll,ui\.card,false,true\)/); assert.match(java,/item\.setOnFocusChangeListener/);
+assert.match(java,/tabsScroll\.setBackgroundColor\(Color\.TRANSPARENT\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(plate,ui\.control,active,!active\)/);
 assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:space-evenly; align-items:center; gap:0/);
 assert.match(java,/new android\.widget\.Space\(this\)/);assert.match(java,/new LinearLayout\.LayoutParams\(edge \? dp\(12\) : 0,1,1\)/);

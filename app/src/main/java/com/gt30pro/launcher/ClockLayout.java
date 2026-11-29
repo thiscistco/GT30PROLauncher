@@ -12,6 +12,10 @@ final class ClockLayout {
         float width=Math.min(Math.max(0f,stageWidth-2f*frameGap),Math.max(dialSize*.86f,128f*density));
         return Math.max(0,Math.round((stageWidth-width)/2f));
     }
+    // Keep an overlay inside the HUD frame, also bounded in extremely small windows.
+    static int chooserInset(int width,int height,float density,float frameGap) {
+        return Math.max(0,Math.min(Math.round(frameGap+8f*density),Math.min(Math.max(0,width),Math.max(0,height))/4));
+    }
     // Reserve space for the floating button and its shadow; do not make a negative-width bar.
     static int navigationRightMargin(int stageWidth, int leftMargin, float stageRight, float fabLeft, int gap) {
         return Math.min(Math.max(0,stageWidth-leftMargin),Math.max(0,(int)Math.ceil(stageRight-fabLeft+gap)));

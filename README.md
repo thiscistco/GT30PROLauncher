@@ -326,3 +326,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - HUD memakai lingkaran tengah cembung dan cincin luar cekung; tombol pilih kota kembali di kanan.
 - Permukaan tab diperkecil dengan target sentuh 48 dp dan jarak seragam, termasuk tepi bingkai; judul header lebih besar dan kapital.
+
+### Jam v0.1.242
+
+- Bingkai luar navigasi fitur dihapus; tombol tetap dapat digulir pada layar sempit.
+- Pemilih kota berada di dalam HUD dengan tombol tutup tetap di atas daftar, label berjarak, dan waktu setempat di kiri slider. Di Android pilihan disimpan dengan Simpan; X/Batal membuang perubahan.

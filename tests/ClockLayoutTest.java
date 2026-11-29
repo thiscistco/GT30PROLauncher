@@ -16,13 +16,13 @@ public class ClockLayoutTest {
         if(ClockLayout.contentInset(400,0,1,8)!=136) throw new AssertionError("short-screen fallback");
         if(ClockLayout.contentInset(100,0,1,5)!=5) throw new AssertionError("width cap");
         if(ClockLayout.contentInset(800,600,2,16)!=142) throw new AssertionError("density scaling");
-        // The raised background draws inside a 4dp shadow reserve: its visible left
-        // aligns with the HUD frame, not the narrower city panel.
-        for(int density=1;density<=3;density++) {
-            int gap=8*density, inset=4*density, left=Math.max(0,gap-inset);
-            if(left+inset!=gap) throw new AssertionError("navigation/frame alignment");
-        }
-        int navLeft=4;
+        // The chooser remains inside the HUD, even on short or narrow layouts.
+        if(ClockLayout.chooserInset(400,700,1,8)!=16) throw new AssertionError("chooser inset");
+        if(ClockLayout.chooserInset(800,1000,2,16)!=32) throw new AssertionError("chooser density");
+        if(ClockLayout.chooserInset(40,50,1,2)!=10) throw new AssertionError("chooser small window");
+        if(ClockLayout.chooserInset(0,50,1,0)!=0) throw new AssertionError("chooser empty window");
+        // The transparent tab viewport begins at the HUD edge and clears the FAB.
+        int navLeft=8;
         int navRight=ClockLayout.navigationRightMargin(400,navLeft,420,345,16);
         if(navRight!=91 || 420-navRight!=345-16) throw new AssertionError("navigation spacing");
         if(ClockLayout.navigationRightMargin(100,80,120,30,16)!=20) throw new AssertionError("non-negative bar width");
