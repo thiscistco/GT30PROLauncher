@@ -290,3 +290,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 
 - Navigasi dipusatkan dalam background, tab aktif diberi outline, dan FAB Jam menggunakan permukaan timbul neumorphism pada tema terang dan gelap.
 - Area konten mengikuti diameter lingkaran HUD; pada viewport sangat pendek tersedia batas minimum dan scroll horizontal untuk menjaga kontrol tetap terjangkau.
+
+### Jam v0.1.235
+
+- Tab aktif tanpa outline; pilih kota menggunakan ikon globe yang berlabel aksesibilitas.
+- Background navigasi disejajarkan dengan sisi kiri daftar kota dan diberi jarak dari FAB; permukaan navigasi dan FAB memakai neumorphism halus.

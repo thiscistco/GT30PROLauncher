@@ -2,17 +2,17 @@
 const fs=require('fs'),assert=require('assert');
 const html=fs.readFileSync('preview/index.html','utf8');
 const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
-assert(!java.includes('R.drawable.ic_module_settings'));assert.match(java,/button\("Pilih kota",this::chooseWorldCities\)/);
+assert(!java.includes('R.drawable.ic_module_settings'));assert.match(java,/alarmOption\(R\.drawable\.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities\)/);
 const header=html.match(/<div class="app-top"><button class="app-back" id="clockBack"[\s\S]*?<\/div>/)[0];assert(!header.includes('previewCitiesButton'));assert(!header.includes('settings-icon'));
 assert.match(html,/data-clock-header="world"><h3>JAM<\/h3><button class="clock-action" id="previewCitiesButton"/);
-assert.match(java,/barParams\.leftMargin=dp\(8\)/);assert.match(java,/ClockLayout\.alignedTranslation/);assert.match(java,/ClockLayout\.frameMargin/);assert.match(java,/ClockLayout\.fabRightMargin/);
+assert.match(java,/nav\.leftMargin=navLeft; nav\.rightMargin=navRight/);assert.match(java,/ClockLayout\.navigationRightMargin\(stage\.getWidth\(\),navLeft,stagePos\[0\]\+stage\.getWidth\(\),fabPos\[0\],dp\(16\)\)/);assert.match(java,/ClockLayout\.alignedTranslation/);assert.match(java,/ClockLayout\.frameMargin/);assert.match(java,/ClockLayout\.fabRightMargin/);
 assert.match(java,/fabParams\.rightMargin=rightMargin; fab\.setLayoutParams\(fabParams\)/);assert.match(java,/findViewWithTag\("voice_fab"\)/);assert.match(java,/fab\.addOnLayoutChangeListener/);
 assert.match(java,/panelParams\.leftMargin=inset; panelParams\.rightMargin=inset/);assert.match(java,/headerParams\.leftMargin=inset; headerParams\.rightMargin=inset/);assert.match(java,/ClockLayout\.contentInset\(stage\.getWidth\(\),ClockHudView\.dialSize/);
 assert.match(html,/\.clock-stage \{[^}]*margin-bottom:calc\(2mm \+ 10px\)/);assert.match(html,/\.clock-panel-scroll \{ position:absolute; left:max\(1\.2mm, calc\(50cqw - var\(--clock-content-half\)\)\); right:max\(1\.2mm, calc\(50cqw - var\(--clock-content-half\)\)\)/);assert.match(html,/\.clock-feature-header \{ display:none; position:absolute; left:max\(1\.2mm, calc\(50cqw - var\(--clock-content-half\)\)\)/);assert.match(html,/--clock-content-half:max\(10\.16mm, min\(calc\(43cqw - 1\.032mm\), calc\(43cqh - 26\.961mm\)\)\)/);
-assert.match(html,/#clockPage \.clock-tabs \{[^}]*margin:0 12mm 0 1\.2mm;[^}]*transform:translateY\(calc\(-1\.38mm - 10px\)\)/);
+assert.match(html,/#clockPage \.clock-tabs \{[^}]*margin:0 13\.74mm 0 1\.2mm;[^}]*transform:translateY\(calc\(-1\.38mm - 10px\)\)/);
 assert.match(html,/\.screen:has\(#clockPage:not\(\[hidden\]\)\) \.app-voice-fab \{ right:4\.375mm; background:linear-gradient\(135deg,#fffcf4,#dfd8ca\); box-shadow:/);assert.match(html,/\.screen:has\(#clockPage\[data-theme="dark"\]:not\(\[hidden\]\)\) \.app-voice-fab \{ border-color:#fff; background:linear-gradient/);
 // Screen right edge to HUD and FAB edges coincide. Navigation clears the FAB.
-assert.equal(3.175+1.2,4.375); assert(3.175+12 > 4.375+10);
+assert.equal(3.175+1.2,4.375); assert(3.175+13.74 >= 4.375+10+2.54-1e-8);
 assert(Math.abs((2.54+10.16/2+1.38)-(4+10/2))<1e-9);
 assert((2.54+10.16+2+1.2)-(4+10)>=1.9-1e-9);
 for(const [name,ids] of [['timer',['previewTimerDisplay','previewTimerStart','previewTimerCancel']],['stopwatch',['previewStopwatchDisplay','previewStopwatchStart','previewLap','previewReset']]]) {
@@ -34,4 +34,5 @@ for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
 }
 assert.match(java,/editorScroll\.setFillViewport\(true\)/); assert.match(java,/box\.setMinimumWidth\(dp\(256\)\)/);assert.match(java,/wheelScroll\.setFillViewport\(true\)/);
 const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert.match(voice,/boolean clock=b\.getContext\(\) instanceof ClockActivity/);assert.match(voice,/GradientDrawable\.Orientation\.TL_BR,colors/);assert.match(voice,/button\.setElevation\(12/);
-console.log('Clock placement: circle-aligned responsive panels, raised FAB and accessible time controls OK');
+assert.match(html,/class="calendar-action-icon clock-cities-icon" aria-hidden="true"/);assert.match(html,/src="clock-nav-layout\.js\?v=1"/);
+console.log('Clock placement: aligned navigation, circle panels, raised FAB and accessible time controls OK');

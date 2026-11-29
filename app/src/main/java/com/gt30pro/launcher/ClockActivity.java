@@ -126,13 +126,13 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout.LayoutParams headerParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); headerParams.leftMargin=dp(8); headerParams.rightMargin=dp(8);
         stage.addView(featureHeader,headerParams);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { positionTabs(); stage.post(this::alignBottomControls); });
-        tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(false); tabsScroll.setFillViewport(true);
+        tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
         tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.CENTER);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
-        tabsScroll.setBackground(bg(ui.card));
+        tabsScroll.setBackground(navigationSurface()); tabsScroll.setElevation(dp(3));
         LinearLayout.LayoutParams barParams=new LinearLayout.LayoutParams(-1,dp(64)); barParams.leftMargin=dp(8); barParams.rightMargin=dp(72);
         page.addView(tabsScroll,barParams);
-        tabsScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> tabsScroll.post(this::alignBottomControls));
+        tabsScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> tabsScroll.post(() -> { alignBottomControls(); ensureActiveTabVisible(); }));
         setContentView(root);
         showTab(tab);
         String action=getIntent().getStringExtra("voice_action");
@@ -189,6 +189,11 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout.LayoutParams fabParams=(FrameLayout.LayoutParams)fab.getLayoutParams();
         int rightMargin=ClockLayout.fabRightMargin(fabParams.rightMargin,fabPos[0]+fab.getWidth(),stagePos[0]+stage.getWidth()-frameGap);
         if(fabParams.rightMargin!=rightMargin) { fabParams.rightMargin=rightMargin; fab.setLayoutParams(fabParams); }
+        float density=getResources().getDisplayMetrics().density;
+        int navLeft=ClockLayout.contentInset(stage.getWidth(),ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true),density,frameGap);
+        int navRight=ClockLayout.navigationRightMargin(stage.getWidth(),navLeft,stagePos[0]+stage.getWidth(),fabPos[0],dp(16));
+        LinearLayout.LayoutParams nav=(LinearLayout.LayoutParams)tabsScroll.getLayoutParams();
+        if(nav.leftMargin!=navLeft || nav.rightMargin!=navRight) { nav.leftMargin=navLeft; nav.rightMargin=navRight; tabsScroll.setLayoutParams(nav); }
         int maxMargin=Math.max(dp(24),stage.getHeight()+params.bottomMargin-dp(96));
         int required=ClockLayout.frameMargin(stagePos[1],stage.getHeight(),params.bottomMargin,frameGap,fabPos[1],dp(12),dp(24),maxMargin);
         if(params.bottomMargin!=required) { params.bottomMargin=required; stage.setLayoutParams(params); }
@@ -208,12 +213,21 @@ public class ClockActivity extends SwipeBackActivity {
         if(ui.dark) surface.setStroke(dp(1),Color.WHITE);
         return surface;
     }
-    private GradientDrawable selectedTabBackground() {
-        GradientDrawable surface=bg(ui.control); surface.setStroke(dp(2),ui.dark ? Color.WHITE : ui.ink); return surface;
+    private GradientDrawable navigationSurface() {
+        int[] colors=ui.dark ? new int[]{0xFF292927,0xFF10100E} : new int[]{0xFFFFFCF5,0xFFEAE4D8};
+        GradientDrawable surface=new GradientDrawable(GradientDrawable.Orientation.TL_BR,colors);
+        surface.setCornerRadius(dp(12)); surface.setStroke(dp(1),ui.dark ? Color.WHITE : ui.border); return surface;
     }
-    private TextView button(String label, Runnable click) {
-        TextView v = text(label, 13, AMBER); v.setGravity(Gravity.CENTER); v.setPadding(dp(12), dp(12), dp(12), dp(12));
-        v.setMinHeight(dp(48)); v.setBackground(bg(ui.control)); v.setOnClickListener(w -> click.run()); return v;
+    private GradientDrawable selectedTabBackground() {
+        GradientDrawable surface=new GradientDrawable(); surface.setColor(ui.control); surface.setCornerRadius(dp(12)); return surface;
+    }
+    private void ensureActiveTabVisible() {
+        for(int i=0;i<tabs.getChildCount();i++) {
+            View item=tabs.getChildAt(i); if(!item.isSelected()) continue;
+            int start=item.getLeft(), end=item.getRight(), scroll=tabsScroll.getScrollX(), width=tabsScroll.getWidth();
+            if(end>scroll+width) tabsScroll.scrollTo(end-width,0); else if(start<scroll) tabsScroll.scrollTo(start,0);
+            break;
+        }
     }
     private void styleSwitch(Switch value) {
         ColorStateList tint = new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
@@ -242,7 +256,7 @@ public class ClockActivity extends SwipeBackActivity {
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active); item.setFocusable(true);
             item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot).requestFocus(); });
             LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(-2,dp(48)); if(i>0) itemParams.leftMargin=dp(5); tabs.addView(item,itemParams);
-            if(active) tabs.post(() -> { if(tab!=selected || item.getParent()!=tabs) return; int end=item.getRight(); int start=item.getLeft(); int scroll=tabsScroll.getScrollX(); int width=tabsScroll.getWidth(); if(end>scroll+width) tabsScroll.scrollTo(end-width,0); else if(start<scroll) tabsScroll.scrollTo(start,0); });
+            if(active) tabs.post(() -> { if(tab==selected && item.getParent()==tabs) ensureActiveTabVisible(); });
         }
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
         featureHeader.removeAllViews(); featureHeader.setVisibility(selected != 0 ? View.VISIBLE : View.GONE);
@@ -463,8 +477,8 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private void showWorld() {
         setFeatureTitle("JAM");
-        TextView choose=button("Pilih kota",this::chooseWorldCities); choose.setContentDescription("Pilih kota untuk jam dunia");
-        featureHeader.addView(choose,new LinearLayout.LayoutParams(-2,dp(48)));
+        ImageButton choose=alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities);
+        featureHeader.addView(choose,new LinearLayout.LayoutParams(dp(48),dp(48)));
         worldList = new LinearLayout(this); worldList.setOrientation(LinearLayout.VERTICAL); content.addView(worldList); lastWorldSecond=-1; updateWorld();
     }
     private void chooseWorldCities() {

@@ -755,13 +755,13 @@
   .clock-hud-marker { fill:var(--app-accent); }
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 12mm 0 1.2mm; padding:0; overflow-x:auto; transform:translateY(calc(-1.38mm - 10px)); background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.79mm; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 1.2mm; padding:0; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:linear-gradient(135deg,#fffcf5,#eae4d8); border:1px solid var(--app-border); border-radius:3mm; box-shadow:.5mm .5mm 1.2mm #93897955, -.5mm -.5mm 1.2mm #fff9; }
+  #clockPage[data-theme="dark"] .clock-tabs { background:linear-gradient(135deg,#292927,#10100e); box-shadow:.5mm .5mm 1.2mm #000b, -.5mm -.5mm 1.2mm #ffffff1c; }
   #clockPage .clock-tabs button { display:flex; justify-content:center; align-items:center; flex:0 0 7.62mm; width:7.62mm; min-width:7.62mm; height:7.62mm; padding:1.905mm; border-radius:2.5mm; }
   #clockPage .clock-tabs button { box-sizing:border-box; background:transparent; border:0; }
   #clockPage .clock-tabs button:first-child { margin-left:auto; }
   #clockPage .clock-tabs button:last-child { margin-right:auto; }
-  #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; color:var(--app-text); background:var(--app-control); outline:2px solid var(--app-text); outline-offset:-2px; }
-  #clockPage[data-theme="dark"] .clock-tabs button.active { outline-color:#fff; }
+  #clockPage .clock-tabs button.active { flex-basis:auto; width:auto; gap:1.27mm; padding:1.905mm; color:var(--app-text); background:var(--app-control); }
   #clockPage .clock-tabs button:focus-visible { box-shadow:inset 0 0 0 2px var(--app-text); }
   #clockPage .clock-tabs button img { flex:none; width:3.81mm; height:3.81mm; }
   .clock-tab-label { display:none; font:800 1.9mm 'Doto',monospace; white-space:nowrap; }
@@ -824,7 +824,8 @@
   .clock-stage:has([data-clock-panel="timer"]:not([hidden])) .clock-panel-scroll,
   .clock-stage:has([data-clock-panel="stopwatch"]:not([hidden])) .clock-panel-scroll { top:min(calc(9.45mm + var(--clock-dial-size)), 100cqh); }
   #clockPage [data-clock-panel="timer"], #clockPage [data-clock-panel="stopwatch"] { padding-top:0; }
-  #previewCitiesButton { min-height:7.62mm; padding:0 1.9mm; font-size:2mm; }
+  #clockPage #previewCitiesButton { display:grid; place-items:center; min-height:7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; border:0; background:transparent; }
+  .clock-cities-icon { mask-image:url('assets/clock-world.svg?v=3'); -webkit-mask-image:url('assets/clock-world.svg?v=3'); }
   #clockPage .clock-world-choose { min-height:7.62mm; width:7.62mm; height:7.62mm; padding:2.54mm; display:grid; place-items:center; }
   #clockPage .clock-world-choose .calendar-action-icon { width:2.54mm; height:2.54mm; }
   #previewCities:not([hidden]) { position:absolute; z-index:4; inset:0; overflow-y:auto; margin:0; box-shadow:0 1mm 3mm #0004; }
@@ -1085,7 +1086,7 @@
                   <div id="previewLaps"></div>
                 </div>
                   </div>
-                  <div class="clock-feature-header" data-clock-header="world"><h3>JAM</h3><button class="clock-action" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities">Pilih kota</button></div>
+                  <div class="clock-feature-header" data-clock-header="world"><h3>JAM</h3><button class="clock-action" id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia" aria-expanded="false" aria-controls="previewCities" title="Pilih kota"><span class="calendar-action-icon clock-cities-icon" aria-hidden="true"></span></button></div>
                   <div class="clock-feature-header" data-clock-header="timer"><h3>TIMER</h3></div>
                   <div class="clock-feature-header" data-clock-header="stopwatch"><h3>STOPWATCH</h3></div>
                 </div>
@@ -1684,6 +1685,7 @@
 <script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
+<script src="clock-nav-layout.js?v=1"></script>
 <script src="voice-preview.js?v=2"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>

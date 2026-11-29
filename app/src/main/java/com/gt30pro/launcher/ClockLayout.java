@@ -12,6 +12,10 @@ final class ClockLayout {
         float width=Math.min(Math.max(0f,stageWidth-2f*frameGap),Math.max(dialSize*.86f,128f*density));
         return Math.max(0,Math.round((stageWidth-width)/2f));
     }
+    // Reserve space for the floating button and its shadow; do not make a negative-width bar.
+    static int navigationRightMargin(int stageWidth, int leftMargin, float stageRight, float fabLeft, int gap) {
+        return Math.min(Math.max(0,stageWidth-leftMargin),Math.max(0,(int)Math.ceil(stageRight-fabLeft+gap)));
+    }
     static int fabRightMargin(int currentMargin, float fabRight, float frameRight) {
         return Math.max(0,currentMargin+Math.round(fabRight-frameRight));
     }
