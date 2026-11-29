@@ -232,7 +232,7 @@ public class MainActivity extends BottomSwipeActivity {
         homeRoot.setClipChildren(false);
         homeRoot.addView(clockBox, new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.LEFT));
         clockBox.bringToFront();
-        clockBox.setContentDescription("Buka Jam di Super App");
+        clockBox.setContentDescription("Buka Jam Dunia di Super App");
         clockBox.setOnClickListener(v -> startActivity(new Intent(this, ClockActivity.class)));
         homeRoot.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
             if (r - l != oldR - oldL || b - t != oldB - oldT) {

@@ -100,10 +100,10 @@ public class CalendarActivity extends SwipeBackActivity {
         applyPalette();
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(20), dp(16), dp(20), dp(24));
+        page.setPadding(dp(20), dp(24), dp(20), dp(24));
         scroll.addView(page, new ScrollView.LayoutParams(-1, -2));
         page.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(dp(20), dp(16) + insets.getSystemWindowInsetTop(), dp(20), dp(24) + insets.getSystemWindowInsetBottom());
+            v.setPadding(dp(20), dp(24) + AppUi.safeTopInset(insets), dp(20), dp(24) + insets.getSystemWindowInsetBottom());
             return insets;
         });
         setContentView(scroll);
@@ -422,8 +422,9 @@ public class CalendarActivity extends SwipeBackActivity {
         ImageButton back = new AppUi(this).backButton(this);
         top.addView(back,new LinearLayout.LayoutParams(dp(48),dp(48)));
         TextView year = text("Kalender " + selected.getYear(), 20, ink);
-        year.setContentDescription("Kalender, tahun " + selected.getYear()); top.addView(year);
-        top.addView(new View(this),new LinearLayout.LayoutParams(0,dp(1),1));
+        year.setSingleLine(true); year.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        year.setAutoSizeTextTypeUniformWithConfiguration(14,20,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        year.setContentDescription("Kalender, tahun " + selected.getYear()); top.addView(year,new LinearLayout.LayoutParams(0,-2,1));
         page.addView(top); space(8);
         LinearLayout root = page;
         LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);

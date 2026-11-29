@@ -16,7 +16,7 @@ class Element {
   getBoundingClientRect() { return { left: 0, top: 0, bottom: 1000, right: 445, width: 445, height: 1000 }; }
 }
 const ids = ['chargeToggle','batteryLed','previewBatteryStatus','previewBatterySource','amberGlow','amberToggle','clockHour','clockMin','clockLed','clockPage','clockBack',
-  'settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','superPage','superGrid','superAddApp','superAppPreviewHint','previewSettings','openSettingsModule','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
+  'settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','superStar','superSearchField','settingsTitle','superPage','superGrid','superAddApp','superAppPreviewHint','previewSettings','openSettingsModule','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
   'notesPage','notesBack','openNotesModule','calendarPage','calendarBack','openCalendarModule','homeDate','weatherPage','weatherBack','superWeather','homeWeather','timetablePage','timetableBack','openTimetableModule','drawerPage','drawerBack','pathDraw'];
 const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
 elements.clockPage.hidden = true; elements.calendarPage.hidden = true; elements.weatherPage.hidden = true; elements.superPage.hidden = true;
@@ -125,4 +125,10 @@ screen.fire('pointerdown', {isPrimary:true,button:0,pointerId:11,clientX:200,cli
 let prevented=false; screen.fire('touchmove',{touches:[{clientX:202,clientY:900}],cancelable:true,preventDefault(){prevented=true;}});
 assert(prevented,'bottom touch drag prevents page scrolling');
 doc.fire('pointercancel',{}); doc.fire('pointerup',{pointerId:11,clientX:200,clientY:500}); assert.strictEqual(elements.drawerPage.hidden,true,'cancelled bottom gesture ignored');
-console.log('Preview back, bottom gestures, editor and touch cancellation tests passed');
+// Settings uses the same left-aligned title header and restores the Super App search on return.
+elements.tabSuper.fire('click'); elements.openSettingsModule.fire('click');
+assert.equal(elements.settingsTitle.hidden,false); assert.equal(elements.superStar.hidden,true); assert.equal(elements.superSearchField.hidden,true);
+elements.superBack.fire('click'); assert.equal(elements.settingsTitle.hidden,true); assert.equal(elements.superStar.hidden,false); assert.equal(elements.superSearchField.hidden,false);
+elements.openSettingsModule.fire('click'); elements.tabHome.fire('click'); elements.tabSuper.fire('click');
+assert.equal(elements.settingsTitle.hidden,true); assert.equal(elements.superSearchField.hidden,false);
+console.log('Preview back, bottom gestures, settings header and touch cancellation tests passed');

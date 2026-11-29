@@ -35,7 +35,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
         android.widget.LinearLayout content = findViewById(R.id.content);
         root.setBackgroundColor(ui.canvas);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            content.setPadding(dp(20), dp(16) + insets.getSystemWindowInsetTop(),
+            content.setPadding(dp(20), dp(24) + AppUi.safeTopInset(insets),
                     dp(20), dp(24) + insets.getSystemWindowInsetBottom());
             return insets;
         });

@@ -51,7 +51,7 @@ public class ClockActivity extends SwipeBackActivity {
     private AppUi ui;
     private NumberPicker timerHours, timerMinutes, timerSeconds;
     private String[] timerDraft = {"", "", ""};
-    private static final String[] TAB_NAMES = {"Jam", "Alarm", "Timer", "Stopwatch"};
+    private static final String[] TAB_NAMES = {"Jam Dunia", "Alarm", "Timer", "Stopwatch"};
     private static final int[] TAB_IDS = {1,0,2,3};
     private static final int[] TAB_ICONS = {R.drawable.ic_module_clock, R.drawable.ic_clock_alarm, R.drawable.ic_clock_timer, R.drawable.ic_clock_stopwatch};
     private static final String[] CITIES = {"Jakarta", "Makassar", "Jayapura", "Singapore", "Tokyo", "Seoul", "Dubai", "London", "Paris", "New York", "Los Angeles", "Sydney"};
@@ -72,7 +72,6 @@ public class ClockActivity extends SwipeBackActivity {
     private View alignedFab;
     private long lastHudSecond = -1;
     private TextView timerDisplay, stopwatchDisplay, headerLabel;
-    private ImageView titleIcon;
     private ImageButton timerPlay;
     private String timerButtonLabel = "";
     private LinearLayout worldList;
@@ -116,19 +115,16 @@ public class ClockActivity extends SwipeBackActivity {
         }
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(ui.canvas);
         LinearLayout page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(20), dp(16), dp(20), dp(16)); root.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        page.setPadding(dp(20), dp(24), dp(20), dp(16)); root.addView(page, new FrameLayout.LayoutParams(-1, -1));
         page.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(dp(20), dp(16) + insets.getSystemWindowInsetTop(), dp(20), dp(16) + insets.getSystemWindowInsetBottom()); return insets;
+            v.setPadding(dp(20), dp(24) + AppUi.safeTopInset(insets), dp(20), dp(16) + insets.getSystemWindowInsetBottom()); return insets;
         });
-        header=ui.header(this, doto, "Jam");
+        header=ui.header(this, doto, "Jam Dunia");
         soft(header.getChildAt(0),ui.control,false,true);
         header.getChildAt(0).setOnClickListener(v -> onBackPressed());
         headerLabel=(TextView)header.getChildAt(1);
-        headerLabel.setTextSize(32); headerLabel.setGravity(Gravity.CENTER_VERTICAL);
-        headerLabel.setAutoSizeTextTypeUniformWithConfiguration(14,32,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        headerLabel.setGravity(Gravity.CENTER_VERTICAL);
         headerLabel.getLayoutParams().height=dp(48);
-        titleIcon=new ImageView(this); titleIcon.setImageResource(R.drawable.ic_module_clock); titleIcon.setColorFilter(ui.ink); titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        titleIcon.setContentDescription(null); LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(36),dp(36)); iconParams.rightMargin=dp(8); header.addView(titleIcon,1,iconParams);
         headerActionSlot=new FrameLayout(this);
         header.addView(headerActionSlot,new LinearLayout.LayoutParams(dp(48),dp(48)));
         page.addView(header);
@@ -290,7 +286,7 @@ public class ClockActivity extends SwipeBackActivity {
         saveTimerDraft(); timerHours = null; timerMinutes = null; timerSeconds = null;
         hud.setEditorOpen(true);
         tab = selected; tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerDisplay = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
-        for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i].toUpperCase(Locale.ROOT)); titleIcon.setImageResource(TAB_ICONS[i]); break; }
+        for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); break; }
         // Keep 56dp targets adjacent; their inset plates retain a small visual gap.
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;

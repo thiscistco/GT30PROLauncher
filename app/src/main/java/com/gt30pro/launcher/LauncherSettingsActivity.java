@@ -32,10 +32,10 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         ui=new AppUi(this); ui.window(this);
         font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf");
         ScrollView scroll=new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
-        content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
+        content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(20),dp(24),dp(20),dp(24));
         scroll.addView(content); setContentView(scroll);
         scroll.setOnApplyWindowInsetsListener((v,insets) -> {
-            content.setPadding(dp(20),dp(16)+insets.getSystemWindowInsetTop(),dp(20),dp(24)+insets.getSystemWindowInsetBottom()); return insets;
+            content.setPadding(dp(20),dp(24)+AppUi.safeTopInset(insets),dp(20),dp(24)+insets.getSystemWindowInsetBottom()); return insets;
         });
         content.addView(ui.header(this,font,"Setelan"));
         section("Launcher");

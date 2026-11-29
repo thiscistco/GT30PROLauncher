@@ -32,7 +32,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         root.setBackgroundColor(ui.canvas);
         android.widget.LinearLayout content = findViewById(R.id.content);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            content.setPadding(dp(20), dp(16) + insets.getSystemWindowInsetTop(),
+            content.setPadding(dp(20), dp(24) + AppUi.safeTopInset(insets),
                     dp(20), dp(24) + insets.getSystemWindowInsetBottom());
             return insets;
         });
@@ -58,7 +58,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         superSearch.addTextChangedListener(new android.text.TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){renderSuggestions();} public void afterTextChanged(android.text.Editable e){} });
 
         GridLayout container = findViewById(R.id.modules_container); moduleGrid=container;
-        addModule(container, R.drawable.ic_module_clock, "Jam", ClockActivity.class);
+        addModule(container, R.drawable.ic_module_clock, "Jam Dunia", ClockActivity.class);
         addModule(container, R.drawable.ic_module_calendar, "Kalender", CalendarActivity.class);
         weatherView = new WeatherView(this, false);
         weatherView.setIconColor(ui.ink); ui.soft(weatherView,ui.control,false);

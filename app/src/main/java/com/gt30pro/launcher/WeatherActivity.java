@@ -31,10 +31,10 @@ public class WeatherActivity extends SwipeBackActivity {
         ui = new AppUi(this); WHITE=ui.ink; MUTED=ui.muted; AMBER=ui.ink; ui.window(this);
         doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
-        page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(dp(20),dp(16),dp(20),dp(28));
+        page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(dp(20),dp(24),dp(20),dp(28));
         scroll.addView(page, new ScrollView.LayoutParams(-1,-2));
         page.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(dp(20), dp(16)+insets.getSystemWindowInsetTop(), dp(20), dp(28)+insets.getSystemWindowInsetBottom()); return insets;
+            v.setPadding(dp(20), dp(24)+AppUi.safeTopInset(insets), dp(20), dp(28)+insets.getSystemWindowInsetBottom()); return insets;
         });
         setContentView(scroll);
         page.addView(ui.header(this, doto, "Cuaca"));

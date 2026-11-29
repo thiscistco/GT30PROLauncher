@@ -55,8 +55,8 @@ public final class NotesActivity extends SwipeBackActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); ui=new AppUi(this); ui.window(this); font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf"); store=new NoteStore(this);
         layout=getPreferences(MODE_PRIVATE).getInt("layout",getPreferences(MODE_PRIVATE).getBoolean("grid",false)?1:0); if(layout<0 || layout>2) layout=0;
-        LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setBackgroundColor(ui.canvas);
-        page.setOnApplyWindowInsetsListener((v,insets) -> { page.setPadding(dp(20),dp(16)+insets.getSystemWindowInsetTop(),dp(20),dp(16)+insets.getSystemWindowInsetBottom()); return insets; });
+        LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setBackgroundColor(ui.canvas); page.setPadding(dp(20),dp(24),dp(20),dp(16));
+        page.setOnApplyWindowInsetsListener((v,insets) -> { page.setPadding(dp(20),dp(24)+AppUi.safeTopInset(insets),dp(20),dp(16)+insets.getSystemWindowInsetBottom()); return insets; });
         LinearLayout header=ui.header(this,font,"Catatan"); header.getChildAt(0).setOnClickListener(v -> onBackPressed()); page.addView(header);
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(0,0,0,dp(80)); scroll.addView(content);

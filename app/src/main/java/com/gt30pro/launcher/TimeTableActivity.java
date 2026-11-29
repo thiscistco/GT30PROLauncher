@@ -51,8 +51,8 @@ public class TimeTableActivity extends SwipeBackActivity {
         } catch(Exception e) { rows=new JSONArray(); storageSafe=false; }
         if(!storageSafe) Toast.makeText(this,"Data jadwal tidak dapat dibaca. Data lama tidak diubah.",Toast.LENGTH_LONG).show();
         else if(skipped>0) Toast.makeText(this,"Sebagian baris bawaan bertabrakan dengan jadwal lama dan tidak ditambahkan. Jadwal lama tetap tersimpan.",Toast.LENGTH_LONG).show();
-        page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setBackgroundColor(ui.canvas);
-        page.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(dp(16),dp(12)+insets.getSystemWindowInsetTop(),dp(16),dp(12)+insets.getSystemWindowInsetBottom());return insets;});
+        page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setBackgroundColor(ui.canvas); page.setPadding(dp(20),dp(24),dp(20),dp(12));
+        page.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(dp(20),dp(24)+AppUi.safeTopInset(insets),dp(20),dp(12)+insets.getSystemWindowInsetBottom());return insets;});
         setContentView(page); page.addView(ui.header(this,font,"Jadwal Mengajar"));
         vertical=new ScrollView(this); vertical.setFillViewport(true);
         table=new LinearLayout(this); table.setOrientation(LinearLayout.VERTICAL); vertical.addView(table,new ScrollView.LayoutParams(-1,-2));

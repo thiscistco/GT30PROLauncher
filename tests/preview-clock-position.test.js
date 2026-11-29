@@ -7,10 +7,10 @@ const header=html.match(/<div class="app-top"><button class="app-back" id="clock
 assert.match(html,/#clockPage \.clock-header-action \{ flex:0 0 7\.62mm; margin-right:\.4mm/);
 assert(Math.abs(.4+.8-1.2)<1e-9);
 assert.match(java,/headerActionSlot\.addView\(choose/);
-assert.match(html,/#clockPage \.app-title \{ font-size:5\.08mm/);
-assert.match(html,/\.clock-title-icon \{ flex:none; width:5\.715mm; height:5\.715mm/);
+assert.match(html,/\.app-title \{[^}]*font:800 3\.6mm/);
+assert(!html.includes('clockTitleIcon'));
 assert.match(html,/#clockPage #previewCitiesButton \{ display:grid; place-items:center; flex:0 0 7\.62mm;[^}]*padding:0/);
-assert.match(java,/headerLabel\.setTextSize\(32\)/);assert.match(java,/new LinearLayout\.LayoutParams\(dp\(36\),dp\(36\)\)/);
+assert(!java.includes("titleIcon"));
 assert.match(java,/choose\.setScaleType\(ImageView\.ScaleType\.CENTER_INSIDE\)/);
 assert.match(java,/nav\.leftMargin=navLeft; nav\.rightMargin=navRight/);assert.match(java,/ClockLayout\.navigationRightMargin\(stage\.getWidth\(\),navLeft,stagePos\[0\]\+stage\.getWidth\(\),fabPos\[0\],dp\(16\)\)/);assert.match(java,/ClockLayout\.alignedTranslation/);assert.match(java,/ClockLayout\.frameMargin/);assert.match(java,/ClockLayout\.fabRightMargin/);
 assert.match(java,/fabParams\.rightMargin=rightMargin; fab\.setLayoutParams\(fabParams\)/);assert.match(java,/findViewWithTag\("voice_fab"\)/);assert.match(java,/fab\.addOnLayoutChangeListener/);

@@ -54,6 +54,7 @@
 
         <activity
             android:name=".ClockActivity"
+            android:label="@string/clock_app_name"
             android:exported="false" />
 
         <activity

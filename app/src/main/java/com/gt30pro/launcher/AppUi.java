@@ -75,6 +75,13 @@ final class AppUi {
         activity.getWindow().setStatusBarColor(canvas); activity.getWindow().setNavigationBarColor(canvas);
         activity.getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     }
+    /** Keep headers below system bars and physical display cutouts, without drawing a fake camera. */
+    static int safeTopInset(android.view.WindowInsets insets) {
+        int top=insets.getSystemWindowInsetTop();
+        if(android.os.Build.VERSION.SDK_INT>=28 && insets.getDisplayCutout()!=null)
+            top=Math.max(top,insets.getDisplayCutout().getSafeInsetTop());
+        return top;
+    }
     AlertDialog.Builder dialog(Activity a) {
         return new AlertDialog.Builder(a, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert) {
             @Override public AlertDialog show() {
@@ -111,6 +118,7 @@ final class AppUi {
         ImageButton back=backButton(a);
         row.addView(back,new LinearLayout.LayoutParams(dp(a,48),dp(a,48)));
         TextView label=new TextView(a); label.setText(title); label.setTextSize(20); label.setTextColor(ink);
+        label.setAutoSizeTextTypeUniformWithConfiguration(14,20,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         label.setTypeface(font); label.setFontVariationSettings("'wght' 800"); label.setSingleLine(true); label.setEllipsize(android.text.TextUtils.TruncateAt.END);
         row.addView(label,new LinearLayout.LayoutParams(0,-2,1));
         return row;

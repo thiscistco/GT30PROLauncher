@@ -9,7 +9,7 @@ assert.match(grid, /display:\s*grid/);
 assert.match(grid, /grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/);
 assert(!page.includes('Aplikasi di dalam launcher'));
 assert(!page.includes('super-card-text'));
-assert.match(page, /id="openClockModule" type="button" aria-label="Jam"><img src="assets\/module-clock\.svg\?v=1" alt="" aria-hidden="true"><\/button>/);
+assert.match(page, /id="openClockModule" type="button" aria-label="Jam Dunia"><img src="assets\/module-clock\.svg\?v=1" alt="" aria-hidden="true"><\/button>/);
 assert.match(page, /id="openCalendarModule" type="button" aria-label="Kalender"><img src="assets\/module-calendar\.svg\?v=1" alt="" aria-hidden="true"><\/button>/);
 assert.equal((page.match(/class="super-icon-button"/g) || []).length, 4, 'clock, calendar, timetable and notes remain');
 assert.match(page, /id="superWeather"/);
@@ -26,7 +26,7 @@ assert(!java.includes('addTimetableModule'));
 
 assert.match(xml, /<GridLayout[\s\S]*?android:id="@\+id\/modules_container"[\s\S]*?android:columnCount="6"/);
 assert(!/super_subtitle|modules_subtitle/.test(xml));
-assert.match(java, /addModule\(container, R\.drawable\.ic_module_clock, "Jam", ClockActivity\.class\)/);
+assert.match(java, /addModule\(container, R\.drawable\.ic_module_clock, "Jam Dunia", ClockActivity\.class\)/);
 assert.match(java, /addModule\(container, R\.drawable\.ic_module_calendar, "Kalender", CalendarActivity\.class\)/);
 assert.match(java, /button\.setContentDescription\(name\)/);
 assert.match(java, /button\.setOnClickListener\(v -> startActivity\(new Intent\(this, activity\)\)\)/);

@@ -1,11 +1,11 @@
 // Navigation keeps all four tabs selectable, including the world home.
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync('preview/index.html','utf8'),java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
-const names=['world','alarm','timer','stopwatch'],labels=['Jam','Alarm','Timer','Stopwatch'];
+const names=['world','alarm','timer','stopwatch'],labels=['Jam Dunia','Alarm','Timer','Stopwatch'];
 const matches=[...html.matchAll(/<button([^>]*data-clock-tab="([^"]+)"[^>]*)>([\s\S]*?)<\/button>/g)];
 assert.equal(matches.length,4);
 for(let i=0;i<4;i++) { const [,attrs,name,content]=matches[i];assert.equal(name,names[i]);assert(attrs.includes(`aria-label="${labels[i]}"`));assert(attrs.includes(`title="${labels[i]}"`));assert(attrs.includes(`aria-pressed="${i===0}"`));assert(content.includes(`src="assets/${name==='world'?'module-clock.svg?v=1':`clock-${name}.svg?v=${name==='stopwatch'?4:3}`}"`));assert(!content.includes("clock-tab-label")); }
-assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setText\(TAB_NAMES\[i\]\.toUpperCase\(Locale\.ROOT\)\); titleIcon\.setImageResource\(TAB_ICONS\[i\]\)/);
+assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setText\(TAB_NAMES\[i\]\)/);
 assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
 assert.match(java,/tabsScroll\.setBackgroundColor\(Color\.TRANSPARENT\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(plate,ui\.control,active,!active\)/);
@@ -37,7 +37,7 @@ const title={textContent:''},icon={style:{setProperty(k,v){this[k]=v}}},scroll={
 const document={querySelectorAll:selector=>selector==='[data-clock-tab]'?buttons:panels};const byId=id=>({clockTitle:title,clockTitleIcon:icon,clockTabs:bar,clockPanelScroll:scroll,previewCities:city,previewCitiesButton:worldSettings,previewAddAlarm:addAlarm,previewAlarmForm:alarmForm})[id];
 const init=html.match(/var activeClockTab = 'world';[\s\S]*?(?=    function updateHud\(\))/);assert(init);vm.runInNewContext(init[0],{document,byId,window,updateHud(){}});
 window.clockShowHud();assert(!scroll.hidden);assert(!panels[0].hidden);assert(!window.clockReturnToHud());
-for(let i=0;i<4;i++) {buttons[i].click();assert.equal(bar.attrs['data-selected'],names[i]);assert.equal(title.textContent,labels[i].toUpperCase());assert.equal(worldSettings.hidden,names[i]!=='world');assert.equal(addAlarm.hidden,names[i]!=='alarm');assert(icon.style['--clock-header-icon'].includes(names[i]==='world' ? 'module-clock.svg' : 'clock-'+names[i]+'.svg'));buttons.forEach((b,j)=>{assert.equal(b.active,i===j);assert.equal(b.attrs['aria-pressed'],i===j?'true':'false')});panels.forEach(p=>assert.equal(p.hidden,p.name!==names[i]));buttons[i].click();assert(!panels[i].hidden);}
+for(let i=0;i<4;i++) {buttons[i].click();assert.equal(bar.attrs['data-selected'],names[i]);assert.equal(title.textContent,labels[i]);assert.equal(worldSettings.hidden,names[i]!=='world');assert.equal(addAlarm.hidden,names[i]!=='alarm');assert(!html.includes("clockTitleIcon"));buttons.forEach((b,j)=>{assert.equal(b.active,i===j);assert.equal(b.attrs['aria-pressed'],i===j?'true':'false')});panels.forEach(p=>assert.equal(p.hidden,p.name!==names[i]));buttons[i].click();assert(!panels[i].hidden);}
 buttons[1].click();alarmForm.hidden=false;assert(window.clockReturnToHud());assert(alarmForm.hidden);assert(!panels[1].hidden);assert(window.clockReturnToHud());assert(!panels[0].hidden);
 // A selected overflow tab is brought into view in CSS pixels even when the preview is scaled.
 bar.offsetWidth=200;bar.getBoundingClientRect=()=>({left:0,right:400,width:400});

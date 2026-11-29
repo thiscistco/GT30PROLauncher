@@ -32,13 +32,13 @@ assert vector.get(ns+'width')=='24dp' and vector.get(ns+'height')=='24dp'
 for name in ['activity_super_app.xml','activity_app_drawer.xml']:
     layout=ET.parse(root/'app/src/main/res/layout'/name).getroot()
     page=next(v for v in layout.iter() if v.get(ns+'id')=='@+id/content')
-    for attr,val in [('paddingStart','20dp'),('paddingTop','16dp'),('paddingEnd','20dp'),('paddingBottom','24dp')]:
+    for attr,val in [('paddingStart','20dp'),('paddingTop','24dp'),('paddingEnd','20dp'),('paddingBottom','24dp')]:
         assert page.get(ns+attr)==val, (name,attr)
 for name in ('SuperAppActivity','AppDrawerActivity'):
     src=(root/f'app/src/main/java/com/gt30pro/launcher/{name}.java').read_text()
-    assert 'content.setPadding(dp(20), dp(16) + insets.getSystemWindowInsetTop(),' in src
+    assert 'content.setPadding(dp(20), dp(24) + AppUi.safeTopInset(insets),' in src
     assert 'dp(20), dp(24) + insets.getSystemWindowInsetBottom())' in src
 for name in ('CalendarActivity','ClockActivity','WeatherActivity'):
     src=(root/f'app/src/main/java/com/gt30pro/launcher/{name}.java').read_text()
-    assert re.search(r'page\.setPadding\(dp\(20\),\s*dp\(16\)',src), name
+    assert re.search(r'page\.setPadding\(dp\(20\),\s*dp\(24\)',src), name
 print('Back arrow design, target, placement and accessible navigation parity: OK')

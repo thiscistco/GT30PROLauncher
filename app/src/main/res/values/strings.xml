@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GT30 PRO Launcher</string>
+    <string name="clock_app_name">Jam Dunia</string>
     <string name="search_hint">Cari aplikasi…</string>
     <string name="super_app_title">SUPER APP</string>
     <string name="super_app_subtitle">Semua layanan dalam satu tempat</string>
