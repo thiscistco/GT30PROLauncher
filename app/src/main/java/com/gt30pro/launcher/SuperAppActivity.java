@@ -19,6 +19,9 @@ public class SuperAppActivity extends SwipeBackActivity {
     private WeatherController weather;
     private AppUi ui;
     private WeatherView weatherView;
+    private GridLayout moduleGrid;
+    private java.util.List<AppInfo> installedApps;
+    private int loadGeneration;
     private long firstHomeSwipe;
     private boolean secondCandidate, secondIntercepting;
     private float secondX, secondY;
@@ -73,9 +76,12 @@ public class SuperAppActivity extends SwipeBackActivity {
 
         Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.super_title));
-        content.addView(ui.header(this, doto, "Super App"),0);
+        android.widget.LinearLayout header=ui.header(this, doto, "Super App");
+        ImageButton manage=new ImageButton(this); manage.setImageResource(R.drawable.ic_calendar_add); manage.setColorFilter(ui.ink); manage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        manage.setPadding(dp(12),dp(12),dp(12),dp(12)); manage.setBackgroundColor(Color.TRANSPARENT); manage.setContentDescription("Tambah atau hapus aplikasi"); manage.setTooltipText("Tambah atau hapus aplikasi");
+        manage.setOnClickListener(v -> showAppPicker()); header.addView(manage,2,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
 
-        GridLayout container = findViewById(R.id.modules_container);
+        GridLayout container = findViewById(R.id.modules_container); moduleGrid=container;
         addModule(container, R.drawable.ic_module_clock, "Jam", ClockActivity.class);
         addModule(container, R.drawable.ic_module_calendar, "Kalender", CalendarActivity.class);
         weatherView = new WeatherView(this, false);
@@ -90,6 +96,8 @@ public class SuperAppActivity extends SwipeBackActivity {
         addModule(container, R.drawable.ic_module_timetable, "Jadwal Mengajar", TimeTableActivity.class);
         addModule(container, R.drawable.ic_module_settings, "Setelan", LauncherSettingsActivity.class);
         addModule(container, R.drawable.ic_module_notes, "Catatan", NotesActivity.class);
+        String[] ids={"clock","calendar","weather","timetable","settings","notes"};
+        for (int i=0;i<ids.length;i++) container.getChildAt(i).setTag(ids[i]);
         setupReordering(container);
         container.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
             if (r - l != oldR - oldL) sizeGridCells(container);
@@ -97,7 +105,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         container.post(() -> sizeGridCells(container));
     }
 
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if (weather != null) weather.resume(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if (weather != null) weather.resume(); refreshApps(); }
     @Override protected void onPause() { if (weather != null) weather.pause(); super.onPause(); }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -137,10 +145,71 @@ public class SuperAppActivity extends SwipeBackActivity {
         }
     }
 
+    private java.util.Set<String> selectedApps() {
+        java.util.Set<String> raw=getSharedPreferences("super_app",MODE_PRIVATE).getStringSet("selected_apps",java.util.Collections.emptySet());
+        java.util.Set<String> selected=new java.util.TreeSet<>();
+        for(String key:raw) if(key!=null && key.indexOf(',')<0 && android.content.ComponentName.unflattenFromString(key)!=null) selected.add(key);
+        return selected;
+    }
+    private void refreshApps() {
+        final int generation=++loadGeneration; final android.content.Context context=getApplicationContext();
+        new Thread(() -> {
+            java.util.List<AppInfo> found;
+            try { found=InstalledApps.load(context); } catch(RuntimeException e) { found=null; }
+            final java.util.List<AppInfo> result=found;
+            runOnUiThread(() -> {
+                if(isFinishing() || isDestroyed() || generation!=loadGeneration) return;
+                if(result==null) { android.widget.Toast.makeText(this,"Daftar aplikasi tidak dapat dibaca.",android.widget.Toast.LENGTH_SHORT).show(); return; }
+                installedApps=result; rebuildShortcuts();
+            });
+        },"super-app-catalog").start();
+    }
+    private void rebuildShortcuts() {
+        if(moduleGrid==null || installedApps==null) return;
+        java.util.Map<String,AppInfo> lookup=new java.util.HashMap<>(); for(AppInfo app:installedApps) lookup.put(app.component,app);
+        for(int i=moduleGrid.getChildCount()-1;i>=0;i--) { Object tag=moduleGrid.getChildAt(i).getTag(); if(tag instanceof String && ((String)tag).startsWith("app:")) moduleGrid.removeViewAt(i); }
+        for(String key:selectedApps()) {
+            AppInfo app=lookup.get(key); ImageButton button=new ImageButton(this); button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            button.setBackgroundColor(Color.TRANSPARENT); button.setImageTintList(null); button.clearColorFilter(); button.setImageDrawable(app==null?getPackageManager().getDefaultActivityIcon():app.icon);
+            String name=app==null?"Aplikasi tidak tersedia: "+key:app.label;
+            button.setContentDescription(name); button.setTooltipText(name); button.setTag("app:"+key);
+            button.setOnClickListener(v -> { if(!InstalledApps.launch(this,key)) android.widget.Toast.makeText(this,"Aplikasi tidak tersedia. Kelola pintasan untuk menghapusnya.",android.widget.Toast.LENGTH_LONG).show(); });
+            GridLayout.LayoutParams p=new GridLayout.LayoutParams(); p.width=1; p.height=dp(76); moduleGrid.addView(button,p);
+        }
+        setupReordering(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid));
+    }
+    private void showAppPicker() {
+        if(installedApps==null) { android.widget.Toast.makeText(this,"Memuat daftar aplikasi…",android.widget.Toast.LENGTH_SHORT).show(); refreshApps(); return; }
+        final java.util.List<AppInfo> catalog=new java.util.ArrayList<>(installedApps);
+        final java.util.Set<String> chosen=new java.util.HashSet<>(selectedApps()), available=new java.util.HashSet<>();
+        for(AppInfo app:catalog) available.add(app.component);
+        final java.util.ArrayList<String> missing=new java.util.ArrayList<>(); for(String key:chosen) if(!available.contains(key)) missing.add(key); java.util.Collections.sort(missing);
+        android.widget.LinearLayout box=new android.widget.LinearLayout(this); box.setOrientation(android.widget.LinearLayout.VERTICAL); box.setPadding(dp(16),0,dp(16),0);
+        android.widget.EditText filter=new android.widget.EditText(this); filter.setSingleLine(true); filter.setHint("Cari aplikasi"); filter.setTextColor(ui.ink); filter.setHintTextColor(ui.muted); filter.setContentDescription("Cari aplikasi"); box.addView(filter);
+        android.widget.ScrollView scroll=new android.widget.ScrollView(this); android.widget.LinearLayout list=new android.widget.LinearLayout(this); list.setOrientation(android.widget.LinearLayout.VERTICAL); scroll.addView(list); box.addView(scroll,new android.widget.LinearLayout.LayoutParams(-1,dp(320)));
+        Runnable render=() -> {
+            list.removeAllViews(); String q=filter.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+            for(AppInfo app:catalog) if(app.label.toLowerCase(java.util.Locale.ROOT).contains(q) || app.packageName.toLowerCase(java.util.Locale.ROOT).contains(q)) addPickerItem(list,app.label,app.component,app.icon,chosen);
+            for(String key:missing) if(key.toLowerCase(java.util.Locale.ROOT).contains(q)) addPickerItem(list,"Tidak tersedia: "+key,key,getPackageManager().getDefaultActivityIcon(),chosen);
+            if(list.getChildCount()==0) { TextView empty=new TextView(this); empty.setText("Tidak ada aplikasi."); empty.setTextColor(ui.muted); list.addView(empty); }
+        };
+        filter.addTextChangedListener(new android.text.TextWatcher() { public void beforeTextChanged(CharSequence s,int start,int count,int after) {} public void onTextChanged(CharSequence s,int start,int before,int count) { render.run(); } public void afterTextChanged(android.text.Editable e) {} });
+        render.run();
+        ui.dialog(this).setTitle("Pilih aplikasi").setMessage("Centang aplikasi yang ingin ditampilkan. Menghapus centang hanya menghapus pintasan.").setView(box).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+            boolean ok=getSharedPreferences("super_app",MODE_PRIVATE).edit().putStringSet("selected_apps",new java.util.HashSet<>(chosen)).commit();
+            if(ok) rebuildShortcuts(); else android.widget.Toast.makeText(this,"Pilihan aplikasi gagal disimpan.",android.widget.Toast.LENGTH_LONG).show();
+        }).show();
+    }
+    private void addPickerItem(android.widget.LinearLayout list,String label,String key,android.graphics.drawable.Drawable icon,java.util.Set<String> chosen) {
+        android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(52));
+        ImageView image=new ImageView(this); image.setImageDrawable(icon); image.setScaleType(ImageView.ScaleType.FIT_CENTER); image.setContentDescription(null); row.addView(image,new android.widget.LinearLayout.LayoutParams(dp(40),dp(40)));
+        android.widget.CheckBox check=new android.widget.CheckBox(this); check.setText(label); check.setTextColor(ui.ink); check.setChecked(chosen.contains(key)); check.setPadding(dp(8),0,0,0); check.setOnCheckedChangeListener((v,on)->{if(on) chosen.add(key); else chosen.remove(key);});
+        row.addView(check,new android.widget.LinearLayout.LayoutParams(0,-2,1)); list.addView(row);
+    }
     private void setupReordering(GridLayout grid) {
-        String[] ids={"clock","calendar","weather","timetable","settings","notes"};
-        for (int i=0;i<ids.length;i++) grid.getChildAt(i).setTag(ids[i]);
-        java.util.ArrayList<String> order=ModuleOrder.parse(getSharedPreferences("super_app",MODE_PRIVATE).getString("order",""));
+        java.util.ArrayList<String> shortcuts=new java.util.ArrayList<>();
+        for(int i=0;i<grid.getChildCount();i++) { String id=(String)grid.getChildAt(i).getTag(); if(id!=null && id.startsWith("app:")) shortcuts.add(id); }
+        java.util.ArrayList<String> order=ModuleOrder.parse(getSharedPreferences("super_app",MODE_PRIVATE).getString("order",""),shortcuts);
         for(int target=0;target<order.size();target++) {
             for(int i=target;i<grid.getChildCount();i++) if(order.get(target).equals(grid.getChildAt(i).getTag())) {
                 View item=grid.getChildAt(i); grid.removeViewAt(i); grid.addView(item,target); break;

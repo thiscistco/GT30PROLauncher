@@ -246,3 +246,8 @@ Saat membuat atau mengedit catatan, ikon tag membuka pilihan tag yang sudah dipa
 Satu catatan dapat menyimpan sampai 20 tag, masing-masing hingga 60 karakter. Catatan lama dan cadangan versi sebelumnya tetap dapat dibuka; tag lama menjadi satu tag. Pemilihan tag dan format tersimpan bersama isi. Di Android toolbar editor menyediakan tebal, miring dan garis bawah untuk teks yang dipilih, serta awalan daftar dan tabel teks sederhana (bukan tabel dengan sel atau lebar otomatis). Ekspor TXT/PDF dan berbagi tetap berupa teks biasa tanpa format. Cadangan JSON baru menyertakan tag dan format; versi lama aplikasi tidak dapat membuka format cadangan baru.
 
 Preview mendukung beberapa tag tetapi belum memiliki editor format visual. Pengambilan foto kamera dan penyisipan gambar atau file belum tersedia. Catatan tetap lokal dan tidak terkunci atau tersinkronisasi otomatis.
+
+### Super App v0.1.225
+Ketuk ikon **+** di bagian atas Super App, cari dan centang aplikasi yang ingin ditampilkan, lalu pilih Simpan. Hapus centang untuk menghapus pintasan saja; aplikasi dan datanya tidak dihapus. Tekan dan tahan lalu seret ikon ke ikon lain untuk mengubah urutan bersama modul bawaan. Ikon menggunakan sumber yang sama dengan laci aplikasi launcher ini tanpa pewarnaan ulang. Daftar berasal dari aplikasi launcher pada profil Android saat ini; ikon khusus dari launcher lain atau icon pack-nya tidak otomatis diterapkan.
+
+Pintasan yang aplikasinya tidak lagi tersedia tetap terlihat sebagai placeholder dan bisa dihapus melalui pemilih; jika aplikasi tersedia lagi ikon dapat kembali. Browser preview tidak dapat membaca aplikasi perangkat dan tombol + hanya menjelaskan batasannya.

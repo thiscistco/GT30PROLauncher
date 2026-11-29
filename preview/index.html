@@ -344,6 +344,9 @@
   .preview-settings[hidden] { display:none; }
   .preview-settings h3 { margin:4mm 0 1mm; }
   .preview-settings p { margin:1mm 0 2mm; }
+  #superAddApp[hidden] { display:none; }
+  .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
+  .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
   .super-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; margin-top: 5mm; }
   #superGrid > * { aspect-ratio:1; height:auto; }
@@ -982,8 +985,9 @@
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pencarian tersedia di Android.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
-                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Super App</span><div class="app-theme"><button class="app-theme-button" id="superTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="superThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="superThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="superThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="superThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
-                <div class="super-grid" id="superGrid" aria-label="Aplikasi bawaan">
+                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Super App</span><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><div class="app-theme"><button class="app-theme-button" id="superTheme" type="button" aria-label="Pilih tema aplikasi" aria-expanded="false" aria-controls="superThemeMenu"><span class="calendar-theme-icon calendar-theme-system" id="superThemeIcon" aria-hidden="true"></span></button><div class="app-theme-menu" id="superThemeMenu" role="group" aria-label="Pilihan tema aplikasi" hidden><button class="app-theme-option" id="superThemeSystem" type="button" aria-label="Ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeLight" type="button" aria-label="Terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button class="app-theme-option" id="superThemeDark" type="button" aria-label="Gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div></div></div>
+                <p class="super-preview-hint" id="superAppPreviewHint" role="status" hidden>Preview tidak dapat membaca aplikasi perangkat. Di Android, ikon + membuka pemilih aplikasi yang terpasang.</p>
+                <div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
                   <button class="super-icon-button" id="openClockModule" type="button" aria-label="Jam"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="super-icon-button" id="openCalendarModule" type="button" aria-label="Kalender"><img src="assets/module-calendar.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="weather-widget super-weather" id="superWeather" type="button" aria-label="Cuaca belum tersedia. Ketuk untuk membuka Cuaca"><svg viewBox="0 0 13 13" aria-hidden="true"></svg></button>
@@ -1269,7 +1273,9 @@
     var previewSettings = document.getElementById('previewSettings');
     var settingsOrigin = document.getElementById('openSettingsModule');
     var superGrid = document.getElementById('superGrid');
-    function closeSettings() { previewSettings.hidden=true; superGrid.hidden=false; settingsOrigin.focus(); }
+    var superAddApp = document.getElementById('superAddApp'), superAppPreviewHint=document.getElementById('superAppPreviewHint');
+    superAddApp.addEventListener('click',function(){superAppPreviewHint.hidden=!superAppPreviewHint.hidden; superAddApp.setAttribute('aria-expanded',String(!superAppPreviewHint.hidden));});
+    function closeSettings() { previewSettings.hidden=true; superGrid.hidden=false; superAddApp.hidden=false; settingsOrigin.focus(); }
     var drawerPage = document.getElementById('drawerPage');
     var drawerBack = document.getElementById('drawerBack');
     var homeTab = document.getElementById('tabHome');
@@ -1281,7 +1287,7 @@
       notesPage.hidden = true;
       if (!superActive) lastHomeSwipe = 0;
       systemPanel.hidden = true;
-      previewSettings.hidden = true; superGrid.hidden = false;
+      previewSettings.hidden = true; superGrid.hidden = false; superAddApp.hidden=false; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false');
       page.hidden = true;
       calendarPage.hidden = true;
       weatherPage.hidden = true;
@@ -1297,7 +1303,7 @@
     homeTab.addEventListener('click', function () { setTab(false); });
     superTab.addEventListener('click', function () { setTab(true); });
     document.getElementById('superBack').addEventListener('click', function () { if (!previewSettings.hidden) closeSettings(); else { setTab(false); homeTab.focus(); } });
-    settingsOrigin.addEventListener('click', function () { superGrid.hidden=true; previewSettings.hidden=false; document.getElementById('settingsGlow').checked=amberToggle.checked; document.getElementById('superBack').focus(); });
+    settingsOrigin.addEventListener('click', function () { superGrid.hidden=true; previewSettings.hidden=false; superAddApp.hidden=true; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false'); document.getElementById('settingsGlow').checked=amberToggle.checked; document.getElementById('superBack').focus(); });
     document.getElementById('settingsGlow').addEventListener('change', function () { amberToggle.checked=this.checked; amberToggle.dispatchEvent(new Event('change')); });
     ['System','Light','Dark'].forEach(function (choice) { document.getElementById('settingsTheme'+choice).addEventListener('click', function () { document.getElementById('superTheme'+choice).click(); }); });
     function openClock(origin) { clockOrigin = origin; page.hidden = false; if (window.clockShowHud) window.clockShowHud(); back.focus(); }

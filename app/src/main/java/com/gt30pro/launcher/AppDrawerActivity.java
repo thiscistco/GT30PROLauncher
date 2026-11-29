@@ -1,24 +1,16 @@
 package com.gt30pro.launcher;
 
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.WindowInsets;
 import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import java.text.Collator;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 /** Laci aplikasi: daftar semua aplikasi terpasang + pencarian. */
 public class AppDrawerActivity extends SwipeBackActivity {
@@ -56,12 +48,8 @@ public class AppDrawerActivity extends SwipeBackActivity {
         grid.setAdapter(adapter);
         grid.setOnItemClickListener((parent, view, position, id) -> {
             AppInfo info = adapter.getItem(position);
-            Intent launch = getPackageManager().getLaunchIntentForPackage(info.packageName);
-            if (launch != null) {
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(launch);
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-            }
+            if (InstalledApps.launch(this,info.component)) overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            else android.widget.Toast.makeText(this,"Aplikasi tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show();
         });
 
         EditText search = findViewById(R.id.search);
@@ -89,26 +77,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
 
     private void loadApps() {
         new Thread(() -> {
-            PackageManager pm = getPackageManager();
-            Intent query = new Intent(Intent.ACTION_MAIN);
-            query.addCategory(Intent.CATEGORY_LAUNCHER);
-            List<ResolveInfo> resolveInfos = pm.queryIntentActivities(query, 0);
-
-            List<AppInfo> apps = new ArrayList<>();
-            for (ResolveInfo info : resolveInfos) {
-                String pkg = info.activityInfo.packageName;
-                if (pkg.equals(getPackageName())) {
-                    continue;
-                }
-                AppInfo app = new AppInfo();
-                app.label = info.loadLabel(pm).toString();
-                app.packageName = pkg;
-                app.icon = info.loadIcon(pm);
-                apps.add(app);
-            }
-
-            Collator collator = Collator.getInstance(new Locale("id", "ID"));
-            Collections.sort(apps, (a, b) -> collator.compare(a.label, b.label));
+            List<AppInfo> apps = InstalledApps.load(getApplicationContext());
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 adapter.setApps(apps);

@@ -6,5 +6,6 @@ import android.graphics.drawable.Drawable;
 public class AppInfo {
     public String label;
     public String packageName;
+    public String component;
     public Drawable icon;
 }
