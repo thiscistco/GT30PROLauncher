@@ -142,7 +142,7 @@ public class ClockActivity extends SwipeBackActivity {
         stage.addView(alarmListIndicator,new FrameLayout.LayoutParams(dp(24),-1,Gravity.END));
         content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(0, dp(8), 0, dp(20)); panelScroll.addView(content);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { positionTabs(); stage.post(this::alignBottomControls); });
-        tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
+        tabsScroll = new HorizontalScrollView(clockScrollContext()); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true); styleClockHorizontalScroll(tabsScroll);
         tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL); tabs.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         tabsScroll.addView(tabs,new FrameLayout.LayoutParams(-1,-1));
         tabsScroll.setBackgroundColor(Color.TRANSPARENT);
@@ -304,7 +304,7 @@ public class ClockActivity extends SwipeBackActivity {
         panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         saveTimerDraft(); timerHours = null; timerMinutes = null; timerSeconds = null;
         hud.setEditorOpen(true);
-        tab = selected; tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerPresets = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
+        tab = selected; hud.setLineMarker(selected==0 || selected==2); tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerPresets = null; timerPlay = null; timerButtonLabel = ""; stopwatchDisplay = null; worldList = null;
         for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); break; }
         // Keep 56dp targets adjacent; their inset plates retain a small visual gap.
         for (int i = 0; i < TAB_NAMES.length; i++) {
@@ -330,7 +330,7 @@ public class ClockActivity extends SwipeBackActivity {
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
         headerActionSlot.removeAllViews(); headerActionSlot.setVisibility((selected==0 || selected==1 || selected==2) ? View.VISIBLE : View.GONE);
         alarmAddButton=null; worldChooseButton=null;
-        panelScroll.setVisibility(View.VISIBLE); alarmListIndicator.setVisibility((selected==0 || selected==2) ? View.VISIBLE : View.GONE); panelScroll.scrollTo(0,0); positionTabs();
+        panelScroll.setVisibility(View.VISIBLE); alarmListIndicator.setVisibility(View.VISIBLE); panelScroll.scrollTo(0,0); positionTabs();
         if (selected == 0) showAlarms(); else if (selected == 1) showWorld(); else if (selected == 2) showTimer(); else if (selected == 3) showStopwatch();
         updateLive();
     }
@@ -364,7 +364,7 @@ public class ClockActivity extends SwipeBackActivity {
             JSONObject a = all.optJSONObject(i); if (a == null) continue;
             // One recessed, city-sized frame; only its contents scroll on a narrow HUD.
             FrameLayout box=new FrameLayout(this); box.setMinimumHeight(dp(64)); soft(box,ui.card,true,true);
-            HorizontalScrollView cardScroll=new HorizontalScrollView(this); cardScroll.setFillViewport(true); cardScroll.setHorizontalScrollBarEnabled(true);
+            HorizontalScrollView cardScroll=new HorizontalScrollView(clockScrollContext()); cardScroll.setFillViewport(true); styleClockHorizontalScroll(cardScroll);
             FrameLayout.LayoutParams cardParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER_VERTICAL); cardParams.leftMargin=dp(20); cardParams.rightMargin=dp(20); box.addView(cardScroll,cardParams);
             LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(200)); cardScroll.addView(row);
             LinearLayout details=new LinearLayout(this); details.setOrientation(LinearLayout.VERTICAL);
@@ -514,6 +514,19 @@ public class ClockActivity extends SwipeBackActivity {
         soundButton.setContentDescription(description); soundButton.setTooltipText(description);
         soundButton.setSelected(!editingSound.isEmpty()); soundButton.setColorFilter(ui.ink);
     }
+    private android.content.Context clockScrollContext() {
+        return new android.view.ContextThemeWrapper(this,ui.dark ? R.style.ClockScrollDark : R.style.ClockScrollLight);
+    }
+    // Match the city chooser's flat track and raised thumb on constrained rows.
+    private void styleClockHorizontalScroll(HorizontalScrollView scroll) {
+        scroll.setHorizontalScrollBarEnabled(true); scroll.setScrollbarFadingEnabled(false);
+        if(Build.VERSION.SDK_INT>=29) {
+            GradientDrawable track=new GradientDrawable(); track.setColor(ui.dark ? 0xFF343434 : 0xFFC9C9C9); track.setCornerRadius(dp(8));
+            scroll.setHorizontalScrollbarTrackDrawable(track);
+            scroll.setHorizontalScrollbarThumbDrawable(new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,ui.control,ui.dark,false,true));
+            scroll.setScrollBarSize(dp(10));
+        }
+    }
     private void setupClockEditor(String kind) {
         // Same stage bounds as the city chooser; editor remains scrollable on small screens.
         alarmOverlay=new FrameLayout(this); soft(alarmOverlay,ui.card,false,true); alarmOverlay.setClickable(true); alarmOverlay.setVisibility(View.GONE);
@@ -525,10 +538,12 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout.LayoutParams overlayParams=new FrameLayout.LayoutParams(-1,-1);
         int chooserTop=((FrameLayout.LayoutParams)panelScroll.getLayoutParams()).topMargin;
         overlayParams.setMargins(margin,chooserTop,margin,bottom); stage.addView(alarmOverlay,overlayParams);
-        alarmEditorScroll=new ScrollView(this); alarmEditorScroll.setFillViewport(false);
+        alarmEditorScroll=new ScrollView(this); alarmEditorScroll.setFillViewport(false); alarmEditorScroll.setVerticalScrollBarEnabled(false);
         FrameLayout.LayoutParams editorScrollParams=new FrameLayout.LayoutParams(-1,-1); editorScrollParams.setMargins(dp(8),dp(64),dp(8),dp(8)); alarmOverlay.addView(alarmEditorScroll,editorScrollParams);
+        CityScrollIndicator editorIndicator=new CityScrollIndicator(this,alarmEditorScroll,ui);
+        FrameLayout.LayoutParams editorIndicatorParams=new FrameLayout.LayoutParams(dp(24),-1,Gravity.END); editorIndicatorParams.setMargins(0,dp(64),dp(8),dp(8)); alarmOverlay.addView(editorIndicator,editorIndicatorParams);
         alarmEditor=new LinearLayout(this); alarmEditor.setOrientation(LinearLayout.VERTICAL); alarmEditor.setVisibility(View.GONE); alarmEditorScroll.addView(alarmEditor);
-        TextView editorTitle=text("Pengaturan " + kind,16,ui.ink); editorTitle.setGravity(Gravity.CENTER_VERTICAL); editorTitle.setSingleLine(true); editorTitle.setEllipsize(TextUtils.TruncateAt.END);
+        TextView editorTitle=text("Pengaturan " + kind,16,ui.ink); editorTitle.setTag("clock_editor_title"); editorTitle.setGravity(Gravity.CENTER_VERTICAL); editorTitle.setSingleLine(true); editorTitle.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams titleParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); titleParams.leftMargin=dp(20); titleParams.rightMargin=dp(64); titleParams.topMargin=dp(8); alarmOverlay.addView(editorTitle,titleParams);
         alarmCloseButton=alarmOption(R.drawable.ic_calendar_cancel,"Tutup pengaturan " + kind,this::closeAlarmEditor); compactFeatureButton(alarmCloseButton);
         FrameLayout.LayoutParams closeParams=new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.TOP|Gravity.END); closeParams.topMargin=dp(8); closeParams.rightMargin=dp(8); alarmOverlay.addView(alarmCloseButton,closeParams);
@@ -543,8 +558,12 @@ public class ClockActivity extends SwipeBackActivity {
         alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(12)); soft(alarmEditor,ui.event,false,true); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
         panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();
-        LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView timeLabel=text("Waktu",13,AMBER); row.addView(timeLabel,new LinearLayout.LayoutParams(0,dp(48),1));
+        View priorDelete=alarmOverlay.findViewWithTag("clock_editor_delete"); if(priorDelete!=null) alarmOverlay.removeView(priorDelete);
+        View title=alarmOverlay.findViewWithTag("clock_editor_title"); FrameLayout.LayoutParams titleLayout=(FrameLayout.LayoutParams)title.getLayoutParams(); titleLayout.rightMargin=dp(existing==null ? 64 : 112); title.setLayoutParams(titleLayout);
+        if(existing!=null) {
+            ImageButton delete=alarmOption(R.drawable.ic_alarm_delete,"Hapus alarm",() -> deleteAlarm(existing)); compactFeatureButton(delete); delete.setTag("clock_editor_delete");
+            FrameLayout.LayoutParams deleteLayout=new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.TOP|Gravity.END); deleteLayout.topMargin=dp(8); deleteLayout.rightMargin=dp(56); alarmOverlay.addView(delete,deleteLayout);
+        }
         soundButton=alarmOption(R.drawable.ic_alarm_sound,"Nada alarm",() -> {
             editingSound=editingSound.isEmpty() ? Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : "";
             updateSoundDescription();
@@ -554,11 +573,10 @@ public class ClockActivity extends SwipeBackActivity {
                 super.onInitializeAccessibilityNodeInfo(host,info); info.setCheckable(true); info.setChecked(!editingSound.isEmpty());
             }
         });
-        LinearLayout.LayoutParams soundParams=new LinearLayout.LayoutParams(dp(48),dp(48)); soundParams.leftMargin=dp(4); row.addView(soundButton,soundParams); updateSoundDescription();
+        updateSoundDescription();
         ImageButton vibration=alarmOption(R.drawable.ic_alarm_vibrate,"Getar",() -> {}); compactFeatureButton(vibration);
         Runnable updateVibrate=() -> { vibration.setSelected(vibrate[0]); vibration.setColorFilter(ui.ink); vibration.setContentDescription("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); vibration.setTooltipText("Getar " + (vibrate[0] ? "aktif" : "tidak aktif")); };
         vibration.setOnClickListener(v -> { vibrate[0]=!vibrate[0]; updateVibrate.run(); }); updateVibrate.run();
-        LinearLayout.LayoutParams vibParams=new LinearLayout.LayoutParams(dp(48),dp(48)); vibParams.leftMargin=dp(4); row.addView(vibration,vibParams); alarmEditor.addView(row); addSpace(alarmEditor,8);
         FrameLayout wheelFrame=new FrameLayout(this);
         View selectionBand=new View(this); soft(selectionBand,ui.control,true,true);
         // The visible inset plate surrounds the entire 80dp wheel, including its clipped neighbors.
@@ -604,10 +622,13 @@ public class ClockActivity extends SwipeBackActivity {
         }
         // Bring the actions slightly closer while keeping their recessed/raised shadows separate.
         alarmEditor.addView(dayRow,new LinearLayout.LayoutParams(-1,dp(48))); addSpace(alarmEditor,4);
-        LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.END);
+        LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.CENTER_VERTICAL); actions.setMinimumWidth(dp(192));
+        actions.addView(soundButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        actions.addView(vibration,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        actions.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
         ImageButton cancelAlarm=alarmOption(R.drawable.ic_calendar_cancel,"Batal",() -> closeAlarmEditor()); compactFeatureButton(cancelAlarm);
         actions.addView(cancelAlarm,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        LinearLayout.LayoutParams saveParams=new LinearLayout.LayoutParams(dp(48),dp(48)); saveParams.leftMargin=dp(8);
+        LinearLayout.LayoutParams saveParams=new LinearLayout.LayoutParams(dp(48),dp(48));
         ImageButton saveAlarm=alarmOption(R.drawable.ic_calendar_save,"Simpan alarm",() -> {
             boolean enabled=existing == null || existing.optBoolean("enabled",false);
             if (enabled && !ensureExact()) return;
@@ -622,13 +643,9 @@ public class ClockActivity extends SwipeBackActivity {
                 showTab(0);
             } catch (JSONException ignored) { }
         }); compactFeatureButton(saveAlarm); actions.addView(saveAlarm,saveParams);
-        if (existing != null) {
-            LinearLayout.LayoutParams deleteParams=new LinearLayout.LayoutParams(dp(48),dp(48)); deleteParams.leftMargin=dp(8);
-            actions.addView(alarmOption(R.drawable.ic_alarm_delete,"Hapus alarm",() -> deleteAlarm(existing)),deleteParams);
-        }
         // Only the actions scroll horizontally on an exceptionally narrow editor;
         // the seven day slots stay together within the visible editor width.
-        HorizontalScrollView actionScroll=new HorizontalScrollView(this); actionScroll.setFillViewport(true); actionScroll.setHorizontalScrollBarEnabled(false);
+        HorizontalScrollView actionScroll=new HorizontalScrollView(clockScrollContext()); actionScroll.setFillViewport(true); styleClockHorizontalScroll(actionScroll);
         actionScroll.addView(actions); alarmEditor.addView(actionScroll);
     }
     private void closeAlarmEditor() {
@@ -749,7 +766,7 @@ public class ClockActivity extends SwipeBackActivity {
         try { return Math.max(0,Math.min(max,Integer.parseInt(value))); } catch (Exception ignored) { return 0; }
     }
     private LinearLayout timeRow(TextView display,int minimumWidth,int maxTextSize) {
-        HorizontalScrollView scroll=new HorizontalScrollView(this); scroll.setHorizontalScrollBarEnabled(true); scroll.setScrollbarFadingEnabled(false); scroll.setFillViewport(true);
+        HorizontalScrollView scroll=new HorizontalScrollView(clockScrollContext()); scroll.setHorizontalScrollBarEnabled(true); scroll.setScrollbarFadingEnabled(false); scroll.setFillViewport(true); styleClockHorizontalScroll(scroll);
         LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(minimumWidth));
         display.setSingleLine(true); display.setGravity(Gravity.CENTER); display.setPadding(dp(4),0,dp(4),0); soft(display,ui.card,true,true);
         display.setAutoSizeTextTypeUniformWithConfiguration(12,maxTextSize,1,android.util.TypedValue.COMPLEX_UNIT_SP);
@@ -790,8 +807,7 @@ public class ClockActivity extends SwipeBackActivity {
         if(alarmEditor==null) return;
         alarmEditor.removeAllViews(); alarmEditor.setPadding(dp(8),dp(8),dp(8),dp(12)); soft(alarmEditor,ui.event,false,true); alarmEditor.setVisibility(View.VISIBLE); alarmOverlay.setVisibility(View.VISIBLE);
         panelScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();
-        TextView nameLabel=text("Nama timer",13,AMBER); alarmEditor.addView(nameLabel);
-        EditText name=new EditText(this); name.setSingleLine(true); name.setHint("Timer"); name.setTextColor(ui.ink); name.setHintTextColor(ui.muted); name.setTextSize(16); name.setPadding(dp(16),0,dp(16),0); name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(60)}); soft(name,ui.control,true,true); alarmEditor.addView(name,new LinearLayout.LayoutParams(-1,dp(56)));
+        EditText name=new EditText(this); name.setSingleLine(true); name.setHint("Nama timer"); name.setContentDescription("Nama timer"); name.setTextColor(ui.ink); name.setHintTextColor(ui.muted); name.setTextSize(16); name.setPadding(dp(16),0,dp(16),0); name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(60)}); soft(name,ui.control,true,true); alarmEditor.addView(name,new LinearLayout.LayoutParams(-1,dp(56)));
         addSpace(alarmEditor,8);
         FrameLayout frame=new FrameLayout(this); View band=new View(this); soft(band,ui.control,true,true); frame.addView(band,new FrameLayout.LayoutParams(-1,dp(88),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
@@ -804,7 +820,7 @@ public class ClockActivity extends SwipeBackActivity {
         TextView secondSeparator=text(":",24,AMBER); secondSeparator.setGravity(Gravity.CENTER); wheels.addView(secondSeparator,new LinearLayout.LayoutParams(dp(16),dp(48)));
         wheels.addView(timerSeconds,new LinearLayout.LayoutParams(0,dp(80),1));
         frame.addView(wheels,new FrameLayout.LayoutParams(-1,dp(80),Gravity.CENTER));
-        HorizontalScrollView wheelScroll=new HorizontalScrollView(this); wheelScroll.setFillViewport(true); wheelScroll.setHorizontalScrollBarEnabled(true); wheelScroll.setScrollbarFadingEnabled(false);
+        HorizontalScrollView wheelScroll=new HorizontalScrollView(clockScrollContext()); wheelScroll.setFillViewport(true); styleClockHorizontalScroll(wheelScroll);
         frame.setMinimumWidth(dp(216)); wheelScroll.addView(frame); alarmEditor.addView(wheelScroll); addSpace(alarmEditor,8);
         LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.END);
         ImageButton cancel=alarmOption(R.drawable.ic_calendar_cancel,"Batal",this::closeAlarmEditor); compactFeatureButton(cancel); actions.addView(cancel,new LinearLayout.LayoutParams(dp(48),dp(48)));
@@ -817,7 +833,7 @@ public class ClockActivity extends SwipeBackActivity {
                 ClockAlarms.prefs(this).edit().putString("timer_presets",saved.toString()).apply(); closeAlarmEditor(); renderTimerPresets();
             } catch(JSONException ignored) { Toast.makeText(this,"Timer tidak dapat disimpan",Toast.LENGTH_SHORT).show(); }
         }); compactFeatureButton(save); LinearLayout.LayoutParams saveParams=new LinearLayout.LayoutParams(dp(48),dp(48)); saveParams.leftMargin=dp(8); actions.addView(save,saveParams);
-        HorizontalScrollView actionScroll=new HorizontalScrollView(this); actionScroll.setFillViewport(true); actionScroll.setHorizontalScrollBarEnabled(false); actionScroll.addView(actions); alarmEditor.addView(actionScroll);
+        HorizontalScrollView actionScroll=new HorizontalScrollView(clockScrollContext()); actionScroll.setFillViewport(true); styleClockHorizontalScroll(actionScroll); actionScroll.addView(actions); alarmEditor.addView(actionScroll);
     }
     private long selectedTimerDuration() {
         String id=ClockAlarms.prefs(this).getString("timer_selected",""); JSONArray saved=readTimerPresets();
@@ -836,7 +852,7 @@ public class ClockActivity extends SwipeBackActivity {
             final JSONObject item=saved.optJSONObject(i); if(item==null) continue;
             final String id=item.optString("id"), label=item.optString("name","Timer"); final long seconds=item.optLong("seconds");
             FrameLayout box=new FrameLayout(this); box.setMinimumHeight(dp(64)); soft(box,ui.card,true,true);
-            HorizontalScrollView cardScroll=new HorizontalScrollView(this); cardScroll.setFillViewport(true); cardScroll.setHorizontalScrollBarEnabled(true);
+            HorizontalScrollView cardScroll=new HorizontalScrollView(clockScrollContext()); cardScroll.setFillViewport(true); styleClockHorizontalScroll(cardScroll);
             FrameLayout.LayoutParams cardParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER_VERTICAL); cardParams.leftMargin=dp(20); cardParams.rightMargin=dp(20); box.addView(cardScroll,cardParams);
             LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumWidth(dp(200)); cardScroll.addView(row);
             LinearLayout details=new LinearLayout(this); details.setOrientation(LinearLayout.VERTICAL); details.setFocusable(true); details.setOnClickListener(v->selectTimerPreset(item));

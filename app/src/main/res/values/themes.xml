@@ -7,4 +7,15 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowActivityTransitions">true</item>
     </style>
+    <!-- Fallback for scrollbars on Android 8/9; Android 10+ overrides them with the same soft plate drawable. -->
+    <style name="ClockScrollLight" parent="AppTheme">
+        <item name="android:scrollbarThumbHorizontal">@drawable/clock_scroll_thumb_light</item>
+        <item name="android:scrollbarTrackHorizontal">@drawable/clock_scroll_track_light</item>
+        <item name="android:scrollbarSize">10dp</item>
+    </style>
+    <style name="ClockScrollDark" parent="AppTheme">
+        <item name="android:scrollbarThumbHorizontal">@drawable/clock_scroll_thumb_dark</item>
+        <item name="android:scrollbarTrackHorizontal">@drawable/clock_scroll_track_dark</item>
+        <item name="android:scrollbarSize">10dp</item>
+    </style>
 </resources>

@@ -38,7 +38,7 @@ assert 'alarm-card-switch' in html and 'alarm-delete-icon' in html
 assert html.index('timeRow.appendChild(icon)') < html.index('meta.appendChild(countdown)') < html.index('meta.appendChild(dayText)')
 assert "dayText.textContent=alarm.days.length+' hari'" in html
 assert 'R.drawable.ic_calendar_cancel,"Batal"' in java and 'id="previewCancelAlarm" type="button" aria-label="Batal"' in html
-assert 'if (existing != null)' in java and '"Hapus alarm",() -> deleteAlarm(existing)' in java
+assert 'if(existing!=null)' in java and '"Hapus alarm",() -> deleteAlarm(existing)' in java
 assert 'id="previewEditorDelete" type="button" aria-label="Hapus alarm"' in html
 assert 'hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();' in java
 assert 'hud.setEditorOpen(true); positionTabs();' in java
