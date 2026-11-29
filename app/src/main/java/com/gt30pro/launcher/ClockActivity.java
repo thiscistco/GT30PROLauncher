@@ -554,9 +554,9 @@ public class ClockActivity extends SwipeBackActivity {
         int margin=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density));
         int chooserTop=((FrameLayout.LayoutParams)panelScroll.getLayoutParams()).topMargin;
         overlayParams.setMargins(margin,chooserTop,margin,margin); stage.addView(overlay,overlayParams);
-        // A recessed scrolling well with a fixed, draggable track like the reference.
-        FrameLayout well=new FrameLayout(this); soft(well,ui.card,true,true);
-        FrameLayout.LayoutParams scrollParams=new FrameLayout.LayoutParams(-1,-1); scrollParams.topMargin=dp(56); scrollParams.bottomMargin=dp(8); scrollParams.leftMargin=dp(8); scrollParams.rightMargin=dp(8);
+        // Flat scroll container, slightly below the fixed header; only city rows are recessed.
+        FrameLayout well=new FrameLayout(this); well.setBackground(ui.surface(this,ui.card));
+        FrameLayout.LayoutParams scrollParams=new FrameLayout.LayoutParams(-1,-1); scrollParams.topMargin=dp(64); scrollParams.bottomMargin=dp(8); scrollParams.leftMargin=dp(8); scrollParams.rightMargin=dp(8);
         overlay.addView(well,scrollParams);
         ScrollView vertical=new ScrollView(this); vertical.setFillViewport(true); vertical.setVerticalScrollBarEnabled(false);
         FrameLayout.LayoutParams listParams=new FrameLayout.LayoutParams(-1,-1); listParams.setMargins(dp(6),dp(6),dp(28),dp(6)); well.addView(vertical,listParams);
@@ -571,7 +571,7 @@ public class ClockActivity extends SwipeBackActivity {
             row.addView(city,new LinearLayout.LayoutParams(0,-2,1));
             TextView time=text("",13,ui.ink); time.setGravity(Gravity.CENTER); time.setSingleLine(true); time.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP); cityChooserTimes[index]=time;
             LinearLayout.LayoutParams timeParams=new LinearLayout.LayoutParams(dp(56),dp(48)); timeParams.rightMargin=dp(8); row.addView(time,timeParams);
-            Switch toggle=new Switch(this); styleSwitch(toggle);
+            Switch toggle=new Switch(this); styleSwitch(toggle); toggle.setBackgroundColor(Color.TRANSPARENT);
             int[][] states={new int[]{android.R.attr.state_checked},new int[]{}};
             toggle.setThumbTintList(new ColorStateList(states,new int[]{ui.selectedText,ui.dark ? ui.card : ui.ink}));
             toggle.setTrackTintList(new ColorStateList(states,new int[]{ui.selected,ui.border}));

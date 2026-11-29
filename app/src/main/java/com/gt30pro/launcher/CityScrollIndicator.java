@@ -3,11 +3,12 @@ package com.gt30pro.launcher;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.RectF;
+import android.graphics.Paint;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ScrollView;
 
-/** Pinned inset track and draggable raised thumb for the city list. */
+/** Pinned flat track and draggable raised thumb for the city list. */
 final class CityScrollIndicator extends View {
     private final ScrollView scroll;
     private final AppUi ui;
@@ -32,7 +33,8 @@ final class CityScrollIndicator extends View {
         super.onDraw(canvas);
         float xInset=Math.min(4*density,getWidth()/4f), t=top(), height=trackHeight();
         RectF track=new RectF(xInset,t,getWidth()-xInset,t+height);
-        ClockSurfaceDrawable.drawPlate(canvas,track,track.width()/2,ui.card,ui.dark,true,density,true,null);
+        Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG); paint.setColor(ui.dark ? 0xFF343434 : 0xFFC9C9C9);
+        canvas.drawRoundRect(track,track.width()/2,track.width()/2,paint);
         float inset=Math.min(2*density,track.width()/4f), y=thumbTop(), thumb=thumbHeight();
         RectF handle=new RectF(track.left+inset,y+inset,track.right-inset,Math.max(y+inset,y+thumb-inset));
         ClockSurfaceDrawable.drawPlate(canvas,handle,handle.width()/2,ui.control,ui.dark,false,density,true,null);
