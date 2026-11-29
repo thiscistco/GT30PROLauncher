@@ -13,7 +13,7 @@ assert 'page.addView(tabsScroll,barParams)' in clock and 'stage.addView(tabsScro
 assert 'panelParams.bottomMargin=dp(16)' in clock and 'stage.addOnLayoutChangeListener' in clock
 assert 'ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true)' in clock
 assert 'hud.setEditorOpen(true)' in clock
-assert 'panelParams.topMargin=panelTop' in clock and 'headerTop+(tab != 0 ? dp(48) : 0)' in clock
+assert 'panelParams.topMargin=panelTop' in clock and 'headerTop+dp(48)' in clock
 assert 'panelScroll.setVisibility(View.VISIBLE)' in clock and 'else if (tab != 1) showTab(1); else super.onBackPressed();' in clock
 assert 'hud.setTime(Calendar.getInstance())' in clock and 'second != lastHudSecond' in clock
 assert 'handler.removeCallbacks(tick)' in clock and 'lastHudSecond=-1' in clock
@@ -54,5 +54,5 @@ for width,height in ((405,700),(320,400),(600,220),(240,120)):
  assert 0<=head<=height and 0<=panel<=height
  if size: assert gap+size*.93 < head
 assert 'ClockTime.countdown(when,now)' in clock and 'ClockAlarms.nextTime(a,now)' in clock
-assert 'R.drawable.ic_calendar_add' in clock and 'setContentDescription("Tambah alarm")' in clock
+assert 'R.drawable.ic_calendar_add' in clock and 'alarmOption(R.drawable.ic_calendar_add,"Tambah alarm"' in clock
 print('Clock HUD: world default, scrollable content, local time, lifecycle and bottom navigation OK')

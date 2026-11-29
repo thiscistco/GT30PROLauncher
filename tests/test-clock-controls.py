@@ -63,12 +63,12 @@ assert "time.className='clock-city-time'" in html and "timeZone:city[1]" in html
 assert html.index("row.appendChild(time);", html.index("var cityBox =")) < html.index("row.appendChild(label);", html.index("var cityBox ="))
 # World content remains scrollable below its pinned heading, with navigation outside the stage.
 assert 'stage.addView(featureHeader,headerParams)' in java
-assert 'headerTop+(tab != 0 ? dp(48) : 0)' in java
-assert 'featureHeader.setVisibility(selected != 0 ? View.VISIBLE : View.GONE)' in java
+assert 'headerTop+dp(48)' in java
+assert 'featureHeader.setVisibility(View.VISIBLE)' in java
 assert 'page.addView(tabsScroll,barParams)' in java
 assert 'setFeatureTitle("JAM")' in java and 'setFeatureTitle("TIMER")' in java and 'setFeatureTitle("STOPWATCH")' in java
 assert 'for(int i=0;i<laps.length();i++)' in java and "byId('previewLaps').appendChild(row)" in html
-for name in ('world','timer','stopwatch'):
+for name in ('world','alarm','timer','stopwatch'):
  assert f'data-clock-header="{name}"' in html
 assert 'clock-feature-header { display:none; position:absolute;' in html
 assert 'time.setGravity(Gravity.END)' in java and 'date.setGravity(Gravity.END)' in java

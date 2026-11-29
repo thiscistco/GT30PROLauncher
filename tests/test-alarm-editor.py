@@ -6,9 +6,9 @@ import re
 root=Path(__file__).resolve().parents[1]
 java=(root/'app/src/main/java/com/gt30pro/launcher/ClockActivity.java').read_text()
 html=(root/'preview/index.html').read_text()
-assert 'add.setPadding(dp(18),dp(18),dp(18),dp(18))' in java
+assert 'compactFeatureButton(add)' in java
 assert 'new LinearLayout.LayoutParams(dp(48),dp(48))' in java
-assert '.clock-alarm-add .calendar-action-icon { width:1.905mm; height:1.905mm;' in html
+assert '#clockPage :is(#previewCitiesButton,.clock-alarm-add,.clock-time-row .clock-control) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm;' in html
 assert 'Simulasi preview; alarm aktif di aplikasi Android.' not in html
 assert 'kosong = sekali' not in java and 'kosong = sekali' not in html
 assert 'final int[] order={1,2,3,4,5,6,0}' in java
@@ -38,7 +38,7 @@ assert 'if (alarm.days.length) { var text' in html
 assert 'R.drawable.ic_calendar_cancel,"Batal"' in java and 'id="previewCancelAlarm" type="button" aria-label="Batal"' in html
 assert 'if (existing != null)' in java and '"Hapus alarm",() -> deleteAlarm(existing)' in java
 assert 'id="previewEditorDelete" type="button" aria-label="Hapus alarm"' in html
-assert 'hud.setEditorOpen(true); positionTabs(); panelScroll.scrollTo(0,0);' in java
+assert 'hud.setEditorOpen(true); positionTabs(); alarmEditorScroll.scrollTo(0,0); alarmCloseButton.requestFocus();' in java
 assert 'hud.setEditorOpen(true); positionTabs();' in java
 assert 'dp(80),dp(120)' in java and '100cqh - 62.7mm' in html
 # The panel is scrollable when the editor does not fit; the bottom bar is separate.
