@@ -31,6 +31,7 @@ final class CityScrollIndicator extends View {
     private float thumbTop() { return top()+CityScrollGeometry.thumbOffset(scroll.getScrollY(),maximum(),trackHeight(),thumbHeight()); }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        if(maximum()<=0) return;
         float xInset=Math.min(4*density,getWidth()/4f), t=top(), height=trackHeight();
         RectF track=new RectF(xInset,t,getWidth()-xInset,t+height);
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG); paint.setColor(ui.dark ? 0xFF343434 : 0xFFC9C9C9);
@@ -40,6 +41,7 @@ final class CityScrollIndicator extends View {
         ClockSurfaceDrawable.drawPlate(canvas,handle,handle.width()/2,ui.control,ui.dark,false,density,true,null);
     }
     @Override public boolean onTouchEvent(MotionEvent event) {
+        if(maximum()<=0) return false;
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 float y=event.getY(), thumbTop=thumbTop(), height=thumbHeight();

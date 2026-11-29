@@ -75,6 +75,7 @@ public class ClockActivity extends SwipeBackActivity {
     private ImageButton timerPlay;
     private String timerButtonLabel = "";
     private LinearLayout worldList;
+    private CityScrollIndicator alarmListIndicator;
     private FrameLayout cityChooser;
     private ImageButton worldChooseButton;
     private TextView[] cityChooserTimes;
@@ -131,6 +132,9 @@ public class ClockActivity extends SwipeBackActivity {
         panelScroll = new ScrollView(this); panelScroll.setFillViewport(false);
         FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-1); panelParams.leftMargin=dp(8); panelParams.rightMargin=dp(8); panelParams.bottomMargin=dp(16);
         stage.addView(panelScroll,panelParams);
+        panelScroll.setVerticalScrollBarEnabled(false);
+        alarmListIndicator=new CityScrollIndicator(this,panelScroll,ui); alarmListIndicator.setVisibility(View.GONE);
+        stage.addView(alarmListIndicator,new FrameLayout.LayoutParams(dp(24),-1,Gravity.END));
         content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(0, dp(8), 0, dp(20)); panelScroll.addView(content);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { positionTabs(); stage.post(this::alignBottomControls); });
         tabsScroll = new HorizontalScrollView(this); tabsScroll.setHorizontalScrollBarEnabled(true); tabsScroll.setScrollbarFadingEnabled(false); tabsScroll.setFillViewport(true);
@@ -177,6 +181,9 @@ public class ClockActivity extends SwipeBackActivity {
         if (panelParams.topMargin != panelTop || panelParams.leftMargin != inset || panelParams.rightMargin != inset) {
             panelParams.topMargin=panelTop; panelParams.leftMargin=inset; panelParams.rightMargin=inset; panelScroll.setLayoutParams(panelParams);
         }
+        FrameLayout.LayoutParams indicatorParams=(FrameLayout.LayoutParams)alarmListIndicator.getLayoutParams();
+        int indicatorRight=Math.max(0,inset-dp(24));
+        if(indicatorParams.topMargin!=panelTop || indicatorParams.rightMargin!=indicatorRight || indicatorParams.bottomMargin!=panelParams.bottomMargin) { indicatorParams.topMargin=panelTop; indicatorParams.rightMargin=indicatorRight; indicatorParams.bottomMargin=panelParams.bottomMargin; alarmListIndicator.setLayoutParams(indicatorParams); }
         if(cityChooser!=null) {
             int margin=ClockLayout.overlayInset(inset,density);
             int bottom=ClockLayout.chooserInset(stage.getWidth(),stage.getHeight(),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
@@ -309,7 +316,7 @@ public class ClockActivity extends SwipeBackActivity {
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });
         headerActionSlot.removeAllViews(); headerActionSlot.setVisibility((selected==0 || selected==1) ? View.VISIBLE : View.GONE);
         alarmAddButton=null; worldChooseButton=null;
-        panelScroll.setVisibility(View.VISIBLE); panelScroll.scrollTo(0,0); positionTabs();
+        panelScroll.setVisibility(View.VISIBLE); alarmListIndicator.setVisibility(selected==0 ? View.VISIBLE : View.GONE); panelScroll.scrollTo(0,0); positionTabs();
         if (selected == 0) showAlarms(); else if (selected == 1) showWorld(); else if (selected == 2) showTimer(); else if (selected == 3) showStopwatch();
         updateLive();
     }
@@ -330,11 +337,6 @@ public class ClockActivity extends SwipeBackActivity {
                     catch (Exception e) { awaitingExactPermission = false; Toast.makeText(this, "Buka izin alarm di setelan aplikasi", Toast.LENGTH_LONG).show(); }
                 }).setNegativeButton("Nanti", null).show();
         return false;
-    }
-    private String dayLabel(int mask) {
-        if (mask == 0) return ""; if (mask == 127) return "Setiap hari";
-        StringBuilder b = new StringBuilder(); for (int i : new int[]{1,2,3,4,5,6,0}) if ((mask & (1 << i)) != 0) { if (b.length() > 0) b.append(" · "); b.append(DAYS[i]); }
-        return b.toString();
     }
     private void showAlarms() {
         ImageButton add=alarmOption(R.drawable.ic_calendar_add,"Tambah alarm",() -> editAlarm(null));
@@ -388,10 +390,9 @@ public class ClockActivity extends SwipeBackActivity {
             LinearLayout meta=new LinearLayout(this); meta.setGravity(Gravity.CENTER_VERTICAL);
             TextView countdown=text("",11,MUTED); countdown.setSingleLine(true); countdown.setEllipsize(TextUtils.TruncateAt.END);
             meta.addView(countdown,new LinearLayout.LayoutParams(0,-2,1));
-            if(a.optInt("days")!=0) {
-                TextView daysText=text(dayLabel(a.optInt("days")),11,MUTED); daysText.setSingleLine(true); daysText.setEllipsize(TextUtils.TruncateAt.END);
-                daysText.setPadding(dp(4),0,0,0); meta.addView(daysText,new LinearLayout.LayoutParams(0,-2,1));
-            }
+            TextView daysText=text(Integer.bitCount(a.optInt("days") & 127)+" hari",11,MUTED); daysText.setSingleLine(true); daysText.setEllipsize(TextUtils.TruncateAt.END);
+            daysText.setPadding(dp(4),0,0,0); daysText.setContentDescription("Keterangan alarm " + label.getText());
+            daysText.setOnClickListener(v -> showAlarmInfo(a.optInt("id"))); meta.addView(daysText,new LinearLayout.LayoutParams(0,-2,1));
             details.addView(meta); row.addView(details,new LinearLayout.LayoutParams(0,-2,1));
             Switch enabled = new Switch(this); styleSwitch(enabled);
             int[][] switchStates={new int[]{android.R.attr.state_checked},new int[]{}};
@@ -413,9 +414,25 @@ public class ClockActivity extends SwipeBackActivity {
                 lastAlarmSecond=-1; updateAlarmCountdowns();
             }); row.addView(enabled,new LinearLayout.LayoutParams(dp(48),dp(48)));
             ImageButton remove=alarmOption(R.drawable.ic_alarm_delete,"Hapus alarm " + label.getText(),() -> deleteAlarm(a));
+            // Keep a 48dp touch target while matching the switch track's compact height.
+            android.graphics.drawable.Drawable removePlate=remove.getBackground();
+            remove.setBackground(new android.graphics.drawable.InsetDrawable(removePlate,0,dp(12),0,dp(12)));
+            remove.setPadding(dp(16),dp(16),dp(16),dp(16));
             row.addView(remove,new LinearLayout.LayoutParams(dp(48),dp(48)));
             content.addView(box,new LinearLayout.LayoutParams(-1,-2)); addSpace(content,8);
         }
+    }
+    private void showAlarmInfo(int id) {
+        JSONObject alarm=ClockAlarms.find(this,id); if(alarm==null) return;
+        long now=System.currentTimeMillis(), when=alarm.optBoolean("enabled",false) ? ClockAlarms.nextTime(alarm,now) : 0;
+        long snooze=ClockAlarms.prefs(this).getLong("snooze_"+id,0);
+        if(snooze>now && (when==0 || snooze<when)) when=snooze;
+        String remaining=when==0 ? "Alarm tidak aktif" : (!ClockAlarms.canSchedule(this) ? "Izin alarm diperlukan" : ClockTime.countdown(when,now));
+        String[] fullDays={"Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"};
+        StringBuilder selectedDays=new StringBuilder(); int mask=alarm.optInt("days");
+        for(int day:new int[]{1,2,3,4,5,6,0}) if((mask & (1<<day))!=0) { if(selectedDays.length()>0) selectedDays.append(", "); selectedDays.append(fullDays[day]); }
+        String days=selectedDays.length()==0 ? "Tidak berulang" : selectedDays.toString();
+        clockDialog().setTitle("Keterangan").setMessage("Jangka waktu sampai alarm berbunyi: " + remaining + "\n\nPengulangan: " + days).setPositiveButton("Tutup",null).show();
     }
     private void deleteAlarm(JSONObject alarm) {
         clockDialog().setMessage("Hapus alarm ini?").setPositiveButton("Hapus", (d,w) -> {
@@ -638,15 +655,14 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout.LayoutParams listParams=new FrameLayout.LayoutParams(-1,-1); listParams.setMargins(dp(6),dp(6),dp(28),dp(6)); well.addView(vertical,listParams);
         CityScrollIndicator indicator=new CityScrollIndicator(this,vertical,ui);
         FrameLayout.LayoutParams indicatorParams=new FrameLayout.LayoutParams(dp(24),-1,Gravity.END); indicatorParams.setMargins(0,dp(6),dp(4),dp(6)); well.addView(indicator,indicatorParams);
-        HorizontalScrollView horizontal=new HorizontalScrollView(this); horizontal.setFillViewport(true); horizontal.setHorizontalScrollBarEnabled(true);
-        LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); list.setMinimumWidth(dp(280)); list.setPadding(dp(4),0,dp(4),dp(8));
+        LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); list.setPadding(dp(4),0,dp(4),dp(8));
         TextView hint=text("Maksimal 4 kota",12,MUTED); hint.setPadding(dp(12),dp(4),dp(12),dp(8)); list.addView(hint);
         for (int index : CITY_ORDER) {
-            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(64)); row.setPadding(dp(20),dp(8),dp(20),dp(8)); soft(row,ui.card,true,true);
+            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(64)); row.setPadding(dp(8),dp(8),dp(8),dp(8)); soft(row,ui.card,true,true);
             TextView city=text(CITIES[index],14,AMBER); city.setGravity(Gravity.CENTER_VERTICAL); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
             row.addView(city,new LinearLayout.LayoutParams(0,-2,1));
             TextView time=text("",13,ui.ink); time.setGravity(Gravity.CENTER); time.setSingleLine(true); time.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP); cityChooserTimes[index]=time;
-            LinearLayout.LayoutParams timeParams=new LinearLayout.LayoutParams(dp(56),dp(48)); timeParams.rightMargin=dp(8); row.addView(time,timeParams);
+            LinearLayout.LayoutParams timeParams=new LinearLayout.LayoutParams(dp(44),dp(48)); timeParams.rightMargin=dp(2); row.addView(time,timeParams);
             Switch toggle=new Switch(this); styleSwitch(toggle); toggle.setBackgroundColor(Color.TRANSPARENT);
             int[][] states={new int[]{android.R.attr.state_checked},new int[]{}};
             toggle.setThumbTintList(new ColorStateList(states,new int[]{ui.selectedText,ui.dark ? ui.card : ui.ink}));
@@ -668,8 +684,7 @@ public class ClockActivity extends SwipeBackActivity {
             ClockAlarms.prefs(this).edit().putString("cities",b.toString()).apply(); closeCityChooser(false); showTab(1);
         });
         actions.addView(cancel,new LinearLayout.LayoutParams(0,dp(48),1)); actions.addView(save,new LinearLayout.LayoutParams(0,dp(48),1)); list.addView(actions);
-        horizontal.addView(list); vertical.addView(horizontal);
-        horizontal.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->indicator.invalidate());
+        vertical.addView(list);
         // Fixed overlay above the scrolling switches: it never scrolls away or obscures a row.
         TextView title=text("Pilih kota",16,ui.ink); title.setGravity(Gravity.CENTER_VERTICAL); title.setSingleLine(true); title.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams titleParams=new FrameLayout.LayoutParams(-1,dp(48),Gravity.TOP); titleParams.leftMargin=dp(20); titleParams.rightMargin=dp(64); titleParams.topMargin=dp(8); overlay.addView(title,titleParams);

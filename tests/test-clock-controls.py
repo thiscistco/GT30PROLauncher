@@ -39,23 +39,23 @@ assert 'ClockLayout.chooserInset(stage.getWidth(),stage.getHeight()' in java
 assert 'scrollParams.topMargin=dp(64)' in java and 'overlay.addView(close,closeParams)' in java
 assert 'well.setBackground(ui.surface(this,ui.card))' in java and 'well.addView(vertical,listParams)' in java
 assert 'new CityScrollIndicator(this,vertical,ui)' in java and 'well.addView(indicator,indicatorParams)' in java
-assert 'vertical.setVerticalScrollBarEnabled(false)' in java and 'horizontal.addOnLayoutChangeListener' in java
+assert 'vertical.setVerticalScrollBarEnabled(false)' in java and 'vertical.addView(list)' in java and 'list.setMinimumWidth(dp(280))' not in java
 indicator=(root/'app/src/main/java/com/gt30pro/launcher/CityScrollIndicator.java').read_text()
 for part in ('setOnScrollChangeListener', 'CityScrollGeometry.scrollForOffset', 'MotionEvent.ACTION_MOVE', 'requestDisallowInterceptTouchEvent(true)', 'IMPORTANT_FOR_ACCESSIBILITY_NO', 'canvas.drawRoundRect(track', 'ui.dark,false,density'):
  assert part in indicator
 assert 'Maksimal 4 kota' in java and 'Maksimal 4 kota' in html
-assert 'row.setPadding(dp(20),dp(8),dp(20),dp(8)); soft(row,ui.card,true,true)' in java
+assert 'row.setPadding(dp(8),dp(8),dp(8),dp(8)); soft(row,ui.card,true,true)' in java
 assert 'styleSwitch(toggle); toggle.setBackgroundColor(Color.TRANSPARENT)' in java
 assert '#clockPage #previewCities .alarm-switch-track { box-shadow:none; }' in html
 assert 'background:var(--city-scroll-track); box-shadow:none;' in html
 assert 'background:var(--app-card); box-shadow:none;' in html.split('.city-chooser-scroll {',1)[1].split('}',1)[0]
 assert 'drawPlate(canvas,track' not in indicator
-assert 'Gravity.TOP|Gravity.END' in java and 'list.setMinimumWidth(dp(280))' in java
+assert 'Gravity.TOP|Gravity.END' in java and 'list.setMinimumWidth(dp(280))' not in java
 assert java.index('row.addView(time,timeParams)') < java.index('row.addView(toggle,new LinearLayout.LayoutParams(-2,dp(48)))')
 assert 'format.setTimeZone(TimeZone.getTimeZone(ZONES[index]))' in java and 'updateCityChooserTimes()' in java
 assert 'closeCityChooser(true)' in java and 'putString("cities",b.toString()).apply()' in java
 assert '.city-chooser-header { position:absolute; z-index:2;' in html
-assert '.city-chooser-scroll { position:absolute; inset:10.16mm 1.27mm 1.27mm; overflow:auto;' in html
+assert '.city-chooser-scroll { position:absolute; inset:10.16mm 1.27mm 1.27mm; overflow-y:auto; overflow-x:hidden;' in html
 assert '#previewCities:not([hidden]) { position:absolute; z-index:6; inset:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))) max(1.2mm, calc(50cqw - var(--clock-content-half))) 2.54mm;' in html
 assert 'overlayParams.setMargins(margin,chooserTop,margin,bottom)' in java
 assert 'chooserParams.setMargins(margin,panelTop,margin,bottom)' in java

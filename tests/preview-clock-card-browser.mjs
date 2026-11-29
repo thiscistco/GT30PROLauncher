@@ -13,7 +13,7 @@ try {
   await page.goto(pathToFileURL(resolve('preview/index.html')).href,{waitUntil:'load'});await page.evaluate(()=>document.fonts.ready);
   await page.evaluate(theme=>{document.getElementById('clockPage').dataset.theme=theme;document.getElementById('clockLed').click();},theme);
   const world=await page.evaluate(()=>{
-   const size=e=>{let r=e.getBoundingClientRect(),s=getComputedStyle(e);return {w:r.width,h:r.height,right:r.right,shadow:s.boxShadow,bg:s.backgroundColor,radius:s.borderRadius}};
+   const size=e=>{let r=e.getBoundingClientRect(),s=getComputedStyle(e);return {w:r.width,h:r.height,x:r.x,y:r.y,right:r.right,shadow:s.boxShadow,bg:s.backgroundColor,radius:s.borderRadius}};
    const back=document.getElementById('clockBack'), button=document.getElementById('previewCitiesButton'), icon=button.querySelector('.calendar-action-icon'), plate=getComputedStyle(button,'::before');
    return {back:size(back),button:size(button),plate:{w:parseFloat(plate.width)+parseFloat(plate.borderLeftWidth)+parseFloat(plate.borderRightWidth),h:parseFloat(plate.height)+parseFloat(plate.borderTopWidth)+parseFloat(plate.borderBottomWidth)},icon:size(icon),backIcon:size(back.querySelector('.calendar-action-icon')),hud:size(document.getElementById('clockHud')),city:size(document.querySelector('.world-city-row'))};
   });
@@ -21,13 +21,17 @@ try {
   near(world.button.w,world.back.w,'choose target width');near(world.plate.w,world.back.w,'choose visible width');near(world.plate.h,world.back.h,'choose visible height');near(world.icon.w,world.backIcon.w,'choose icon');near(world.button.right,world.hud.right,'choose right edge');
   await page.evaluate(()=>{document.querySelector('[data-clock-tab="alarm"]').click();document.getElementById('previewAddAlarm').click();document.querySelector('#previewAlarmDays input[value="1"]').click();document.getElementById('previewSaveAlarm').click();});
   const alarm=await page.evaluate(()=>{
-   const size=e=>{let r=e.getBoundingClientRect(),s=getComputedStyle(e);return {w:r.width,h:r.height,right:r.right,shadow:s.boxShadow,bg:s.backgroundColor,radius:s.borderRadius}};
+   const size=e=>{let r=e.getBoundingClientRect(),s=getComputedStyle(e);return {w:r.width,h:r.height,x:r.x,y:r.y,right:r.right,shadow:s.boxShadow,bg:s.backgroundColor,radius:s.borderRadius}};
    const button=document.getElementById('previewAddAlarm'), plate=getComputedStyle(button,'::before'), card=document.querySelector('.alarm-card');
    return {button:size(button),plate:{w:parseFloat(plate.width)+parseFloat(plate.borderLeftWidth)+parseFloat(plate.borderRightWidth),h:parseFloat(plate.height)+parseFloat(plate.borderTopWidth)+parseFloat(plate.borderBottomWidth)},icon:size(button.querySelector('.calendar-action-icon')),card:size(card),hasDays:card.querySelector('.alarm-card-days')?.textContent,hasToggle:!!card.querySelector('[role=switch]'),hasDelete:!!card.querySelector('.alarm-delete')};
   });
   near(alarm.plate.w,world.back.w,'add visible width');near(alarm.plate.h,world.back.h,'add visible height');near(alarm.icon.w,world.backIcon.w,'add icon');near(alarm.button.right,world.hud.right,'add right edge');
-  near(alarm.card.w,world.city.w,'card width');near(alarm.card.h,world.city.h,'card height');assert.equal(alarm.card.bg,world.city.bg);assert.equal(alarm.card.shadow,world.city.shadow);assert.equal(alarm.card.radius,world.city.radius);
-  assert.equal(alarm.hasDays,'Sen');assert(alarm.hasToggle && alarm.hasDelete);
+  near(alarm.card.x,world.city.x,'card start x');near(alarm.card.y,world.city.y,'card start y');near(alarm.card.w,world.city.w,'card width');near(alarm.card.h,world.city.h,'card height');assert.equal(alarm.card.bg,world.city.bg);assert.equal(alarm.card.shadow,world.city.shadow);assert.equal(alarm.card.radius,world.city.radius);
+  assert.equal(alarm.hasDays,'1 hari');assert(alarm.hasToggle && alarm.hasDelete);
+  const details=await page.evaluate(()=>{const del=document.querySelector('.alarm-delete'),plate=getComputedStyle(del,'::before'),track=getComputedStyle(document.querySelector('.alarm-switch-track')); document.querySelector('.alarm-card-days').click(); return {w:parseFloat(plate.width),h:parseFloat(plate.height),trackW:parseFloat(track.width),trackH:parseFloat(track.height),open:document.getElementById('previewAlarmInfo').open,countdown:document.getElementById('previewAlarmInfoCountdown').textContent,days:document.getElementById('previewAlarmInfoDays').textContent};});
+  near(details.w,details.trackW,'delete plate width');near(details.h,details.trackH,'delete plate height');assert(details.open);assert.match(details.countdown,/Jangka waktu sampai alarm berbunyi: Dalam/);assert.equal(details.days,'Pengulangan: Senin');await page.click('#previewAlarmInfoClose');
+  await page.evaluate(()=>{document.querySelector('.alarm-card-switch input').click();document.querySelector('.alarm-card-days').click();});
+  assert.match(await page.$eval('#previewAlarmInfoCountdown',e=>e.textContent),/Alarm tidak aktif/);await page.click('#previewAlarmInfoClose');
   // Simulate a narrow HUD. The frame remains the city's width; actions are
   // reachable by scrolling/focusing the content, not by widening the frame.
   const narrow=await page.evaluate(()=>{const panel=document.getElementById('clockPanelScroll');panel.style.width='30mm';const frame=document.querySelector('.alarm-card'), scroll=frame.querySelector('.alarm-card-scroll');const result={frame:frame.getBoundingClientRect().width,panel:panel.getBoundingClientRect().width,scroll:scroll.scrollWidth,client:scroll.clientWidth};frame.querySelector('.alarm-delete').focus();result.scrollLeft=scroll.scrollLeft;return result;});

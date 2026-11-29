@@ -30,12 +30,12 @@ assert 'picker.setWrapSelectorWheel(true)' in java and 'requestDisallowIntercept
 assert 'R.drawable.ic_alarm_delete' in java and '"Hapus alarm " + label.getText()' in java
 assert 'enabled.setText("Aktif")' not in java and 'enabled.setContentDescription("Alarm "' in java
 assert java.index('timeRow.addView(soundIcon') < java.index('meta.addView(countdown') < java.index('meta.addView(daysText')
-assert 'if (mask == 0) return ""' in java and 'if(a.optInt("days")!=0)' in java
+assert 'Integer.bitCount(a.optInt("days") & 127)+" hari"' in java and 'showAlarmInfo(a.optInt("id"))' in java
 assert 'if (enabled && !ensureExact()) return;' in java and 'a.put("enabled",enabled)' in java
 assert 'alarmHourWheel' in html and 'alarmMinuteWheel' in html and 'role="spinbutton"' in html
 assert 'alarm-card-switch' in html and 'alarm-delete-icon' in html
 assert html.index('timeRow.appendChild(icon)') < html.index('meta.appendChild(countdown)') < html.index('meta.appendChild(dayText)')
-assert 'if (alarm.days.length) { var dayText' in html
+assert "dayText.textContent=alarm.days.length+' hari'" in html
 assert 'R.drawable.ic_calendar_cancel,"Batal"' in java and 'id="previewCancelAlarm" type="button" aria-label="Batal"' in html
 assert 'if (existing != null)' in java and '"Hapus alarm",() -> deleteAlarm(existing)' in java
 assert 'id="previewEditorDelete" type="button" aria-label="Hapus alarm"' in html

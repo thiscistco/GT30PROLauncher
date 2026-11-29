@@ -33,7 +33,7 @@ for (const width of [160,236,300,400]) {
 for(const gap of [4,8,12]) assert.equal(Math.max(0,gap-4)+4,gap);
 const buttons=names.map(name=>({name,attrs:{},active:false,getAttribute(k){return k==='data-clock-tab'?this.name:this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},classList:{toggle(){}},addEventListener(type,fn){this.click=fn}}));buttons.forEach(b=>b.classList.toggle=(name,active)=>{if(name==='active')b.active=active});
 const panels=names.map(name=>({name,hidden:name!=='world',getAttribute(){return this.name}}));
-const title={textContent:''},icon={style:{setProperty(k,v){this[k]=v}}},scroll={hidden:false,scrollTop:12},worldSettings={attrs:{},setAttribute(k,v){this.attrs[k]=v}},city={hidden:true},alarmForm={hidden:true},addAlarm={hidden:true,focus(){}},window={},bar={attrs:{},setAttribute(k,v){this.attrs[k]=v},scrollLeft:0};
+const title={textContent:''},icon={style:{setProperty(k,v){this[k]=v}}},scroll={hidden:false,scrollTop:12,classList:{toggle(){}}},worldSettings={attrs:{},setAttribute(k,v){this.attrs[k]=v}},city={hidden:true},alarmForm={hidden:true},addAlarm={hidden:true,focus(){}},window={},bar={attrs:{},setAttribute(k,v){this.attrs[k]=v},scrollLeft:0};
 const document={querySelectorAll:selector=>selector==='[data-clock-tab]'?buttons:panels};const byId=id=>({clockTitle:title,clockTitleIcon:icon,clockTabs:bar,clockPanelScroll:scroll,previewCities:city,previewCitiesButton:worldSettings,previewAddAlarm:addAlarm,previewAlarmForm:alarmForm})[id];
 const init=html.match(/var activeClockTab = 'world';[\s\S]*?(?=    function updateHud\(\))/);assert(init);vm.runInNewContext(init[0],{document,byId,window,updateHud(){}});
 window.clockShowHud();assert(!scroll.hidden);assert(!panels[0].hidden);assert(!window.clockReturnToHud());
