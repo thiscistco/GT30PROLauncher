@@ -12,12 +12,12 @@ for(const id of ['alarmHourWheel','alarmMinuteWheel']) {
  const markup=html.match(new RegExp(`<div class="alarm-wheel" id="${id}"[^>]*>(.*?)</div>`))[1];
  assert(markup.includes('wheel-value') && !markup.includes('wheel-prev') && !markup.includes('wheel-next'));
 }
-assert(html.includes('@keyframes alarm-enter-up') && html.includes('@keyframes alarm-enter-down') && html.includes('prefers-reduced-motion'));
+assert(html.includes('function animateAlarmWheel') && html.includes('requestAnimationFrame(frame)') && html.includes('prefers-reduced-motion'));
 assert(wheel.includes('ValueAnimator.ofFloat(0,1)') && wheel.includes('ACTION_SCROLL_FORWARD') && wheel.includes('ACTION_SCROLL_BACKWARD') && wheel.includes('KEYCODE_DPAD_UP'));
 assert(!java.includes('daysScroll') && java.includes('dayRow.addView(daySlot,params)'));
-assert(java.includes('soft(chip,ui.control,selected,true)') && java.includes('text(DAYS[day],11,ui.ink)'));
-assert(java.includes('new FrameLayout.LayoutParams(dp(36),dp(36),Gravity.CENTER)'));
-assert(html.includes('width:min(100%, 4.45mm); height:4.45mm'));
+assert(java.includes('compactSurface(chip)') && java.includes('text(DAYS[day],11,ui.ink)'));
+assert(java.includes('new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER)'));
+assert(html.includes('width:min(100%, 6.02mm); aspect-ratio:1; height:auto'));
 assert(!html.includes('id="previewSound"') && !java.includes('ACTION_RINGTONE_PICKER'));
 assert(html.includes("soundEnabled=!soundEnabled; updateSoundButton()") && java.includes('Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : ""'));
 assert(html.includes("button.setAttribute('aria-pressed',String(soundEnabled))"));

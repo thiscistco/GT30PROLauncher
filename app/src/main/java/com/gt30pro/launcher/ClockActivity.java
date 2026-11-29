@@ -508,7 +508,7 @@ public class ClockActivity extends SwipeBackActivity {
         LinearLayout dayRow=new LinearLayout(this); dayRow.setOrientation(LinearLayout.HORIZONTAL); dayRow.setGravity(Gravity.CENTER);
         final int[] order={1,2,3,4,5,6,0};
         for (int day : order) {
-            // Keep a full-height tap slot while limiting the visible plate to the label.
+            // Match the action plate when space permits; retain seven equal tap slots.
             FrameLayout daySlot=new FrameLayout(this); daySlot.setFocusable(true);
             daySlot.setAccessibilityDelegate(new View.AccessibilityDelegate() {
                 @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info) {
@@ -517,18 +517,18 @@ public class ClockActivity extends SwipeBackActivity {
             });
             TextView chip=text(DAYS[day],11,ui.ink); chip.setGravity(Gravity.CENTER); chip.setSingleLine(true);
             chip.setAutoSizeTextTypeUniformWithConfiguration(7,11,1,android.util.TypedValue.COMPLEX_UNIT_SP);
-            chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); chip.setDuplicateParentStateEnabled(true);
-            daySlot.addView(chip,new FrameLayout.LayoutParams(dp(36),dp(36),Gravity.CENTER));
+            chip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); chip.setDuplicateParentStateEnabled(true); compactSurface(chip);
+            daySlot.addView(chip,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER));
             daySlot.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
-                int width=Math.min(dp(36),Math.max(0,r-l));
-                if(chip.getLayoutParams().width!=width) { chip.getLayoutParams().width=width; chip.requestLayout(); }
+                int width=Math.min(dp(48),Math.max(0,r-l));
+                if(chip.getLayoutParams().width!=width || chip.getLayoutParams().height!=width) { chip.getLayoutParams().width=width; chip.getLayoutParams().height=width; chip.requestLayout(); }
             });
-            Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; soft(chip,ui.control,selected,true); daySlot.setSelected(selected); daySlot.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
+            Runnable refresh=() -> { boolean selected=(days[0] & (1<<day))!=0; daySlot.setSelected(selected); daySlot.setContentDescription(DAYS[day] + (selected ? ", dipilih" : ", tidak dipilih")); };
             daySlot.setOnClickListener(v -> { days[0]^=1<<day; refresh.run(); });
             daySlot.setOnFocusChangeListener((v,focused) -> {
                 GradientDrawable focus=null;
                 if(focused && !v.isInTouchMode()) { focus=new GradientDrawable(); focus.setColor(Color.TRANSPARENT); focus.setCornerRadius(dp(8)); focus.setStroke(dp(2),ui.ink); }
-                chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(4)));
+                chip.setForeground(focus==null ? null : new android.graphics.drawable.InsetDrawable(focus,dp(9)));
             });
             refresh.run();
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,dp(48),1); dayRow.addView(daySlot,params);

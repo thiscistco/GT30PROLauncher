@@ -8,17 +8,19 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.Locale;
 
-/** A single visible value, with cyclic swipe and accessible increment/decrement actions. */
+/** One visible value with distance-sensitive dragging, bounded fling and cyclic animation. */
 public final class AlarmTimeWheel extends View {
     private final int max;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private int value, previous, direction;
+    private int value, animationStart, animationSteps, direction, appliedSteps, gestureStartValue;
     private float progress=1, downY;
+    private VelocityTracker velocity;
     private ValueAnimator animator;
     public AlarmTimeWheel(Context context,int max,int value,String label,int color,Typeface font) {
         super(context); this.max=max; this.value=value;
@@ -29,36 +31,61 @@ public final class AlarmTimeWheel extends View {
     public int getValue() { return value; }
     private String format(int n) { return String.format(Locale.US,"%02d",n); }
     private void change(int delta) {
+        if(delta==0) return;
         if(animator!=null) animator.cancel();
-        previous=value; value=(value+delta+max+1)%(max+1); direction=delta; progress=0;
-        animator=ValueAnimator.ofFloat(0,1); animator.setDuration(180);
+        animationStart=value; value=AlarmWheelMotion.wrap(value,delta,max);
+        direction=delta>0?1:-1; animationSteps=Math.abs(delta); progress=0;
+        animator=ValueAnimator.ofFloat(0,1); animator.setDuration(Math.min(420,120+45*animationSteps));
         animator.addUpdateListener(a -> { progress=(float)a.getAnimatedValue(); invalidate(); }); animator.start();
         sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED);
     }
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c); c.save(); c.clipRect(0,0,getWidth(),getHeight());
         float baseline=getHeight()/2f-(paint.ascent()+paint.descent())/2f;
-        float distance=getHeight();
-        if(progress<1) c.drawText(format(previous),getWidth()/2f,baseline-direction*progress*distance,paint);
-        c.drawText(format(value),getWidth()/2f,baseline+direction*(1-progress)*distance,paint); c.restore();
+        if(progress>=1 || animationSteps==0) c.drawText(format(value),getWidth()/2f,baseline,paint);
+        else {
+            float advance=progress*animationSteps; int whole=(int)advance; float fraction=advance-whole;
+            int current=AlarmWheelMotion.wrap(animationStart,direction*whole,max);
+            int next=AlarmWheelMotion.wrap(current,direction,max);
+            c.drawText(format(current),getWidth()/2f,baseline-direction*fraction*getHeight(),paint);
+            c.drawText(format(next),getWidth()/2f,baseline+direction*(1-fraction)*getHeight(),paint);
+        }
+        c.restore();
         if(isFocused()) {
             Paint outline=new Paint(Paint.ANTI_ALIAS_FLAG); outline.setColor(paint.getColor()); outline.setStyle(Paint.Style.STROKE); outline.setStrokeWidth(2*getResources().getDisplayMetrics().density);
             float inset=2*getResources().getDisplayMetrics().density;
             c.drawRoundRect(inset,inset,getWidth()-inset,getHeight()-inset,inset*2,inset*2,outline);
         }
     }
+    private void recycleVelocity() { if(velocity!=null) { velocity.recycle(); velocity=null; } }
     @Override public boolean onTouchEvent(MotionEvent event) {
+        float density=getResources().getDisplayMetrics().density;
         switch(event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: downY=event.getY(); getParent().requestDisallowInterceptTouchEvent(true); return true;
-            case MotionEvent.ACTION_UP:
-                getParent().requestDisallowInterceptTouchEvent(false);
-                float distance=downY-event.getY();
-                if(Math.abs(distance)>12*getResources().getDisplayMetrics().density) change(distance>0?1:-1); else performClick();
-                return true;
-            case MotionEvent.ACTION_CANCEL: getParent().requestDisallowInterceptTouchEvent(false); return true;
+            case MotionEvent.ACTION_DOWN:
+                downY=event.getY(); appliedSteps=0; gestureStartValue=value; recycleVelocity(); velocity=VelocityTracker.obtain(); velocity.addMovement(event);
+                getParent().requestDisallowInterceptTouchEvent(true); return true;
+            case MotionEvent.ACTION_MOVE: {
+                if(velocity!=null) velocity.addMovement(event);
+                int steps=AlarmWheelMotion.distanceSteps((downY-event.getY())/density,false);
+                change(steps-appliedSteps); appliedSteps=steps; return true;
+            }
+            case MotionEvent.ACTION_UP: {
+                if(velocity!=null) velocity.addMovement(event);
+                float distance=(downY-event.getY())/density;
+                int steps=AlarmWheelMotion.distanceSteps(distance,true);
+                float speed=0;
+                if(velocity!=null) { velocity.computeCurrentVelocity(1000); speed=-velocity.getYVelocity()/density; }
+                int direction=steps>0?1:steps<0?-1:0;
+                int total=steps+AlarmWheelMotion.flingSteps(speed,direction);
+                change(total-appliedSteps); recycleVelocity(); getParent().requestDisallowInterceptTouchEvent(false);
+                if(steps==0 && appliedSteps==0) performClick();
+                appliedSteps=0; return true;
+            }
+            case MotionEvent.ACTION_CANCEL: change(gestureStartValue-value); recycleVelocity(); appliedSteps=0; getParent().requestDisallowInterceptTouchEvent(false); return true;
             default: return true;
         }
     }
+    @Override protected void onDetachedFromWindow() { recycleVelocity(); if(animator!=null) animator.cancel(); super.onDetachedFromWindow(); }
     @Override public boolean performClick() { super.performClick(); return true; }
     @Override public boolean onKeyDown(int key,KeyEvent event) {
         if(key==KeyEvent.KEYCODE_DPAD_UP || key==KeyEvent.KEYCODE_DPAD_DOWN) { change(key==KeyEvent.KEYCODE_DPAD_UP?1:-1); return true; }

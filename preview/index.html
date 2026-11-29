@@ -790,7 +790,7 @@
   .alarm-vibrate-icon { mask-image:url('assets/alarm-vibrate.svg?v=2'); -webkit-mask-image:url('assets/alarm-vibrate.svg?v=2'); }
   #clockPage .alarm-days { display:flex; flex-wrap:nowrap; gap:.32mm; overflow:hidden; margin:1.27mm 0; }
   #clockPage .alarm-days label { position:relative; flex:1 1 0; min-width:0; height:7.62mm; margin:0; display:grid; place-items:center; font-size:clamp(1.2mm, 2cqw, 1.75mm); }
-  #clockPage .alarm-days label span { display:grid; place-items:center; box-sizing:border-box; width:min(100%, 4.45mm); height:4.45mm; background:var(--app-control); color:var(--app-text); border:1px solid var(--app-border); border-radius:2mm; }
+  #clockPage .alarm-days label span { display:grid; place-items:center; box-sizing:border-box; width:min(100%, 6.02mm); aspect-ratio:1; height:auto; background:var(--app-control); color:var(--app-text); border:1px solid var(--app-border); border-radius:2mm; }
   .alarm-editor-actions { display:flex; gap:1.27mm; }
    .alarm-editor-actions { justify-content:safe flex-end; overflow-x:auto; }
   #clockPage .alarm-editor-actions .alarm-cancel, #clockPage .alarm-editor-actions .alarm-editor-delete, #clockPage .alarm-editor-actions .alarm-save { flex:0 0 7.62mm; min-height:7.62mm; width:7.62mm; height:7.62mm; padding:1.905mm; display:grid; place-items:center; }
@@ -924,15 +924,6 @@
   #clockPage :is(#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm) .calendar-action-icon { position:relative; width:2.54mm; height:2.54mm; }
   #previewAlarmForm .alarm-wheel { width:min(12.7mm, 40%); height:7.62mm; overflow:hidden; touch-action:pan-x; }
   #previewAlarmForm .alarm-wheel .wheel-value, #previewAlarmForm .alarm-wheel .wheel-old { position:absolute; inset:0; height:100%; display:grid; place-items:center; font:800 4mm 'Doto', monospace; color:var(--app-text); }
-  #previewAlarmForm .wheel-enter-up { animation:alarm-enter-up .18s ease-out; }
-  #previewAlarmForm .wheel-exit-up { animation:alarm-exit-up .18s ease-out forwards; }
-  #previewAlarmForm .wheel-enter-down { animation:alarm-enter-down .18s ease-out; }
-  #previewAlarmForm .wheel-exit-down { animation:alarm-exit-down .18s ease-out forwards; }
-  @keyframes alarm-enter-up { from { transform:translateY(100%); } to { transform:translateY(0); } }
-  @keyframes alarm-exit-up { from { transform:translateY(0); } to { transform:translateY(-100%); } }
-  @keyframes alarm-enter-down { from { transform:translateY(-100%); } to { transform:translateY(0); } }
-  @keyframes alarm-exit-down { from { transform:translateY(0); } to { transform:translateY(100%); } }
-  @media (prefers-reduced-motion:reduce) { #previewAlarmForm .wheel-value, #previewAlarmForm .wheel-old { animation-duration:1ms; } }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1581,25 +1572,66 @@
         wheel.setAttribute('aria-valuenow',String(value)); wheel.setAttribute('aria-valuetext',two(value));
       });
     }
+    // Keep gesture calculations aligned with AlarmWheelMotion (32dp per step).
+    function alarmDistanceSteps(distance, scale, released) {
+      var dp=distance/scale, magnitude=Math.abs(dp);
+      if(magnitude<12) return 0;
+      var steps=Math.floor(magnitude/32); if(released) steps=Math.max(1,steps);
+      return Math.sign(dp)*Math.min(180,steps);
+    }
+    function alarmFlingSteps(velocity, direction) {
+      var speed=velocity*direction;
+      return !direction || speed<400 ? 0 : direction*Math.min(8,1+Math.floor((speed-400)/400));
+    }
+    function wrapAlarmValue(value, delta, max) { return ((value+delta)%max+max)%max; }
+    function cancelWheelAnimation(wheel) {
+      if(wheel._frame) cancelAnimationFrame(wheel._frame);
+      wheel._frame=0; var old=wheel.querySelector('.wheel-old'); if(old) old.remove();
+      wheel.querySelector('.wheel-value').style.transform='';
+    }
+    function animateAlarmWheel(wheel, from, delta, max) {
+      cancelWheelAnimation(wheel);
+      var current=wheel.querySelector('.wheel-value'), target=wrapAlarmValue(from,delta,max);
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { current.textContent=String(target).padStart(2,'0'); return; }
+      var next=document.createElement('span'); next.className='wheel-old'; next.setAttribute('aria-hidden','true'); wheel.appendChild(next);
+      var start=performance.now(), count=Math.abs(delta), direction=delta>0?1:-1, duration=Math.min(420,120+45*count);
+      function frame(now) {
+        var progress=Math.min(1,Math.max(0,(now-start)/duration)), advance=progress*count, whole=Math.floor(advance), fraction=advance-whole;
+        if(progress>=1) { current.textContent=String(target).padStart(2,'0'); cancelWheelAnimation(wheel); return; }
+        var n=wrapAlarmValue(from,whole*direction,max);
+        current.textContent=String(n).padStart(2,'0'); next.textContent=String(wrapAlarmValue(n,direction,max)).padStart(2,'0');
+        current.style.transform='translateY('+(-direction*fraction*100)+'%)'; next.style.transform='translateY('+(direction*(1-fraction)*100)+'%)';
+        wheel._frame=requestAnimationFrame(frame);
+      }
+      frame(start);
+    }
     function moveWheel(isHour, delta) {
+      if(!delta) return;
       var parts=byId('previewAlarmTime').value.split(':').map(Number), index=isHour ? 0 : 1, max=isHour ? 24 : 60;
-      var wheel=byId(isHour?'alarmHourWheel':'alarmMinuteWheel'), current=wheel.querySelector('.wheel-value'), old=wheel.querySelector('.wheel-old');
-      if(old) old.remove(); old=document.createElement('span'); old.className='wheel-old wheel-exit-'+(delta>0?'up':'down'); old.setAttribute('aria-hidden','true'); old.textContent=current.textContent; wheel.appendChild(old);
-      current.className='wheel-value'; void current.offsetWidth; current.classList.add('wheel-enter-'+(delta>0?'up':'down'));
-      old.addEventListener('animationend',function(){old.remove();},{once:true});
-      parts[index]=(parts[index]+delta+max)%max;
-      byId('previewAlarmTime').value=parts.map(function(n){return String(n).padStart(2,'0');}).join(':'); refreshWheels();
+      var wheel=byId(isHour?'alarmHourWheel':'alarmMinuteWheel'), from=parts[index];
+      parts[index]=wrapAlarmValue(from,delta,max);
+      byId('previewAlarmTime').value=parts.map(function(n){return String(n).padStart(2,'0');}).join(':');
+      wheel.setAttribute('aria-valuenow',String(parts[index])); wheel.setAttribute('aria-valuetext',String(parts[index]).padStart(2,'0'));
+      animateAlarmWheel(wheel,from,delta,max);
     }
     [['alarmHourWheel',true],['alarmMinuteWheel',false]].forEach(function (entry) {
-      var wheel=byId(entry[0]), startY=null, moved=false;
+      var wheel=byId(entry[0]), startY=null, startValue=0, applied=0, scale=1, samples=[];
+      function sample(e) { samples.push({y:e.clientY,t:e.timeStamp}); while(samples.length>1 && e.timeStamp-samples[0].t>120) samples.shift(); }
       wheel.addEventListener('keydown',function(e){ if (e.key==='ArrowUp'||e.key==='ArrowDown') { e.preventDefault(); moveWheel(entry[1],e.key==='ArrowUp'?1:-1); } });
       wheel.addEventListener('wheel',function(e){ if(e.deltaY===0) return; e.preventDefault(); moveWheel(entry[1],e.deltaY>0?1:-1); },{passive:false});
-      wheel.addEventListener('pointerdown',function(e){ startY=e.clientY; moved=false; if(wheel.setPointerCapture && e.pointerId!==undefined) wheel.setPointerCapture(e.pointerId); });
-      wheel.addEventListener('pointerup',function(e){ if(startY!==null && Math.abs(startY-e.clientY)>15){moved=true;moveWheel(entry[1],startY>e.clientY?1:-1);} startY=null; });
-      wheel.addEventListener('pointercancel',function(){startY=null;moved=false;});
+      wheel.addEventListener('pointerdown',function(e){ startY=e.clientY; startValue=Number(wheel.getAttribute('aria-valuenow')); applied=0; samples=[]; scale=(wheel.clientHeight || 48)/48; sample(e); if(wheel.setPointerCapture && e.pointerId!==undefined) wheel.setPointerCapture(e.pointerId); });
+      wheel.addEventListener('pointermove',function(e){ if(startY===null) return; sample(e); var steps=alarmDistanceSteps(startY-e.clientY,scale,false); moveWheel(entry[1],steps-applied); applied=steps; });
+      wheel.addEventListener('pointerup',function(e){
+        if(startY===null) return; sample(e);
+        var steps=alarmDistanceSteps(startY-e.clientY,scale,true), direction=Math.sign(steps), speed=0;
+        if(samples.length>1) { var first=samples[0], last=samples[samples.length-1], elapsed=last.t-first.t; if(elapsed>=16) speed=(first.y-last.y)/scale*1000/elapsed; }
+        var total=steps+alarmFlingSteps(speed,direction); moveWheel(entry[1],total-applied); startY=null; samples=[]; applied=0;
+      });
+      wheel.addEventListener('pointercancel',function(){if(startY!==null) moveWheel(entry[1],startValue-Number(wheel.getAttribute('aria-valuenow'))); startY=null;samples=[];applied=0;});
     });
     function openAlarmEditor(alarm) {
       editingAlarm=alarm || null;
+      ['alarmHourWheel','alarmMinuteWheel'].forEach(function(id){cancelWheelAnimation(byId(id));});
       byId('previewAlarmTime').value=alarm ? alarm.time : '07:00';
       byId('previewVibrate').checked=alarm ? alarm.vibrate : true;
       soundEnabled=alarm ? alarm.sound !== 'Hening' : true; updateSoundButton();
