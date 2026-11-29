@@ -17,7 +17,8 @@ final class ClockHudView extends View {
     private final int ink, muted, border, card, accent;
     private final boolean dark;
     private String value = "00:00:00";
-    private int second;
+    private long hour;
+    private int minute, second;
     private boolean editorOpen, lineMarker;
 
     ClockHudView(Context context, AppUi ui, Typeface font) {
@@ -30,7 +31,7 @@ final class ClockHudView extends View {
     void setTime(Calendar time) {
         int h=time.get(Calendar.HOUR_OF_DAY), m=time.get(Calendar.MINUTE), s=time.get(Calendar.SECOND);
         value=String.format(Locale.US,"%02d:%02d:%02d",h,m,s);
-        second=s;
+        hour=h; minute=m; second=s;
         setContentDescription("Jam " + value);
         invalidate();
     }
@@ -38,7 +39,7 @@ final class ClockHudView extends View {
     void setTimer(long remainingMs, boolean paused) {
         long seconds=Math.max(0,(remainingMs+999)/1000);
         value=String.format(Locale.US,"%02d:%02d:%02d",seconds/3600,(seconds/60)%60,seconds%60);
-        second=(int)(seconds%60); setContentDescription((paused ? "Timer dijeda " : "Timer ")+value); invalidate();
+        hour=seconds/3600; minute=(int)((seconds/60)%60); second=(int)(seconds%60); setContentDescription((paused ? "Timer dijeda " : "Timer ")+value); invalidate();
     }
     // Reserve space for navigation and an inline, scrollable feature panel.
     static float frameGap(int width, int height, float density) {
@@ -73,14 +74,21 @@ final class ClockHudView extends View {
             canvas.drawLine(cx+(float)Math.cos(angle)*inner,cy+(float)Math.sin(angle)*inner,
                     cx+(float)Math.cos(angle)*outer,cy+(float)Math.sin(angle)*outer,paint);
         }
-        double angle=Math.PI*2*second/60-Math.PI/2;
-        paint.setStyle(Paint.Style.FILL); paint.setColor(accent);
+        paint.setColor(accent);
         if(lineMarker) {
-            paint.setStyle(Paint.Style.STROKE); paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeWidth(Math.max(1f,size*.01f));
-            canvas.drawLine(cx+(float)Math.cos(angle)*innerRadius,cy+(float)Math.sin(angle)*innerRadius,
-                    cx+(float)Math.cos(angle)*radius,cy+(float)Math.sin(angle)*radius,paint);
+            double[] degrees={ClockMarkerGeometry.hourDegrees(hour,minute,second),ClockMarkerGeometry.minuteDegrees(minute,second),ClockMarkerGeometry.secondDegrees(second)};
+            float[] widths={Math.max(.55f*density,size*.004f),Math.max(.9f*density,size*.007f),Math.max(1.25f*density,size*.01f)};
+            paint.setStyle(Paint.Style.STROKE); paint.setStrokeCap(Paint.Cap.ROUND);
+            for(int i=0;i<3;i++) {
+                double angle=Math.toRadians(degrees[i]-90); float start=ClockMarkerGeometry.edge(innerRadius,radius,i), end=ClockMarkerGeometry.edge(innerRadius,radius,i+1);
+                paint.setStrokeWidth(widths[i]); canvas.drawLine(cx+(float)Math.cos(angle)*start,cy+(float)Math.sin(angle)*start,
+                        cx+(float)Math.cos(angle)*end,cy+(float)Math.sin(angle)*end,paint);
+            }
             paint.setStyle(Paint.Style.FILL);
-        } else canvas.drawCircle(cx+(float)Math.cos(angle)*radius*.965f,cy+(float)Math.sin(angle)*radius*.965f,Math.max(2f,size*.012f),paint);
+        } else {
+            double angle=Math.PI*2*second/60-Math.PI/2;
+            paint.setStyle(Paint.Style.FILL); canvas.drawCircle(cx+(float)Math.cos(angle)*radius*.965f,cy+(float)Math.sin(angle)*radius*.965f,Math.max(2f,size*.012f),paint);
+        }
         paint.setTypeface(doto); paint.setFontVariationSettings("'wght' 800"); paint.setTextSize(size*.105f); paint.setTextAlign(Paint.Align.CENTER);
         float maxWidth=radius*1.30f, width=paint.measureText(value);
         if (width>maxWidth) paint.setTextSize(paint.getTextSize()*maxWidth/width);
