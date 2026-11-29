@@ -331,7 +331,7 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private void showAlarms() {
         LinearLayout heading=new LinearLayout(this); heading.setGravity(Gravity.CENTER_VERTICAL);
-        heading.addView(text("ALARM",19,AMBER),new LinearLayout.LayoutParams(0,-2,1));
+        heading.addView(featureLabel("ALARM"),new LinearLayout.LayoutParams(0,dp(48),1));
         ImageButton add=new ImageButton(this); add.setImageResource(R.drawable.ic_calendar_add); add.setColorFilter(ui.ink);
         add.setScaleType(ImageView.ScaleType.FIT_CENTER); add.setPadding(dp(18),dp(18),dp(18),dp(18));
         soft(add,ui.control,false,true); add.setContentDescription("Tambah alarm"); add.setTooltipText("Tambah alarm");
@@ -513,13 +513,19 @@ public class ClockActivity extends SwipeBackActivity {
         for (String s : saved.split(",")) try { int i=Integer.parseInt(s); if(i>=0 && i<selected.length) selected[i]=true; } catch(NumberFormatException ignored) { }
         return WorldCities.limit(selected,CITY_ORDER,MAX_WORLD_CITIES);
     }
+    // All HUD feature labels share the world-clock size and shrink only when space is tight.
+    private TextView featureLabel(String title) {
+        TextView label=text(title,26,AMBER); label.setSingleLine(true); label.setEllipsize(TextUtils.TruncateAt.END);
+        label.setGravity(Gravity.CENTER_VERTICAL);
+        label.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        return label;
+    }
     private TextView setFeatureTitle(String title) {
-        TextView label=text(title,19,AMBER); label.setSingleLine(true); label.setEllipsize(TextUtils.TruncateAt.END);
-        featureHeader.addView(label,new LinearLayout.LayoutParams(0,dp(48),1)); label.setGravity(Gravity.CENTER_VERTICAL); return label;
+        TextView label=featureLabel(title);
+        featureHeader.addView(label,new LinearLayout.LayoutParams(0,dp(48),1)); return label;
     }
     private void showWorld() {
         TextView worldTitle=setFeatureTitle("JAM"); worldTitle.setPadding(0,0,dp(8),0);
-        worldTitle.setTextSize(26); worldTitle.setAutoSizeTextTypeUniformWithConfiguration(14,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         ImageButton choose=alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities);
         worldChooseButton=choose; choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         // Smaller visible plate and icon while retaining the 48dp touch target.
