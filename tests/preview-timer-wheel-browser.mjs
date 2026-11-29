@@ -12,6 +12,8 @@ try {
   await page.goto(pathToFileURL(resolve('preview/index.html')).href);await page.evaluate(()=>document.fonts.ready);
   await page.evaluate(theme=>{document.getElementById('clockPage').dataset.theme=theme;document.getElementById('clockLed').click();document.querySelector('[data-clock-tab=alarm]').click();document.getElementById('previewAddAlarm').click();},theme);
   const alarmHeight=await page.$eval('#alarmHourWheel',e=>e.getBoundingClientRect().height);
+  const measureFrame=async selector=>page.$eval(selector,e=>{const r=e.getBoundingClientRect(),css=getComputedStyle(e,'::before');return {height:parseFloat(css.height),top:r.top+parseFloat(css.top)+parseFloat(css.borderTopWidth),bottom:r.top+parseFloat(css.top)+parseFloat(css.height)-parseFloat(css.borderBottomWidth),shadow:css.boxShadow,background:css.backgroundColor,border:css.borderColor};});
+  const alarmFrame=await measureFrame('#previewAlarmForm .alarm-wheels');
   // Synthetic pointer traces use identical distance and timing for both pages.
   const swipe=async (selector,start,end,duration,cancel=false)=>page.$eval(selector,(el,a,b,dt,cancel)=>{
    function send(type,y,t){let e=new MouseEvent(type,{clientY:y,bubbles:true});Object.defineProperty(e,'timeStamp',{value:t});el.dispatchEvent(e);}
@@ -21,7 +23,15 @@ try {
   await page.evaluate(()=>{document.getElementById('previewCancelAlarm').click();document.querySelector('[data-clock-tab=timer]').click();});
   const geometry=await page.evaluate(()=>['timerHourWheel','timerMinuteWheel','timerSecondWheel'].map(id=>{let e=document.getElementById(id),r=e.getBoundingClientRect(),a=e.querySelector('.wheel-before').getBoundingClientRect(),b=e.querySelector('.wheel-value').getBoundingClientRect(),c=e.querySelector('.wheel-after').getBoundingClientRect();return {height:r.height,top:r.top,bottom:r.bottom,prev:(a.top+a.bottom)/2,selected:(b.top+b.bottom)/2,next:(c.top+c.bottom)/2,overflow:getComputedStyle(e).overflow,text:[...e.querySelectorAll('span')].map(x=>x.textContent),max:e.getAttribute('aria-valuemax')};}));
   for(const g of geometry){assert(Math.abs(g.height-alarmHeight)<.1);assert(Math.abs(g.prev-g.top)<.2 && Math.abs(g.next-g.bottom)<.2 && Math.abs(g.selected-(g.top+g.bottom)/2)<.2);assert.equal(g.overflow,'hidden');}
+  const timerFrame=await measureFrame('#clockPage .clock-wheel-scroll .alarm-wheels');
+  assert(Math.abs(timerFrame.height-alarmFrame.height)<.1,'alarm and timer frames have the same height');
+  assert.equal(timerFrame.shadow,alarmFrame.shadow);assert.equal(timerFrame.background,alarmFrame.background);assert.equal(timerFrame.border,alarmFrame.border);
+  for(const g of geometry) assert(g.top>=timerFrame.top-.1 && g.bottom<=timerFrame.bottom+.1,`neighbor halves must stay inside timer frame: ${JSON.stringify({g,timerFrame})}`);
   assert.deepEqual(geometry.map(g=>g.text),[['999','00','01'],['59','00','01'],['59','00','01']]);assert.deepEqual(geometry.map(g=>g.max),['999','59','59']);
+  // Keep the full three-wheel frame reachable in a narrower-than-usual HUD.
+  const narrow=await page.evaluate(()=>{const scroll=document.querySelector('.clock-wheel-scroll');scroll.style.width='30mm';scroll.scrollLeft=scroll.scrollWidth;const r=scroll.getBoundingClientRect(),last=document.getElementById('timerSecondWheel').getBoundingClientRect();return {client:scroll.clientWidth,total:scroll.scrollWidth,left:scroll.scrollLeft,right:r.right,lastRight:last.right};});
+  assert(narrow.total>narrow.client && narrow.left>0 && narrow.lastRight<=narrow.right+.1,JSON.stringify(narrow));
+  await page.$eval('.clock-wheel-scroll',e=>{e.style.width='';e.scrollLeft=0});
   await swipe('#timerHourWheel',160,135,500);assert.equal(Number(await page.$eval('#timerHours',e=>e.value)),alarmSlow,'slow swipe matches alarm');
   // Shared long-drag backtracking and cancellation do not lose a draft value.
   const before=await page.$eval('#timerHours',e=>Number(e.value));await swipe('#timerHourWheel',200,120,500,true);assert.equal(await page.$eval('#timerHours',e=>Number(e.value)),before);

@@ -750,7 +750,7 @@ public class ClockActivity extends SwipeBackActivity {
         addTimeAction(timerRow,timerPlay);
         addTimeAction(timerRow,alarmOption(R.drawable.ic_clock_action_stop,"Batalkan timer",()->{ClockAlarms.cancelTimer(this); ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(2000000); updateLive();}));
         addSpace(content,8);
-        FrameLayout frame=new FrameLayout(this); View band=new View(this); soft(band,ui.control,true,true); frame.addView(band,new FrameLayout.LayoutParams(-1,dp(48),Gravity.CENTER));
+        FrameLayout frame=new FrameLayout(this); View band=new View(this); soft(band,ui.control,true,true); frame.addView(band,new FrameLayout.LayoutParams(-1,dp(88),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
         timerHours=new AlarmTimeWheel(this,999,draftValue(timerDraft[0],999),"Jam timer",ui.ink,doto);
         timerMinutes=new AlarmTimeWheel(this,59,draftValue(timerDraft[1],59),"Menit timer",ui.ink,doto);
