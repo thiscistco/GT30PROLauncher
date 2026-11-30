@@ -15,8 +15,8 @@ ANDROID_JAR="${ANDROID_JAR:-$TC/android-platforms/android-35/android.jar}"
 APKSIGN_LIB="${APKSIGN_LIB:-$TC/npm/apk_sign_ts-1.0.1}"
 
 PKG="com.gt30pro.launcher"
-VERSION_NAME="0.1.278"
-VERSION_CODE=279
+VERSION_NAME="0.1.279"
+VERSION_CODE=280
 MIN_SDK=26
 TARGET_SDK=35
 
@@ -30,6 +30,11 @@ done
 rm -rf "$BUILD"
 mkdir -p "$BUILD/gen" "$BUILD/classes" "$BUILD/dex" "$BUILD/compiled" "$DIST"
 
+echo "==> Menyiapkan aset Editor Kebun"
+mkdir -p "$BUILD/assets"
+cp -a "$ROOT/app/src/main/assets/." "$BUILD/assets/"
+python3 "$ROOT/tools/prepare_farm_assets.py" "$BUILD/assets"
+
 echo "==> [1/7] aapt2 compile resources"
 "$AAPT2" compile --dir "$ROOT/app/src/main/res" -o "$BUILD/compiled/res.zip"
 
@@ -40,7 +45,7 @@ sed "s#<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">#<
   -I "$ANDROID_JAR" \
   --manifest "$BUILD/AndroidManifest.xml" \
   -R "$BUILD/compiled/res.zip" \
-  -A "$ROOT/app/src/main/assets" \
+  -A "$BUILD/assets" \
   --java "$BUILD/gen" \
   --min-sdk-version $MIN_SDK --target-sdk-version $TARGET_SDK \
   --version-code $VERSION_CODE --version-name "$VERSION_NAME" \
@@ -107,7 +112,7 @@ data = open(apk, 'rb').read()
 print("  APK Sig Block 42 (v2/v3):", "OK" if b'APK Sig Block 42' in data else "TIDAK ADA")
 with zipfile.ZipFile(apk) as z:
     names = z.namelist()
-    checks = ['classes.dex', 'AndroidManifest.xml', 'resources.arsc', 'META-INF/MANIFEST.MF', 'assets/wallpaper_gt30pro.png', 'assets/wallpaper_amber_glow.png', 'assets/circuit_paths.json']
+    checks = ['classes.dex', 'AndroidManifest.xml', 'resources.arsc', 'META-INF/MANIFEST.MF', 'assets/wallpaper_gt30pro.png', 'assets/wallpaper_amber_glow.png', 'assets/circuit_paths.json', 'assets/farm/index.html', 'assets/farm/farm-editor.js']
     for f in checks:
         print("  %-32s %s" % (f + ":", "OK" if f in names else "HILANG"))
     sigs = [n for n in names if n.startswith('META-INF/') and n.rsplit('.', 1)[-1] in ('RSA', 'DSA', 'EC')]

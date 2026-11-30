@@ -67,7 +67,8 @@ public class SuperAppActivity extends SwipeBackActivity {
         weatherView.setOnClickListener(v -> startActivity(new Intent(this, WeatherActivity.class)));
         addModule(container, R.drawable.ic_module_timetable, "Jadwal Mengajar", TimeTableActivity.class);
         addModule(container, R.drawable.ic_module_notes, "Catatan", NotesActivity.class);
-        String[] ids={"clock","calendar","weather","timetable","notes"};
+        addModule(container, R.drawable.ic_module_farm, "Editor Kebun", FarmEditorActivity.class);
+        String[] ids={"clock","calendar","weather","timetable","notes","farm"};
         for (int i=0;i<ids.length;i++) container.getChildAt(i).setTag(ids[i]);
         setupReordering(container);
         container.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {

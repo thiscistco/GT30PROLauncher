@@ -6,7 +6,7 @@ import java.util.List;
 
 /** Validate persisted order, discard duplicates/unknowns, append newly added modules. */
 final class ModuleOrder {
-    static final List<String> DEFAULT=Arrays.asList("clock","calendar","weather","timetable","notes");
+    static final List<String> DEFAULT=Arrays.asList("clock","calendar","weather","timetable","notes","farm");
     static ArrayList<String> parse(String saved) {
         return parse(saved,new ArrayList<String>());
     }
