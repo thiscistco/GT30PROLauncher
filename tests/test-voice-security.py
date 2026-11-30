@@ -20,7 +20,7 @@ assert 'requestPermissions' in ctl and 'areNotificationsEnabled()' in ctl and 'v
 assert 'lock==null || lock.isDeviceLocked()' in ctl
 assert 'foregroundUnlocked(this)' in svc and 'CalendarVoiceSummary.summarize' in svc
 assert svc.index('foregroundUnlocked(this)') < svc.index('CalendarVoiceSummary.summarize')
-assert 'if(matches!=null && !matches.isEmpty() && handle(matches.get(0))) return' in svc
+assert 'if(matches!=null && !matches.isEmpty() && handle(matches.get(0)))' in svc
 assert '!replies.isBusy()' in svc and 'replies.close()' in svc and 'replies.cancel()' in svc
 assert 'Buka launcher saat perangkat tidak terkunci, lalu tanyakan lagi.' in svc
 replies=(java/'VoiceReplies.java').read_text()

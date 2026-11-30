@@ -766,6 +766,7 @@ public class CalendarActivity extends SwipeBackActivity {
     private void addEvent() {
         AlertDialog.Builder builder=dialog(); android.content.Context ctx=builder.getContext();
         LinearLayout form = new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL); form.setPadding(dp(20), dp(8), dp(20), dp(8));
+        VoiceController.addDialogVoiceRow(this,form);
         EditText title = new EditText(ctx); title.setTypeface(doto); title.setSingleLine(true); title.setHint("Nama acara"); title.setContentDescription("Nama acara");
         title.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)}); new AppUi(this).soft(title,cardColor,true); title.setTextColor(ink); title.setHintTextColor(muted); title.setPadding(dp(12),dp(8),dp(12),dp(8)); formRow(form,"Nama acara",title);
         String[] types={"Pribadi","Pekerjaan","Keluarga","Lainnya"}; Spinner type=choices(ctx,types); type.setContentDescription("Jenis acara"); formRow(form,"Jenis acara",type);

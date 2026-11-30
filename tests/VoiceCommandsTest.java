@@ -22,6 +22,15 @@ public class VoiceCommandsTest {
         eq(null,VoiceCommands.body(VoiceCommands.COMMAND,"yoga kalender"));
         eq(null,VoiceCommands.body(VoiceCommands.COMMAND,"ketik kalender"));
         eq(null,VoiceCommands.body(VoiceCommands.TYPING,"yo buka timer"));
+        for (String prefix : new String[]{"ketik","type","input","masukkan"}) {
+            eq("Rapat Kelas",VoiceCommands.body(VoiceCommands.TYPING,prefix+": Rapat Kelas"));
+            eq(VoiceCommands.TYPING,VoiceCommands.resolve(VoiceCommands.COMBINED,prefix+" Rapat Kelas"));
+            eq(null,VoiceCommands.body(VoiceCommands.TYPING,prefix+"lah rapat"));
+        }
+        eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"yo hari ini"));
+        eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"kalender ada acara minggu ini"));
+        eq(VoiceCommands.OFF,VoiceCommands.resolve(VoiceCommands.COMBINED,"rapat kelas"));
+        eq(VoiceCommands.TYPING,VoiceCommands.resolve(VoiceCommands.COMBINED,"ketik yo hari ini"));
         eq("Halo dunia",VoiceCommands.body(VoiceCommands.TYPING,"Ketik: Halo dunia"));
         eq(null,VoiceCommands.body(VoiceCommands.TYPING,"ketikan sesuatu"));
         eq("calendar",VoiceCommands.command("Buka KALENDER."));

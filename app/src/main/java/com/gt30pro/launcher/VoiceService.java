@@ -19,7 +19,7 @@ import java.util.ArrayList;
 
 /** Best effort recognition: Android and the selected speech provider may suspend it. */
 public final class VoiceService extends Service {
-    static final String ACTION_START="com.gt30pro.launcher.VOICE_START", ACTION_STOP="com.gt30pro.launcher.VOICE_STOP";
+    static final String ACTION_START="com.gt30pro.launcher.VOICE_START", ACTION_STOP="com.gt30pro.launcher.VOICE_STOP", ACTION_FINISH="com.gt30pro.launcher.VOICE_FINISH";
     static volatile int mode=VoiceCommands.OFF;
     private static final String CHANNEL="voice_listening", ALERTS="voice_alerts";
     private static final int ID=731, ALERT_ID=732, OPEN_ID=733;
@@ -27,7 +27,9 @@ public final class VoiceService extends Service {
     private SpeechRecognizer recognizer;
     private int failures=0, generation=0;
     private Runnable watchdog;
+    private final Runnable finishTimeout=this::stopSelf;
     private long lastRmsAt;
+    private boolean listeningNow, finishing;
     private final Runnable resetRms=VoiceController::resetWave;
     private NotificationManager notifications;
     private VoiceReplies replies;
@@ -45,7 +47,7 @@ public final class VoiceService extends Service {
         return PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     }
     private Notification listening() {
-        String name=mode==VoiceCommands.COMMAND ? "Perintah · yo / kalender / set" : "Mengetik · ucapkan ketik";
+        String name=mode==VoiceCommands.COMBINED ? "Perintah dan dikte · yo / ketik" : mode==VoiceCommands.COMMAND ? "Perintah · yo / kalender / set" : "Mengetik · ucapkan ketik";
         return new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_voice_mic)
                 .setContentTitle("Mikrofon aktif: " + name).setContentText("Ketuk untuk membuka launcher; hentikan bila selesai.")
                 .setContentIntent(homeIntent()).setOngoing(true).setOnlyAlertOnce(true)
@@ -53,10 +55,19 @@ public final class VoiceService extends Service {
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if (intent==null || ACTION_STOP.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
+        if (ACTION_FINISH.equals(intent.getAction())) {
+            finishing=true; VoiceController.resetWave();
+            if (replies.isBusy()) return START_NOT_STICKY;
+            handler.removeCallbacksAndMessages(null);
+            if (listeningNow && recognizer!=null) {
+                try { recognizer.stopListening(); handler.postDelayed(finishTimeout,3000); } catch(RuntimeException ex) { stopSelf(); }
+            } else stopSelf();
+            return START_NOT_STICKY;
+        }
         if (!ACTION_START.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
         int requested=intent.getIntExtra("mode",VoiceCommands.OFF);
-        if (requested!=VoiceCommands.COMMAND && requested!=VoiceCommands.TYPING) { stopSelf(); return START_NOT_STICKY; }
-        mode=requested;
+        if (requested!=VoiceCommands.COMMAND && requested!=VoiceCommands.TYPING && requested!=VoiceCommands.COMBINED) { stopSelf(); return START_NOT_STICKY; }
+        VoiceController.clearTranscript(); mode=requested; finishing=false;
         try {
             if (Build.VERSION.SDK_INT>=29) startForeground(ID,listening(),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(ID,listening());
@@ -84,11 +95,16 @@ public final class VoiceService extends Service {
                 }
                 public void onBufferReceived(byte[] b) { }
                 public void onEndOfSpeech() { if(session==generation) { handler.removeCallbacks(resetRms); VoiceController.resetWave(); } }
-                public void onPartialResults(Bundle b) { }
+                public void onPartialResults(Bundle b) {
+                    if(session!=generation || mode==VoiceCommands.OFF || finishing || b==null) return;
+                    ArrayList<String> matches=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if(matches!=null && !matches.isEmpty()) VoiceController.showTranscript(matches.get(0));
+                }
                 public void onEvent(int event, Bundle b) { }
                 public void onError(int error) {
                     if (session!=generation || mode==VoiceCommands.OFF || replies.isBusy()) return;
-                    clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave();
+                    listeningNow=false; clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave();
+                    if(finishing) { stopSelf(); return; }
                     if (error==SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS || error==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE || error==SpeechRecognizer.ERROR_CLIENT) {
                         fail("Pengenalan suara berhenti. Periksa izin, bahasa, dan layanan suara."); return;
                     }
@@ -99,9 +115,11 @@ public final class VoiceService extends Service {
                 }
                 public void onResults(Bundle result) {
                     if (session!=generation || mode==VoiceCommands.OFF || replies.isBusy()) return;
-                    clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave(); failures=0;
+                    listeningNow=false; clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave(); failures=0;
                     ArrayList<String> matches=result==null ? null : result.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                    if(matches!=null && !matches.isEmpty() && handle(matches.get(0))) return;
+                    if(matches!=null && !matches.isEmpty()) VoiceController.showTranscript(matches.get(0));
+                    if(matches!=null && !matches.isEmpty() && handle(matches.get(0))) { if(finishing) handler.removeCallbacks(finishTimeout); return; }
+                    if(finishing) { stopSelf(); return; }
                     if(mode!=VoiceCommands.OFF && !replies.isBusy()) retry(session,500);
                 }
             });
@@ -114,10 +132,10 @@ public final class VoiceService extends Service {
         Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE,"id-ID")
-                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,false)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true)
                 .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1);
         try {
-            recognizer.startListening(i);
+            recognizer.startListening(i); listeningNow=true;
             clearWatchdog();
             final int session=generation;
             watchdog=() -> {
@@ -131,10 +149,11 @@ public final class VoiceService extends Service {
     private void retry(int session,long delay) { handler.postDelayed(() -> { if(session==generation) listen(); },delay); }
     /** Returns true when a spoken reply owns the next recognizer restart. */
     private boolean handle(String spoken) {
-        String body=VoiceCommands.body(mode,spoken);
+        int spokenMode=VoiceCommands.resolve(mode,spoken);
+        String body=VoiceCommands.body(spokenMode,spoken);
         if(body==null) return false;
-        String action=mode==VoiceCommands.COMMAND ? VoiceCommands.command(body) : "";
-        if(mode==VoiceCommands.COMMAND && "stop".equals(action)) { stopSelf(); return false; }
+        String action=spokenMode==VoiceCommands.COMMAND ? VoiceCommands.command(body) : "";
+        if(spokenMode==VoiceCommands.COMMAND && "stop".equals(action)) { stopSelf(); return false; }
         if("calendar_week".equals(action)) {
             if (!VoiceController.foregroundUnlocked(this)) {
                 Intent target=VoiceController.destination(this,"calendar");
@@ -149,16 +168,16 @@ public final class VoiceService extends Service {
                 String json=getSharedPreferences("launcher_calendar",MODE_PRIVATE).getString("events_v1","[]");
                 String answer=CalendarVoiceSummary.summarize(new org.json.JSONArray(json),java.time.LocalDate.now());
                 final int session=generation;
-                replies.speak(answer,() -> { if(session==generation && mode!=VoiceCommands.OFF) retry(session,500); });
+                replies.speak(answer,() -> { if(session==generation && mode!=VoiceCommands.OFF) { if(finishing) stopSelf(); else retry(session,500); } });
             } catch(Exception e) {
                 final int session=generation;
                 replies.speak("Data kalender tidak dapat dibaca. Silakan buka kalender dan periksa data.",
-                        () -> { if(session==generation && mode!=VoiceCommands.OFF) retry(session,500); });
+                        () -> { if(session==generation && mode!=VoiceCommands.OFF) { if(finishing) stopSelf(); else retry(session,500); } });
             }
             return true;
         }
-        if(VoiceController.deliver(mode,spoken)) return false;
-        if(mode==VoiceCommands.COMMAND) {
+        if(VoiceController.deliver(spokenMode,spoken)) return false;
+        if(spokenMode==VoiceCommands.COMMAND) {
             Intent target=VoiceController.destination(this,VoiceCommands.command(body));
             if(target!=null) {
                 PendingIntent open=PendingIntent.getActivity(this,1,target,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -175,7 +194,9 @@ public final class VoiceService extends Service {
         stopSelf();
     }
     @Override public void onDestroy() {
-        mode=VoiceCommands.OFF; VoiceController.resetWave(); VoiceController.refreshButtons(); generation++; replies.close(); handler.removeCallbacksAndMessages(null);
+        boolean showFinal=finishing; mode=VoiceCommands.OFF; listeningNow=false; finishing=false;
+        if(showFinal) VoiceController.showFinalTranscript(); else VoiceController.clearTranscript();
+        VoiceController.resetWave(); VoiceController.refreshButtons(); generation++; replies.close(); handler.removeCallbacksAndMessages(null);
         if(recognizer!=null) { recognizer.destroy(); recognizer=null; }
         notifications.cancel(OPEN_ID); super.onDestroy();
     }

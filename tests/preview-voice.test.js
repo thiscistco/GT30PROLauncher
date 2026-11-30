@@ -10,22 +10,22 @@ assert.match(html,/\.home-voice \{[^}]*color:#ffcd6a/);
 assert.equal((html.match(/class="home-voice-bar"/g)||[]).length,5);
 assert.match(html,/prefers-reduced-motion: reduce\) \{ \.home-voice\.voice-demo \.home-voice-bar \{ animation:none;/);
 assert.match(html,/assets\/voice-command\.svg\?v=3/);
-assert.match(html,/<script src="voice-preview\.js\?v=2"><\/script>/);
+assert.match(html,/<script src="voice-preview\.js\?v=3"><\/script>/);
 assert(!/SpeechRecognition|getUserMedia|webkitSpeechRecognition/.test(js));
-let handler,observers=[];
-let classes=new Set(),timer;
-let button={hidden:false,classList:{add(v){classes.add(v);},remove(v){classes.delete(v);}},addEventListener(type,fn){assert.equal(type,'click');handler=fn;}};
+let handlers={},observers=[];
+let classes=new Set(), timers=[];
+let button={hidden:false,classList:{add(v){classes.add(v);},remove(v){classes.delete(v);}},setAttribute(){},addEventListener(type,fn){handlers[type]=fn;}};
 let status={textContent:''};
 let ids=['drawerPage','superPage','clockPage','calendarPage','weatherPage','timetablePage','notesPage','pathDraw'];
 let pages=Object.fromEntries(ids.map(id=>[id,{hidden:true}]));
 let elements={homeVoice:button,voicePreviewStatus:status,...pages};
 class Observer { constructor(fn){this.fn=fn;} observe(el,options){assert.deepEqual(Array.from(options.attributeFilter),['hidden']); observers.push([el,this.fn]);} }
-vm.runInNewContext(js,{document:{getElementById(id){return elements[id];}},MutationObserver:Observer,setTimeout(fn,delay){assert.equal(delay,2400);timer=fn;return 1;},clearTimeout(){}});
-assert.equal(button.hidden,false); handler(); assert.match(status.textContent,/Simulasi animasi saja/); assert.match(status.textContent,/preview tidak mengakses mikrofon/);
-assert(classes.has('voice-demo')); timer(); assert(!classes.has('voice-demo'));
-assert.match(status.textContent,/ketuk ikon untuk perintah suara/);
+vm.runInNewContext(js,{document:{getElementById(id){return elements[id];}},MutationObserver:Observer,setTimeout(fn,delay){assert.equal(delay,500);timers.push(fn);return 1;},clearTimeout(){}});
+assert.equal(button.hidden,false); handlers.click(); assert.match(status.textContent,/Simulasi saja/); assert.match(status.textContent,/preview tidak mengakses mikrofon/);
+assert(classes.has('voice-demo')); handlers.click(); assert(!classes.has('voice-demo'));
+handlers.pointerdown({button:0,pointerId:1}); timers.pop()(); assert(classes.has('voice-demo')); handlers.pointerup({type:'pointerup'}); assert(!classes.has('voice-demo'));
 for (const page of Object.values(pages)) {
   page.hidden=false; observers.find(([el])=>el===page)[1](); assert.equal(button.hidden,true);
   page.hidden=true; observers.find(([el])=>el===page)[1](); assert.equal(button.hidden,false);
 }
-console.log('Voice preview: icon without glass, page focus, no microphone and explanatory click: OK');
+console.log('Voice preview: simulated click, hold, page focus and no microphone OK');

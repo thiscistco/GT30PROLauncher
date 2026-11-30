@@ -4,17 +4,27 @@ import java.util.Locale;
 
 /** Narrow, explicit Indonesian voice grammar; never executes arbitrary text. */
 final class VoiceCommands {
-    static final int OFF=0, COMMAND=1, TYPING=2;
+    static final int OFF=0, COMMAND=1, TYPING=2, COMBINED=3;
     static String body(int mode, String speech) {
         if (speech == null) return null;
         String value = speech.trim();
         String lower = value.toLowerCase(new Locale("id", "ID"));
         if (mode==COMMAND && (hasWord(lower,"kalender") || hasWord(lower,"set"))) return value;
-        String prefix = mode == COMMAND ? "yo" : mode == TYPING ? "ketik" : "";
-        if (prefix.isEmpty() || !hasWord(lower,prefix)) return null;
+        String prefix = "";
+        if (mode==COMMAND && hasWord(lower,"yo")) prefix="yo";
+        if (mode==TYPING) for (String candidate : new String[]{"ketik","type","input","masukkan"}) {
+            if (hasWord(lower,candidate)) { prefix=candidate; break; }
+        }
+        if (prefix.isEmpty()) return null;
         int n=prefix.length();
         while (n<value.length() && (Character.isWhitespace(value.charAt(n)) || value.charAt(n)==',' || value.charAt(n)==':')) n++;
         return value.substring(n).trim();
+    }
+    static int resolve(int mode,String speech) {
+        if (mode!=COMBINED) return mode;
+        if (body(TYPING,speech)!=null) return TYPING;
+        if (body(COMMAND,speech)!=null) return COMMAND;
+        return OFF;
     }
     private static boolean hasWord(String value,String word) {
         if (!value.startsWith(word)) return false;

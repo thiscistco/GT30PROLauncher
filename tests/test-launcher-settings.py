@@ -8,7 +8,7 @@ assert settings is not None and settings.get(a+'exported')=='false'
 for item in ('Settings.ACTION_HOME_SETTINGS','Settings.ACTION_APPLICATION_DETAILS_SETTINGS','com.android.settings.TTS_SETTINGS','VoiceController.start(this,VoiceCommands.COMMAND)','VoiceController.start(this,VoiceCommands.TYPING)','VoiceController.stop(this)','Pengenalan khusus suara Anda belum tersedia','Runtime AI belum terintegrasi'):
     assert item in activity, item
 assert 'LauncherSettingsActivity.class' in superapp
-assert 'mode==VoiceCommands.COMMAND && "stop".equals(action)' in svc and 'stopSelf();' in svc
+assert 'spokenMode==VoiceCommands.COMMAND && "stop".equals(action)' in svc and 'stopSelf();' in svc
 assert 'case "super": target=SuperAppActivity.class' in ctl
 assert 'mode==VoiceCommands.TYPING) { insert(a,body)' in ctl
 print('Settings: real Android entry points, explicit unavailable capabilities, command stop and Super App routing OK')

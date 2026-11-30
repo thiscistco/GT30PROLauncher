@@ -189,6 +189,7 @@ public class MainActivity extends BottomSwipeActivity {
         int micSize=Math.round(48*getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams micParams=new FrameLayout.LayoutParams(micSize,micSize,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         mic.setElevation(4f*getResources().getDisplayMetrics().density); micRoot.addView(mic,micParams);
+        VoiceController.attachTranscript(this,micRoot,mic);
 
         ImageView wallpaper = findViewById(R.id.wallpaper);
         wallpaper.setImageBitmap(Wallpapers.load(this));

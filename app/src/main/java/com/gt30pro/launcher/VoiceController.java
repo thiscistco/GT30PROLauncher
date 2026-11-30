@@ -10,6 +10,11 @@ import android.os.Build;
 import android.text.Editable;
 import android.text.InputType;
 import android.view.View;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -26,14 +31,22 @@ final class VoiceController {
     private static WeakReference<BottomSwipeActivity> dialogOwner=new WeakReference<>(null);
     private static int pendingMode=VoiceCommands.OFF;
     private static int wavePhase;
+    private static boolean startingCombined;
+    private static WeakReference<BottomSwipeActivity> heldOwner=new WeakReference<>(null);
+    private static final WeakHashMap<TextView,Boolean> transcripts=new WeakHashMap<>();
+    private static String transcript="";
+    private static boolean finalVisible;
+    private static int transcriptGeneration;
     // Weak keys avoid retaining destroyed pages or calendar headers after re-rendering.
     private static final WeakHashMap<ImageButton,Integer> buttons=new WeakHashMap<>();
     static void resume(BottomSwipeActivity activity) {
         active=new WeakReference<>(activity);
         if(dialogOwner.get()!=activity) { dialog.clear(); dialogOwner.clear(); }
+        updateTranscripts();
     }
     static void pause(BottomSwipeActivity activity) {
-        if (active.get()==activity) { active.clear(); resetWave(); }
+        if (heldOwner.get()==activity) { heldOwner.clear(); stop(activity); }
+        if (active.get()==activity) { active.clear(); clearTranscript(); resetWave(); }
     }
     static void watchDialog(BottomSwipeActivity activity, Dialog value) {
         dialogOwner=new WeakReference<>(activity); dialog=new WeakReference<>(value);
@@ -45,8 +58,42 @@ final class VoiceController {
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int padding=Math.round(12*a.getResources().getDisplayMetrics().density);
         b.setPadding(padding,padding,padding,padding);
-        b.setOnClickListener(v -> toggle(a,VoiceCommands.COMMAND));
-        b.setOnLongClickListener(v -> { menu(a); return true; });
+        if (a instanceof FarmEditorActivity) {
+            b.setOnClickListener(v -> toggle(a,VoiceCommands.COMMAND));
+            b.setOnLongClickListener(v -> { menu(a); return true; });
+        } else {
+            b.setOnClickListener(v -> { if(VoiceService.mode!=VoiceCommands.OFF || startingCombined) stop(a); else { startingCombined=true; start(a,VoiceCommands.COMBINED); } });
+            final boolean[] held={false}, inside={false}, owned={false};
+            Runnable begin=() -> {
+                if(!inside[0]) return;
+                held[0]=true;
+                if(VoiceService.mode==VoiceCommands.OFF && !startingCombined) {
+                    if (!readyForHold(a)) { Toast.makeText(a,"Ketuk tombol sekali untuk memberikan izin, lalu tahan kembali.",Toast.LENGTH_LONG).show(); return; }
+                    owned[0]=true; heldOwner=new WeakReference<>(a); startingCombined=true; start(a,VoiceCommands.COMBINED);
+                }
+            };
+            b.setOnTouchListener((v,event) -> {
+                switch(event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        inside[0]=true; held[0]=false; owned[0]=false; b.setPressed(true);
+                        b.postDelayed(begin,ViewConfiguration.getLongPressTimeout()); return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float slop=ViewConfiguration.get(a).getScaledTouchSlop();
+                        if(event.getX() < -slop || event.getY() < -slop || event.getX()>b.getWidth()+slop || event.getY()>b.getHeight()+slop) {
+                            inside[0]=false; b.removeCallbacks(begin); b.setPressed(false);
+                            if(owned[0]) { owned[0]=false; if(heldOwner.get()==a) { heldOwner.clear(); stop(a); } }
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        b.removeCallbacks(begin); b.setPressed(false);
+                        if(owned[0]) { owned[0]=false; if(heldOwner.get()==a) { heldOwner.clear(); if(event.getActionMasked()==MotionEvent.ACTION_UP && inside[0]) finishHold(a); else stop(a); } }
+                        else if(event.getActionMasked()==MotionEvent.ACTION_UP && inside[0] && !held[0]) b.performClick();
+                        inside[0]=false; return true;
+                }
+                return true;
+            });
+        }
         setButtonColor(b,color); return b;
     }
     /** One floating control on each launcher-owned page; home retains its original icon. */
@@ -61,6 +108,7 @@ final class VoiceController {
         params.rightMargin=margin; params.bottomMargin=margin;
         // Added last in the content frame; the drawable supplies its only shadow.
         content.addView(button,params);
+        if (!(a instanceof FarmEditorActivity)) attachTranscript(a,content,button);
         // Match preview CSS pixels to the actual width of the home design, across densities.
         Runnable updatePosition=() -> {
             if(content.getWidth()<=0) return;
@@ -74,6 +122,7 @@ final class VoiceController {
     }
     static void setButtonColor(ImageButton b,int color) { buttons.put(b,color); updateButton(b,color); }
     static void refreshButtons() {
+        startingCombined=false; updateTranscripts();
         for (java.util.Map.Entry<ImageButton,Integer> entry : buttons.entrySet()) updateButton(entry.getKey(),entry.getValue());
     }
     static void voiceLevel(float rms) {
@@ -92,7 +141,7 @@ final class VoiceController {
         int mode=VoiceService.mode;
         boolean lightInk=android.graphics.Color.red(color)+android.graphics.Color.green(color)+android.graphics.Color.blue(color)>420;
         boolean home=b.getContext() instanceof MainActivity;
-        int tint=home ? color : mode==VoiceCommands.COMMAND ? (lightInk ? 0xFFFFB000 : 0xFF9F3D12)
+        int tint=home ? color : (mode==VoiceCommands.COMMAND || mode==VoiceCommands.COMBINED) ? (lightInk ? 0xFFFFB000 : 0xFF9F3D12)
                 : mode==VoiceCommands.TYPING ? (lightInk ? 0xFFFF625A : 0xFFA92A1D) : color;
         b.setColorFilter(tint);
         boolean clock=b.getContext() instanceof ClockActivity;
@@ -107,11 +156,11 @@ final class VoiceController {
                 ui.softGradient(b,colors,18);
             } else ui.soft(b,ui.control,false,36);
         }
-        b.setSelected(mode==VoiceCommands.COMMAND);
-        String label=mode==VoiceCommands.COMMAND ? "Hentikan perintah suara" : "Aktifkan perintah suara";
+        b.setSelected(mode!=VoiceCommands.OFF);
+        String label=mode!=VoiceCommands.OFF ? "Hentikan suara" : "Aktifkan suara";
         String state=mode==VoiceCommands.TYPING ? ". Mode mengetik aktif" : "";
-        b.setContentDescription(label+state+". Tekan lama untuk pilihan suara");
-        b.setTooltipText(label+" · tekan lama untuk pilihan suara");
+        b.setContentDescription(label+state+(b.getContext() instanceof FarmEditorActivity ? ". Tekan lama untuk pilihan suara" : ". Ketuk untuk mengunci; tahan untuk berbicara"));
+        b.setTooltipText(label);
     }
     private static AlertDialog.Builder voiceDialog(BottomSwipeActivity a) {
         return a instanceof MainActivity ? new AlertDialog.Builder(a) : new AppUi(a).dialog(a);
@@ -129,6 +178,7 @@ final class VoiceController {
     }
     static void start(BottomSwipeActivity a, int mode) {
         if (!a.getSharedPreferences("voice_consent",Context.MODE_PRIVATE).getBoolean("accepted",false)) {
+            startingCombined=false;
             voiceDialog(a).setTitle("Aktifkan mikrofon?")
                 .setMessage("Mikrofon akan mendengarkan berulang kali, termasuk di latar belakang, sampai dihentikan atau Android menghentikannya. Suara dapat dikirim ke penyedia pengenalan suara perangkat. Notifikasi berisi tombol Hentikan. Dikte hanya di kolom launcher dan aplikasi bawaannya. Pengenalan pemilik belum tersedia: suara orang lain juga dapat menjalankan perintah.")
                 .setNegativeButton("Batal",null).setPositiveButton("Lanjutkan",(d,w) -> {
@@ -139,7 +189,7 @@ final class VoiceController {
         boolean audio=a.checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED;
         boolean notification=Build.VERSION.SDK_INT<33 || a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED;
         if (!audio || !notification) {
-            pendingMode=mode;
+            startingCombined=false; pendingMode=mode;
             if (Build.VERSION.SDK_INT>=33 && !notification && !audio) a.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO,Manifest.permission.POST_NOTIFICATIONS},AUDIO_PERMISSION);
             else a.requestPermissions(new String[]{audio ? Manifest.permission.POST_NOTIFICATIONS : Manifest.permission.RECORD_AUDIO},AUDIO_PERMISSION);
             return;
@@ -147,12 +197,12 @@ final class VoiceController {
         android.app.NotificationManager nm=(android.app.NotificationManager)a.getSystemService(Context.NOTIFICATION_SERVICE);
         android.app.NotificationChannel channel=nm.getNotificationChannel("voice_listening");
         if (!nm.areNotificationsEnabled() || (channel!=null && channel.getImportance()==android.app.NotificationManager.IMPORTANCE_NONE)) {
-            Toast.makeText(a,"Aktifkan notifikasi launcher di setelan agar tombol Hentikan tersedia.",Toast.LENGTH_LONG).show(); return;
+            startingCombined=false; Toast.makeText(a,"Aktifkan notifikasi launcher di setelan agar tombol Hentikan tersedia.",Toast.LENGTH_LONG).show(); return;
         }
         try {
             Intent i=new Intent(a,VoiceService.class).setAction(VoiceService.ACTION_START).putExtra("mode",mode);
             a.startForegroundService(i);
-        } catch (RuntimeException e) { Toast.makeText(a,"Suara tidak dapat dimulai. Coba saat launcher terbuka.",Toast.LENGTH_LONG).show(); }
+        } catch (RuntimeException e) { startingCombined=false; Toast.makeText(a,"Suara tidak dapat dimulai. Coba saat launcher terbuka.",Toast.LENGTH_LONG).show(); }
     }
     static void permissionResult(BottomSwipeActivity a, int requestCode) {
         if (requestCode!=AUDIO_PERMISSION) return;
@@ -162,7 +212,67 @@ final class VoiceController {
         if (requested!=VoiceCommands.OFF && audio && notification) start(a,requested);
         else Toast.makeText(a,"Izin mikrofon dan notifikasi diperlukan. Aktifkan di setelan aplikasi.",Toast.LENGTH_LONG).show();
     }
-    static void stop(Context c) { c.stopService(new Intent(c,VoiceService.class)); }
+    static void stop(Context c) { startingCombined=false; clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
+    private static void finishHold(Context c) {
+        startingCombined=false;
+        try { c.startService(new Intent(c,VoiceService.class).setAction(VoiceService.ACTION_FINISH)); }
+        catch(RuntimeException ex) { stop(c); }
+    }
+    private static boolean readyForHold(BottomSwipeActivity a) {
+        return a.getSharedPreferences("voice_consent",Context.MODE_PRIVATE).getBoolean("accepted",false)
+            && a.checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED
+            && (Build.VERSION.SDK_INT<33 || a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED);
+    }
+    private static TextView transcriptView(Context context) {
+        TextView t=new TextView(context); AppUi ui=new AppUi(context);
+        t.setTextColor(ui.ink); t.setTextSize(13); t.setPadding(ui.dp(context,12),ui.dp(context,8),ui.dp(context,12),ui.dp(context,8));
+        t.setMaxLines(3); t.setEllipsize(android.text.TextUtils.TruncateAt.END); ui.soft(t,ui.control,false,12);
+        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        t.setVisibility(View.GONE); transcripts.put(t,Boolean.TRUE); return t;
+    }
+    static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
+        TextView text=transcriptView(a); text.setElevation(8*a.getResources().getDisplayMetrics().density);
+        root.addView(text,new FrameLayout.LayoutParams(1,-2));
+        Runnable position=() -> {
+            if(button.getWidth()==0 || root.getWidth()==0) return;
+            int[] bp=new int[2], rp=new int[2]; button.getLocationOnScreen(bp); root.getLocationOnScreen(rp);
+            int gap=Math.round(8*a.getResources().getDisplayMetrics().density), left=gap;
+            int right=bp[0]-rp[0]-gap, available=right-left;
+            if(available<=0) { text.setVisibility(View.GONE); return; }
+            FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)text.getLayoutParams();
+            int width=Math.min(available,Math.round(220*a.getResources().getDisplayMetrics().density));
+            int x=right-width, y=Math.max(0,bp[1]-rp[1]+button.getHeight()-text.getHeight());
+            if(p.width!=width || p.leftMargin!=x || p.topMargin!=y) { p.width=width; p.leftMargin=x; p.topMargin=y; text.setLayoutParams(p); }
+        };
+        root.getViewTreeObserver().addOnGlobalLayoutListener(position::run); root.post(position);
+        updateTranscripts();
+    }
+    static void addDialogVoiceRow(BottomSwipeActivity a,LinearLayout form) {
+        LinearLayout row=new LinearLayout(a); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        TextView text=transcriptView(a); text.setTag("voice_dialog_transcript"); row.addView(text,new LinearLayout.LayoutParams(0,-2,1));
+        ImageButton b=button(a,new AppUi(a).ink); int size=Math.round(48*a.getResources().getDisplayMetrics().density);
+        row.addView(b,new LinearLayout.LayoutParams(size,size)); form.addView(row); updateTranscripts();
+    }
+    static void showTranscript(String value) {
+        BottomSwipeActivity a=active.get();
+        if(a==null || !foregroundUnlocked(a)) return;
+        transcript=value==null ? "" : value.trim(); if(transcript.length()>200) transcript=transcript.substring(0,200)+"…";
+        updateTranscripts();
+    }
+    static void clearTranscript() { transcriptGeneration++; finalVisible=false; transcript=""; updateTranscripts(); }
+    static void showFinalTranscript() {
+        BottomSwipeActivity a=active.get();
+        if(transcript.isEmpty() || a==null || !foregroundUnlocked(a)) { clearTranscript(); return; }
+        finalVisible=true; final int generation=++transcriptGeneration; updateTranscripts();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if(generation==transcriptGeneration) clearTranscript(); },2000);
+    }
+    private static void updateTranscripts() {
+        BottomSwipeActivity owner=active.get();
+        for(TextView t:transcripts.keySet()) {
+            boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible);
+            t.setText(transcript.isEmpty() ? "Mendengarkan…" : transcript); t.setVisibility(show ? View.VISIBLE : "voice_dialog_transcript".equals(t.getTag()) ? View.INVISIBLE : View.GONE);
+        }
+    }
     static boolean foregroundUnlocked(Context c) {
         BottomSwipeActivity a=active.get();
         android.app.KeyguardManager lock=(android.app.KeyguardManager)c.getSystemService(Context.KEYGUARD_SERVICE);
