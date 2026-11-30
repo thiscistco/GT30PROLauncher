@@ -601,17 +601,17 @@
   .calendar-page[data-theme="dark"] { --cal-event-ring:#ffd335; --cal-selected-event:#795500; --cal-selected-observe:#6e1c13; }
   .calendar-day, .calendar-day.today, .calendar-day.selected { isolation:isolate; background:transparent; border:0; border-radius:0; }
   .calendar-day::before { content:''; position:absolute; z-index:-1; width:6.4mm; height:6.4mm; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:30%; background:var(--cal-day); }
-  .calendar-day.today::before { background:var(--cal-card); box-shadow:inset 0 0 0 .3mm var(--cal-border); }
+  .calendar-day.today::before { background:var(--cal-card); --day-ring:inset 0 0 0 .3mm var(--cal-border); }
   .calendar-day.selected::before { background:var(--cal-select); }
   .calendar-day { --ring-h:var(--cal-weekend); --ring-o:var(--cal-observe); --ring-e:var(--cal-event-ring); }
   .calendar-day.selected { --ring-h:var(--cal-selected-weekend); --ring-o:var(--cal-selected-observe); --ring-e:var(--cal-selected-event); }
-  .calendar-day.marker-holiday::before { box-shadow:inset 0 0 0 .32mm var(--ring-h); }
-  .calendar-day.marker-observance::before { box-shadow:inset 0 0 0 .32mm var(--ring-o); }
-  .calendar-day.marker-event::before { box-shadow:inset 0 0 0 .32mm var(--ring-e); }
-  .calendar-day.marker-holiday.marker-observance::before { box-shadow:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-o); }
-  .calendar-day.marker-holiday.marker-event::before { box-shadow:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-e); }
-  .calendar-day.marker-observance.marker-event::before { box-shadow:inset 0 0 0 .32mm var(--ring-o), inset 0 0 0 .64mm var(--ring-e); }
-  .calendar-day.marker-holiday.marker-observance.marker-event::before { box-shadow:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-o), inset 0 0 0 .96mm var(--ring-e); }
+  .calendar-day.marker-holiday::before { --day-ring:inset 0 0 0 .32mm var(--ring-h); }
+  .calendar-day.marker-observance::before { --day-ring:inset 0 0 0 .32mm var(--ring-o); }
+  .calendar-day.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-e); }
+  .calendar-day.marker-holiday.marker-observance::before { --day-ring:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-o); }
+  .calendar-day.marker-holiday.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-e); }
+  .calendar-day.marker-observance.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-o), inset 0 0 0 .64mm var(--ring-e); }
+  .calendar-day.marker-holiday.marker-observance.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-o), inset 0 0 0 .96mm var(--ring-e); }
   .date-led:focus-visible { outline: 1px solid #ffc477; outline-offset: 3px; }
   .clock-display { font-size: 6.5mm; text-align: center; margin: 4mm 0; color: #ffd49d; }
   .timer-inputs { display: flex; gap: 1mm; margin-bottom: 3mm; }
@@ -964,6 +964,13 @@
   /* One shared raised/pressed shadow for every owned-page button, never home. */
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage) :is(button,summary):not([hidden]):not(.calendar-entry-main) { box-shadow:var(--soft-raised); }
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage) :is(button:active,button[aria-pressed="true"],button[aria-checked="true"],button.selected,summary:active,details[open] > summary):not([hidden]):not(.calendar-entry-main) { box-shadow:var(--soft-inset); }
+  /* Dates have full-cell touch targets; the smaller raised plates leave visible gaps. */
+  #calendarPage .calendar-grid { row-gap:.8mm; }
+  #calendarPage .calendar-day, #calendarPage .calendar-day.selected,
+  #calendarPage .calendar-day:active { box-shadow:none !important; }
+  #calendarPage .calendar-day::before { width:min(6.4mm, calc(100% - 1mm)); height:6.4mm;
+    box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-raised); }
+  #calendarPage .calendar-day:active::before { box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
   #calendarPage .calendar-event:has(.calendar-entry-main:active) { box-shadow:var(--soft-inset); }
   #calendarPage :is(.calendar-icon-button,.calendar-info summary) { box-sizing:border-box; background:var(--cal-control); border:1px solid var(--cal-border); }
   #timetablePage .tt-table button.tt-time { background:var(--app-control); border-color:var(--app-border); }

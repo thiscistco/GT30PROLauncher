@@ -362,7 +362,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if (event) marks[count++] = chosen ? (dark ? 0xFF795500 : 0xFFFFD335) : (dark ? 0xFFFFD335 : 0xFF795500);
         if (count == 0 && isToday) marks[count++] = borderColor;
         Drawable[] parts = new Drawable[count + 1];
-        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,true);
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,pressed,true);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;
@@ -464,7 +464,7 @@ public class CalendarActivity extends SwipeBackActivity {
             LinearLayout week = new LinearLayout(this);
             for (int col = 0; col < 7; col++) {
                 int dayNumber = row * 7 + col - leading + 1;
-                LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, dp(44), 1);
+                LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, dp(46), 1);
                 LocalDate day = expanded ? (dayNumber < 1 || dayNumber > length ? null : monthValue.atDay(dayNumber)) : weekStart.plusDays(col);
                 if (day == null || !CalendarDates.inRange(day)) { week.addView(new View(this), cell); continue; }
                 dayNumber = day.getDayOfMonth();
@@ -483,7 +483,9 @@ public class CalendarActivity extends SwipeBackActivity {
                 dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,day.equals(actualToday),chosen,isHoliday,isObservance,has,true));
                 dayStates.addState(new int[]{},dayBackground(fill,day.equals(actualToday),chosen,isHoliday,isObservance,has,false));
                 number.setDuplicateParentStateEnabled(true); number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayStates);
-                item.addView(number, new FrameLayout.LayoutParams(dp(38), dp(38), Gravity.CENTER));
+                FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(38), Gravity.CENTER);
+                plate.leftMargin=dp(3); plate.rightMargin=dp(3);
+                item.addView(number, plate);
                 StringBuilder description = new StringBuilder(dateLabel(day));
                 for (int i = 0; i < dayHolidays.length(); i++) {
                     JSONObject event = dayHolidays.optJSONObject(i);

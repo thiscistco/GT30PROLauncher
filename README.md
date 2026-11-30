@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Kalender v0.1.282
+
+Tanggal pada kalender memiliki jarak horizontal dan vertikal serta permukaan cembung, termasuk tanggal yang dipilih. Penanda libur dan acara tetap terlihat; kalender enam baris tetap muat pada preview tanpa menggulir untuk melihat tanggal. Perilaku pada perangkat fisik masih perlu diperiksa.
+
 ## Editor Kebun v0.1.281
 
 Editor dikosongkan untuk dibuat ulang: hanya bingkai HP, layar kosong, dan lubang kamera yang tersisa. Rancangan lama di penyimpanan lokal dihapus saat preview dimuat atau Editor Kebun Android dibuka; keduanya memiliki penyimpanan terpisah. Jika gagal, peringatan ditampilkan. Berkas JSON yang sudah diekspor, cadangan, dan data di perangkat lain tidak terhapus otomatis. Belum ada fitur isometrik baru. Lihat `preview/FARM_EDITOR.md`.
