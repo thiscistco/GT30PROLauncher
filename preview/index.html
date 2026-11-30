@@ -991,9 +991,9 @@
   #calendarPage .calendar-event:has(.calendar-entry-main:active) { box-shadow:var(--soft-inset); }
   #calendarPage :is(.calendar-icon-button,.calendar-info summary) { box-sizing:border-box; background:var(--cal-control); border:1px solid var(--cal-border); }
   /* Date-sized raised surfaces inside the existing icon hit targets. */
-  #calendarPage :is(#calendarInfoOpen,#calendarExpand) { position:relative; isolation:isolate; border:0; background:transparent; box-shadow:none !important; }
-  #calendarPage :is(#calendarInfoOpen,#calendarExpand)::before { content:''; position:absolute; z-index:-1; left:50%; top:50%; transform:translate(-50%,-50%); width:6.4mm; height:6.4mm; border-radius:min(25%, 3mm); background:var(--cal-day); box-shadow:var(--soft-raised); }
-  #calendarPage :is(#calendarInfoOpen,#calendarExpand):active::before { box-shadow:var(--soft-inset); }
+  #calendarPage #calendarExpand { position:relative; isolation:isolate; border:0; background:transparent; box-shadow:none !important; }
+  #calendarPage #calendarExpand::before { content:''; position:absolute; z-index:-1; left:50%; top:50%; transform:translate(-50%,-50%); width:6.4mm; height:6.4mm; border-radius:min(25%, 3mm); background:var(--cal-day); box-shadow:var(--soft-raised); }
+  #calendarPage #calendarExpand:active::before { box-shadow:var(--soft-inset); }
 
   #timetablePage .tt-table button.tt-time { background:var(--app-control); border-color:var(--app-border); }
   /* The floating voice control uses the same light/dark shadow, preserving its shape and fill. */
@@ -2155,7 +2155,7 @@
 <script src="weather.js?v=6"></script>
 <script src="holiday-data.js?v=2"></script>
 <script src="holiday-update.js?v=1"></script>
-<script src="calendar.js?v=18"></script>
+<script src="calendar.js?v=19"></script>
 <script src="timetable.js?v=4"></script>
 <script src="circuit-editor.js?v=13"></script>
 <script>

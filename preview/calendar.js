@@ -218,7 +218,10 @@
       var kind=holidayKind(item.entry), date=label(item.date);
       return makeEntry(kind + ' · ' + date, item.entry.name, kind + '\n' + date, item.entry.type);
     }
+    var revealGeneration=0;
     function render() {
+      revealGeneration++;
+      if(grid.removeAttribute) grid.removeAttribute('aria-busy');
       if (marqueeObserver) marqueeObserver.disconnect();
       marqueeNodes=[];
       var selectedKey = dateKey(selected), todayKey = dateKey(today());
@@ -328,7 +331,44 @@
       grid.animate([{opacity:0,transform:kind===2?'translateY(-8px)':'translateX('+(kind*20)+'px)'},{opacity:1,transform:'translate(0,0)'}],{duration:220,easing:'ease-out'});
     }
     function changePeriod(delta) { selected = expanded ? shiftMonth(selected, delta) : shiftWeek(selected, delta); discardForm(); render(); animateGrid(delta); }
-    function toggleExpanded() { expanded=!expanded; closeMonthMenu(); render(); animateGrid(2); }
+    function revealMonth(oldWeek) {
+      // Keep the original week still while subsequent rows grow below it. Earlier
+      // weeks are inserted above afterwards, preserving normal chronological order.
+      var token=revealGeneration, finalNodes=Array.from(grid.children), heading=finalNodes.slice(0,7), days=finalNodes.slice(7);
+      var rows=[]; for(var i=0;i<days.length;i+=7) rows.push(days.slice(i,i+7));
+      var current=Math.floor((leadingDays(selected.year,selected.month)+selected.day-1)/7);
+      var original=oldWeek.map(function(node){var copy=node.cloneNode(true);copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');copy.setAttribute('data-calendar-staged-week','');copy.tabIndex=-1;return copy;});
+      grid.replaceChildren.apply(grid,heading.concat(original));
+      var queue=rows.slice(current+1).map(function(row){return {nodes:row,before:false};});
+      for(var p=current-1;p>=0;p--)queue.push({nodes:rows[p],before:true});
+      grid.setAttribute('aria-busy','true');
+      function finish() {
+        if(token!==revealGeneration)return;
+        grid.replaceChildren.apply(grid,finalNodes); grid.removeAttribute('aria-busy');
+      }
+      function next() {
+        if(token!==revealGeneration)return;
+        if(!queue.length){finish();return;}
+        var entry=queue.shift(), animations=[];
+        entry.nodes.forEach(function(node){
+          node.style.height='0px';node.style.overflow='hidden';node.style.opacity='0';
+          if(entry.before)grid.insertBefore(node,original[0]);else grid.appendChild(node);
+          var a=node.animate([{height:'0px',opacity:0},{height:'9mm',opacity:1}],{duration:130,easing:'ease-out',fill:'forwards'});animations.push(a);
+        });
+        Promise.all(animations.map(function(a){return a.finished;})).then(function(){
+          if(token!==revealGeneration)return;
+          entry.nodes.forEach(function(node){node.style.height='9mm';node.style.overflow='';node.style.opacity='';});
+          animations.forEach(function(a){a.cancel();});next();
+        }).catch(function(){});
+      }
+      next();
+    }
+    function toggleExpanded() {
+      var opening=!expanded, oldWeek=opening ? Array.from(grid.children).slice(7) : [];
+      expanded=!expanded; closeMonthMenu(); render();
+      var reduce=win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(opening && !reduce && oldWeek.length===7 && typeof grid.animate==='function' && oldWeek[0].cloneNode) revealMonth(oldWeek);
+    }
     var infoOpen=byId('calendarInfoOpen'), infoClose=byId('calendarInfoClose'), infoOverlay=byId('calendarInfoOverlay');
     var calendarBody=byId('calendarBody'), calendarAgenda=byId('calendarAgenda');
     function closeCalendarInfo(restore) {

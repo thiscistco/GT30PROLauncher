@@ -66,6 +66,9 @@ public class CalendarActivity extends SwipeBackActivity {
     private LocalDate selected = LocalDate.now();
     private boolean storageWritable = true, expanded = false;
     private int calendarAnimation;
+    private MonthGrid currentGrid;
+    private LinearLayout animatedOriginalWeek;
+    private int revealGeneration;
     private boolean infoOpen;
     private FrameLayout infoOverlay, calendarCardLayer;
     private LinearLayout calendarCard;
@@ -248,7 +251,14 @@ public class CalendarActivity extends SwipeBackActivity {
     }
     private void showDialog(AlertDialog popup) { popup.setOnShowListener(d -> styleDialog(popup)); popup.show(); VoiceController.watchDialog(this,popup); }
     private void changePeriod(int direction) { selected = expanded ? CalendarDates.shiftMonth(selected, direction) : CalendarDates.shiftWeek(selected, direction); calendarAnimation=direction; render(); }
-    private void toggleExpanded() { expanded=!expanded; calendarAnimation=2; render(); }
+    private void toggleExpanded() {
+        animatedOriginalWeek=null;
+        if(!expanded && android.animation.ValueAnimator.areAnimatorsEnabled() && currentGrid!=null && currentGrid.getChildCount()==2) {
+            animatedOriginalWeek=(LinearLayout)currentGrid.getChildAt(1);
+            currentGrid.removeView(animatedOriginalWeek);
+        }
+        expanded=!expanded; render();
+    }
     private void chooseMonth() {
         showDialog(dialog().setTitle(MONTHS[selected.getMonthValue()-1] + " " + selected.getYear())
                 .setItems(new String[]{expanded ? "Bulan sebelumnya" : "Minggu sebelumnya", expanded ? "Bulan berikutnya" : "Minggu berikutnya", "Hari ini"}, (d, choice) -> {
@@ -437,12 +447,14 @@ public class CalendarActivity extends SwipeBackActivity {
     }
 
     private void render() {
+        final int generation=++revealGeneration;
+        LinearLayout originalWeek=animatedOriginalWeek; animatedOriginalWeek=null;
         page.removeAllViews();
         LocalDate actualToday = LocalDate.now();
         infoOverlay=null;
         LinearLayout top = new AppUi(this).header(this,doto,"Kalender " + selected.getYear());
         ((View)top.getChildAt(0)).setOnClickListener(v -> onBackPressed());
-        calendarInfoButton=dateStyleIcon(R.drawable.ic_calendar_info,"Info kalender",() -> {
+        calendarInfoButton=actionIcon(R.drawable.ic_calendar_info,"Info kalender",() -> {
             if(infoOpen) closeCalendarInfo(true); else showCalendarInfo();
         });
         top.addView(calendarInfoButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
@@ -475,10 +487,10 @@ public class CalendarActivity extends SwipeBackActivity {
         ImageButton add = actionIcon(R.drawable.ic_calendar_add,"Tambah acara",this::addEvent);
         nav.addView(add,new LinearLayout.LayoutParams(dp(48),dp(48)));
         page.addView(nav); space(8);
-        MonthGrid grid = new MonthGrid(); page.addView(grid);
+        MonthGrid grid = new MonthGrid(); currentGrid=grid; page.addView(grid);
         if(calendarAnimation!=0 && android.animation.ValueAnimator.areAnimatorsEnabled()) {
             grid.setAlpha(0f);
-            if(calendarAnimation==2) grid.setTranslationY(-dp(12)); else grid.setTranslationX(calendarAnimation*dp(24));
+            grid.setTranslationX(calendarAnimation*dp(24));
             grid.animate().alpha(1f).translationX(0f).translationY(0f).setDuration(220).start();
         }
         calendarAnimation=0;
@@ -534,6 +546,17 @@ public class CalendarActivity extends SwipeBackActivity {
                 item.setOnClickListener(v -> { selected = day; render(); }); week.addView(item, cell);
             }
             grid.addView(week);
+        }
+        if(expanded && originalWeek!=null) {
+            int selectedRow=(leading + selected.getDayOfMonth()-1)/7;
+            ArrayList<LinearLayout> rows=new ArrayList<>();
+            while(grid.getChildCount()>1) { LinearLayout row=(LinearLayout)grid.getChildAt(1); grid.removeViewAt(1); rows.add(row); }
+            grid.addView(originalWeek);
+            ArrayList<LinearLayout> ordered=new ArrayList<>();
+            for(int i=selectedRow+1;i<rows.size();i++) ordered.add(rows.get(i));
+            int later=ordered.size();
+            for(int i=selectedRow-1;i>=0;i--) ordered.add(rows.get(i));
+            revealWeekRows(grid,originalWeek,rows.get(selectedRow),ordered,later,0,generation);
         }
         ImageButton expand = dateStyleIcon(R.drawable.ic_calendar_expand, expanded ? "Tampilkan satu minggu" : "Tampilkan satu bulan", this::toggleExpanded);
         expand.setRotation(expanded ? 180f : 0f);
@@ -599,6 +622,32 @@ public class CalendarActivity extends SwipeBackActivity {
         if (holidayMessage.startsWith("Pembaruan gagal")) { space(8); page.addView(text("Data libur offline; memakai data tersimpan atau bawaan.", 12, muted)); }
         if (!storageWritable) { space(8); page.addView(text("Penyimpanan kalender bermasalah; perubahan tidak dapat disimpan.", 12, weekend)); }
         if (infoOpen) showCalendarInfo();
+    }
+
+    private void revealWeekRows(MonthGrid grid, LinearLayout original, LinearLayout finalWeek,
+                                ArrayList<LinearLayout> rows, int later, int index, int generation) {
+        if(generation!=revealGeneration || currentGrid!=grid) return;
+        if(index>=rows.size()) {
+            int at=grid.indexOfChild(original); if(at>=0) { grid.removeView(original); grid.addView(finalWeek,at); }
+            return;
+        }
+        LinearLayout row=rows.get(index);
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,0);
+        if(index<later) grid.addView(row,params); else grid.addView(row,1,params);
+        android.animation.ValueAnimator animation=android.animation.ValueAnimator.ofInt(0,dp(46));
+        animation.setDuration(130);
+        animation.addUpdateListener(a -> {
+            if(generation!=revealGeneration || currentGrid!=grid) { a.cancel(); return; }
+            params.height=(Integer)a.getAnimatedValue(); row.setLayoutParams(params);
+        });
+        animation.addListener(new android.animation.AnimatorListenerAdapter() {
+            private boolean cancelled;
+            @Override public void onAnimationCancel(android.animation.Animator a){cancelled=true;}
+            @Override public void onAnimationEnd(android.animation.Animator a){
+                if(!cancelled) revealWeekRows(grid,original,finalWeek,rows,later,index+1,generation);
+            }
+        });
+        animation.start();
     }
 
     private void closeCalendarInfo(boolean restoreFocus) {

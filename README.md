@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Kalender v0.1.287
+
+Ukuran tombol info sama dengan tombol kembali. Tampilan minggu terbuka menjadi bulan dengan kemunculan baris minggu bertahap; minggu sebelumnya ditata di atas setelah minggu berikutnya, agar urutan akhir tetap kronologis. Animasi dinonaktifkan saat pengurangan animasi sistem aktif.
+
 ## Super App v0.1.286
 
 Garis bingkai dekoratif di tombol Super App dan aplikasi bawaannya dihilangkan, sementara bayangan, keadaan terpilih, indikator fokus keyboard, dan penanda kalender tetap tersedia. Editor Kebun tidak diubah.
