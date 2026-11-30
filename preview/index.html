@@ -752,10 +752,12 @@
   .notes-color-1 { background:#ffe2d7; } .notes-color-2 { background:#fff1c9; } .notes-color-3 { background:#ddf1dc; } .notes-color-4 { background:#dceaff; }
   #notesPage[data-theme="dark"] .notes-color-1 { background:#52332f; } #notesPage[data-theme="dark"] .notes-color-2 { background:#51452b; } #notesPage[data-theme="dark"] .notes-color-3 { background:#304c38; } #notesPage[data-theme="dark"] .notes-color-4 { background:#304052; }
   /* Separate running-clock HUD on the homescreen, leaving the original clock untouched. */
-  .home-active-clock { --app-card:#e5e5e5; --app-text:#242424; --app-muted:#555; --app-border:#b8b8b8; --app-accent:#9f3d12; --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; position:absolute; z-index:4; top:14%; left:50%; transform:translateX(-50%); width:min(40%, 38.1mm, 24cqh); aspect-ratio:1; padding:0; border:0; background:transparent; cursor:pointer; }
+  .home-active-clock { --app-card:#e5e5e5; --app-text:#242424; --app-muted:#555; --app-border:#b8b8b8; --app-accent:#9f3d12; --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; position:absolute; z-index:4; top:14%; left:50%; transform:translateX(-50%); width:min(30%, 28.575mm, 18cqh); aspect-ratio:1; padding:0; border:0; background:transparent; cursor:pointer; }
   .home-active-clock[data-theme="dark"] { --app-card:#10100e; --app-text:#f7f3e8; --app-muted:#c6beb0; --app-border:#fff; --app-accent:#ffb000; --clock-shadow-dark:#000; --clock-shadow-light:#fff; }
   .home-active-clock[hidden], .screen:has(:is(.super-page,.clock-page,.calendar-page,.weather-page,.timetable-page,.notes-page,.drawer-page,.system-panel-preview):not([hidden])) .home-active-clock { display:none; }
-  .home-active-clock svg { width:100%; height:100%; overflow:visible; }
+  .home-active-clock::before { content:""; position:absolute; inset:5%; background:var(--app-card); border:1px solid var(--app-border); border-radius:0; box-shadow:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; }
+  .home-active-clock[data-theme="dark"]::before { box-shadow:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
+  .home-active-clock svg { display:block; position:relative; width:100%; height:100%; overflow:visible; }
    .home-active-clock .home-dial-face, .home-active-clock .home-dial-inner { fill:var(--app-card); stroke:var(--app-border); stroke-width:1; }
   .home-active-clock .home-dial-face { filter:url(#clockHudInset); }
   .home-active-clock .home-dial-inner { filter:drop-shadow(1px 2px 2px #0008); }
@@ -766,7 +768,7 @@
   .home-active-clock .home-dial-marker-line, .home-active-clock .home-dial-stopwatch-marker { stroke:var(--app-accent); stroke-linecap:round; stroke-width:2.4; }
   .home-active-clock .home-dial-timer-inner-marker { fill:var(--app-accent); }
   .home-active-clock text { fill:var(--app-text); font:800 25.2px 'Doto',monospace; font-variation-settings:'wght' 800; }
-  .home-active-clock:focus-visible { outline:2px solid #ffb000; outline-offset:-5px; border-radius:50%; }
+  .home-active-clock:focus-visible { outline:2px solid #ffb000; outline-offset:-5px; border-radius:0; }
   .clock-hud { position:absolute; inset:1.2mm; display:flex; justify-content:center; align-items:flex-start; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   .clock-hud[hidden], .clock-panel-scroll[hidden] { display:none; }
   .clock-hud-dial { width:var(--clock-dial-size); height:var(--clock-dial-size); flex:none; overflow:visible; }

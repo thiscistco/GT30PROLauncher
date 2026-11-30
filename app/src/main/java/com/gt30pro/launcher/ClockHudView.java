@@ -71,7 +71,8 @@ final class ClockHudView extends View {
         float gap=frameGap(getWidth(),getHeight(),density);
         RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap);
         if (frame.width() <= 0 || frame.height() <= 0) return;
-        if(!compact) ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null);
+        if(compact) ClockSurfaceDrawable.drawPlate(canvas,frame,0f,card,dark,true,density,true,null);
+        else ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null);
         float size=compact ? Math.min(getWidth(),getHeight()) : dialSize(getWidth(),getHeight(),density,editorOpen);
         if (size <= 0) return;
         float cx=getWidth()/2f, cy=compact ? getHeight()/2f : gap+size/2f, radius=size*.43f;

@@ -387,7 +387,7 @@ public class MainActivity extends BottomSwipeActivity {
     }
     private void updateActiveClockLayout(FrameLayout root) {
         if(activeClockHud==null || root.getWidth()==0 || root.getHeight()==0) return;
-        int size=Math.max(1,Math.round(Math.min(150f*getResources().getDisplayMetrics().density,Math.min(root.getWidth()*.4f,root.getHeight()*.24f))));
+        int size=Math.max(1,Math.round(Math.min(112.5f*getResources().getDisplayMetrics().density,Math.min(root.getWidth()*.3f,root.getHeight()*.18f))));
         FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)activeClockHud.getLayoutParams();
         int top=Math.round(root.getHeight()*.14f);
         if(p.width!=size || p.height!=size || p.topMargin!=top) { p.width=size; p.height=size; p.topMargin=top; activeClockHud.setLayoutParams(p); }
