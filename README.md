@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Kalender v0.1.285
+
+Tombol info dan tombol tampilan bulan memakai permukaan cembung tanpa garis bingkai seperti tanggal, dengan area sentuh Android tetap 48 dp. Penanda libur dan acara tetap ada.
+
 ## Kalender v0.1.284
 
 Ukuran visual tanggal hari ini diselaraskan dengan tombol tanggal lain. Tombol info berada di kanan header dan menampilkan keterangan di atas kalender; daftar di dalam panel dapat digulir dan pembaruan data libur tetap tersedia.

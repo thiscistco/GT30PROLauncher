@@ -372,7 +372,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if (event) marks[count++] = chosen ? (dark ? 0xFF795500 : 0xFFFFD335) : (dark ? 0xFFFFD335 : 0xFF795500);
         if (count == 0 && isToday) marks[count++] = borderColor;
         Drawable[] parts = new Drawable[count + 1];
-        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,isToday || pressed,true);
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,isToday || pressed,false);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;
@@ -386,6 +386,21 @@ public class CalendarActivity extends SwipeBackActivity {
         action.setScaleType(ImageView.ScaleType.FIT_CENTER); action.setPadding(dp(12),dp(12),dp(12),dp(12));
         new AppUi(this).soft(action,controlColor,false); action.setContentDescription(description); action.setTooltipText(description);
         action.setOnClickListener(v -> click.run()); return action;
+    }
+    /** Match the unmarked date plate while retaining a 48dp hit target. */
+    private ImageButton dateStyleIcon(int resource, String description, Runnable click) {
+        ImageButton button=actionIcon(resource,description,click);
+        float density=getResources().getDisplayMetrics().density;
+        android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},dayBackground(dayColor,false,false,false,false,false,true));
+        Drawable focused=new LayerDrawable(new Drawable[]{
+            dayBackground(dayColor,false,false,false,false,false,false),
+            new SoftFocusDrawable(ink,dp(2),density)
+        });
+        states.addState(new int[]{android.R.attr.state_focused},focused);
+        states.addState(new int[]{},dayBackground(dayColor,false,false,false,false,false,false));
+        button.setBackground(new android.graphics.drawable.InsetDrawable(states,dp(5)));
+        return button;
     }
     private TextView singleLine(String value, int size, int color, boolean bold) {
         TextView view=text(value,size,color); view.setSingleLine(true);
@@ -427,7 +442,7 @@ public class CalendarActivity extends SwipeBackActivity {
         infoOverlay=null;
         LinearLayout top = new AppUi(this).header(this,doto,"Kalender " + selected.getYear());
         ((View)top.getChildAt(0)).setOnClickListener(v -> onBackPressed());
-        calendarInfoButton=actionIcon(R.drawable.ic_calendar_info,"Info kalender",() -> {
+        calendarInfoButton=dateStyleIcon(R.drawable.ic_calendar_info,"Info kalender",() -> {
             if(infoOpen) closeCalendarInfo(true); else showCalendarInfo();
         });
         top.addView(calendarInfoButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
@@ -520,7 +535,7 @@ public class CalendarActivity extends SwipeBackActivity {
             }
             grid.addView(week);
         }
-        ImageButton expand = actionIcon(R.drawable.ic_calendar_expand, expanded ? "Tampilkan satu minggu" : "Tampilkan satu bulan", this::toggleExpanded);
+        ImageButton expand = dateStyleIcon(R.drawable.ic_calendar_expand, expanded ? "Tampilkan satu minggu" : "Tampilkan satu bulan", this::toggleExpanded);
         expand.setRotation(expanded ? 180f : 0f);
         LinearLayout toggleRow = new LinearLayout(this); toggleRow.setGravity(Gravity.CENTER);
         toggleRow.addView(expand,new LinearLayout.LayoutParams(dp(48),dp(48))); page.addView(toggleRow);

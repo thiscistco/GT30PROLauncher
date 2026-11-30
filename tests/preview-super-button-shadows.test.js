@@ -20,7 +20,7 @@ assert(ui.includes('if(!(a instanceof MainActivity))') && !fs.readFileSync(base+
 assert(surface.includes('new LinearGradient(') && surface.includes('Path.FillType.EVEN_ODD'));
 assert(voice.includes('if(home)') && voice.includes('Color.TRANSPARENT') && voice.includes('ui.softGradient(b,colors,18)') && voice.includes('ui.soft(b,ui.control,false,36)'));
 assert(drawer.includes('ui.soft(sort,ui.control,false)') && drawer.includes('ui.soft(favoriteSort,ui.control,false)'));
-assert(calendar.includes('number.setDuplicateParentStateEnabled(true)') && calendar.includes('fill,dark,isToday || pressed,true') && calendar.includes('row.setPressed(true)'));
+assert(calendar.includes('number.setDuplicateParentStateEnabled(true)') && calendar.includes('fill,dark,isToday || pressed,false') && calendar.includes('row.setPressed(true)'));
 assert(clock.includes('box.setPressed(true)') && clock.includes('compactFeatureButton(add)'));
 assert(timetable.includes('ui.soft(swatches[i],color,selected)') && timetable.includes('ui.styleDialogButtons(dialog)'));
 assert(notes.includes('ui.styleDialogButtons(timePicker)') && notes.includes('ui.styleDialogButtons(datePicker)'));
