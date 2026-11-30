@@ -974,7 +974,19 @@
   /* Today stays neutral and recessed, whether or not it is the selected date. */
   #calendarPage .calendar-day.today.selected { color:var(--cal-text); --ring-h:var(--cal-weekend); --ring-o:var(--cal-observe); --ring-e:var(--cal-event-ring); }
   #calendarPage .calendar-day.today.selected:is(.weekend,.holiday) { color:var(--cal-weekend); }
-  #calendarPage .calendar-day.today::before { background:var(--cal-card); box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
+  #calendarPage .calendar-day.today::before { width:min(6.9mm, calc(100% - .5mm)); height:6.9mm; background:var(--cal-card); box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
+  .screen:has(#calendarInfoOverlay:not([hidden])) .app-voice-fab { pointer-events:none; }
+  #calendarPage .calendar-card { position:relative; }
+  #calendarPage .calendar-info-overlay { position:absolute; inset:0; z-index:15; display:flex; align-items:center; justify-content:center; background:var(--cal-card); border-radius:inherit; padding:1.27mm; }
+  #calendarPage .calendar-info-overlay[hidden] { display:none; }
+  #calendarPage .calendar-info-box { box-sizing:border-box; display:flex; flex-direction:column; width:100%; max-height:100%; overflow:hidden; padding:2mm; border:1px solid var(--cal-border); border-radius:2.5mm; background:var(--cal-card); color:var(--cal-text); box-shadow:var(--soft-raised); font:800 2.8mm 'Doto',monospace; }
+  #calendarPage .calendar-info-heading { display:flex; flex:none; align-items:center; justify-content:space-between; gap:1mm; }
+  #calendarPage .calendar-info-heading h3 { margin:0; font-size:3.6mm; }
+  #calendarPage .calendar-info-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; }
+  #calendarPage .calendar-info-scroll h3 { font-size:2.8mm; margin:2mm 0; }
+  #calendarPage .calendar-info-scroll p { line-height:1.5; }
+  #calendarPage .calendar-info-scroll #calendarRefresh { margin:2mm 0; padding:2mm; font:inherit; }
+
 
   #calendarPage .calendar-event:has(.calendar-entry-main:active) { box-shadow:var(--soft-inset); }
   #calendarPage :is(.calendar-icon-button,.calendar-info summary) { box-sizing:border-box; background:var(--cal-control); border:1px solid var(--cal-border); }
@@ -1299,9 +1311,9 @@
               </section>
               <section class="clock-page calendar-page" id="calendarPage" aria-label="Kalender di Super App" hidden>
                 <div class="calendar-top"><button class="calendar-icon-button" id="calendarBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button>
-                  <span class="calendar-heading">Kalender <span id="calendarYear" aria-label="Tahun"></span></span></div>
+                  <span class="calendar-heading">Kalender <span id="calendarYear" aria-label="Tahun"></span></span><button class="calendar-icon-button" id="calendarInfoOpen" type="button" aria-label="Info kalender" aria-expanded="false" aria-controls="calendarInfoOverlay" title="Info kalender"><span class="calendar-action-icon calendar-info-icon" aria-hidden="true"></span></button></div>
                 <div class="calendar-card">
-                <div class="calendar-nav">
+                <div id="calendarBody"><div class="calendar-nav">
                   <button class="clock-action calendar-month" id="calendarMonth" type="button" aria-label="Hari ini" aria-expanded="false" aria-controls="calendarMonthMenu" aria-keyshortcuts="Shift+F10" title="Hari ini; tekan lama untuk navigasi"><span id="calendarMonthLabel"></span><span class="calendar-action-icon calendar-today-icon" aria-hidden="true"></span></button>
                   <button class="calendar-icon-button" id="calendarAdd" type="button" aria-label="Tambah acara" title="Tambah acara"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button>
                 </div>
@@ -1310,9 +1322,17 @@
                   <button class="clock-action" id="calendarNext" type="button">Bulan berikutnya</button>
                 </div>
                 <div class="calendar-grid" id="calendarGrid" aria-label="Tanggal minggu ini"></div>
-                <div class="calendar-expand-row"><button class="calendar-icon-button" id="calendarExpand" type="button" aria-label="Tampilkan satu bulan" aria-expanded="false" aria-controls="calendarGrid" title="Tampilkan satu bulan"><span class="calendar-action-icon calendar-expand-icon" aria-hidden="true"></span></button></div>
-                </div>
-                <div class="clock-section calendar-agenda">
+                <div class="calendar-expand-row"><button class="calendar-icon-button" id="calendarExpand" type="button" aria-label="Tampilkan satu bulan" aria-expanded="false" aria-controls="calendarGrid" title="Tampilkan satu bulan"><span class="calendar-action-icon calendar-expand-icon" aria-hidden="true"></span></button></div></div>
+                <div id="calendarInfoOverlay" class="calendar-info-overlay" hidden>
+                  <section class="calendar-info-box" role="dialog" aria-modal="true" aria-labelledby="calendarInfoTitle">
+                    <div class="calendar-info-heading"><h3 id="calendarInfoTitle">Keterangan</h3><button class="calendar-icon-button" id="calendarInfoClose" type="button" aria-label="Tutup keterangan" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div>
+                    <div class="calendar-info-scroll"><p class="calendar-legend">Garis merah: libur nasional · amber: peringatan · biru: acara. Beberapa garis berarti beberapa penanda.</p>
+                      <h3>LIBUR &amp; PERINGATAN</h3><div id="calendarMonthHolidays"></div>
+                      <p class="clock-muted" id="calendarHolidayStatus" role="status"></p><button class="clock-action" id="calendarRefresh" type="button">Perbarui data libur</button>
+                      <p class="clock-muted" id="calendarStorageNote">Acara disimpan di browser tanpa sinkronisasi. Preview tidak mengirim pengingat; notifikasi tersedia pada aplikasi Android. Menghapus data browser menghapus acara.</p></div>
+                  </section>
+                </div></div>
+                <div class="clock-section calendar-agenda" id="calendarAgenda">
                   <div class="calendar-agenda-head"><div><span class="calendar-kicker" id="calendarDayLabel">TANGGAL DIPILIH</span><h3 id="calendarSelected"></h3></div></div>
                   <div id="calendarHolidayDetails" aria-live="polite"></div>
                   <form class="alarm-form" id="calendarForm" hidden>
@@ -1333,14 +1353,7 @@
                   <div id="calendarTodayAgendaLabel" class="calendar-kicker" hidden></div>
                   <div id="calendarEvents"></div>
                   <p class="clock-muted calendar-warning" id="calendarWarning" role="status" hidden></p>
-                  <details class="calendar-info"><summary aria-label="Info kalender" title="Info kalender"><span class="calendar-action-icon calendar-info-icon" aria-hidden="true"></span></summary>
-                    <p class="calendar-legend">Garis merah: libur nasional · amber: peringatan · biru: acara. Beberapa garis berarti beberapa penanda.</p>
-                    <h3>LIBUR &amp; PERINGATAN</h3>
-                    <div id="calendarMonthHolidays"></div>
-                    <p class="clock-muted" id="calendarHolidayStatus" role="status"></p>
-                    <button class="clock-action" id="calendarRefresh" type="button">Perbarui data libur</button>
-                    <p class="clock-muted" id="calendarStorageNote">Acara disimpan di browser tanpa sinkronisasi. Preview tidak mengirim pengingat; notifikasi tersedia pada aplikasi Android. Menghapus data browser menghapus acara.</p>
-                  </details>
+
                 </div>
               </section>
               <section class="weather-page notes-page" id="notesPage" aria-label="Catatan di Super App" hidden>
@@ -1524,6 +1537,7 @@
       systemPanel.hidden = true;
       settingsHeader(false); previewSettings.hidden = true; superGrid.hidden = false; superAddApp.hidden=false; settingsOrigin.hidden=false; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false');
       page.hidden = true;
+      if (window.calendarCloseInfo) window.calendarCloseInfo(false);
       calendarPage.hidden = true;
       weatherPage.hidden = true;
       timetablePage.hidden = true;
@@ -1571,7 +1585,7 @@
       if (!document.getElementById('farmEditor').hidden) { setTab(false); homeTab.focus(); return; }
       if (!systemPanel.hidden) { systemPanel.hidden=true; homeTab.focus(); return; }
       if (!drawerPage.hidden) { drawerPage.hidden = true; homeTab.focus(); return; }
-      if (!calendarPage.hidden) { calendarPage.hidden = true; calendarReturn.focus(); return; }
+      if (!calendarPage.hidden) { if (window.calendarGoBack && window.calendarGoBack()) return; calendarPage.hidden = true; calendarReturn.focus(); return; }
       if (!notesPage.hidden) { if (window.notesGoBack && window.notesGoBack()) return; notesPage.hidden=true; notesOrigin.focus(); return; }
       if (!timetablePage.hidden) { if (window.timetableCloseEditor && window.timetableCloseEditor()) return; timetablePage.hidden=true; timetableOrigin.focus(); return; }
       if (!weatherPage.hidden) { weatherPage.hidden = true; weatherOrigin.focus(); return; }
@@ -2125,7 +2139,7 @@
 <script src="weather.js?v=6"></script>
 <script src="holiday-data.js?v=2"></script>
 <script src="holiday-update.js?v=1"></script>
-<script src="calendar.js?v=17"></script>
+<script src="calendar.js?v=18"></script>
 <script src="timetable.js?v=4"></script>
 <script src="circuit-editor.js?v=13"></script>
 <script>

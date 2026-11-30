@@ -66,6 +66,10 @@ public class CalendarActivity extends SwipeBackActivity {
     private LocalDate selected = LocalDate.now();
     private boolean storageWritable = true, expanded = false;
     private int calendarAnimation;
+    private boolean infoOpen;
+    private FrameLayout infoOverlay, calendarCardLayer;
+    private LinearLayout calendarCard;
+    private ImageButton calendarInfoButton;
     private static final Object HOLIDAY_CACHE_LOCK = new Object();
     private JSONObject holidays;
     private long holidaysCheckedAt, holidayLastAttempt;
@@ -94,6 +98,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if (state != null) {
             try { selected = LocalDate.parse(state.getString("selected")); } catch (Exception ignored) { selected = LocalDate.now(); }
             expanded = state.getBoolean("expanded", false);
+            infoOpen = state.getBoolean("infoOpen", false);
         }
         themeChoice = getSharedPreferences("calendar_appearance", MODE_PRIVATE).getString("theme", "system");
         scroll = new ScrollView(this);
@@ -197,7 +202,12 @@ public class CalendarActivity extends SwipeBackActivity {
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putString("selected", selected.toString());
         state.putBoolean("expanded", expanded);
+        state.putBoolean("infoOpen", infoOpen);
         super.onSaveInstanceState(state);
+    }
+
+    @Override public void onBackPressed() {
+        if (infoOpen) closeCalendarInfo(true); else super.onBackPressed();
     }
 
     private void applyPalette() {
@@ -414,14 +424,22 @@ public class CalendarActivity extends SwipeBackActivity {
     private void render() {
         page.removeAllViews();
         LocalDate actualToday = LocalDate.now();
+        infoOverlay=null;
         LinearLayout top = new AppUi(this).header(this,doto,"Kalender " + selected.getYear());
+        ((View)top.getChildAt(0)).setOnClickListener(v -> onBackPressed());
+        calendarInfoButton=actionIcon(R.drawable.ic_calendar_info,"Info kalender",() -> {
+            if(infoOpen) closeCalendarInfo(true); else showCalendarInfo();
+        });
+        top.addView(calendarInfoButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
         TextView year=(TextView)top.getChildAt(1);
         year.setContentDescription("Kalender, tahun " + selected.getYear());
         page.addView(top); space(8);
         LinearLayout root = page;
         LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(8),dp(8),dp(8),dp(8)); card.setLayerType(View.LAYER_TYPE_SOFTWARE,null); card.setBackground(bg(cardColor));
-        root.addView(card); page = card;
+        calendarCardLayer=new FrameLayout(this); calendarCard=card;
+        calendarCardLayer.addView(card,new FrameLayout.LayoutParams(-1,-2));
+        root.addView(calendarCardLayer); page = card;
         LinearLayout month = new LinearLayout(this) {
             @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(info); info.setClassName(android.widget.Button.class.getName());
@@ -485,8 +503,9 @@ public class CalendarActivity extends SwipeBackActivity {
                 dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,isToday,coloredSelection,isHoliday,isObservance,has,true));
                 dayStates.addState(new int[]{},dayBackground(fill,isToday,coloredSelection,isHoliday,isObservance,has,false));
                 number.setDuplicateParentStateEnabled(true); number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayStates);
-                FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(38), Gravity.CENTER);
-                plate.leftMargin=dp(3); plate.rightMargin=dp(3);
+                // Recessed plates lack the outside shadow of raised plates; compensate visually.
+                FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(isToday ? 40 : 38), Gravity.CENTER);
+                plate.leftMargin=dp(isToday ? 2 : 3); plate.rightMargin=dp(isToday ? 2 : 3);
                 item.addView(number, plate);
                 StringBuilder description = new StringBuilder(dateLabel(day));
                 for (int i = 0; i < dayHolidays.length(); i++) {
@@ -564,11 +583,22 @@ public class CalendarActivity extends SwipeBackActivity {
         if (!holidaysAvailable(selected.getYear())) { space(8); page.addView(text("Data libur belum tersedia untuk tahun ini.", 12, muted)); }
         if (holidayMessage.startsWith("Pembaruan gagal")) { space(8); page.addView(text("Data libur offline; memakai data tersimpan atau bawaan.", 12, muted)); }
         if (!storageWritable) { space(8); page.addView(text("Penyimpanan kalender bermasalah; perubahan tidak dapat disimpan.", 12, weekend)); }
-        space(16); page.addView(actionIcon(R.drawable.ic_calendar_info, "Info kalender", () -> showInfo(monthValue)), new LinearLayout.LayoutParams(dp(48),dp(48)));
-
+        if (infoOpen) showCalendarInfo();
     }
 
-    private void showInfo(YearMonth month) {
+    private void closeCalendarInfo(boolean restoreFocus) {
+        infoOpen=false;
+        if (infoOverlay!=null && infoOverlay.getParent() instanceof android.view.ViewGroup)
+            ((android.view.ViewGroup)infoOverlay.getParent()).removeView(infoOverlay);
+        infoOverlay=null;
+        if(calendarCard!=null) calendarCard.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        if(restoreFocus && calendarInfoButton!=null) calendarInfoButton.requestFocus();
+    }
+
+    private void showCalendarInfo() {
+        if(calendarCardLayer==null || infoOverlay!=null) return;
+        infoOpen=true;
+        YearMonth month=YearMonth.from(selected);
         StringBuilder info = new StringBuilder("Garis merah: libur nasional. Garis amber: peringatan. Garis biru: acara. Beberapa garis berarti beberapa penanda.\n\nLibur dan peringatan bulan ini:\n");
         boolean found = false;
         for (int day = 1; day <= month.lengthOfMonth(); day++) {
@@ -581,8 +611,26 @@ public class CalendarActivity extends SwipeBackActivity {
         if (!found) info.append("Tidak ada data untuk bulan ini.\n");
         info.append("\n").append(holidayStatus());
         info.append("\n\nAcara hanya disimpan di perangkat tanpa sinkronisasi atau cadangan. Pengingat berupa notifikasi perangkat; dapat terlambat jika izin alarm tepat waktu tidak aktif. Menghapus data aplikasi akan menghapus acara. Menghapus acara berulang menghapus semua pengulangannya.");
-        showDialog(dialog().setTitle("Info kalender").setMessage(info.toString()).setNegativeButton("Tutup",null)
-                .setPositiveButton("Perbarui libur", (d,w) -> refreshHolidays(true)).create());
+        FrameLayout overlay=new FrameLayout(this); infoOverlay=overlay;
+        overlay.setBackgroundColor(cardColor); overlay.setOnClickListener(v -> closeCalendarInfo(true));
+        calendarCard.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        calendarCardLayer.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(8),dp(4),dp(8),dp(8)); new AppUi(this).soft(box,cardColor,false);
+        box.setClickable(true);
+        FrameLayout.LayoutParams boxParams=new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER);
+        boxParams.setMargins(dp(8),dp(8),dp(8),dp(8)); overlay.addView(box,boxParams);
+        LinearLayout heading=new LinearLayout(this); heading.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title=text("Keterangan",16,ink); heading.addView(title,new LinearLayout.LayoutParams(0,dp(48),1));
+        ImageButton close=actionIcon(R.drawable.ic_calendar_cancel,"Tutup keterangan",() -> closeCalendarInfo(true));
+        heading.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48))); box.addView(heading);
+        ScrollView infoScroll=new ScrollView(this); infoScroll.setFillViewport(false);
+        LinearLayout content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
+        TextView description=text(info.toString(),14,ink); description.setPadding(dp(4),dp(4),dp(4),dp(8)); content.addView(description);
+        TextView refresh=button("Perbarui libur",() -> refreshHolidays(true));
+        refresh.setEnabled(!holidayRefreshing); content.addView(refresh,new LinearLayout.LayoutParams(-2,dp(48)));
+        infoScroll.addView(content); box.addView(infoScroll,new LinearLayout.LayoutParams(-1,0,1));
+        close.requestFocus();
     }
 
     private Spinner choices(android.content.Context ctx, String[] values) {

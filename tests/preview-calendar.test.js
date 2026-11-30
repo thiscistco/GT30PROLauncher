@@ -59,7 +59,7 @@ assert.equal(storage.get(key),'not valid json','corrupt saved data must not be o
 assert.match(ui.calendarStorageNote.textContent,/sementara/);
 const html=fs.readFileSync('preview/index.html','utf8');
 assert.match(html,/id="openCalendarModule"/); assert.match(html,/id="calendarPage"/);
-assert.match(html,/src="calendar\.js\?v=17"/);
+assert.match(html,/src="calendar\.js\?v=18"/);
 assert.match(html,/\.calendar-weekday\.weekend, \.calendar-day\.weekend, \.calendar-day\.holiday \{ color: #b3263b; \}/);
 assert.equal(calendar.holidaysFor('2026-08-17')[0].type,'libur');
 assert.equal(calendar.holidaysFor('2026-04-21')[0].type,'peringatan');
@@ -174,7 +174,7 @@ assert.deepEqual(calendar.agendaEvents(a,selectedYear,otherToday,true).map(x=>x.
 assert.equal(a[0].id,'late','agenda sorting must not mutate storage');
 assert.equal(calendar.agendaEvents(a.filter(e=>e.id!=='early'),selectedYear,otherToday,false).length,3);
 assert.match(html,/id="calendarBack"[\s\S]*?id="calendarYear"/);
-assert.match(html,/summary aria-label="Info kalender"/);
+assert.match(html,/id="calendarInfoOpen"[^>]*aria-label="Info kalender"/);
 assert.match(html,/calendar-weekday \{[^}]*font-weight:900/);
 console.log('Calendar agenda range, sorting, year and accessibility: OK');
 // Exercise rendered agenda and delete outside the currently selected day.

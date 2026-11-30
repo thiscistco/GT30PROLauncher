@@ -329,7 +329,34 @@
     }
     function changePeriod(delta) { selected = expanded ? shiftMonth(selected, delta) : shiftWeek(selected, delta); discardForm(); render(); animateGrid(delta); }
     function toggleExpanded() { expanded=!expanded; closeMonthMenu(); render(); animateGrid(2); }
-    win.calendarOnOpen = function () { selected = today(); expanded = false; discardForm(); closeMonthMenu(); render(); if (updater) updater.refresh(true); };
+    var infoOpen=byId('calendarInfoOpen'), infoClose=byId('calendarInfoClose'), infoOverlay=byId('calendarInfoOverlay');
+    var calendarBody=byId('calendarBody'), calendarAgenda=byId('calendarAgenda');
+    function closeCalendarInfo(restore) {
+      if (!infoOverlay || infoOverlay.hidden) return false;
+      infoOverlay.hidden=true; infoOpen.setAttribute('aria-expanded','false');
+      if(calendarBody) calendarBody.inert=false; if(calendarAgenda) calendarAgenda.inert=false;
+      if(restore) infoOpen.focus(); return true;
+    }
+    win.calendarCloseInfo=closeCalendarInfo;
+    win.calendarGoBack=function(){return closeCalendarInfo(true);};
+    if(infoOpen && infoOverlay && infoClose) {
+      infoOpen.addEventListener('click',function(){
+        if(!infoOverlay.hidden) {closeCalendarInfo(true); return;}
+        infoOverlay.hidden=false; infoOpen.setAttribute('aria-expanded','true');
+        if(calendarBody) calendarBody.inert=true; if(calendarAgenda) calendarAgenda.inert=true;
+        infoClose.focus();
+      });
+      infoClose.addEventListener('click',function(){closeCalendarInfo(true);});
+      infoOverlay.addEventListener('click',function(e){if(e.target===infoOverlay)closeCalendarInfo(true);});
+      calendarPage.addEventListener('click',function(e){
+        if(!infoOverlay.hidden && !infoOverlay.contains(e.target) && !infoOpen.contains(e.target) && !byId('calendarBack').contains(e.target)) closeCalendarInfo(true);
+      });
+      infoOverlay.addEventListener('keydown',function(e){
+        if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCalendarInfo(true);}
+        else if(e.key==='Tab') {var buttons=Array.from(infoOverlay.querySelectorAll('button:not([disabled])')); var i=buttons.indexOf(doc.activeElement); e.preventDefault(); buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}
+      });
+    }
+    win.calendarOnOpen = function () { closeCalendarInfo(false); selected = today(); expanded = false; discardForm(); closeMonthMenu(); render(); if (updater) updater.refresh(true); };
     byId('calendarExpand').addEventListener('click', toggleExpanded);
     byId('calendarRefresh').addEventListener('click', function () { if (updater) updater.refresh(true); });
     var monthMenu = byId('calendarMonthMenu'), monthButton=byId('calendarMonth');

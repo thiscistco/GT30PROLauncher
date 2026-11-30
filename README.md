@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Kalender v0.1.284
+
+Ukuran visual tanggal hari ini diselaraskan dengan tombol tanggal lain. Tombol info berada di kanan header dan menampilkan keterangan di atas kalender; daftar di dalam panel dapat digulir dan pembaruan data libur tetap tersedia.
+
 ## Kalender v0.1.283
 
 Tanggal hari ini memakai permukaan cekung dan warna netral, termasuk saat dipilih. Warna akhir pekan dan penanda libur tetap berlaku.
