@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.BatteryManager;
 import android.os.Bundle;
@@ -105,6 +106,29 @@ public class MainActivity extends BottomSwipeActivity {
         }
     };
     private HomeClockView clockLed;
+    private ClockHudView activeClockHud;
+    private String activeClockMode="";
+    private final Runnable activeClockTick = new Runnable() {
+        @Override public void run() {
+            if (!homeResumed || activeClockHud==null) return;
+            SharedPreferences p=ClockAlarms.prefs(MainActivity.this);
+            long now=System.currentTimeMillis(), end=p.getLong("timer_end",0);
+            int boot=Settings.Global.getInt(getContentResolver(),Settings.Global.BOOT_COUNT,0);
+            boolean sw=p.getBoolean("sw_running",false) && p.getInt("sw_boot",-1)==boot;
+            activeClockMode=HomeActiveClock.choose(end>now,sw,p.getString("home_latest_clock",""));
+            activeClockHud.setVisibility(activeClockMode.isEmpty() ? View.GONE : View.VISIBLE);
+            if ("timer".equals(activeClockMode)) {
+                activeClockHud.setLineMarker(true); activeClockHud.setTimerFinish(end);
+                activeClockHud.setTimer(end-now,false);
+            } else if ("stopwatch".equals(activeClockMode)) {
+                activeClockHud.setLineMarker(false); activeClockHud.setTimerFinish(0);
+                long elapsed=p.getLong("sw_acc",0)+Math.max(0,SystemClock.elapsedRealtime()-p.getLong("sw_start",0));
+                activeClockHud.setStopwatch(elapsed,false);
+            }
+            if(!activeClockMode.isEmpty()) activeClockHud.setContentDescription(activeClockHud.getContentDescription()+". Ketuk untuk membuka.");
+            clockHandler.postDelayed(this,"stopwatch".equals(activeClockMode) ? 50 : "timer".equals(activeClockMode) ? 250 : 1000);
+        }
+    };
     private HomeDateView dateLed;
     private WeatherView weatherLed;
     private WeatherController weather;
@@ -241,6 +265,12 @@ public class MainActivity extends BottomSwipeActivity {
         });
         homeRoot.post(() -> updateClockLayout(homeRoot, clockBox));
 
+        // Separate, temporary HUD; it never replaces the original home clock.
+        homeRoot.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,orr,ob) -> {
+            if(r-l!=orr-ol || b-t!=ob-ot) updateActiveClockLayout(homeRoot);
+        });
+        homeRoot.post(() -> updateActiveClockLayout(homeRoot));
+
         // Date remains a separate overlay and opens the same Calendar as Super App.
         HomeDateView dateBox = new HomeDateView(this);
         dateLed = dateBox;
@@ -342,6 +372,25 @@ public class MainActivity extends BottomSwipeActivity {
             if (voiceParams.bottomMargin != margin) { voiceParams.bottomMargin=margin; voiceButton.setLayoutParams(voiceParams); }
             voiceButton.setTranslationX(-40f * cssPixel);
         }
+    }
+
+    private void createActiveClockHud(FrameLayout root) {
+        if(activeClockHud!=null) root.removeView(activeClockHud);
+        activeClockHud=new ClockHudView(this,new AppUi(this),Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf"));
+        activeClockHud.setCompact(true); activeClockHud.setVisibility(View.GONE);
+        activeClockHud.setElevation(4f*getResources().getDisplayMetrics().density);
+        activeClockHud.setOnClickListener(v -> {
+            if(!activeClockMode.isEmpty()) startActivity(new Intent(this,ClockActivity.class).putExtra("voice_action",activeClockMode));
+        });
+        root.addView(activeClockHud,new FrameLayout.LayoutParams(1,1,Gravity.TOP|Gravity.CENTER_HORIZONTAL));
+        updateActiveClockLayout(root);
+    }
+    private void updateActiveClockLayout(FrameLayout root) {
+        if(activeClockHud==null || root.getWidth()==0 || root.getHeight()==0) return;
+        int size=Math.max(1,Math.round(Math.min(150f*getResources().getDisplayMetrics().density,Math.min(root.getWidth()*.4f,root.getHeight()*.24f))));
+        FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)activeClockHud.getLayoutParams();
+        int top=Math.round(root.getHeight()*.14f);
+        if(p.width!=size || p.height!=size || p.topMargin!=top) { p.width=size; p.height=size; p.topMargin=top; activeClockHud.setLayoutParams(p); }
     }
 
     private void updateClockLayout(FrameLayout root, HomeClockView clockBox) {
@@ -465,6 +514,9 @@ public class MainActivity extends BottomSwipeActivity {
             weatherLed.bringToFront();
         }
         FrameLayout homeRoot = findViewById(R.id.root);
+        createActiveClockHud(homeRoot);
+        clockHandler.removeCallbacks(activeClockTick);
+        clockHandler.post(activeClockTick);
         homeRoot.post(() -> {
             if (dateLed != null) updateDateLayout(homeRoot, dateLed);
             if (weatherLed != null) updateWeatherLayout(homeRoot, weatherLed);
@@ -486,6 +538,7 @@ public class MainActivity extends BottomSwipeActivity {
         if (weather != null) weather.pause();
         stopDateAnimation();
         clockHandler.removeCallbacks(clockTick);
+        clockHandler.removeCallbacks(activeClockTick);
         clockHandler.removeCallbacks(batteryInfoTick);
         lastBattery=null;
         if (chargeAnim != null) {

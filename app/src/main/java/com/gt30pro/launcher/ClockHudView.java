@@ -19,7 +19,7 @@ final class ClockHudView extends View {
     private String value = "00:00:00";
     private long hour;
     private int minute, second;
-    private boolean editorOpen, lineMarker;
+    private boolean editorOpen, lineMarker, compact;
     private long timerFinish;
     private String nextAlarm="";
 
@@ -63,6 +63,7 @@ final class ClockHudView extends View {
         float gap=frameGap(width,height,density);
         return Math.max(0f,Math.min(width-2f*gap,height-2f*gap-(editorOpen ? 380f : 220f)*density));
     }
+    void setCompact(boolean compact) { this.compact=compact; invalidate(); }
     void setEditorOpen(boolean open) { if (editorOpen != open) { editorOpen=open; invalidate(); } }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -70,10 +71,10 @@ final class ClockHudView extends View {
         float gap=frameGap(getWidth(),getHeight(),density);
         RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap);
         if (frame.width() <= 0 || frame.height() <= 0) return;
-        ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null);
-        float size=dialSize(getWidth(),getHeight(),density,editorOpen);
+        if(!compact) ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null);
+        float size=compact ? Math.min(getWidth(),getHeight()) : dialSize(getWidth(),getHeight(),density,editorOpen);
         if (size <= 0) return;
-        float cx=getWidth()/2f, cy=gap+size/2f, radius=size*.43f;
+        float cx=getWidth()/2f, cy=compact ? getHeight()/2f : gap+size/2f, radius=size*.43f;
         float innerRadius=radius*.76f;
         // A recessed outer well surrounds a raised, button-like central disc.
         ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-radius,cy-radius,cx+radius,cy+radius),radius,card,dark,true,density,true,null);

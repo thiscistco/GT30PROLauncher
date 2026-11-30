@@ -165,7 +165,7 @@ public class ClockActivity extends SwipeBackActivity {
         if ("timer".equals(action)) { showTab(2); return true; }
         if ("stopwatch".equals(action)) { showTab(3); return true; }
         if ("add_alarm".equals(action)) { showTab(0); editAlarm(null); return true; }
-        if ("start_stopwatch".equals(action)) { if(!swRunning){swStarted=SystemClock.elapsedRealtime();swRunning=true;saveStopwatch();} showTab(3); return true; }
+        if ("start_stopwatch".equals(action)) { if(!swRunning){swStarted=SystemClock.elapsedRealtime();swRunning=true;saveStopwatch();markHomeClockStarted("stopwatch");} showTab(3); return true; }
         if ("pause_stopwatch".equals(action)) { if(swRunning){swAccumulated=elapsed();swRunning=false;saveStopwatch();} showTab(3); return true; }
         if ("lap".equals(action)) { if(swRunning){laps.put(elapsed());saveStopwatch();} showTab(3); return true; }
         return false;
@@ -895,7 +895,7 @@ public class ClockActivity extends SwipeBackActivity {
         long newEnd=now+remaining;
         // Publish the deadline before scheduling: a very short resumed timer can fire immediately.
         p.edit().putLong("timer_end",newEnd).putBoolean("timer_hud",true).remove("timer_paused_ms").apply();
-        if(ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE,0,newEnd)) updateLive();
+        if(ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE,0,newEnd)) { markHomeClockStarted("timer"); updateLive(); }
         else { p.edit().remove("timer_end").putLong("timer_paused_ms",remaining).apply(); updateLive();
             Toast.makeText(this,"Timer belum terjadwal. Periksa izin alarm.",Toast.LENGTH_LONG).show(); }
     }
@@ -907,7 +907,7 @@ public class ClockActivity extends SwipeBackActivity {
         LinearLayout stopwatchRow=new LinearLayout(this); stopwatchRow.setGravity(Gravity.CENTER); stopwatchRow.setMinimumWidth(dp(144));
         actionsScroll.addView(stopwatchRow);
         addTimeAction(stopwatchRow,alarmOption(swRunning ? R.drawable.ic_clock_action_pause : R.drawable.ic_clock_action_play,swRunning ? "Jeda stopwatch" : "Mulai stopwatch",()->{
-            if(swRunning){swAccumulated=elapsed();swRunning=false;}else{swStarted=SystemClock.elapsedRealtime();swRunning=true;} saveStopwatch();showTab(3);
+            if(swRunning){swAccumulated=elapsed();swRunning=false;}else{swStarted=SystemClock.elapsedRealtime();swRunning=true;markHomeClockStarted("stopwatch");} saveStopwatch();showTab(3);
         }));
         addTimeAction(stopwatchRow,alarmOption(R.drawable.ic_clock_action_lap,"Catat lap",()->{ if(!swRunning)return;laps.put(elapsed());saveStopwatch();showTab(3); }));
         addTimeAction(stopwatchRow,alarmOption(R.drawable.ic_clock_action_reset,"Reset stopwatch",()->confirmClockAction("Reset stopwatch dan hapus semua lap?","Reset",()->{swRunning=false;swAccumulated=0;swStarted=0;laps=new JSONArray();saveStopwatch();showTab(3);})));
@@ -931,6 +931,7 @@ public class ClockActivity extends SwipeBackActivity {
         swRunning=p.getBoolean("sw_running",false) && p.getInt("sw_boot",-1)==bootCount();
         try{laps=new JSONArray(p.getString("sw_laps","[]"));}catch(JSONException ignored){laps=new JSONArray();}
     }
+    private void markHomeClockStarted(String feature) { ClockAlarms.prefs(this).edit().putString("home_latest_clock",feature).apply(); }
     private void saveStopwatch() { ClockAlarms.prefs(this).edit().putLong("sw_acc",swAccumulated).putLong("sw_start",swStarted).putBoolean("sw_running",swRunning).putInt("sw_boot",bootCount()).putString("sw_laps",laps.toString()).apply(); }
     private long nearestAlarm(long now) {
         long nearest=0; JSONArray all=ClockAlarms.read(this); SharedPreferences p=ClockAlarms.prefs(this);

@@ -21,8 +21,8 @@ assert 'Calendar.HOUR_OF_DAY' in hud and 'Calendar.MINUTE' in hud and 'Calendar.
 assert 'String.format(Locale.US,"%02d:%02d:%02d",h,m,s)' in hud
 assert 'i<60' in hud and 'i%5==0' in hud and 'second/60' in hud
 assert 'ui.ink' in hud and 'ui.card' in hud and 'ui.border' in hud
-assert 'float size=dialSize(getWidth(),getHeight(),density,editorOpen)' in hud
-assert 'height-2f*gap-(editorOpen ? 380f : 220f)*density' in hud and 'cy=gap+size/2f' in hud
+assert 'float size=compact ? Math.min(getWidth(),getHeight()) : dialSize(getWidth(),getHeight(),density,editorOpen)' in hud
+assert 'height-2f*gap-(editorOpen ? 380f : 220f)*density' in hud and 'cy=compact ? getHeight()/2f : gap+size/2f' in hud
 assert 'radius,card,dark,true,density,true,null)' in hud and 'innerRadius,card,dark,false,density,true,null)' in hud and 'setTextSize(size*.105f)' in hud
 assert 'innerRadius=radius*.76f' in hud and 'paint.setColor(ink); canvas.drawText' in hud
 assert 'ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null)' in hud and 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html

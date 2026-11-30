@@ -751,6 +751,22 @@
   .notes-search, .notes-select { width:100%; box-sizing:border-box; padding:2mm; color:var(--app-text); background:var(--app-card); border:1px solid var(--app-border); border-radius:2mm; font:700 2.8mm Doto,monospace; }
   .notes-color-1 { background:#ffe2d7; } .notes-color-2 { background:#fff1c9; } .notes-color-3 { background:#ddf1dc; } .notes-color-4 { background:#dceaff; }
   #notesPage[data-theme="dark"] .notes-color-1 { background:#52332f; } #notesPage[data-theme="dark"] .notes-color-2 { background:#51452b; } #notesPage[data-theme="dark"] .notes-color-3 { background:#304c38; } #notesPage[data-theme="dark"] .notes-color-4 { background:#304052; }
+  /* Separate running-clock HUD on the homescreen, leaving the original clock untouched. */
+  .home-active-clock { --app-card:#e5e5e5; --app-text:#242424; --app-muted:#555; --app-border:#b8b8b8; --app-accent:#9f3d12; --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; position:absolute; z-index:4; top:14%; left:50%; transform:translateX(-50%); width:min(40%, 38.1mm, 24cqh); aspect-ratio:1; padding:0; border:0; background:transparent; cursor:pointer; }
+  .home-active-clock[data-theme="dark"] { --app-card:#10100e; --app-text:#f7f3e8; --app-muted:#c6beb0; --app-border:#fff; --app-accent:#ffb000; --clock-shadow-dark:#000; --clock-shadow-light:#fff; }
+  .home-active-clock[hidden], .screen:has(:is(.super-page,.clock-page,.calendar-page,.weather-page,.timetable-page,.notes-page,.drawer-page,.system-panel-preview):not([hidden])) .home-active-clock { display:none; }
+  .home-active-clock svg { width:100%; height:100%; overflow:visible; }
+   .home-active-clock .home-dial-face, .home-active-clock .home-dial-inner { fill:var(--app-card); stroke:var(--app-border); stroke-width:1; }
+  .home-active-clock .home-dial-face { filter:url(#clockHudInset); }
+  .home-active-clock .home-dial-inner { filter:drop-shadow(1px 2px 2px #0008); }
+  .home-active-clock .home-dial-ticks { stroke-linecap:round; }
+  .home-active-clock .home-dial-ticks .major { stroke:var(--app-text); stroke-width:1.7; }
+  .home-active-clock .home-dial-ticks .minor { stroke:var(--app-muted); stroke-width:.72; }
+  .home-active-clock .home-dial-marker { display:none; }
+  .home-active-clock .home-dial-marker-line, .home-active-clock .home-dial-stopwatch-marker { stroke:var(--app-accent); stroke-linecap:round; stroke-width:2.4; }
+  .home-active-clock .home-dial-timer-inner-marker { fill:var(--app-accent); }
+  .home-active-clock text { fill:var(--app-text); font:800 25.2px 'Doto',monospace; font-variation-settings:'wght' 800; }
+  .home-active-clock:focus-visible { outline:2px solid #ffb000; outline-offset:-5px; border-radius:50%; }
   .clock-hud { position:absolute; inset:1.2mm; display:flex; justify-content:center; align-items:flex-start; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   .clock-hud[hidden], .clock-panel-scroll[hidden] { display:none; }
   .clock-hud-dial { width:var(--clock-dial-size); height:var(--clock-dial-size); flex:none; overflow:visible; }
@@ -1363,6 +1379,7 @@
                   <p id="ttError" class="tt-error" role="alert"></p><div class="tt-actions"><button type="button" id="ttDelete" aria-label="Hapus jadwal" title="Hapus jadwal"><span class="calendar-action-icon alarm-delete-icon" aria-hidden="true"></span></button><button type="button" id="ttCancel" aria-label="Batal" title="Batal"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button><button type="submit" aria-label="Simpan" title="Simpan"><span class="calendar-action-icon calendar-save-icon" aria-hidden="true"></span></button></div>
                 </form></div>
               </section>
+              <button class="home-active-clock" id="homeActiveClock" type="button" aria-label="Buka Jam" hidden></button>
               <div class="punch-hole" aria-hidden="true"></div>
             </div>
           </div>
@@ -1499,6 +1516,7 @@
     document.getElementById('settingsGlow').addEventListener('change', function () { amberToggle.checked=this.checked; amberToggle.dispatchEvent(new Event('change')); });
     function openClock(origin) { clockOrigin = origin; page.hidden = false; if (window.clockShowHud) window.clockShowHud(); back.focus(); }
     document.getElementById('openClockModule').addEventListener('click', function () { openClock(this); });
+    document.getElementById('homeActiveClock').addEventListener('click', function () { var mode=this.dataset.mode; openClock(this); if(window.clockSelectFeature && mode) window.clockSelectFeature(mode); });
     function openCalendar(origin) { calendarReturn = origin; calendarPage.hidden = false; calendarBack.focus(); if (window.calendarOnOpen) window.calendarOnOpen(); }
     calendarOrigin.addEventListener('click', function () { openCalendar(calendarOrigin); });
     homeDate.addEventListener('click', function () { openCalendar(homeDate); });
@@ -1646,6 +1664,7 @@
       document.querySelectorAll('[data-clock-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-clock-panel') !== name; });
       byId('clockPanelScroll').scrollTop = 0; updateHud();
     }
+    window.clockSelectFeature = function(name) { if(name==='timer' || name==='stopwatch') selectClockTab(name); };
     window.clockShowHud = function () { ['previewAlarmInfoOverlay','previewAlarmConfirmOverlay'].forEach(function(id){var overlay=byId(id); if(overlay && !overlay.hidden) closeAlarmModal(overlay,false);}); byId('previewCities').hidden=true; byId('previewCitiesButton').setAttribute('aria-expanded','false'); byId('previewAlarmForm').hidden=true; selectClockTab('world'); updateHud(); };
     window.clockReturnToHud = function () {
       var modal=byId('previewAlarmInfoOverlay'), confirmation=byId('previewAlarmConfirmOverlay');
@@ -1945,6 +1964,34 @@
       wheel._refreshTimer=refresh; bindClockWheel(wheel,move); refresh();
     });
     var timerEnd = 0, timerPaused = 0, timerDone = false, timerHud = false, timerPresets=[], selectedTimerId='';
+    var elapsed = 0, started = 0, running = false, laps = [], homeLatestClock = '';
+    var homeHud=byId('homeActiveClock'), homeDial=byId('clockHud').querySelector('svg').cloneNode(true);
+    homeDial.querySelectorAll('[id]').forEach(function(e){ e.id='home-'+e.id; }); homeDial.querySelectorAll('[class]').forEach(function(e){ e.setAttribute('class',e.getAttribute('class').replace(/clock-hud-/g,'home-dial-')); }); homeHud.appendChild(homeDial);
+    function saveActiveClocks() {
+      try { localStorage.setItem('clock_preview_active',JSON.stringify({timerEnd:timerEnd,timerPaused:timerPaused,timerHud:timerHud,elapsed:elapsed,startedAt:running ? Date.now()-(performance.now()-started) : 0,running:running,laps:laps,latest:homeLatestClock})); } catch(e) {}
+    }
+    try { var stored=JSON.parse(localStorage.getItem('clock_preview_active') || 'null'); if(stored) {
+      timerEnd=Number(stored.timerEnd)||0; timerPaused=Number(stored.timerPaused)||0; timerHud=!!stored.timerHud;
+      elapsed=Number(stored.elapsed)||0; running=!!stored.running; started=performance.now()-Math.max(0,Date.now()-(Number(stored.startedAt)||Date.now()));
+      laps=Array.isArray(stored.laps)?stored.laps:[]; homeLatestClock=stored.latest||'';
+    } } catch(e) {}
+    function updateHomeActiveClock() {
+      var timerActive=timerEnd>Date.now(), mode=timerActive && running ? (homeLatestClock==='stopwatch'?'stopwatch':'timer') : timerActive?'timer':running?'stopwatch':'';
+      homeHud.hidden=!mode; homeHud.dataset.mode=mode; if(!mode) return;
+      homeHud.dataset.theme=byId('clockPage').dataset.theme||'light';
+      var ms=mode==='timer'?Math.max(0,timerEnd-Date.now()):Math.max(0,Math.floor(current()));
+      var seconds=mode==='timer'?Math.ceil(ms/1000):Math.floor(ms/1000), h=Math.floor(seconds/3600), m=Math.floor(seconds/60)%60, sec=seconds%60;
+      var value=mode==='timer'?pad(h)+':'+pad(m)+':'+pad(sec):format(ms,true), text=homeDial.querySelector('#home-clockHudText');
+      text.textContent=value; if(mode==='stopwatch') {text.setAttribute('textLength','134.16');text.setAttribute('lengthAdjust','spacingAndGlyphs');} else {text.removeAttribute('textLength');text.removeAttribute('lengthAdjust');}
+      homeHud.setAttribute('aria-label',(mode==='timer'?'Timer ':'Stopwatch ')+value+'. Ketuk untuk membuka.');
+      homeDial.querySelector('#home-clockHudNextAlarm').setAttribute('display','none');
+      homeDial.querySelectorAll('.home-dial-marker-line').forEach(function(e){e.style.display=mode==='timer'?'block':'none';});
+      homeDial.querySelector('.home-dial-stopwatch-marker').style.display=mode==='stopwatch'?'block':'none';
+      homeDial.querySelector('.home-dial-timer-inner-marker').style.display=mode==='timer'?'block':'none';
+      function rotate(id,angle) { homeDial.querySelector('#home-'+id).setAttribute('transform','rotate('+angle+' 120 120)'); }
+      rotate('clockHudHourMarker',((h%12)+m/60+sec/3600)*30); rotate('clockHudMinuteMarker',(m+sec/60)*6); rotate('clockHudSecondMarker',sec*6); rotate('clockHudStopwatchMarker',sec*6);
+      if(mode==='timer') { var end=new Date(timerEnd); rotate('clockHudTimerInnerMarker',((end.getHours()%12)+end.getMinutes()/60+end.getSeconds()/3600)*30); }
+    }
     function pad(n, width) { return String(n).padStart(width || 2, '0'); }
     function format(ms, withMillis) { var s = Math.floor(ms / 1000); return pad(Math.floor(s/3600)) + ':' + pad(Math.floor(s/60)%60) + ':' + pad(s%60) + (withMillis ? '.' + pad(Math.floor(ms%1000),3) : ''); }
     function newTimerId() { return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2); }
@@ -1995,36 +2042,41 @@
       });
     }
     byId('previewTimerStart').addEventListener('click', function () {
-      if(timerEnd) { timerPaused=Math.max(0,timerEnd-Date.now()); timerEnd=0; byId('previewTimerMessage').textContent=timerPaused?'Timer dijeda.':'Timer selesai (simulasi).'; updateTimerButton(); updateHud(); return; }
+      if(timerEnd) { timerPaused=Math.max(0,timerEnd-Date.now()); timerEnd=0; byId('previewTimerMessage').textContent=timerPaused?'Timer dijeda.':'Timer selesai (simulasi).'; saveActiveClocks();updateHomeActiveClock(); updateTimerButton(); updateHud(); return; }
       var selected=timerPresets.find(function(item){return item.id===selectedTimerId;}); var remaining=timerPaused || (selected?selected.seconds*1000:0);
       if(!remaining) { byId('previewTimerMessage').textContent='Pilih timer dari daftar.'; return; }
-      timerEnd=Date.now()+remaining;timerPaused=0;timerDone=false;timerHud=true;updateTimerButton();updateHud();byId('previewTimerMessage').textContent='Timer simulasi berjalan di preview.';
+      timerEnd=Date.now()+remaining;timerPaused=0;timerDone=false;timerHud=true;homeLatestClock='timer';saveActiveClocks();updateHomeActiveClock();updateTimerButton();updateHud();byId('previewTimerMessage').textContent='Timer simulasi berjalan di preview.';
     });
-    byId('previewTimerCancel').addEventListener('click', function () { requestClockConfirm('Hentikan timer ini?','Timer akan dihentikan.','Hentikan',this,function(){timerEnd=0;timerPaused=0;timerHud=false;updateTimerButton();updateHud();byId('previewTimerMessage').textContent='Timer dibatalkan.';byId('previewTimerCancel').focus();}); });
+    byId('previewTimerCancel').addEventListener('click', function () { requestClockConfirm('Hentikan timer ini?','Timer akan dihentikan.','Hentikan',this,function(){timerEnd=0;timerPaused=0;timerHud=false;saveActiveClocks();updateHomeActiveClock();updateTimerButton();updateHud();byId('previewTimerMessage').textContent='Timer dibatalkan.';byId('previewTimerCancel').focus();}); });
     renderTimerPresets();
-    var elapsed = 0, started = 0, running = false, laps = [];
     function current() { return elapsed + (running ? performance.now() - started : 0); }
     function updateStopwatchButton() { var b=byId('previewStopwatchStart'), label=running?'Jeda stopwatch':'Mulai stopwatch'; b.setAttribute('aria-label',label); b.title=label; b.querySelector('span').className='calendar-action-icon clock-action-'+(running?'pause':'play'); }
     byId('previewStopwatchStart').addEventListener('click', function () {
-      if (running) { elapsed = current(); running = false; } else { started = performance.now(); running = true; }
-      updateStopwatchButton(); updateHud();
+      if (running) { elapsed = current(); running = false; } else { started = performance.now(); running = true; homeLatestClock='stopwatch'; }
+      saveActiveClocks();updateHomeActiveClock();updateStopwatchButton(); updateHud();
     });
-    byId('previewLap').addEventListener('click', function () {
-      if (!running) return; var value = current(), previous = laps.length ? laps[laps.length-1] : 0; laps.push(value);
+    function appendLap(value, previous, index) {
       var row = document.createElement('div'); row.className = 'clock-entry stopwatch-lap';
-      [['Lap '+laps.length,format(value-previous,true)],['Total',format(value,true)]].forEach(function(pair){
+      [['Lap '+index,format(value-previous,true)],['Total',format(value,true)]].forEach(function(pair){
         var line=document.createElement('div'); line.className='stopwatch-lap-line';
         var caption=document.createElement('span'); caption.className='stopwatch-lap-caption'; caption.textContent=pair[0]; line.appendChild(caption);
         var duration=document.createElement('span'); duration.className='stopwatch-lap-time'; duration.textContent=pair[1]; line.appendChild(duration); row.appendChild(line);
       }); byId('previewLaps').appendChild(row);
+    }
+    laps.forEach(function(value,index){appendLap(value,index ? laps[index-1] : 0,index+1);});
+    byId('previewLap').addEventListener('click', function () {
+      if (!running) return; var value=current(), previous=laps.length ? laps[laps.length-1] : 0; laps.push(value);
+      appendLap(value,previous,laps.length); saveActiveClocks();
     });
-    byId('previewReset').addEventListener('click', function () { requestClockConfirm('Reset stopwatch?','Waktu dan semua lap akan dihapus.','Reset',this,function(){elapsed=0;running=false;laps=[];byId('previewLaps').textContent='';updateStopwatchButton();updateHud();byId('previewReset').focus();}); });
+    byId('previewReset').addEventListener('click', function () { requestClockConfirm('Reset stopwatch?','Waktu dan semua lap akan dihapus.','Reset',this,function(){elapsed=0;running=false;laps=[];byId('previewLaps').textContent='';saveActiveClocks();updateHomeActiveClock();updateStopwatchButton();updateHud();byId('previewReset').focus();}); });
     setInterval(function () {
       var remaining = timerEnd ? Math.max(0, timerEnd-Date.now()) : timerPaused;
       if(activeClockTab==='timer' && timerHud) updateHud();
-      if (timerEnd && !remaining && !timerDone) { timerDone = true; timerEnd = 0; updateTimerButton(); byId('previewTimerMessage').textContent = 'Timer selesai (simulasi).'; }
+      if (timerEnd && !remaining && !timerDone) { timerDone = true; timerEnd = 0; saveActiveClocks();updateTimerButton(); byId('previewTimerMessage').textContent = 'Timer selesai (simulasi).'; }
       if(activeClockTab==='stopwatch') updateHud();
+      updateHomeActiveClock();
     }, 50);
+    updateTimerButton(); updateStopwatchButton(); updateHomeActiveClock();
   })();
 </script>
 <script src="super-reorder.js?v=2"></script>
