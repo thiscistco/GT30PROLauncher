@@ -8,7 +8,7 @@ for(let i=0;i<4;i++) { const [,attrs,name,content]=matches[i];assert.equal(name,
 assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setText\(TAB_NAMES\[i\]\)/);
 assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
 assert.match(java,/tabsScroll\.setBackgroundColor\(Color\.TRANSPARENT\)/); assert.match(java,/item\.setOnFocusChangeListener/);
-assert.match(java,/soft\(plate,ui\.control,active,!active\)/);
+assert.match(java,/soft\(plate,ui\.control,active,false\)/);
 assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:flex-start; align-items:center; gap:0/);
 assert(!java.includes("addTabSpacer"));
 assert.match(java,/tabs\.getChildAt\(slot\)\.requestFocus\(\)/);

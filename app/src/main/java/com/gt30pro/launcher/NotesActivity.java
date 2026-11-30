@@ -120,7 +120,7 @@ public final class NotesActivity extends SwipeBackActivity {
     }
     private View card(NoteStore.Note note) {
         LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL); card.setPadding(dp(12),dp(10),dp(12),dp(10));
-        int index=Math.max(0,Math.min(note.color,LIGHT.length-1)); int color=index==0?ui.card:(ui.dark?DARK[index]:LIGHT[index]); ui.soft(card,color,false);
+        card.setClickable(true); int index=Math.max(0,Math.min(note.color,LIGHT.length-1)); int color=index==0?ui.card:(ui.dark?DARK[index]:LIGHT[index]); ui.soft(card,color,false);
         TextView heading=text((note.pinned!=0?"📌 ":"")+NoteText.displayTitle(note.title),16,ui.ink); heading.setTypeface(font,Typeface.BOLD); heading.setMaxLines(1); heading.setEllipsize(android.text.TextUtils.TruncateAt.END); card.addView(heading);
         if(!note.body.trim().isEmpty()) { TextView summary=text(note.body,13,ui.muted); summary.setMaxLines(2); summary.setEllipsize(android.text.TextUtils.TruncateAt.END); card.addView(summary); }
         String tags=tagDisplay(note); if(!tags.isEmpty()) card.addView(text(tags,12,ui.muted));

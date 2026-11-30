@@ -93,7 +93,7 @@ public class TimeTableActivity extends SwipeBackActivity {
                     String subject=cell==null?"":cell.optString("subject",""); String room=cell==null?"":cell.optString("class","");
                     String value=room.isEmpty()?subject:subject.isEmpty()?room:room+"\n"+subject;
                     int color=value.isEmpty()?ui.card:TimeTableData.COLORS[TimeTableData.colorIndex(room,subject,cell.optString("color","auto"),rows)];
-                    LinearLayout entry=new LinearLayout(this); entry.setOrientation(LinearLayout.VERTICAL); entry.setGravity(Gravity.CENTER); entry.setPadding(dp(2),dp(1),dp(2),dp(1)); ui.soft(entry,color,false);
+                    LinearLayout entry=new LinearLayout(this); entry.setOrientation(LinearLayout.VERTICAL); entry.setGravity(Gravity.CENTER); entry.setPadding(dp(2),dp(1),dp(2),dp(1)); entry.setClickable(true); ui.soft(entry,color,false);
                     if(!room.isEmpty()) entry.addView(cellLine(room));
                     if(!subject.isEmpty()) entry.addView(cellLine(subject));
                     entry.setFocusable(true); entry.setContentDescription(DAYS[d]+", "+start+" sampai "+end+", "+(value.isEmpty()?"kosong":value)+". Ubah jadwal");
@@ -163,8 +163,8 @@ public class TimeTableActivity extends SwipeBackActivity {
             for(int i=0;i<swatches.length;i++) {
                 String key=i==0?"auto":TimeTableData.COLOR_KEYS[i-1]; boolean selected=key.equals(choice[0]);
                 int color=i==0?ui.control:TimeTableData.COLORS[i-1]; ui.soft(swatches[i],color,selected);
-                GradientDrawable ring=new GradientDrawable(); ring.setColor(android.graphics.Color.TRANSPARENT); ring.setCornerRadius(dp(12)); ring.setStroke(dp(selected?3:1),selected?ui.ink:ui.border);
-                swatches[i].setForeground(new android.graphics.drawable.InsetDrawable(ring,dp(4)));
+                swatches[i].setForeground(null);
+                swatches[i].setText((i==0 ? "A" : "") + (selected ? "✓" : ""));
                 swatches[i].setContentDescription((i==0?"Warna background otomatis":"Warna background "+key)+(selected?", dipilih":"")); swatches[i].setSelected(selected);
             }
         };

@@ -40,7 +40,7 @@ assert 'soft(button,control,false)' in ui
 assert 'chooseTheme(' not in ui
 calendar=(java/'CalendarActivity.java').read_text()
 assert 'chooseTheme(' not in calendar
-assert 'soft(plate,ui.control,active,!active)' in clock and '.clock-tabs button.active' in html
+assert 'soft(plate,ui.control,active,false)' in clock and '.clock-tabs button.active' in html
 assert 'data-clock-tab="alarm"' in html and 'prefers-reduced-motion:reduce' in html
 assert 'id="appVoiceFab"' in html and '.calendar-page:not([hidden])' in html
 print('Shared app theme, header, palettes, clock state, preview and glass-free homescreen: OK')

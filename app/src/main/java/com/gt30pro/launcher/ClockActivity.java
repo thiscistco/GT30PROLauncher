@@ -124,7 +124,7 @@ public class ClockActivity extends SwipeBackActivity {
         page.setPadding(dp(20), dp(24), dp(20), dp(16)); root.addView(page, new FrameLayout.LayoutParams(-1, -1));
         AppUi.pageInsets(root,page,16);
         header=ui.header(this, doto, "Jam Dunia");
-        soft(header.getChildAt(0),ui.control,false,true);
+        soft(header.getChildAt(0),ui.control,false,false);
         header.getChildAt(0).setOnClickListener(v -> { hideTimerKeyboard(); finish(); });
         headerLabel=(TextView)header.getChildAt(1);
         headerLabel.setGravity(Gravity.CENTER_VERTICAL);
@@ -275,7 +275,7 @@ public class ClockActivity extends SwipeBackActivity {
                 View title=titleId==0 ? null : dialog.findViewById(titleId);
                 if(title instanceof TextView) { ((TextView)title).setTypeface(doto); ((TextView)title).setTextColor(ui.ink); }
                 for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}) {
-                    TextView action=dialog.getButton(which); if(action!=null) { action.setTypeface(doto); action.setTextColor(ui.ink); soft(action,ui.control,false,true); }
+                    TextView action=dialog.getButton(which); if(action!=null) { action.setTypeface(doto); action.setTextColor(ui.ink); soft(action,ui.control,false,false); }
                 }
                 VoiceController.watchDialog(ClockActivity.this,dialog); return dialog;
             }
@@ -292,7 +292,7 @@ public class ClockActivity extends SwipeBackActivity {
     private void styleSwitch(Switch value) {
         ColorStateList tint = new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
                 new int[]{ui.selected, ui.muted});
-        value.setTextColor(ui.ink); value.setTypeface(doto); value.setThumbTintList(tint); value.setTrackTintList(tint); soft(value,ui.control,true,true);
+        value.setTextColor(ui.ink); value.setTypeface(doto); value.setThumbTintList(tint); value.setTrackTintList(tint); soft(value,ui.control,true,false);
     }
     private void addSpace(LinearLayout box, int dp) { android.view.View v = new android.view.View(this); box.addView(v, new LinearLayout.LayoutParams(1, dp(dp))); }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
@@ -319,7 +319,7 @@ public class ClockActivity extends SwipeBackActivity {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;
             FrameLayout item=new FrameLayout(this); item.setFocusable(true);
             View plate=new View(this); plate.setDuplicateParentStateEnabled(true); plate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            soft(plate,ui.control,active,!active);
+            soft(plate,ui.control,active,false);
             item.addView(plate,new FrameLayout.LayoutParams(dp(56),dp(56),Gravity.CENTER));
             ImageView tabIcon=new ImageView(this); tabIcon.setImageResource(TAB_ICONS[i]); tabIcon.setColorFilter(ui.ink);
             tabIcon.setScaleType(ImageView.ScaleType.FIT_CENTER); tabIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -492,7 +492,7 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private ImageButton alarmOption(int icon, String description, Runnable action) {
         ImageButton v=new ImageButton(this); v.setImageResource(icon); v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setPadding(dp(12),dp(12),dp(12),dp(12)); soft(v,ui.control,false,true); v.setColorFilter(ui.ink);
+        v.setPadding(dp(12),dp(12),dp(12),dp(12)); soft(v,ui.control,false,false); v.setColorFilter(ui.ink);
         v.setContentDescription(description); v.setTooltipText(description); v.setOnClickListener(w -> action.run()); return v;
     }
     /** Match the back button's visible plate and artwork within the same 48dp target. */
@@ -502,9 +502,9 @@ public class ClockActivity extends SwipeBackActivity {
     private void compactSurface(View button) { compactSurface(button,0); }
     private void compactSurface(View button,int inset) {
         StateListDrawable states=new StateListDrawable();
-        states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),inset));
-        states.addState(new int[]{android.R.attr.state_selected},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,true),inset));
-        states.addState(new int[]{},new android.graphics.drawable.InsetDrawable(bg(ui.control,false,true),inset));
+        states.addState(new int[]{android.R.attr.state_pressed},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,false),inset));
+        states.addState(new int[]{android.R.attr.state_selected},new android.graphics.drawable.InsetDrawable(bg(ui.control,true,false),inset));
+        states.addState(new int[]{},new android.graphics.drawable.InsetDrawable(bg(ui.control,false,false),inset));
         // The platform ImageButton style can add a second elevation shadow around
         // the 48dp hit area. The drawable is the only visible plate/shadow.
         button.setStateListAnimator(null); button.setElevation(0f); button.setTranslationZ(0f);
@@ -734,8 +734,8 @@ public class ClockActivity extends SwipeBackActivity {
             LinearLayout.LayoutParams cityRow=new LinearLayout.LayoutParams(-1,-2); cityRow.bottomMargin=dp(4); list.addView(row,cityRow);
         }
         LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.CENTER_VERTICAL);
-        TextView cancel=text("Batal",14,ui.ink); cancel.setGravity(Gravity.CENTER); soft(cancel,ui.control,false,true); cancel.setOnClickListener(v->closeCityChooser(true));
-        TextView save=text("Simpan",14,ui.ink); save.setGravity(Gravity.CENTER); soft(save,ui.control,false,true);
+        TextView cancel=text("Batal",14,ui.ink); cancel.setGravity(Gravity.CENTER); soft(cancel,ui.control,false,false); cancel.setOnClickListener(v->closeCityChooser(true));
+        TextView save=text("Simpan",14,ui.ink); save.setGravity(Gravity.CENTER); soft(save,ui.control,false,false);
         save.setOnClickListener(v->{
             ClockAlarms.prefs(this).edit().putString("cities",WorldCities.serialize(chosen)).apply(); closeCityChooser(false); showTab(1);
         });

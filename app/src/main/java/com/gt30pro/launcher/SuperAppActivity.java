@@ -57,7 +57,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         addModule(container, R.drawable.ic_module_clock, "Jam Dunia", ClockActivity.class);
         addModule(container, R.drawable.ic_module_calendar, "Kalender", CalendarActivity.class);
         weatherView = new WeatherView(this, false);
-        weatherView.setIconColor(ui.ink); ui.soft(weatherView,ui.control,false);
+        weatherView.setIconColor(ui.ink); weatherView.setClickable(true); ui.soft(weatherView,ui.control,false);
         GridLayout.LayoutParams weatherParams = new GridLayout.LayoutParams();
         weatherParams.width = 1; weatherParams.height = dp(76);
         container.addView(weatherView, weatherParams);

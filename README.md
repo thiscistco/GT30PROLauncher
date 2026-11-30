@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Super App v0.1.286
+
+Garis bingkai dekoratif di tombol Super App dan aplikasi bawaannya dihilangkan, sementara bayangan, keadaan terpilih, indikator fokus keyboard, dan penanda kalender tetap tersedia. Editor Kebun tidak diubah.
+
 ## Kalender v0.1.285
 
 Tombol info dan tombol tampilan bulan memakai permukaan cembung tanpa garis bingkai seperti tanggal, dengan area sentuh Android tetap 48 dp. Penanda libur dan acara tetap ada.

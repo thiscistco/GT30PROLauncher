@@ -997,8 +997,8 @@
 
   #timetablePage .tt-table button.tt-time { background:var(--app-control); border-color:var(--app-border); }
   /* The floating voice control uses the same light/dark shadow, preserving its shape and fill. */
-  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage):not([hidden])) .app-voice-fab { box-shadow:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa, inset 0 1px 1px #ffffff99, inset 0 -1px 1px #5e606433; }
-  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"]:not([hidden])) .app-voice-fab { box-shadow:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; }
+  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage):not([hidden])) .app-voice-fab { box-shadow:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; }
+  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"]:not([hidden])) .app-voice-fab { box-shadow:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; }
   .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage):not([hidden])) .app-voice-fab:active { box-shadow:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; }
   .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"]:not([hidden])) .app-voice-fab:active { box-shadow:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   #clockPage .clock-hud { box-shadow:var(--clock-inset); }
@@ -1057,6 +1057,17 @@
   /* Scale corners with the plate, capped to keep large frames usable.
      Deliberately circular switches and the voice button keep their own shapes. */
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage) :is(.app-back,.app-theme-button,.app-theme-option,.super-icon-button,.super-weather,.super-search-field,.super-suggestions button,.preview-settings label,.settings-theme-row button,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button,.tt-add-row,#ttAddEmpty,.calendar-card,.calendar-event,.calendar-icon-button,.calendar-month,.calendar-theme-button,.calendar-theme-option,.calendar-info summary,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select) { border-radius:min(25%, 3mm); }
+  /* Raised buttons use outer shadows only, avoiding an inset line that resembles a frame. */
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage) :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; --clock-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; }
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"] :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --clock-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; }
+  /* No decorative borders on launcher-owned buttons; focus and semantic markers remain. */
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage) :is(button,summary) { border-color:transparent !important; }
+  #clockPage :is(.clock-tabs button,.clock-time-row .clock-control,.timer-preset .clock-control,.clock-alarm-add,#previewCitiesButton,#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm,#previewTimerClose,#previewTimerEditorCancel,#previewTimerSave,#previewEditorDelete,.alarm-delete)::before,
+  #clockPage .alarm-days label span { border-color:transparent !important; }
+  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage):not([hidden])) .app-voice-fab { border-color:transparent !important; }
+  #ttColors button[aria-checked="true"]::after { content:'✓'; color:#142a3a; font:900 2.3mm system-ui,sans-serif; }
+  #ttColors button[aria-checked="true"]:first-child::after { color:var(--app-text); }
+
   #calendarPage .calendar-day::before { border-radius:min(25%, 3mm); }
   #clockPage :is(.clock-hud,.clock-entry,.alarm-form,.clock-display,.clock-city,.alarm-info,.alarm-days label span,.alarm-confirm-actions button,#previewTimerName,.app-back) { border-radius:min(25%, 3mm); }
   #clockPage :is(.clock-tabs button,.clock-time-row .clock-control,.timer-preset .clock-control,.clock-alarm-add,#previewCitiesButton,#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm,#previewTimerClose,#previewTimerEditorCancel,#previewTimerSave,#previewEditorDelete,.alarm-delete,.alarm-wheels)::before { border-radius:min(25%, 3mm); }

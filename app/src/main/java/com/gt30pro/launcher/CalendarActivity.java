@@ -460,7 +460,7 @@ public class CalendarActivity extends SwipeBackActivity {
                 super.onInitializeAccessibilityNodeInfo(info); info.setClassName(android.widget.Button.class.getName());
             }
         };
-        month.setGravity(Gravity.CENTER_VERTICAL); month.setPadding(dp(12),0,dp(12),0); new AppUi(this).soft(month,controlColor,false);
+        month.setClickable(true); month.setGravity(Gravity.CENTER_VERTICAL); month.setPadding(dp(12),0,dp(12),0); new AppUi(this).soft(month,controlColor,false);
         TextView monthText=text(MONTHS[selected.getMonthValue()-1],13,ink);
         monthText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); month.addView(monthText);
         ImageView todayIcon=new ImageView(this); todayIcon.setImageResource(R.drawable.ic_calendar_today); todayIcon.setColorFilter(ink);

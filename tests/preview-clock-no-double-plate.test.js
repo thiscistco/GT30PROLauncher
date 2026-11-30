@@ -20,7 +20,7 @@ const helper=java.match(/private void compactSurface\(View button,int inset\) \{
 assert(helper.includes('button.setForeground(null)'));
 assert(helper.includes('button.setStateListAnimator(null)') && helper.includes('button.setElevation(0f)') && helper.includes('button.setTranslationZ(0f)'));
 assert(helper.includes('button.setBackgroundTintList(null)'));
-assert(helper.includes('bg(ui.control,true,true)') && !helper.includes('bg(ui.selected'));
+assert(helper.includes('bg(ui.control,true,false)') && !helper.includes('bg(ui.selected'));
 assert(helper.includes('focused && !v.isInTouchMode()'));
 assert(helper.includes('setOnFocusChangeListener'));
 assert(helper.includes('new android.graphics.drawable.InsetDrawable(focus,inset+dp(4))'));

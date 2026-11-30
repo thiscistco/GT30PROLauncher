@@ -17,9 +17,11 @@ import android.widget.TextView;
 /** Shared visual language for launcher-owned applications, based on Calendar. */
 final class AppUi {
     final boolean dark;
+    private final boolean preserveFarmStyle;
     final int canvas, card, ink, muted, control, border, selected, selectedText, event, accent, red;
     final String choice;
     AppUi(Context context) {
+        preserveFarmStyle = context instanceof FarmEditorActivity;
         choice = context.getSharedPreferences("calendar_appearance", Context.MODE_PRIVATE).getString("theme", "system");
         dark = "dark".equals(choice) || (!"light".equals(choice) &&
                 (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
@@ -46,12 +48,16 @@ final class AppUi {
     private void soft(View view, int color, boolean recessed, float cornerDp, int[] gradient) {
         float density=view.getResources().getDisplayMetrics().density;
         android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
-        states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,true,cornerDp,gradient));
         boolean button=view instanceof android.widget.Button || view instanceof ImageButton;
-        if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},focusSurface(view,color,true,cornerDp,gradient));
-        if(button) states.addState(new int[]{android.R.attr.state_focused},focusSurface(view,color,recessed,cornerDp,gradient));
-        states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,true,cornerDp,gradient));
-        states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,true,cornerDp,gradient));
+        // Icon plates and custom clickable text/layout controls are buttons too.
+        boolean buttonPlate = !preserveFarmStyle && !(view instanceof android.widget.EditText) &&
+                (view.isClickable() || view.isDuplicateParentStateEnabled() || view instanceof ImageView || view instanceof TextView);
+        boolean outline = !buttonPlate;
+        states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient));
+        if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},focusSurface(view,color,true,cornerDp,gradient,outline));
+        if(button) states.addState(new int[]{android.R.attr.state_focused},focusSurface(view,color,recessed,cornerDp,gradient,outline));
+        states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient));
+        states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient));
         if(button) {
             // Avoid a second platform elevation/foreground plate around the soft drawable.
             view.setStateListAnimator(null); view.setElevation(0f); view.setTranslationZ(0f);
@@ -59,12 +65,12 @@ final class AppUi {
         }
         view.setLayerType(View.LAYER_TYPE_SOFTWARE,null); view.setBackground(states);
     }
-    private android.graphics.drawable.Drawable focusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient) {
+    private android.graphics.drawable.Drawable focusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient,boolean outline) {
         float density=view.getResources().getDisplayMetrics().density;
         android.graphics.drawable.Drawable ring;
         if(cornerDp==12f) ring=new SoftFocusDrawable(ink,Math.max(1,Math.round(2*density)),density);
         else { GradientDrawable fixed=new GradientDrawable(); fixed.setColor(Color.TRANSPARENT); fixed.setCornerRadius(cornerDp*density); fixed.setStroke(Math.max(1,Math.round(2*density)),ink); ring=fixed; }
-        android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,true,cornerDp,gradient),ring});
+        android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient),ring});
         int inset=Math.round(4*density); layers.setLayerInset(1,inset,inset,inset,inset); return layers;
     }
     void styleDialogButtons(AlertDialog dialog) {
