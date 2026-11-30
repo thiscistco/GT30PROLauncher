@@ -362,7 +362,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if (event) marks[count++] = chosen ? (dark ? 0xFF795500 : 0xFFFFD335) : (dark ? 0xFFFFD335 : 0xFF795500);
         if (count == 0 && isToday) marks[count++] = borderColor;
         Drawable[] parts = new Drawable[count + 1];
-        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,pressed,true);
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,isToday || pressed,true);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;
@@ -474,14 +474,16 @@ public class CalendarActivity extends SwipeBackActivity {
                 boolean isObservance = hasHolidayType(dayHolidays, "peringatan");
                 FrameLayout item = new FrameLayout(this);
                 boolean chosen = day.equals(selected);
+                boolean isToday = day.equals(actualToday);
+                boolean coloredSelection = chosen && !isToday;
                 TextView number = text(String.valueOf(dayNumber), 14,
-                        col >= 5 || isHoliday ? (chosen ? selectedWeekend : weekend) : (chosen ? selectedText : ink));
+                        col >= 5 || isHoliday ? (coloredSelection ? selectedWeekend : weekend) : (coloredSelection ? selectedText : ink));
                 number.setGravity(Gravity.CENTER);
                 number.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                int fill=chosen ? selectionColor : day.equals(actualToday) ? todayColor : dayColor;
+                int fill=isToday ? todayColor : coloredSelection ? selectionColor : dayColor;
                 android.graphics.drawable.StateListDrawable dayStates=new android.graphics.drawable.StateListDrawable();
-                dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,day.equals(actualToday),chosen,isHoliday,isObservance,has,true));
-                dayStates.addState(new int[]{},dayBackground(fill,day.equals(actualToday),chosen,isHoliday,isObservance,has,false));
+                dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,isToday,coloredSelection,isHoliday,isObservance,has,true));
+                dayStates.addState(new int[]{},dayBackground(fill,isToday,coloredSelection,isHoliday,isObservance,has,false));
                 number.setDuplicateParentStateEnabled(true); number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayStates);
                 FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(38), Gravity.CENTER);
                 plate.leftMargin=dp(3); plate.rightMargin=dp(3);

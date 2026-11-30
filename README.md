@@ -29,9 +29,13 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Kalender v0.1.283
+
+Tanggal hari ini memakai permukaan cekung dan warna netral, termasuk saat dipilih. Warna akhir pekan dan penanda libur tetap berlaku.
+
 ## Kalender v0.1.282
 
-Tanggal pada kalender memiliki jarak horizontal dan vertikal serta permukaan cembung, termasuk tanggal yang dipilih. Penanda libur dan acara tetap terlihat; kalender enam baris tetap muat pada preview tanpa menggulir untuk melihat tanggal. Perilaku pada perangkat fisik masih perlu diperiksa.
+Tanggal pada kalender memiliki jarak horizontal dan vertikal serta permukaan cembung, termasuk tanggal lain yang dipilih; tanggal hari ini sekarang cekung. Penanda libur dan acara tetap terlihat; kalender enam baris tetap muat pada preview tanpa menggulir untuk melihat tanggal. Perilaku pada perangkat fisik masih perlu diperiksa.
 
 ## Editor Kebun v0.1.281
 

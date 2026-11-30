@@ -971,6 +971,11 @@
   #calendarPage .calendar-day::before { width:min(6.4mm, calc(100% - 1mm)); height:6.4mm;
     box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-raised); }
   #calendarPage .calendar-day:active::before { box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
+  /* Today stays neutral and recessed, whether or not it is the selected date. */
+  #calendarPage .calendar-day.today.selected { color:var(--cal-text); --ring-h:var(--cal-weekend); --ring-o:var(--cal-observe); --ring-e:var(--cal-event-ring); }
+  #calendarPage .calendar-day.today.selected:is(.weekend,.holiday) { color:var(--cal-weekend); }
+  #calendarPage .calendar-day.today::before { background:var(--cal-card); box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
+
   #calendarPage .calendar-event:has(.calendar-entry-main:active) { box-shadow:var(--soft-inset); }
   #calendarPage :is(.calendar-icon-button,.calendar-info summary) { box-sizing:border-box; background:var(--cal-control); border:1px solid var(--cal-border); }
   #timetablePage .tt-table button.tt-time { background:var(--app-control); border-color:var(--app-border); }
