@@ -7,7 +7,7 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 class Element {
   constructor() {
     this.hidden = false; this.checked = true; this.listeners = {}; this.attrs = {};
-    this.classList = { toggle() {} };
+    this.classList = { toggle() {}, add() {}, remove() {} };
   }
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
   fire(type, event = {}) { for (const fn of this.listeners[type] || []) fn.call(this, event); }
@@ -17,8 +17,9 @@ class Element {
 }
 const ids = ['chargeToggle','batteryLed','previewBatteryStatus','previewBatterySource','amberGlow','amberToggle','clockHour','clockMin','clockLed','homeActiveClock','clockPage','clockBack',
   'settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','superStar','superSearchField','settingsTitle','superPage','superGrid','superAddApp','superAppPreviewHint','previewSettings','openSettingsModule','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
-  'notesPage','notesBack','openNotesModule','calendarPage','calendarBack','openCalendarModule','homeDate','weatherPage','weatherBack','superWeather','homeWeather','timetablePage','timetableBack','openTimetableModule','drawerPage','drawerBack','pathDraw'];
+  'farmEditor','tabFarmEditor','notesPage','notesBack','openNotesModule','calendarPage','calendarBack','openCalendarModule','homeDate','weatherPage','weatherBack','superWeather','homeWeather','timetablePage','timetableBack','openTimetableModule','drawerPage','drawerBack','pathDraw'];
 const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
+elements.farmEditor.hidden = true; elements.farmEditor.parentElement = new Element();
 elements.clockPage.hidden = true; elements.calendarPage.hidden = true; elements.weatherPage.hidden = true; elements.superPage.hidden = true;
 elements.notesPage.hidden = true; elements.systemPanelPreview.hidden = true; elements.previewSettings.hidden = true; elements.timetablePage.hidden = true; elements.drawerPage.hidden = true; elements.pathDraw.hidden = true;
 const screen = new Element(), separator = new Element(), doc = new Element();

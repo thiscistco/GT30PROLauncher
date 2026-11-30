@@ -29,7 +29,13 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
-## Editor Kebun v0.1.280
+## Editor Kebun v0.1.281
+
+Editor dikosongkan untuk dibuat ulang: hanya bingkai HP, layar kosong, dan lubang kamera yang tersisa. Rancangan lama di penyimpanan lokal dihapus saat preview dimuat atau Editor Kebun Android dibuka; keduanya memiliki penyimpanan terpisah. Jika gagal, peringatan ditampilkan. Berkas JSON yang sudah diekspor, cadangan, dan data di perangkat lain tidak terhapus otomatis. Belum ada fitur isometrik baru. Lihat `preview/FARM_EDITOR.md`.
+
+Bagian berikut menjelaskan versi lama dan tidak berlaku untuk editor saat ini.
+
+## Editor Kebun v0.1.280 (sebelumnya)
 
 Tile rumput, batu, tanah dan pasir tersedia; satu tingkat elevasi adalah setengah lebar petak (128 world px). Pohon, rumah dan tanaman sementara dihapus dari palet dan rancangan tersimpan saat rancangan lama dibuka. Impor JSON lama juga menghapus objek tersebut; berkas JSON asal tidak diubah. Aturan tanaman tetap tersimpan untuk penggunaan mendatang, tetapi tanam/siram/panen sementara tidak tersedia. Mode uji berjalan tetap tersedia.
 
