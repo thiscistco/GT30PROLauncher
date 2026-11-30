@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Editor Kebun v0.1.280
+
+Tile rumput, batu, tanah dan pasir tersedia; satu tingkat elevasi adalah setengah lebar petak (128 world px). Pohon, rumah dan tanaman sementara dihapus dari palet dan rancangan tersimpan saat rancangan lama dibuka. Impor JSON lama juga menghapus objek tersebut; berkas JSON asal tidak diubah. Aturan tanaman tetap tersimpan untuk penggunaan mendatang, tetapi tanam/siram/panen sementara tidak tersedia. Mode uji berjalan tetap tersedia.
+
 ## Editor Kebun v0.1.279
 
 Editor Kebun tersedia sebagai modul keenam di Super App. Editor 2.5D lokal ini memiliki peta 100 × 100, palet warna e-paper, objek yang dapat digeser dan diubah ukurannya, elevasi, tangga, aturan tanaman, serta simulasi bermain terpisah. Geser peta dengan dua jari; ikon geser pada toolbar khusus untuk memindahkan objek. Simpan rancangan di perangkat atau gunakan pemilih dokumen Android untuk impor/ekspor JSON. Rancangan yang tersimpan di browser preview tidak otomatis berpindah ke aplikasi: ekspor JSON dari preview lalu impor di perangkat. Tidak memerlukan koneksi jaringan; pengujian fisik pada GT 30 Pro masih diperlukan.

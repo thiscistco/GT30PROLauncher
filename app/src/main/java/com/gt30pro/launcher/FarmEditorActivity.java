@@ -149,7 +149,7 @@ public final class FarmEditorActivity extends BottomSwipeActivity {
                 byte[] bytes=json.getBytes(StandardCharsets.UTF_8);
                 if(bytes.length>MAX_BYTES)throw new IllegalArgumentException("too large");
                 JSONObject data=new JSONObject(json);
-                if(data.optInt("version")!=6 || data.optJSONArray("cells")==null || data.optJSONArray("cells").length()!=10000)throw new IllegalArgumentException("invalid design");
+                if(data.optInt("version")!=7 || data.optJSONArray("cells")==null || data.optJSONArray("cells").length()!=10000)throw new IllegalArgumentException("invalid design");
                 try(FileOutputStream out=new FileOutputStream(pendingExport())){out.write(bytes);out.getFD().sync();}
                 runOnUiThread(() -> {
                     if(isFinishing() || isDestroyed()){pendingExport().delete();exportInFlight.set(false);return;}
