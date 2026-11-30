@@ -3,7 +3,7 @@
   'use strict';
   var images={},states={},listeners=[];
   if(typeof Image!=='undefined'){
-    [['house','assets/farm-house.png'],['tree','assets/farm-tree.png']].forEach(function(item){
+    [['house','assets/farm-house-epaper.png'],['tree','assets/farm-tree-epaper.png']].forEach(function(item){
       var key=item[0],img=new Image();images[key]=img;states[key]='loading';
       img.onload=function(){states[key]='ready';listeners.forEach(function(fn){fn();});};
       img.onerror=function(){states[key]='error';listeners.forEach(function(fn){fn();});};img.src=item[1];

@@ -5,8 +5,7 @@
   var byId=function(id){return document.getElementById(id);}, canvas=byId('farmCanvas'), ctx=canvas.getContext('2d');
   if(!ctx || typeof ctx.fillRect!=='function') { byId('tabFarmEditor').disabled=true; byId('tabFarmEditor').title='Canvas tidak tersedia'; return; }
   var design=M.defaultDesign(), simulation=null, mode='edit', selectedPanel='objects', tool='grass', playTool='move', cursor={x:49,y:52}, history=[], future=[], stroke=null, lastCell='', camera={x:0,y:0,zoom:0.5,tilt:40}, panning=false, panLast=null, miniDirty=true, selectedObject=null, objectHits=[], tiltBefore=null;
-  var animation=null, animationFrame=0, facing='down', three=window.Farm3D&&window.Farm3D.create(), dragObject=null, pointers=new Map(), gesture=null;
-  if(!three)status('WebGL tidak tersedia: tampilan cadangan 2D digunakan.');
+  var animation=null, animationFrame=0, facing='down', dragObject=null, pointers=new Map(), gesture=null, groundHits=[];
   var minimap=byId('farmMinimap'),miniCtx=minimap.getContext('2d'),miniBase=document.createElement('canvas');miniBase.width=100;miniBase.height=100;var miniBaseCtx=miniBase.getContext('2d');
   var cropEditing=design.crops[0].id, dirty=false, theme='light', storageKey='gt30_farm_design_v1';
   try { var saved=localStorage.getItem(storageKey);if(saved)design=M.validate(JSON.parse(saved)); } catch(e) { status('Rancangan tersimpan tidak dapat dibaca; peta awal digunakan.'); }
@@ -75,7 +74,7 @@
       if(stage>=2){rect(g,p.ink,13,18,7,5);rect(g,p.accent,14,18,5,4);rect(g,p.accentHi,15,18,3,1);}
     }
   }
-  function neighborsFor(d,x,y,type){function same(a,b){return a>=0&&b>=0&&a<M.SIZE&&b<M.SIZE&&d.cells[b*M.SIZE+a].ground===type;}return {up:same(x,y-1),down:same(x,y+1),left:same(x-1,y),right:same(x+1,y)};}
+  function neighborsFor(d,x,y,type){function same(a,b){return a>=0&&b>=0&&a<M.SIZE&&b<M.SIZE&&d.cells[b*M.SIZE+a].ground===type&&(d.cells[b*M.SIZE+a].elevation||0)===(d.cells[y*M.SIZE+x].elevation||0);}return {up:same(x,y-1),down:same(x,y+1),left:same(x-1,y),right:same(x+1,y)};}
   function stageFor(c,d,now){if(!c.object||c.object.type!=='crop')return 0;if(mode==='edit')return 2;var crop=d.crops.find(function(v){return v.id===c.object.cropId;});if(c.object.startedAt===null)return 0;var progress=Math.max(0,now-c.object.startedAt)/(crop.growSeconds*1000);return progress>=1?2:progress>=.5?1:0;}
   function renderMini(d,p){
     if(miniDirty){var occ=M.occupancy(d,false);d.cells.forEach(function(cell,i){var color=cell.ground==='soil'?p.soil:cell.ground==='path'?p.path:cell.ground==='water'?p.water:p.grass;var anchor=occ[i],object=anchor<0?null:d.cells[anchor].object;if(object)color=object.type==='crop'?p.accent:p.ink;rect(miniBaseCtx,color,i%M.SIZE,Math.floor(i/M.SIZE),1,1);});miniDirty=false;}
@@ -90,43 +89,43 @@
   }
   function render(){
     var d=simulation||design,p=C[theme],now=Date.now(),v=Camera.visible(camera),z=camera.zoom,factor=Camera.factor(camera);
-    var position=animation&&animation.type==='walk'?animation.position:d.player;
-    if(!three){ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,Camera.WIDTH,Camera.HEIGHT);rect(ctx,p.grassLow,0,0,Camera.WIDTH,Camera.HEIGHT);
-    // Floor projection is invertible: hit testing and panning use the same factor.
-    ctx.setTransform(z,0,0,z*factor,-camera.x*z,-camera.y*z*factor);
-    for(var y=v.top;y<v.bottom;y++)for(var x=v.left;x<v.right;x++){var cell=d.cells[y*M.SIZE+x];ctx.save();ctx.translate(x*Camera.TILE,y*Camera.TILE);ctx.scale(Camera.TILE/32,Camera.TILE/32);drawGround(ctx,cell.ground,x,y,p,neighborsFor(d,x,y,cell.ground));ctx.restore();}
-    if(mode==='edit'){
-      ctx.strokeStyle=theme==='dark'?'#ffffff25':'#30303028';ctx.lineWidth=1/z;for(var gx=v.left;gx<=v.right;gx++){ctx.beginPath();ctx.moveTo(gx*Camera.TILE,Math.max(0,camera.y));ctx.lineTo(gx*Camera.TILE,Math.min(Camera.WORLD,camera.y+Camera.spans(camera).height));ctx.stroke();}for(var gy=v.top;gy<=v.bottom;gy++){ctx.beginPath();ctx.moveTo(Math.max(0,camera.x),gy*Camera.TILE);ctx.lineTo(Math.min(Camera.WORLD,camera.x+Camera.spans(camera).width),gy*Camera.TILE);ctx.stroke();}
-      if(selectedObject){var chosen=M.objectAt(design,selectedObject.x,selectedObject.y);if(chosen){var cs=M.dims(chosen.object);ctx.strokeStyle=p.ink;ctx.lineWidth=3/z;ctx.strokeRect(chosen.x*Camera.TILE+2,chosen.y*Camera.TILE+2,cs.width*Camera.TILE-4,cs.height*Camera.TILE-4);}}
+    var position=animation&&animation.type==='walk'?animation.position:d.player,step=Camera.heightOffset(camera,1),tw=Camera.TILE*z,th=tw*factor;
+    ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,Camera.WIDTH,Camera.HEIGHT);rect(ctx,p.grassLow,0,0,Camera.WIDTH,Camera.HEIGHT);
+    // Raised surfaces, their front faces, and upright sprites are painted in
+    // world-depth order. Picking uses the same projected surface rectangles.
+    var sprites=[],byRow={},chosen=mode==='edit'&&selectedObject&&M.objectAt(design,selectedObject.x,selectedObject.y);groundHits=[];objectHits=[];
+    d.cells.forEach(function(cell,i){if(!cell.object)return;var x=i%M.SIZE,y=Math.floor(i/M.SIZE),sz=M.dims(cell.object),bottom=Camera.project(camera,x*Camera.TILE,(y+sz.height)*Camera.TILE,cell.elevation||0),w=sz.width*tw,h=sz.height*tw,left=bottom.x,top=bottom.y-h;
+      if(left+w<0||left>Camera.WIDTH||top+h<0||top>Camera.HEIGHT)return;var item={type:'object',x:x,y:y,cell:cell,sz:sz,left:left,top:top,w:w,h:h,depth:y+sz.height};sprites.push(item);
+    });
+    function elevationAt(x,y){x=Math.max(0,Math.min(M.SIZE-1,x));y=Math.max(0,Math.min(M.SIZE-1,y));return d.cells[y*M.SIZE+x].elevation||0;}
+    var px0=Math.floor(position.x),py0=Math.floor(position.y),fx=position.x-px0,fy=position.y-py0,hi0=elevationAt(px0,py0)*(1-fx)+elevationAt(px0+1,py0)*fx,hi1=elevationAt(px0,py0+1)*(1-fx)+elevationAt(px0+1,py0+1)*fx;
+    var cp=Camera.project(camera,(position.x+.5)*Camera.TILE,(position.y+.5)*Camera.TILE,hi0*(1-fy)+hi1*fy);sprites.push({type:'player',x:cp.x,y:cp.y,depth:position.y+.5});
+    sprites.sort(function(a,b){return a.depth-b.depth;});sprites.forEach(function(item){var row=Math.max(0,Math.min(M.SIZE-1,Math.ceil(item.depth)-1));(byRow[row]||(byRow[row]=[])).push(item);});
+    var start=Math.max(0,v.top-11),end=Math.min(M.SIZE,v.bottom+6);
+    for(var y=start;y<end;y++){
+      for(var x=v.left;x<v.right;x++){
+        var cell=d.cells[y*M.SIZE+x],level=cell.elevation||0,pt=Camera.project(camera,x*Camera.TILE,y*Camera.TILE,level),front=y+1<M.SIZE?(d.cells[(y+1)*M.SIZE+x].elevation||0):0,face=Math.max(0,level-front)*step;
+        if(pt.y+th+face<0||pt.y>Camera.HEIGHT)continue;
+        ctx.save();ctx.translate(pt.x,pt.y);ctx.scale(tw/32,th/32);drawGround(ctx,cell.ground,x,y,p,neighborsFor(d,x,y,cell.ground));ctx.restore();
+        if(mode==='edit'){ctx.strokeStyle='rgba(52,61,53,.16)';ctx.lineWidth=Math.max(1,z);ctx.strokeRect(pt.x,pt.y,tw,th);}
+        groundHits.push({x:x,y:y,left:pt.x,top:pt.y,w:tw,h:th});
+        if(face>0){rect(ctx,p.trunk,pt.x,pt.y+th,tw,face);rect(ctx,p.pathLow,pt.x,pt.y+th,tw,Math.min(face,Math.max(1,z*4)));groundHits.push({x:x,y:y,left:pt.x,top:pt.y+th,w:tw,h:face});}
+        // A stair marker appears on the lower cell, aimed toward each higher
+        // neighbor that is connected by the same rule used by pathfinding.
+        [[0,-1],[0,1],[-1,0],[1,0]].forEach(function(dir){var nx=x+dir[0],ny=y+dir[1];if(nx<0||ny<0||nx>=M.SIZE||ny>=M.SIZE)return;var n=d.cells[ny*M.SIZE+nx];if((n.elevation||0)!==level+1||(!cell.ramp&&!n.ramp))return;ctx.strokeStyle=p.accentHi;ctx.lineWidth=Math.max(1,z*7);for(var k=0;k<4;k++){ctx.beginPath();if(dir[1]){var sy=pt.y+th*(.2+k*.2);ctx.moveTo(pt.x+tw*.27,sy);ctx.lineTo(pt.x+tw*.73,sy);}else{var sx=pt.x+tw*(.2+k*.2);ctx.moveTo(sx,pt.y+th*.27);ctx.lineTo(sx,pt.y+th*.73);}ctx.stroke();}});
+        if(cell.ramp){ctx.strokeStyle=p.accentHi;ctx.lineWidth=Math.max(1,z*3);ctx.strokeRect(pt.x+tw*.37,pt.y+th*.37,tw*.26,th*.26);}
+        if(chosen&&x===chosen.x&&y===chosen.y){var cs=M.dims(chosen.object);ctx.strokeStyle=p.ink;ctx.lineWidth=Math.max(2,3*z);ctx.strokeRect(pt.x+2,pt.y+2,cs.width*tw-4,cs.height*th-4);}
+        if(document.activeElement===canvas&&cursor.x===x&&cursor.y===y){ctx.strokeStyle=p.ink;ctx.lineWidth=Math.max(1,2*z);ctx.strokeRect(pt.x+1,pt.y+1,tw-2,th-2);}
+      }
+      (byRow[y]||[]).forEach(function(item){ctx.save();if(item.type==='player'){ctx.translate(item.x-179.5*z,item.y-219*z);ctx.scale(z*360/64,z*360/64);Character.draw(ctx,p,{direction:facing,type:animation?animation.type:'idle',frame:animation?animation.frame:0});}else{ctx.translate(item.left,item.top);ctx.scale(item.w/32,item.h/32);drawObject(ctx,item.cell.object,p,stageFor(item.cell,d,now));objectHits.push(item);}ctx.restore();});
     }
-    if(document.activeElement===canvas){ctx.strokeStyle=p.ink;ctx.lineWidth=2/z;ctx.strokeRect(cursor.x*Camera.TILE+1,cursor.y*Camera.TILE+1,Camera.TILE-2,Camera.TILE-2);}
-    ctx.setTransform(1,0,0,1,0,0);
-    // Draw upright sprites in ground-depth order, including large objects whose
-    // anchor is outside the visible tile range but artwork extends into view.
-    var items=[];
-    d.cells.forEach(function(cell,i){if(!cell.object)return;var x=i%M.SIZE,y=Math.floor(i/M.SIZE),sz=M.dims(cell.object),bottom=Camera.project(camera,x*Camera.TILE,(y+sz.height)*Camera.TILE),left=bottom.x,top=bottom.y-sz.height*Camera.TILE*z,w=sz.width*Camera.TILE*z,h=sz.height*Camera.TILE*z;
-      if(left+w<0||left>Camera.WIDTH||top+h<0||top>Camera.HEIGHT)return;items.push({type:'object',x:x,y:y,cell:cell,sz:sz,left:left,top:top,w:w,h:h,depth:(y+sz.height)*Camera.TILE});});
-    var cp=Camera.project(camera,(position.x+.5)*Camera.TILE,(position.y+.5)*Camera.TILE);items.push({type:'player',x:cp.x,y:cp.y,depth:(position.y+.5)*Camera.TILE});
-    items.sort(function(a,b){return a.depth-b.depth;});objectHits=[];
-    items.forEach(function(item){ctx.save();if(item.type==='player'){
-        // The raster's short-proportion opaque bounds are centered in the tile;
-        // the 360px illustration size is preserved when the grid changes.
-        ctx.translate(item.x-179.5*z,item.y-219*z);ctx.scale(z*360/64,z*360/64);Character.draw(ctx,p,{direction:facing,type:animation?animation.type:'idle',frame:animation?animation.frame:0});
-      }else{ctx.translate(item.left,item.top);ctx.scale(item.w/32,item.h/32);drawObject(ctx,item.cell.object,p,stageFor(item.cell,d,now));objectHits.push(item);}
-      ctx.restore();});}
-    if(three){var selected=selectedObject&&M.objectAt(design,selectedObject.x,selectedObject.y);var image=three.render(d,camera,{position:position,direction:facing,pose:animation?animation.type:'idle',frame:animation?animation.frame:0,stage:function(cell){return stageFor(cell,d,now);},selected:selectedObject,selectedSize:selected?M.dims(selected.object):null});ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(image,0,0,Camera.WIDTH,Camera.HEIGHT);}
     renderMini(d,p);
-    canvas.dataset.renderer=three?'webgl-3d':'2d-fallback';canvas.dataset.cameraX=String(camera.x);canvas.dataset.cameraY=String(camera.y);canvas.dataset.zoom=String(z);canvas.dataset.cameraFactor=String(factor);canvas.dataset.tilt=String(camera.tilt);canvas.dataset.pose=animation?animation.type:'idle';canvas.dataset.direction=facing;canvas.dataset.playerX=String(d.player.x);canvas.dataset.playerY=String(d.player.y);canvas.dataset.visualX=String(position.x);canvas.dataset.visualY=String(position.y);canvas.dataset.frame=String(animation?animation.frame:0);canvas.dataset.spriteStatus=Character.status();canvas.dataset.artStatus=Art.status();
+    canvas.dataset.renderer='2.5d';canvas.dataset.cameraX=String(camera.x);canvas.dataset.cameraY=String(camera.y);canvas.dataset.zoom=String(z);canvas.dataset.cameraFactor=String(factor);canvas.dataset.tilt=String(camera.tilt);canvas.dataset.pose=animation?animation.type:'idle';canvas.dataset.direction=facing;canvas.dataset.playerX=String(d.player.x);canvas.dataset.playerY=String(d.player.y);canvas.dataset.visualX=String(position.x);canvas.dataset.visualY=String(position.y);canvas.dataset.frame=String(animation?animation.frame:0);canvas.dataset.spriteStatus=Character.status();canvas.dataset.artStatus=Art.status();
     byId('farmZoomValue').textContent=z+'×';byId('farmZoomOut').disabled=mode==='play'||z===Camera.ZOOMS[0];byId('farmZoomIn').disabled=mode==='play'||z===Camera.ZOOMS[Camera.ZOOMS.length-1];
-    byId('farmViewportNote').textContent=(mode==='play'?'Uji ':'Editor ')+z+'× · petak 256 × 256 px · kamera '+camera.tilt+'° · '+(three?'3D WebGL':'cadangan 2D (WebGL tidak tersedia)')+' · area simulasi 1.224 × 2.720 px';
+    byId('farmViewportNote').textContent=(mode==='play'?'Uji ':'Editor ')+z+'× · petak 256 × 256 px · kamera '+camera.tilt+'° · '+'2.5D'+' · area simulasi 1.224 × 2.720 px';
     byId('farmCoordinates').textContent='PETAK '+(cursor.x+1)+', '+(cursor.y+1);if(simulation)byId('farmCoins').textContent=simulation.coins;updateObjectControls();
   }
-  function drawIcon(target,kind){var g=target.getContext('2d'),p=C[theme];g.clearRect(0,0,64,64);g.save();g.scale(2,2);drawGround(g,kind==='soil'?'soil':kind==='path'?'path':kind==='water'?'water':'grass',1,1,p);
-    if(kind==='erase'){rect(g,p.white,8,10,16,12);rect(g,p.accent,10,12,12,8);}
-    else if(kind==='tree'){rect(g,p.trunk,13,19,6,10);rect(g,p.leaf,7,10,18,13);rect(g,p.leafHi,10,6,13,10);}
-    else if(kind==='house'){rect(g,p.house,6,14,20,15);rect(g,p.roof,4,10,24,6);rect(g,p.roofHi,8,6,16,5);rect(g,p.trunk,14,20,5,9);rect(g,p.water,8,18,4,4);}
-    else if(kind==='player'){rect(g,p.ink,11,5,10,5);rect(g,p.path,11,10,10,7);rect(g,p.ink,12,12,2,2);rect(g,p.ink,18,12,2,2);rect(g,p.white,11,17,10,5);rect(g,p.water,12,21,8,5);rect(g,p.trunk,12,26,3,2);rect(g,p.trunk,17,26,3,2);}
-    else if(kind==='crop')drawObject(g,{type:kind},p,2);g.restore();}
+  function drawIcon(target,kind){var g=target.getContext('2d'),p=C[theme];g.clearRect(0,0,64,64);g.save();g.scale(2,2);drawGround(g,kind==='soil'?'soil':kind==='path'?'path':kind==='water'?'water':'grass',1,1,p);if(kind==='erase'){rect(g,p.white,8,10,16,12);rect(g,p.accent,10,12,12,8);}else if(['tree','house','crop'].indexOf(kind)>=0)drawObject(g,{type:kind},p,2);g.restore();if(kind==='player')Character.draw(g,p,{direction:'down'});}
   function makePalette(){var box=byId('farmPalette');box.textContent='';tools.forEach(function(item){var b=document.createElement('button'),icon=document.createElement('canvas'),label=document.createElement('span');b.type='button';b.className='farm-tool';b.dataset.tool=item[0];b.title=item[1];b.setAttribute('aria-pressed',String(tool===item[0]));icon.width=64;icon.height=64;icon.setAttribute('aria-hidden','true');label.textContent=item[1];b.append(icon,label);b.addEventListener('click',function(){tool=item[0];panning=false;selectedObject=null;canvas.style.cursor='crosshair';box.querySelectorAll('button').forEach(function(e){e.setAttribute('aria-pressed',String(e===b));});byId('farmMapHint').textContent='ALAT: '+item[1].toUpperCase();status('');render();});box.appendChild(b);drawIcon(icon,item[0]);});}
   function makeActions(){var box=byId('farmPlayTools');box.textContent='';actions.forEach(function(item){var b=document.createElement('button');b.type='button';b.className='farm-tool';b.dataset.action=item[0];b.textContent=item[1]+'   '+item[2];b.setAttribute('aria-pressed',String(playTool===item[0]));b.addEventListener('click',function(){playTool=item[0];box.querySelectorAll('button').forEach(function(e){e.setAttribute('aria-pressed',String(e===b));});byId('farmMapHint').textContent='AKSI: '+item[2].toUpperCase();status('');});box.appendChild(b);});}
   function updateSideTabs(){
@@ -183,7 +182,7 @@
     }
     render();
   }
-  function point(event){var box=canvas.getBoundingClientRect(),sx=(event.clientX-box.left)/box.width*Camera.WIDTH,sy=(event.clientY-box.top)/box.height*Camera.HEIGHT;return (three&&three.pick(sx,sy))||Camera.cell(camera,sx,sy);}
+  function point(event){var box=canvas.getBoundingClientRect(),sx=(event.clientX-box.left)/box.width*Camera.WIDTH,sy=(event.clientY-box.top)/box.height*Camera.HEIGHT;for(var i=groundHits.length-1;i>=0;i--){var hit=groundHits[i];if(sx>=hit.left&&sx<hit.left+hit.w&&sy>=hit.top&&sy<hit.top+hit.h)return {x:hit.x,y:hit.y};}return Camera.cell(camera,sx,sy);}
   function within(p){return p.x>=0&&p.x<M.SIZE&&p.y>=0&&p.y<M.SIZE;}
   function setTool(next){tool=next;panning=false;selectedObject=null;canvas.style.cursor='crosshair';byId('farmPalette').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.tool===next));});byId('farmMapHint').textContent=next==='select'?'ALAT: PILIH OBJEK':next==='erase'?'ALAT: HAPUS':'ALAT: ELEVASI';status(next==='select'?'Ketuk objek untuk mengatur ukurannya.':'Ketuk objek untuk menghapus.');render();}
   byId('farmSelect').addEventListener('click',function(){setTool('select');});byId('farmErase').addEventListener('click',function(){setTool('erase');});
@@ -198,7 +197,7 @@
   canvas.addEventListener('pointerdown',function(e){
     if(e.button!==0)return;e.preventDefault();canvas.focus();canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pointers.size===2){if(stroke!==null){design=M.validate(JSON.parse(stroke));stroke=null;miniDirty=true;}dragObject=null;var a=Array.from(pointers.values());gesture={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};render();return;}
-    if(pointers.size>1)return;var p=point(e);if(mode==='edit'&&three&&(panning||tool==='select'||tool==='erase')){var b=canvas.getBoundingClientRect(),hit=three.pickObject((e.clientX-b.left)/b.width*Camera.WIDTH,(e.clientY-b.top)/b.height*Camera.HEIGHT);if(hit)p=hit;}if(!within(p))return;
+    if(pointers.size>1)return;var p=point(e);if(mode==='edit'&&(panning||tool==='select'||tool==='erase')&&(!within(p)||!M.objectAt(design,p.x,p.y))){var b=canvas.getBoundingClientRect(),sx=(e.clientX-b.left)/b.width*Camera.WIDTH,sy=(e.clientY-b.top)/b.height*Camera.HEIGHT;for(var i=objectHits.length-1;i>=0;i--){var hit=objectHits[i];if(sx>=hit.left&&sx<hit.left+hit.w&&sy>=hit.top&&sy<hit.top+hit.h){p={x:hit.x,y:hit.y};break;}}}if(!within(p))return;
     if(mode==='edit'&&panning){var found=M.objectAt(design,p.x,p.y);if(found){selectedObject={x:found.x,y:found.y};dragObject={x:found.x,y:found.y,dx:p.x-found.x,dy:p.y-found.y,before:snapshot()};status('Seret objek ke petak tujuan.');}else status('Pilih objek untuk digeser.');render();return;}
     stroke=mode==='edit'?snapshot():null;lastCell=p.x+','+p.y;act(p.x,p.y);
   });

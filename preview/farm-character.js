@@ -18,7 +18,7 @@
   }
   var sprites={},states={},listeners=[];
   if(typeof Image!=='undefined'){
-    [['down','assets/farmer-pixel-front.png'],['right','assets/farmer-pixel-side.png'],['up','assets/farmer-pixel-back.png']].forEach(function(entry){
+    [['down','assets/farmer-pixel-front-epaper.png'],['right','assets/farmer-pixel-side-epaper.png'],['up','assets/farmer-pixel-back-epaper.png']].forEach(function(entry){
       var key=entry[0],image=new Image();sprites[key]=image;states[key]='loading';
       image.onload=function(){states[key]='ready';listeners.forEach(function(fn){fn();});};
       image.onerror=function(){states[key]='error';listeners.forEach(function(fn){fn();});};image.src=entry[1];
