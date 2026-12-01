@@ -7,6 +7,7 @@
   if(!home || !fab || !panel || !box || !status || !screen) return;
   var active=false, control=null, textAnimation=null, panelAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0;
   var meterStream=null, meterContext=null, meterFrame=0, meterToken=0;
+  var pendingTarget=null, target=null, targetInvalid=false;
   var bars=Array.prototype.slice.call(panel.querySelectorAll('.voice-review-wave i'));
   function resetWave(){bars.forEach(function(bar){bar.style.transform='';});}
   function stopMeter(){
@@ -69,6 +70,7 @@
     var oldText=!box.hidden && textAnimation ? getComputedStyle(box) : null, ts=oldText?oldText.transform:'scaleX(0)', to=oldText?oldText.opacity:0;
     var oldPanel=!panel.hidden && panelAnimation ? getComputedStyle(panel) : null, ps=oldPanel?oldPanel.transform:'scaleY(.2)', po=oldPanel?oldPanel.opacity:0;
     cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null; active=true; control=which; finalText=partialText=''; panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';screen.classList.add('voice-control-open');
+    target=pendingTarget; pendingTarget=null; targetInvalid=false;
     which.setAttribute('aria-expanded','true');position();
     if(motionAllowed()) {textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});}
     startRecognition();
@@ -84,11 +86,19 @@
       var ta=textAnimation,pa=panelAnimation;ta.onfinish=function(){if(!active)box.hidden=true;if(textAnimation===ta)textAnimation=null;ta.cancel();};pa.onfinish=function(){if(!active)panel.hidden=true;if(panelAnimation===pa)panelAnimation=null;pa.cancel();};
     } else {box.hidden=true;panel.hidden=true;}
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
-    status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null;
+    status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null; target=null; targetInvalid=false;
   }
   function approve(){
     if(listening && partialText){status.textContent='Tunggu hasil akhir pengenalan sebelum menekan centang.';return;}
-    var text=box.value.trim(), match=/^(yo|ketik|type|input|masukkan)(?:\s+|[:,]\s*|$)(.*)$/i.exec(text);
+    var text=box.value.trim();
+    if(target) {
+      var el=target.el;
+      if(targetInvalid || !el.isConnected || !el.getClientRects().length || el.disabled || el.readOnly || el.type==='password' || el.value!==target.value) {status.textContent='Kolom teks tidak lagi aktif. Batalkan dan coba lagi.';return;}
+      var start=target.start,end=target.end, value=text;
+      el.setRangeText(value,start,end,'end'); el.dispatchEvent(new Event('input',{bubbles:true}));
+      close(false,'Teks dimasukkan ke kolom preview.'); el.focus(); return;
+    }
+    var match=/^(yo|ketik|type|input|masukkan)(?:\s+|[:,]\s*|$)(.*)$/i.exec(text);
     var actions={'super app':'tabSuper','beranda':'tabHome','home':'tabHome','homescreen':'tabHome','jam':'openClockModule','jam dunia':'openClockModule','kalender':'openCalendarModule','catatan':'openNotesModule','jadwal mengajar':'openTimetableModule'};
     if(!match || !match[2].trim()){status.textContent='Gunakan yo untuk navigasi, atau ketik, type, input, masukkan untuk teks.';return;}
     if(match[1].toLowerCase()!=='yo'){close(true,'Teks disetujui untuk simulasi saja; tidak dikirim ke aplikasi Android.');return;}
@@ -99,11 +109,12 @@
     document.getElementById(id).click();
   }
   function register(button){var held=false,down=false,suppressClick=false,timer;
-    button.setAttribute('aria-expanded','false');button.addEventListener('pointerdown',function(e){if(e.button!==0)return;down=true;held=false;suppressClick=false;if(button.setPointerCapture)button.setPointerCapture(e.pointerId);timer=setTimeout(function(){if(!down)return;held=true;show(button);},500);});
+    button.setAttribute('aria-expanded','false');button.addEventListener('pointerdown',function(e){if(e.button!==0)return;var el=document.activeElement; pendingTarget=el && el!==box && (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement && ['text','search','email','url','tel'].includes(el.type)) && !el.disabled && !el.readOnly && el.selectionStart!=null ? {el:el,start:el.selectionStart,end:el.selectionEnd,value:el.value} : null;down=true;held=false;suppressClick=false;if(button.setPointerCapture)button.setPointerCapture(e.pointerId);timer=setTimeout(function(){if(!down)return;held=true;show(button);},500);});
     function release(e){if(!down)return;down=false;clearTimeout(timer);if(held){suppressClick=true;if(e.type==='pointercancel')close(false);else if(recognition){stopMeter();try{recognition.stop();}catch(err){}}}if(e.type==='pointercancel')suppressClick=true;}
     button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('click',function(){if(suppressClick){suppressClick=false;return;}show(button);});
   }
   register(home);register(fab);document.getElementById('voiceApprove').addEventListener('click',approve);document.getElementById('voiceCancel').addEventListener('click',function(){close(true);});
+  document.addEventListener('focusin',function(e){if(active && target && e.target!==target.el && e.target!==box && e.target!==document.getElementById('voiceApprove') && e.target!==document.getElementById('voiceCancel') && e.target!==control) targetInvalid=true;});
   box.addEventListener('input',function(){finalText=box.value;partialText='';resizeText();});window.addEventListener('resize',position);
   var pages=['drawerPage','superPage','clockPage','calendarPage','weatherPage','timetablePage','notesPage','pathDraw'].map(function(id){return document.getElementById(id);}).filter(Boolean);
   function update(){home.hidden=pages.some(function(page){return !page.hidden;});if(active)close(false);}

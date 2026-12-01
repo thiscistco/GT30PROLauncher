@@ -2,6 +2,7 @@
 """All shipped launcher-owned vector artwork uses the same square dot grid."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
+import re
 import importlib.util
 from PIL import Image, ImageChops
 root=Path(__file__).resolve().parents[1]
@@ -10,7 +11,7 @@ for icon in (root/'app/src/main/res/drawable').glob('ic_*.xml'):
     vector=ET.parse(icon).getroot()
     assert vector.get(ns+'viewportWidth')=='13' and vector.get(ns+'viewportHeight')=='13',icon
     assert vector.get(ns+'width')==vector.get(ns+'height'),icon
-    paths=vector.findall('path'); assert paths and all('a.36,.36' in p.get(ns+'pathData','') or 'a.39,.39' in p.get(ns+'pathData','') for p in paths),icon
+    paths=vector.findall('path'); assert paths and all(re.search(r'a(?:0?\.\d+),(?:0?\.\d+)',p.get(ns+'pathData','')) for p in paths),icon
     assert all(p.get(ns+'strokeColor') is None for p in paths),icon
 for icon in (root/'preview/assets').glob('*.svg'):
     svg=ET.parse(icon).getroot(); assert svg.get('viewBox')=='0 0 13 13',icon

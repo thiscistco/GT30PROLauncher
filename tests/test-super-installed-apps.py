@@ -13,10 +13,10 @@ assert 'setComponent(component)' in catalog and 'ActivityNotFoundException | Sec
 assert 'selected_apps' in superapp and 'putStringSet' in superapp and 'isDestroyed()' in superapp
 assert 'Tidak tersedia:' in superapp and 'getDefaultActivityIcon()' in superapp
 assert 'Cari aplikasi' in superapp and 'setChecked(chosen.contains(key))' in superapp and 'removeViewAt(i)' in superapp
-assert 'startDragAndDrop' in superapp and 'ModuleOrder.parse(' in superapp
+assert 'sortModules(moduleGrid)' in superapp and 'Collator.getInstance' in superapp
 assert 'ACTION_DELETE' not in superapp and 'DELETE_PACKAGES' not in superapp
 assert 'id="superAddApp"' in html and 'Preview tidak dapat membaca aplikasi perangkat' in html
-print('Installed app shortcuts: shared icon source, selection, removal, reorder, unavailable handling and preview notice wired OK')
+print('Installed app shortcuts: shared icon source, selection, removal, alphabetical sorting, unavailable handling and preview notice wired OK')
 # User's frequency option counts successful launcher-initiated openings, not global usage.
 assert 'context.startActivity(intent)' in catalog and 'launcher_app_usage' in catalog
 assert catalog.index('context.startActivity(intent)') < catalog.index('usage.edit().putLong')

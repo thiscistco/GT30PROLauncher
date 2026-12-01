@@ -5,8 +5,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
-import android.view.DragEvent;
-import android.content.ClipData;
 import android.widget.GridLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -40,8 +38,8 @@ public class SuperAppActivity extends SwipeBackActivity {
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.super_title));
         android.widget.LinearLayout header=ui.header(this, doto, "Super App");
         header.removeViewAt(1);
-        ImageView star=new ImageView(this); star.setImageResource(R.drawable.ic_notes_star); star.setColorFilter(ui.accent); star.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        star.setPadding(dp(4),dp(8),dp(4),dp(8)); star.setContentDescription("Super App"); header.addView(star,new android.widget.LinearLayout.LayoutParams(dp(36),dp(48)));
+        ImageButton star=ui.icon(this,R.drawable.ic_notes_star,"Kembali ke daftar Super App");
+        star.setOnClickListener(v -> resetSuperGrid()); header.addView(star,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
         superSearch=new android.widget.EditText(this); superSearch.setSingleLine(true); superSearch.setTextSize(14); superSearch.setTypeface(doto); superSearch.setHint("Cari..."); superSearch.setContentDescription("Cari di Super App");
         android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
         superSearch.setCompoundDrawablesRelative(searchIcon,null,null,null); superSearch.setCompoundDrawablePadding(dp(4));
@@ -66,14 +64,14 @@ public class SuperAppActivity extends SwipeBackActivity {
         container.addView(weatherView, weatherParams);
         weather = new WeatherController(this, weatherView);
         weatherView.setOpensDetails(true);
-        weatherView.setContentDescription("Buka Cuaca");
+        weatherView.setContentDescription("Cuaca");
         weatherView.setOnClickListener(v -> startActivity(new Intent(this, WeatherActivity.class)));
         addModule(container, R.drawable.ic_module_timetable, "Jadwal Mengajar", TimeTableActivity.class);
         addModule(container, R.drawable.ic_module_notes, "Catatan", NotesActivity.class);
         addModule(container, R.drawable.ic_module_farm, "Editor Kebun", FarmEditorActivity.class);
         String[] ids={"clock","calendar","weather","timetable","notes","farm"};
         for (int i=0;i<ids.length;i++) container.getChildAt(i).setTag(ids[i]);
-        setupReordering(container);
+        sortModules(container);
         container.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
             if (r - l != oldR - oldL) sizeGridCells(container);
         });
@@ -134,11 +132,11 @@ public class SuperAppActivity extends SwipeBackActivity {
         dock.setHorizontalScrollBarEnabled(false); dock.setFillViewport(false); dock.setClipToPadding(false);
         android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setPadding(dp(4),0,dp(4),0); row.setClipChildren(false); dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
-        ImageButton superButton=dockButton(R.drawable.ic_notes_star,"Super App",v->{ superSearch.setText(""); ((android.widget.ScrollView)findViewById(R.id.root).findViewById(R.id.content).getParent()).smoothScrollTo(0,0); });
+        ImageButton superButton=dockButton(R.drawable.ic_dock_star,"Super App",v->resetSuperGrid());
         superButton.setSelected(true); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
-        ImageButton drawer=dockButton(R.drawable.ic_notes_grid,"Semua aplikasi di perangkat",v->startActivity(new Intent(this,AppDrawerActivity.class)));
+        ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->startActivity(new Intent(this,AppDrawerActivity.class)));
         android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
-        ImageButton settings=dockButton(R.drawable.ic_module_settings,"Pengaturan perangkat",v->{ try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
+        ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Pengaturan perangkat",v->{ try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
         android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
         root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
         Runnable position=()->{
@@ -189,7 +187,7 @@ public class SuperAppActivity extends SwipeBackActivity {
             button.setOnClickListener(v -> { if(!InstalledApps.launch(this,key)) android.widget.Toast.makeText(this,"Aplikasi tidak tersedia. Kelola pintasan untuk menghapusnya.",android.widget.Toast.LENGTH_LONG).show(); });
             GridLayout.LayoutParams p=new GridLayout.LayoutParams(); p.width=1; p.height=dp(76); moduleGrid.addView(button,p);
         }
-        setupReordering(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
+        sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
     }
     private void renderSuggestions() {
         if(suggestions==null || superSearch==null || moduleGrid==null) return;
@@ -236,33 +234,23 @@ public class SuperAppActivity extends SwipeBackActivity {
         android.widget.CheckBox check=new android.widget.CheckBox(this); check.setText(label); check.setTextColor(ui.ink); check.setChecked(chosen.contains(key)); check.setPadding(dp(8),0,0,0); check.setOnCheckedChangeListener((v,on)->{if(on) chosen.add(key); else chosen.remove(key);});
         row.addView(check,new android.widget.LinearLayout.LayoutParams(0,-2,1)); list.addView(row);
     }
-    private void setupReordering(GridLayout grid) {
-        java.util.ArrayList<String> shortcuts=new java.util.ArrayList<>();
-        for(int i=0;i<grid.getChildCount();i++) { String id=(String)grid.getChildAt(i).getTag(); if(id!=null && id.startsWith("app:")) shortcuts.add(id); }
-        java.util.ArrayList<String> order=ModuleOrder.parse(getSharedPreferences("super_app",MODE_PRIVATE).getString("order",""),shortcuts);
-        for(int target=0;target<order.size();target++) {
-            for(int i=target;i<grid.getChildCount();i++) if(order.get(target).equals(grid.getChildAt(i).getTag())) {
-                View item=grid.getChildAt(i); grid.removeViewAt(i); grid.addView(item,target); break;
-            }
-        }
-        for(int i=0;i<grid.getChildCount();i++) {
-            final View child=grid.getChildAt(i);
-            child.setOnLongClickListener(v -> v.startDragAndDrop(ClipData.newPlainText("module", ""),new View.DragShadowBuilder(v),v,0));
-            child.setOnDragListener((v,event) -> {
-                if (event.getAction()==DragEvent.ACTION_DRAG_STARTED) return event.getLocalState() instanceof View && ((View)event.getLocalState()).getParent()==grid;
-                if (event.getAction()==DragEvent.ACTION_DROP) return moveModule(grid,(View)event.getLocalState(),grid.indexOfChild(v));
-                return true;
-            });
-        }
+    private void resetSuperGrid() {
+        superSearch.setText("");
+        ((android.widget.ScrollView)findViewById(R.id.root).findViewById(R.id.content).getParent()).smoothScrollTo(0,0);
     }
-    private boolean moveModule(GridLayout grid,View source,int target) {
-        int from=grid.indexOfChild(source);
-        if(from<0 || target<0 || target>=grid.getChildCount()) return false;
-        if(from!=target) { grid.removeViewAt(from); grid.addView(source,target); }
-        StringBuilder value=new StringBuilder();
-        for(int i=0;i<grid.getChildCount();i++) { if(i>0)value.append(','); value.append(grid.getChildAt(i).getTag()); }
-        getSharedPreferences("super_app",MODE_PRIVATE).edit().putString("order",value.toString()).apply();
-        sizeGridCells(grid); return true;
+    /** Ignore old manual order: names always fill each six-column row left to right. */
+    private void sortModules(GridLayout grid) {
+        java.util.ArrayList<View> items=new java.util.ArrayList<>();
+        for(int i=0;i<grid.getChildCount();i++) items.add(grid.getChildAt(i));
+        final java.text.Collator collator=java.text.Collator.getInstance(new java.util.Locale("id","ID"));
+        collator.setStrength(java.text.Collator.PRIMARY);
+        java.util.Collections.sort(items,(a,b)->{
+            String x="weather".equals(a.getTag()) ? "Cuaca" : String.valueOf(a.getContentDescription());
+            String y="weather".equals(b.getTag()) ? "Cuaca" : String.valueOf(b.getContentDescription());
+            int result=collator.compare(x,y);
+            return result!=0 ? result : String.valueOf(a.getTag()).compareTo(String.valueOf(b.getTag()));
+        });
+        grid.removeAllViews(); for(View item:items) grid.addView(item);
     }
 
     private int dp(int value) {

@@ -128,7 +128,7 @@ final class AppUi {
             }
         };
     }
-    private ImageButton icon(Activity a, int resource, String description) {
+    ImageButton icon(Activity a, int resource, String description) {
         ImageButton button = new ImageButton(a); button.setImageResource(resource); button.setColorFilter(ink);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER); button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12));
         soft(button,control,false); button.setContentDescription(description); button.setTooltipText(description); return button;

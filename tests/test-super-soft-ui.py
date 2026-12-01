@@ -7,7 +7,7 @@ ui=(j/'AppUi.java').read_text(); html=(root/'preview/index.html').read_text()
 assert 'new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient)' in ui
 assert 'setLayerType(View.LAYER_TYPE_SOFTWARE,null)' in ui
 for file, values in {
-    'SuperAppActivity': ['ui.soft(superSearch,ui.card,true)','ui.soft(button,ui.control,false)','ui.soft(weatherView,ui.control,false)', 'ui.soft(filter,ui.card,true)','button.setImageTintList(null); button.clearColorFilter()', 'setupReordering(moduleGrid)', 'InstalledApps.launch(this,key)'],
+    'SuperAppActivity': ['ui.soft(superSearch,ui.card,true)','ui.soft(button,ui.control,false)','ui.soft(weatherView,ui.control,false)', 'ui.soft(filter,ui.card,true)','button.setImageTintList(null); button.clearColorFilter()', 'sortModules(moduleGrid)', 'InstalledApps.launch(this,key)'],
     'AppGridAdapter': ['ui.soft(plate,ui.control,false)', 'setImageDrawable(info.icon)', 'favorites.contains(info.packageName)'],
     'AppDrawerActivity': ['ui.soft(searchBox,ui.card,true)'],
     'LauncherSettingsActivity': ['ui.soft(glow,ui.control,true)','ui.soft(choice,active?ui.selected:ui.control,false)','ui.soft(b,ui.control,false)'],

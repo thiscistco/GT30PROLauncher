@@ -41,6 +41,8 @@ final class VoiceController {
     private static WeakReference<BottomSwipeActivity> reviewOwner=new WeakReference<>(null);
     private static WeakReference<Dialog> reviewDialog=new WeakReference<>(null);
     private static boolean reviewStartedInDialog;
+    private static WeakReference<EditText> reviewTextTarget=new WeakReference<>(null);
+    private static boolean reviewHadTextTarget;
     private static String transcript="";
     private static boolean finalVisible;
     private static int transcriptGeneration;
@@ -212,6 +214,7 @@ final class VoiceController {
             reviewOwner=new WeakReference<>(a); Dialog visible=dialog.get();
             reviewStartedInDialog=visible!=null && visible.isShowing() && visible.getWindow()!=null && visible.getWindow().getDecorView().hasWindowFocus();
             reviewDialog=new WeakReference<>(reviewStartedInDialog ? visible : null);
+            EditText field=focusedText(a); reviewHadTextTarget=field!=null; reviewTextTarget=new WeakReference<>(field);
         }
         try {
             Intent i=new Intent(a,VoiceService.class).setAction(VoiceService.ACTION_START).putExtra("mode",mode);
@@ -226,7 +229,7 @@ final class VoiceController {
         if (requested!=VoiceCommands.OFF && audio && notification) start(a,requested);
         else Toast.makeText(a,"Izin mikrofon dan notifikasi diperlukan. Aktifkan di setelan aplikasi.",Toast.LENGTH_LONG).show();
     }
-    static void stop(Context c) { startingCombined=false; heldOwner.clear(); reviewOwner.clear(); reviewDialog.clear(); reviewStartedInDialog=false; clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
+    static void stop(Context c) { startingCombined=false; heldOwner.clear(); reviewOwner.clear(); reviewDialog.clear(); reviewStartedInDialog=false; reviewHadTextTarget=false; reviewTextTarget.clear(); clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
     static void cancelReviewForDialog(BottomSwipeActivity a,Dialog d) {
         if(reviewOwner.get()==a && reviewStartedInDialog && reviewDialog.get()==d) stop(a);
     }
@@ -436,6 +439,33 @@ final class VoiceController {
         if (a==null || a.isFinishing() || a.isDestroyed() || lock==null || lock.isDeviceLocked()) return false;
         Dialog d=dialog.get();
         return a.getWindow().getDecorView().hasWindowFocus() || (d!=null && d.isShowing() && d.getWindow()!=null && d.getWindow().getDecorView().hasWindowFocus());
+    }
+    private static EditText focusedText(BottomSwipeActivity a) {
+        if(a==null || !foregroundUnlocked(a)) return null;
+        Dialog d=dialog.get(); View focused;
+        if(d!=null && d.isShowing() && d.getWindow()!=null && d.getWindow().getDecorView().hasWindowFocus()) focused=d.getCurrentFocus();
+        else if(a.getWindow().getDecorView().hasWindowFocus()) focused=a.getCurrentFocus();
+        else return null;
+        return textField(focused) && focused.hasFocus() ? (EditText)focused : null;
+    }
+    // 1: dictation to the original focused field; -1: target lost, do not execute commands.
+    static int implicitTypingState(Context c,int mode) {
+        BottomSwipeActivity a=active.get();
+        if(mode==VoiceCommands.COMBINED) {
+            if(!reviewHadTextTarget) return 0;
+            EditText target=reviewTextTarget.get();
+            return reviewValid(c) && target!=null && focusedText(a)==target ? 1 : -1;
+        }
+        return focusedText(a)!=null ? 1 : 0;
+    }
+    static boolean deliverLiteral(Context c,int mode,String value) {
+        if(implicitTypingState(c,mode)!=1) return false;
+        EditText field=focusedText(active.get());
+        if(field==null || value==null || value.isEmpty()) return false;
+        Editable text=field.getText(); int start=field.getSelectionStart(),end=field.getSelectionEnd();
+        if(start<0 || end<0) return false;
+        int lo=Math.min(start,end),hi=Math.max(start,end);
+        text.replace(lo,hi,value); return true;
     }
     static Intent destination(Context c,String action) {
         Class<?> target;

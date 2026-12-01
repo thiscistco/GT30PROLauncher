@@ -31,10 +31,10 @@ assert.match(java, /addModule\(container, R\.drawable\.ic_module_calendar, "Kale
 assert.match(java, /button\.setContentDescription\(name\)/);
 assert.match(java, /button\.setOnClickListener\(v -> startActivity\(new Intent\(this, activity\)\)\)/);
 assert.match(java, /params\.height=cellHeight/);
-assert.match(java, /startDragAndDrop/);
-assert.match(java, /putString\("order"/);
+assert.match(java, /sortModules\(container\)/);
+assert(!java.includes('startDragAndDrop'));
 assert.match(html, /#superGrid > \* \{ aspect-ratio:1; height:auto; \}/);
-assert.match(fs.readFileSync('preview/super-reorder.js','utf8'),/localStorage\.setItem/);
+assert.match(fs.readFileSync('preview/super-reorder.js','utf8'),/localeCompare/);
 assert.match(java, /int cellWidth=geometry\.width\[column\]/);
 assert.match(java, /params\.width=cellWidth/);
 assert.match(java, /sizeGridCells\(container\)/);

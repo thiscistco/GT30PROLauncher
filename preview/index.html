@@ -387,15 +387,15 @@
   .super-dock button[aria-pressed="true"],.super-dock button:active { box-shadow:var(--soft-inset); }
   .super-dock button:focus-visible { outline:2px solid var(--app-text); }
   .super-dock button span { display:block; width:100%; height:100%; background:currentColor; mask-position:center; mask-size:contain; mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; }
-  .super-dock-star { mask-image:url('assets/notes-star.svg'); -webkit-mask-image:url('assets/notes-star.svg'); }
-  .super-dock-grid { mask-image:url('assets/notes-grid.svg'); -webkit-mask-image:url('assets/notes-grid.svg'); }
-  .super-dock-settings { mask-image:url('assets/module-settings.svg'); -webkit-mask-image:url('assets/module-settings.svg'); }
+  .super-dock-star { mask-image:url('assets/dock-star.svg'); -webkit-mask-image:url('assets/dock-star.svg'); }
+  .super-dock-grid { mask-image:url('assets/dock-grid.svg'); -webkit-mask-image:url('assets/dock-grid.svg'); }
+  .super-dock-settings { mask-image:url('assets/dock-settings.svg'); -webkit-mask-image:url('assets/dock-settings.svg'); }
   .super-grid-shell { container-type:inline-size; }
   .super-grid[hidden] { display:none; }
   .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 6); container-type:inline-size; --super-plate:min(7.62mm, calc(100cqw / 6)); margin-top: 5mm; }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
-  .super-star { color:var(--app-accent); }
+  .super-star { color:var(--app-text); }
   .super-heart { mask-image:url('assets/notes-heart.svg'); -webkit-mask-image:url('assets/notes-heart.svg'); }
   #drawerFavorite[aria-pressed="true"] { color:var(--app-red); }
   .super-search-field { min-width:0; flex:1; position:relative; display:flex; align-items:center; height:37px; }
@@ -1273,7 +1273,7 @@
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
-                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="super-star" id="superStar" role="img" aria-label="Super App"></span><label class="super-search-field" id="superSearchField"><span class="super-search-icon" aria-hidden="true"></span><input id="superSearch" type="search" placeholder="Cari..." aria-label="Cari di Super App" autocomplete="off"></label><span class="app-title" id="settingsTitle" hidden>Setelan</span><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><button class="app-theme-button" id="openSettingsModule" type="button" aria-label="Setelan" title="Setelan"><span class="super-settings-icon" aria-hidden="true"></span></button></div>
+                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="superStar" type="button" aria-label="Kembali ke daftar Super App" title="Kembali ke daftar Super App"><span class="super-star" aria-hidden="true"></span></button><label class="super-search-field" id="superSearchField"><span class="super-search-icon" aria-hidden="true"></span><input id="superSearch" type="search" placeholder="Cari..." aria-label="Cari di Super App" autocomplete="off"></label><span class="app-title" id="settingsTitle" hidden>Setelan</span><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><button class="app-theme-button" id="openSettingsModule" type="button" aria-label="Setelan" title="Setelan"><span class="super-settings-icon" aria-hidden="true"></span></button></div>
                 <div id="superSuggestions" class="super-suggestions" aria-live="polite" hidden></div>
                 <p class="super-preview-hint" id="superAppPreviewHint" role="status" hidden>Preview tidak dapat membaca aplikasi perangkat. Di Android, ikon + membuka pemilih aplikasi yang terpasang.</p>
                 <div class="super-grid-shell"><div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
@@ -1644,7 +1644,8 @@
     function openDrawer(fromSuper) {
       if(!setTab(false)) return; drawerReturnToSuper=fromSuper===true; drawerPage.hidden = false; drawerBack.focus();
     }
-    document.getElementById('dockSuper').addEventListener('click',function(){superGrid.scrollIntoView({block:'nearest'}); document.getElementById('superSearch').value=''; document.getElementById('superSearch').dispatchEvent(new Event('input'));});
+    function resetSuperGrid(){superGrid.scrollIntoView({block:'nearest'}); document.getElementById('superSearch').value=''; document.getElementById('superSearch').dispatchEvent(new Event('input'));}
+    document.getElementById('dockSuper').addEventListener('click',resetSuperGrid); document.getElementById('superStar').addEventListener('click',resetSuperGrid);
     document.getElementById('dockDrawer').addEventListener('click',function(){openDrawer(true);});
     document.getElementById('dockDeviceSettings').addEventListener('click',function(){if(!setTab(false))return; systemReturnToSuper=true;systemPanelTitle.textContent='Pengaturan perangkat · simulasi';systemPanelNote.textContent='Browser tidak dapat membuka pengaturan perangkat. Di Android tombol ini membuka pengaturan sistem.';systemPanel.hidden=false;systemPanelBack.focus();});
     function goBack() {
@@ -2197,12 +2198,12 @@
     updateTimerButton(); updateStopwatchButton(); updateHomeActiveClock();
   })();
 </script>
-<script src="super-reorder.js?v=4"></script>
+<script src="super-reorder.js?v=5"></script>
 <script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
-<script src="voice-preview.js?v=11"></script>
+<script src="voice-preview.js?v=12"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

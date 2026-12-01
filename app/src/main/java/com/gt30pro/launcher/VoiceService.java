@@ -174,7 +174,8 @@ public final class VoiceService extends Service {
         String phrase=review.approvedText();
         if(phrase==null) { toastReview("Hasil akhir suara belum tersedia. Coba lagi."); stopSelf(); return; }
         if(phrase.isEmpty()) { toastReview("Belum ada ucapan yang dikenali."); stopSelf(); return; }
-        if(VoiceCommands.resolve(VoiceCommands.COMBINED,phrase)==VoiceCommands.OFF) { toastReview("Awali perintah dengan yo, atau dikte dengan ketik, type, input, atau masukkan."); stopSelf(); return; }
+        if(VoiceController.implicitTypingState(this,mode)<0) { toastReview("Kolom teks tidak lagi aktif. Coba lagi."); stopSelf(); return; }
+        if(VoiceController.implicitTypingState(this,mode)==0 && VoiceCommands.resolve(VoiceCommands.COMBINED,phrase)==VoiceCommands.OFF) { toastReview("Awali perintah dengan yo, atau dikte dengan ketik, type, input, atau masukkan."); stopSelf(); return; }
         finishing=true;
         if(handle(phrase)) return;
         stopSelf();
@@ -202,6 +203,8 @@ public final class VoiceService extends Service {
     private void retry(int session,long delay) { handler.postDelayed(() -> { if(session==generation) listen(); },delay); }
     /** Returns true when a spoken reply owns the next recognizer restart. */
     private boolean handle(String spoken) {
+        int implicit=VoiceController.implicitTypingState(this,mode);
+        if(implicit!=0) { if(implicit>0) VoiceController.deliverLiteral(this,mode,spoken); return false; }
         int spokenMode=VoiceCommands.resolve(mode,spoken);
         String body=VoiceCommands.body(spokenMode,spoken);
         if(body==null) return false;

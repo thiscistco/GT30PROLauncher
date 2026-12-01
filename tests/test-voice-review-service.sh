@@ -34,7 +34,7 @@ files={
 'org/json/JSONArray.java':'''package org.json; public class JSONArray { public JSONArray(String s){} }''',
 'com/gt30pro/launcher/MainActivity.java':'''package com.gt30pro.launcher; public class MainActivity {}''',
 'com/gt30pro/launcher/R.java':'''package com.gt30pro.launcher; public final class R { public static class drawable { public static final int ic_voice_mic=1; } }''',
-'com/gt30pro/launcher/VoiceController.java':'''package com.gt30pro.launcher; import android.content.*; public class VoiceController { public static int delivered; public static String phrase,display; public static boolean valid=true; public static void refreshButtons(){} public static void resetWave(){} public static void voiceLevel(float r){} public static void showTranscript(String v){display=v;} public static void clearTranscript(){display="";} public static void showFinalTranscript(){} public static boolean foregroundUnlocked(Context c){return valid;} public static boolean reviewValid(Context c){return valid;} public static boolean deliver(int m,String s){delivered++;phrase=s;return true;} public static Intent destination(Context c,String s){return new Intent();} }''',
+'com/gt30pro/launcher/VoiceController.java':'''package com.gt30pro.launcher; import android.content.*; public class VoiceController { public static int delivered,implicit,literal; public static String phrase,display; public static boolean valid=true; public static void refreshButtons(){} public static void resetWave(){} public static void voiceLevel(float r){} public static void showTranscript(String v){display=v;} public static void clearTranscript(){display="";} public static void showFinalTranscript(){} public static boolean foregroundUnlocked(Context c){return valid;} public static boolean reviewValid(Context c){return valid;} public static int implicitTypingState(Context c,int m){return implicit;} public static boolean deliverLiteral(Context c,int m,String v){literal++;phrase=v;return true;} public static boolean deliver(int m,String s){delivered++;phrase=s;return true;} public static Intent destination(Context c,String s){return new Intent();} }''',
 'com/gt30pro/launcher/CalendarVoiceSummary.java':'''package com.gt30pro.launcher; public class CalendarVoiceSummary { public static String summarize(org.json.JSONArray a,java.time.LocalDate d){return "ringkasan";} }''',
 'com/gt30pro/launcher/VoiceReplies.java':'''package com.gt30pro.launcher; public class VoiceReplies { public VoiceReplies(android.content.Context c,android.os.Handler h){} public void cancel(){} public void close(){} public boolean isBusy(){return false;} public void speak(String s,Runnable done){done.run();} }''',
 'com/gt30pro/launcher/VoiceReviewServiceTest.java':'''package com.gt30pro.launcher;
@@ -42,7 +42,7 @@ import android.content.Intent; import android.os.Bundle; import android.os.Handl
 public class VoiceReviewServiceTest {
  static void ok(boolean c,String message){if(!c)throw new AssertionError(message);}
  static Intent action(String a){return new Intent().setAction(a);}
- static VoiceService start(int mode){ VoiceController.delivered=0; VoiceController.valid=true; VoiceService s=new VoiceService(); s.onCreate(); s.onStartCommand(action(VoiceService.ACTION_START).putExtra("mode",mode),0,1); return s; }
+ static VoiceService start(int mode){ VoiceController.delivered=0; VoiceController.literal=0; VoiceController.implicit=0; VoiceController.valid=true; VoiceService s=new VoiceService(); s.onCreate(); s.onStartCommand(action(VoiceService.ACTION_START).putExtra("mode",mode),0,1); return s; }
  static void result(String text){SpeechRecognizer.listener.onResults(new Bundle(text));}
  static void partial(String text){SpeechRecognizer.listener.onPartialResults(new Bundle(text));}
  static void close(VoiceService s){s.onDestroy();}
@@ -56,6 +56,9 @@ public class VoiceReviewServiceTest {
   s=start(VoiceCommands.COMBINED);result("yo hari ini");VoiceController.valid=false;s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,2);ok(VoiceController.delivered==0,"background executed");close(s);
   s=start(VoiceCommands.COMBINED);partial("ketik rapat");s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,2);Handler.runDelay(3000);result("ketik rapat");ok(VoiceController.delivered==0,"timed-out callback executed");close(s);
   s=start(VoiceCommands.COMMAND);result("yo hari ini");ok(VoiceController.delivered==1,"legacy mode changed");close(s);
+  s=start(VoiceCommands.COMBINED);VoiceController.implicit=1;result("yo kalender");ok(VoiceController.literal==0,"literal executed before approval");s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,2);ok(VoiceController.literal==1 && VoiceController.phrase.equals("yo kalender") && VoiceController.delivered==0,"literal command words changed or executed");close(s);
+  s=start(VoiceCommands.COMBINED);VoiceController.implicit=1;result("ketik tugas");VoiceController.implicit=-1;s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,2);ok(VoiceController.literal==0 && VoiceController.delivered==0,"lost target redirected");close(s);
+  s=start(VoiceCommands.TYPING);VoiceController.implicit=1;result("rapat");ok(VoiceController.literal==1 && VoiceController.phrase.equals("rapat"),"keyword-free continuous typing");close(s);
   System.out.println("Voice service: staged results, approval, hold release, cancel, focus and stale timeouts OK");
  }
 }'''
