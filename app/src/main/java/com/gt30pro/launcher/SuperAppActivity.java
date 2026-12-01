@@ -19,7 +19,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     private WeatherView weatherView;
     private GridLayout moduleGrid;
     private final java.util.WeakHashMap<View,android.graphics.drawable.Drawable> moduleBackgrounds=new java.util.WeakHashMap<>();
-    private final java.util.WeakHashMap<View,Integer> moduleSizes=new java.util.WeakHashMap<>();
+    private final java.util.WeakHashMap<View,String> moduleSizes=new java.util.WeakHashMap<>();
     private android.widget.EditText superSearch;
     private android.widget.LinearLayout suggestions;
     private ImageButton settingsButton;
@@ -107,34 +107,24 @@ public class SuperAppActivity extends SwipeBackActivity {
     private void sizeGridCells(GridLayout grid) {
         int width = grid.getWidth();
         if (width <= 0) return;
-        int cellWidth = Math.max(1, width / grid.getColumnCount());
-        // Align visible raised plates (not just their shadow-bearing touch bounds)
-        // with the 48dp back plate, including unusually narrow windows.
         float density=getResources().getDisplayMetrics().density;
-        float backInset=ClockShadowGeometry.inset(density,dp(48),dp(48));
-        int plateWidth=Math.min(cellWidth,dp(48));
-        float cellInset=ClockShadowGeometry.inset(density,plateWidth,plateWidth);
-        float offset=backInset-cellInset;
-        if(Math.abs(grid.getTranslationX()-offset)>.01f) grid.setTranslationX(offset);
-        for (int i = 0; i < grid.getChildCount(); i++) {
-            View child = grid.getChildAt(i);
-            GridLayout.LayoutParams params = (GridLayout.LayoutParams) child.getLayoutParams();
-            if (params.width != cellWidth || params.height != cellWidth) {
-                params.width = cellWidth; params.height = cellWidth;
-                child.setLayoutParams(params);
-            }
-            // Keep the whole grid cell as the hit target, but draw the visible
-            // plate at the same 48dp size as the header back button.
+        SuperGridGeometry geometry=new SuperGridGeometry(width,dp(48),density);
+        if(grid.getTranslationX()!=0f) grid.setTranslationX(0f);
+        for(int i=0;i<grid.getChildCount();i++) {
+            View child=grid.getChildAt(i); int column=i%SuperGridGeometry.COLUMNS;
+            int cellWidth=geometry.width[column], cellHeight=geometry.rowHeight, plateWidth=geometry.plate;
+            int offset=geometry.left[column]-geometry.start[column];
+            GridLayout.LayoutParams params=(GridLayout.LayoutParams)child.getLayoutParams();
+            if(params.width!=cellWidth || params.height!=cellHeight) { params.width=cellWidth; params.height=cellHeight; child.setLayoutParams(params); }
             android.graphics.drawable.Drawable base=moduleBackgrounds.get(child);
             if(base==null) { base=child.getBackground(); if(base!=null) moduleBackgrounds.put(child,base); }
-            Integer previous=moduleSizes.get(child);
-            if(base!=null && (previous==null || previous!=cellWidth)) {
-                int extra=cellWidth-plateWidth;
-                child.setBackground(new android.graphics.drawable.InsetDrawable(base,0,0,extra,extra));
-                moduleSizes.put(child,cellWidth);
+            String signature=cellWidth+":"+cellHeight+":"+plateWidth+":"+offset;
+            if(base!=null && !signature.equals(moduleSizes.get(child))) {
+                child.setBackground(new android.graphics.drawable.InsetDrawable(base,offset,0,cellWidth-offset-plateWidth,cellHeight-plateWidth));
+                moduleSizes.put(child,signature);
             }
-            int pad=Math.max(0,Math.round(plateWidth*.25f)), extra=cellWidth-plateWidth;
-            child.setPadding(pad,pad,pad+extra,pad+extra);
+            int pad=Math.max(0,Math.round(plateWidth*.25f));
+            child.setPadding(offset+pad,pad,cellWidth-offset-plateWidth+pad,cellHeight-plateWidth+pad);
         }
     }
 

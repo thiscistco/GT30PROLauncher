@@ -6,7 +6,7 @@ const surface=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockSurfa
 const icon=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockIconDrawable.java','utf8');
 const hud=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockHudView.java','utf8');
 for(const x of ['soft(plate,ui.control,active,false)','soft(box,ui.card,true,true)','soft(row,ui.card,true,true)','alarmEditor.setBackground(null)','soft(selectionBand,ui.control,true,true)','soft(band,ui.control,true,true)','soft(lap,ui.card,false,true)','soft(value,ui.control,true,false)','compactFeatureButton(add)','soft(v,ui.control,false,false)','clockDialog()']) assert(activity.includes(x),x);
-assert.match(activity,/row\.setMinimumHeight\(dp\(64\)\); row\.setPadding\(dp\(8\),dp\(8\),dp\(8\),dp\(8\)\); soft\(row,ui\.card,true,true\)/);
+assert.match(activity,/row\.setMinimumHeight\(dp\(64\)\); row\.setPadding\(dp\(12\),dp\(8\),dp\(12\),dp\(8\)\); soft\(row,ui\.card,true,true\)/);
 assert.match(activity,/android\.R\.attr\.state_pressed/);assert.match(activity,/bg\(color,true,outline\)/);assert.match(activity,/setLayerType\(View\.LAYER_TYPE_SOFTWARE/);
 assert.match(activity,/compactFeatureButton\(button\); timeIcon\(button\)/);assert.match(activity,/timerPlay\.setImageResource\(running \?[\s\S]*?timeIcon\(timerPlay\)/);
 assert.match(icon,/canvas\.translate\(offset,offset\); shadow\.draw/);assert.match(icon,/canvas\.translate\(-offset,-offset\); light\.draw/);assert.match(icon,/ink\.draw\(canvas\)/);

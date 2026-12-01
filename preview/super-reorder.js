@@ -16,6 +16,13 @@
       original.filter(x=>!seen.has(x)).forEach(x=>grid.appendChild(x));
     }
   } catch (_) {}
+  // Spread the final, possibly partial row while keeping a six-column capacity.
+  function layoutRows() {
+    const list=items();
+    list.forEach((item,i)=>{const start=Math.floor(i/6)*6; item.style.setProperty('--column',i%6); item.style.setProperty('--row-count',Math.min(6,list.length-start));});
+  }
+  layoutRows();
+  new MutationObserver(layoutRows).observe(grid,{childList:true});
   let current=null, timer=null, dragging=false, suppress=false, target=null;
   function cancelTimer() { if(timer!==null) clearTimeout(timer); timer=null; }
   function finish() {
@@ -60,7 +67,7 @@
     if(!e.altKey || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
     const item=e.target.closest('#superGrid > *'), list=items(), from=list.indexOf(item);
     if(from<0) return;
-    const delta=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:e.key==='ArrowUp'?-7:7;
+    const delta=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:e.key==='ArrowUp'?-6:6;
     const to=Math.max(0,Math.min(list.length-1,from+delta));
     if(from!==to) { grid.insertBefore(item,from<to?list[to].nextSibling:list[to]); save(); item.focus(); }
     e.preventDefault();

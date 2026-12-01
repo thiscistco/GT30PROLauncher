@@ -318,10 +318,11 @@
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
   .screen:has([data-theme="dark"]:not([hidden])) :is(.voice-review,.voice-review button,.voice-review-wave,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
   .screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave{box-shadow:none}.screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave i{background:#f7f3e8}
-  .screen #voiceApprove { background:#cfddd2; color:#243b2c; }
-  .screen #voiceCancel { background:#e1cfcf; color:#49302f; }
-  .screen:has([data-theme="dark"]:not([hidden])) #voiceApprove { background:#344a3a; color:#f7f3e8; }
-  .screen:has([data-theme="dark"]:not([hidden])) #voiceCancel { background:#513737; color:#f7f3e8; }
+  .voice-review button>span.calendar-action-icon{ width:5mm; height:5mm; }
+  .screen #voiceApprove { color:#466d51; }
+  .screen #voiceCancel { color:#9a5151; }
+  .screen:has([data-theme="dark"]:not([hidden])) #voiceApprove { color:#9bcda8; }
+  .screen:has([data-theme="dark"]:not([hidden])) #voiceCancel { color:#e7a5a5; }
   @media(prefers-reduced-motion:reduce){.voice-review-wave i{transform:none !important}}
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
@@ -390,8 +391,9 @@
   .super-dock-star { mask-image:url('assets/notes-star.svg'); -webkit-mask-image:url('assets/notes-star.svg'); }
   .super-dock-grid { mask-image:url('assets/notes-grid.svg'); -webkit-mask-image:url('assets/notes-grid.svg'); }
   .super-dock-settings { mask-image:url('assets/module-settings.svg'); -webkit-mask-image:url('assets/module-settings.svg'); }
+  .super-grid-shell { container-type:inline-size; }
   .super-grid[hidden] { display:none; }
-  .super-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 7); container-type:inline-size; margin-top: 5mm; margin-left:-.5mm; margin-right:.5mm; }
+  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 6); container-type:inline-size; --super-plate:min(7.62mm, calc(100cqw / 6)); margin-top: 5mm; }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
   .super-star { color:var(--app-accent); }
@@ -909,18 +911,18 @@
   #clockPage { --city-scroll-thumb:#eeeeee; --city-scroll-track:#c9c9c9; }
   #clockPage[data-theme="dark"] { --city-scroll-thumb:#4b4b4b; --city-scroll-track:#161616; }
   .city-chooser-content { box-sizing:border-box; width:100%; min-width:0; padding:1.27mm; }
-  #clockPage .world-city-row { box-sizing:border-box; height:11mm; display:flex; align-items:center; gap:1.27mm; margin-top:1.27mm; padding:1.59mm 3.175mm; }
+  #clockPage .world-city-row { box-sizing:border-box; min-height:11mm; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35mm 1.27mm; margin-top:1.27mm; padding:1.27mm 3.175mm; }
   #previewWorld .world-city-row:first-child { margin-top:0; }
-  .world-city-name { flex:1; min-width:0; font-size:2.22mm; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .world-city-time { flex:1 1 0; min-width:0; text-align:right; font-size:2.8mm; }
+  .world-city-name { min-width:0; font-size:2.7mm; overflow-wrap:anywhere; }
+  .world-city-time { min-width:0; text-align:right; font-size:2.8mm; white-space:nowrap; }
   .world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .world-city-date { font-size:1.75mm; color:var(--app-muted); }
+  .world-city-date { grid-column:1 / -1; text-align:right; font-size:1.9mm; color:var(--app-muted); overflow-wrap:anywhere; }
   #clockPage .stopwatch-lap { margin-top:1.27mm; }
   .stopwatch-lap-line { display:flex; align-items:center; gap:1mm; }
   .stopwatch-lap-caption { flex:1; min-width:0; }
   .stopwatch-lap-time { flex:none; text-align:right; font-variant-numeric:tabular-nums; }
   #clockPage .clock-city { display:flex; align-items:center; gap:1.27mm; margin:0; min-height:10.16mm; }
-  .clock-city-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:2.22mm; }
+  .clock-city-name { flex:1; min-width:0; overflow-wrap:anywhere; font-size:2.55mm; line-height:1.2; }
   .clock-city-time { flex:0 1 8.89mm; min-width:0; overflow:hidden; text-align:center; font-size:2.06mm; font-variant-numeric:tabular-nums; white-space:nowrap; }
   #clockPage .clock-city .alarm-card-switch { display:inline-flex; flex:none; margin:0; }
   .clock-control-row { display:flex; align-items:center; justify-content:center; gap:1.27mm; margin-top:1.27mm; }
@@ -985,9 +987,9 @@
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage) :is(.app-back,.app-theme-button,.app-theme-option,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button:not(.tt-time),.tt-add-row,#ttAddEmpty,.super-suggestions button,.settings-theme-row button) { box-shadow:var(--soft-raised); }
   :is(#superPage,#drawerPage) :is(.app-back,.app-theme-button) { background:var(--app-control); }
-  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:.5mm; width:min(7.62mm, calc(100% - 1mm)); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
+  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:0; width:var(--super-plate); margin-left:calc((100cqw - var(--super-plate)) * var(--column) / max(1, var(--row-count) - 1) - 100cqw * var(--column) / 6); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
   #superPage :is(.super-icon-button,.super-weather) { position:relative; }
-  #superPage :is(.super-icon-button,.super-weather)::after { content:""; position:absolute; left:-.5mm; top:-.5mm; width:calc(100cqw / 7); height:calc(100cqw / 7); }
+  #superPage :is(.super-icon-button,.super-weather)::after { content:""; position:absolute; left:calc(100cqw * var(--column) / var(--row-count) - (100cqw - var(--super-plate)) * var(--column) / max(1, var(--row-count) - 1)); top:0; width:calc(100cqw / var(--row-count)); height:calc(100cqw / 6); }
   #superPage :is(.super-icon-button,.super-weather):active { box-shadow:var(--soft-inset); }
   :is(#superPage,#drawerPage,#notesPage,#timetablePage) :is(input:not([type="checkbox"]),textarea,select) { box-shadow:var(--soft-inset); }
   #weatherPage :is(.weather-hour,.weather-daily-row) { background:var(--app-card); border-radius:2mm; }
@@ -1044,7 +1046,7 @@
   #clockPage :is(.clock-entry,.alarm-form) { box-shadow:var(--clock-raised); }
   #clockPage .alarm-card:has(.alarm-card-time:active) { box-shadow:var(--clock-inset); }
   #clockPage .world-city-row, #clockPage .clock-city, #clockPage .alarm-card { background:var(--app-card); box-shadow:var(--clock-inset); }
-  #clockPage .clock-city { box-sizing:border-box; padding:1.27mm 1.27mm; margin-bottom:.635mm; border-radius:2.5mm; }
+  #clockPage .clock-city { box-sizing:border-box; padding:1.59mm 1.9mm; margin-bottom:.635mm; border-radius:2.5mm; }
   #clockPage :is(.app-back,.clock-action,.alarm-option):not(.clock-compact) { background:var(--app-control); box-shadow:var(--clock-raised); border:1px solid var(--app-border); }
   #clockPage :is(.app-back,.clock-action,.alarm-option):not(.clock-compact):active { box-shadow:var(--clock-inset); }
   #clockPage .alarm-days label span { box-shadow:var(--clock-raised); }
@@ -1217,9 +1219,9 @@
               <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App"><span class="super-dock-star" aria-hidden="true"></span></button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi"><span class="super-dock-grid" aria-hidden="true"></span></button><button id="dockDeviceSettings" type="button" aria-label="Pengaturan perangkat" title="Pengaturan perangkat"><span class="super-dock-settings" aria-hidden="true"></span></button></div></nav>
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
-                <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+                <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><span class="calendar-action-icon calendar-save-icon" aria-hidden="true"></span></button>
                 <div class="voice-review-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-                <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button>
               </div>
               <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img src="assets/voice-command.svg?v=3" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>
@@ -1274,13 +1276,13 @@
                 <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="super-star" id="superStar" role="img" aria-label="Super App"></span><label class="super-search-field" id="superSearchField"><span class="super-search-icon" aria-hidden="true"></span><input id="superSearch" type="search" placeholder="Cari..." aria-label="Cari di Super App" autocomplete="off"></label><span class="app-title" id="settingsTitle" hidden>Setelan</span><button class="app-theme-button" id="superAddApp" type="button" aria-label="Tambah atau hapus aplikasi" title="Tambah atau hapus aplikasi" aria-expanded="false" aria-controls="superAppPreviewHint"><span class="calendar-action-icon calendar-add-icon" aria-hidden="true"></span></button><button class="app-theme-button" id="openSettingsModule" type="button" aria-label="Setelan" title="Setelan"><span class="super-settings-icon" aria-hidden="true"></span></button></div>
                 <div id="superSuggestions" class="super-suggestions" aria-live="polite" hidden></div>
                 <p class="super-preview-hint" id="superAppPreviewHint" role="status" hidden>Preview tidak dapat membaca aplikasi perangkat. Di Android, ikon + membuka pemilih aplikasi yang terpasang.</p>
-                <div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
+                <div class="super-grid-shell"><div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
                   <button class="super-icon-button" id="openClockModule" type="button" aria-label="Jam Dunia"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="super-icon-button" id="openCalendarModule" type="button" aria-label="Kalender"><img src="assets/module-calendar.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="weather-widget super-weather" id="superWeather" type="button" aria-label="Cuaca belum tersedia. Ketuk untuk membuka Cuaca"><svg viewBox="0 0 13 13" aria-hidden="true"></svg></button>
                   <button class="super-icon-button" id="openTimetableModule" type="button" aria-label="Jadwal Mengajar"><img src="assets/module-timetable.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="super-icon-button" id="openNotesModule" type="button" aria-label="Catatan"><img src="assets/module-notes.svg?v=1" alt="" aria-hidden="true"></button>
-                </div>
+                </div></div>
                 <div class="preview-settings" id="previewSettings" hidden>
                   <h3>Launcher · preview</h3>
                   <label><input type="checkbox" id="settingsGlow" checked> Animasi lampu jalur</label>
@@ -2054,9 +2056,8 @@
         if (!input.checked) return; any=true; var city=cities[Number(input.dataset.cityIndex)];
         var row = document.createElement('div'); row.className = 'clock-entry world-city-row';
         var name=document.createElement('span'); name.className='world-city-name'; name.textContent=city[0]; name.title=city[0]; row.appendChild(name);
-        var right=document.createElement('div'); right.className='world-city-time';
-        var time=document.createElement('div'); time.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace('.',':'); right.appendChild(time);
-        var date=document.createElement('div'); date.className='world-city-date'; date.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], weekday:'short', day:'numeric', month:'short' }).format(new Date()); right.appendChild(date); row.appendChild(right);
+        var time=document.createElement('div'); time.className='world-city-time'; time.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace('.',':'); row.appendChild(time);
+        var date=document.createElement('div'); date.className='world-city-date'; date.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], weekday:'long', day:'numeric', month:'long' }).format(new Date()); row.appendChild(date);
         box.appendChild(row);
       });
       if(!any) { var empty=document.createElement('p'); empty.className='clock-muted'; empty.textContent='Pilih kota untuk ditampilkan.'; box.appendChild(empty); }
@@ -2190,12 +2191,12 @@
     updateTimerButton(); updateStopwatchButton(); updateHomeActiveClock();
   })();
 </script>
-<script src="super-reorder.js?v=3"></script>
+<script src="super-reorder.js?v=4"></script>
 <script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
-<script src="voice-preview.js?v=8"></script>
+<script src="voice-preview.js?v=9"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

@@ -16,7 +16,7 @@ assert(java.includes('row.setMinimumWidth(dp(200)); cardScroll.addView(row)'));
 assert(java.includes('box.addView(cardScroll,cardParams)') && !java.includes('box.setMinimumWidth(dp(256))'));
 for(const x of ['meta.addView(countdown','meta.addView(daysText','row.addView(enabled','row.addView(remove','label.setOnClickListener(v -> editAlarm(a))','label.setOnFocusChangeListener']) assert(java.includes(x),x);
 assert(html.includes('#clockPage .alarm-card { box-sizing:border-box; height:11mm;'));
-assert(html.includes('#clockPage .world-city-row { box-sizing:border-box; height:11mm;'));
+assert(html.includes('#clockPage .world-city-row { box-sizing:border-box; min-height:11mm;'));
 assert(html.includes('#clockPage .world-city-row, #clockPage .clock-city, #clockPage .alarm-card { background:var(--app-card); box-shadow:var(--clock-inset); }'));
 assert(html.includes('.alarm-card-scroll { box-sizing:border-box; width:100%; height:100%; padding:1.1mm 0; overflow-x:auto;'));
 assert(html.includes("meta.appendChild(countdown)") && html.includes("meta.appendChild(dayText)") && html.includes("row.appendChild(toggle)") && html.includes("row.appendChild(remove)"));

@@ -70,7 +70,7 @@
     var oldPanel=!panel.hidden && panelAnimation ? getComputedStyle(panel) : null, ps=oldPanel?oldPanel.transform:'scaleY(.2)', po=oldPanel?oldPanel.opacity:0;
     cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null; active=true; control=which; finalText=partialText=''; panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';screen.classList.add('voice-control-open');
     which.setAttribute('aria-expanded','true');position();
-    if(motionAllowed()) {textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(1)',opacity:1}],{duration:240,easing:'ease-out'});panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(1)',opacity:1}],{duration:240,easing:'ease-out'});}
+    if(motionAllowed()) {textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});}
     startRecognition();
   }
   function stopRecognition(){session++;stopMeter();listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
@@ -79,8 +79,8 @@
     var tc=getComputedStyle(box), pc=getComputedStyle(panel), ts=tc.transform==='none'?'scaleX(1)':tc.transform, ps=pc.transform==='none'?'scaleY(1)':pc.transform, to=tc.opacity, po=pc.opacity;
     cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null;
     if(motionAllowed() && restore){
-      textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(0)',opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});
-      panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(.2)',opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});
+      textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(0)',opacity:0}],{duration:320,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
+      panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(.2)',opacity:0}],{duration:320,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
       var ta=textAnimation,pa=panelAnimation;ta.onfinish=function(){if(!active)box.hidden=true;if(textAnimation===ta)textAnimation=null;ta.cancel();};pa.onfinish=function(){if(!active)panel.hidden=true;if(panelAnimation===pa)panelAnimation=null;pa.cancel();};
     } else {box.hidden=true;panel.hidden=true;}
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}

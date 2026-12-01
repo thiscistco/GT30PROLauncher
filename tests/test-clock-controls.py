@@ -21,18 +21,18 @@ assert 'WorldCities.serialize(chosen)' in java and 'WorldCities.limit(' not in j
 assert 'R.drawable.ic_module_settings' not in java and 'alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities)' in java
 assert 'id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia"' in html and '<span class="super-settings-icon"' not in html.split('id="clockPage"',1)[1].split('</section>',1)[0]
 assert "cityBox.querySelectorAll('input:checked').length>4" not in html
-assert 'world-city-time { flex:1 1 0; min-width:0; text-align:right' in html
+assert 'world-city-time { min-width:0; text-align:right' in html
 assert "byId('previewCitiesButton').hidden = name !== 'world'" in html
 assert 'hud.setEditorOpen(true)' in java
 # Insets leave room for recessed borders/shadows; both columns shrink without collision.
 assert 'row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64))' in java
-assert 'row.addView(right,new LinearLayout.LayoutParams(0,-2,1))' in java
+assert 'row.addView(top,new LinearLayout.LayoutParams(-1,-2))' in java
 assert 'worldList.addView(row,new LinearLayout.LayoutParams(-1,-2))' in java
-assert 'time.setEllipsize(TextUtils.TruncateAt.END)' in java and 'date.setEllipsize(TextUtils.TruncateAt.END)' in java
-assert 'height:11mm; display:flex; align-items:center; gap:1.27mm; margin-top:1.27mm; padding:1.59mm 3.175mm' in html
-assert '.world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }' in html
+assert 'EEEE, d MMMM' in java and "weekday:'long', day:'numeric', month:'long'" in html
+assert 'min-height:11mm; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35mm 1.27mm; margin-top:1.27mm; padding:1.27mm 3.175mm' in html
+assert '.world-city-date { grid-column:1 / -1;' in html
 assert 'name.title=city[0]' in html
-assert 'TextView city=text(CITIES[i],14,AMBER)' in java and '.world-city-name { flex:1; min-width:0; font-size:2.22mm;' in html
+assert 'TextView city=text(CITIES[i],17,AMBER)' in java and '.world-city-name { min-width:0; font-size:2.7mm;' in html
 assert 'choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE)' in java
 # The chooser is below the world header, inside the HUD; time precedes each switch.
 assert 'ClockLayout.overlayBottomInset(stage.getHeight()' in java
@@ -44,7 +44,7 @@ indicator=(root/'app/src/main/java/com/gt30pro/launcher/CityScrollIndicator.java
 for part in ('setOnScrollChangeListener', 'CityScrollGeometry.scrollForOffset', 'MotionEvent.ACTION_MOVE', 'requestDisallowInterceptTouchEvent(true)', 'IMPORTANT_FOR_ACCESSIBILITY_NO', 'canvas.drawRoundRect(track', 'ui.dark,false,density'):
  assert part in indicator
 assert 'Maksimal 4 kota' not in java and 'Maksimal 4 kota' not in html
-assert 'row.setPadding(dp(8),dp(8),dp(8),dp(8)); soft(row,ui.card,true,true)' in java
+assert 'row.setPadding(dp(12),dp(8),dp(12),dp(8)); soft(row,ui.card,true,true)' in java
 assert 'styleSwitch(toggle); toggle.setBackgroundColor(Color.TRANSPARENT)' in java
 assert '#clockPage #previewCities .alarm-switch-track { box-shadow:none; }' in html
 assert 'background:var(--city-scroll-track); box-shadow:none;' in html

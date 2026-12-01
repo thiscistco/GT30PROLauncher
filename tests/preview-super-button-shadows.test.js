@@ -13,7 +13,7 @@ assert(html.includes(normal) && html.includes(selected) && html.indexOf(normal)<
 assert(html.includes('#calendarPage .calendar-event:has(.calendar-entry-main:active) { box-shadow:var(--soft-inset); }'));
 assert(html.includes('#clockPage .alarm-card:has(.alarm-card-time:active) { box-shadow:var(--clock-inset); }'));
 assert(html.includes('data-theme="dark"]:not([hidden])) .app-voice-fab:active { box-shadow:inset'));
-assert(html.includes('grid-template-columns: repeat(7, minmax(0, 1fr))'));
+assert(html.includes('grid-template-columns: repeat(6, minmax(0, 1fr))'));
 assert(ui.includes('android.R.attr.state_pressed') && ui.includes('android.R.attr.state_selected') && ui.includes('android.R.attr.state_focused'));
 assert(ui.includes('setStateListAnimator(null)') && ui.includes('setBackgroundTintList(null)') && ui.includes('focusSurface('));
 assert(ui.includes('if(!(a instanceof MainActivity))') && !fs.readFileSync(base+'MainActivity.java','utf8').includes('ui.soft('));

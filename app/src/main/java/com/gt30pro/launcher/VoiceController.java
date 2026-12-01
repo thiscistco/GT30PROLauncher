@@ -267,15 +267,15 @@ final class VoiceController {
         LinearLayout panel=new LinearLayout(a); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         panel.setBackground(new ClockSurfaceDrawable(density,ui.control,ui.dark,false,false,36));
-        ImageButton yes=new ImageButton(a); yes.setImageResource(R.drawable.ic_calendar_save); yes.setColorFilter(ui.ink);
-        yes.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(yes,ui.dark?0xFF344A3A:0xFFCFDDD2,false,36);
+        ImageButton yes=new ImageButton(a); yes.setImageResource(R.drawable.ic_calendar_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
+        yes.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(yes,ui.control,false,36);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
         panel.addView(yes,new LinearLayout.LayoutParams(size,size));
         ImageView wave=new ImageView(a); wave.setImageDrawable(new VoiceWaveDrawable(a)); wave.setColorFilter(ui.ink);
         wave.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
         LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.topMargin=gap; panel.addView(wave,mid);
-        ImageButton no=new ImageButton(a); no.setImageResource(R.drawable.ic_calendar_cancel); no.setColorFilter(ui.ink);
-        no.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(no,ui.dark?0xFF513737:0xFFE1CFCF,false,36);
+        ImageButton no=new ImageButton(a); no.setImageResource(R.drawable.ic_calendar_cancel); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
+        no.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(no,ui.control,false,36);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
         LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.topMargin=gap; panel.addView(no,bottom);
         panel.setVisibility(View.GONE); reviewPanels.put(panel,new WeakReference<>(anchor)); return panel;
@@ -314,7 +314,7 @@ final class VoiceController {
             if(show) {
                 panel.setVisibility(View.VISIBLE); panel.setPivotY(full);
                 panel.setScaleY(wasVisible?scale:.2f); panel.setAlpha(wasVisible?alpha:0f);
-                if(animate) panel.animate().scaleY(1f).alpha(1f).setDuration(220).withEndAction(null).start();
+                if(animate) panel.animate().scaleY(1f).alpha(1f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(null).start();
                 else { panel.setScaleY(1f); panel.setAlpha(1f); }
             } else {
                 Runnable finish=() -> {
@@ -322,7 +322,7 @@ final class VoiceController {
                     panel.setVisibility(View.GONE); panel.setScaleY(1f); panel.setAlpha(1f);
                     if(slot!=null) { LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams(); lp.height=size; slot.setLayoutParams(lp); }
                 };
-                if(animate && wasVisible) panel.animate().scaleY(.2f).alpha(0f).setDuration(220).withEndAction(finish).start();
+                if(animate && wasVisible) panel.animate().scaleY(.2f).alpha(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(finish).start();
                 else finish.run();
             }
         }
@@ -424,13 +424,13 @@ final class VoiceController {
             text.post(() -> {
                 if(!Boolean.TRUE.equals(transcripts.get(text))) return;
                 text.setPivotX(text.getWidth());
-                text.animate().scaleX(1f).alpha(1f).setDuration(240).withEndAction(null).start();
+                text.animate().scaleX(1f).alpha(1f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(null).start();
             });
         } else {
             text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             if(!animate || text.getVisibility()!=View.VISIBLE) { text.setVisibility(hidden); text.setScaleX(1f); text.setAlpha(1f); return; }
             text.setPivotX(text.getWidth());
-            text.animate().scaleX(0f).alpha(0f).setDuration(220).withEndAction(() -> {
+            text.animate().scaleX(0f).alpha(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(() -> {
                 if(!Boolean.TRUE.equals(transcripts.get(text))) { text.setVisibility(hidden); text.setScaleX(1f); text.setAlpha(1f); }
             }).start();
         }

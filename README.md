@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Super App, Jam Dunia, dan suara v0.1.294
+
+Grid Super App menggunakan enam kolom, dengan tepi dan jarak pelat disejajarkan dengan header. Ikon centang dan silang suara menggunakan dot-matrix hijau/merah di atas tombol berwarna normal. Animasi panel dan teks dibuat lebih halus, termasuk penutupan terbalik dan pengurangan gerakan. Nama kota diperbesar dan tanggal menggunakan hari serta bulan lengkap dalam zona waktu kota; baris dapat bertambah tinggi jika teks memanjang.
+
 ## Dock, ikon, dan suara v0.1.293
 
 Dock Super App membuka Super App, daftar aplikasi perangkat, dan pengaturan sistem Android. Di preview, pengaturan perangkat hanya disimulasikan. Ikon aplikasi menggunakan bidang persegi; ketentuan untuk ikon berikutnya dijelaskan di `ICON_GUIDELINES.md`. Pada panel suara, centang dan silang berwarna hijau dan merah lembut, sedangkan gelombang bergerak mengikuti tingkat audio yang tersedia dan diam tanpa suara. Preview memerlukan dukungan mikrofon dan pengenalan suara browser untuk animasi tingkat audio; saat tidak tersedia atau izin ditolak, gelombang tetap diam. Preview hanya menganalisis tingkat audio secara lokal dan tidak merekamnya; layanan pengenalan browser mungkin mengirim audio ke penyedia.

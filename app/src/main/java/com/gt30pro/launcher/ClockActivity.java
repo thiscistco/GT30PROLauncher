@@ -719,10 +719,10 @@ public class ClockActivity extends SwipeBackActivity {
         FrameLayout.LayoutParams indicatorParams=new FrameLayout.LayoutParams(dp(24),-1,Gravity.END); indicatorParams.setMargins(0,dp(6),dp(4),dp(6)); well.addView(indicator,indicatorParams);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL); list.setPadding(dp(4),0,dp(4),dp(8));
         for (int index : CITY_ORDER) {
-            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(64)); row.setPadding(dp(8),dp(8),dp(8),dp(8)); soft(row,ui.card,true,true);
-            TextView city=text(CITIES[index],14,AMBER); city.setGravity(Gravity.CENTER_VERTICAL); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
+            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(64)); row.setPadding(dp(12),dp(8),dp(12),dp(8)); soft(row,ui.card,true,true);
+            TextView city=text(CITIES[index],16,AMBER); city.setGravity(Gravity.CENTER_VERTICAL); city.setPadding(0,0,dp(8),0);
             row.addView(city,new LinearLayout.LayoutParams(0,-2,1));
-            TextView time=text("",13,ui.ink); time.setGravity(Gravity.CENTER); time.setSingleLine(true); time.setAutoSizeTextTypeUniformWithConfiguration(10,13,1,android.util.TypedValue.COMPLEX_UNIT_SP); cityChooserTimes[index]=time;
+            TextView time=text("",15,ui.ink); time.setGravity(Gravity.CENTER); time.setSingleLine(true); time.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP); cityChooserTimes[index]=time;
             LinearLayout.LayoutParams timeParams=new LinearLayout.LayoutParams(dp(44),dp(48)); timeParams.rightMargin=dp(2); row.addView(time,timeParams);
             Switch toggle=new Switch(this); styleSwitch(toggle); toggle.setBackgroundColor(Color.TRANSPARENT);
             int[][] states={new int[]{android.R.attr.state_checked},new int[]{}};
@@ -752,14 +752,15 @@ public class ClockActivity extends SwipeBackActivity {
         for(int i : CITY_ORDER) if(chosen[i]) {
             any=true; TimeZone zone=TimeZone.getTimeZone(ZONES[i]);
             SimpleDateFormat timeFormat=new SimpleDateFormat("HH:mm",new Locale("id","ID")); timeFormat.setTimeZone(zone);
-            SimpleDateFormat dateFormat=new SimpleDateFormat("EEE, d MMM",new Locale("id","ID")); dateFormat.setTimeZone(zone);
-            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64)); soft(row,ui.card,true,true);
-            TextView city=text(CITIES[i],14,AMBER); city.setSingleLine(true); city.setEllipsize(TextUtils.TruncateAt.END); city.setPadding(0,0,dp(8),0);
-            row.addView(city,new LinearLayout.LayoutParams(0,-2,1));
-            LinearLayout right=new LinearLayout(this); right.setOrientation(LinearLayout.VERTICAL); right.setGravity(Gravity.END);
-            TextView time=text(timeFormat.format(now),17,AMBER); time.setGravity(Gravity.END); time.setSingleLine(true); time.setEllipsize(TextUtils.TruncateAt.END); right.addView(time,new LinearLayout.LayoutParams(-1,-2));
-            TextView date=text(dateFormat.format(now),11,MUTED); date.setGravity(Gravity.END); date.setSingleLine(true); date.setEllipsize(TextUtils.TruncateAt.END); right.addView(date,new LinearLayout.LayoutParams(-1,-2));
-            row.addView(right,new LinearLayout.LayoutParams(0,-2,1)); worldList.addView(row,new LinearLayout.LayoutParams(-1,-2)); addSpace(worldList,8);
+            SimpleDateFormat dateFormat=new SimpleDateFormat("EEEE, d MMMM",new Locale("id","ID")); dateFormat.setTimeZone(zone);
+            LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64)); soft(row,ui.card,true,true);
+            LinearLayout top=new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL);
+            TextView city=text(CITIES[i],17,AMBER); city.setPadding(0,0,dp(8),0);
+            top.addView(city,new LinearLayout.LayoutParams(0,-2,1));
+            TextView time=text(timeFormat.format(now),17,AMBER); time.setGravity(Gravity.END); time.setSingleLine(true); top.addView(time,new LinearLayout.LayoutParams(-2,-2));
+            row.addView(top,new LinearLayout.LayoutParams(-1,-2));
+            TextView date=text(dateFormat.format(now),12,MUTED); date.setGravity(Gravity.END); row.addView(date,new LinearLayout.LayoutParams(-1,-2));
+            worldList.addView(row,new LinearLayout.LayoutParams(-1,-2)); addSpace(worldList,8);
         }
         if(!any) worldList.addView(text("Pilih kota untuk ditampilkan.",13,MUTED));
     }

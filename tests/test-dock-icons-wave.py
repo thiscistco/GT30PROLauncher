@@ -6,7 +6,7 @@ assert 'VoiceController.floatingTranscriptVisibleLeft(root,fab)' in clock and 'V
 for token in ('super_voice_dock','R.drawable.ic_notes_star','R.drawable.ic_notes_grid','R.drawable.ic_module_settings','AppDrawerActivity.class','android.provider.Settings.ACTION_SETTINGS','ActivityNotFoundException','setHorizontalScrollBarEnabled(false)'):
  assert token in superapp,token
 assert 'super_voice_dock' in voice and 'View.INVISIBLE' in voice
-assert '0xFF344A3A:0xFFCFDDD2' in voice and '0xFF513737:0xFFE1CFCF' in voice
+assert '0xFF9BCDA8:0xFF466D51' in voice and '0xFFE7A5A5:0xFF9A5151' in voice and 'ui.soft(yes,ui.control,false,36)' in voice
 assert 'onRmsChanged(float rms)' in service and 'VoiceController.voiceLevel(rms)' in service and 'handler.postDelayed(resetRms,350)' in service
 assert 'rms<=1.5f' in wave and 'return REST.clone()' in wave
 assert 'getUserMedia({audio:true})' in js and 'getFloatTimeDomainData' in js and 'getTracks()' in js and 't.stop()' in js
