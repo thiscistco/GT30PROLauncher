@@ -260,7 +260,7 @@ public class ClockActivity extends SwipeBackActivity {
         }
     }
     private AlertDialog.Builder clockDialog() {
-        return new AlertDialog.Builder(this,ui.dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert) {
+        return new AlertDialog.Builder(this,ui.dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight) {
             @Override public AlertDialog show() {
                 AlertDialog dialog=super.show();
                 if(dialog.getWindow()!=null) {

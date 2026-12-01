@@ -10,3 +10,7 @@
 Acuan adalah tombol **Jadwal Mengajar** di grid Super App: pelat persegi 48 dp dengan bidang ikon persegi terpusat sekitar separuh sisi pelat (padding sekitar 12 dp), dot-matrix pada viewport 13 × 13, dan warna ikon mengikuti kontras tema. Grid memakai ukuran proporsional yang lebih kecil bila ruang sempit. Untuk ikon buatan launcher, normalisasikan batas gambar agar setara dengan glyph Jadwal dan tetap terpusat; `tools/normalize_ui_icons.py` menyinkronkan SVG preview dan vector Android setelah generator ikon dijalankan. Default boleh disesuaikan bila konteks membutuhkan (misalnya teks, informasi cuaca rinci, kontrol editor, indikator kecil, atau aksesibilitas); jangan memaksakan ukuran pada tata letak yang tak muat. Bidang ikon aplikasi pihak ketiga mengikuti pelat tetapi gambar aslinya tidak didesain ulang. Tombol dan panel suara dikecualikan dari penyeragaman ini.
 
 Ikon pada tombol di header memakai ukuran bidang dan posisi tengah yang sama dengan ikon panah kembali (24 dp dalam target 48 dp di Android; 3,81 mm di preview). Ikon di dalam kolom pencarian adalah bagian kolom, bukan tombol terpisah. Ikon urut abjad berupa satu huruf A dot-matrix.
+
+## Font dan pencarian
+
+Doto adalah font default antarmuka launcher, dengan fallback sistem untuk karakter yang tidak tersedia; elemen khusus dapat menetapkan font lain bila diperlukan. Pada kolom pencarian header, ikon kaca pembesar tetap di kiri dan terpusat vertikal, dengan bidang 18 dp di Android; preview menggunakan 75% bidang ikon panah kembali agar sepadan dengan Android.

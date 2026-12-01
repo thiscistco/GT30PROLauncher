@@ -108,7 +108,7 @@ final class AppUi {
         activity.setContentView(root);
     }
     AlertDialog.Builder dialog(Activity a) {
-        return new AlertDialog.Builder(a, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert) {
+        return new AlertDialog.Builder(a, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight) {
             @Override public AlertDialog show() {
                 AlertDialog dialog = create();
                 dialog.setOnShowListener(ignored -> {

@@ -231,7 +231,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if (scroll != null) scroll.setBackgroundColor(canvasColor);
     }
     private AlertDialog.Builder dialog() {
-        return new AlertDialog.Builder(this, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert);
+        return new AlertDialog.Builder(this, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight);
     }
     private void styleDialog(AlertDialog popup) {
         TextView message = popup.findViewById(android.R.id.message);
@@ -720,14 +720,14 @@ public class CalendarActivity extends SwipeBackActivity {
         date.setTextSize(12); time.setTextSize(12); date.setPadding(dp(2),dp(6),dp(2),dp(6));
         date.setOnClickListener(v -> {
             LocalDateTime d=value[index];
-            DatePickerDialog picker=new DatePickerDialog(this, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert,
+            DatePickerDialog picker=new DatePickerDialog(this, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight,
                 (view,y,m,day) -> { value[index]=value[index].withDayOfMonth(1).withYear(y).withMonth(m+1).withDayOfMonth(day); date.setText(value[index].toLocalDate().toString()); },
                 d.getYear(),d.getMonthValue()-1,d.getDayOfMonth());
             picker.show(); new AppUi(this).styleDialogButtons(picker);
         });
         time.setOnClickListener(v -> {
             LocalDateTime d=value[index];
-            TimePickerDialog picker=new TimePickerDialog(this, dark ? android.R.style.Theme_Material_Dialog_Alert : android.R.style.Theme_Material_Light_Dialog_Alert,
+            TimePickerDialog picker=new TimePickerDialog(this, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight,
                 (view,h,m) -> { value[index]=value[index].withHour(h).withMinute(m); time.setText(String.format(Locale.ROOT,"%02d:%02d",h,m)); }, d.getHour(),d.getMinute(),true);
             picker.show(); new AppUi(this).styleDialogButtons(picker);
         });

@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/doto</item>
+        <item name="android:alertDialogTheme">@style/LauncherDialogDark</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowActivityTransitions">true</item>
+    </style>
+    <style name="LauncherDialogDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">@font/doto</item>
+    </style>
+    <style name="LauncherDialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:fontFamily">@font/doto</item>
     </style>
     <!-- Fallback for scrollbars on Android 8/9; Android 10+ overrides them with the same soft plate drawable. -->
     <style name="ClockScrollLight" parent="AppTheme">
