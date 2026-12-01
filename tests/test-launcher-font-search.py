@@ -7,6 +7,6 @@ styles=ET.parse(res/'values/themes.xml').getroot();theme=next(e for e in styles.
 for dialog in ('LauncherDialogDark','LauncherDialogLight'):
  e=next(e for e in styles.findall('style') if e.get('name')==dialog);assert any(i.get('name')=='android:fontFamily' and i.text=='@font/doto' for i in e.findall('item'))
 for name in ('SuperAppActivity','AppDrawerActivity'):
- s=(java/(name+'.java')).read_text();assert 'setTypeface(doto)' in s and 'searchIcon.setBounds(0,0,dp(18),dp(18))' in s and 'setCompoundDrawablePadding(dp(4))' in s
+ s=(java/(name+'.java')).read_text();assert 'setTypeface(doto)' in s and 'searchIcon.setBounds(0,0,dp(18),dp(18))' in s and 'setCompoundDrawablePadding(dp(4))' in s and 'setPaddingRelative(dp(14),0,dp(14),0)' in s and 'setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL)' in s
 s=(java/'SuperAppActivity.java').read_text();d=(res/'layout/activity_app_drawer.xml').read_text();assert 'superSearch.setTextSize(14)' in s and 'android:textSize="14sp"' in d
 print('Doto is launcher theme default; native search icon 18dp and search text Doto 14sp')

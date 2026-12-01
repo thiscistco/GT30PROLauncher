@@ -415,8 +415,8 @@
   /* Header glyphs share the back arrow's centered 3.81mm square. */
   :is(#superPage,#drawerPage) .app-top :is(.super-star,.super-heart,.drawer-header-icon,.sort-icon) { width:3.81mm; height:3.81mm; }
   .super-search-field { min-width:0; flex:1; position:relative; display:flex; align-items:center; height:37px; }
-  .super-search-icon { position:absolute; left:1.27mm; top:50%; transform:translateY(-50%); width:2.8575mm; height:2.8575mm; background:var(--app-muted); mask:url('assets/notes-search.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-search.svg') center/contain no-repeat; pointer-events:none; }
-  :is(#superSearch,#drawerSearch) { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; height:100%; padding:0 1.27mm 0 4.7625mm; font:800 2.8mm 'Doto', monospace; }
+  .super-search-icon { position:absolute; inset-inline-start:2.2225mm; top:50%; transform:translateY(-50%); width:2.8575mm; height:2.8575mm; background:var(--app-muted); mask:url('assets/notes-search.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-search.svg') center/contain no-repeat; pointer-events:none; }
+  :is(#superSearch,#drawerSearch) { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; height:100%; padding-block:0; padding-inline:5.715mm 2.2225mm; font:800 2.8mm 'Doto', monospace; }
   .super-suggestions { margin:4px 0 10px; background:var(--app-card); color:var(--app-text); border-radius:12px; }
   .super-suggestions button { display:block; width:100%; text-align:left; padding:10px; border:0; background:transparent; color:inherit; cursor:pointer; }
   .super-suggestions p { padding:10px; margin:0; }

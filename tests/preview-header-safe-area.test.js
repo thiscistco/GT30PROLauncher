@@ -15,7 +15,7 @@ for(const [name,call] of [['SuperAppActivity','pageInsets(root,content,24)'],['A
 }
 assert(fs.readFileSync(base+'CalendarActivity.java','utf8').includes('new AppUi(this).header(this,doto,"Kalender "'));
 assert(html.includes('.app-top, .calendar-top { height:37px; min-height:37px; flex-shrink:0; }'));
-assert(html.includes('align-items:center; height:37px; }') && html.includes('height:100%; padding:0 1.27mm 0 4.7625mm;'));
+assert(html.includes('align-items:center; height:37px; }') && html.includes('height:100%; padding-block:0; padding-inline:5.715mm 2.2225mm;'));
 assert(clock.includes('TAB_NAMES = {"Jam Dunia", "Alarm", "Timer", "Stopwatch"}'));
 assert(!clock.includes('titleIcon') && !clock.includes('toUpperCase(Locale.ROOT)'));
 assert(clock.includes('headerLabel.setText(TAB_NAMES[i])'));

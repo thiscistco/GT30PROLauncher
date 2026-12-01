@@ -45,7 +45,7 @@ public class SuperAppActivity extends PageSwipeActivity {
         superSearch=new android.widget.EditText(this); superSearch.setSingleLine(true); superSearch.setTextSize(14); superSearch.setTypeface(doto); superSearch.setHint("Cari..."); superSearch.setContentDescription("Cari di Super App");
         android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
         superSearch.setCompoundDrawablesRelative(searchIcon,null,null,null); superSearch.setCompoundDrawablePadding(dp(4));
-        superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); ui.soft(superSearch,ui.card,true); superSearch.setPadding(dp(8),0,dp(8),0);
+        superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); ui.soft(superSearch,ui.card,true); superSearch.setPaddingRelative(dp(14),0,dp(14),0); superSearch.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
         header.addView(superSearch,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
         frequentSort=getSharedPreferences("super_app",MODE_PRIVATE).getBoolean("frequent_sort",false);
         sortButton=ui.icon(this,R.drawable.ic_sort_alpha,"Urutkan aplikasi");

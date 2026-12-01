@@ -46,7 +46,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         header.addView(drawerIcon,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
         EditText searchBox = findViewById(R.id.search); content.removeView(searchBox); searchBox.setTypeface(doto);
         searchBox.setSingleLine(true); searchBox.setHint("Cari..."); searchBox.setContentDescription("Cari aplikasi");
-        searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); ui.soft(searchBox,ui.card,true); searchBox.setPadding(dp(8),0,dp(8),0);
+        searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); ui.soft(searchBox,ui.card,true); searchBox.setPaddingRelative(dp(14),0,dp(14),0); searchBox.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
         android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
         searchBox.setCompoundDrawablesRelative(searchIcon,null,null,null); searchBox.setCompoundDrawablePadding(dp(4));
         header.addView(searchBox,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
