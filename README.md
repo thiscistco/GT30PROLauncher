@@ -30,6 +30,10 @@ Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
 Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
 
+## Efek cekung Android v0.1.309
+
+Permukaan cekung Android diperjelas dengan bayangan dalam di sisi atas dan kiri serta sorotan dalam di sisi bawah dan kanan. Efek ini mengikuti tema terang/gelap dan tetap berada di dalam tombol; ukuran, ikon, bagian tengah, warna penanda kalender, dan tata letak tidak berubah. Tombol suara dan tampilan Homescreen tetap terpisah. Perubahan khusus Android ini masih perlu diperiksa pada perangkat fisik, terutama saat tombol ditekan dan saat pilihan aktif.
+
 ## Neumorphism seluruh modul v0.1.308
 
 Palet dan permukaan neumorphism yang diperkenalkan di Super App dan Cuaca juga dipakai oleh Jam, Kalender, Catatan, Jadwal Mengajar, App Drawer, serta Setelan launcher dalam tema terang dan gelap. Tata letak dan fungsi kedua tema tetap sama; warna, bayangan dan kontras menyesuaikan tema. Tanggal terpilih tetap cekung, hari ini lebih gelap, dan warna penanda acara/catatan/jadwal tetap memiliki arti. Homescreen mempertahankan wallpaper dan tampilannya, tombol suara mempertahankan bentuknya, dan Editor Game di preview tetap terpisah. Dialog dan pengaturan milik sistem atau aplikasi pihak ketiga tetap menggunakan tampilan masing-masing. Tampilan perangkat fisik masih perlu diuji.

@@ -62,7 +62,7 @@ final class ClockSurfaceDrawable extends Drawable {
         // A subtle same-hue gradient gives a raised plate depth without a second layer.
         int[] fill=gradient;
         if(fill==null && !recessed && shadowInset>=0) fill=new int[]{mix(color,Color.WHITE,refined?(dark?.12f:.40f):(dark?.07f:.32f)),mix(color,Color.BLACK,refined?(dark?.12f:.035f):(dark?.20f:.055f))};
-        if(fill!=null) p.setShader(new LinearGradient(area.left,area.top,area.right,area.bottom,fill,null,Shader.TileMode.CLAMP));
+        if(fill!=null && !(refined && recessed)) p.setShader(new LinearGradient(area.left,area.top,area.right,area.bottom,fill,null,Shader.TileMode.CLAMP));
         float blur=!recessed && shadowInset>=0 ? (refined ? ClockShadowGeometry.refinedBlur(shadowInset) : ClockShadowGeometry.raisedBlur(shadowInset)) : Math.max(1f,(refined?3.5f:3f)*density);
         float offset=!recessed && shadowInset>=0 ? (refined ? ClockShadowGeometry.refinedOffset(shadowInset) : ClockShadowGeometry.raisedOffset(shadowInset)) : (refined?2.2f:1.6f)*density;
         int light=dark ? (!recessed && shadowInset>=0 ? 0x885F5F5F : 0x664F4F4F) : (!recessed && shadowInset>=0 ? 0xE6FFFFFF : 0xCCFFFFFF);
@@ -81,7 +81,27 @@ final class ClockSurfaceDrawable extends Drawable {
             int save=canvas.save(); canvas.clipPath(clip);
             p.setColor(dark ? Color.BLACK : 0xFF8A8C90); p.setShadowLayer(blur,offset,offset,shadow); canvas.drawPath(hole,p);
             p.setColor(dark ? 0xFF4F4F4F : Color.WHITE); p.setShadowLayer(blur,-offset,-offset,light); canvas.drawPath(hole,p);
-            p.clearShadowLayer(); canvas.restoreToCount(save);
+            p.clearShadowLayer();
+            if(refined) {
+                // Add a directional inner bevel, fading inward rather than outlining
+                // the button. It is clipped to the plate and leaves its center (and
+                // therefore text and semantic color contrast) unchanged.
+                float depth=RecessedSurfaceGeometry.depth(density,area.width(),area.height());
+                if(depth>0f) {
+                    int near=RecessedSurfaceGeometry.shadow(dark), far=RecessedSurfaceGeometry.highlight(dark);
+                    p.setColor(Color.WHITE);
+                    p.setShader(new LinearGradient(area.left,area.top,area.left,area.top+depth,near,Color.TRANSPARENT,Shader.TileMode.CLAMP));
+                    canvas.drawRect(area,p);
+                    p.setShader(new LinearGradient(area.left,area.top,area.left+depth,area.top,near,Color.TRANSPARENT,Shader.TileMode.CLAMP));
+                    canvas.drawRect(area,p);
+                    p.setShader(new LinearGradient(area.left,area.bottom-depth,area.left,area.bottom,Color.TRANSPARENT,far,Shader.TileMode.CLAMP));
+                    canvas.drawRect(area,p);
+                    p.setShader(new LinearGradient(area.right-depth,area.top,area.right,area.top,Color.TRANSPARENT,far,Shader.TileMode.CLAMP));
+                    canvas.drawRect(area,p);
+                    p.setShader(null);
+                }
+            }
+            canvas.restoreToCount(save);
         }
         if(outline) {
             p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f,density)); p.setColor(refined ? (dark ? 0xFF535B66 : 0xFFC3C7CC) : (dark ? Color.WHITE : 0xFFB8B8B8));
