@@ -40,7 +40,7 @@
   }
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
-  function resizeText(){box.style.height='0px'; var max=Math.max(38,screen.clientHeight-90);box.style.height=Math.min(max,Math.max(box.scrollHeight,control ? control.offsetHeight : 38))+'px';box.style.overflowY=box.scrollHeight>max?'auto':'hidden';}
+  function resizeText(){box.style.height='0px'; var max=Math.max(control ? control.offsetHeight : 38,screen.clientHeight-(parseFloat(box.style.bottom)||0)-8);box.style.height=Math.min(max,Math.max(box.scrollHeight,control ? control.offsetHeight : 38))+'px';box.style.overflowY=box.scrollHeight>max?'auto':'hidden';}
   function position(){
     if(!active || !control) return;
     var s=screen.getBoundingClientRect(), f=control.getBoundingClientRect();
@@ -50,6 +50,9 @@
     // instead of letting a symmetric margin consume its entire width.
     var left=Math.max(0,Math.min(s.right-f.right,Math.max(0,s.width-right-38)));
     panel.style.right=(center-panel.offsetWidth/2)+'px'; panel.style.bottom=(bottom-4)+'px';
+    // Keep the dock at its normal position and move the transcript above it.
+    var dock=document.getElementById('superDock');
+    if(dock && getComputedStyle(dock).display!=='none') bottom=Math.max(bottom,s.bottom-dock.getBoundingClientRect().top+8);
     box.style.left=left+'px'; box.style.right=right+'px'; box.style.bottom=bottom+'px'; resizeText();
   }
   function startRecognition(){

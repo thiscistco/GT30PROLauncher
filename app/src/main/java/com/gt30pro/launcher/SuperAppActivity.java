@@ -133,13 +133,13 @@ public class SuperAppActivity extends SwipeBackActivity {
         dock=new android.widget.HorizontalScrollView(this); dock.setTag("super_voice_dock");
         dock.setHorizontalScrollBarEnabled(false); dock.setFillViewport(false); dock.setClipToPadding(false);
         android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(4),0,dp(4),0); ui.soft(row,ui.control,false); dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
+        row.setPadding(dp(4),0,dp(4),0); row.setClipChildren(false); dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
         ImageButton superButton=dockButton(R.drawable.ic_notes_star,"Super App",v->{ superSearch.setText(""); ((android.widget.ScrollView)findViewById(R.id.root).findViewById(R.id.content).getParent()).smoothScrollTo(0,0); });
         superButton.setSelected(true); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
         ImageButton drawer=dockButton(R.drawable.ic_notes_grid,"Semua aplikasi di perangkat",v->startActivity(new Intent(this,AppDrawerActivity.class)));
-        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(3); row.addView(drawer,drawerParams);
+        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
         ImageButton settings=dockButton(R.drawable.ic_module_settings,"Pengaturan perangkat",v->{ try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
-        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(3); row.addView(settings,settingsParams);
+        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
         root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
         Runnable position=()->{
             View fab=root.findViewWithTag("voice_fab"); if(fab==null || fab.getWidth()==0 || root.getWidth()==0) return;

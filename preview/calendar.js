@@ -327,8 +327,13 @@
       scheduleMarqueeMeasure();
     }
     function animateGrid(kind) {
-      if (typeof grid.animate !== 'function' || (win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-      grid.animate([{opacity:0,transform:kind===2?'translateY(-8px)':'translateX('+(kind*20)+'px)'},{opacity:1,transform:'translate(0,0)'}],{duration:220,easing:'ease-out'});
+      if (typeof grid.animate !== 'function') return;
+      var previous=grid.getAnimations ? grid.getAnimations() : [];
+      var style=previous.length && win.getComputedStyle ? win.getComputedStyle(grid) : null;
+      var opacity=style ? style.opacity : 0, transform=style ? style.transform : (kind===2?'translateY(-8px)':'translateX('+(kind*20)+'px)');
+      previous.forEach(function(animation){animation.cancel();});
+      if (win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      grid.animate([{opacity:opacity,transform:transform},{opacity:1,transform:'translate(0,0)'}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});
     }
     function changePeriod(delta) { selected = expanded ? shiftMonth(selected, delta) : shiftWeek(selected, delta); discardForm(); render(); animateGrid(delta); }
     function revealMonth(oldWeek) {
@@ -353,7 +358,7 @@
         entry.nodes.forEach(function(node){
           node.style.height='0px';node.style.overflow='hidden';node.style.opacity='0';
           if(entry.before)grid.insertBefore(node,original[0]);else grid.appendChild(node);
-          var a=node.animate([{height:'0px',opacity:0},{height:'9mm',opacity:1}],{duration:130,easing:'ease-out',fill:'forwards'});animations.push(a);
+          var a=node.animate([{height:'0px',opacity:0},{height:'9mm',opacity:1}],{duration:170,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'});animations.push(a);
         });
         Promise.all(animations.map(function(a){return a.finished;})).then(function(){
           if(token!==revealGeneration)return;

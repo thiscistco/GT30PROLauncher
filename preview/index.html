@@ -312,7 +312,7 @@
   .voice-review button{cursor:pointer;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa}.voice-review button:active{box-shadow:inset 2px 2px 4px #5e60647a,inset -2px -2px 4px #ffffffe0}
   .voice-review button:focus-visible,.voice-review-text:focus-visible{outline:1px solid #9f3d12;outline-offset:2px}
   .voice-review svg{width:5mm;height:5mm;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-  .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;transform-origin:center}
+  .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;transform-origin:center;transition:transform .12s ease-out}
   .voice-review-wave i:nth-child(1){clip-path:inset(0 80% 0 0)}.voice-review-wave i:nth-child(2){clip-path:inset(0 60% 0 20%)}.voice-review-wave i:nth-child(3){clip-path:inset(0 40% 0 40%)}.voice-review-wave i:nth-child(4){clip-path:inset(0 20% 0 60%)}.voice-review-wave i:nth-child(5){clip-path:inset(0 0 0 80%)}
   .voice-review-text{transform-origin:right center;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
@@ -323,10 +323,10 @@
   .screen #voiceCancel { color:#9a5151; }
   .screen:has([data-theme="dark"]:not([hidden])) #voiceApprove { color:#9bcda8; }
   .screen:has([data-theme="dark"]:not([hidden])) #voiceCancel { color:#e7a5a5; }
-  @media(prefers-reduced-motion:reduce){.voice-review-wave i{transform:none !important}}
+  @media(prefers-reduced-motion:reduce){.voice-review-wave i{transform:none !important;transition:none !important}}
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
-  .super-weather svg { width:min(60%, 8mm); height:min(60%, 8mm); top:50%; left:50%; transform:translate(-50%,-50%); }
+  .super-weather svg { width:50%; height:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
   .weather-widget:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
   .weather-refresh { border: 1px solid #856a48; border-radius: 8px; background: #34302b; color: #f5e1c4; font: 700 12px Doto, monospace; padding: 9px 11px; cursor: pointer; }
   .phone-row { display: flex; align-items: stretch; }
@@ -381,10 +381,9 @@
   .super-preview-hint[hidden] { display:none; }
   .super-dock { --app-control:#e5e5e5; --app-text:#242424; --soft-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; --soft-inset:inset 2px 2px 4px #5e60647a, inset -2px -2px 4px #ffffffe0; position:absolute; z-index:12; left:calc(3mm + 10px); right:calc(3mm + 10px + 10mm + 8px); bottom:calc(3mm + 10px); padding:1mm; box-sizing:border-box; display:none; overflow-x:auto; scrollbar-width:thin; }
   .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview,#previewSettings):not([hidden]))) .super-dock { display:block; }
-  .screen.voice-control-open .super-dock { visibility:hidden; pointer-events:none; }
   .screen:has(#superPage[data-theme="dark"]:not([hidden])) .super-dock { --app-control:#1e1b16; --app-text:#f7f3e8; --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
-  .super-dock-row { display:flex; gap:.48mm; width:max-content; padding:1mm; border-radius:3mm; background:var(--app-control); box-shadow:var(--soft-raised); }
-  .super-dock button { flex:none; width:8.89mm; height:8.89mm; padding:2.2mm; border:0; border-radius:2.5mm; background:var(--app-control); color:var(--app-text); box-shadow:var(--soft-raised); cursor:pointer; }
+  .super-dock-row { display:flex; gap:2mm; width:max-content; padding:1mm; background:transparent; box-shadow:none; }
+  .super-dock button { display:grid; place-items:center; box-sizing:border-box; flex:none; width:8.89mm; height:8.89mm; padding:2.2225mm; border:0; border-radius:2.5mm; background:var(--app-control); color:var(--app-text); box-shadow:var(--soft-raised); cursor:pointer; }
   .super-dock button[aria-pressed="true"],.super-dock button:active { box-shadow:var(--soft-inset); }
   .super-dock button:focus-visible { outline:2px solid var(--app-text); }
   .super-dock button span { display:block; width:100%; height:100%; background:currentColor; mask-position:center; mask-size:contain; mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; }
@@ -410,7 +409,7 @@
   .super-page:not(:has(#previewSettings:not([hidden]))) { touch-action:none; }
   .super-icon-button { width: 100%; height: 12mm; display: grid; place-items: center;
     border: 0; border-radius: 3mm; background: transparent; color: #fff; cursor: pointer; }
-  .super-icon-button img { display:block; width:min(60%, 8mm); height:min(60%, 8mm); object-fit:fill; aspect-ratio:1; }
+  .super-icon-button img { display:block; width:50%; height:50%; object-fit:fill; aspect-ratio:1; }
   .super-icon-button:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
   .clock-led { cursor: pointer; }
   .clock-led::before {
@@ -875,7 +874,8 @@
   .alarm-card-switch { position:relative; display:inline-flex; align-items:center; flex:0 0 8mm; height:7.62mm; cursor:pointer; }
   .alarm-card-switch input { position:absolute; width:1px; height:1px; opacity:0; }
   .alarm-switch-track { width:8mm; height:4mm; border-radius:3mm; background:var(--app-border); position:relative; }
-  .alarm-switch-track::after { content:""; position:absolute; top:.4mm; left:.4mm; width:3.2mm; height:3.2mm; border-radius:50%; background:var(--app-card); transition:transform .15s; }
+  @media (prefers-reduced-motion:reduce) { .alarm-switch-track::after { transition:none !important; } }
+  .alarm-switch-track::after { content:""; position:absolute; top:.4mm; left:.4mm; width:3.2mm; height:3.2mm; border-radius:50%; background:var(--app-card); transition:transform .24s cubic-bezier(.2,0,0,1); }
   .alarm-card-switch input:checked + .alarm-switch-track { background:var(--app-selected); }
   .alarm-card-switch input:checked + .alarm-switch-track::after { transform:translateX(4mm); }
   .alarm-card-switch input:focus-visible + .alarm-switch-track { outline:2px solid var(--app-text); outline-offset:2px; }
@@ -987,7 +987,7 @@
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage) :is(.app-back,.app-theme-button,.app-theme-option,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button:not(.tt-time),.tt-add-row,#ttAddEmpty,.super-suggestions button,.settings-theme-row button) { box-shadow:var(--soft-raised); }
   :is(#superPage,#drawerPage) :is(.app-back,.app-theme-button) { background:var(--app-control); }
-  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:0; width:var(--super-plate); margin-left:calc((100cqw - var(--super-plate)) * var(--column) / max(1, var(--row-count) - 1) - 100cqw * var(--column) / 6); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
+  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; padding:0; margin:0; width:var(--super-plate); margin-left:calc((100cqw - var(--super-plate)) * var(--column) / max(1, var(--row-count) - 1) - 100cqw * var(--column) / 6); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
   #superPage :is(.super-icon-button,.super-weather) { position:relative; }
   #superPage :is(.super-icon-button,.super-weather)::after { content:""; position:absolute; left:calc(100cqw * var(--column) / var(--row-count) - (100cqw - var(--super-plate)) * var(--column) / max(1, var(--row-count) - 1)); top:0; width:calc(100cqw / var(--row-count)); height:calc(100cqw / 6); }
   #superPage :is(.super-icon-button,.super-weather):active { box-shadow:var(--soft-inset); }
@@ -1282,6 +1282,7 @@
                   <button class="weather-widget super-weather" id="superWeather" type="button" aria-label="Cuaca belum tersedia. Ketuk untuk membuka Cuaca"><svg viewBox="0 0 13 13" aria-hidden="true"></svg></button>
                   <button class="super-icon-button" id="openTimetableModule" type="button" aria-label="Jadwal Mengajar"><img src="assets/module-timetable.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="super-icon-button" id="openNotesModule" type="button" aria-label="Catatan"><img src="assets/module-notes.svg?v=1" alt="" aria-hidden="true"></button>
+                  <button class="super-icon-button" id="openFarmModule" type="button" aria-label="Editor Kebun"><img src="assets/module-farm.svg?v=1" alt="" aria-hidden="true"></button>
                 </div></div>
                 <div class="preview-settings" id="previewSettings" hidden>
                   <h3>Launcher · preview</h3>
@@ -1618,6 +1619,7 @@
       homeTab.classList.remove('active'); homeTab.setAttribute('aria-pressed', 'false');
       this.classList.add('active'); this.setAttribute('aria-pressed', 'true');
     });
+    document.getElementById('openFarmModule').addEventListener('click', function () { document.getElementById('tabFarmEditor').click(); });
     homeTab.addEventListener('click', function () { setTab(false); });
     superTab.addEventListener('click', function () { setTab(true); });
     document.getElementById('superBack').addEventListener('click', function () { if (!previewSettings.hidden) closeSettings(); else { setTab(false); homeTab.focus(); } });
@@ -1834,8 +1836,8 @@
       var parts=byId('previewAlarmTime').value.split(':');
       [['alarmHourWheel',Number(parts[0]),24],['alarmMinuteWheel',Number(parts[1]),60]].forEach(function (entry) {
         var wheel=byId(entry[0]), value=entry[1], max=entry[2], two=function (n) { return String(n).padStart(2,'0'); };
-        renderAlarmWheel(wheel,value,max,0);
         wheel.setAttribute('aria-valuenow',String(value)); wheel.setAttribute('aria-valuetext',two(value));
+        cancelWheelAnimation(wheel);
       });
     }
     // Keep gesture calculations aligned with AlarmWheelMotion (32dp per step).
@@ -1850,26 +1852,30 @@
       return !direction || speed<400 ? 0 : direction*Math.min(8,1+Math.floor((speed-400)/400));
     }
     function wrapAlarmValue(value, delta, max) { return ((value+delta)%max+max)%max; }
-    function cancelWheelAnimation(wheel) {
+    function cancelWheelAnimation(wheel, preserve) {
       if(wheel._frame) cancelAnimationFrame(wheel._frame);
       wheel._frame=0; wheel.querySelectorAll('.wheel-old').forEach(function(node){node.remove();});
-      var max=Number(wheel.getAttribute('aria-valuemax'))+1;
-      renderAlarmWheel(wheel,Number(wheel.getAttribute('aria-valuenow') || 0),max,0);
+      if(!preserve) {
+        var max=Number(wheel.getAttribute('aria-valuemax'))+1, value=Number(wheel.getAttribute('aria-valuenow') || 0);
+        wheel._display=wheel._target=value; renderAlarmWheel(wheel,value,max,0);
+      }
     }
     function animateAlarmWheel(wheel, from, delta, max) {
-      cancelWheelAnimation(wheel);
-      var target=wrapAlarmValue(from,delta,max);
-      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { renderAlarmWheel(wheel,target,max,0); return; }
+      var start=Number.isFinite(wheel._display)?wheel._display:from;
+      var target=(Number.isFinite(wheel._target)?wheel._target:from)+delta;
+      cancelWheelAnimation(wheel,true); wheel._target=target; wheel._display=start;
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { cancelWheelAnimation(wheel); return; }
       [-2,2].forEach(function(offset){var node=document.createElement('span'); node.className='wheel-old'; node.dataset.offset=offset; node.setAttribute('aria-hidden','true'); wheel.appendChild(node);});
-      var start=performance.now(), count=Math.abs(delta), direction=delta>0?1:-1, duration=Math.min(420,120+45*count);
+      var started=performance.now(), duration=Math.min(420,120+45*Math.abs(delta));
       function frame(now) {
-        var progress=Math.min(1,Math.max(0,(now-start)/duration)), advance=progress*count, whole=Math.floor(advance), fraction=advance-whole;
+        var progress=Math.min(1,Math.max(0,(now-started)/duration)), eased=(1-Math.cos(Math.PI*progress))/2;
+        wheel._display=start+(target-start)*eased;
         if(progress>=1) { cancelWheelAnimation(wheel); return; }
-        var n=wrapAlarmValue(from,whole*direction,max);
-        renderAlarmWheel(wheel,n,max,direction*fraction);
+        var whole=Math.floor(wheel._display), fraction=wheel._display-whole;
+        renderAlarmWheel(wheel,wrapAlarmValue(0,whole,max),max,fraction);
         wheel._frame=requestAnimationFrame(frame);
       }
-      frame(start);
+      frame(started);
     }
     function moveWheel(isHour, delta) {
       if(!delta) return;
@@ -2066,7 +2072,7 @@
     [['timerHourWheel','timerHours',1000],['timerMinuteWheel','timerMinutes',60],['timerSecondWheel','timerSeconds',60]].forEach(function(entry) {
       var wheel=byId(entry[0]), input=byId(entry[1]), max=entry[2];
       function refresh() { var value=Number(input.value), text=String(value).padStart(2,'0');
-        cancelWheelAnimation(wheel); wheel.setAttribute('aria-valuenow',String(value)); wheel.setAttribute('aria-valuetext',text); renderAlarmWheel(wheel,value,max,0); }
+        wheel.setAttribute('aria-valuenow',String(value)); wheel.setAttribute('aria-valuetext',text); cancelWheelAnimation(wheel); }
       function move(delta) {
         if(!delta) return;
         var from=Number(input.value), target=wrapAlarmValue(from,delta,max);
@@ -2196,13 +2202,13 @@
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
-<script src="voice-preview.js?v=9"></script>
+<script src="voice-preview.js?v=10"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>
 <script src="holiday-data.js?v=2"></script>
 <script src="holiday-update.js?v=1"></script>
-<script src="calendar.js?v=19"></script>
+<script src="calendar.js?v=20"></script>
 <script src="timetable.js?v=4"></script>
 <script src="circuit-editor.js?v=13"></script>
 <script>

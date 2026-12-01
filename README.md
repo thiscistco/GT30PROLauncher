@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Dock, ikon, dan animasi v0.1.295
+
+Grid tetap enam kolom; shortcut Editor Kebun yang sudah ada di Android kini juga terlihat di preview. Bingkai luar dock dihapus, tombolnya diberi jarak, dan ikon ditengah serta diskalakan terhadap pelat. Dock tetap aktif saat panel suara terbuka; teks ditempatkan di atasnya dan tumbuh ke atas. Gerak roda waktu, navigasi dan ekspansi kalender, serta respons gelombang suara diperhalus dan tetap menghormati pengurangan gerakan.
+
 ## Super App, Jam Dunia, dan suara v0.1.294
 
 Grid Super App menggunakan enam kolom, dengan tepi dan jarak pelat disejajarkan dengan header. Ikon centang dan silang suara menggunakan dot-matrix hijau/merah di atas tombol berwarna normal. Animasi panel dan teks dibuat lebih halus, termasuk penutupan terbalik dan pengurangan gerakan. Nama kota diperbesar dan tanggal menggunakan hari serta bulan lengkap dalam zona waktu kota; baris dapat bertambah tinggi jika teks memanjang.

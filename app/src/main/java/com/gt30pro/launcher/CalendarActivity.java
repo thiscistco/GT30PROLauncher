@@ -492,7 +492,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if(calendarAnimation!=0 && android.animation.ValueAnimator.areAnimatorsEnabled()) {
             grid.setAlpha(0f);
             grid.setTranslationX(calendarAnimation*dp(24));
-            grid.animate().alpha(1f).translationX(0f).translationY(0f).setDuration(220).start();
+            grid.animate().alpha(1f).translationX(0f).translationY(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).start();
         }
         calendarAnimation=0;
         LinearLayout weekdays = new LinearLayout(this);
@@ -636,7 +636,8 @@ public class CalendarActivity extends SwipeBackActivity {
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,0);
         if(index<later) grid.addView(row,params); else grid.addView(row,1,params);
         android.animation.ValueAnimator animation=android.animation.ValueAnimator.ofInt(0,dp(46));
-        animation.setDuration(130);
+        animation.setDuration(170);
+        animation.setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f));
         animation.addUpdateListener(a -> {
             if(generation!=revealGeneration || currentGrid!=grid) { a.cancel(); return; }
             params.height=(Integer)a.getAnimatedValue(); row.setLayoutParams(params);
