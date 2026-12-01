@@ -217,12 +217,12 @@ public class CalendarActivity extends SwipeBackActivity {
         AppUi palette = new AppUi(this);
         dark = palette.dark; canvasColor = palette.canvas; cardColor = palette.card;
         ink = palette.ink; muted = palette.muted;
-        weekend = dark ? 0xFFFF625A : 0xFFA92A1D;
+        weekend = palette.red;
         observance = dark ? 0xFFFFD335 : 0xFF735700;
         controlColor = palette.control;
         dayColor = palette.control;
         eventColor = palette.event;
-        todayColor = dark ? 0xFF10100E : 0xFFD4D4D4;
+        todayColor = dark ? 0xFF252A30 : 0xFFD4D4D4;
         palette.window(this);
         if (scroll != null) scroll.setBackgroundColor(canvasColor);
     }
@@ -310,7 +310,7 @@ public class CalendarActivity extends SwipeBackActivity {
         return view;
     }
     private Drawable bg(int color) {
-        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,dark,false,true);
+        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,dark,false,true,12f,null,true);
     }
     private TextView button(String label, Runnable click) {
         TextView v = text(label, 13, ink); v.setGravity(Gravity.CENTER); v.setMinHeight(dp(48));
@@ -383,7 +383,7 @@ public class CalendarActivity extends SwipeBackActivity {
         int[] marks = new int[1]; int count = 0;
         if (event) marks[count++] = dark ? 0xFFFFB000 : 0xFF9F3D12;
         Drawable[] parts = new Drawable[count + 1];
-        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,false);
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,false,12f,null,true);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;

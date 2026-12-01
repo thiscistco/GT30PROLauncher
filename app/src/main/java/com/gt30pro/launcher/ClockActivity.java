@@ -265,7 +265,7 @@ public class ClockActivity extends SwipeBackActivity {
         v.setTypeface(doto); v.setFontVariationSettings("'wght' 800"); return v;
     }
     private ClockSurfaceDrawable bg(int color, boolean recessed, boolean outline) {
-        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,ui.dark,recessed,outline);
+        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,ui.dark,recessed,outline,12f,null,true);
     }
     private void soft(View view,int color,boolean recessed,boolean outline) {
         StateListDrawable states=new StateListDrawable();
@@ -550,7 +550,7 @@ public class ClockActivity extends SwipeBackActivity {
         if(Build.VERSION.SDK_INT>=29) {
             GradientDrawable track=new GradientDrawable(); track.setColor(ui.dark ? 0xFF343434 : 0xFFC9C9C9); track.setCornerRadius(dp(8));
             scroll.setHorizontalScrollbarTrackDrawable(track);
-            scroll.setHorizontalScrollbarThumbDrawable(new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,ui.control,ui.dark,false,true));
+            scroll.setHorizontalScrollbarThumbDrawable(new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,ui.control,ui.dark,false,true,12f,null,true));
             scroll.setScrollBarSize(dp(10));
         }
     }

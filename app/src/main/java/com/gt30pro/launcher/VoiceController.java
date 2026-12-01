@@ -164,7 +164,7 @@ final class VoiceController {
             android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
             bg.setColor(android.graphics.Color.TRANSPARENT); bg.setCornerRadius(12*b.getResources().getDisplayMetrics().density); b.setBackground(bg);
         } else {
-            AppUi ui=new AppUi(b.getContext());
+            AppUi ui=new AppUi(b.getContext(),false);
             ui.soft(b,ui.control,false,36);
         }
         b.setSelected(mode!=VoiceCommands.OFF);

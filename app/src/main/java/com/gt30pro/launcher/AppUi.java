@@ -17,10 +17,11 @@ import android.widget.TextView;
 /** Shared visual language for launcher-owned applications, based on Calendar. */
 final class AppUi {
     final boolean dark;
-    private final boolean preserveFarmStyle, refined;
+    private final boolean preserveFarmStyle;
+    final boolean refined;
     final int canvas, card, ink, muted, control, border, selected, selectedText, event, accent, red;
     final String choice;
-    AppUi(Context context) { this(context,false); }
+    AppUi(Context context) { this(context, !(context instanceof MainActivity || context instanceof FarmEditorActivity)); }
     AppUi(Context context, boolean refined) {
         this.refined=refined;
         preserveFarmStyle = context instanceof FarmEditorActivity;
@@ -44,9 +45,9 @@ final class AppUi {
         }
         selected = dark ? 0xFFFFB000 : 0xFF9F3D12;
         selectedText = dark ? 0xFF1C1200 : Color.WHITE;
-        event = dark ? 0xFF181510 : 0xFFE5E5E5;
+        event = refined ? card : (dark ? 0xFF181510 : 0xFFE5E5E5);
         accent = dark ? 0xFFFFB000 : 0xFF9F3D12;
-        red = dark ? 0xFFFF625A : 0xFFA92A1D;
+        red = dark ? (refined ? 0xFFFF776F : 0xFFFF625A) : 0xFFA92A1D;
     }
     int dp(Context c, int n) { return Math.round(n*c.getResources().getDisplayMetrics().density); }
     GradientDrawable surface(Context c, int color) {

@@ -15,7 +15,7 @@ final class ClockHudView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Typeface doto;
     private final int ink, muted, border, card, accent;
-    private final boolean dark;
+    private final boolean dark, refined;
     private String value = "00:00:00";
     private long hour;
     private int minute, second;
@@ -25,8 +25,8 @@ final class ClockHudView extends View {
 
     ClockHudView(Context context, AppUi ui, Typeface font) {
         super(context);
-        setLayerType(View.LAYER_TYPE_SOFTWARE,null); dark=ui.dark;
-        doto=font; ink=ui.ink; muted=ui.muted; border=ui.dark ? Color.WHITE : ui.border; card=ui.card; accent=ui.accent;
+        setLayerType(View.LAYER_TYPE_SOFTWARE,null); dark=ui.dark; refined=ui.refined;
+        doto=font; ink=ui.ink; muted=ui.muted; border=ui.refined ? ui.border : (ui.dark ? Color.WHITE : ui.border); card=ui.card; accent=ui.accent;
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         setTime(Calendar.getInstance());
     }
@@ -76,15 +76,15 @@ final class ClockHudView extends View {
         float horizontal=compact ? gap : horizontalFrameGap(getWidth(),density);
         RectF frame=new RectF(horizontal,gap,getWidth()-horizontal,getHeight()-gap);
         if (frame.width() <= 0 || frame.height() <= 0) return;
-        if(compact) ClockSurfaceDrawable.drawPlate(canvas,frame,0f,card,dark,true,density,true,null);
-        else ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null);
+        if(compact) ClockSurfaceDrawable.drawPlate(canvas,frame,0f,card,dark,true,density,true,null,refined);
+        else ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null,refined);
         float size=compact ? Math.min(getWidth(),getHeight()) : dialSize(getWidth(),getHeight(),density,editorOpen);
         if (size <= 0) return;
         float cx=getWidth()/2f, cy=compact ? getHeight()/2f : gap+size/2f, radius=size*.43f;
         float innerRadius=radius*.76f;
         // A recessed outer well surrounds a raised, button-like central disc.
-        ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-radius,cy-radius,cx+radius,cy+radius),radius,card,dark,true,density,true,null);
-        ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-innerRadius,cy-innerRadius,cx+innerRadius,cy+innerRadius),innerRadius,card,dark,false,density,true,null);
+        ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-radius,cy-radius,cx+radius,cy+radius),radius,card,dark,true,density,true,null,refined);
+        ClockSurfaceDrawable.drawPlate(canvas,new RectF(cx-innerRadius,cy-innerRadius,cx+innerRadius,cy+innerRadius),innerRadius,card,dark,false,density,true,null,refined);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         for (int i=0; i<60; i++) {

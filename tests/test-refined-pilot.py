@@ -2,9 +2,9 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];java=root/'app/src/main/java/com/gt30pro/launcher';ui=(java/'AppUi.java').read_text();draw=(java/'ClockSurfaceDrawable.java').read_text();css=(root/'preview/index.html').read_text()
 for name in ('SuperAppActivity','WeatherActivity'):
     assert 'ui = new AppUi(this,true)' in (java/(name+'.java')).read_text()
-for name in ('ClockActivity','CalendarActivity','AppDrawerActivity','NotesActivity','TimeTableActivity'):
-    assert 'new AppUi(this,true)' not in (java/(name+'.java')).read_text()
-assert 'AppUi(Context context) { this(context,false); }' in ui
+for name in ('ClockActivity','CalendarActivity','AppDrawerActivity','NotesActivity','TimeTableActivity','LauncherSettingsActivity'):
+    assert 'new AppUi(this)' in (java/(name+'.java')).read_text()
+assert 'AppUi(Context context) { this(context, !(context instanceof MainActivity || context instanceof FarmEditorActivity)); }' in ui
 assert 'new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true)' in ui
 assert 'new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true)' in ui
 assert 'refinedFocusSurface' in ui and 'new SoftFocusDrawable' in ui
@@ -13,7 +13,7 @@ for hex in ('292d32','30353c','f5f6f8','d4d7dd','e5e5e5','e9eaec','20242b','484d
     assert f'#{hex}' in css and '0xFF'+hex.upper() in ui
 assert '#weatherPage #weatherHours .weather-hour { background:transparent; box-shadow:none; border:0; }' in css
 assert 'if(refined)' in ui and 'view.setLayerType(View.LAYER_TYPE_SOFTWARE,null)' in ui
-print('Pilot refined native/preview palettes, scoped surfaces, focus and weather layout OK')
+print('Shared refined native/preview palettes, focus and weather layout OK')
 
 def lum(hexcolor):
     values=[int(hexcolor[i:i+2],16)/255 for i in (0,2,4)]

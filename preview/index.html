@@ -1122,11 +1122,11 @@
   #clockPage :is(.clock-tabs button,.clock-time-row .clock-control,.timer-preset .clock-control,.clock-alarm-add,#previewCitiesButton,#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm,#previewTimerClose,#previewTimerEditorCancel,#previewTimerSave,#previewEditorDelete,.alarm-delete,.alarm-wheels)::before { border-radius:min(25%, 3mm); }
   /* Preserve the scroll viewport and its 1px geometry but not its inner frame. */
   #clockPage :is(#previewAlarmForm,#previewTimerForm) .alarm-editor-scroll { border-color:transparent; border-radius:0; background:transparent; box-shadow:none; }
-  /* Pilot neumorphism: Super App and Weather only. Shared controls keep their geometry. */
-  :is(#superPage,#weatherPage) { --app-bg:#e5e5e5; --app-card:#e9eaec; --app-control:#e9eaec; --app-text:#20242b; --app-muted:#484d55; --app-border:#c3c7cc;
+  /* Shared refined neumorphism for all launcher-owned modules. Geometry is unchanged. */
+  :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage) { --app-bg:#e5e5e5; --app-card:#e9eaec; --app-control:#e9eaec; --app-text:#20242b; --app-muted:#484d55; --app-border:#c3c7cc;
     --pilot-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; --pilot-inset:inset 3px 3px 6px #5b647288, inset -3px -3px 6px #ffffffdd;
     --pilot-grad:linear-gradient(135deg,#f2f3f5,#e1e3e6); }
-  :is(#superPage,#weatherPage)[data-theme="dark"] { --app-bg:#292d32; --app-card:#30353c; --app-control:#30353c; --app-text:#f5f6f8; --app-muted:#d4d7dd; --app-border:#535b66;
+  :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage)[data-theme="dark"] { --app-bg:#292d32; --app-card:#30353c; --app-control:#30353c; --app-text:#f5f6f8; --app-muted:#d4d7dd; --app-border:#535b66; --app-red:#ff776f;
     --pilot-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; --pilot-inset:inset 3px 3px 6px #000b, inset -3px -3px 6px #69758466;
     --pilot-grad:linear-gradient(135deg,#3b4048,#2a2e34); }
   :is(#superPage#superPage,#weatherPage#weatherPage) :is(.app-back,.app-theme-button,.app-theme-option,.super-icon-button,.super-weather,.weather-refresh-icon,.super-suggestions button,.settings-theme-row button) {
@@ -1135,6 +1135,22 @@
     background-image:none; box-shadow:var(--pilot-inset); }
   :is(#superPage#superPage,#weatherPage#weatherPage) :is(button,input,textarea,select):focus-visible { outline:2px solid var(--app-text); outline-offset:2px; }
   #superPage :is(input:not([type=checkbox]),textarea,select), #superPage .preview-settings label { background:var(--app-card); box-shadow:var(--pilot-inset); }
+  /* Match the pilot's palette and raised/recessed states throughout the apps. */
+  :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage) {
+    --app-event:var(--app-card); --soft-raised:var(--pilot-raised); --soft-inset:var(--pilot-inset);
+    --clock-raised:var(--pilot-raised); --clock-inset:var(--pilot-inset); --clock-button-raised-fill:var(--pilot-grad);
+  }
+  #calendarPage { --cal-bg:#e5e5e5; --cal-card:#e9eaec; --cal-control:#e9eaec; --cal-day:#e9eaec; --cal-event:#e9eaec; --cal-text:#20242b; --cal-muted:#484d55; --cal-border:#c3c7cc;
+    --soft-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; --soft-inset:inset 3px 3px 6px #5b647288, inset -3px -3px 6px #ffffffdd; --module-grad:linear-gradient(135deg,#f2f3f5,#e1e3e6); }
+  #calendarPage[data-theme="dark"] { --cal-bg:#292d32; --cal-card:#30353c; --cal-control:#30353c; --cal-day:#30353c; --cal-event:#30353c; --cal-text:#f5f6f8; --cal-muted:#d4d7dd; --cal-border:#535b66; --cal-today:#252a30; --cal-weekend:#ff776f;
+    --soft-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; --soft-inset:inset 3px 3px 6px #000b, inset -3px -3px 6px #69758466; --module-grad:linear-gradient(135deg,#3b4048,#2a2e34); }
+  :is(#drawerPage,#notesPage,#timetablePage,#clockPage) :is(button,summary,.alarm-vibrate,.alarm-days label span), :is(#drawerPage,#notesPage,#timetablePage,#clockPage)[data-theme="dark"] :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:var(--pilot-raised); --clock-raised:var(--pilot-raised); }
+  #clockPage#clockPage, #clockPage#clockPage[data-theme="dark"] { --clock-raised:var(--pilot-raised); --clock-inset:var(--pilot-inset); --clock-button-raised-fill:var(--pilot-grad); }
+  #calendarPage :is(button,summary) { --soft-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; }
+  #calendarPage[data-theme="dark"] :is(button,summary) { --soft-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; }
+  :is(#drawerPage#drawerPage,#notesPage#notesPage,#timetablePage#timetablePage) :is(.app-back,.notes-button,.notes-icon-button,.notes-section-control,.tt-add-row,#ttAddEmpty,.super-icon-button) { background-color:var(--app-control); background-image:var(--pilot-grad); box-shadow:var(--pilot-raised); }
+  :is(#drawerPage#drawerPage,#notesPage#notesPage,#timetablePage#timetablePage) :is(.app-back,.notes-button,.notes-icon-button,.notes-section-control,.tt-add-row,#ttAddEmpty,.super-icon-button):is(:active,[aria-pressed="true"],[aria-checked="true"],.selected) { background-image:none; box-shadow:var(--pilot-inset); }
+  :is(#drawerPage,#notesPage,#timetablePage,#clockPage) :is(button,input,textarea,select):focus-visible, #calendarPage :is(button,input,textarea,select,summary):focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   #weatherPage :is(.weather-summary,.weather-daily-row,#weatherHours) { background:var(--app-card); box-shadow:var(--pilot-raised); border:1px solid var(--app-border); border-radius:min(25%,3mm); }
   #weatherPage #weatherHours { box-sizing:border-box; padding:1.3mm 1.8mm; }
   #weatherPage #weatherHours .weather-hour { background:transparent; box-shadow:none; border:0; }
@@ -1142,8 +1158,8 @@
   #weatherPage :is(.weather-location,.weather-status,.weather-observed) { font-size:2mm; }
   #weatherPage .weather-hour { font-size:2.05mm; }
   #weatherPage .weather-daily-row { font-size:2.2mm; }
-  .screen:has(#superPage[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#drawerPage,#previewSettings):not([hidden]))) .super-dock { --app-control:#e9eaec; --app-text:#20242b; --soft-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; --soft-inset:inset 3px 3px 6px #5b647288, inset -3px -3px 6px #ffffffdd; }
-  .screen:has(#superPage[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#drawerPage,#previewSettings):not([hidden]))) .super-dock { --app-control:#30353c; --app-text:#f5f6f8; --soft-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; --soft-inset:inset 3px 3px 6px #000b, inset -3px -3px 6px #69758466; }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:#e9eaec; --app-text:#20242b; --soft-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; --soft-inset:inset 3px 3px 6px #5b647288, inset -3px -3px 6px #ffffffdd; }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:#30353c; --app-text:#f5f6f8; --soft-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; --soft-inset:inset 3px 3px 6px #000b, inset -3px -3px 6px #69758466; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;

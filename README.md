@@ -30,9 +30,13 @@ Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
 Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
 
+## Neumorphism seluruh modul v0.1.308
+
+Palet dan permukaan neumorphism yang diperkenalkan di Super App dan Cuaca juga dipakai oleh Jam, Kalender, Catatan, Jadwal Mengajar, App Drawer, serta Setelan launcher dalam tema terang dan gelap. Tata letak dan fungsi kedua tema tetap sama; warna, bayangan dan kontras menyesuaikan tema. Tanggal terpilih tetap cekung, hari ini lebih gelap, dan warna penanda acara/catatan/jadwal tetap memiliki arti. Homescreen mempertahankan wallpaper dan tampilannya, tombol suara mempertahankan bentuknya, dan Editor Game di preview tetap terpisah. Dialog dan pengaturan milik sistem atau aplikasi pihak ketiga tetap menggunakan tampilan masing-masing. Tampilan perangkat fisik masih perlu diuji.
+
 ## Uji gaya Super App dan Cuaca v0.1.307
 
-Super App dan Cuaca mencoba neumorphism yang lebih mudah dibaca: permukaan lebih jelas, bayangan terang dan gelap yang lebih kuat, serta tombol cekung saat ditekan atau aktif. Tema gelap memakai abu-abu arang, sedangkan tema terang tetap netral; font dan ikon dot-matrix tidak diganti. Data cuaca contoh di preview tetap hanya simulasi. Halaman lain belum dialihkan ke gaya ini; tombol suara tetap terpisah.
+Super App dan Cuaca mencoba neumorphism yang lebih mudah dibaca: permukaan lebih jelas, bayangan terang dan gelap yang lebih kuat, serta tombol cekung saat ditekan atau aktif. Tema gelap memakai abu-abu arang, sedangkan tema terang tetap netral; font dan ikon dot-matrix tidak diganti. Data cuaca contoh di preview tetap hanya simulasi. Pada v0.1.307 halaman lain belum dialihkan; perluasannya dijelaskan pada bagian v0.1.308 di atas.
 
 ## Pengurutan dan pintasan Super App v0.1.299
 

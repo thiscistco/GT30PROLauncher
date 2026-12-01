@@ -50,6 +50,12 @@ final class ClockSurfaceDrawable extends Drawable {
     static void drawProportionalPlate(Canvas canvas,RectF area,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter) {
         drawPlate(canvas,area,SoftCornerGeometry.radius(area.width(),density),SoftCornerGeometry.radius(area.height(),density),color,dark,recessed,density,outline,filter,null,-1,false);
     }
+    static void drawPlate(Canvas canvas,RectF area,float radius,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter,boolean refined) {
+        drawPlate(canvas,area,radius,radius,color,dark,recessed,density,outline,filter,null,-1,refined);
+    }
+    static void drawProportionalPlate(Canvas canvas,RectF area,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter,boolean refined) {
+        drawPlate(canvas,area,SoftCornerGeometry.radius(area.width(),density),SoftCornerGeometry.radius(area.height(),density),color,dark,recessed,density,outline,filter,null,-1,refined);
+    }
     private static void drawPlate(Canvas canvas,RectF area,float radiusX,float radiusY,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter,int[] gradient,float shadowInset,boolean refined) {
         if(area.width()<=0 || area.height()<=0) return;
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); p.setColorFilter(filter);

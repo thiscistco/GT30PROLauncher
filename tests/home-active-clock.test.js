@@ -7,7 +7,7 @@ assert(main.includes('new Intent(this,ClockActivity.class).putExtra("voice_actio
 assert(main.includes('clockHandler.removeCallbacks(activeClockTick)') && main.includes('if (!homeResumed || activeClockHud==null) return'));
 assert(clock.includes('if(ClockAlarms.scheduleAt(this,ClockAlarms.TIMER_FIRE,0,newEnd)) { markHomeClockStarted("timer")'));
 assert.equal((clock.match(/markHomeClockStarted\("stopwatch"\)/g)||[]).length,2); // button and voice
-assert(hud.includes('if(compact) ClockSurfaceDrawable.drawPlate(canvas,frame,0f,card,dark,true,density,true,null)') && hud.includes('float size=compact ? Math.min(getWidth(),getHeight())'));
+assert(hud.includes('if(compact) ClockSurfaceDrawable.drawPlate(canvas,frame,0f,card,dark,true,density,true,null,refined)') && hud.includes('float size=compact ? Math.min(getWidth(),getHeight())'));
 assert(main.includes('Math.min(112.5f*getResources().getDisplayMetrics().density,Math.min(root.getWidth()*.3f,root.getHeight()*.18f))'));
-assert(hud.includes('else ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null)'));
+assert(hud.includes('else ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null,refined)'));
 console.log('Native active home HUD: running state, reboot guard, direct navigation and lifecycle OK');
