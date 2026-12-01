@@ -21,18 +21,18 @@ assert 'WorldCities.serialize(chosen)' in java and 'WorldCities.limit(' not in j
 assert 'R.drawable.ic_module_settings' not in java and 'alarmOption(R.drawable.ic_clock_world,"Pilih kota untuk jam dunia",this::chooseWorldCities)' in java
 assert 'id="previewCitiesButton" type="button" aria-label="Pilih kota untuk jam dunia"' in html and '<span class="super-settings-icon"' not in html.split('id="clockPage"',1)[1].split('</section>',1)[0]
 assert "cityBox.querySelectorAll('input:checked').length>4" not in html
-assert 'world-city-time { min-width:0; text-align:right' in html
+assert 'world-city-time { grid-column:2; grid-row:1; min-width:0; text-align:right' in html
 assert "byId('previewCitiesButton').hidden = name !== 'world'" in html
 assert 'hud.setEditorOpen(true)' in java
 # Insets leave room for recessed borders/shadows; both columns shrink without collision.
 assert 'row.setPadding(dp(20),dp(10),dp(20),dp(10)); row.setMinimumHeight(dp(64))' in java
-assert 'row.addView(top,new LinearLayout.LayoutParams(-1,-2))' in java
+assert 'row.addView(right,new LinearLayout.LayoutParams(-2,-2))' in java
 assert 'worldList.addView(row,new LinearLayout.LayoutParams(-1,-2))' in java
-assert 'EEEE, d MMMM' in java and "weekday:'long', day:'numeric', month:'long'" in html
+assert 'EEE, d MMM' in java and "weekday:'short', day:'numeric', month:'short'" in html
 assert 'min-height:11mm; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35mm 1.27mm; margin-top:1.27mm; padding:1.27mm 3.175mm' in html
-assert '.world-city-date { grid-column:1 / -1;' in html
+assert '.world-city-date { grid-column:2; grid-row:2;' in html
 assert 'name.title=city[0]' in html
-assert 'TextView city=text(CITIES[i],17,AMBER)' in java and '.world-city-name { min-width:0; font-size:2.7mm;' in html
+assert 'TextView city=text(CITIES[i],17,AMBER)' in java and '.world-city-name { grid-column:1; grid-row:1 / 3; align-self:center; min-width:0; font-size:2.7mm;' in html
 assert 'choose.setScaleType(ImageView.ScaleType.CENTER_INSIDE)' in java
 # The chooser is below the world header, inside the HUD; time precedes each switch.
 assert 'ClockLayout.overlayBottomInset(stage.getHeight()' in java

@@ -68,7 +68,7 @@ public class ClockAlertReceiver extends BroadcastReceiver {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS | Intent.FLAG_ACTIVITY_NO_HISTORY);
         PendingIntent confirmStopPi=PendingIntent.getActivity(c,id,confirmStop,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = new Notification.Builder(c, channelId)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setSmallIcon(R.drawable.ic_clock_alarm)
                 .setContentTitle(timer ? "Timer selesai" : "Alarm")
                 .setContentText(timer ? "Waktu yang ditentukan telah habis." : "Waktunya bangun atau mengingatkan Anda.")
                 .setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX)

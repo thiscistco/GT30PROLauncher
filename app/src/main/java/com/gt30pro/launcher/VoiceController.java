@@ -361,17 +361,9 @@ final class VoiceController {
             int left=VoicePanelGeometry.left(root.getWidth(),bp[0]-rp[0],button.getWidth(),buttonInset,textInset,right,Math.round(48*density));
             int width=right-left;
             if(width<=0) { text.setVisibility(View.GONE); return; }
-            // Keep the Super App dock visible and actionable: the transcript
-            // grows upward from above it, instead of covering the dock.
-            View dock=root.findViewWithTag("super_voice_dock");
-            int bottom=bp[1]-rp[1]+button.getHeight();
-            if(dock!=null && dock.getHeight()>0 && dock.getVisibility()==View.VISIBLE) {
-                int[] dpOnScreen=new int[2]; dock.getLocationOnScreen(dpOnScreen);
-                bottom=Math.min(bottom,dpOnScreen[1]-rp[1]-gap);
-            }
-            int maxHeight=Math.max(size,bottom-gap); if(text.getMaxHeight()!=maxHeight) text.setMaxHeight(maxHeight);
+            int maxHeight=Math.max(size,root.getHeight()-gap*2); if(text.getMaxHeight()!=maxHeight) text.setMaxHeight(maxHeight);
             FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)text.getLayoutParams();
-            int y=Math.max(0,bottom-text.getHeight());
+            int y=Math.max(0,bp[1]-rp[1]+button.getHeight()-text.getHeight());
             if(p.width!=width || p.leftMargin!=left || p.topMargin!=y) { p.width=width; p.leftMargin=left; p.topMargin=y; text.setLayoutParams(p); }
         };
         root.getViewTreeObserver().addOnGlobalLayoutListener(position::run); root.post(position);

@@ -60,7 +60,7 @@ final class NoteReminders {
         NotificationManager manager=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
         manager.createNotificationChannel(new NotificationChannel("note_reminders","Pengingat catatan",NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent tap=PendingIntent.getActivity(c,0,new Intent(c,NotesActivity.class).setData(Uri.parse("gt30note://open/"+id)).putExtra("note_id",id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-        Notification n=new Notification.Builder(c,"note_reminders").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Pengingat catatan")
+        Notification n=new Notification.Builder(c,"note_reminders").setSmallIcon(R.drawable.ic_module_notes).setContentTitle("Pengingat catatan")
                 .setContentText("Buka Catatan untuk melihat pengingat.").setContentIntent(tap).setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER).build();
         try { manager.notify("note-"+id,0,n); p.edit().remove(key).commit(); } catch(SecurityException ignored) { }
     }

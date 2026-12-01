@@ -4,6 +4,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ICONS = {
+    'farm': [
+        '.............', '.............', '...#######...', '..#.......#..',
+        '.#.........#.', '.#..#......#.', '#..###..#...#', '#...#.....#.#',
+        '#...........#', '.#.##...##.#.', '..#..###..#..', '.............',
+        '.............',
+    ],
     'clock': [
         '....#####....', '..##.....##..', '.##.......##.', '.#.........#.',
         '#.....#.....#', '#.....#.....#', '#.....####..#', '#...........#',
@@ -51,6 +57,8 @@ def generate():
                   '</vector>\n')
         yield ROOT / f'preview/assets/module-{name}.svg', svg
         yield ROOT / f'app/src/main/res/drawable/ic_module_{name}.xml', vector
+        if name == 'farm':
+            yield ROOT / 'preview/assets/editor-game.svg', svg
 
 
 if __name__ == '__main__':

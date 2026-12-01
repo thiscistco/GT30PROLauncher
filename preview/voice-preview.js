@@ -50,9 +50,6 @@
     // instead of letting a symmetric margin consume its entire width.
     var left=Math.max(0,Math.min(s.right-f.right,Math.max(0,s.width-right-38)));
     panel.style.right=(center-panel.offsetWidth/2)+'px'; panel.style.bottom=(bottom-4)+'px';
-    // Keep the dock at its normal position and move the transcript above it.
-    var dock=document.getElementById('superDock');
-    if(dock && getComputedStyle(dock).display!=='none') bottom=Math.max(bottom,s.bottom-dock.getBoundingClientRect().top+8);
     box.style.left=left+'px'; box.style.right=right+'px'; box.style.bottom=bottom+'px'; resizeText();
   }
   function startRecognition(){

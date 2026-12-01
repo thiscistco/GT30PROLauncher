@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>GT30 PRO Launcher — Preview</title>
-<link rel="stylesheet" href="farm-editor.css?v=6">
+<link rel="stylesheet" href="farm-editor.css?v=7">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { min-height: 100%; }
@@ -913,10 +913,10 @@
   .city-chooser-content { box-sizing:border-box; width:100%; min-width:0; padding:1.27mm; }
   #clockPage .world-city-row { box-sizing:border-box; min-height:11mm; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.35mm 1.27mm; margin-top:1.27mm; padding:1.27mm 3.175mm; }
   #previewWorld .world-city-row:first-child { margin-top:0; }
-  .world-city-name { min-width:0; font-size:2.7mm; overflow-wrap:anywhere; }
-  .world-city-time { min-width:0; text-align:right; font-size:2.8mm; white-space:nowrap; }
+  .world-city-name { grid-column:1; grid-row:1 / 3; align-self:center; min-width:0; font-size:2.7mm; overflow-wrap:anywhere; }
+  .world-city-time { grid-column:2; grid-row:1; min-width:0; text-align:right; font-size:2.8mm; white-space:nowrap; }
   .world-city-time > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .world-city-date { grid-column:1 / -1; text-align:right; font-size:1.9mm; color:var(--app-muted); overflow-wrap:anywhere; }
+  .world-city-date { grid-column:2; grid-row:2; text-align:right; font-size:1.9mm; color:var(--app-muted); overflow-wrap:anywhere; }
   #clockPage .stopwatch-lap { margin-top:1.27mm; }
   .stopwatch-lap-line { display:flex; align-items:center; gap:1mm; }
   .stopwatch-lap-caption { flex:1; min-width:0; }
@@ -1282,7 +1282,7 @@
                   <button class="weather-widget super-weather" id="superWeather" type="button" aria-label="Cuaca belum tersedia. Ketuk untuk membuka Cuaca"><svg viewBox="0 0 13 13" aria-hidden="true"></svg></button>
                   <button class="super-icon-button" id="openTimetableModule" type="button" aria-label="Jadwal Mengajar"><img src="assets/module-timetable.svg?v=1" alt="" aria-hidden="true"></button>
                   <button class="super-icon-button" id="openNotesModule" type="button" aria-label="Catatan"><img src="assets/module-notes.svg?v=1" alt="" aria-hidden="true"></button>
-                  <button class="super-icon-button" id="openFarmModule" type="button" aria-label="Editor Kebun"><img src="assets/module-farm.svg?v=1" alt="" aria-hidden="true"></button>
+                  <button class="super-icon-button" id="openFarmModule" type="button" aria-label="Editor Kebun"><img src="assets/module-farm.svg?v=2" alt="" aria-hidden="true"></button>
                 </div></div>
                 <div class="preview-settings" id="previewSettings" hidden>
                   <h3>Launcher · preview</h3>
@@ -2063,7 +2063,7 @@
         var row = document.createElement('div'); row.className = 'clock-entry world-city-row';
         var name=document.createElement('span'); name.className='world-city-name'; name.textContent=city[0]; name.title=city[0]; row.appendChild(name);
         var time=document.createElement('div'); time.className='world-city-time'; time.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace('.',':'); row.appendChild(time);
-        var date=document.createElement('div'); date.className='world-city-date'; date.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], weekday:'long', day:'numeric', month:'long' }).format(new Date()); row.appendChild(date);
+        var date=document.createElement('div'); date.className='world-city-date'; date.textContent=new Intl.DateTimeFormat('id-ID', { timeZone: city[1], weekday:'short', day:'numeric', month:'short' }).format(new Date()); row.appendChild(date);
         box.appendChild(row);
       });
       if(!any) { var empty=document.createElement('p'); empty.className='clock-muted'; empty.textContent='Pilih kota untuk ditampilkan.'; box.appendChild(empty); }
@@ -2202,7 +2202,7 @@
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
-<script src="voice-preview.js?v=10"></script>
+<script src="voice-preview.js?v=11"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

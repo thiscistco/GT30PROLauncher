@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""All shipped launcher-owned vector artwork uses the same square dot grid."""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import importlib.util
+from PIL import Image, ImageChops
+root=Path(__file__).resolve().parents[1]
+ns='{http://schemas.android.com/apk/res/android}'
+for icon in (root/'app/src/main/res/drawable').glob('ic_*.xml'):
+    vector=ET.parse(icon).getroot()
+    assert vector.get(ns+'viewportWidth')=='13' and vector.get(ns+'viewportHeight')=='13',icon
+    assert vector.get(ns+'width')==vector.get(ns+'height'),icon
+    paths=vector.findall('path'); assert paths and all('a.36,.36' in p.get(ns+'pathData','') or 'a.39,.39' in p.get(ns+'pathData','') for p in paths),icon
+    assert all(p.get(ns+'strokeColor') is None for p in paths),icon
+for icon in (root/'preview/assets').glob('*.svg'):
+    svg=ET.parse(icon).getroot(); assert svg.get('viewBox')=='0 0 13 13',icon
+    circles=list(svg); assert len(circles)>0 and all(c.tag.endswith('circle') for c in circles),icon
+assert (root/'preview/assets/module-farm.svg').read_bytes()==(root/'preview/assets/editor-game.svg').read_bytes()
+for file,icon in [('NoteReminders.java','ic_module_notes'),('CalendarReminderReceiver.java','ic_module_calendar'),('ClockAlertReceiver.java','ic_clock_alarm'),('VoiceService.java','ic_voice_mic')]:
+    text=(root/'app/src/main/java/com/gt30pro/launcher'/file).read_text()
+    assert '.setSmallIcon(R.drawable.'+icon+')' in text,file
+spec=importlib.util.spec_from_file_location('launcher_icons',root/'tools/gen_icons.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+for folder,size in [('mipmap-xxxhdpi',192),('mipmap-xxhdpi',144)]:
+    for name,build in [('ic_launcher',module.make_app_icon),('ic_launcher_round',module.make_round_icon)]:
+        expected=build(192)
+        if size!=192: expected=expected.resize((size,size),Image.Resampling.LANCZOS)
+        actual=Image.open(root/'app/src/main/res'/folder/(name+'.png')).convert('RGBA')
+        assert actual.size==(size,size) and not ImageChops.difference(actual,expected).getbbox(),name
+print('Dot-matrix theme across native and preview icons, matching game shortcut, notification icons and launcher identity OK')

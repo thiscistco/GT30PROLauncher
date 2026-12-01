@@ -5,7 +5,8 @@ html=Path('preview/index.html').read_text(); js=Path('preview/voice-preview.js')
 assert 'VoiceController.floatingTranscriptVisibleLeft(root,fab)' in clock and 'VoiceController.floatingTranscriptVisibleLeft(root,fab)' in superapp
 for token in ('super_voice_dock','R.drawable.ic_notes_star','R.drawable.ic_notes_grid','R.drawable.ic_module_settings','AppDrawerActivity.class','android.provider.Settings.ACTION_SETTINGS','ActivityNotFoundException','setHorizontalScrollBarEnabled(false)'):
  assert token in superapp,token
-assert 'root.findViewWithTag("super_voice_dock")' in voice and 'bottom=Math.min(bottom,dpOnScreen[1]-rp[1]-gap)' in voice and 'dock.setVisibility' not in voice
+assert 'dock.setVisibility' not in voice and 'bp[1]-rp[1]+button.getHeight()-text.getHeight()' in voice
+assert "getElementById('superDock')" not in js
 assert 'ui.soft(row,ui.control,false)' not in superapp and 'drawerParams.leftMargin=dp(8)' in superapp and 'settingsParams.leftMargin=dp(8)' in superapp
 assert '0xFF9BCDA8:0xFF466D51' in voice and '0xFFE7A5A5:0xFF9A5151' in voice and 'ui.soft(yes,ui.control,false,36)' in voice
 assert 'onRmsChanged(float rms)' in service and 'VoiceController.voiceLevel(rms)' in service and 'handler.postDelayed(resetRms,350)' in service

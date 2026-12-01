@@ -54,7 +54,7 @@ for (const width of [180,240,280,320,360,600,900]) {
  assert(cell>0 && icon>=0 && icon<=cell && cell*6<=width);
 }
 
-for (const name of ['clock','calendar','timetable','settings','notes']) {
+for (const name of ['clock','calendar','timetable','settings','notes','farm']) {
  const svg = fs.readFileSync(`preview/assets/module-${name}.svg`, 'utf8');
  const vector = fs.readFileSync(`app/src/main/res/drawable/ic_module_${name}.xml`, 'utf8');
  assert.match(svg, /fill="#ffffff"/); assert.match(vector, /android:fillColor="#FFFFFF"/);

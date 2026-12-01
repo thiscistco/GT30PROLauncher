@@ -21,7 +21,7 @@ public class CalendarReminderReceiver extends BroadcastReceiver {
         manager.createNotificationChannel(new NotificationChannel(channel,"Pengingat kalender",NotificationManager.IMPORTANCE_DEFAULT));
         Intent open=new Intent(c,CalendarActivity.class);
         PendingIntent tap=PendingIntent.getActivity(c,0,open,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification notification=new Notification.Builder(c,channel).setSmallIcon(android.R.drawable.ic_dialog_info)
+        Notification notification=new Notification.Builder(c,channel).setSmallIcon(R.drawable.ic_module_calendar)
                 .setContentTitle(event.optString("title")).setContentText(start>0 ? "Mulai " + android.text.format.DateFormat.getDateFormat(c).format(new java.util.Date(start)) + " " + android.text.format.DateFormat.getTimeFormat(c).format(new java.util.Date(start)) : "Pengingat acara")
                 .setContentIntent(tap).setAutoCancel(true).setCategory(Notification.CATEGORY_EVENT).build();
         try { manager.notify(id,0,notification); } catch (SecurityException ignored) { }

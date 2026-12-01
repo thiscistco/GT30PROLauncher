@@ -15,5 +15,5 @@
 .farm-shell .power { top:35.7%; height:8.25%; width:2.05mm; }
 .farm-reset-error { color:#a32626; font:600 12px/1.5 system-ui,sans-serif; margin:18px auto 0; max-width:75.8mm; }
 .farm-reset-error[hidden] { display:none; }
-#tabFarmEditor .nav-game-editor { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/editor-game.svg') center/contain no-repeat; -webkit-mask:url('assets/editor-game.svg') center/contain no-repeat; vertical-align:middle; }
+#tabFarmEditor .nav-game-editor { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/editor-game.svg?v=2') center/contain no-repeat; -webkit-mask:url('assets/editor-game.svg?v=2') center/contain no-repeat; vertical-align:middle; }
 @media(max-width:520px) { .wrap.farm-mode { padding-left:0; padding-right:0; } .farm-editor { padding:16px 8px; } }

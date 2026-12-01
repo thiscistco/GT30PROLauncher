@@ -133,13 +133,22 @@ GLYPHS = {
 
 def make_app_icon(size=160):
     img = rounded_tile(size, DARK, DARK2)
-    d = ImageDraw.Draw(img)
-    # petir besar sebagai simbol GT30
-    pts = [(0.58, 0.14), (0.28, 0.58), (0.48, 0.58), (0.40, 0.92), (0.74, 0.46), (0.53, 0.46)]
-    d.polygon([(int(x * size), int(y * size)) for x, y in pts], fill=ACCENT)
-    # aksen sudut
-    d.rounded_rectangle([size - int(size * 0.30), int(size * 0.10), size - int(size * 0.10), int(size * 0.14)],
-                        radius=int(size * 0.02), fill=ACCENT2)
+    # Keep the GT30 lightning identity, rendered on the launcher dot matrix.
+    rows = [".......##....", "......###....", ".....###.....", "....###......",
+            "...###.......", "..########...", ".....####....", ".....###.....",
+            "....###......", "...###.......", "..##.........", ".............", "............."]
+    layer = Image.new("RGBA", (size * 4, size * 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    step = size * 4 * .055
+    ox = (size * 4 - 13 * step) / 2
+    oy = (size * 4 - 13 * step) / 2
+    radius = step * .36
+    for y, row in enumerate(rows):
+        for x, dot in enumerate(row):
+            if dot == "#":
+                cx, cy = ox + (x + .5) * step, oy + (y + .5) * step
+                d.ellipse((cx-radius, cy-radius, cx+radius, cy+radius), fill=ACCENT)
+    img.alpha_composite(layer.resize((size, size), Image.Resampling.LANCZOS))
     return img
 
 

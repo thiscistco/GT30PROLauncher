@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Ikon, panel suara, dan Jam Dunia v0.1.296
+
+Textbox suara kembali sejajar dengan tombol suara dan boleh menutupi dock, tanpa menyembunyikan dock. Shortcut game dan ikon bawaan launcher, termasuk notifikasi serta lambang aplikasi, memakai tema dot-matrix. Ikon aplikasi pihak ketiga tetap menggunakan gambar aslinya. Jam Dunia kembali memakai tanggal singkat sesuai zona waktu kota; nama kota berada di tengah vertikal dan tetap dapat membungkus jika panjang.
+
 ## Dock, ikon, dan animasi v0.1.295
 
 Grid tetap enam kolom; shortcut Editor Kebun yang sudah ada di Android kini juga terlihat di preview. Bingkai luar dock dihapus, tombolnya diberi jarak, dan ikon ditengah serta diskalakan terhadap pelat. Dock tetap aktif saat panel suara terbuka; teks ditempatkan di atasnya dan tumbuh ke atas. Gerak roda waktu, navigasi dan ekspansi kalender, serta respons gelombang suara diperhalus dan tetap menghormati pengurangan gerakan.

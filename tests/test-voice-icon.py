@@ -41,7 +41,9 @@ assert 'b.setOnLongClickListener(v -> { menu(a); return true; })' in ctl
 assert 'mode==VoiceCommands.COMMAND' in ctl and 'mode==VoiceCommands.TYPING' in ctl
 assert 'setContentDescription(label+state+' in ctl and 'WeakHashMap<ImageButton,Integer>' in ctl
 assert service.count('VoiceController.refreshButtons()')>=2
-assert 'R.drawable.ic_voice_mic' in service # solid notification small icon remains legible
+assert 'R.drawable.ic_voice_mic' in service
+mic,mic_expected=generator.generate_mic(); assert mic.read_text(encoding='utf8')==mic_expected
+assert ET.parse(mic).getroot().get(ns+'viewportWidth')=='13'
 home=(java/'MainActivity.java').read_text()
 assert 'VoiceController.setButtonColor(voiceButton,0xFFFFCD6A)' in home
 assert 'mic.setElevation(4f*' in home
