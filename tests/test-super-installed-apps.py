@@ -28,7 +28,7 @@ print('Drawer sort and privacy wiring OK')
 assert 'ic_notes_star' in superapp and 'renderSuggestions()' in superapp and 'target.performClick()' in superapp
 assert 'moduleGrid.getChildAt(i)' in superapp and 'getContentDescription()' in superapp
 assert 'setOnItemLongClickListener' in drawer and 'launcher_favorites' in drawer
-assert 'AppSort.compareFavorites' in drawer and 'getBoolean("frequent",false)' in drawer
+assert 'AppSort.compare(' in drawer and 'getBoolean("frequent",false)' in drawer
 assert 'favorite_badge' in adapter and 'Tekan lama' in adapter
 for file in ('backup_rules.xml','data_extraction_rules.xml'):
  assert 'path="launcher_favorites.xml"' in (root/'app/src/main/res/xml'/file).read_text()

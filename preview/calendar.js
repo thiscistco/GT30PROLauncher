@@ -28,9 +28,15 @@
     var d=asDate(date); d.setDate(d.getDate()-(d.getDay()+6)%7);
     return Array.from({length:7}, function (_, i) {
       var day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,12);
-      return day.getFullYear()<1900 || day.getFullYear()>2100 ? null : fromDate(day);
+      return fromDate(day);
     });
   }
+  function monthDays(date) {
+    var count=Math.ceil((leadingDays(date.year,date.month)+daysInMonth(date.year,date.month))/7)*7;
+    var start=new Date(date.year,date.month-1,1-leadingDays(date.year,date.month),12);
+    return Array.from({length:count},function(_,i){return fromDate(new Date(start.getFullYear(),start.getMonth(),start.getDate()+i,12));});
+  }
+  function inRange(date) {return date.year>=1900 && date.year<=2100;}
   function swipeDirection(dx, dy, threshold) { return Math.abs(dx) < threshold || Math.abs(dx) <= Math.abs(dy) * 1.5 ? 0 : (dx < 0 ? 1 : -1); }
   function pad(value) { return String(value).padStart(2, '0'); }
   function dateKey(date) { return String(date.year).padStart(4, '0') + '-' + pad(date.month) + '-' + pad(date.day); }
@@ -103,14 +109,14 @@
     return found.sort(function (a,b) { return a.date.localeCompare(b.date) || (a.event.time||'99:99').localeCompare(b.event.time||'99:99'); });
   }
   function agendaOccurrences(records, selected, actualToday, expanded) {
-    var days=expanded ? [actualToday] : weekDays(selected).filter(Boolean);
+    var days=expanded ? [actualToday] : weekDays(selected).filter(inRange);
     return occurrences(records,dateKey(days[0]),dateKey(days[days.length-1]));
   }
   function agendaEvents(records, selected, actualToday, expanded) { return agendaOccurrences(records, selected, actualToday, expanded).map(function (o) { return o.event; }); }
   function holidaysFor(key) { return holidayData && holidayData.entries && holidayData.entries[key] || []; }
   function weekHolidayEntries(date) {
     var result=[];
-    weekDays(date).filter(Boolean).forEach(function (day) {
+    weekDays(date).filter(inRange).forEach(function (day) {
       holidaysFor(dateKey(day)).forEach(function (entry) { result.push({date:day,entry:entry}); });
     });
     return result;
@@ -230,7 +236,7 @@
       byId('calendarYear').setAttribute('aria-label', 'Tahun ' + selected.year);
       byId('calendarMonth').setAttribute('aria-label', months[selected.month-1] + ' ' + selected.year + '. Ketuk untuk hari ini, tekan lama untuk navigasi kalender');
       byId('calendarSelected').textContent = label(selected);
-      var dayLabel = byId('calendarDayLabel'); if (dayLabel) dayLabel.textContent = selectedKey === todayKey ? 'HARI INI' : 'TANGGAL DIPILIH';
+      var dayLabel = byId('calendarDayLabel'); if (dayLabel) dayLabel.textContent = selectedKey === todayKey ? 'Hari Ini' : 'Tanggal Dipilih';
       var holidayDetails = byId('calendarHolidayDetails'); holidayDetails.replaceChildren();
       // A selected date in month view retains its own holiday detail; the agenda below remains today-only.
       if (expanded && selectedKey !== todayKey) holidaysFor(selectedKey).forEach(function (entry) {
@@ -272,18 +278,18 @@
       weekdays.forEach(function (name, index) {
         var day = doc.createElement('span'); day.className = 'calendar-weekday'; day.classList.toggle('weekend', index >= 5); day.textContent = name; grid.appendChild(day);
       });
-      var slots = [];
-      if (expanded) {
-        for (var empty=0; empty<leadingDays(selected.year,selected.month); empty++) slots.push(null);
-        for (var number=1; number<=daysInMonth(selected.year,selected.month); number++) slots.push({year:selected.year,month:selected.month,day:number});
-      } else slots = weekDays(selected);
+      var slots = expanded ? monthDays(selected) : weekDays(selected);
       slots.forEach(function (date, index) {
-        if (!date) { var spacer=doc.createElement('span'); spacer.setAttribute('aria-hidden','true'); grid.appendChild(spacer); return; }
         var keyForDay = dateKey(date), has = occurrences(records,keyForDay,keyForDay).length > 0;
         var dayHolidays = holidaysFor(keyForDay), isHoliday = dayHolidays.some(function (entry) { return entry.type === 'libur'; });
         var isObservance = dayHolidays.some(function (entry) { return entry.type === 'peringatan'; });
         var button = doc.createElement('button'); button.type = 'button'; button.className = 'calendar-day';
         button.textContent = String(date.day);
+        button.setAttribute('data-calendar-row',String(Math.floor(index/7)));
+        button.setAttribute('data-date',keyForDay);
+        var outside=date.month!==selected.month || date.year!==selected.year;
+        button.classList.toggle('outside-month',outside);
+        button.disabled=!inRange(date);
         button.classList.toggle('weekend', index % 7 >= 5);
         button.classList.toggle('holiday', isHoliday);
         button.classList.toggle('marker-holiday', isHoliday);
@@ -291,7 +297,7 @@
         button.classList.toggle('marker-event', has);
         button.classList.toggle('today', keyForDay === todayKey);
         button.classList.toggle('selected', keyForDay === selectedKey);
-        button.setAttribute('aria-label', label(date) + (dayHolidays.length ? ', ' + dayHolidays.map(holidayText).join(', ') : '') + (has ? ', ada acara' : ''));
+        button.setAttribute('aria-label', label(date) + (outside ? ', bulan lain' : '') + (!inRange(date) ? ', di luar rentang kalender' : '') + (dayHolidays.length ? ', ' + dayHolidays.map(holidayText).join(', ') : '') + (has ? ', ada acara' : ''));
         button.setAttribute('aria-pressed', String(keyForDay === selectedKey));
         button.addEventListener('click', function () { selected = date; discardForm(); render(); });
         grid.appendChild(button);
@@ -301,7 +307,7 @@
       var forDay = agendaOccurrences(records, selected, today(), expanded);
       var todayAgendaLabel=byId('calendarTodayAgendaLabel');
       todayAgendaLabel.hidden=!(expanded && selectedKey !== todayKey && (holidayItems.length || forDay.length));
-      todayAgendaLabel.textContent=todayAgendaLabel.hidden ? '' : 'HARI INI · ' + label(fromKey(todayKey));
+      todayAgendaLabel.textContent=todayAgendaLabel.hidden ? '' : 'Hari Ini · ' + label(fromKey(todayKey));
       holidayItems.forEach(function (item) { list.appendChild(holidayRow(item)); });
       forDay.forEach(function (occurrence) {
         var event=occurrence.event;
@@ -342,7 +348,7 @@
       var token=revealGeneration, finalNodes=Array.from(grid.children), heading=finalNodes.slice(0,7), days=finalNodes.slice(7);
       var rows=[]; for(var i=0;i<days.length;i+=7) rows.push(days.slice(i,i+7));
       var current=Math.floor((leadingDays(selected.year,selected.month)+selected.day-1)/7);
-      var original=oldWeek.map(function(node){var copy=node.cloneNode(true);copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');copy.setAttribute('data-calendar-staged-week','');copy.tabIndex=-1;return copy;});
+      var original=oldWeek.map(function(node){var copy=node.cloneNode(true);copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');copy.setAttribute('data-calendar-staged-week','');copy.setAttribute('data-calendar-row',String(current));copy.tabIndex=-1;return copy;});
       grid.replaceChildren.apply(grid,heading.concat(original));
       var queue=rows.slice(current+1).map(function(row){return {nodes:row,before:false};});
       for(var p=current-1;p>=0;p--)queue.push({nodes:rows[p],before:true});
@@ -368,10 +374,41 @@
       }
       next();
     }
+    function collapseMonth() {
+      var token=++revealGeneration, selectedRow=Math.floor((leadingDays(selected.year,selected.month)+selected.day-1)/7);
+      var nodes=Array.from(grid.children).slice(7), grouped=new Map();
+      nodes.forEach(function(node){var row=Number(node.getAttribute('data-calendar-row'));if(!grouped.has(row))grouped.set(row,[]);grouped.get(row).push(node);});
+      var earlier=Array.from(grouped.keys()).filter(x=>x<selectedRow).sort((a,b)=>a-b);
+      var later=Array.from(grouped.keys()).filter(x=>x>selectedRow).sort((a,b)=>b-a);
+      var queue=earlier.concat(later).map(row=>grouped.get(row));
+      grid.setAttribute('aria-busy','true');
+      function next(){
+        if(token!==revealGeneration)return;
+        if(!queue.length){render();return;}
+        var row=queue.shift(),animations=[];
+        row.forEach(function(node){
+          var height=node.getBoundingClientRect().height;
+          if(node.getAnimations) node.getAnimations().forEach(a=>a.cancel());
+          node.style.height=height+'px';node.style.overflow='hidden';
+          animations.push(node.animate([{height:height+'px',opacity:1},{height:'0px',opacity:0}],{duration:170,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'}));
+        });
+        Promise.all(animations.map(a=>a.finished)).then(function(){
+          if(token!==revealGeneration)return;
+          row.forEach(node=>node.remove());next();
+        }).catch(function(){});
+      }
+      next();
+    }
     function toggleExpanded() {
       var opening=!expanded, oldWeek=opening ? Array.from(grid.children).slice(7) : [];
-      expanded=!expanded; closeMonthMenu(); render();
       var reduce=win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      closeMonthMenu();
+      if(!opening && !reduce && typeof grid.animate==='function' && grid.children.length>14) {
+        expanded=false;
+        var toggle=byId('calendarExpand');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Tampilkan satu bulan');toggle.title='Tampilkan satu bulan';
+        collapseMonth();return;
+      }
+      expanded=!expanded;render();
       if(opening && !reduce && oldWeek.length===7 && typeof grid.animate==='function' && oldWeek[0].cloneNode) revealMonth(oldWeek);
     }
     var infoOpen=byId('calendarInfoOpen'), infoClose=byId('calendarInfoClose'), infoOverlay=byId('calendarInfoOverlay');
@@ -496,5 +533,5 @@
     render();
   }
   return {daysInMonth:daysInMonth, leadingDays:leadingDays, shiftMonth:shiftMonth, dateKey:dateKey,
-    marqueeMetrics:marqueeMetrics, updateMarquee:updateMarquee, validTime:validTime, validTitle:validTitle, validDate:validDate, validRange:validRange, validReminder:validReminder, reminderLabel:reminderLabel, nextOccurrence:nextOccurrence, occurrences:occurrences, agendaEvents:agendaEvents, holidaysFor:holidaysFor, weekHolidayEntries:weekHolidayEntries, shiftWeek:shiftWeek, weekDays:weekDays, swipeDirection:swipeDirection, mount:mount};
+    marqueeMetrics:marqueeMetrics, updateMarquee:updateMarquee, validTime:validTime, validTitle:validTitle, validDate:validDate, validRange:validRange, validReminder:validReminder, reminderLabel:reminderLabel, nextOccurrence:nextOccurrence, occurrences:occurrences, agendaEvents:agendaEvents, holidaysFor:holidaysFor, weekHolidayEntries:weekHolidayEntries, shiftWeek:shiftWeek, weekDays:weekDays, monthDays:monthDays, swipeDirection:swipeDirection, mount:mount};
 });

@@ -14,7 +14,7 @@ for file, values in {
     'NotesActivity': ['ui.soft(card,color,false)','ui.soft(e,ui.card,true)'],
     'TimeTableActivity': ['ui.soft(entry,color,false)','ui.soft(f,ui.card,true)','swatches[i].setText((i==0'],
     'WeatherActivity': ['ui.soft(top,ui.card,false)'],
-    'CalendarActivity': ['new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,isToday || pressed,false)', 'ring.setStroke(dp(2), marks[i])'],
+    'CalendarActivity': ['new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,false)', 'ring.setStroke(dp(2), marks[i])'],
 }.items():
     text=(j/(file+'.java')).read_text()
     for value in values: assert value in text,(file,value)

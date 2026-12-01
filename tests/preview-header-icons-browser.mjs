@@ -10,7 +10,7 @@ try {
    for(const {button,icon} of data.targets){assert(Math.abs(icon.width-data.ref.width)<.15 && Math.abs(icon.height-data.ref.height)<.15,JSON.stringify({back,button,icon,ref:data.ref}));assert(Math.abs((icon.left+icon.right-button.left-button.right)/2)<.15);assert(Math.abs((icon.top+icon.bottom-button.top-button.bottom)/2)<.15);}
   }
   await compare('#superBack',['#superStar','#superSort']);await p.click('#superSort');await compare('#superBack',['#superStar','#superSort']);
-  await p.click('#dockDrawer');await compare('#drawerBack',['#drawerIcon','#drawerFavorite','#drawerSort']);await p.click('#drawerSort');await compare('#drawerBack',['#drawerSort']);await p.click('#dockSuper');
+  await p.click('#dockDrawer');await compare('#drawerBack',['#drawerIcon','#drawerSort']);await p.click('#drawerSort');await compare('#drawerBack',['#drawerSort']);await p.click('#dockSuper');
   await p.$eval('#openClockModule',e=>e.click());await compare('#clockBack',['#previewCitiesButton']);await p.$eval('[data-clock-tab="alarm"]',e=>e.click());await compare('#clockBack',['#previewAddAlarm']);await p.$eval('[data-clock-tab="timer"]',e=>e.click());await compare('#clockBack',['#previewTimerAdd']);await p.$eval('#clockBack',e=>e.click());
   await p.$eval('#openCalendarModule',e=>e.click());await compare('#calendarBack',['#calendarInfoOpen']);await p.close();
  }

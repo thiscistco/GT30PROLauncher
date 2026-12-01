@@ -19,8 +19,8 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private AppGridAdapter adapter;
     private AppUi ui;
     private List<AppInfo> apps;
-    private boolean frequent, favoriteFirst;
-    private android.widget.ImageButton favoriteSort, sortButton;
+    private boolean frequent;
+    private android.widget.ImageButton sortButton;
     private int generation;
 
     @Override
@@ -54,10 +54,6 @@ public class AppDrawerActivity extends PageSwipeActivity {
         sortButton=ui.icon(this,R.drawable.ic_sort_alpha,"Urutkan aplikasi"); updateSortButton();
         sortButton.setOnClickListener(v->toggleSort());
         sortButton.setOnLongClickListener(v->{ confirmResetUsage(); return true; });
-        favoriteFirst=getPreferences(MODE_PRIVATE).getBoolean("favorite_first",false);
-        favoriteSort=ui.icon(this,R.drawable.ic_notes_heart,"Urutkan favorit dahulu");
-        favoriteSort.setOnClickListener(v->{favoriteFirst=!favoriteFirst; getPreferences(MODE_PRIVATE).edit().putBoolean("favorite_first",favoriteFirst).apply(); updateFavoriteIcon(); applySort();});
-        updateFavoriteIcon(); header.addView(favoriteSort,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
         header.addView(sortButton,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
         TextView favoriteHint=new TextView(this); favoriteHint.setText("Tekan lama aplikasi untuk menambah atau menghapus favorit."); favoriteHint.setTextColor(ui.muted); favoriteHint.setTextSize(12); favoriteHint.setPadding(0,dp(4),0,dp(4)); content.addView(favoriteHint,1);
         addDock();
@@ -143,10 +139,6 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
     private java.util.Set<String> favorites() { return new java.util.HashSet<>(getSharedPreferences("launcher_favorites",MODE_PRIVATE).getStringSet("apps",java.util.Collections.emptySet())); }
-    private void updateFavoriteIcon() {
-        favoriteSort.setColorFilter(favoriteFirst?ui.red:ui.muted); favoriteSort.setSelected(favoriteFirst);
-        String label="Urutkan favorit dahulu: "+(favoriteFirst?"aktif":"nonaktif"); favoriteSort.setContentDescription(label); favoriteSort.setTooltipText(label);
-    }
     private void updateSortButton() {
         sortButton.setImageResource(frequent?R.drawable.ic_sort_favorite:R.drawable.ic_sort_alpha);
         String label=frequent?"Urutan favorit berdasarkan frekuensi; ketuk untuk abjad":"Urutan abjad; ketuk untuk favorit berdasarkan frekuensi";
@@ -167,7 +159,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         android.content.SharedPreferences usage=getSharedPreferences("launcher_app_usage",MODE_PRIVATE);
         java.util.Set<String> marked=favorites();
         java.util.ArrayList<AppInfo> sorted=new java.util.ArrayList<>(apps);
-        java.util.Collections.sort(sorted,(a,b)->favoriteFirst?AppSort.compareFavorites(a.label,a.component,marked.contains(a.packageName),usage.getLong(a.packageName,0),b.label,b.component,marked.contains(b.packageName),usage.getLong(b.packageName,0),frequent):AppSort.compare(a.label,a.component,usage.getLong(a.packageName,0),b.label,b.component,usage.getLong(b.packageName,0),frequent));
+        java.util.Collections.sort(sorted,(a,b)->AppSort.compare(a.label,a.component,usage.getLong(a.packageName,0),b.label,b.component,usage.getLong(b.packageName,0),frequent));
         adapter.setFavorites(marked); adapter.setApps(sorted);
     }
     private void loadApps() {

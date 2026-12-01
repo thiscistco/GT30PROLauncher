@@ -412,7 +412,6 @@
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
   .super-star { color:var(--app-text); }
   .super-heart { mask-image:url('assets/notes-heart.svg'); -webkit-mask-image:url('assets/notes-heart.svg'); }
-  #drawerFavorite[aria-pressed="true"] { color:var(--app-red); }
   /* Header glyphs share the back arrow's centered 3.81mm square. */
   :is(#superPage,#drawerPage) .app-top :is(.super-star,.super-heart,.drawer-header-icon,.sort-icon) { width:3.81mm; height:3.81mm; }
   .super-search-field { min-width:0; flex:1; position:relative; display:flex; align-items:center; height:37px; }
@@ -595,11 +594,11 @@
   .calendar-grid { touch-action:pan-y; }
   .calendar-grid[data-expanded="false"] { touch-action:none; }
   .calendar-day { color:var(--cal-text); }
-  .calendar-day.selected { color:var(--cal-selected-text); }
+  .calendar-day.selected { color:var(--cal-text); }
   .calendar-day:focus-visible { outline-color:var(--cal-text); }
   .calendar-weekday { color:var(--cal-text); font-size:2.4mm; font-weight:900; font-variation-settings:'wght' 900; }
   .calendar-weekday.weekend, .calendar-day.weekend, .calendar-day.holiday { color:var(--cal-weekend); }
-  .calendar-day.selected.weekend, .calendar-day.selected.holiday { color:var(--cal-selected-weekend); }
+  .calendar-day.selected.weekend, .calendar-day.selected.holiday { color:var(--cal-weekend); }
   .calendar-agenda-head { border-color:var(--cal-border); }
   .calendar-kicker, .calendar-legend, .calendar-page .clock-muted { color:var(--cal-muted); }
   .calendar-page .calendar-holiday-detail { color:var(--cal-observe); }
@@ -649,14 +648,12 @@
   .calendar-icon-button[aria-expanded="true"] .calendar-expand-icon { transform:rotate(180deg); }
   .calendar-nav { justify-content:space-between; }
   .calendar-expand-row { display:flex; justify-content:center; }
-  .calendar-page { --cal-event-ring:#795500; --cal-selected-event:#ffd335; --cal-selected-observe:#ffefbc; }
-  .calendar-page[data-theme="dark"] { --cal-event-ring:#ffd335; --cal-selected-event:#795500; --cal-selected-observe:#6e1c13; }
+  .calendar-page { --cal-event-ring:#9f3d12; --cal-observe-ring:#927000; --cal-today:#d4d4d4; }
+  .calendar-page[data-theme="dark"] { --cal-event-ring:#ffb000; --cal-observe-ring:#ffd335; --cal-today:#10100e; }
   .calendar-day, .calendar-day.today, .calendar-day.selected { isolation:isolate; background:transparent; border:0; border-radius:0; }
   .calendar-day::before { content:''; position:absolute; z-index:-1; width:6.4mm; height:6.4mm; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:30%; background:var(--cal-day); }
-  .calendar-day.today::before { background:var(--cal-card); --day-ring:inset 0 0 0 .3mm var(--cal-border); }
-  .calendar-day.selected::before { background:var(--cal-select); }
-  .calendar-day { --ring-h:var(--cal-weekend); --ring-o:var(--cal-observe); --ring-e:var(--cal-event-ring); }
-  .calendar-day.selected { --ring-h:var(--cal-selected-weekend); --ring-o:var(--cal-selected-observe); --ring-e:var(--cal-selected-event); }
+  .calendar-day.today::before { background:var(--cal-today); }
+  .calendar-day { --ring-h:var(--cal-weekend); --ring-o:var(--cal-observe-ring); --ring-e:var(--cal-event-ring); }
   .calendar-day.marker-holiday::before { --day-ring:inset 0 0 0 .32mm var(--ring-h); }
   .calendar-day.marker-observance::before { --day-ring:inset 0 0 0 .32mm var(--ring-o); }
   .calendar-day.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-e); }
@@ -1024,10 +1021,12 @@
   #calendarPage .calendar-day::before { width:min(6.4mm, calc(100% - 1mm)); height:6.4mm;
     box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-raised); }
   #calendarPage .calendar-day:active::before { box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
-  /* Today stays neutral and recessed, whether or not it is the selected date. */
-  #calendarPage .calendar-day.today.selected { color:var(--cal-text); --ring-h:var(--cal-weekend); --ring-o:var(--cal-observe); --ring-e:var(--cal-event-ring); }
-  #calendarPage .calendar-day.today.selected:is(.weekend,.holiday) { color:var(--cal-weekend); }
-  #calendarPage .calendar-day.today::before { width:min(6.9mm, calc(100% - .5mm)); height:6.9mm; background:var(--cal-card); box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
+  /* Selection is recessed; today is darker and raised unless selected. */
+  #calendarPage .calendar-day.selected::before { box-shadow:var(--day-ring, inset 0 0 0 0 transparent), var(--soft-inset); }
+  #calendarPage .calendar-day.today::before { background:var(--cal-today); }
+  #calendarPage .calendar-day.outside-month { opacity:.58; }
+  #calendarPage .calendar-selected-heading { margin:0 0 2mm; }
+  #calendarPage .calendar-selected-heading h3 { color:var(--cal-text); font-size:3.5mm; margin:1mm 0 2mm; }
   .screen:has(#calendarInfoOverlay:not([hidden])) .app-voice-fab { pointer-events:none; }
   #calendarPage .calendar-card { position:relative; }
   #calendarPage .calendar-info-overlay { position:absolute; inset:0; z-index:15; display:flex; align-items:center; justify-content:center; background:var(--cal-card); border-radius:inherit; padding:1.27mm; }
@@ -1285,7 +1284,7 @@
                 <p id="systemPanelNote">Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.</p>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>
-                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="drawerIcon" type="button" aria-label="Kembali ke daftar aplikasi" title="Kembali ke daftar aplikasi"><span class="super-dock-grid drawer-header-icon" aria-hidden="true"></span></button><label class="super-search-field"><span class="super-search-icon" aria-hidden="true"></span><input id="drawerSearch" type="search" aria-label="Cari aplikasi" placeholder="Cari..." disabled></label><button id="drawerFavorite" class="app-theme-button" type="button" aria-label="Urutkan favorit dahulu: nonaktif" aria-pressed="false" title="Urutkan favorit dahulu"><span class="super-heart" aria-hidden="true"></span></button><button id="drawerSort" class="app-theme-button sort-toggle" type="button"><span class="sort-icon" aria-hidden="true"></span></button></div>
+                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="drawerIcon" type="button" aria-label="Kembali ke daftar aplikasi" title="Kembali ke daftar aplikasi"><span class="super-dock-grid drawer-header-icon" aria-hidden="true"></span></button><label class="super-search-field"><span class="super-search-icon" aria-hidden="true"></span><input id="drawerSearch" type="search" aria-label="Cari aplikasi" placeholder="Cari..." disabled></label><button id="drawerSort" class="app-theme-button sort-toggle" type="button"><span class="sort-icon" aria-hidden="true"></span></button></div>
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
@@ -1390,6 +1389,7 @@
               <section class="clock-page calendar-page" id="calendarPage" aria-label="Kalender di Super App" hidden>
                 <div class="calendar-top"><button class="calendar-icon-button" id="calendarBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button>
                   <span class="calendar-heading">Kalender <span id="calendarYear" aria-label="Tahun"></span></span><button class="calendar-icon-button" id="calendarInfoOpen" type="button" aria-label="Info kalender" aria-expanded="false" aria-controls="calendarInfoOverlay" title="Info kalender"><span class="calendar-action-icon calendar-info-icon" aria-hidden="true"></span></button></div>
+                <div class="calendar-agenda-head calendar-selected-heading"><div><span class="calendar-kicker" id="calendarDayLabel">Tanggal Dipilih</span><h3 id="calendarSelected"></h3></div></div>
                 <div class="calendar-card">
                 <div id="calendarBody"><div class="calendar-nav">
                   <button class="clock-action calendar-month" id="calendarMonth" type="button" aria-label="Hari ini" aria-expanded="false" aria-controls="calendarMonthMenu" aria-keyshortcuts="Shift+F10" title="Hari ini; tekan lama untuk navigasi"><span id="calendarMonthLabel"></span><span class="calendar-action-icon calendar-today-icon" aria-hidden="true"></span></button>
@@ -1404,14 +1404,13 @@
                 <div id="calendarInfoOverlay" class="calendar-info-overlay" hidden>
                   <section class="calendar-info-box" role="dialog" aria-modal="true" aria-labelledby="calendarInfoTitle">
                     <div class="calendar-info-heading"><h3 id="calendarInfoTitle">Keterangan</h3><button class="calendar-icon-button" id="calendarInfoClose" type="button" aria-label="Tutup keterangan" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div>
-                    <div class="calendar-info-scroll"><p class="calendar-legend">Garis merah: libur nasional · amber: peringatan · biru: acara. Beberapa garis berarti beberapa penanda.</p>
+                    <div class="calendar-info-scroll"><p class="calendar-legend">Garis merah: libur nasional · kuning: peringatan · jingga: acara. Beberapa garis berarti beberapa penanda.</p>
                       <h3>LIBUR &amp; PERINGATAN</h3><div id="calendarMonthHolidays"></div>
                       <p class="clock-muted" id="calendarHolidayStatus" role="status"></p><button class="clock-action" id="calendarRefresh" type="button">Perbarui data libur</button>
                       <p class="clock-muted" id="calendarStorageNote">Acara disimpan di browser tanpa sinkronisasi. Preview tidak mengirim pengingat; notifikasi tersedia pada aplikasi Android. Menghapus data browser menghapus acara.</p></div>
                   </section>
                 </div></div>
                 <div class="clock-section calendar-agenda" id="calendarAgenda">
-                  <div class="calendar-agenda-head"><div><span class="calendar-kicker" id="calendarDayLabel">TANGGAL DIPILIH</span><h3 id="calendarSelected"></h3></div></div>
                   <div id="calendarHolidayDetails" aria-live="polite"></div>
                   <form class="alarm-form" id="calendarForm" hidden>
                     <div class="calendar-form-grid">

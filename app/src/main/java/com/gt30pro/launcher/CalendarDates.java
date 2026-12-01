@@ -14,6 +14,10 @@ final class CalendarDates {
         return month.atDay(1).getDayOfWeek().getValue() - 1;
     }
 
+    /** Complete Monday-first grid, including neighboring months. */
+    static LocalDate monthGridStart(YearMonth month) { return month.atDay(1).minusDays(leadingDays(month)); }
+    static int monthRows(YearMonth month) { return (leadingDays(month)+month.lengthOfMonth()+6)/7; }
+
     /** Navigate by one month, preserving the selected day where it exists. */
     static LocalDate shiftMonth(LocalDate current, int months) {
         YearMonth target = YearMonth.from(current).plusMonths(months);

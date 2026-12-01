@@ -23,6 +23,4 @@
   function updateDrawerSort() {if(!drawerSort)return;let text=drawerMode==='frequent'?'Urutan favorit berdasarkan frekuensi; ketuk untuk abjad':'Urutan abjad; ketuk untuk favorit berdasarkan frekuensi';drawerSort.dataset.mode=drawerMode;drawerSort.setAttribute('aria-label',text);drawerSort.title=text;}
   if(drawerSort)drawerSort.addEventListener('click',()=>{drawerMode=drawerMode==='frequent'?'alphabetical':'frequent';try{localStorage.setItem('gt30_drawer_sort_v1',drawerMode)}catch(_){}updateDrawerSort();});
   updateDrawerSort();
-  const favorite=document.getElementById('drawerFavorite');
-  if(favorite) favorite.addEventListener('click',()=>{const active=favorite.getAttribute('aria-pressed')!=='true';favorite.setAttribute('aria-pressed',String(active));favorite.setAttribute('aria-label','Urutkan favorit dahulu: '+(active?'aktif':'nonaktif'));});
 })();

@@ -5,6 +5,11 @@ assert.equal(calendar.daysInMonth(2024,2), 29);
 assert.equal(calendar.daysInMonth(2025,2), 28);
 assert.equal(calendar.leadingDays(2026,11), 6);
 assert.equal(calendar.leadingDays(2024,1), 0);
+for(let year=1900;year<=2100;year++) for(let month=1;month<=12;month++) {
+ const dates=calendar.monthDays({year,month,day:1});assert(dates.length%7===0 && dates.length>=28 && dates.length<=42);
+ assert.equal(new Date(dates[0].year,dates[0].month-1,dates[0].day).getDay(),1);assert.equal(dates.filter(d=>d.year===year&&d.month===month).length,calendar.daysInMonth(year,month));
+}
+assert.equal(calendar.dateKey(calendar.monthDays({year:2027,month:1,day:1})[0]),'2026-12-28');
 for (let month=1; month<=12; month++) assert.equal(calendar.leadingDays(2024,month), (new Date(2024,month-1,1).getDay()+6)%7);
 assert.deepEqual(calendar.shiftMonth({year:2024,month:1,day:31},1), {year:2024,month:2,day:29});
 assert.deepEqual(calendar.shiftMonth({year:2026,month:12,day:31},1), {year:2027,month:1,day:31});
@@ -144,7 +149,7 @@ assert.deepEqual(calendar.weekDays({year:2027,month:1,day:1}),[{year:2026,month:
 assert.deepEqual(calendar.shiftWeek({year:2024,month:2,day:26},1),{year:2024,month:3,day:4});
 assert.deepEqual(calendar.shiftWeek({year:1900,month:1,day:3},-1),{year:1900,month:1,day:1});
 assert.deepEqual(calendar.shiftWeek({year:2100,month:12,day:29},1),{year:2100,month:12,day:31});
-assert.equal(calendar.weekDays({year:2100,month:12,day:31}).filter(x=>x===null).length,2);
+assert.equal(calendar.weekDays({year:2100,month:12,day:31}).filter(x=>x.year===2101).length,2);
 storage.clear();let weekly=createUI(false);
 assert.equal(weekly.calendarExpand.attrs['aria-expanded'],'false');assert.equal(weekly.calendarGrid.children.length,14);
 const first=weekly.calendarSelected.textContent;

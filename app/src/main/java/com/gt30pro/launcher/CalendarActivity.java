@@ -54,7 +54,7 @@ import java.util.UUID;
 /** Kalender lokal dengan pengingat perangkat, tanpa sinkronisasi. */
 public class CalendarActivity extends SwipeBackActivity {
     @Override protected boolean supportsBottomSwipe() { return true; }
-    private int ink, muted, weekend, observance, canvasColor, cardColor, controlColor, dayColor, selectionColor, selectedText, selectedWeekend, borderColor, eventColor, todayColor;
+    private int ink, muted, weekend, observance, canvasColor, cardColor, controlColor, dayColor, eventColor, todayColor;
     private boolean dark;
     private String themeChoice;
     private ScrollView scroll;
@@ -72,7 +72,7 @@ public class CalendarActivity extends SwipeBackActivity {
     private boolean infoOpen;
     private FrameLayout infoOverlay, calendarCardLayer;
     private LinearLayout calendarCard;
-    private ImageButton calendarInfoButton;
+    private ImageButton calendarInfoButton, expandButton;
     private static final Object HOLIDAY_CACHE_LOCK = new Object();
     private JSONObject holidays;
     private long holidaysCheckedAt, holidayLastAttempt;
@@ -218,15 +218,11 @@ public class CalendarActivity extends SwipeBackActivity {
         dark = palette.dark; canvasColor = palette.canvas; cardColor = palette.card;
         ink = palette.ink; muted = palette.muted;
         weekend = dark ? 0xFFFF625A : 0xFFA92A1D;
-        observance = dark ? 0xFFFF9D32 : 0xFF955000;
+        observance = dark ? 0xFFFFD335 : 0xFF927000;
         controlColor = palette.control;
         dayColor = palette.control;
-        selectionColor = palette.selected;
-        selectedText = palette.selectedText;
-        selectedWeekend = dark ? 0xFF6E1C13 : 0xFFFFEFBC;
-        borderColor = palette.border;
         eventColor = palette.event;
-        todayColor = cardColor;
+        todayColor = dark ? 0xFF10100E : 0xFFD4D4D4;
         palette.window(this);
         if (scroll != null) scroll.setBackgroundColor(canvasColor);
     }
@@ -253,7 +249,15 @@ public class CalendarActivity extends SwipeBackActivity {
     private void changePeriod(int direction) { selected = expanded ? CalendarDates.shiftMonth(selected, direction) : CalendarDates.shiftWeek(selected, direction); calendarAnimation=direction; render(); }
     private void toggleExpanded() {
         animatedOriginalWeek=null;
-        if(!expanded && android.animation.ValueAnimator.areAnimatorsEnabled() && currentGrid!=null && currentGrid.getChildCount()==2) {
+        boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled();
+        if(expanded && animate && currentGrid!=null && currentGrid.getChildCount()>2) {
+            expanded=false;
+            int generation=++revealGeneration;
+            if(expandButton!=null) { expandButton.setRotation(0f); expandButton.setContentDescription("Tampilkan satu bulan"); expandButton.setTooltipText("Tampilkan satu bulan"); }
+            collapseWeekRows(currentGrid,generation);
+            return;
+        }
+        if(!expanded && animate && currentGrid!=null && currentGrid.getChildCount()==2) {
             animatedOriginalWeek=(LinearLayout)currentGrid.getChildAt(1);
             currentGrid.removeView(animatedOriginalWeek);
         }
@@ -377,12 +381,11 @@ public class CalendarActivity extends SwipeBackActivity {
     }
     private Drawable dayBackground(int fill, boolean isToday, boolean chosen, boolean holiday, boolean observanceDay, boolean event, boolean pressed) {
         int[] marks = new int[3]; int count = 0;
-        if (holiday) marks[count++] = chosen ? selectedWeekend : weekend;
-        if (observanceDay) marks[count++] = chosen ? (dark ? 0xFF6E1C13 : 0xFFFFEFBC) : observance;
-        if (event) marks[count++] = chosen ? (dark ? 0xFF795500 : 0xFFFFD335) : (dark ? 0xFFFFD335 : 0xFF795500);
-        if (count == 0 && isToday) marks[count++] = borderColor;
+        if (holiday) marks[count++] = weekend;
+        if (observanceDay) marks[count++] = observance;
+        if (event) marks[count++] = dark ? 0xFFFFB000 : 0xFF9F3D12;
         Drawable[] parts = new Drawable[count + 1];
-        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,isToday || pressed,false);
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,false);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;
@@ -462,6 +465,10 @@ public class CalendarActivity extends SwipeBackActivity {
         TextView year=(TextView)top.getChildAt(1);
         year.setContentDescription("Kalender, tahun " + selected.getYear());
         page.addView(top); space(8);
+        LinearLayout agendaTitle = new LinearLayout(this); agendaTitle.setOrientation(LinearLayout.VERTICAL);
+        agendaTitle.addView(text(selected.equals(actualToday) ? "Hari Ini" : "Tanggal Dipilih", 11, muted));
+        agendaTitle.addView(text(dateLabel(selected), 19, ink));
+        page.addView(agendaTitle); space(10);
         LinearLayout root = page;
         LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(8),dp(8),dp(8),dp(8)); card.setLayerType(View.LAYER_TYPE_SOFTWARE,null); card.setBackground(bg(cardColor));
@@ -503,16 +510,17 @@ public class CalendarActivity extends SwipeBackActivity {
         grid.addView(weekdays);
         JSONArray events = readEvents();
         YearMonth monthValue = YearMonth.from(selected);
-        int leading = CalendarDates.leadingDays(monthValue), length = monthValue.lengthOfMonth();
-        int rowCount = expanded ? (leading + length + 6) / 7 : 1;
+        int leading = CalendarDates.leadingDays(monthValue);
+        int rowCount = expanded ? CalendarDates.monthRows(monthValue) : 1;
         LocalDate weekStart = CalendarDates.weekStart(selected);
         for (int row = 0; row < rowCount; row++) {
-            LinearLayout week = new LinearLayout(this);
+            LinearLayout week = new LinearLayout(this); week.setTag(Integer.valueOf(row));
             for (int col = 0; col < 7; col++) {
-                int dayNumber = row * 7 + col - leading + 1;
+                int dayNumber;
                 LinearLayout.LayoutParams cell = new LinearLayout.LayoutParams(0, dp(46), 1);
-                LocalDate day = expanded ? (dayNumber < 1 || dayNumber > length ? null : monthValue.atDay(dayNumber)) : weekStart.plusDays(col);
-                if (day == null || !CalendarDates.inRange(day)) { week.addView(new View(this), cell); continue; }
+                LocalDate day = expanded ? CalendarDates.monthGridStart(monthValue).plusDays(row*7+col) : weekStart.plusDays(col);
+                boolean inRange=CalendarDates.inRange(day);
+                boolean outsideMonth=!YearMonth.from(day).equals(monthValue);
                 dayNumber = day.getDayOfMonth();
                 boolean has = hasEvents(events, day);
                 JSONArray dayHolidays = holidaysFor(day);
@@ -521,30 +529,33 @@ public class CalendarActivity extends SwipeBackActivity {
                 FrameLayout item = new FrameLayout(this);
                 boolean chosen = day.equals(selected);
                 boolean isToday = day.equals(actualToday);
-                boolean coloredSelection = chosen && !isToday;
                 TextView number = text(String.valueOf(dayNumber), 14,
-                        col >= 5 || isHoliday ? (coloredSelection ? selectedWeekend : weekend) : (coloredSelection ? selectedText : ink));
+                        col >= 5 || isHoliday ? weekend : ink);
                 number.setGravity(Gravity.CENTER);
                 number.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                int fill=isToday ? todayColor : coloredSelection ? selectionColor : dayColor;
+                int fill=isToday ? todayColor : dayColor;
                 android.graphics.drawable.StateListDrawable dayStates=new android.graphics.drawable.StateListDrawable();
-                dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,isToday,coloredSelection,isHoliday,isObservance,has,true));
-                dayStates.addState(new int[]{},dayBackground(fill,isToday,coloredSelection,isHoliday,isObservance,has,false));
+                dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,isToday,chosen,isHoliday,isObservance,has,true));
+                dayStates.addState(new int[]{},dayBackground(fill,isToday,chosen,isHoliday,isObservance,has,false));
                 number.setDuplicateParentStateEnabled(true); number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayStates);
-                // Recessed plates lack the outside shadow of raised plates; compensate visually.
-                FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(isToday ? 40 : 38), Gravity.CENTER);
-                plate.leftMargin=dp(isToday ? 2 : 3); plate.rightMargin=dp(isToday ? 2 : 3);
+                // All dates retain the same inset plate and full-cell touch target.
+                FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(38), Gravity.CENTER);
+                plate.leftMargin=dp(3); plate.rightMargin=dp(3);
                 item.addView(number, plate);
+                if(outsideMonth) item.setAlpha(.58f);
                 StringBuilder description = new StringBuilder(dateLabel(day));
+                if(outsideMonth) description.append(", bulan lain");
+                if(!inRange) description.append(", di luar rentang kalender");
                 for (int i = 0; i < dayHolidays.length(); i++) {
                     JSONObject event = dayHolidays.optJSONObject(i);
                     if (event != null) description.append(", ").append(holidayText(event));
                 }
                 if (has) description.append(", ada acara");
                 item.setContentDescription(description.toString());
-                item.setFocusable(true);
-                item.setSelected(day.equals(selected));
-                item.setOnClickListener(v -> { selected = day; render(); }); week.addView(item, cell);
+                item.setFocusable(inRange);
+                item.setSelected(chosen); item.setEnabled(inRange);
+                if(inRange) item.setOnClickListener(v -> { selected = day; render(); });
+                week.addView(item, cell);
             }
             grid.addView(week);
         }
@@ -552,7 +563,7 @@ public class CalendarActivity extends SwipeBackActivity {
             int selectedRow=(leading + selected.getDayOfMonth()-1)/7;
             ArrayList<LinearLayout> rows=new ArrayList<>();
             while(grid.getChildCount()>1) { LinearLayout row=(LinearLayout)grid.getChildAt(1); grid.removeViewAt(1); rows.add(row); }
-            grid.addView(originalWeek);
+            originalWeek.setTag(Integer.valueOf(selectedRow)); grid.addView(originalWeek);
             ArrayList<LinearLayout> ordered=new ArrayList<>();
             for(int i=selectedRow+1;i<rows.size();i++) ordered.add(rows.get(i));
             int later=ordered.size();
@@ -560,23 +571,17 @@ public class CalendarActivity extends SwipeBackActivity {
             revealWeekRows(grid,originalWeek,rows.get(selectedRow),ordered,later,0,generation);
         }
         ImageButton expand = dateStyleIcon(R.drawable.ic_calendar_expand, expanded ? "Tampilkan satu minggu" : "Tampilkan satu bulan", this::toggleExpanded);
-        expand.setRotation(expanded ? 180f : 0f);
+        expandButton=expand; expand.setRotation(expanded ? 180f : 0f);
         LinearLayout toggleRow = new LinearLayout(this); toggleRow.setGravity(Gravity.CENTER);
         toggleRow.addView(expand,new LinearLayout.LayoutParams(dp(48),dp(48))); page.addView(toggleRow);
         page = root; space(16);
-        LinearLayout agenda = new LinearLayout(this); agenda.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout agendaTitle = new LinearLayout(this); agendaTitle.setOrientation(LinearLayout.VERTICAL);
-        agendaTitle.addView(text(selected.equals(actualToday) ? "HARI INI" : "TANGGAL DIPILIH", 11, muted));
-        agendaTitle.addView(text(dateLabel(selected), 19, ink));
-        agenda.addView(agendaTitle, new LinearLayout.LayoutParams(0,-2,1));
-        page.addView(agenda); space(10);
         // Selected-date holiday details remain available in month view, separate from today's agenda.
         if (expanded && !selected.equals(actualToday)) addHolidayEntries(selected);
         LocalDate agendaStart = expanded ? actualToday : CalendarDates.weekStart(selected);
         LocalDate agendaEnd = expanded ? actualToday : agendaStart.plusDays(6);
         ArrayList<CalendarEventLogic.Occurrence> visibleEvents = CalendarEventLogic.inRange(events, agendaStart, agendaEnd);
         if (expanded && !selected.equals(actualToday) && (holidaysFor(actualToday).length()>0 || !visibleEvents.isEmpty())) {
-            page.addView(text("HARI INI · " + dateLabel(actualToday),12,muted)); space(5);
+            page.addView(text("Hari Ini · " + dateLabel(actualToday),12,muted)); space(5);
         }
         // Holidays and observances always precede personal events, including past dates in the visible week.
         for (LocalDate day=agendaStart; !day.isAfter(agendaEnd); day=day.plusDays(1))
@@ -652,6 +657,34 @@ public class CalendarActivity extends SwipeBackActivity {
         animation.start();
     }
 
+    /** Reverse the expansion order: earliest preceding rows, then later rows from the bottom. */
+    private void collapseWeekRows(MonthGrid grid,int generation) {
+        int selectedRow=(CalendarDates.leadingDays(YearMonth.from(selected))+selected.getDayOfMonth()-1)/7;
+        ArrayList<LinearLayout> before=new ArrayList<>(),after=new ArrayList<>();
+        for(int i=1;i<grid.getChildCount();i++) {
+            View child=grid.getChildAt(i); if(!(child instanceof LinearLayout) || !(child.getTag() instanceof Integer)) continue;
+            int row=(Integer)child.getTag(); if(row<selectedRow)before.add((LinearLayout)child); else if(row>selectedRow)after.add((LinearLayout)child);
+        }
+        before.sort((a,b)->Integer.compare((Integer)a.getTag(),(Integer)b.getTag()));
+        after.sort((a,b)->Integer.compare((Integer)b.getTag(),(Integer)a.getTag()));
+        before.addAll(after); collapseNextRow(grid,before,0,generation);
+    }
+    private void collapseNextRow(MonthGrid grid,ArrayList<LinearLayout> rows,int index,int generation) {
+        if(generation!=revealGeneration || currentGrid!=grid) return;
+        if(index>=rows.size()) { render(); return; }
+        LinearLayout row=rows.get(index); LinearLayout.LayoutParams params=(LinearLayout.LayoutParams)row.getLayoutParams();
+        int start=params.height>=0?params.height:row.getHeight();
+        android.animation.ValueAnimator animation=android.animation.ValueAnimator.ofInt(Math.max(0,start),0);
+        animation.setDuration(170); animation.setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f));
+        animation.addUpdateListener(a->{ if(generation!=revealGeneration || currentGrid!=grid) {a.cancel();return;} params.height=(Integer)a.getAnimatedValue();row.setLayoutParams(params); });
+        animation.addListener(new android.animation.AnimatorListenerAdapter(){
+            private boolean cancelled;
+            @Override public void onAnimationCancel(android.animation.Animator a){cancelled=true;}
+            @Override public void onAnimationEnd(android.animation.Animator a){if(!cancelled && generation==revealGeneration && currentGrid==grid){grid.removeView(row);collapseNextRow(grid,rows,index+1,generation);}}
+        });
+        animation.start();
+    }
+
     private void closeCalendarInfo(boolean restoreFocus) {
         infoOpen=false;
         if (infoOverlay!=null && infoOverlay.getParent() instanceof android.view.ViewGroup)
@@ -665,7 +698,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if(calendarCardLayer==null || infoOverlay!=null) return;
         infoOpen=true;
         YearMonth month=YearMonth.from(selected);
-        StringBuilder info = new StringBuilder("Garis merah: libur nasional. Garis amber: peringatan. Garis biru: acara. Beberapa garis berarti beberapa penanda.\n\nLibur dan peringatan bulan ini:\n");
+        StringBuilder info = new StringBuilder("Garis merah: libur nasional. Garis kuning: peringatan. Garis jingga: acara. Beberapa garis berarti beberapa penanda.\n\nLibur dan peringatan bulan ini:\n");
         boolean found = false;
         for (int day = 1; day <= month.lengthOfMonth(); day++) {
             JSONArray entries = holidaysFor(month.atDay(day));
