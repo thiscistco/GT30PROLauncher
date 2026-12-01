@@ -100,7 +100,7 @@
     width: min(1160px, 100%);
   }
 
-  /* ===== SKALA NYATA 1:1 (satuan CSS mm — 1mm = 3,7795 px @96dpi) ===== */
+  /* ===== Proporsi perangkat (CSS mm mengikuti 96 CSS px/in, bukan mm fisik yang terkalibrasi) ===== */
   .phone-col {
     display: flex;
     flex-direction: column;
@@ -125,13 +125,14 @@
       0 8px 22px rgba(0, 0, 0, 0.45);
   }
 
-  /* ===== Layar: bezel nyata ± 2,5 mm samping / ± 3 mm atas-bawah ===== */
+  /* Layar persegi panjang ideal dari diagonal 6,78 inci dan rasio 1224:2720.
+     Posisi dan bezel asimetris adalah perkiraan, bukan ukuran pabrikan. */
   .screen {
     position: absolute;
-    left:  2.45mm;
-    right: 2.45mm;
-    top:    3.0mm;
-    bottom: 3.0mm;
+    left:  2.56514mm;
+    right: 2.56514mm;
+    top:    3mm;
+    bottom: 3.65617mm;
     border-radius: 8.4mm;
     overflow: hidden;
     box-shadow: inset 0 0 0 0.25mm rgba(0, 0, 0, 0.85);
@@ -1166,7 +1167,7 @@
   #superPage > :not(#superSharedFrame) { display:none !important; }
   #superSharedFrame { display:block; border:0; width:100%; height:100%; pointer-events:none; }
   .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview):not([hidden]))) :is(#superDock,#appVoiceFab,#voiceReview,#voiceTranscript) { display:none !important; }
-  /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
+  /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
     top: 2.7mm;
@@ -1192,7 +1193,7 @@
     filter: blur(0.1mm);
   }
 
-  /* ===== Tombol sisi kanan: Volume +, Volume −, Power ===== */
+  /* ===== Tombol sisi kanan (ukuran dan posisi perkiraan) ===== */
   .side-btn {
     position: absolute;
     right: -1.35mm;
@@ -1204,11 +1205,28 @@
       0.6mm 0.8mm 2mm rgba(0, 0, 0, 0.55);
     z-index: 1;
   }
-  .vol-up   { top: 27mm;  height: 11mm; }
-  .vol-down { top: 39.5mm; height: 11mm; }
-  .power    { top: 58.5mm; height: 13.5mm; width: 2.05mm; }
+  /* Satu rocker volume, bukan dua tombol terpisah; GT Trigger rata dengan bodi. */
+  .vol-up   { top: 24%; height: 16%; }
+  .vol-down { display:none; }
+  .power    { top: 45%; height: 7%; width: 2.05mm; }
+  .power::after { content:""; position:absolute; top:18%; bottom:18%; right:20%; width:25%; border-radius:1mm; background:#ce6441; }
 
-  /* ===== Penggaris 10 cm (nyata) ===== */
+  /* The same proportions in Home/Super and in the smaller responsive Game preview.
+     GT Triggers are touch-sensitive zones, not protruding physical buttons. */
+  :is(.phone,.farm-shell .farm-phone)::before,
+  :is(.phone,.farm-shell .farm-phone)::after {
+    content:""; position:absolute; z-index:3; right:0.3%; width:0.65%; height:8%;
+    border-radius:1mm; background:#7d858d; opacity:.55; pointer-events:none;
+  }
+  :is(.phone,.farm-shell .farm-phone)::before { top:9%; }
+  :is(.phone,.farm-shell .farm-phone)::after { bottom:9%; }
+  .farm-shell .farm-phone-screen { left:3.38409%; right:3.38409%; top:1.83262%; bottom:2.23346%; }
+  .farm-shell .punch-hole { top:1.71927%; width:5.51863%; }
+  .farm-shell .vol-up { top:24%; height:16%; }
+  .farm-shell .vol-down { display:none; }
+  .farm-shell .power { top:45%; height:7%; }
+
+  /* ===== Penggaris 10 cm (satuan CSS, tidak dikalibrasi) ===== */
   .ruler-box {
     display: flex;
     flex-direction: column;
@@ -1546,7 +1564,7 @@
 
         <p class="voice-preview-note" id="voicePreviewStatus" role="status">Suara preview: browser dapat meminta izin mikrofon dan mengirim audio ke layanan pengenalan. Perintah hanya berjalan di preview setelah centang.</p>
         <div class="ruler-box">
-          <div class="ruler-title">Penggaris 10 cm · skala nyata</div>
+          <div class="ruler-title">Penggaris 10 cm · satuan CSS, belum dikalibrasi</div>
           <div class="ruler"></div>
           <div class="ruler-labels">
             <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>

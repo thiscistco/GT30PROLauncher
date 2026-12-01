@@ -30,6 +30,14 @@ Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
 Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
 
+## Proporsi perangkat pada preview
+
+Ukuran bodi GT 30 Pro (X6873) adalah 75,8 × 163,7 × 7,99 mm dan diagonal layar 6,78 inci menurut [Infinix](https://www.infinixmobility.com/specs/gt-30-pro). Resolusi layar 1224 × 2720 piksel tercantum pada [spesifikasi 91mobiles](https://www.91mobiles.com/infinix-gt-30-pro-price-in-india). Dengan menganggap ukuran diagonal adalah persegi panjang ideal, area layar dihitung sekitar **70,670 × 157,044 mm**; sudut membulat mengurangi area aktual. Preview memakai proporsi ini pada Home, Super App, dan Game.
+
+Sisi kanan memiliki satu rocker volume di atas tombol daya dan dua area GT Trigger yang rata dengan bodi, sesuai [foto dan uraian FoneArena](https://www.fonearena.com/blog/457383/infinix-gt-30-pro-review.html). Bezel bawah digambarkan sedikit lebih tebal. **Ketebalan bezel per sisi, radius sudut, diameter dan posisi punch-hole, serta dimensi/posisi tombol dan trigger belum dipublikasikan secara presisi di sumber tersebut**: nilai di preview hanyalah perkiraan, bukan pengukuran perangkat. Bezel samping didapat dari asumsi layar di tengah; bezel atas/bawah dibagi secara perkiraan.
+
+Satuan mm pada halaman adalah **CSS mm**, sehingga bergantung pada zoom, sistem operasi, kerapatan layar, dan perangkat yang digunakan untuk membuka preview; penggaris belum dikalibrasi dan tidak menjamin ukuran fisik 1:1. Perubahan ini hanya mockup preview, bukan ukuran area Android atau jaminan tampilan identik pada perangkat.
+
 ## Reset daftar Super App v0.1.312
 
 Daftar Super App sengaja dikosongkan sebagai titik awal pembangunan ulang: header, daftar, pencarian, dock dan tombol suara halaman tersebut sementara tidak ditampilkan. Modul, urutan, favorit, pintasan, serta data yang tersimpan tidak dihapus. Modul lain dan Home tidak direset. Gunakan tombol Back Android atau geser dari tepi kanan untuk kembali; di preview gunakan Escape atau tab Homescreen. Gestur berpindah dari daftar kosong ke App Drawer sementara tidak tersedia.
@@ -205,7 +213,7 @@ aplikasi bawaan baru tersedia di `docs/app-ui.md`.
 app/src/main/          sumber aplikasi (Java + resource XML, tanpa dependensi eksternal)
 app/src/main/assets/   wallpaper default
 tools/                 skrip build lokal (tanpa Gradle) + generator ikon
-preview/               mockup web 1:1 Infinix GT 30 Pro (diskusi desain)
+preview/               mockup web proporsional Infinix GT 30 Pro (diskusi desain)
 .github/workflows/     CI build APK di GitHub Actions
 ```
 
@@ -247,7 +255,7 @@ Kotlin + Jetpack Compose saat pengembangan penuh.
 
 ## Desain
 
-Mengikuti mockup `preview/index.html` (proporsi 1:1 perangkat nyata):
+Mengikuti mockup `preview/index.html` (proporsi perkiraan perangkat; ukuran fisik belum dikalibrasi):
 tema gelap `#0A0C0F` dengan aksen oranye `#F7A23B` (nuansa Dark Flare).
 
 ## Cuaca berbasis lokasi
