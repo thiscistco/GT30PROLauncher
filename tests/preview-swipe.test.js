@@ -6,17 +6,18 @@ const html = fs.readFileSync('preview/index.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 class Element {
   constructor() {
-    this.hidden = false; this.checked = true; this.listeners = {}; this.attrs = {};
+    this.hidden = false; this.checked = true; this.listeners = {}; this.attrs = {}; this.dataset = {};
     this.classList = { toggle() {}, add() {}, remove() {} };
   }
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
   fire(type, event = {}) { for (const fn of this.listeners[type] || []) fn.call(this, event); }
   setAttribute(key, value) { this.attrs[key] = value; }
+  getAttribute(key) { return this.attrs[key]; }
   focus() {}
   getBoundingClientRect() { return { left: 0, top: 0, bottom: 1000, right: 445, width: 445, height: 1000 }; }
 }
 const ids = ['chargeToggle','batteryLed','previewBatteryStatus','previewBatterySource','amberGlow','amberToggle','clockHour','clockMin','clockLed','homeActiveClock','clockPage','clockBack',
-  'settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','dockSuper','dockDrawer','dockDeviceSettings','superSearch','superStar','superSearchField','settingsTitle','superPage','superGrid','superSort','superEmpty','previewSettings','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
+  'superSharedFrame','settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','dockSuper','dockDrawer','dockDeviceSettings','superSearch','superStar','superSearchField','settingsTitle','superPage','superGrid','superSort','superEmpty','previewSettings','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
   'farmEditor','tabFarmEditor','notesPage','notesBack','openNotesModule','openFarmModule','calendarPage','calendarBack','openCalendarModule','homeDate','weatherPage','weatherBack','superWeather','homeWeather','timetablePage','timetableBack','openTimetableModule','drawerPage','drawerBack','drawerIcon','drawerSearch','pathDraw'];
 const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
 elements.farmEditor.hidden = true; elements.farmEditor.parentElement = new Element();
@@ -25,7 +26,7 @@ elements.notesPage.hidden = true; elements.systemPanelPreview.hidden = true; ele
 const screen = new Element(), separator = new Element(), doc = new Element();
 doc.getElementById = id => elements[id];
 doc.querySelector = selector => selector === '.screen' ? screen : separator;
-vm.runInNewContext(script, { document: doc, window: {}, Date, Intl, String, setTimeout() {} });
+vm.runInNewContext(script, { document: doc, window: {}, Date, Intl, String, MutationObserver:class { observe() {} }, setTimeout() {} });
 function swipe(x1, y1, x2, y2) {
   screen.fire('pointerdown', { isPrimary:true, button:0, pointerId:1, clientX:x1, clientY:y1 });
   doc.fire('pointerup', { pointerId:1, clientX:x2, clientY:y2 });

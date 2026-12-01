@@ -26,8 +26,25 @@ public class SuperAppActivity extends PageSwipeActivity {
     private android.widget.HorizontalScrollView dock;
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
+    private android.webkit.WebView sharedSuper;
+    private static final String SHARED_SUPER_URL="https://super.gt30.local/super-app.html";
+    @Override protected boolean supportsVoice() { return false; }
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ui=new AppUi(this,true); ui.window(this);
+        sharedSuper=new android.webkit.WebView(this);
+        sharedSuper.setBackgroundColor(ui.canvas);
+        android.webkit.WebSettings settings=sharedSuper.getSettings();
+        settings.setJavaScriptEnabled(false); settings.setDomStorageEnabled(false);
+        settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false); settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        sharedSuper.setWebViewClient(new SharedSuperClient());
+        setContentView(sharedSuper);
+        sharedSuper.loadUrl(SHARED_SUPER_URL+(ui.dark?"#dark":""));
+    }
+    /** Retained while the list is rebuilt; not called and no existing data is reset. */
+    private void createPreviousList() {
         setContentView(R.layout.activity_super_app);
         ui = new AppUi(this,true); ui.window(this);
 
@@ -83,8 +100,22 @@ public class SuperAppActivity extends PageSwipeActivity {
         addDock();
     }
 
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if (weather != null) weather.resume(); if(moduleGrid!=null) { sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); } refreshApps(); }
-    @Override protected void onPause() { if (weather != null) weather.pause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedSuper!=null) sharedSuper.onResume(); }
+    @Override protected void onPause() { if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
+    @Override protected void onDestroy() { if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
+    private final class SharedSuperClient extends android.webkit.WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) { return true; }
+        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,String url) { return true; }
+        @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
+            android.net.Uri uri=request.getUrl(); String path=uri.getPath();
+            if("https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && path!=null &&
+               ("/super-app.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path))) {
+                try { return new android.webkit.WebResourceResponse(path.endsWith(".html")?"text/html":"text/css","UTF-8",getAssets().open("super-app"+path)); }
+                catch(java.io.IOException ignored) { }
+            }
+            return new android.webkit.WebResourceResponse("text/plain","UTF-8",403,"Forbidden",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (weather != null) weather.permissionResult(requestCode);

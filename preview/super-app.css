@@ -1,0 +1,4 @@
+/* The same document and stylesheet are used in the web preview and Android. */
+html, body { margin:0; width:100%; height:100%; }
+.super-app-surface { width:100%; min-height:100%; background:var(--theme-light-canvas); }
+.super-app-surface:target { background:var(--theme-dark-canvas); }

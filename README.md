@@ -30,11 +30,17 @@ Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
 Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
 
+## Reset daftar Super App v0.1.312
+
+Daftar Super App sengaja dikosongkan sebagai titik awal pembangunan ulang: header, daftar, pencarian, dock dan tombol suara halaman tersebut sementara tidak ditampilkan. Modul, urutan, favorit, pintasan, serta data yang tersimpan tidak dihapus. Modul lain dan Home tidak direset. Gunakan tombol Back Android atau geser dari tepi kanan untuk kembali; di preview gunakan Escape atau tab Homescreen. Gestur berpindah dari daftar kosong ke App Drawer sementara tidak tersedia.
+
+Halaman kosong menggunakan `preview/super-app.html` dan `preview/super-app.css` yang sama di preview dan WebView Android; `tools/prepare_super_assets.py` menyalin aset langsung saat build. Warna terang/gelap mengikuti token tema. Aset WebView lokal dibatasi pada daftar file tersebut, tanpa JavaScript atau akses jaringan. Ini baru berlaku untuk **daftar kosong**, bukan seluruh modul; ukuran dan rendering di perangkat belum diverifikasi. Pengujian lama yang mensyaratkan tombol atau dock daftar Super App tidak berlaku selama reset; pengujian layar kosong ada di `tests/test-super-rebuild.py` dan `tests/preview-super-rebuild-browser.mjs`.
+
 ## Sumber bersama tema preview dan Android v0.1.311
 
 Warna netral, gradasi, dan warna bayangan tema terang/gelap kini bersumber dari `design/theme.json`. Server preview dan build Android menjalankan `python3 tools/generate_theme.py`, yang menghasilkan `preview/theme-tokens.css` dan `SharedThemeTokens.java`; `python3 tools/generate_theme.py --check` memeriksa apakah hasilnya mutakhir. Ubah nilai di JSON, bukan file hasil generasi. Preview diperbarui ketika halaman dimuat ulang; Android mengikuti setelah APK dibangun dan dipasang ulang.
 
-**Batas saat ini:** ini baru menyatukan nilai warna tersebut. HUD, ukuran, font, tata letak, animasi, serta fungsi preview dan Android masih menggunakan implementasi yang berbeda dan belum otomatis tersinkronisasi. Preview web bukan emulator Android, sehingga hasil di perangkat belum dapat dijamin identik. Untuk menjadikan preview sebagai tampilan Android sebenarnya diperlukan emulator/perangkat Android yang terhubung; lingkungan build saat ini belum menyediakannya. Editor tetap khusus preview; Game Android tetap terpisah.
+**Batas saat ini:** ini baru menyatukan nilai warna tersebut. Di luar daftar Super App kosong, HUD, ukuran, font, tata letak, animasi, serta fungsi preview dan Android masih menggunakan implementasi yang berbeda dan belum otomatis tersinkronisasi. Preview web bukan emulator Android, sehingga hasil di perangkat belum dapat dijamin identik. Pengujian tampilan Android sebenarnya memerlukan emulator/perangkat Android yang terhubung; lingkungan build saat ini belum menyediakannya. Editor tetap khusus preview; Game Android tetap terpisah.
 
 ## Penyelarasan permukaan Android dan preview v0.1.310
 

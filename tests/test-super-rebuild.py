@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import subprocess, sys, tempfile
+r=Path(__file__).resolve().parents[1]; java=(r/'app/src/main/java/com/gt30pro/launcher/SuperAppActivity.java').read_text();html=(r/'preview/super-app.html').read_text();css=(r/'preview/super-app.css').read_text();outer=(r/'preview/index.html').read_text()
+active=java[java.index('@Override protected void onCreate'):java.index('private void createPreviousList()')]
+assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+(ui.dark?"#dark":""))' in active and 'setContentView(sharedSuper)' in active
+assert 'createPreviousList()' not in active and 'supportsVoice() { return false; }' in java
+for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowFileAccess(false)','setAllowContentAccess(false)','setAllowUniversalAccessFromFileURLs(false)','MIXED_CONTENT_NEVER_ALLOW','shouldOverrideUrlLoading','super.gt30.local','/super-app.html','/super-app.css','/theme-tokens.css','403,"Forbidden"'):
+ assert x in java,x
+assert 'SharedSuperClient' in java and 'onDestroy()' in java and 'sharedSuper.destroy()' in java
+assert "default-src 'none'" in html and '<main id="dark"' in html and '<script' not in html
+assert 'var(--theme-light-canvas)' in css and 'var(--theme-dark-canvas)' in css and ':target' in css
+assert 'src="super-app.html"' in outer and "next='super-app.html'+(superPage.dataset.theme==='dark'?'#dark':'')" in outer
+assert '#superPage > :not(#superSharedFrame) { display:none !important; }' in outer
+for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTableActivity','NotesActivity','AppDrawerActivity'):
+ assert (r/'app/src/main/java/com/gt30pro/launcher'/f'{activity}.java').exists()
+with tempfile.TemporaryDirectory() as d:
+ subprocess.run([sys.executable,str(r/'tools/prepare_super_assets.py'),d],check=True)
+ for name in ('super-app.html','super-app.css','theme-tokens.css'):
+  assert (Path(d)/'super-app'/name).read_bytes()==(r/'preview'/name).read_bytes(),name
+print('Identical shared Super App assets, offline allowlist, lifecycle and non-destructive reset wired')

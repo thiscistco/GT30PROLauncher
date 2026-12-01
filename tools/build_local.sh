@@ -15,8 +15,8 @@ ANDROID_JAR="${ANDROID_JAR:-$TC/android-platforms/android-35/android.jar}"
 APKSIGN_LIB="${APKSIGN_LIB:-$TC/npm/apk_sign_ts-1.0.1}"
 
 PKG="com.gt30pro.launcher"
-VERSION_NAME="0.1.311"
-VERSION_CODE=312
+VERSION_NAME="0.1.312"
+VERSION_CODE=313
 MIN_SDK=26
 TARGET_SDK=35
 
@@ -38,6 +38,7 @@ echo "==> Menyiapkan aset Editor Kebun"
 mkdir -p "$BUILD/assets"
 cp -a "$ROOT/app/src/main/assets/." "$BUILD/assets/"
 python3 "$ROOT/tools/prepare_farm_assets.py" "$BUILD/assets"
+python3 "$ROOT/tools/prepare_super_assets.py" "$BUILD/assets"
 
 echo "==> [1/7] aapt2 compile resources"
 "$AAPT2" compile --dir "$ROOT/app/src/main/res" -o "$BUILD/compiled/res.zip"

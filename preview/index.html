@@ -1161,6 +1161,11 @@
   #weatherPage .weather-daily-row { font-size:2.2mm; }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); }
+  /* Blank shared Super App surface; old list remains dormant during the rebuild. */
+  #superPage { padding:0 !important; overflow:hidden; }
+  #superPage > :not(#superSharedFrame) { display:none !important; }
+  #superSharedFrame { display:block; border:0; width:100%; height:100%; pointer-events:none; }
+  .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview):not([hidden]))) :is(#superDock,#appVoiceFab,#voiceReview,#voiceTranscript) { display:none !important; }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;
@@ -1332,6 +1337,7 @@
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
+                <iframe id="superSharedFrame" src="super-app.html" title="Daftar Super App kosong" tabindex="-1"></iframe>
                 <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="superStar" type="button" aria-label="Kembali ke daftar Super App" title="Kembali ke daftar Super App"><span class="super-star" aria-hidden="true"></span></button><label class="super-search-field" id="superSearchField"><span class="super-search-icon" aria-hidden="true"></span><input id="superSearch" type="search" placeholder="Cari..." aria-label="Cari di Super App" autocomplete="off"></label><span class="app-title" id="settingsTitle" hidden>Setelan</span><button class="app-theme-button sort-toggle" id="superSort" type="button" aria-label="Urutkan aplikasi" title="Urutkan aplikasi"><span class="sort-icon" aria-hidden="true"></span></button></div>
                 <div id="superSuggestions" class="super-suggestions" aria-live="polite" hidden></div>
                 <div class="super-grid-shell"><div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
@@ -1640,6 +1646,15 @@
     var systemPanelTitle = document.getElementById('systemPanelTitle');
     var systemPanelNote = document.getElementById('systemPanelNote');
     var superPage = document.getElementById('superPage');
+    // The empty embedded surface must not start browser drag-and-drop during back swipes.
+    superPage.addEventListener('dragstart',function(event){ event.preventDefault(); });
+    var superSharedFrame=document.getElementById('superSharedFrame');
+    function syncSharedSuperTheme() {
+      var next='super-app.html'+(superPage.dataset.theme==='dark'?'#dark':'');
+      if(superSharedFrame.getAttribute('src')!==next) superSharedFrame.setAttribute('src',next);
+    }
+    new MutationObserver(syncSharedSuperTheme).observe(superPage,{attributes:true,attributeFilter:['data-theme']});
+    syncSharedSuperTheme();
     var previewSettings = document.getElementById('previewSettings');
     var settingsOrigin = document.getElementById('dockDeviceSettings');
     var superSort = document.getElementById('superSort'), superEmpty=document.getElementById('superEmpty');
@@ -1771,12 +1786,13 @@
     var pageSwipe=null;
     screen.addEventListener('pointerdown',function(event){
       if(event.isPrimary===false) { pageSwipe=null; return; }
-      var isSuper=!superPage.hidden && previewSettings.hidden, isDrawer=!drawerPage.hidden;
+      // The rebuilt Super App has no header or dock; only Drawer retains page switching.
+      var isDrawer=!drawerPage.hidden;
       if(!page.hidden || !calendarPage.hidden || !weatherPage.hidden || !notesPage.hidden || !timetablePage.hidden || !systemPanel.hidden || !document.getElementById('farmEditor').hidden)return;
-      if(!(isSuper||isDrawer) || document.querySelector('dialog[open]') || event.target.closest('#superDock,.app-voice-fab,.voice-review,.voice-review-text'))return;
-      var header=(isSuper?superPage:drawerPage).querySelector('.app-top').getBoundingClientRect(), dock=document.getElementById('superDock').getBoundingClientRect();
+      if(!isDrawer || document.querySelector('dialog[open]') || event.target.closest('#superDock,.app-voice-fab,.voice-review,.voice-review-text'))return;
+      var header=drawerPage.querySelector('.app-top').getBoundingClientRect(), dock=document.getElementById('superDock').getBoundingClientRect();
       if(event.clientY<header.bottom || event.clientY>=dock.top)return;
-      pageSwipe={id:event.pointerId,x:event.clientX,y:event.clientY,time:Date.now(),direction:isSuper?1:-1,width:screen.getBoundingClientRect().width,active:false};
+      pageSwipe={id:event.pointerId,x:event.clientX,y:event.clientY,time:Date.now(),direction:-1,width:screen.getBoundingClientRect().width,active:false};
     });
     screen.addEventListener('pointermove',function(event){
       if(!pageSwipe || pageSwipe.id!==event.pointerId)return;
@@ -1820,7 +1836,7 @@
       if (homeGesture || homeVertical || backGesture) {
         suppressClick = true;
         if (homeGesture) { setTab(false); homeTab.focus(); }
-        else if (homeVertical && up > 0) { setTab(true); document.getElementById('superBack').focus(); }
+        else if (homeVertical && up > 0) { setTab(true); superTab.focus(); }
         else if (homeVertical) { systemPanelTitle.textContent=swipe.x < swipe.left + swipe.width/2 ? 'Panel notifikasi · simulasi' : 'Panel kontrol · simulasi'; systemPanelNote.textContent='Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.'; systemPanel.hidden=false; systemPanelBack.focus(); }
         else goBack();
         setTimeout(function () { suppressClick = false; }, 0);
