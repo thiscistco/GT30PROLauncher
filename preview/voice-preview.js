@@ -12,11 +12,13 @@
   function position(){
     if(!active || !control) return;
     var s=screen.getBoundingClientRect(), f=control.getBoundingClientRect();
-    var back=document.getElementById('calendarBack'), calendar=document.getElementById('calendarPage');
-    var left=calendar && !calendar.hidden && back ? back.getBoundingClientRect().left-s.left : 8;
     var bottom=s.bottom-f.bottom, center=s.right-f.right+f.width/2;
+    var right=center+panel.offsetWidth/2+8;
+    // For centered home control or a very narrow screen, preserve a usable box
+    // instead of letting a symmetric margin consume its entire width.
+    var left=Math.max(0,Math.min(s.right-f.right,Math.max(0,s.width-right-38)));
     panel.style.right=(center-panel.offsetWidth/2)+'px'; panel.style.bottom=(bottom-4)+'px';
-    box.style.left=left+'px'; box.style.right=(center+panel.offsetWidth/2+8)+'px'; box.style.bottom=bottom+'px'; resizeText();
+    box.style.left=left+'px'; box.style.right=right+'px'; box.style.bottom=bottom+'px'; resizeText();
   }
   function startRecognition(){
     var Recognition=window.SpeechRecognition || window.webkitSpeechRecognition;

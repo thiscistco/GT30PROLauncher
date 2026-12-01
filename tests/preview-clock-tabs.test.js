@@ -9,7 +9,7 @@ assert.match(java,/TAB_IDS = \{1,0,2,3\}/);assert.match(java,/headerLabel\.setTe
 assert(!java.includes("TextView label=text(TAB_NAMES[i]"));assert.match(java,/item\.setContentDescription\(TAB_NAMES\[i\]/);assert.match(java,/item\.setSelected\(active\)/);
 assert.match(java,/tabsScroll\.setBackgroundColor\(Color\.TRANSPARENT\)/); assert.match(java,/item\.setOnFocusChangeListener/);
 assert.match(java,/soft\(plate,ui\.control,active,false\)/);
-assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:flex-start; align-items:center; gap:0/);
+assert.match(html,/#clockPage \.clock-tabs \{[^}]*justify-content:flex-start; align-items:center; gap:\.48mm/);
 assert(!java.includes("addTabSpacer"));
 assert.match(java,/tabs\.getChildAt\(slot\)\.requestFocus\(\)/);
 assert.match(java,/plate\.setDuplicateParentStateEnabled\(true\)/);
@@ -22,12 +22,12 @@ assert.match(html,/#clockPage \.clock-tabs button img \{[^}]*width:4\.445mm; hei
 assert.match(html,/\.clock-tabs \{[^}]*overflow-x:auto/);assert.match(java,/ensureActiveTabVisible\(\)/);
 assert.match(html,/#clockPage \.clock-tabs button\.active::before, #clockPage \.clock-tabs button:active::before \{ box-shadow:var\(--clock-inset\)/);
 assert.match(java,/tabs\.setGravity\(Gravity\.START\|Gravity\.CENTER_VERTICAL\)/);
-// Adjacent 56dp targets keep the visible 4dp insets apart without extra distributed gaps.
+// 56dp targets retain their hit area and an extra 3dp visual gap.
 for (const width of [160,236,300,400]) {
- const item=56, plateInset=4, starts=[0,1,2,3].map(i=>i*item);
- assert.equal(starts[1]+plateInset-(starts[0]+item-plateInset),8);
- assert.equal(starts[3]+item,224);
- if(width<224) assert(starts[3]+item>width); // Horizontal overflow remains reachable.
+ const item=56, plateInset=4, starts=[0,1,2,3].map(i=>i*(item+3));
+ assert.equal(starts[1]+plateInset-(starts[0]+item-plateInset),11);
+ assert.equal(starts[3]+item,233);
+ if(width<233) assert(starts[3]+item>width); // Horizontal overflow remains reachable.
 }
 // The first plate is inset 4dp inside its target; the viewport starts 4dp before the frame.
 for(const gap of [4,8,12]) assert.equal(Math.max(0,gap-4)+4,gap);

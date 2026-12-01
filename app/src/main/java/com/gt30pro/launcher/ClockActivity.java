@@ -208,7 +208,7 @@ public class ClockActivity extends SwipeBackActivity {
             if(editorParams.leftMargin!=margin || editorParams.rightMargin!=margin || editorParams.topMargin!=panelTop || editorParams.bottomMargin!=bottom) { editorParams.setMargins(margin,panelTop,margin,bottom); alarmOverlay.setLayoutParams(editorParams); }
         }
     }
-    /** Align the FAB right edge to the HUD frame, and the navigation to the FAB center. */
+    /** Align the navigation with the HUD and the standard FAB center. */
     private void alignBottomControls() {
         View container=findViewById(android.R.id.content); View fab=container==null?null:container.findViewWithTag("voice_fab");
         if(fab==null) return;
@@ -224,9 +224,6 @@ public class ClockActivity extends SwipeBackActivity {
         LinearLayout.LayoutParams params=(LinearLayout.LayoutParams)stage.getLayoutParams();
         float frameGap=ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density);
         float frameHorizontal=ClockHudView.horizontalFrameGap(stage.getWidth(),getResources().getDisplayMetrics().density);
-        FrameLayout.LayoutParams fabParams=(FrameLayout.LayoutParams)fab.getLayoutParams();
-        int rightMargin=ClockLayout.fabRightMargin(fabParams.rightMargin,fabPos[0]+fab.getWidth(),stagePos[0]+stage.getWidth()-frameHorizontal);
-        if(fabParams.rightMargin!=rightMargin) { fabParams.rightMargin=rightMargin; fab.setLayoutParams(fabParams); }
         float density=getResources().getDisplayMetrics().density;
         // The drawable is inset 4dp within its target; align the visible plate to the HUD.
         int navLeft=Math.max(0,Math.round(frameHorizontal)-dp(4));
@@ -314,7 +311,7 @@ public class ClockActivity extends SwipeBackActivity {
         hud.setEditorOpen(true);
         tab = selected; lastHudSecond=-1; lastHudStopwatchMs=-1; hud.setLineMarker(selected==0 || selected==1 || selected==2); hud.setTimerFinish(0); hud.setNextAlarm(0); tabs.removeAllViews(); content.removeAllViews(); alarmRows.clear(); lastAlarmSecond=-1; alarmEditor=null; soundButton=null; timerPresets = null; timerPlay = null; timerButtonLabel = ""; worldList = null;
         for(int i=0;i<TAB_IDS.length;i++) if(TAB_IDS[i]==selected) { headerLabel.setText(TAB_NAMES[i]); break; }
-        // Keep 56dp targets adjacent; their inset plates retain a small visual gap.
+        // Maintain separate touch targets and a modest extra gap between plates.
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = TAB_IDS[i], slot=i; boolean active=index==selected;
             FrameLayout item=new FrameLayout(this); item.setFocusable(true);
@@ -332,7 +329,9 @@ public class ClockActivity extends SwipeBackActivity {
             item.setContentDescription(TAB_NAMES[i]+(active?", dipilih":""));
             item.setTooltipText(TAB_NAMES[i]); item.setSelected(active);
             item.setOnClickListener(v -> { showTab(index); tabs.getChildAt(slot).requestFocus(); });
-            tabs.addView(item,new LinearLayout.LayoutParams(dp(56),dp(56)));
+            LinearLayout.LayoutParams tabParams=new LinearLayout.LayoutParams(dp(56),dp(56));
+            if(i>0) tabParams.leftMargin=dp(3);
+            tabs.addView(item,tabParams);
             if(active) tabs.post(() -> { if(tab==selected && item.getParent()==tabs) ensureActiveTabVisible(); });
         }
         if(selected==1) tabsScroll.post(() -> { if(tab==1) tabsScroll.scrollTo(0,0); });

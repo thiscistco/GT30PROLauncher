@@ -3,7 +3,7 @@ const fs=require('fs'),assert=require('assert');
 const html=fs.readFileSync('preview/index.html','utf8');
 const rule=s=>{const i=html.indexOf(s+' {'); assert(i>=0,s);return html.slice(i,html.indexOf('}',i)+1)};
 const tabs=rule('#clockPage .clock-tabs');
-assert(tabs.includes('overflow-x:auto') && tabs.includes('padding:0 .5mm') && tabs.includes('margin:0 13.74mm 0 .7mm'));
+assert(tabs.includes('overflow-x:auto') && tabs.includes('padding:0') && tabs.includes('margin:0 13.74mm 0 -.635mm'));
 // First tab remains at its previous 1.2mm alignment; its end padding plus
 // plate inset contains the 4px bottom/right extent of the compact shadow.
 const mm=96/25.4;

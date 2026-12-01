@@ -157,17 +157,13 @@ final class VoiceController {
         int tint=home ? color : (mode==VoiceCommands.COMMAND || mode==VoiceCommands.COMBINED) ? (lightInk ? 0xFFFFB000 : 0xFF9F3D12)
                 : mode==VoiceCommands.TYPING ? (lightInk ? 0xFFFF625A : 0xFFA92A1D) : color;
         b.setColorFilter(tint);
-        boolean clock=b.getContext() instanceof ClockActivity;
         if(home) {
             // Keep the homescreen icon unchanged.
             android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
             bg.setColor(android.graphics.Color.TRANSPARENT); bg.setCornerRadius(12*b.getResources().getDisplayMetrics().density); b.setBackground(bg);
         } else {
             AppUi ui=new AppUi(b.getContext());
-            if(clock) {
-                int[] colors=lightInk ? new int[]{0xFF373737,0xFF151515} : new int[]{0xFFF4F4F4,0xFFD4D4D4};
-                ui.softGradient(b,colors,18);
-            } else ui.soft(b,ui.control,false,36);
+            ui.soft(b,ui.control,false,36);
         }
         b.setSelected(mode!=VoiceCommands.OFF);
         String label=mode!=VoiceCommands.OFF ? "Hentikan suara" : "Aktifkan suara";
@@ -335,9 +331,8 @@ final class VoiceController {
         Runnable position=() -> {
             if(button.getWidth()==0 || root.getWidth()==0) return;
             int[] bp=new int[2], rp=new int[2]; button.getLocationOnScreen(bp); root.getLocationOnScreen(rp);
-            int gap=Math.round(8*a.getResources().getDisplayMetrics().density), left=gap;
-            View back=root.findViewWithTag("calendar_voice_back");
-            if(back!=null && back.isShown()) { int[] xy=new int[2]; back.getLocationOnScreen(xy); left=xy[0]-rp[0]; }
+            float density=a.getResources().getDisplayMetrics().density;
+            int gap=Math.round(8*density);
             int panelWidth=size+Math.round(8*a.getResources().getDisplayMetrics().density);
             int panelHeight=size*3+Math.round(16*a.getResources().getDisplayMetrics().density);
             int panelLeft=bp[0]-rp[0]+(button.getWidth()-panelWidth)/2;
@@ -346,7 +341,14 @@ final class VoiceController {
             if(pp.width!=panelWidth || pp.height!=panelHeight || pp.leftMargin!=panelLeft || pp.topMargin!=panelTop) {
                 pp.width=panelWidth; pp.height=panelHeight; pp.leftMargin=panelLeft; pp.topMargin=panelTop; panel.setLayoutParams(pp);
             }
-            int right=(VoiceService.mode==VoiceCommands.COMBINED ? panelLeft : bp[0]-rp[0])-gap, width=right-left;
+            int right=(VoiceService.mode==VoiceCommands.COMBINED ? panelLeft : bp[0]-rp[0])-gap;
+            // Align visible edges, accounting for the soft drawable's shadow inset.
+            // The centered homescreen control cannot satisfy symmetry without
+            // collapsing the text, so clamp to keep a usable, non-overlapping box.
+            float buttonInset=a instanceof MainActivity ? 0 : ClockShadowGeometry.inset(density,button.getWidth(),button.getHeight());
+            float textInset=ClockShadowGeometry.inset(density,Math.max(1,text.getWidth()),Math.max(size,text.getHeight()));
+            int left=VoicePanelGeometry.left(root.getWidth(),bp[0]-rp[0],button.getWidth(),buttonInset,textInset,right,Math.round(48*density));
+            int width=right-left;
             if(width<=0) { text.setVisibility(View.GONE); return; }
             int maxHeight=Math.max(size,root.getHeight()-gap*2); if(text.getMaxHeight()!=maxHeight) text.setMaxHeight(maxHeight);
             FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)text.getLayoutParams();

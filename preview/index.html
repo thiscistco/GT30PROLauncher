@@ -375,7 +375,7 @@
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
-  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 6); container-type:inline-size; margin-top: 5mm; margin-left:-1mm; margin-right:1mm; }
+  .super-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 7); container-type:inline-size; margin-top: 5mm; margin-left:-.5mm; margin-right:.5mm; }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
   .super-star { color:var(--app-accent); }
@@ -721,8 +721,6 @@
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); --clock-content-half:max(10.16mm, min(calc(43cqw - 1.032mm), calc(43cqh - 26.961mm))); --clock-settings-top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); --clock-settings-bottom:max(0px, min(calc(100cqh - var(--clock-settings-top)), calc(var(--clock-settings-top) - 1px - .9320833333 * var(--clock-dial-size)))); }
   /* Clock uses opaque surfaces in both themes. */
   #clockPage[data-theme="dark"] { --app-border:#fff; }
-  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:3.175mm; border-radius:32%; border-color:#b8b8b8; background:linear-gradient(135deg,#f4f4f4,#d4d4d4); box-shadow:.9mm .9mm 2mm #5e60645c, -.9mm -.9mm 2mm #ffffffbf; }
-  .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; background:linear-gradient(135deg,#373737,#151515); box-shadow:.9mm .9mm 2mm #000c, -.7mm -.7mm 2mm #ffffff24; }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
   .notes-hint { color:var(--app-muted); font-size:2.5mm; line-height:1.4; }
@@ -808,7 +806,7 @@
   #clockHudText { fill:var(--app-text); font:800 25.2px 'Doto', monospace; font-variation-settings:'wght' 800; }
   #clockHudNextAlarm { fill:var(--app-muted); font:800 13.2px 'Doto', monospace; }
   .clock-panel-scroll { position:absolute; left:max(1.2mm, calc(50cqw - var(--clock-content-half))); right:max(1.2mm, calc(50cqw - var(--clock-content-half))); bottom:1.27mm; top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); overflow-y:auto; overscroll-behavior:contain; padding-top:1.27mm; }
-  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:0; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 .7mm; padding:0 .5mm; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:transparent; border:0; box-shadow:none; }
+  #clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start; align-items:center; gap:.48mm; height:10.16mm; box-sizing:border-box; margin:0 13.74mm 0 -.635mm; padding:0; overflow-x:auto; scrollbar-width:thin; transform:translateY(calc(-1.38mm - 10px)); background:transparent; border:0; box-shadow:none; }
   #clockPage .clock-tabs button { position:relative; display:flex; justify-content:center; align-items:center; flex:0 0 8.89mm; width:8.89mm; min-width:8.89mm; height:8.89mm; padding:0; border-radius:2.5mm; }
   #clockPage .clock-tabs button { box-sizing:border-box; background:transparent; border:0; }
   #clockPage .clock-tabs button::before { content:""; position:absolute; inset:.635mm; border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
@@ -971,9 +969,9 @@
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage) :is(.app-back,.app-theme-button,.app-theme-option,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button:not(.tt-time),.tt-add-row,#ttAddEmpty,.super-suggestions button,.settings-theme-row button) { box-shadow:var(--soft-raised); }
   :is(#superPage,#drawerPage) :is(.app-back,.app-theme-button) { background:var(--app-control); }
-  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:1mm; width:min(7.62mm, calc(100% - 2mm)); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
+  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:.5mm; width:min(7.62mm, calc(100% - 1mm)); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
   #superPage :is(.super-icon-button,.super-weather) { position:relative; }
-  #superPage :is(.super-icon-button,.super-weather)::after { content:""; position:absolute; left:-1mm; top:-1mm; width:calc(100cqw / 6); height:calc(100cqw / 6); }
+  #superPage :is(.super-icon-button,.super-weather)::after { content:""; position:absolute; left:-.5mm; top:-.5mm; width:calc(100cqw / 7); height:calc(100cqw / 7); }
   #superPage :is(.super-icon-button,.super-weather):active { box-shadow:var(--soft-inset); }
   :is(#superPage,#drawerPage,#notesPage,#timetablePage) :is(input:not([type="checkbox"]),textarea,select) { box-shadow:var(--soft-inset); }
   #weatherPage :is(.weather-hour,.weather-daily-row) { background:var(--app-card); border-radius:2mm; }
@@ -2171,12 +2169,12 @@
     updateTimerButton(); updateStopwatchButton(); updateHomeActiveClock();
   })();
 </script>
-<script src="super-reorder.js?v=2"></script>
+<script src="super-reorder.js?v=3"></script>
 <script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
-<script src="clock-nav-layout.js?v=2"></script>
-<script src="voice-preview.js?v=6"></script>
+<script src="clock-nav-layout.js?v=3"></script>
+<script src="voice-preview.js?v=7"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Tata letak v0.1.292
+
+Super App menampilkan tujuh kolom; ukuran pelat dapat mengecil pada layar sempit agar kolom tetap muat. Kotak transkrip menyamakan jarak tepi kiri layar dengan jarak tepi kanan tombol suara, selama tersedia ruang; pada tombol beranda yang berada di tengah atau layar sangat sempit, lebar minimum kotak dipertahankan. Pada Jam, tombol fitur pertama sejajar dengan bingkai HUD dan dipisahkan oleh jarak yang seragam; tombol suara memakai gaya yang sama dengan halaman aplikasi lain.
+
 ## Tata letak dan suara v0.1.291
 
 Pelat Super App disamakan dengan tombol kembali sambil mempertahankan enam kolom dan area sentuh. Bingkai HUD dan tombol judul Jam Dunia disejajarkan. Panel suara menutup dengan animasi kebalikan dari pembukaannya, dan mengikuti pengaturan pengurangan animasi.

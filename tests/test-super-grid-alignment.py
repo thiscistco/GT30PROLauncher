@@ -6,7 +6,7 @@ for token in ('ClockShadowGeometry.inset(density,dp(48),dp(48))','ClockShadowGeo
 # the visible 48dp header plate at any screen width and density.
 for density in (.75,1,1.5,2,3):
  for logical_width in (120,180,240,320,480,900):
-  cell=max(1,int(logical_width*density)//6)
+  cell=max(1,int(logical_width*density)//7)
   inset=lambda size:max(0,min(4*density,size/8))
   back=inset(round(48*density));first=inset(min(cell,round(48*density)))
   assert abs(first+(back-first)-back)<1e-6
