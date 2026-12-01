@@ -103,7 +103,7 @@
   /* User measured the previous 75.8mm body as 50mm wide on their display.
      This unit converts nominal physical mm to the corresponding browser length;
      it is not a responsive shrink-to-fit transform. */
-  :root { --device-mm: calc(1mm * 1.516); }
+  :root { --device-mm: calc(1mm * 1.516); --preview-zoom: 1; }
   /* ===== Dimensi perangkat dalam mm yang dikalibrasi ===== */
   .phone-col {
     display: flex;
@@ -344,7 +344,7 @@
   .weather-widget:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
   .weather-refresh { border: 1px solid #856a48; border-radius: 8px; background: #34302b; color: #f5e1c4; font: 700 12px Doto, monospace; padding: 9px 11px; cursor: pointer; }
   .phone-viewport { width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
-  .phone-row { display:flex; align-items:stretch; width:max-content; margin:0 auto; padding:0 8px; }
+  .phone-row { display:flex; align-items:stretch; width:max-content; margin:0 auto; padding:0 8px; zoom:var(--preview-zoom); }
   .charging-toggle { color: #c3cad4; font: 600 12px 'Doto', monospace; display: flex; gap: 8px; align-items: center; }
   .charging-toggle input { accent-color: #f7a23b; }
   .animation-status { color: #a7aeba; font: 600 11px 'Doto', monospace; text-align: center; }
@@ -1229,7 +1229,7 @@
   :is(.phone,.farm-shell .farm-phone)::after { bottom:calc(14.733 * var(--device-mm)); }
   /* No shrinking on narrow screens: each device viewport scrolls instead. */
   .farm-editor { overflow-x:auto; }
-  .farm-shell { width:calc(75.8 * var(--device-mm)); height:calc(163.7 * var(--device-mm)); aspect-ratio:auto; }
+  .farm-shell { width:calc(75.8 * var(--device-mm)); height:calc(163.7 * var(--device-mm)); aspect-ratio:auto; zoom:var(--preview-zoom); }
   .farm-shell .farm-phone { width:100%; height:100%; border-radius:calc(10.5 * var(--device-mm)); }
   .farm-shell .farm-phone-screen { left:calc(2.56514 * var(--device-mm)); right:calc(2.56514 * var(--device-mm)); top:calc(3 * var(--device-mm)); bottom:calc(3.65617 * var(--device-mm)); border-radius:calc(8.4 * var(--device-mm)); }
   .farm-shell .punch-hole { top:calc(2.7 * var(--device-mm)); left:calc(33.38486 * var(--device-mm)); transform:none; width:calc(3.9 * var(--device-mm)); height:calc(3.9 * var(--device-mm)); box-shadow:0 0 0 calc(.5 * var(--device-mm)) #000e,inset 0 0 calc(.7 * var(--device-mm)) #5a82dc47; }
@@ -1240,7 +1240,13 @@
 
   .device-toolbar { width:min(100%,420px); margin:8px auto 0; padding:10px; border-radius:10px; background:#242a31; color:#f4f5f6; }
   body .wrap.farm-mode > #deviceToolbar { display:block !important; }
-  .device-calibration { margin:0 auto; max-width:420px; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; align-items:center; font:600 11px/1.4 system-ui,sans-serif; color:#e9ecf1; }
+  .device-zoom { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center; font:600 12px/1.4 system-ui,sans-serif; }
+  .device-zoom button { min-width:42px; min-height:40px; padding:6px 12px; border:1px solid #aab2be; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
+  .device-zoom button:disabled { opacity:.5; cursor:default; }
+  .device-zoom output { min-width:48px; text-align:center; font-variant-numeric:tabular-nums; }
+  .device-zoom p { flex-basis:100%; text-align:center; color:#e3d4af; }
+  .device-zoom p[hidden] { display:none; }
+  .device-calibration { margin:12px auto 0; max-width:420px; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; align-items:center; font:600 11px/1.4 system-ui,sans-serif; color:#e9ecf1; }
   .device-calibration label { flex-basis:100%; }
   .device-calibration select { min-height:36px; padding:6px; border:1px solid #aab2be; border-radius:5px; color:#151515; background:#fff; }
   .device-calibration input { width:85px; min-height:36px; padding:6px; border:1px solid #aab2be; border-radius:5px; color:#151515; background:#fff; }
@@ -1588,7 +1594,14 @@
         </div>
         </div>
 
-        <div class="device-toolbar" id="deviceToolbar" aria-label="Kalibrasi dan posisi ponsel">
+        <div class="device-toolbar" id="deviceToolbar" aria-label="Zoom, kalibrasi dan posisi ponsel">
+          <div class="device-zoom" role="group" aria-label="Zoom preview ponsel">
+            <button type="button" id="deviceZoomOut" aria-label="Perkecil preview">−</button>
+            <output id="deviceZoomValue" aria-live="polite" aria-label="Tingkat zoom">100%</output>
+            <button type="button" id="deviceZoomIn" aria-label="Perbesar preview">+</button>
+            <button type="button" id="deviceZoomReset">Ukuran asli · 100%</button>
+            <p id="deviceZoomNotice" hidden>Kembali ke 100% untuk mengukur atau mengubah kalibrasi.</p>
+          </div>
           <form class="device-calibration" id="deviceCalibration">
             <label for="deviceMeasureDimension">Dimensi bodi yang diukur</label>
             <select id="deviceMeasureDimension" aria-label="Dimensi bodi yang diukur"><option value="height">Tinggi</option><option value="width">Lebar</option></select>

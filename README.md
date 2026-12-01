@@ -40,6 +40,10 @@ Pengguna mengukur bodi preview sebelumnya selebar **50 mm** dan tinggi **108,5 m
 
 Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat mengkalibrasi berdasarkan **tinggi atau lebar** bodi yang sedang tampil. Pilih dimensi, ukur ulang dengan penggaris dalam mm, dan tekan **Kalibrasi**; satu ukuran digunakan untuk mengkalibrasi seluruh bodi tanpa meregangkan salah satu sisi; hasil disimpan secara lokal di browser. Ukur ulang saat berganti layar, perangkat, orientasi atau zoom. Penggaris di bawah mengikuti kalibrasi yang sama; ukur ulang untuk memastikan hasilnya pada layar tersebut. Kalibrasi ini menyangkut bodi dan elemen fisik mockup, bukan ukuran seluruh isi launcher atau jaminan tampilan Android identik. Perangkat fisik harus diperiksa untuk memastikan hasil.
 
+## Zoom preview ponsel
+
+Kontrol di bawah ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
+
 ## Reset daftar Super App v0.1.312
 
 Daftar Super App sengaja dikosongkan sebagai titik awal pembangunan ulang: header, daftar, pencarian, dock dan tombol suara halaman tersebut sementara tidak ditampilkan. Modul, urutan, favorit, pintasan, serta data yang tersimpan tidak dihapus. Modul lain dan Home tidak direset. Gunakan tombol Back Android atau geser dari tepi kanan untuk kembali; di preview gunakan Escape atau tab Homescreen. Gestur berpindah dari daftar kosong ke App Drawer sementara tidak tersedia.

@@ -7,7 +7,10 @@
   var status=document.getElementById('deviceCalibrationStatus'), reset=document.getElementById('deviceCalibrationReset');
   var toolbar=document.getElementById('deviceToolbar'), game=document.getElementById('farmEditor');
   var phoneColumn=document.getElementById('phone-col'), viewport=document.querySelector('.phone-viewport');
-  if (!form || !input || !dimension || !label || !status || !reset || !toolbar || !game || !phoneColumn || !viewport) return;
+  var zoomOut=document.getElementById('deviceZoomOut'), zoomIn=document.getElementById('deviceZoomIn');
+  var zoomReset=document.getElementById('deviceZoomReset'), zoomValue=document.getElementById('deviceZoomValue');
+  var zoomNotice=document.getElementById('deviceZoomNotice');
+  if (!form || !input || !dimension || !label || !status || !reset || !toolbar || !game || !phoneColumn || !viewport || !zoomOut || !zoomIn || !zoomReset || !zoomValue || !zoomNotice) return;
   var key='gt30-preview-device-calibration-v1', initial=1.516, factor=initial, dpr=window.devicePixelRatio;
   try {
     var saved=JSON.parse(localStorage.getItem(key));
@@ -19,12 +22,31 @@
   } catch (ignored) {}
   function apply() { document.documentElement.style.setProperty('--device-mm','calc(1mm * '+factor+')'); }
   apply();
+  // Zoom is deliberately separate from physical calibration and is not saved.
+  // Only 100% can be used for a real-size measurement.
+  var zoom=100, zoomSupported=typeof CSS!=='undefined' && CSS.supports('zoom','1');
+  var calibrate=form.querySelector('button[type="submit"]');
+  function updateZoom() {
+    document.documentElement.style.setProperty('--preview-zoom',String(zoom/100));
+    zoomValue.textContent=zoom+'%';
+    zoomOut.disabled=!zoomSupported || zoom<=50;
+    zoomIn.disabled=!zoomSupported || zoom>=200;
+    zoomReset.disabled=!zoomSupported || zoom===100;
+    zoomNotice.hidden=zoomSupported && zoom===100;
+    zoomNotice.textContent=zoomSupported ? 'Kembali ke 100% untuk mengukur atau mengubah kalibrasi.' : 'Zoom preview tidak didukung browser ini.';
+    input.disabled=dimension.disabled=calibrate.disabled=reset.disabled=zoom!==100;
+  }
+  zoomOut.addEventListener('click',function(){if(zoomSupported && zoom>50){zoom-=25;updateZoom();}});
+  zoomIn.addEventListener('click',function(){if(zoomSupported && zoom<200){zoom+=25;updateZoom();}});
+  zoomReset.addEventListener('click',function(){zoom=100;updateZoom();});
+  updateZoom();
   dimension.addEventListener('change',function() {
     label.textContent=(dimension.value==='height'?'Tinggi':'Lebar')+' bodi preview yang diukur (mm)';
     input.value='';
   });
   form.addEventListener('submit',function(event) {
     event.preventDefault();
+    if(zoom!==100) return;
     var measurement=Number(input.value), target=dimension.value==='height'?163.7:75.8, next=factor*target/measurement;
     if(!Number.isFinite(measurement) || measurement<10 || measurement>500 || !Number.isFinite(next) || next<.2 || next>8) {
       status.textContent='Masukkan hasil pengukuran antara 10 dan 500 mm.';return;
