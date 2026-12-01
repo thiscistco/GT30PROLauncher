@@ -26,12 +26,16 @@ try {
    assert.equal(g.down,'none');near((g.volume.y-g.body.y)/g.body.height,.24,.001);near(g.volume.height/g.body.height,.16,.001);
    near((g.power.y-g.body.y)/g.body.height,.45,.001);assert.notEqual(g.trigger1,'none');assert.notEqual(g.trigger2,'none');
   };
-  let home=await read('.stage .phone');verify(home);
+  const checkToolbar=async selector=>{
+   const pos=await p.evaluate(selector=>{let d=document.querySelector(selector).getBoundingClientRect(), t=document.querySelector('#deviceToolbar'),r=t.getBoundingClientRect();return {bottom:d.bottom,top:r.top,display:getComputedStyle(t).display,inHeader:!!t.closest('header')};},selector);
+   assert.notEqual(pos.display,'none');assert(!pos.inHeader);assert(pos.top>=pos.bottom,JSON.stringify(pos));
+  };
+  let home=await read('.stage .phone');verify(home);await checkToolbar('.stage .phone');
   near(home.body.width,75.8*96/25.4*1.516,.1);
-  await p.click('#tabSuper');verify(await read('.stage .phone'));
-  await p.click('#tabFarmEditor');const farm=await read('.farm-phone');verify(farm);
+  await p.click('#tabSuper');verify(await read('.stage .phone'));await checkToolbar('.stage .phone');
+  await p.click('#tabFarmEditor');const farm=await read('.farm-phone');verify(farm);await p.waitForFunction(()=>document.querySelector('#farmEditor').nextElementSibling?.id==='deviceToolbar');await checkToolbar('.farm-phone');
   if(width===320) { await p.click('#deviceScrollRight');assert(await p.$eval('#farmEditor',e=>e.scrollLeft>0)); }
-  await p.click('#tabHome');assert(await p.$eval('#superPage',e=>e.hidden));
+  await p.click('#tabHome');assert(await p.$eval('#superPage',e=>e.hidden));await p.waitForFunction(()=>document.querySelector('.phone-viewport').nextElementSibling?.id==='deviceToolbar');await checkToolbar('.stage .phone');
   // No responsive shrink: overflow is available within the phone viewport.
   let overflow=await p.$eval('.phone-viewport',e=>({width:e.clientWidth,scroll:e.scrollWidth}));
   if(width===320) assert(overflow.scroll>overflow.width);
@@ -39,10 +43,16 @@ try {
   await p.click('#deviceScrollRight');
   if(width===320) assert(await p.$eval('.phone-viewport',e=>e.scrollLeft>0));
   await p.click('#deviceScrollLeft');assert.equal(await p.$eval('.phone-viewport',e=>e.scrollLeft),0);
-  await p.type('#deviceMeasuredWidth','70');await p.click('#deviceCalibration button[type=submit]');
-  let corrected=await read('.stage .phone');near(corrected.body.width,home.body.width*75.8/70,.2);
+  // Height calibration converts one physical unit; it does not stretch the body.
+  assert.equal(await p.$eval('#deviceMeasureDimension',e=>e.value),'height');
+  await p.type('#deviceMeasured','150');await p.click('#deviceCalibration button[type=submit]');
+  let corrected=await read('.stage .phone');near(corrected.body.height,home.body.height*163.7/150,.2);verify(corrected);
   await p.reload({waitUntil:'load'});near((await read('.stage .phone')).body.width,corrected.body.width,.1);
   await p.click('#deviceCalibrationReset');near((await read('.stage .phone')).body.width,home.body.width,.1);
+  await p.select('#deviceMeasureDimension','width');assert.match(await p.$eval('#deviceMeasuredLabel',e=>e.textContent),/Lebar/);
+  await p.type('#deviceMeasured','70');await p.click('#deviceCalibration button[type=submit]');
+  corrected=await read('.stage .phone');near(corrected.body.width,home.body.width*75.8/70,.2);verify(corrected);
+  await p.click('#deviceCalibrationReset');
   assert.deepEqual(errors,[]);await p.close();
  }
  console.log('Phone body, calculated display, estimated bezel/camera/buttons and preview modes at four widths OK');

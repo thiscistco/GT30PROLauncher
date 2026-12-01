@@ -1238,8 +1238,11 @@
   .farm-shell .vol-down { display:none; }
   .farm-shell .power { top:calc(73.665 * var(--device-mm)); height:calc(11.459 * var(--device-mm)); width:calc(2.05 * var(--device-mm)); }
 
-  .device-calibration { margin:10px auto 0; max-width:420px; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; align-items:center; font:600 11px/1.4 system-ui,sans-serif; color:#e9ecf1; }
+  .device-toolbar { width:min(100%,420px); margin:8px auto 0; padding:10px; border-radius:10px; background:#242a31; color:#f4f5f6; }
+  body .wrap.farm-mode > #deviceToolbar { display:block !important; }
+  .device-calibration { margin:0 auto; max-width:420px; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; align-items:center; font:600 11px/1.4 system-ui,sans-serif; color:#e9ecf1; }
   .device-calibration label { flex-basis:100%; }
+  .device-calibration select { min-height:36px; padding:6px; border:1px solid #aab2be; border-radius:5px; color:#151515; background:#fff; }
   .device-calibration input { width:85px; min-height:36px; padding:6px; border:1px solid #aab2be; border-radius:5px; color:#151515; background:#fff; }
   .device-calibration button { min-height:36px; padding:6px 10px; border:1px solid #707882; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
   .device-calibration p { flex-basis:100%; color:#c5ccd5; }
@@ -1306,17 +1309,7 @@
         <button id="tabSuper" type="button" aria-label="Super App" title="Super App" aria-pressed="false"><span class="nav-star" aria-hidden="true"></span></button>
         <button id="tabFarmEditor" type="button" aria-label="Editor Game" title="Editor Game" aria-pressed="false"><span class="nav-game-editor" aria-hidden="true"></span></button>
       </div>
-      <form class="device-calibration" id="deviceCalibration">
-        <label for="deviceMeasuredWidth">Lebar bodi preview yang diukur (mm)</label>
-        <input id="deviceMeasuredWidth" type="number" min="10" max="300" step="0.1" inputmode="decimal" required>
-        <button type="submit">Kalibrasi</button>
-        <button type="button" id="deviceCalibrationReset">Kalibrasi awal</button>
-        <p id="deviceCalibrationStatus" role="status">Kalibrasi awal menggunakan ukuran 50 mm yang Anda berikan. Geser ponsel mendatar jika tidak muat.</p>
-      </form>
-      <div class="device-scroll-controls" aria-label="Geser tampilan ponsel">
-        <button type="button" id="deviceScrollLeft">Geser kiri</button>
-        <button type="button" id="deviceScrollRight">Geser kanan</button>
-      </div>
+
     </header>
 
     <div class="stage">
@@ -1593,6 +1586,22 @@
             </div>
           </div>
         </div>
+        </div>
+
+        <div class="device-toolbar" id="deviceToolbar" aria-label="Kalibrasi dan posisi ponsel">
+          <form class="device-calibration" id="deviceCalibration">
+            <label for="deviceMeasureDimension">Dimensi bodi yang diukur</label>
+            <select id="deviceMeasureDimension" aria-label="Dimensi bodi yang diukur"><option value="height">Tinggi</option><option value="width">Lebar</option></select>
+            <label for="deviceMeasured" id="deviceMeasuredLabel">Tinggi bodi preview yang diukur (mm)</label>
+            <input id="deviceMeasured" type="number" min="10" max="500" step="0.1" inputmode="decimal" required>
+            <button type="submit">Kalibrasi</button>
+            <button type="button" id="deviceCalibrationReset">Kalibrasi awal</button>
+            <p id="deviceCalibrationStatus" role="status">Kalibrasi awal menggunakan lebar 50 mm yang Anda berikan. Ukur tinggi bodi yang sekarang lalu masukkan hasilnya dalam mm.</p>
+          </form>
+          <div class="device-scroll-controls" aria-label="Geser tampilan ponsel">
+            <button type="button" id="deviceScrollLeft">Geser kiri</button>
+            <button type="button" id="deviceScrollRight">Geser kanan</button>
+          </div>
         </div>
 
         <p class="voice-preview-note" id="voicePreviewStatus" role="status">Suara preview: browser dapat meminta izin mikrofon dan mengirim audio ke layanan pengenalan. Perintah hanya berjalan di preview setelah centang.</p>
