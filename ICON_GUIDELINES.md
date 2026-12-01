@@ -4,3 +4,7 @@
 - Ikon buatan launcher memakai dot-matrix pada viewport persegi, dengan proporsi seimbang dan bentuk yang sama pada Android maupun preview. Ini mencakup shortcut game, ikon notifikasi, dan lambang aplikasi launcher; terapkan juga pada ikon baru.
 - Ikon asli aplikasi pihak ketiga tetap dikenali dan tidak diubah menjadi dot-matrix; ikon aplikasi perangkat ditampilkan dalam bidang persegi yang sama; gambar nonpersegi disesuaikan ke bidang tersebut tanpa memotong isi. Ini dapat mengubah proporsi ikon pihak ketiga.
 - Area sentuh, label aksesibilitas, tema, fokus dan jarak antarkontrol tetap dijaga. Aturan ini tidak mengubah aset atau mekanika permainan.
+
+## Default pelat dan ikon
+
+Acuan adalah tombol **Jadwal Mengajar** di grid Super App: pelat persegi 48 dp dengan bidang ikon persegi terpusat sekitar separuh sisi pelat (padding sekitar 12 dp), dot-matrix pada viewport 13 × 13, dan warna ikon mengikuti kontras tema. Grid memakai ukuran proporsional yang lebih kecil bila ruang sempit. Untuk ikon buatan launcher, normalisasikan batas gambar agar setara dengan glyph Jadwal dan tetap terpusat; `tools/normalize_ui_icons.py` menyinkronkan SVG preview dan vector Android setelah generator ikon dijalankan. Default boleh disesuaikan bila konteks membutuhkan (misalnya teks, informasi cuaca rinci, kontrol editor, indikator kecil, atau aksesibilitas); jangan memaksakan ukuran pada tata letak yang tak muat. Bidang ikon aplikasi pihak ketiga mengikuti pelat tetapi gambar aslinya tidak didesain ulang. Tombol dan panel suara dikecualikan dari penyeragaman ini.

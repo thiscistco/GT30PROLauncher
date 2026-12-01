@@ -13,7 +13,7 @@ assert 'setContentDescription(description)' in ui and 'dp(a,48)' in ui
 for activity in ('ClockActivity','WeatherActivity','SuperAppActivity','AppDrawerActivity'):
     src=(java/(activity+'.java')).read_text()
     assert 'new AppUi(this)' in src and 'ui.header(this, doto,' in src and 'ui.window(this)' in src, activity
-    assert 'extends SwipeBackActivity' in src and 'ui.choice.equals(current.choice)' in src, activity
+    assert ('extends SwipeBackActivity' in src or 'extends PageSwipeActivity' in src) and 'ui.choice.equals(current.choice)' in src, activity
 assert 'AppUi palette = new AppUi(this)' in (java/'CalendarActivity.java').read_text()
 clock=(java/'ClockActivity.java').read_text()
 for word in ('clock_tab','timer_draft','ClockAlarms.schedule','showWorld','showTimer','showStopwatch','setColorFilter(ui.ink)'):

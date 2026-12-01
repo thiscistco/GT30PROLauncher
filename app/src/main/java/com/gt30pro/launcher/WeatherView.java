@@ -60,6 +60,15 @@ final class WeatherView extends View {
         canvas.save();
         // Only the home icon is 15% smaller; keep its center and the temperature unchanged.
         if (home) canvas.scale(.85f, .85f, x0+6.5f*s, y0+6.5f*s);
+        else {
+            int minX=13,minY=13,maxX=-1,maxY=-1;
+            for(int y=0;y<13;y++) for(int x=0;x<13;x++) if(rows[y].charAt(x)=='#') { minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y); }
+            if(maxX>=0) {
+                float width=maxX-minX+.72f,height=maxY-minY+.72f,scale=12.72f/Math.max(width,height);
+                float cx=x0+(minX+maxX+1)*.5f*s, cy=y0+(minY+maxY+1)*.5f*s;
+                canvas.translate(x0+6.5f*s-cx,y0+6.5f*s-cy);canvas.scale(scale,scale,cx,cy);
+            }
+        }
         for (int y = 0; y < 13; y++) for (int x = 0; x < 13; x++) {
             if (rows[y].charAt(x) == '#') canvas.drawCircle(x0+(x+.5f)*s, y0+(y+.5f)*s, .36f*s, paint);
         }

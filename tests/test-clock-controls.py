@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from icon_assertions import assert_normalized
 """Clock actions, city ordering, saved-index compatibility and wheel parity."""
 from pathlib import Path
 import importlib.util,re
@@ -82,5 +83,5 @@ for name in ('play','pause','stop','lap','reset'):
  assert 'R.drawable.ic_clock_action_'+name in java
 spec=importlib.util.spec_from_file_location('clock_actions',root/'tools/generate_clock_action_icons.py')
 module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-for path,content in module.generate(): assert path.read_text()==content, f'stale icon: {path}'
+for path,content in module.generate(): assert_normalized(path,content)
 print('Clock controls: accessible icons, 24h/999h wheels, ordered city switches and saved indices: OK')

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from icon_assertions import assert_normalized
 """Calendar icons stay reproducible, consistent across Android and preview."""
 import importlib.util
 from pathlib import Path
@@ -7,7 +8,7 @@ spec = importlib.util.spec_from_file_location('icons', root / 'tools/generate_ca
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 for path, expected in mod.generate():
-    assert path.read_text(encoding='utf8') == expected, f'{path} is stale'
+    assert_normalized(path,expected)
 java = (root / 'app/src/main/java/com/gt30pro/launcher/WeatherIcons.java').read_text()
 for name, symbol in [('light', 'SUN')]:
     expected = ','.join('"' + row + '"' for row in mod.ICONS[name])

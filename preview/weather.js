@@ -40,6 +40,11 @@
         var dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
         dot.setAttribute('cx',x+.5); dot.setAttribute('cy',y+.5); dot.setAttribute('r','.36'); svg.appendChild(dot);
       }); });
+      if(button.id==='superWeather') {
+        var dots=Array.from(svg.children), xs=dots.map(d=>+d.getAttribute('cx')), ys=dots.map(d=>+d.getAttribute('cy'));
+        if(dots.length) {var x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys), scale=12.72/Math.max(x1-x0+.72,y1-y0+.72);
+          dots.forEach(d=>{d.setAttribute('cx',6.5+(+d.getAttribute('cx')-(x0+x1)/2)*scale);d.setAttribute('cy',6.5+(+d.getAttribute('cy')-(y0+y1)/2)*scale);d.setAttribute('r',.36*scale);});}
+      }
       var label = button.querySelector('.weather-temp');
       if (label) label.textContent = temp == null ? '--°' : temp+'°';
       button.setAttribute('aria-label','Cuaca: '+description(code,day)+', '+(temp == null ? 'suhu belum tersedia' : temp+' derajat Celsius')+'. '+'Ketuk untuk membuka Cuaca');

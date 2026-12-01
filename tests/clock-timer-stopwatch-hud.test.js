@@ -10,7 +10,7 @@ assert(java.includes('confirmClockAction("Reset stopwatch dan hapus semua lap?"'
 for(const icon of ['lap','reset']) {
  const svg=fs.readFileSync(`preview/assets/clock-action-${icon}.svg`,'utf8'),xml=fs.readFileSync(`app/src/main/res/drawable/ic_clock_action_${icon}.xml`,'utf8');
  const dots=[...svg.matchAll(/cx="([\d.]+)" cy="([\d.]+)"/g)].map(m=>[+m[1],+m[2]]);
- const points=[...xml.matchAll(/M([\d.]+),([\d.]+) a\.36/g)].map(m=>[+m[1]+.36,+m[2]]);
+ const points=[...xml.matchAll(/M([\d.]+),([\d.]+) a([\d.]+),[\d.]+/g)].map(m=>[+m[1]+ +m[3],+m[2]]);
  assert(dots.length>20 && dots.length===points.length);for(let i=0;i<dots.length;i++) { assert(Math.abs(dots[i][0]-points[i][0])<.001 && Math.abs(dots[i][1]-points[i][1])<.001,icon+' icon parity'); }
 }
 console.log('Native timer marker, stopwatch HUD and redesigned icon parity OK');

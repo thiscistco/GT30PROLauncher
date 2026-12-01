@@ -10,7 +10,7 @@
     <ImageView
         android:id="@+id/icon"
         android:scaleType="fitXY"
-        android:padding="7dp"
+        android:padding="12dp"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:contentDescription="@null" />

@@ -11,7 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 /** Pusat aplikasi bawaan dalam grid. */
-public class SuperAppActivity extends SwipeBackActivity {
+public class SuperAppActivity extends PageSwipeActivity {
     private WeatherController weather;
     private AppUi ui;
     private WeatherView weatherView;
@@ -22,6 +22,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     private android.widget.LinearLayout suggestions;
     private ImageButton settingsButton;
     private boolean frequentSort;
+    private ImageButton sortButton;
     private android.widget.HorizontalScrollView dock;
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
@@ -37,7 +38,7 @@ public class SuperAppActivity extends SwipeBackActivity {
 
         Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.super_title));
-        android.widget.LinearLayout header=ui.header(this, doto, "Super App");
+        android.widget.LinearLayout header=ui.header(this, doto, "Super App"); header.setTag("page_switch_header");
         header.removeViewAt(1);
         ImageButton star=ui.icon(this,R.drawable.ic_notes_star,"Kembali ke daftar Super App");
         star.setOnClickListener(v -> resetSuperGrid()); header.addView(star,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
@@ -47,8 +48,8 @@ public class SuperAppActivity extends SwipeBackActivity {
         superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); ui.soft(superSearch,ui.card,true); superSearch.setPadding(dp(8),0,dp(8),0);
         header.addView(superSearch,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
         frequentSort=getSharedPreferences("super_app",MODE_PRIVATE).getBoolean("frequent_sort",false);
-        ImageButton sort=ui.icon(this,R.drawable.ic_notes_list,"Urutkan aplikasi");
-        sort.setOnClickListener(v -> showSort()); header.addView(sort,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
+        sortButton=ui.icon(this,R.drawable.ic_sort_alpha,"Urutkan aplikasi");
+        updateSortButton(); sortButton.setOnClickListener(v -> toggleSort()); header.addView(sortButton,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
         suggestions=new android.widget.LinearLayout(this); suggestions.setOrientation(android.widget.LinearLayout.VERTICAL); suggestions.setVisibility(View.GONE); content.addView(suggestions,1);
         superSearch.addTextChangedListener(new android.text.TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){renderSuggestions();} public void afterTextChanged(android.text.Editable e){} });
 
@@ -135,11 +136,11 @@ public class SuperAppActivity extends SwipeBackActivity {
         android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
         row.setPadding(dp(4),0,dp(4),0); row.setClipChildren(false); dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
         ImageButton superButton=dockButton(R.drawable.ic_dock_star,"Super App",v->resetSuperGrid());
-        superButton.setSelected(true); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
+        superButton.setSelected(true); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
         ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->PageTransition.openDrawer(this));
-        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
+        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
         ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Setelan Super App",v->startActivity(new Intent(this,LauncherSettingsActivity.class))); settingsButton=settings;
-        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
+        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
         root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
         Runnable position=()->{
             View fab=root.findViewWithTag("voice_fab"); if(fab==null || fab.getWidth()==0 || root.getWidth()==0) return;
@@ -155,7 +156,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     }
     private ImageButton dockButton(int icon,String label,View.OnClickListener listener) {
         ImageButton b=new ImageButton(this); b.setImageResource(icon); b.setColorFilter(ui.ink); b.setScaleType(ImageView.ScaleType.FIT_XY);
-        b.setPadding(dp(14),dp(14),dp(14),dp(14)); b.setContentDescription(label); b.setTooltipText(label); b.setOnClickListener(listener); ui.soft(b,ui.control,false); return b;
+        b.setPadding(dp(12),dp(12),dp(12),dp(12)); b.setContentDescription(label); b.setTooltipText(label); b.setOnClickListener(listener); ui.soft(b,ui.control,false); return b;
     }
 
     private java.util.Set<String> selectedApps() {
@@ -246,12 +247,16 @@ public class SuperAppActivity extends SwipeBackActivity {
         return alias==null || alias.trim().isEmpty()?fallback:alias.trim();
     }
     private AppInfo findApp(String key) { if(installedApps!=null) for(AppInfo app:installedApps) if(app.component.equals(key)) return app; return null; }
-    private void showSort() {
-        ui.dialog(this).setTitle("Urutkan aplikasi").setSingleChoiceItems(new String[]{"Abjad", "Favorit · paling sering dibuka"},frequentSort?1:0,(dialog,which)->{
-            frequentSort=which==1; getSharedPreferences("super_app",MODE_PRIVATE).edit().putBoolean("frequent_sort",frequentSort).apply();
-            dialog.dismiss(); sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
-        }).setNegativeButton("Batal",null).show();
+    private void updateSortButton() {
+        sortButton.setImageResource(frequentSort?R.drawable.ic_sort_favorite:R.drawable.ic_sort_alpha);
+        String label=frequentSort?"Urutan favorit berdasarkan frekuensi; ketuk untuk abjad":"Urutan abjad; ketuk untuk favorit berdasarkan frekuensi";
+        sortButton.setContentDescription(label); sortButton.setTooltipText(label);
     }
+    private void toggleSort() {
+        frequentSort=!frequentSort; getSharedPreferences("super_app",MODE_PRIVATE).edit().putBoolean("frequent_sort",frequentSort).apply();
+        updateSortButton(); sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
+    }
+    @Override protected void switchPageBySwipe() { PageTransition.openDrawer(this); }
     private void showShortcutMenu() {
         ui.dialog(this).setTitle("Kelola pintasan Super App")
             .setItems(new String[]{"Tambah aplikasi", "Edit nama pintasan", "Hapus pintasan"},(dialog,which)->{

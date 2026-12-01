@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from icon_assertions import assert_normalized
 """Ensure Android vectors and preview SVGs use the same Doto-like dot grids."""
 import importlib.util
 from pathlib import Path
@@ -10,7 +11,7 @@ spec.loader.exec_module(module)
 assert list(module.ICONS) == ['alarm', 'world', 'timer', 'stopwatch']
 assert len(set(tuple(rows) for rows in module.ICONS.values())) == 4
 for path, expected in module.generate():
-    assert path.read_text(encoding='utf-8') == expected, f'Generated icon is stale: {path}'
+    assert_normalized(path,expected)
     root = ET.parse(path).getroot()
     name = path.stem.removeprefix('clock-').removeprefix('ic_clock_')
     dots = sum(row.count('#') for row in module.ICONS[name])

@@ -14,13 +14,13 @@ import android.widget.TextView;
 import java.util.List;
 
 /** Laci aplikasi: daftar semua aplikasi terpasang + pencarian. */
-public class AppDrawerActivity extends SwipeBackActivity {
+public class AppDrawerActivity extends PageSwipeActivity {
 
     private AppGridAdapter adapter;
     private AppUi ui;
     private List<AppInfo> apps;
     private boolean frequent, favoriteFirst;
-    private android.widget.ImageButton favoriteSort;
+    private android.widget.ImageButton favoriteSort, sortButton;
     private int generation;
 
     @Override
@@ -39,7 +39,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
 
         Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.drawer_title));
-        android.widget.LinearLayout header=ui.header(this, doto, "Semua Aplikasi");
+        android.widget.LinearLayout header=ui.header(this, doto, "Semua Aplikasi"); header.setTag("page_switch_header");
         header.removeViewAt(1);
         android.widget.ImageButton drawerIcon=ui.icon(this,R.drawable.ic_dock_grid,"Kembali ke daftar aplikasi");
         drawerIcon.setOnClickListener(v->{ EditText search=findViewById(R.id.search); search.setText(""); ((GridView)findViewById(R.id.grid)).smoothScrollToPosition(0); });
@@ -50,13 +50,15 @@ public class AppDrawerActivity extends SwipeBackActivity {
         android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
         searchBox.setCompoundDrawablesRelative(searchIcon,null,null,null); searchBox.setCompoundDrawablePadding(dp(4));
         header.addView(searchBox,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
-        android.widget.ImageButton sort=ui.icon(this,R.drawable.ic_notes_list,"Urutkan aplikasi"); sort.setOnClickListener(v->showSort());
+        frequent=getPreferences(MODE_PRIVATE).getBoolean("frequent",false);
+        sortButton=ui.icon(this,R.drawable.ic_sort_alpha,"Urutkan aplikasi"); updateSortButton();
+        sortButton.setOnClickListener(v->toggleSort());
+        sortButton.setOnLongClickListener(v->{ confirmResetUsage(); return true; });
         favoriteFirst=getPreferences(MODE_PRIVATE).getBoolean("favorite_first",false);
         favoriteSort=ui.icon(this,R.drawable.ic_notes_heart,"Urutkan favorit dahulu");
         favoriteSort.setOnClickListener(v->{favoriteFirst=!favoriteFirst; getPreferences(MODE_PRIVATE).edit().putBoolean("favorite_first",favoriteFirst).apply(); updateFavoriteIcon(); applySort();});
         updateFavoriteIcon(); header.addView(favoriteSort,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
-        header.addView(sort,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
-        frequent=getPreferences(MODE_PRIVATE).getBoolean("frequent",false);
+        header.addView(sortButton,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
         TextView favoriteHint=new TextView(this); favoriteHint.setText("Tekan lama aplikasi untuk menambah atau menghapus favorit."); favoriteHint.setTextColor(ui.muted); favoriteHint.setTextSize(12); favoriteHint.setPadding(0,dp(4),0,dp(4)); content.addView(favoriteHint,1);
         addDock();
 
@@ -115,11 +117,11 @@ public class AppDrawerActivity extends SwipeBackActivity {
         dock.setHorizontalScrollBarEnabled(false); dock.setFillViewport(false); dock.setClipToPadding(false);
         android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL); row.setPadding(dp(4),0,dp(4),0); row.setClipChildren(false);
         dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
-        ImageButton superButton=dockButton(R.drawable.ic_dock_star,"Super App",v->openSuper()); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
+        ImageButton superButton=dockButton(R.drawable.ic_dock_star,"Super App",v->openSuper()); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
         ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->{ EditText search=findViewById(R.id.search); search.setText(""); ((GridView)findViewById(R.id.grid)).smoothScrollToPosition(0); }); drawer.setSelected(true);
-        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
+        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
         ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Pengaturan perangkat",v->{ try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
-        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
+        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
         root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
         Runnable position=()->{
             View fab=root.findViewWithTag("voice_fab"); if(fab==null || fab.getWidth()==0 || root.getWidth()==0) return;
@@ -135,7 +137,7 @@ public class AppDrawerActivity extends SwipeBackActivity {
     }
     private android.widget.ImageButton dockButton(int icon,String label,View.OnClickListener listener) {
         android.widget.ImageButton b=new android.widget.ImageButton(this); b.setImageResource(icon); b.setColorFilter(ui.ink); b.setScaleType(ImageView.ScaleType.FIT_XY);
-        b.setPadding(dp(14),dp(14),dp(14),dp(14)); b.setContentDescription(label); b.setTooltipText(label); b.setOnClickListener(listener); ui.soft(b,ui.control,false); return b;
+        b.setPadding(dp(12),dp(12),dp(12),dp(12)); b.setContentDescription(label); b.setTooltipText(label); b.setOnClickListener(listener); ui.soft(b,ui.control,false); return b;
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -145,20 +147,27 @@ public class AppDrawerActivity extends SwipeBackActivity {
         favoriteSort.setColorFilter(favoriteFirst?ui.red:ui.muted); favoriteSort.setSelected(favoriteFirst);
         String label="Urutkan favorit dahulu: "+(favoriteFirst?"aktif":"nonaktif"); favoriteSort.setContentDescription(label); favoriteSort.setTooltipText(label);
     }
-    private void showSort() {
-        ui.dialog(this).setTitle("Urutkan aplikasi").setSingleChoiceItems(new String[]{"Abjad", "Sering dibuka lewat launcher ini"},frequent?1:0,(dialog,which)->{
-            frequent=which==1; favoriteFirst=false; getPreferences(MODE_PRIVATE).edit().putBoolean("frequent",frequent).putBoolean("favorite_first",false).apply(); updateFavoriteIcon(); dialog.dismiss(); applySort();
-        }).setNeutralButton("Reset hitungan",(dialog,which)->ui.dialog(this).setTitle("Reset hitungan?")
-            .setMessage("Hanya hitungan pembukaan dari launcher ini yang dihapus.").setNegativeButton("Batal",null)
-            .setPositiveButton("Reset",(d,w)->{getSharedPreferences("launcher_app_usage",MODE_PRIVATE).edit().clear().apply(); applySort();}).show())
-          .setNegativeButton("Batal",null).show();
+    private void updateSortButton() {
+        sortButton.setImageResource(frequent?R.drawable.ic_sort_favorite:R.drawable.ic_sort_alpha);
+        String label=frequent?"Urutan favorit berdasarkan frekuensi; ketuk untuk abjad":"Urutan abjad; ketuk untuk favorit berdasarkan frekuensi";
+        sortButton.setContentDescription(label+". Tekan lama untuk reset hitungan"); sortButton.setTooltipText(label);
     }
+    private void toggleSort() {
+        frequent=!frequent;
+        getPreferences(MODE_PRIVATE).edit().putBoolean("frequent",frequent).apply();
+        updateSortButton(); applySort();
+    }
+    private void confirmResetUsage() {
+        ui.dialog(this).setTitle("Reset hitungan?").setMessage("Hanya hitungan pembukaan dari launcher ini yang dihapus.")
+            .setNegativeButton("Batal",null).setPositiveButton("Reset",(d,w)->{getSharedPreferences("launcher_app_usage",MODE_PRIVATE).edit().clear().apply(); applySort();}).show();
+    }
+    @Override protected void switchPageBySwipe() { openSuper(); }
     private void applySort() {
         if(apps==null || adapter==null) return;
         android.content.SharedPreferences usage=getSharedPreferences("launcher_app_usage",MODE_PRIVATE);
         java.util.Set<String> marked=favorites();
         java.util.ArrayList<AppInfo> sorted=new java.util.ArrayList<>(apps);
-        java.util.Collections.sort(sorted,(a,b)->favoriteFirst?AppSort.compareFavorites(a.label,a.component,marked.contains(a.packageName),b.label,b.component,marked.contains(b.packageName)):AppSort.compare(a.label,a.component,usage.getLong(a.packageName,0),b.label,b.component,usage.getLong(b.packageName,0),frequent));
+        java.util.Collections.sort(sorted,(a,b)->favoriteFirst?AppSort.compareFavorites(a.label,a.component,marked.contains(a.packageName),usage.getLong(a.packageName,0),b.label,b.component,marked.contains(b.packageName),usage.getLong(b.packageName,0),frequent):AppSort.compare(a.label,a.component,usage.getLong(a.packageName,0),b.label,b.component,usage.getLong(b.packageName,0),frequent));
         adapter.setFavorites(marked); adapter.setApps(sorted);
     }
     private void loadApps() {

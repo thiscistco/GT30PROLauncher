@@ -6,7 +6,7 @@ for name in ('star','grid','settings'):
  x0=min(x-r for x,y,r in circles);x1=max(x+r for x,y,r in circles)
  y0=min(y-r for x,y,r in circles);y1=max(y+r for x,y,r in circles)
  assert abs((x0+x1)/2-6.5)<.001 and abs((y0+y1)/2-6.5)<.001
- assert abs(max(x1-x0,y1-y0)-10)<.001
+ assert abs(max(x1-x0,y1-y0)-12.72)<.001
  xml=Path('app/src/main/res/drawable/ic_dock_'+name+'.xml').read_text()
  paths=ET.fromstring(xml)[0].get('{http://schemas.android.com/apk/res/android}pathData')
  assert paths.count(' a')==2*len(circles)

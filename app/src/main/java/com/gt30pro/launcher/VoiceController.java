@@ -267,17 +267,17 @@ final class VoiceController {
     private static LinearLayout reviewPanel(BottomSwipeActivity a,int size,ImageButton anchor) {
         AppUi ui=new AppUi(a); float density=a.getResources().getDisplayMetrics().density;
         int pad=ui.dp(a,4), gap=ui.dp(a,4);
-        LinearLayout panel=new LinearLayout(a); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(android.view.Gravity.CENTER);
+        LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         panel.setBackground(new ClockSurfaceDrawable(density,ui.control,ui.dark,false,false,36));
-        ImageButton yes=new ImageButton(a); yes.setImageResource(R.drawable.ic_calendar_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
+        ImageButton yes=new ImageButton(a); yes.setImageResource(R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
         yes.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(yes,ui.control,false,36);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
         panel.addView(yes,new LinearLayout.LayoutParams(size,size));
         ImageView wave=new ImageView(a); wave.setImageDrawable(new VoiceWaveDrawable(a)); wave.setColorFilter(ui.ink);
         wave.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
         LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.topMargin=gap; panel.addView(wave,mid);
-        ImageButton no=new ImageButton(a); no.setImageResource(R.drawable.ic_calendar_cancel); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
+        ImageButton no=new ImageButton(a); no.setImageResource(R.drawable.ic_voice_review_cancel); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
         no.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(no,ui.control,false,36);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
         LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.topMargin=gap; panel.addView(no,bottom);
@@ -337,7 +337,7 @@ final class VoiceController {
         return VoicePanelGeometry.left(root.getWidth(),bp[0]-rp[0],size,buttonInset,textInset,right,Math.round(48*density))+Math.round(textInset);
     }
     static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
-        TextView text=transcriptView(a); text.setElevation(8*a.getResources().getDisplayMetrics().density);
+        TextView text=transcriptView(a); text.setTag("voice_floating_transcript"); text.setElevation(8*a.getResources().getDisplayMetrics().density);
         root.addView(text,new FrameLayout.LayoutParams(1,-2));
         int size=((FrameLayout.LayoutParams)button.getLayoutParams()).width;
         LinearLayout panel=reviewPanel(a,size,button); panel.setElevation(10*a.getResources().getDisplayMetrics().density);

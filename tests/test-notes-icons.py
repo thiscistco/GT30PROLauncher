@@ -7,9 +7,9 @@ for name in ('notes','archive','trash','list','grid','staggered','tag','checklis
  svg=ET.parse(root/f'preview/assets/notes-{name}.svg').getroot(); nodes=list(svg); assert len(nodes)>5
  vector=ET.parse(root/f'app/src/main/res/drawable/ic_notes_{name}.xml').getroot()
  path=list(vector)[0].get('{http://schemas.android.com/apk/res/android}pathData')
- coords=re.findall(r'M([0-9.]+),([0-9.]+) a\.39,\.39',path)
+ coords=re.findall(r'M([0-9.]+),([0-9.]+) a([0-9.]+),[0-9.]+',path)
  assert len(nodes)==len(coords),name
- for node,(x,y) in zip(nodes,coords): assert abs(float(node.get('cx'))-float(x)-.39)<1e-6 and float(node.get('cy'))==float(y)
+ for node,(x,y,r) in zip(nodes,coords): assert abs(float(node.get('cx'))-float(x)-float(r))<1e-5 and abs(float(node.get('cy'))-float(y))<1e-5
  assert f'.notes-icon-{name}' in html
 for name in ('notesSection','notesLayout','notesAdd','notesTag','notesAddChecklist'):
  assert re.search(r'<(?:button|select)\b[^>]*id="'+name+r'"[^>]*aria-label=',html),name

@@ -423,3 +423,8 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 - Pemilih kota berada di dalam HUD dengan tombol tutup tetap di atas daftar, label berjarak, dan waktu setempat di kiri slider. Di Android pilihan disimpan dengan Simpan; X/Batal membuang perubahan.
 
 Dikte suara tanpa kata kunci tersedia saat kursor berada di kolom teks native launcher yang aman; kolom angka belum didukung. Editor preview dan halaman Game tidak menggunakan fitur suara. Ucapan dimasukkan secara literal pada kursor atau seleksi; panel gabungan tetap memerlukan persetujuan. Jika kolom awal kehilangan fokus, hasil tidak dialihkan ke kolom lain. Di luar kolom teks, tata bahasa perintah dan kata kunci sebelumnya tetap berlaku. Kolom sandi tidak didukung.
+
+### Ikon, swipe dan urutan aplikasi
+Tombol Jadwal Mengajar adalah acuan default pelat dan ikon launcher; pengecualian dan cara membuat aset ada di `ICON_GUIDELINES.md`. Di area konten Super App, geser ke kiri menuju App Drawer; geser ke kanan pada konten App Drawer untuk kembali ke Super App. Header dan dock bukan area swipe ini. Gulir vertikal dan tekan lama tetap tersedia.
+
+Tombol urutan pada masing-masing halaman berganti langsung antara abjad dan favorit berdasarkan frekuensi pembukaan lewat launcher (seri diurutkan abjad); pengaturan keduanya tersimpan terpisah. Ikon A–Z menandakan abjad dan hati garis menandakan urutan frekuensi. Di App Drawer, kontrol hati terpisah tetap mengutamakan aplikasi yang ditandai favorit, dan pilihan abjad/frekuensi berlaku di dalam masing-masing kelompok; tekan lama tombol urutan untuk mereset hitungan pembukaan. Preview menyimulasikan pilihan drawer, bukan membaca daftar aplikasi perangkat.

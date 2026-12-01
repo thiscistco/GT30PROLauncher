@@ -58,10 +58,10 @@ for (const name of ['clock','calendar','timetable','settings','notes','farm']) {
  const svg = fs.readFileSync(`preview/assets/module-${name}.svg`, 'utf8');
  const vector = fs.readFileSync(`app/src/main/res/drawable/ic_module_${name}.xml`, 'utf8');
  assert.match(svg, /fill="#ffffff"/); assert.match(vector, /android:fillColor="#FFFFFF"/);
- const coords = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="\.36"/g)].map(([,x,y])=>[+x,+y]);
- const paths = [...vector.matchAll(/M([\d.]+),([\d.]+) a\.36,\.36/g)].map(([,x,y])=>[+x,+y]);
+ const coords = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map(([,x,y,r])=>[+x,+y,+r]);
+ const paths = [...vector.matchAll(/M([\d.]+),([\d.]+) a([\d.]+),[\d.]+/g)].map(([,x,y,r])=>[+x,+y,+r]);
  assert(coords.length > 30 && coords.length === paths.length);
- coords.forEach(([x,y],i)=>{ assert(Math.abs(x-paths[i][0]-.36)<1e-6); assert.equal(y,paths[i][1]); });
+ coords.forEach(([x,y,r],i)=>{ assert(Math.abs(x-paths[i][0]-r)<1e-5); assert(Math.abs(y-paths[i][1])<1e-5); assert(Math.abs(r-paths[i][2])<1e-5); });
 }
 console.log('Super App: accessible white dot icons, matching Android/preview six-column grid: OK');
 

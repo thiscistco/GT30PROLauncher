@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from icon_assertions import assert_normalized
 """Alarm editor ordering, icon accessibility and native/preview asset parity."""
 from pathlib import Path
 import importlib.util
@@ -50,5 +51,5 @@ assert 'flex:1 1 0; min-width:0; height:7.62mm' in html
 assert 'daysScroll' not in java
 spec=importlib.util.spec_from_file_location('icons',root/'tools/generate_alarm_option_icons.py')
 module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-for path, content in module.generate(): assert path.read_text()==content, f'stale icon: {path}'
+for path, content in module.generate(): assert_normalized(path,content)
 print('Alarm editor: icon controls, Monday-first single-row days, native/preview parity: OK')

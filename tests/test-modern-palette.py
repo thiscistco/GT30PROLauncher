@@ -32,9 +32,9 @@ assert '--cal-bg:#000000' in html and '--app-bg:#000000' in html
 assert dark['bg']=='000000'
 assert re.search(r'<button id="tabHome"[^>]*aria-label="Homescreen"[^>]*><span class="nav-home" aria-hidden="true"></span></button>',html)
 assert 'assets/notes-home.svg' in html
-svg=ET.parse(root/'preview/assets/notes-home.svg').getroot(); vec=ET.parse(root/'app/src/main/res/drawable/ic_notes_home.xml').getroot(); path=list(vec)[0].get('{http://schemas.android.com/apk/res/android}pathData'); coords=re.findall(r'M([0-9.]+),([0-9.]+) a\.39,\.39',path)
+svg=ET.parse(root/'preview/assets/notes-home.svg').getroot(); vec=ET.parse(root/'app/src/main/res/drawable/ic_notes_home.xml').getroot(); path=list(vec)[0].get('{http://schemas.android.com/apk/res/android}pathData'); coords=re.findall(r'M([0-9.]+),([0-9.]+) a([0-9.]+),[0-9.]+',path)
 assert len(coords)==len(svg)>5
-for node,(x,y) in zip(svg,coords): assert abs(float(node.get('cx'))-float(x)-.39)<1e-6 and float(node.get('cy'))==float(y)
+for node,(x,y,r) in zip(svg,coords): assert abs(float(node.get('cx'))-float(x)-float(r))<1e-5 and abs(float(node.get('cy'))-float(y))<1e-5
 for choice,icon in [('System','system'),('Light','light'),('Dark','dark')]:
  button=re.search(r'<button[^>]*id="settingsTheme'+choice+r'"([^>]*)>(.*?)</button>',html)
  assert button and 'aria-label=' in button[1] and 'title=' in button[1] and 'aria-pressed=' in button[1] and 'calendar-theme-'+icon in button[2]

@@ -15,11 +15,14 @@
   }
   window.superArrange=arrange;
   function setMode(value) { mode=value;try{localStorage.setItem(modeKey,mode)}catch(_){};arrange();update(); }
-  const dialog=document.getElementById('superSortDialog'),sort=document.getElementById('superSort'),alpha=document.getElementById('superSortAlpha'),frequent=document.getElementById('superSortFrequent');
-  function update() {if(alpha)alpha.setAttribute('aria-pressed',String(mode==='alphabetical'));if(frequent)frequent.setAttribute('aria-pressed',String(mode==='frequent'));}
-  if(sort && dialog) sort.addEventListener('click',()=>{update();dialog.showModal();});
-  if(alpha) alpha.addEventListener('click',()=>{setMode('alphabetical');dialog.close();sort.focus();});
-  if(frequent) frequent.addEventListener('click',()=>{setMode('frequent');dialog.close();sort.focus();});
+  const sort=document.getElementById('superSort');
+  function update() {
+    if(!sort)return;
+    const label=mode==='frequent'?'Urutan favorit berdasarkan frekuensi; ketuk untuk abjad':'Urutan abjad; ketuk untuk favorit berdasarkan frekuensi';
+    sort.setAttribute('aria-label',label);sort.title=label;sort.dataset.mode=mode;
+  }
+  if(sort) sort.addEventListener('click',()=>setMode(mode==='frequent'?'alphabetical':'frequent'));
+  update();
   if(grid.addEventListener) grid.addEventListener('click',event=>{
     const item=event.target.closest('#superGrid > *');if(!item || !item.id)return;
     counts[item.id]=Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Number(counts[item.id])||0)+1);

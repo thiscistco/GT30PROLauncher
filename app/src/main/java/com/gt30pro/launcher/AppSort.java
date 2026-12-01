@@ -9,8 +9,11 @@ final class AppSort {
         return byName!=0?byName:aid.compareTo(bid);
     }
     static int compareFavorites(String a,String aid,boolean af,String b,String bid,boolean bf) {
+        return compareFavorites(a,aid,af,0,b,bid,bf,0,false);
+    }
+    static int compareFavorites(String a,String aid,boolean af,long ac,String b,String bid,boolean bf,long bc,boolean frequent) {
         if(af!=bf) return af?-1:1;
-        return compare(a,aid,0,b,bid,0,false);
+        return compare(a,aid,ac,b,bid,bc,frequent);
     }
     private AppSort() {}
 }

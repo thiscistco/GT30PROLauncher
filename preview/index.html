@@ -323,6 +323,8 @@
   .screen #voiceCancel { color:#9a5151; }
   .screen:has([data-theme="dark"]:not([hidden])) #voiceApprove { color:#9bcda8; }
   .screen:has([data-theme="dark"]:not([hidden])) #voiceCancel { color:#e7a5a5; }
+  .voice-review-save { mask-image:url('assets/voice-review-save.svg'); -webkit-mask-image:url('assets/voice-review-save.svg'); }
+  .voice-review-cancel { mask-image:url('assets/voice-review-cancel.svg'); -webkit-mask-image:url('assets/voice-review-cancel.svg'); }
   @media(prefers-reduced-motion:reduce){.voice-review-wave i{transform:none !important;transition:none !important}}
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
@@ -383,7 +385,7 @@
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview,#previewSettings):not([hidden]))) .super-dock { display:block; }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])) .super-dock { --app-control:#1e1b16; --app-text:#f7f3e8; --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   .super-dock-row { display:flex; gap:2mm; width:max-content; padding:1mm; background:transparent; box-shadow:none; }
-  .super-dock button { display:grid; place-items:center; box-sizing:border-box; flex:none; width:8.89mm; height:8.89mm; padding:2.2225mm; border:0; border-radius:2.5mm; background:var(--app-control); color:var(--app-text); box-shadow:var(--soft-raised); cursor:pointer; }
+  .super-dock button { display:grid; place-items:center; box-sizing:border-box; flex:none; width:7.62mm; height:7.62mm; padding:1.905mm; border:0; border-radius:2.5mm; background:var(--app-control); color:var(--app-text); box-shadow:var(--soft-raised); cursor:pointer; }
   .super-dock button[aria-pressed="true"],.super-dock button:active { box-shadow:var(--soft-inset); }
   .super-dock button:focus-visible { outline:2px solid var(--app-text); }
   .super-dock button span { display:block; width:100%; height:100%; background:currentColor; mask-position:center; mask-size:contain; mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; }
@@ -397,6 +399,8 @@
   .super-dialog::backdrop { background:#0008; }
   .super-dialog button { display:block; width:100%; margin:8px 0; padding:10px; border:0; border-radius:10px; color:inherit; background:var(--app-control,#ddd); cursor:pointer; box-shadow:var(--soft-raised); }
   .super-dialog input { box-sizing:border-box; width:100%; padding:10px; }
+  .sort-icon { display:block; width:50%; height:50%; background:currentColor; mask:url('assets/sort-alpha.svg') center/contain no-repeat; -webkit-mask:url('assets/sort-alpha.svg') center/contain no-repeat; }
+  .sort-toggle[data-mode="frequent"] .sort-icon { mask-image:url('assets/sort-favorite.svg'); -webkit-mask-image:url('assets/sort-favorite.svg'); }
   .super-dialog [hidden] { display:none; }
   .super-grid-shell { container-type:inline-size; }
   .super-grid[hidden] { display:none; }
@@ -414,7 +418,7 @@
   .super-suggestions p { padding:10px; margin:0; }
   #superGrid > * { aspect-ratio:1; height:auto; }
   .super-grid .dragging { opacity:.45; }
-  .super-page:not(:has(#previewSettings:not([hidden]))) { touch-action:none; }
+  .super-page:not(:has(#previewSettings:not([hidden]))), .drawer-page { touch-action:pan-y; }
   .super-icon-button { width: 100%; height: 12mm; display: grid; place-items: center;
     border: 0; border-radius: 3mm; background: transparent; color: #fff; cursor: pointer; }
   .super-icon-button img { display:block; width:50%; height:50%; object-fit:fill; aspect-ratio:1; }
@@ -837,7 +841,7 @@
   #clockPage .clock-tabs button::before { content:""; position:absolute; inset:.635mm; border-radius:2mm; background:var(--app-control); box-shadow:var(--clock-raised); }
   #clockPage .clock-tabs button.active { flex:0 0 8.89mm; width:8.89mm; padding:0; color:var(--app-text); background:transparent; }
   #clockPage .clock-tabs button:focus-visible { box-shadow:inset 0 0 0 2px var(--app-text); }
-  #clockPage .clock-tabs button img { position:relative; width:4.445mm; height:4.445mm; }
+  #clockPage .clock-tabs button img { position:relative; width:3.81mm; height:3.81mm; }
   #clockPage .clock-action { border-radius:2.5mm; }
   #clockPage [data-clock-panel="alarm"] { padding-top:0; }
   .clock-alarm-header h3 { margin:0; line-height:1.2; }
@@ -1227,9 +1231,9 @@
               <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App"><span class="super-dock-star" aria-hidden="true"></span></button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi"><span class="super-dock-grid" aria-hidden="true"></span></button><button id="dockDeviceSettings" type="button" aria-label="Setelan Super App" title="Setelan Super App"><span class="super-dock-settings" aria-hidden="true"></span></button></div></nav>
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
-                <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><span class="calendar-action-icon calendar-save-icon" aria-hidden="true"></span></button>
+                <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
                 <div class="voice-review-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-                <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button>
+                <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
               </div>
               <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img src="assets/voice-command.svg?v=3" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>
@@ -1276,11 +1280,11 @@
                 <p id="systemPanelNote">Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.</p>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>
-                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="drawerIcon" type="button" aria-label="Kembali ke daftar aplikasi" title="Kembali ke daftar aplikasi"><span class="super-dock-grid drawer-header-icon" aria-hidden="true"></span></button><label class="super-search-field"><span class="super-search-icon" aria-hidden="true"></span><input id="drawerSearch" type="search" aria-label="Cari aplikasi" placeholder="Cari..." disabled></label><button id="drawerFavorite" class="app-theme-button" type="button" aria-label="Urutkan favorit dahulu: nonaktif" aria-pressed="false" title="Urutkan favorit dahulu"><span class="super-heart" aria-hidden="true"></span></button><label class="notes-section-control" title="Urutkan aplikasi"><span class="notes-icon notes-icon-list" aria-hidden="true"></span><select id="drawerSort" aria-label="Urutkan aplikasi"><option value="alphabetical">Abjad</option><option value="frequent">Sering dibuka lewat launcher ini</option></select></label></div>
+                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="drawerIcon" type="button" aria-label="Kembali ke daftar aplikasi" title="Kembali ke daftar aplikasi"><span class="super-dock-grid drawer-header-icon" aria-hidden="true"></span></button><label class="super-search-field"><span class="super-search-icon" aria-hidden="true"></span><input id="drawerSearch" type="search" aria-label="Cari aplikasi" placeholder="Cari..." disabled></label><button id="drawerFavorite" class="app-theme-button" type="button" aria-label="Urutkan favorit dahulu: nonaktif" aria-pressed="false" title="Urutkan favorit dahulu"><span class="super-heart" aria-hidden="true"></span></button><button id="drawerSort" class="app-theme-button sort-toggle" type="button"><span class="sort-icon" aria-hidden="true"></span></button></div>
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
-                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="superStar" type="button" aria-label="Kembali ke daftar Super App" title="Kembali ke daftar Super App"><span class="super-star" aria-hidden="true"></span></button><label class="super-search-field" id="superSearchField"><span class="super-search-icon" aria-hidden="true"></span><input id="superSearch" type="search" placeholder="Cari..." aria-label="Cari di Super App" autocomplete="off"></label><span class="app-title" id="settingsTitle" hidden>Setelan</span><button class="app-theme-button" id="superSort" type="button" aria-label="Urutkan aplikasi" title="Urutkan aplikasi"><span class="notes-icon notes-icon-list" aria-hidden="true"></span></button></div>
+                <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="superStar" type="button" aria-label="Kembali ke daftar Super App" title="Kembali ke daftar Super App"><span class="super-star" aria-hidden="true"></span></button><label class="super-search-field" id="superSearchField"><span class="super-search-icon" aria-hidden="true"></span><input id="superSearch" type="search" placeholder="Cari..." aria-label="Cari di Super App" autocomplete="off"></label><span class="app-title" id="settingsTitle" hidden>Setelan</span><button class="app-theme-button sort-toggle" id="superSort" type="button" aria-label="Urutkan aplikasi" title="Urutkan aplikasi"><span class="sort-icon" aria-hidden="true"></span></button></div>
                 <div id="superSuggestions" class="super-suggestions" aria-live="polite" hidden></div>
                 <div class="super-grid-shell"><div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
                   <button class="super-icon-button" id="openClockModule" type="button" aria-label="Jam Dunia"><img src="assets/module-clock.svg?v=1" alt="" aria-hidden="true"></button>
@@ -1291,7 +1295,6 @@
                   <button class="super-icon-button" id="openFarmModule" type="button" aria-label="Editor Kebun"><img src="assets/module-farm.svg?v=2" alt="" aria-hidden="true"></button>
                 </div></div>
                 <div id="superEmpty" class="super-empty" tabindex="0" role="button" aria-label="Area kosong Super App. Tekan lama untuk mengelola pintasan" title="Tekan lama untuk mengelola pintasan"></div>
-                <dialog id="superSortDialog" class="super-dialog"><h3>Urutkan aplikasi</h3><p>Favorit berdasarkan jumlah pembukaan di preview ini. Jika sama, urut abjad.</p><button id="superSortAlpha" type="button">Abjad</button><button id="superSortFrequent" type="button">Favorit · paling sering dibuka</button><button type="button" data-close-dialog>Batal</button></dialog>
                 <dialog id="superManageDialog" class="super-dialog"><h3>Kelola pintasan Super App</h3><p>Preview tidak dapat membaca aplikasi perangkat. Contoh hanya tersimpan di browser ini.</p><button id="superPreviewAdd" type="button">Tambah aplikasi contoh</button><button id="superPreviewEdit" type="button">Edit nama pintasan contoh</button><button id="superPreviewDelete" type="button">Hapus pintasan contoh</button><label id="superPreviewEditBox" hidden>Nama pintasan <input id="superPreviewName" maxlength="80" type="text"><button id="superPreviewSave" type="button">Simpan</button></label><p id="superManageStatus" aria-live="polite"></p><button type="button" data-close-dialog>Tutup</button></dialog>
                 <div class="preview-settings" id="previewSettings" hidden>
                   <h3>Launcher · preview</h3>
@@ -1714,6 +1717,29 @@
       if (!internal || bottom || right) swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, currentX:event.clientX,currentY:event.clientY,time:Date.now(),
         width: rect.width, height: rect.height, top: rect.top, left: rect.left, bottom: bottom, right: right, internal: internal };
     });
+    var pageSwipe=null;
+    screen.addEventListener('pointerdown',function(event){
+      if(event.isPrimary===false) { pageSwipe=null; return; }
+      var isSuper=!superPage.hidden && previewSettings.hidden, isDrawer=!drawerPage.hidden;
+      if(!page.hidden || !calendarPage.hidden || !weatherPage.hidden || !notesPage.hidden || !timetablePage.hidden || !systemPanel.hidden || !document.getElementById('farmEditor').hidden)return;
+      if(!(isSuper||isDrawer) || document.querySelector('dialog[open]') || event.target.closest('#superDock,.app-voice-fab,.voice-review,.voice-review-text'))return;
+      var header=(isSuper?superPage:drawerPage).querySelector('.app-top').getBoundingClientRect(), dock=document.getElementById('superDock').getBoundingClientRect();
+      if(event.clientY<header.bottom || event.clientY>=dock.top)return;
+      pageSwipe={id:event.pointerId,x:event.clientX,y:event.clientY,time:Date.now(),direction:isSuper?1:-1,width:screen.getBoundingClientRect().width,active:false};
+    });
+    screen.addEventListener('pointermove',function(event){
+      if(!pageSwipe || pageSwipe.id!==event.pointerId)return;
+      var dx=(pageSwipe.x-event.clientX)*pageSwipe.direction, dy=Math.abs(pageSwipe.y-event.clientY), distance=pageSwipe.width*(64/445);
+      if(!pageSwipe.active && (Date.now()-pageSwipe.time>500 || (dy>distance && dy>Math.abs(dx)))) { pageSwipe=null;return; }
+      if(dx>=distance && dx>dy*1.5) {pageSwipe.active=true;swipe=null;}
+    });
+    document.addEventListener('pointerup',function(event){
+      if(!pageSwipe || pageSwipe.id!==event.pointerId)return;
+      var dx=(pageSwipe.x-event.clientX)*pageSwipe.direction,dy=Math.abs(pageSwipe.y-event.clientY),yes=pageSwipe.active && dx>=pageSwipe.width*(64/445) && dx>dy*1.5;
+      var direction=pageSwipe.direction; pageSwipe=null;
+      if(yes){swipe=null;suppressClick=true;if(direction===1)openDrawer(true);else openSuperFromDrawer();setTimeout(function(){suppressClick=false;},0);}
+    },true);
+    document.addEventListener('pointercancel',function(){pageSwipe=null;});
     document.addEventListener('pointermove', function(event) {
       if(swipe && swipe.id===event.pointerId) { swipe.currentX=event.clientX; swipe.currentY=event.clientY; }
       if(twoFinger) [twoFinger.a,twoFinger.b].forEach(function(p){if(p.id===event.pointerId) {p.cx=event.clientX;p.cy=event.clientY;}});

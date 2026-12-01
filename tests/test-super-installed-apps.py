@@ -20,7 +20,7 @@ print('Installed app shortcuts: shared icon source, selection, removal, alphabet
 # User's frequency option counts successful launcher-initiated openings, not global usage.
 assert 'context.startActivity(intent)' in catalog and 'launcher_app_usage' in catalog
 assert catalog.index('context.startActivity(intent)') < catalog.index('usage.edit().putLong')
-assert 'Sering dibuka lewat launcher ini' in drawer and 'Reset hitungan' in drawer and 'AppSort.compare' in drawer
+assert 'favorit berdasarkan frekuensi' in drawer and 'Reset hitungan' in drawer and 'AppSort.compare' in drawer
 assert 'PACKAGE_USAGE_STATS' not in (root/'app/src/main/AndroidManifest.xml').read_text()
 for file in ('backup_rules.xml','data_extraction_rules.xml'):
  assert 'path="launcher_app_usage.xml"' in (root/'app/src/main/res/xml'/file).read_text()

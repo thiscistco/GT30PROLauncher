@@ -317,10 +317,10 @@ public class ClockActivity extends SwipeBackActivity {
             FrameLayout item=new FrameLayout(this); item.setFocusable(true);
             View plate=new View(this); plate.setDuplicateParentStateEnabled(true); plate.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             soft(plate,ui.control,active,false);
-            item.addView(plate,new FrameLayout.LayoutParams(dp(56),dp(56),Gravity.CENTER));
+            item.addView(plate,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER));
             ImageView tabIcon=new ImageView(this); tabIcon.setImageResource(TAB_ICONS[i]); tabIcon.setColorFilter(ui.ink);
             tabIcon.setScaleType(ImageView.ScaleType.FIT_CENTER); tabIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(28),dp(28),Gravity.CENTER); item.addView(tabIcon,iconSlot);
+            FrameLayout.LayoutParams iconSlot=new FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER); item.addView(tabIcon,iconSlot);
             item.setOnFocusChangeListener((v,focused) -> {
                 android.graphics.drawable.Drawable focus=null;
                 if(focused && !active && !v.isInTouchMode()) focus=new SoftFocusDrawable(ui.dark ? Color.WHITE : ui.ink,dp(2),getResources().getDisplayMetrics().density);

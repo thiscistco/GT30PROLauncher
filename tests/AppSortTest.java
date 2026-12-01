@@ -10,6 +10,8 @@ public class AppSortTest {
         if(AppSort.compareFavorites("A","p/a",true,"Z","p/z",true)>=0) throw new AssertionError("favorites alphabetical");
         if(AppSort.compareFavorites("A","p/a",false,"Z","p/z",false)>=0) throw new AssertionError("others alphabetical");
         if(AppSort.compareFavorites("same","p/a",true,"same","p/b",true)>=0) throw new AssertionError("favorite stable tie");
+        if(AppSort.compareFavorites("A","p/a",true,0,"Z","p/z",true,10,true)<=0) throw new AssertionError("frequency inside favorite group");
+        if(AppSort.compareFavorites("Z","p/z",true,0,"A","p/a",false,10,true)>=0) throw new AssertionError("favorite group before frequency");
         System.out.println("App sorting: alphabetical, launcher frequency and stable ties OK");
     }
 }
