@@ -30,6 +30,12 @@ Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
 Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
 
+## Sumber bersama tema preview dan Android v0.1.311
+
+Warna netral, gradasi, dan warna bayangan tema terang/gelap kini bersumber dari `design/theme.json`. Server preview dan build Android menjalankan `python3 tools/generate_theme.py`, yang menghasilkan `preview/theme-tokens.css` dan `SharedThemeTokens.java`; `python3 tools/generate_theme.py --check` memeriksa apakah hasilnya mutakhir. Ubah nilai di JSON, bukan file hasil generasi. Preview diperbarui ketika halaman dimuat ulang; Android mengikuti setelah APK dibangun dan dipasang ulang.
+
+**Batas saat ini:** ini baru menyatukan nilai warna tersebut. HUD, ukuran, font, tata letak, animasi, serta fungsi preview dan Android masih menggunakan implementasi yang berbeda dan belum otomatis tersinkronisasi. Preview web bukan emulator Android, sehingga hasil di perangkat belum dapat dijamin identik. Untuk menjadikan preview sebagai tampilan Android sebenarnya diperlukan emulator/perangkat Android yang terhubung; lingkungan build saat ini belum menyediakannya. Editor tetap khusus preview; Game Android tetap terpisah.
+
 ## Penyelarasan permukaan Android dan preview v0.1.310
 
 Warna gradasi dan pasangan bayangan terang/gelap permukaan netral Android diselaraskan dengan preview. Pada Android 9 ke atas, bayangan tombol dapat meluas melewati batas view tanpa terpotong pada kontainer biasa; konten gulir tetap dibatasi viewport. Android 8 memakai jalur software yang menjaga bayangan di dalam batas view sehingga bisa terlihat lebih pendek. Ukuran area sentuh, ikon, serta bentuk dan warna khusus (misalnya label kalender dan catatan) tetap dipertahankan. Perbandingan visual aktual di GT 30 Pro masih diperlukan karena perbedaan renderer, kerapatan layar, dan profil warna perangkat.

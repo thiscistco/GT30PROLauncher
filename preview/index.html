@@ -8,6 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <title>GT30 PRO Launcher — Preview</title>
 <link rel="stylesheet" href="farm-editor.css?v=8">
+<link rel="stylesheet" href="theme-tokens.css?v=1">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { min-height: 100%; }
@@ -1123,12 +1124,12 @@
   /* Preserve the scroll viewport and its 1px geometry but not its inner frame. */
   #clockPage :is(#previewAlarmForm,#previewTimerForm) .alarm-editor-scroll { border-color:transparent; border-radius:0; background:transparent; box-shadow:none; }
   /* Shared refined neumorphism for all launcher-owned modules. Geometry is unchanged. */
-  :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage) { --app-bg:#e5e5e5; --app-card:#e9eaec; --app-control:#e9eaec; --app-text:#20242b; --app-muted:#484d55; --app-border:#c3c7cc;
-    --pilot-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; --pilot-inset:inset 3px 3px 6px #5b647288, inset -3px -3px 6px #ffffffdd;
-    --pilot-grad:linear-gradient(135deg,#f2f3f5,#e1e3e6); }
-  :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage)[data-theme="dark"] { --app-bg:#292d32; --app-card:#30353c; --app-control:#30353c; --app-text:#f5f6f8; --app-muted:#d4d7dd; --app-border:#535b66; --app-red:#ff776f;
-    --pilot-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; --pilot-inset:inset 3px 3px 6px #000b, inset -3px -3px 6px #69758466;
-    --pilot-grad:linear-gradient(135deg,#3b4048,#2a2e34); }
+  :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage) { --app-bg:var(--theme-light-canvas); --app-card:var(--theme-light-card); --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --app-muted:var(--theme-light-muted); --app-border:var(--theme-light-border);
+    --pilot-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --pilot-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light);
+    --pilot-grad:linear-gradient(135deg,var(--theme-light-gradient-start),var(--theme-light-gradient-end)); }
+  :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage)[data-theme="dark"] { --app-bg:var(--theme-dark-canvas); --app-card:var(--theme-dark-card); --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --app-muted:var(--theme-dark-muted); --app-border:var(--theme-dark-border); --app-red:#ff776f;
+    --pilot-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --pilot-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light);
+    --pilot-grad:linear-gradient(135deg,var(--theme-dark-gradient-start),var(--theme-dark-gradient-end)); }
   :is(#superPage#superPage,#weatherPage#weatherPage) :is(.app-back,.app-theme-button,.app-theme-option,.super-icon-button,.super-weather,.weather-refresh-icon,.super-suggestions button,.settings-theme-row button) {
     background-color:var(--app-control); background-image:var(--pilot-grad); box-shadow:var(--pilot-raised); }
   :is(#superPage#superPage,#weatherPage#weatherPage) :is(.app-back,.app-theme-button,.app-theme-option,.super-icon-button,.super-weather,.weather-refresh-icon,.super-suggestions button,.settings-theme-row button):is(:active,[aria-pressed="true"],[aria-checked="true"],.selected) {
@@ -1140,14 +1141,14 @@
     --app-event:var(--app-card); --soft-raised:var(--pilot-raised); --soft-inset:var(--pilot-inset);
     --clock-raised:var(--pilot-raised); --clock-inset:var(--pilot-inset); --clock-button-raised-fill:var(--pilot-grad);
   }
-  #calendarPage { --cal-bg:#e5e5e5; --cal-card:#e9eaec; --cal-control:#e9eaec; --cal-day:#e9eaec; --cal-event:#e9eaec; --cal-text:#20242b; --cal-muted:#484d55; --cal-border:#c3c7cc;
-    --soft-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; --soft-inset:inset 3px 3px 6px #5b647288, inset -3px -3px 6px #ffffffdd; --module-grad:linear-gradient(135deg,#f2f3f5,#e1e3e6); }
-  #calendarPage[data-theme="dark"] { --cal-bg:#292d32; --cal-card:#30353c; --cal-control:#30353c; --cal-day:#30353c; --cal-event:#30353c; --cal-text:#f5f6f8; --cal-muted:#d4d7dd; --cal-border:#535b66; --cal-today:#252a30; --cal-weekend:#ff776f;
-    --soft-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; --soft-inset:inset 3px 3px 6px #000b, inset -3px -3px 6px #69758466; --module-grad:linear-gradient(135deg,#3b4048,#2a2e34); }
+  #calendarPage { --cal-bg:var(--theme-light-canvas); --cal-card:var(--theme-light-card); --cal-control:var(--theme-light-card); --cal-day:var(--theme-light-card); --cal-event:var(--theme-light-card); --cal-text:var(--theme-light-ink); --cal-muted:var(--theme-light-muted); --cal-border:var(--theme-light-border);
+    --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); --module-grad:linear-gradient(135deg,var(--theme-light-gradient-start),var(--theme-light-gradient-end)); }
+  #calendarPage[data-theme="dark"] { --cal-bg:var(--theme-dark-canvas); --cal-card:var(--theme-dark-card); --cal-control:var(--theme-dark-card); --cal-day:var(--theme-dark-card); --cal-event:var(--theme-dark-card); --cal-text:var(--theme-dark-ink); --cal-muted:var(--theme-dark-muted); --cal-border:var(--theme-dark-border); --cal-today:#252a30; --cal-weekend:#ff776f;
+    --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); --module-grad:linear-gradient(135deg,var(--theme-dark-gradient-start),var(--theme-dark-gradient-end)); }
   :is(#drawerPage,#notesPage,#timetablePage,#clockPage) :is(button,summary,.alarm-vibrate,.alarm-days label span), :is(#drawerPage,#notesPage,#timetablePage,#clockPage)[data-theme="dark"] :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:var(--pilot-raised); --clock-raised:var(--pilot-raised); }
   #clockPage#clockPage, #clockPage#clockPage[data-theme="dark"] { --clock-raised:var(--pilot-raised); --clock-inset:var(--pilot-inset); --clock-button-raised-fill:var(--pilot-grad); }
-  #calendarPage :is(button,summary) { --soft-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; }
-  #calendarPage[data-theme="dark"] :is(button,summary) { --soft-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; }
+  #calendarPage :is(button,summary) { --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); }
+  #calendarPage[data-theme="dark"] :is(button,summary) { --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); }
   :is(#drawerPage#drawerPage,#notesPage#notesPage,#timetablePage#timetablePage) :is(.app-back,.notes-button,.notes-icon-button,.notes-section-control,.tt-add-row,#ttAddEmpty,.super-icon-button) { background-color:var(--app-control); background-image:var(--pilot-grad); box-shadow:var(--pilot-raised); }
   :is(#drawerPage#drawerPage,#notesPage#notesPage,#timetablePage#timetablePage) :is(.app-back,.notes-button,.notes-icon-button,.notes-section-control,.tt-add-row,#ttAddEmpty,.super-icon-button):is(:active,[aria-pressed="true"],[aria-checked="true"],.selected) { background-image:none; box-shadow:var(--pilot-inset); }
   :is(#drawerPage,#notesPage,#timetablePage,#clockPage) :is(button,input,textarea,select):focus-visible, #calendarPage :is(button,input,textarea,select,summary):focus-visible { outline:2px solid currentColor; outline-offset:2px; }
@@ -1158,8 +1159,8 @@
   #weatherPage :is(.weather-location,.weather-status,.weather-observed) { font-size:2mm; }
   #weatherPage .weather-hour { font-size:2.05mm; }
   #weatherPage .weather-daily-row { font-size:2.2mm; }
-  .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:#e9eaec; --app-text:#20242b; --soft-raised:-2px -2px 4px #fff, 2px 3px 4px #555f6f88; --soft-inset:inset 3px 3px 6px #5b647288, inset -3px -3px 6px #ffffffdd; }
-  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:#30353c; --app-text:#f5f6f8; --soft-raised:-2px -2px 4px #69758480, 2px 3px 5px #000c; --soft-inset:inset 3px 3px 6px #000b, inset -3px -3px 6px #69758466; }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); }
   /* ===== Punch-hole kamera depan 13 MP (tengah atas) ===== */
   .punch-hole {
     position: absolute;

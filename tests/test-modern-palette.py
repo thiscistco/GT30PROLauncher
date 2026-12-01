@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
 html=(root/'preview/index.html').read_text(); ui=(root/'app/src/main/java/com/gt30pro/launcher/AppUi.java').read_text()
 settings=(root/'app/src/main/java/com/gt30pro/launcher/LauncherSettingsActivity.java').read_text()
+tokens=(root/'app/src/main/java/com/gt30pro/launcher/SharedThemeTokens.java').read_text();css_tokens=(root/'preview/theme-tokens.css').read_text()
 light={'bg':'e5e5e5','card':'e9eaec','text':'20242b','muted':'484d55','control':'e9eaec','accent':'9f3d12','red':'a92a1d'}
 dark={'bg':'292d32','card':'30353c','text':'f5f6f8','muted':'d4d7dd','control':'30353c','accent':'ffb000','red':'ff776f'}
 def lum(c):
@@ -16,7 +17,7 @@ def contrast(a,b):
 shared=html[html.index('/* Shared refined neumorphism'):html.index('/* ===== Punch-hole')]
 for palette in (light,dark):
  for name in ('bg','card','text','muted','control'):
-  color=palette[name]; assert f'--app-{name}:#{color}' in shared and ('0xFF'+color.upper()) in ui, name
+  color=palette[name]; assert f'#{color}' in css_tokens and ('0xFF'+color.upper()) in tokens, name
  for foreground in ('text','muted','red','accent'):
   for background in ('bg','card','control'): assert contrast(palette[foreground],palette[background])>=4.5,(foreground,background)
 for name in ('ClockActivity','CalendarActivity','WeatherActivity','SuperAppActivity','AppDrawerActivity','TimeTableActivity','NotesActivity','LauncherSettingsActivity'):
@@ -24,8 +25,8 @@ for name in ('ClockActivity','CalendarActivity','WeatherActivity','SuperAppActiv
  assert 'new AppUi(this' in src, name
 assert 'context instanceof MainActivity || context instanceof FarmEditorActivity' in ui
 for key in ('card','control','day','event'):
- assert f'--cal-{key}:#e9eaec' in shared and f'--cal-{key}:#30353c' in shared
-assert '--cal-bg:#292d32' in shared and '--cal-bg:#e5e5e5' in shared
+ assert f'--cal-{key}:var(--theme-light-card)' in shared and f'--cal-{key}:var(--theme-dark-card)' in shared
+assert '--cal-bg:var(--theme-dark-canvas)' in shared and '--cal-bg:var(--theme-light-canvas)' in shared
 assert 'dayColor = palette.control' in (root/'app/src/main/java/com/gt30pro/launcher/CalendarActivity.java').read_text()
 assert re.search(r'<button id="tabHome"[^>]*aria-label="Homescreen"[^>]*><span class="nav-home" aria-hidden="true"></span></button>',html)
 assert 'assets/notes-home.svg' in html

@@ -30,12 +30,12 @@ final class AppUi {
         dark = "dark".equals(choice) || (!"light".equals(choice) &&
                 (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
         if (refined) {
-            canvas = dark ? 0xFF292D32 : 0xFFE5E5E5;
-            card = dark ? 0xFF30353C : 0xFFE9EAEC;
-            ink = dark ? 0xFFF5F6F8 : 0xFF20242B;
-            muted = dark ? 0xFFD4D7DD : 0xFF484D55;
-            control = dark ? 0xFF30353C : 0xFFE9EAEC;
-            border = dark ? 0xFF535B66 : 0xFFC3C7CC;
+            canvas = dark ? SharedThemeTokens.DARK_CANVAS : SharedThemeTokens.LIGHT_CANVAS;
+            card = dark ? SharedThemeTokens.DARK_CARD : SharedThemeTokens.LIGHT_CARD;
+            ink = dark ? SharedThemeTokens.DARK_INK : SharedThemeTokens.LIGHT_INK;
+            muted = dark ? SharedThemeTokens.DARK_MUTED : SharedThemeTokens.LIGHT_MUTED;
+            control = dark ? SharedThemeTokens.DARK_CARD : SharedThemeTokens.LIGHT_CARD;
+            border = dark ? SharedThemeTokens.DARK_BORDER : SharedThemeTokens.LIGHT_BORDER;
         } else {
             canvas = dark ? 0xFF000000 : 0xFFE5E5E5;
             card = dark ? 0xFF10100E : 0xFFE5E5E5;
