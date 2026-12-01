@@ -9,6 +9,7 @@
     <FrameLayout android:id="@+id/icon_plate" android:layout_width="48dp" android:layout_height="48dp">
     <ImageView
         android:id="@+id/icon"
+        android:scaleType="fitXY"
         android:padding="7dp"
         android:layout_width="48dp"
         android:layout_height="48dp"

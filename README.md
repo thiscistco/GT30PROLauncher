@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Dock, ikon, dan suara v0.1.293
+
+Dock Super App membuka Super App, daftar aplikasi perangkat, dan pengaturan sistem Android. Di preview, pengaturan perangkat hanya disimulasikan. Ikon aplikasi menggunakan bidang persegi; ketentuan untuk ikon berikutnya dijelaskan di `ICON_GUIDELINES.md`. Pada panel suara, centang dan silang berwarna hijau dan merah lembut, sedangkan gelombang bergerak mengikuti tingkat audio yang tersedia dan diam tanpa suara. Preview memerlukan dukungan mikrofon dan pengenalan suara browser untuk animasi tingkat audio; saat tidak tersedia atau izin ditolak, gelombang tetap diam. Preview hanya menganalisis tingkat audio secara lokal dan tidak merekamnya; layanan pengenalan browser mungkin mengirim audio ke penyedia.
+
 ## Tata letak v0.1.292
 
 Super App menampilkan tujuh kolom; ukuran pelat dapat mengecil pada layar sempit agar kolom tetap muat. Kotak transkrip menyamakan jarak tepi kiri layar dengan jarak tepi kanan tombol suara, selama tersedia ruang; pada tombol beranda yang berada di tengah atau layar sangat sempit, lebar minimum kotak dipertahankan. Pada Jam, tombol fitur pertama sejajar dengan bingkai HUD dan dipisahkan oleh jarak yang seragam; tombol suara memakai gaya yang sama dengan halaman aplikasi lain.

@@ -5,16 +5,17 @@
   if (root && root.document) api.mount(root);
 })(typeof window!=='undefined' ? window : null, function () {
   'use strict';
-  function margins(stage,hud,fab,scale,gap) {
+  function margins(stage,hud,fab,scale,gap,screen) {
     if (!Number.isFinite(scale) || scale<=0 || stage.width<=0) return null;
     var width=stage.width/scale;
-    var left=Math.max(-0.635*96/25.4,Math.min(width,(hud.left-stage.left)/scale - 0.635*96/25.4));
+    var desired=screen ? screen.left+(screen.right-fab.right) : hud.left;
+    var left=Math.max(-0.635*96/25.4,Math.min(width,(desired-stage.left)/scale - 0.635*96/25.4));
     var right=Math.max(0,Math.min(width-left,(stage.right-fab.left)/scale+gap));
     return {left:left,right:right};
   }
   function mount(win) {
     var doc=win.document, page=doc.getElementById('clockPage'), stage=page && page.querySelector('.clock-stage');
-    var hud=doc.getElementById('clockHud'), bar=doc.getElementById('clockTabs'), fab=doc.getElementById('appVoiceFab');
+    var hud=doc.getElementById('clockHud'), bar=doc.getElementById('clockTabs'), fab=doc.getElementById('appVoiceFab'), screen=page && page.parentElement;
     if(!page || !stage || !hud || !bar || !fab) return;
     var scheduled=false;
     function update() {
@@ -23,7 +24,7 @@
       var box=stage.getBoundingClientRect(), hudBox=hud.getBoundingClientRect(), fabBox=fab.getBoundingClientRect();
       var scale=box.width/stage.offsetWidth;
       if(!fabBox.width || !hudBox.width) return;
-      var m=margins(box,hudBox,fabBox,scale,2.54*96/25.4);
+      var m=margins(box,hudBox,fabBox,scale,2.54*96/25.4,screen && screen.getBoundingClientRect());
       if(!m) return;
       var left=m.left+'px',right=m.right+'px';
       if(bar.style.marginLeft!==left) bar.style.marginLeft=left;

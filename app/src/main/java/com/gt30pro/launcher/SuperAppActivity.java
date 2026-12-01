@@ -23,6 +23,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     private android.widget.EditText superSearch;
     private android.widget.LinearLayout suggestions;
     private ImageButton settingsButton;
+    private android.widget.HorizontalScrollView dock;
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +78,8 @@ public class SuperAppActivity extends SwipeBackActivity {
             if (r - l != oldR - oldL) sizeGridCells(container);
         });
         container.post(() -> sizeGridCells(container));
+        View spacer=new View(this); content.addView(spacer,new android.widget.LinearLayout.LayoutParams(1,dp(110)));
+        addDock();
     }
 
     @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if (weather != null) weather.resume(); refreshApps(); }
@@ -90,7 +93,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         ImageButton button = new ImageButton(this);
         button.setImageResource(icon);
         button.setColorFilter(ui.ink);
-        button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        button.setScaleType(ImageView.ScaleType.FIT_XY);
         button.setPadding(dp(13), dp(13), dp(13), dp(13));
         ui.soft(button,ui.control,false);
         button.setContentDescription(name);
@@ -135,6 +138,36 @@ public class SuperAppActivity extends SwipeBackActivity {
         }
     }
 
+    private void addDock() {
+        android.widget.FrameLayout root=findViewById(android.R.id.content);
+        dock=new android.widget.HorizontalScrollView(this); dock.setTag("super_voice_dock");
+        dock.setHorizontalScrollBarEnabled(false); dock.setFillViewport(false); dock.setClipToPadding(false);
+        android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4),0,dp(4),0); ui.soft(row,ui.control,false); dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
+        ImageButton superButton=dockButton(R.drawable.ic_notes_star,"Super App",v->{ superSearch.setText(""); ((android.widget.ScrollView)findViewById(R.id.root).findViewById(R.id.content).getParent()).smoothScrollTo(0,0); });
+        superButton.setSelected(true); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
+        ImageButton drawer=dockButton(R.drawable.ic_notes_grid,"Semua aplikasi di perangkat",v->startActivity(new Intent(this,AppDrawerActivity.class)));
+        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(3); row.addView(drawer,drawerParams);
+        ImageButton settings=dockButton(R.drawable.ic_module_settings,"Pengaturan perangkat",v->{ try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
+        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(3); row.addView(settings,settingsParams);
+        root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
+        Runnable position=()->{
+            View fab=root.findViewWithTag("voice_fab"); if(fab==null || fab.getWidth()==0 || root.getWidth()==0) return;
+            int[] rp=new int[2],fp=new int[2]; root.getLocationOnScreen(rp); fab.getLocationOnScreen(fp);
+            int inset=dp(4), visible=VoiceController.floatingTranscriptVisibleLeft(root,fab);
+            int left=Math.max(0,visible-inset), right=Math.max(left,fp[0]-rp[0]-dp(8));
+            int top=Math.max(0,fp[1]-rp[1]+(fab.getHeight()-dp(64))/2);
+            android.widget.FrameLayout.LayoutParams lp=(android.widget.FrameLayout.LayoutParams)dock.getLayoutParams();
+            int width=Math.max(1,right-left);
+            if(lp.width!=width || lp.leftMargin!=left || lp.topMargin!=top) { lp.width=width; lp.leftMargin=left; lp.topMargin=top; dock.setLayoutParams(lp); }
+        };
+        root.getViewTreeObserver().addOnGlobalLayoutListener(position::run); root.post(position);
+    }
+    private ImageButton dockButton(int icon,String label,View.OnClickListener listener) {
+        ImageButton b=new ImageButton(this); b.setImageResource(icon); b.setColorFilter(ui.ink); b.setScaleType(ImageView.ScaleType.FIT_XY);
+        b.setPadding(dp(14),dp(14),dp(14),dp(14)); b.setContentDescription(label); b.setTooltipText(label); b.setOnClickListener(listener); ui.soft(b,ui.control,false); return b;
+    }
+
     private java.util.Set<String> selectedApps() {
         java.util.Set<String> raw=getSharedPreferences("super_app",MODE_PRIVATE).getStringSet("selected_apps",java.util.Collections.emptySet());
         java.util.Set<String> selected=new java.util.TreeSet<>();
@@ -159,7 +192,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         java.util.Map<String,AppInfo> lookup=new java.util.HashMap<>(); for(AppInfo app:installedApps) lookup.put(app.component,app);
         for(int i=moduleGrid.getChildCount()-1;i>=0;i--) { Object tag=moduleGrid.getChildAt(i).getTag(); if(tag instanceof String && ((String)tag).startsWith("app:")) moduleGrid.removeViewAt(i); }
         for(String key:selectedApps()) {
-            AppInfo app=lookup.get(key); ImageButton button=new ImageButton(this); button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            AppInfo app=lookup.get(key); ImageButton button=new ImageButton(this); button.setScaleType(ImageView.ScaleType.FIT_XY);
             ui.soft(button,ui.control,false); button.setImageTintList(null); button.clearColorFilter(); button.setImageDrawable(app==null?getPackageManager().getDefaultActivityIcon():app.icon);
             String name=app==null?"Aplikasi tidak tersedia: "+key:app.label;
             button.setContentDescription(name); button.setTooltipText(name); button.setTag("app:"+key);
@@ -209,7 +242,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     }
     private void addPickerItem(android.widget.LinearLayout list,String label,String key,android.graphics.drawable.Drawable icon,java.util.Set<String> chosen) {
         android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL); row.setMinimumHeight(dp(52));
-        ImageView image=new ImageView(this); image.setImageDrawable(icon); image.setScaleType(ImageView.ScaleType.FIT_CENTER); image.setContentDescription(null); ui.soft(image,ui.control,false); image.setPadding(dp(7),dp(7),dp(7),dp(7)); row.addView(image,new android.widget.LinearLayout.LayoutParams(dp(40),dp(40)));
+        ImageView image=new ImageView(this); image.setImageDrawable(icon); image.setScaleType(ImageView.ScaleType.FIT_XY); image.setContentDescription(null); ui.soft(image,ui.control,false); image.setPadding(dp(7),dp(7),dp(7),dp(7)); row.addView(image,new android.widget.LinearLayout.LayoutParams(dp(40),dp(40)));
         android.widget.CheckBox check=new android.widget.CheckBox(this); check.setText(label); check.setTextColor(ui.ink); check.setChecked(chosen.contains(key)); check.setPadding(dp(8),0,0,0); check.setOnCheckedChangeListener((v,on)->{if(on) chosen.add(key); else chosen.remove(key);});
         row.addView(check,new android.widget.LinearLayout.LayoutParams(0,-2,1)); list.addView(row);
     }

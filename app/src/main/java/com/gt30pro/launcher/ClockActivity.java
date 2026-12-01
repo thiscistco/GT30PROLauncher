@@ -223,10 +223,10 @@ public class ClockActivity extends SwipeBackActivity {
         if(Math.abs(target-tabsScroll.getTranslationY())>.5f) tabsScroll.setTranslationY(target);
         LinearLayout.LayoutParams params=(LinearLayout.LayoutParams)stage.getLayoutParams();
         float frameGap=ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density);
-        float frameHorizontal=ClockHudView.horizontalFrameGap(stage.getWidth(),getResources().getDisplayMetrics().density);
         float density=getResources().getDisplayMetrics().density;
-        // The drawable is inset 4dp within its target; align the visible plate to the HUD.
-        int navLeft=Math.max(0,Math.round(frameHorizontal)-dp(4));
+        // The first visible feature plate follows the voice textbox's visible edge.
+        FrameLayout root=(FrameLayout)container; int[] rootPos=new int[2]; root.getLocationInWindow(rootPos);
+        int navLeft=Math.max(0,rootPos[0]+VoiceController.floatingTranscriptVisibleLeft(root,fab)-stagePos[0]-dp(4));
         int navRight=ClockLayout.navigationRightMargin(stage.getWidth(),navLeft,stagePos[0]+stage.getWidth(),fabPos[0],dp(16));
         LinearLayout.LayoutParams nav=(LinearLayout.LayoutParams)tabsScroll.getLayoutParams();
         if(nav.leftMargin!=navLeft || nav.rightMargin!=navRight) { nav.leftMargin=navLeft; nav.rightMargin=navRight; tabsScroll.setLayoutParams(nav); }

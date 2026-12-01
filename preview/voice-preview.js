@@ -6,6 +6,38 @@
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
   if(!home || !fab || !panel || !box || !status || !screen) return;
   var active=false, control=null, textAnimation=null, panelAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0;
+  var meterStream=null, meterContext=null, meterFrame=0, meterToken=0;
+  var bars=Array.prototype.slice.call(panel.querySelectorAll('.voice-review-wave i'));
+  function resetWave(){bars.forEach(function(bar){bar.style.transform='';});}
+  function stopMeter(){
+    meterToken++; if(meterFrame)cancelAnimationFrame(meterFrame);meterFrame=0;
+    if(meterStream){meterStream.getTracks().forEach(function(t){t.stop();});meterStream=null;}
+    if(meterContext){var ctx=meterContext;meterContext=null;try{var result=ctx.close();if(result && result.catch)result.catch(function(){});}catch(e){}}
+    resetWave();
+  }
+  function startMeter(current){
+    if(!motionAllowed() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) return;
+    var token=++meterToken;
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      if(!active || current!==session || token!==meterToken){stream.getTracks().forEach(function(t){t.stop();});return;}
+      meterStream=stream;
+      try {
+        var ctx=new (window.AudioContext || window.webkitAudioContext)(); meterContext=ctx;
+        if(ctx.resume){var resumed=ctx.resume();if(resumed && resumed.catch)resumed.catch(function(){});}
+        var analyser=ctx.createAnalyser();analyser.fftSize=256;ctx.createMediaStreamSource(stream).connect(analyser);
+        var data=new Float32Array(analyser.fftSize);
+        function tick(){
+          if(!active || current!==session || token!==meterToken)return;
+          if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){resetWave();stopMeter();return;}
+          analyser.getFloatTimeDomainData(data);var sum=0;for(var i=0;i<data.length;i++)sum+=data[i]*data[i];
+          var level=Math.sqrt(sum/data.length);
+          if(level<.018)resetWave();else {var strength=Math.min(1,(level-.018)*8);bars.forEach(function(bar,i){bar.style.transform='scaleY('+(0.72+strength*(.20+.08*(i%3)))+')';});}
+          meterFrame=requestAnimationFrame(tick);
+        }
+        tick();
+      }catch(e){stopMeter();}
+    }).catch(function(){ /* Recognition can still work without a separate local level meter. */ });
+  }
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
   function resizeText(){box.style.height='0px'; var max=Math.max(38,screen.clientHeight-90);box.style.height=Math.min(max,Math.max(box.scrollHeight,control ? control.offsetHeight : 38))+'px';box.style.overflowY=box.scrollHeight>max?'auto':'hidden';}
@@ -26,9 +58,9 @@
     var current=++session, r;
     try {r=new Recognition(); recognition=r; r.lang='id-ID'; r.continuous=true; r.interimResults=true; listening=true;
       r.onresult=function(event){if(!active || current!==session)return; var partial='';for(var i=event.resultIndex;i<event.results.length;i++){var result=event.results[i];if(result.isFinal)finalText+=(finalText?' ':'')+result[0].transcript.trim();else partial+=result[0].transcript;}partialText=partial;box.value=[finalText,partialText].filter(Boolean).join(' ');resizeText();};
-      r.onerror=function(event){if(current!==session)return;listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
-      r.onend=function(){if(current!==session)return;listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
-      r.start();
+      r.onerror=function(event){if(current!==session)return;stopMeter();listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
+      r.onend=function(){if(current!==session)return;stopMeter();listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
+      r.start();startMeter(current);
       status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
     } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
   }
@@ -41,7 +73,7 @@
     if(motionAllowed()) {textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(1)',opacity:1}],{duration:240,easing:'ease-out'});panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(1)',opacity:1}],{duration:240,easing:'ease-out'});}
     startRecognition();
   }
-  function stopRecognition(){session++;listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
+  function stopRecognition(){session++;stopMeter();listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
     if(!active)return;var previous=control; active=false; stopRecognition();box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;screen.classList.remove('voice-control-open');
     var tc=getComputedStyle(box), pc=getComputedStyle(panel), ts=tc.transform==='none'?'scaleX(1)':tc.transform, ps=pc.transform==='none'?'scaleY(1)':pc.transform, to=tc.opacity, po=pc.opacity;
@@ -68,7 +100,7 @@
   }
   function register(button){var held=false,down=false,suppressClick=false,timer;
     button.setAttribute('aria-expanded','false');button.addEventListener('pointerdown',function(e){if(e.button!==0)return;down=true;held=false;suppressClick=false;if(button.setPointerCapture)button.setPointerCapture(e.pointerId);timer=setTimeout(function(){if(!down)return;held=true;show(button);},500);});
-    function release(e){if(!down)return;down=false;clearTimeout(timer);if(held){suppressClick=true;if(e.type==='pointercancel')close(false);else if(recognition){try{recognition.stop();}catch(err){}}}if(e.type==='pointercancel')suppressClick=true;}
+    function release(e){if(!down)return;down=false;clearTimeout(timer);if(held){suppressClick=true;if(e.type==='pointercancel')close(false);else if(recognition){stopMeter();try{recognition.stop();}catch(err){}}}if(e.type==='pointercancel')suppressClick=true;}
     button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('click',function(){if(suppressClick){suppressClick=false;return;}show(button);});
   }
   register(home);register(fab);document.getElementById('voiceApprove').addEventListener('click',approve);document.getElementById('voiceCancel').addEventListener('click',function(){close(true);});

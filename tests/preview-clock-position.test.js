@@ -28,7 +28,7 @@ assert(!timer.includes('previewTimerDisplay') && !timer.includes('timerHourWheel
 assert.match(java,/stopwatchRow.setGravity\(Gravity.CENTER\)/);assert.match(java,/timerRow.setGravity\(Gravity.CENTER\)/);
 assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
 assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert(!html.includes('id="previewStopwatchDisplay"'));
-assert.match(java,/int navLeft=Math\.max\(0,Math\.round\(frameHorizontal\)-dp\(4\)\)/);assert.match(java,/button\.setPadding\(dp\(12\),dp\(12\),dp\(12\),dp\(12\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
+assert.match(java,/VoiceController\.floatingTranscriptVisibleLeft\(root,fab\)/);assert.match(java,/button\.setPadding\(dp\(12\),dp\(12\),dp\(12\),dp\(12\)\)/); assert.match(java,/new LinearLayout\.LayoutParams\(dp\(48\),dp\(48\)\)/);
 
 // CSS face-radius formula must agree with the native .43 dial-size radius.
 for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
@@ -39,5 +39,5 @@ for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
 }
 assert.match(java,/actionScroll\.setFillViewport\(true\)/); assert.match(java,/row\.setMinimumWidth\(dp\(200\)\)/);assert.match(java,/wheelScroll\.setFillViewport\(true\)/);
 const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert(!voice.includes("ui.softGradient(b,colors,18)"));assert.match(voice,/ui\.soft\(b,ui\.control,false,36\)/);assert.match(voice,/bg\.setCornerRadius\(12\*/);
-assert.match(html,/class="calendar-action-icon clock-cities-icon" aria-hidden="true"/);assert.match(html,/src="clock-nav-layout\.js\?v=3"/);
+assert.match(html,/class="calendar-action-icon clock-cities-icon" aria-hidden="true"/);assert.match(html,/src="clock-nav-layout\.js\?v=4"/);
 console.log('Clock placement: aligned navigation, circle panels, raised FAB and accessible time controls OK');

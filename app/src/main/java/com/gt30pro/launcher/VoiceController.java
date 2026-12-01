@@ -268,19 +268,24 @@ final class VoiceController {
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         panel.setBackground(new ClockSurfaceDrawable(density,ui.control,ui.dark,false,false,36));
         ImageButton yes=new ImageButton(a); yes.setImageResource(R.drawable.ic_calendar_save); yes.setColorFilter(ui.ink);
-        yes.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(yes,ui.control,false,36);
+        yes.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(yes,ui.dark?0xFF344A3A:0xFFCFDDD2,false,36);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
         panel.addView(yes,new LinearLayout.LayoutParams(size,size));
         ImageView wave=new ImageView(a); wave.setImageDrawable(new VoiceWaveDrawable(a)); wave.setColorFilter(ui.ink);
         wave.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
         LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.topMargin=gap; panel.addView(wave,mid);
         ImageButton no=new ImageButton(a); no.setImageResource(R.drawable.ic_calendar_cancel); no.setColorFilter(ui.ink);
-        no.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(no,ui.control,false,36);
+        no.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(no,ui.dark?0xFF513737:0xFFE1CFCF,false,36);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
         LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.topMargin=gap; panel.addView(no,bottom);
         panel.setVisibility(View.GONE); reviewPanels.put(panel,new WeakReference<>(anchor)); return panel;
     }
     private static void updateReviewPanels() {
+        BottomSwipeActivity foreground=active.get();
+        if(foreground!=null) {
+            View dock=foreground.findViewById(android.R.id.content).findViewWithTag("super_voice_dock");
+            if(dock!=null) dock.setVisibility(VoiceService.mode==VoiceCommands.COMBINED ? View.INVISIBLE : View.VISIBLE);
+        }
         BottomSwipeActivity owner=reviewOwner.get();
         for(View panel:reviewPanels.keySet()) {
             WeakReference<ImageButton> anchorRef=reviewPanels.get(panel); ImageButton anchor=anchorRef==null ? null : anchorRef.get();
@@ -321,6 +326,17 @@ final class VoiceController {
                 else finish.run();
             }
         }
+    }
+    // The same projected visible edge is used by the dock and clock tabs even
+    // while the transcript is GONE. All coordinates are relative to root.
+    static int floatingTranscriptVisibleLeft(FrameLayout root,View button) {
+        float density=root.getResources().getDisplayMetrics().density;
+        int[] bp=new int[2],rp=new int[2]; button.getLocationOnScreen(bp); root.getLocationOnScreen(rp);
+        int size=button.getWidth(), panelWidth=size+Math.round(8*density);
+        int right=bp[0]-rp[0]+(size-panelWidth)/2-Math.round(8*density);
+        float buttonInset=ClockShadowGeometry.inset(density,size,button.getHeight());
+        float textInset=ClockShadowGeometry.inset(density,Math.max(1,right),Math.max(1,size));
+        return VoicePanelGeometry.left(root.getWidth(),bp[0]-rp[0],size,buttonInset,textInset,right,Math.round(48*density))+Math.round(textInset);
     }
     static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
         TextView text=transcriptView(a); text.setElevation(8*a.getResources().getDisplayMetrics().density);

@@ -1,4 +1,4 @@
-// Exercise keyboard reordering across a six-column row, including persistence.
+// Exercise keyboard reordering across a seven-column row, including persistence.
 const vm=require('vm'), fs=require('fs'), assert=require('assert');
 const callbacks={},documentCallbacks={}, saved={};
 const items=Array.from({length:12},(_,i)=>({id:'item'+i,focus(){this.focused=true},closest(){return this}}));
@@ -9,9 +9,9 @@ const localStorage={getItem(){return null},setItem(key,value){saved[key]=value}}
 vm.runInNewContext(fs.readFileSync('preview/super-reorder.js','utf8'),{document,localStorage,window:{},setTimeout,clearTimeout,Event:class {}});
 const moved=items[0];let prevented=false;
 callbacks.keydown({altKey:true,key:'ArrowDown',target:moved,preventDefault(){prevented=true}});
-assert(prevented);assert.strictEqual(items.indexOf(moved),6);assert(moved.focused);assert.equal(JSON.parse(saved.gt30_super_order_v1)[6],'item0');
+assert(prevented);assert.strictEqual(items.indexOf(moved),7);assert(moved.focused);assert.equal(JSON.parse(saved.gt30_super_order_v1)[7],'item0');
 callbacks.keydown({altKey:true,key:'ArrowUp',target:moved,preventDefault(){}});assert.strictEqual(items.indexOf(moved),0);
 callbacks.keydown({altKey:true,key:'ArrowRight',target:moved,preventDefault(){}});assert.strictEqual(items.indexOf(moved),1);
 callbacks.keydown({altKey:false,key:'ArrowDown',target:moved,preventDefault(){throw new Error('unexpected')}});assert.strictEqual(items.indexOf(moved),1);
 delete Object.prototype.nextSibling;
-console.log('Super App keyboard reorder: six-column vertical moves, horizontal moves, focus and persistence OK');
+console.log('Super App keyboard reorder: seven-column vertical moves, horizontal moves, focus and persistence OK');

@@ -1,0 +1,16 @@
+from pathlib import Path
+root=Path('app/src/main/java/com/gt30pro/launcher')
+superapp=(root/'SuperAppActivity.java').read_text(); voice=(root/'VoiceController.java').read_text(); service=(root/'VoiceService.java').read_text(); wave=(root/'VoiceWaveLogic.java').read_text(); clock=(root/'ClockActivity.java').read_text()
+html=Path('preview/index.html').read_text(); js=Path('preview/voice-preview.js').read_text(); xml=Path('app/src/main/res/layout/item_app.xml').read_text()
+assert 'VoiceController.floatingTranscriptVisibleLeft(root,fab)' in clock and 'VoiceController.floatingTranscriptVisibleLeft(root,fab)' in superapp
+for token in ('super_voice_dock','R.drawable.ic_notes_star','R.drawable.ic_notes_grid','R.drawable.ic_module_settings','AppDrawerActivity.class','android.provider.Settings.ACTION_SETTINGS','ActivityNotFoundException','setHorizontalScrollBarEnabled(false)'):
+ assert token in superapp,token
+assert 'super_voice_dock' in voice and 'View.INVISIBLE' in voice
+assert '0xFF344A3A:0xFFCFDDD2' in voice and '0xFF513737:0xFFE1CFCF' in voice
+assert 'onRmsChanged(float rms)' in service and 'VoiceController.voiceLevel(rms)' in service and 'handler.postDelayed(resetRms,350)' in service
+assert 'rms<=1.5f' in wave and 'return REST.clone()' in wave
+assert 'getUserMedia({audio:true})' in js and 'getFloatTimeDomainData' in js and 'getTracks()' in js and 't.stop()' in js
+assert 'animation:voice-wave-demo' not in html.split('.voice-review-wave i{',1)[1].split('}',1)[0]
+assert 'ImageView.ScaleType.FIT_XY' in superapp and 'android:scaleType="fitXY"' in xml
+assert Path('ICON_GUIDELINES.md').exists()
+print('Native/preview dock, voice levels, palette and square app-icon rules wired')

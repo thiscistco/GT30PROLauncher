@@ -312,13 +312,17 @@
   .voice-review button{cursor:pointer;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa}.voice-review button:active{box-shadow:inset 2px 2px 4px #5e60647a,inset -2px -2px 4px #ffffffe0}
   .voice-review button:focus-visible,.voice-review-text:focus-visible{outline:1px solid #9f3d12;outline-offset:2px}
   .voice-review svg{width:5mm;height:5mm;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-  .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;animation:voice-wave-demo .8s ease-in-out infinite alternate;transform-origin:center}
-  .voice-review-wave i:nth-child(1){clip-path:inset(0 80% 0 0);animation-delay:-.1s}.voice-review-wave i:nth-child(2){clip-path:inset(0 60% 0 20%);animation-delay:-.3s}.voice-review-wave i:nth-child(3){clip-path:inset(0 40% 0 40%);animation-delay:-.5s}.voice-review-wave i:nth-child(4){clip-path:inset(0 20% 0 60%);animation-delay:-.2s}.voice-review-wave i:nth-child(5){clip-path:inset(0 0 0 80%);animation-delay:-.4s}
+  .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;transform-origin:center}
+  .voice-review-wave i:nth-child(1){clip-path:inset(0 80% 0 0)}.voice-review-wave i:nth-child(2){clip-path:inset(0 60% 0 20%)}.voice-review-wave i:nth-child(3){clip-path:inset(0 40% 0 40%)}.voice-review-wave i:nth-child(4){clip-path:inset(0 20% 0 60%)}.voice-review-wave i:nth-child(5){clip-path:inset(0 0 0 80%)}
   .voice-review-text{transform-origin:right center;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
   .screen:has([data-theme="dark"]:not([hidden])) :is(.voice-review,.voice-review button,.voice-review-wave,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
   .screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave{box-shadow:none}.screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave i{background:#f7f3e8}
-  @media(prefers-reduced-motion:reduce){.voice-review-wave i{animation:none}}
+  .screen #voiceApprove { background:#cfddd2; color:#243b2c; }
+  .screen #voiceCancel { background:#e1cfcf; color:#49302f; }
+  .screen:has([data-theme="dark"]:not([hidden])) #voiceApprove { background:#344a3a; color:#f7f3e8; }
+  .screen:has([data-theme="dark"]:not([hidden])) #voiceCancel { background:#513737; color:#f7f3e8; }
+  @media(prefers-reduced-motion:reduce){.voice-review-wave i{transform:none !important}}
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
   .super-weather svg { width:min(60%, 8mm); height:min(60%, 8mm); top:50%; left:50%; transform:translate(-50%,-50%); }
@@ -374,6 +378,18 @@
   .super-settings-icon { display:block; width:3.81mm; height:3.81mm; background:currentColor; mask:url('assets/module-settings.svg?v=1') center/contain no-repeat; -webkit-mask:url('assets/module-settings.svg?v=1') center/contain no-repeat; }
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
+  .super-dock { --app-control:#e5e5e5; --app-text:#242424; --soft-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; --soft-inset:inset 2px 2px 4px #5e60647a, inset -2px -2px 4px #ffffffe0; position:absolute; z-index:12; left:calc(3mm + 10px); right:calc(3mm + 10px + 10mm + 8px); bottom:calc(3mm + 10px); padding:1mm; box-sizing:border-box; display:none; overflow-x:auto; scrollbar-width:thin; }
+  .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview,#previewSettings):not([hidden]))) .super-dock { display:block; }
+  .screen.voice-control-open .super-dock { visibility:hidden; pointer-events:none; }
+  .screen:has(#superPage[data-theme="dark"]:not([hidden])) .super-dock { --app-control:#1e1b16; --app-text:#f7f3e8; --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
+  .super-dock-row { display:flex; gap:.48mm; width:max-content; padding:1mm; border-radius:3mm; background:var(--app-control); box-shadow:var(--soft-raised); }
+  .super-dock button { flex:none; width:8.89mm; height:8.89mm; padding:2.2mm; border:0; border-radius:2.5mm; background:var(--app-control); color:var(--app-text); box-shadow:var(--soft-raised); cursor:pointer; }
+  .super-dock button[aria-pressed="true"],.super-dock button:active { box-shadow:var(--soft-inset); }
+  .super-dock button:focus-visible { outline:2px solid var(--app-text); }
+  .super-dock button span { display:block; width:100%; height:100%; background:currentColor; mask-position:center; mask-size:contain; mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; }
+  .super-dock-star { mask-image:url('assets/notes-star.svg'); -webkit-mask-image:url('assets/notes-star.svg'); }
+  .super-dock-grid { mask-image:url('assets/notes-grid.svg'); -webkit-mask-image:url('assets/notes-grid.svg'); }
+  .super-dock-settings { mask-image:url('assets/module-settings.svg'); -webkit-mask-image:url('assets/module-settings.svg'); }
   .super-grid[hidden] { display:none; }
   .super-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 7); container-type:inline-size; margin-top: 5mm; margin-left:-.5mm; margin-right:.5mm; }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
@@ -392,7 +408,7 @@
   .super-page:not(:has(#previewSettings:not([hidden]))) { touch-action:none; }
   .super-icon-button { width: 100%; height: 12mm; display: grid; place-items: center;
     border: 0; border-radius: 3mm; background: transparent; color: #fff; cursor: pointer; }
-  .super-icon-button img { display:block; width:min(60%, 8mm); height:auto; aspect-ratio:1; }
+  .super-icon-button img { display:block; width:min(60%, 8mm); height:min(60%, 8mm); object-fit:fill; aspect-ratio:1; }
   .super-icon-button:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
   .clock-led { cursor: pointer; }
   .clock-led::before {
@@ -1198,6 +1214,7 @@
               <div class="wallpaper" id="wallpaper"></div>
               <canvas class="amber-glow" id="amberGlow" aria-hidden="true"></canvas>
               <canvas class="path-draw" id="pathDraw" aria-label="Area menggambar jalur animasi" hidden></canvas>
+              <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App"><span class="super-dock-star" aria-hidden="true"></span></button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi"><span class="super-dock-grid" aria-hidden="true"></span></button><button id="dockDeviceSettings" type="button" aria-label="Pengaturan perangkat" title="Pengaturan perangkat"><span class="super-dock-settings" aria-hidden="true"></span></button></div></nav>
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
@@ -1565,7 +1582,7 @@
     function settingsHeader(open) { document.getElementById('superStar').hidden=open; document.getElementById('superSearchField').hidden=open; document.getElementById('settingsTitle').hidden=!open; }
     function closeSettings() { settingsHeader(false); previewSettings.hidden=true; superGrid.hidden=false; superAddApp.hidden=false; settingsOrigin.hidden=false; settingsOrigin.focus(); }
     var drawerPage = document.getElementById('drawerPage');
-    var drawerBack = document.getElementById('drawerBack');
+    var drawerBack = document.getElementById('drawerBack'), drawerReturnToSuper=false, systemReturnToSuper=false;
     var homeTab = document.getElementById('tabHome');
     var superTab = document.getElementById('tabSuper');
     var clockOrigin = clockLed;
@@ -1575,6 +1592,7 @@
       farm.hidden = true; farm.parentElement.classList.remove('farm-mode');
       farmTab.classList.remove('active'); farmTab.setAttribute('aria-pressed', 'false');
       notesPage.hidden = true;
+      drawerReturnToSuper=false; systemReturnToSuper=false;
       systemPanel.hidden = true;
       settingsHeader(false); previewSettings.hidden = true; superGrid.hidden = false; superAddApp.hidden=false; settingsOrigin.hidden=false; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false');
       page.hidden = true;
@@ -1619,13 +1637,16 @@
     clockLed.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openClock(clockLed); }
     });
-    function openDrawer() {
-      setTab(false); drawerPage.hidden = false; drawerBack.focus();
+    function openDrawer(fromSuper) {
+      if(!setTab(false)) return; drawerReturnToSuper=fromSuper===true; drawerPage.hidden = false; drawerBack.focus();
     }
+    document.getElementById('dockSuper').addEventListener('click',function(){superGrid.scrollIntoView({block:'nearest'}); document.getElementById('superSearch').value=''; document.getElementById('superSearch').dispatchEvent(new Event('input'));});
+    document.getElementById('dockDrawer').addEventListener('click',function(){openDrawer(true);});
+    document.getElementById('dockDeviceSettings').addEventListener('click',function(){if(!setTab(false))return; systemReturnToSuper=true;systemPanelTitle.textContent='Pengaturan perangkat · simulasi';systemPanelNote.textContent='Browser tidak dapat membuka pengaturan perangkat. Di Android tombol ini membuka pengaturan sistem.';systemPanel.hidden=false;systemPanelBack.focus();});
     function goBack() {
       if (!document.getElementById('farmEditor').hidden) { setTab(false); homeTab.focus(); return; }
-      if (!systemPanel.hidden) { systemPanel.hidden=true; homeTab.focus(); return; }
-      if (!drawerPage.hidden) { drawerPage.hidden = true; homeTab.focus(); return; }
+      if (!systemPanel.hidden) { systemPanel.hidden=true; if(systemReturnToSuper){systemReturnToSuper=false;setTab(true);document.getElementById('dockDeviceSettings').focus();}else homeTab.focus(); return; }
+      if (!drawerPage.hidden) { drawerPage.hidden = true; if(drawerReturnToSuper){drawerReturnToSuper=false;setTab(true);document.getElementById('dockDrawer').focus();}else homeTab.focus(); return; }
       if (!calendarPage.hidden) { if (window.calendarGoBack && window.calendarGoBack()) return; calendarPage.hidden = true; calendarReturn.focus(); return; }
       if (!notesPage.hidden) { if (window.notesGoBack && window.notesGoBack()) return; notesPage.hidden=true; notesOrigin.focus(); return; }
       if (!timetablePage.hidden) { if (window.timetableCloseEditor && window.timetableCloseEditor()) return; timetablePage.hidden=true; timetableOrigin.focus(); return; }
@@ -2173,8 +2194,8 @@
 <script src="super-search.js?v=1"></script>
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
-<script src="clock-nav-layout.js?v=3"></script>
-<script src="voice-preview.js?v=7"></script>
+<script src="clock-nav-layout.js?v=4"></script>
+<script src="voice-preview.js?v=8"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

@@ -43,7 +43,7 @@ assert.match(grid,/margin-left:-\.5mm; margin-right:\.5mm/);
 assert.match(java,/float offset=backInset-cellInset/);
 assert.match(java,/grid.setTranslationX\(offset\)/);
 assert.match(html, /#superPage :is\(\.super-icon-button,\.super-weather\) \{[^}]*width:min\(7\.62mm, calc\(100% - 1mm\)\); height:auto; min-width:0; min-height:0; aspect-ratio:1;[^}]*border-radius:25%/);
-assert.match(html, /\.super-icon-button img \{[^}]*width:min\(60%, 8mm\); height:auto; aspect-ratio:1/);
+assert.match(html, /\.super-icon-button img \{[^}]*width:min\(60%, 8mm\); height:min\(60%, 8mm\); object-fit:fill; aspect-ratio:1/);
 assert.match(java, /Math\.round\(plateWidth\*\.25f\)/);
 assert.match(java, /child\.setPadding\(pad,pad,pad\+extra,pad\+extra\)/);
 const weather=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/WeatherView.java','utf8');
