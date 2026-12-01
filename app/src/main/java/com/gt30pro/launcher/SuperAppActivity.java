@@ -29,7 +29,7 @@ public class SuperAppActivity extends PageSwipeActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_super_app);
-        ui = new AppUi(this); ui.window(this);
+        ui = new AppUi(this,true); ui.window(this);
 
         View root = findViewById(R.id.root);
         root.setBackgroundColor(ui.canvas);

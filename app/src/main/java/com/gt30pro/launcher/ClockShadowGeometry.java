@@ -12,5 +12,11 @@ final class ClockShadowGeometry {
         float limit=(inset-raisedOffset(inset)-1.5f)/1.73205f;
         return Math.max(0f,Math.min(inset*.25f,limit));
     }
+    // Refined pilot surfaces use the same bounds, with a slightly longer, softer shadow.
+    static float refinedOffset(float inset) { return Math.max(0f,inset*.20f); }
+    static float refinedBlur(float inset) {
+        float limit=(inset-refinedOffset(inset)-1.5f)/1.73205f;
+        return Math.max(0f,Math.min(inset*.45f,limit));
+    }
     static float raisedOffset(float inset) { return Math.max(0f,inset*.125f); }
 }

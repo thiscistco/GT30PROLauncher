@@ -28,6 +28,10 @@ sampai pilihan baru disimpan. Tombol tambah Alarm/Timer, pilihan kota, dan reset
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Uji gaya Super App dan Cuaca v0.1.307
+
+Super App dan Cuaca mencoba neumorphism yang lebih mudah dibaca: permukaan lebih jelas, bayangan terang dan gelap yang lebih kuat, serta tombol cekung saat ditekan atau aktif. Tema gelap memakai abu-abu arang, sedangkan tema terang tetap netral; font dan ikon dot-matrix tidak diganti. Data cuaca contoh di preview tetap hanya simulasi. Halaman lain belum dialihkan ke gaya ini; tombol suara tetap terpisah.
+
 ## Pengurutan dan pintasan Super App v0.1.299
 
 Tombol daftar di header memilih **Abjad** atau **Favorit · paling sering dibuka**; nilai yang sama diurutkan abjad. Hitungan bersifat lokal, hanya berdasarkan pembukaan melalui launcher ini (termasuk modul bawaan dan aplikasi yang dibuka lewat laci atau pintasan), bukan riwayat penggunaan perangkat. Pilihan urutan dan hitungan bertahan setelah aplikasi ditutup. Mengatur ulang hitungan di App Drawer juga mengatur ulang frekuensi Super App.

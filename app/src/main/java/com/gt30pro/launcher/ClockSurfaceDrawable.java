@@ -17,7 +17,7 @@ final class ClockSurfaceDrawable extends Drawable {
     private final int color;
     private final float cornerDp;
     private final int[] gradient;
-    private final boolean dark, recessed, outline;
+    private final boolean dark, recessed, outline, refined;
     private int alpha=255;
     private ColorFilter filter;
     ClockSurfaceDrawable(float density,int color,boolean dark,boolean recessed,boolean outline) {
@@ -27,7 +27,10 @@ final class ClockSurfaceDrawable extends Drawable {
         this(density,color,dark,recessed,outline,cornerDp,null);
     }
     ClockSurfaceDrawable(float density,int color,boolean dark,boolean recessed,boolean outline,float cornerDp,int[] gradient) {
-        this.density=density; this.color=color; this.dark=dark; this.recessed=recessed; this.outline=outline; this.cornerDp=cornerDp; this.gradient=gradient;
+        this(density,color,dark,recessed,outline,cornerDp,gradient,false);
+    }
+    ClockSurfaceDrawable(float density,int color,boolean dark,boolean recessed,boolean outline,float cornerDp,int[] gradient,boolean refined) {
+        this.density=density; this.color=color; this.dark=dark; this.recessed=recessed; this.outline=outline; this.cornerDp=cornerDp; this.gradient=gradient; this.refined=refined;
     }
     @Override public void draw(Canvas canvas) {
         RectF area=new RectF(getBounds());
@@ -38,26 +41,27 @@ final class ClockSurfaceDrawable extends Drawable {
         // radii (e.g. the circular voice button) retain their intended shape.
         float rx=cornerDp==12f ? SoftCornerGeometry.radius(area.width(),density) : Math.min(cornerDp*density,area.width()/2f);
         float ry=cornerDp==12f ? SoftCornerGeometry.radius(area.height(),density) : Math.min(cornerDp*density,area.height()/2f);
-        drawPlate(canvas,area,rx,ry,color,dark,recessed,density,outline,filter,gradient,inset);
+        drawPlate(canvas,area,rx,ry,color,dark,recessed,density,outline,filter,gradient,inset,refined);
         canvas.restoreToCount(save);
     }
     static void drawPlate(Canvas canvas,RectF area,float radius,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter) {
-        drawPlate(canvas,area,radius,radius,color,dark,recessed,density,outline,filter,null,-1);
+        drawPlate(canvas,area,radius,radius,color,dark,recessed,density,outline,filter,null,-1,false);
     }
     static void drawProportionalPlate(Canvas canvas,RectF area,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter) {
-        drawPlate(canvas,area,SoftCornerGeometry.radius(area.width(),density),SoftCornerGeometry.radius(area.height(),density),color,dark,recessed,density,outline,filter,null,-1);
+        drawPlate(canvas,area,SoftCornerGeometry.radius(area.width(),density),SoftCornerGeometry.radius(area.height(),density),color,dark,recessed,density,outline,filter,null,-1,false);
     }
-    private static void drawPlate(Canvas canvas,RectF area,float radiusX,float radiusY,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter,int[] gradient,float shadowInset) {
+    private static void drawPlate(Canvas canvas,RectF area,float radiusX,float radiusY,int color,boolean dark,boolean recessed,float density,boolean outline,ColorFilter filter,int[] gradient,float shadowInset,boolean refined) {
         if(area.width()<=0 || area.height()<=0) return;
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG); p.setColorFilter(filter);
         // A subtle same-hue gradient gives a raised plate depth without a second layer.
         int[] fill=gradient;
-        if(fill==null && !recessed && shadowInset>=0) fill=new int[]{mix(color,Color.WHITE,dark?.07f:.32f),mix(color,Color.BLACK,dark?.20f:.055f)};
+        if(fill==null && !recessed && shadowInset>=0) fill=new int[]{mix(color,Color.WHITE,refined?(dark?.12f:.40f):(dark?.07f:.32f)),mix(color,Color.BLACK,refined?(dark?.12f:.035f):(dark?.20f:.055f))};
         if(fill!=null) p.setShader(new LinearGradient(area.left,area.top,area.right,area.bottom,fill,null,Shader.TileMode.CLAMP));
-        float blur=!recessed && shadowInset>=0 ? ClockShadowGeometry.raisedBlur(shadowInset) : Math.max(1f,3f*density);
-        float offset=!recessed && shadowInset>=0 ? ClockShadowGeometry.raisedOffset(shadowInset) : 1.6f*density;
+        float blur=!recessed && shadowInset>=0 ? (refined ? ClockShadowGeometry.refinedBlur(shadowInset) : ClockShadowGeometry.raisedBlur(shadowInset)) : Math.max(1f,(refined?3.5f:3f)*density);
+        float offset=!recessed && shadowInset>=0 ? (refined ? ClockShadowGeometry.refinedOffset(shadowInset) : ClockShadowGeometry.raisedOffset(shadowInset)) : (refined?2.2f:1.6f)*density;
         int light=dark ? (!recessed && shadowInset>=0 ? 0x885F5F5F : 0x664F4F4F) : (!recessed && shadowInset>=0 ? 0xE6FFFFFF : 0xCCFFFFFF);
         int shadow=dark ? 0xCC000000 : (!recessed && shadowInset>=0 ? 0xAA5E6064 : 0x805E6064);
+        if(refined) { light=dark ? 0xA66B7482 : 0xFFFFFFFF; shadow=dark ? 0xF0000000 : 0xA655606F; }
         if (!recessed) {
             p.setColor(color); p.setShadowLayer(blur,-offset,-offset,light); canvas.drawRoundRect(area,radiusX,radiusY,p);
             p.setShadowLayer(blur,offset,offset,shadow); canvas.drawRoundRect(area,radiusX,radiusY,p);
@@ -74,7 +78,7 @@ final class ClockSurfaceDrawable extends Drawable {
             p.clearShadowLayer(); canvas.restoreToCount(save);
         }
         if(outline) {
-            p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f,density)); p.setColor(dark ? Color.WHITE : 0xFFB8B8B8);
+            p.setShader(null); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f,density)); p.setColor(refined ? (dark ? 0xFF535B66 : 0xFFC3C7CC) : (dark ? Color.WHITE : 0xFFB8B8B8));
             canvas.drawRoundRect(area,radiusX,radiusY,p);
         }
     }

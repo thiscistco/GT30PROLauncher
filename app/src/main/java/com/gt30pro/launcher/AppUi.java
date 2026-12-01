@@ -17,20 +17,31 @@ import android.widget.TextView;
 /** Shared visual language for launcher-owned applications, based on Calendar. */
 final class AppUi {
     final boolean dark;
-    private final boolean preserveFarmStyle;
+    private final boolean preserveFarmStyle, refined;
     final int canvas, card, ink, muted, control, border, selected, selectedText, event, accent, red;
     final String choice;
-    AppUi(Context context) {
+    AppUi(Context context) { this(context,false); }
+    AppUi(Context context, boolean refined) {
+        this.refined=refined;
         preserveFarmStyle = context instanceof FarmEditorActivity;
         choice = context.getSharedPreferences("calendar_appearance", Context.MODE_PRIVATE).getString("theme", "system");
         dark = "dark".equals(choice) || (!"light".equals(choice) &&
                 (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
-        canvas = dark ? 0xFF000000 : 0xFFE5E5E5;
-        card = dark ? 0xFF10100E : 0xFFE5E5E5;
-        ink = dark ? 0xFFF7F3E8 : 0xFF242424;
-        muted = dark ? 0xFFC6BEB0 : 0xFF555555;
-        control = dark ? 0xFF1E1B16 : 0xFFE5E5E5;
-        border = dark ? 0xFF665342 : 0xFFB8B8B8;
+        if (refined) {
+            canvas = dark ? 0xFF292D32 : 0xFFE5E5E5;
+            card = dark ? 0xFF30353C : 0xFFE9EAEC;
+            ink = dark ? 0xFFF5F6F8 : 0xFF20242B;
+            muted = dark ? 0xFFD4D7DD : 0xFF484D55;
+            control = dark ? 0xFF30353C : 0xFFE9EAEC;
+            border = dark ? 0xFF535B66 : 0xFFC3C7CC;
+        } else {
+            canvas = dark ? 0xFF000000 : 0xFFE5E5E5;
+            card = dark ? 0xFF10100E : 0xFFE5E5E5;
+            ink = dark ? 0xFFF7F3E8 : 0xFF242424;
+            muted = dark ? 0xFFC6BEB0 : 0xFF555555;
+            control = dark ? 0xFF1E1B16 : 0xFFE5E5E5;
+            border = dark ? 0xFF665342 : 0xFFB8B8B8;
+        }
         selected = dark ? 0xFFFFB000 : 0xFF9F3D12;
         selectedText = dark ? 0xFF1C1200 : Color.WHITE;
         event = dark ? 0xFF181510 : 0xFFE5E5E5;
@@ -53,17 +64,31 @@ final class AppUi {
         boolean buttonPlate = !preserveFarmStyle && !(view instanceof android.widget.EditText) &&
                 (view.isClickable() || view.isDuplicateParentStateEnabled() || view instanceof ImageView || view instanceof TextView);
         boolean outline = !buttonPlate;
-        states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient));
-        if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},focusSurface(view,color,true,cornerDp,gradient,outline));
-        if(button) states.addState(new int[]{android.R.attr.state_focused},focusSurface(view,color,recessed,cornerDp,gradient,outline));
-        states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient));
-        states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient));
+        if(refined) {
+            states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true));
+            if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},refinedFocusSurface(view,color,true,cornerDp,gradient,outline));
+            if(button) states.addState(new int[]{android.R.attr.state_focused},refinedFocusSurface(view,color,recessed,cornerDp,gradient,outline));
+            states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true));
+            states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true));
+        } else {
+            states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient));
+            if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},focusSurface(view,color,true,cornerDp,gradient,outline));
+            if(button) states.addState(new int[]{android.R.attr.state_focused},focusSurface(view,color,recessed,cornerDp,gradient,outline));
+            states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient));
+            states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient));
+        }
         if(button) {
             // Avoid a second platform elevation/foreground plate around the soft drawable.
             view.setStateListAnimator(null); view.setElevation(0f); view.setTranslationZ(0f);
             view.setBackgroundTintList(null); view.setForeground(null);
         }
         view.setLayerType(View.LAYER_TYPE_SOFTWARE,null); view.setBackground(states);
+    }
+    private android.graphics.drawable.Drawable refinedFocusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient,boolean outline) {
+        float density=view.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.Drawable ring=new SoftFocusDrawable(ink,Math.max(1,Math.round(2*density)),density);
+        android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true),ring});
+        int inset=Math.round(4*density); layers.setLayerInset(1,inset,inset,inset,inset); return layers;
     }
     private android.graphics.drawable.Drawable focusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient,boolean outline) {
         float density=view.getResources().getDisplayMetrics().density;
