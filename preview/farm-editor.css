@@ -1,8 +1,8 @@
 /* Blank editor shell. Game content is intentionally absent. */
 .wrap.farm-mode > :not(header):not(#farmEditor) { display:none !important; }
 .farm-editor[hidden] { display:none !important; }
-.farm-editor { box-sizing:border-box; width:min(1160px,100%); margin:0 auto; padding:24px 16px; background:#e5e5e5; border:1px solid #ffffff95; border-radius:20px; box-shadow:0 24px 70px #0009; }
-.farm-editor[data-theme="dark"] { background:#191919; border-color:#50504c; }
+.farm-editor, .stage { box-sizing:border-box; width:min(1160px,100%); margin:0 auto; padding:24px 16px; background:#e5e5e5; border:1px solid #ffffff95; border-radius:20px; box-shadow:0 24px 70px #0009; }
+.farm-editor[data-theme="dark"], body:has(#farmEditor[data-theme="dark"]) .stage { background:#191919; border-color:#50504c; }
 .farm-shell { width:min(75.8mm,100%); aspect-ratio:75.8/163.7; margin:0 auto; }
 .farm-shell .farm-phone { position:relative; width:100%; height:100%; border-radius:min(10.5mm,13.85%); background:linear-gradient(152deg,#33373d 0%,#1b1e22 26%,#111316 62%,#1d2126 100%); box-shadow:inset 0 0 0 .3mm #ffffff1a,inset 0 0 0 1mm #0009,0 34px 70px #0009,0 8px 22px #0007; }
 .farm-shell .farm-phone-screen { position:absolute; left:3.2322%; right:3.2322%; top:1.8326%; bottom:1.8326%; border-radius:min(8.4mm,11.85%); overflow:hidden; background:#e5e5e5; box-shadow:inset 0 0 0 .25mm #000d; z-index:2; }
@@ -16,4 +16,4 @@
 .farm-reset-error { color:#a32626; font:600 12px/1.5 system-ui,sans-serif; margin:18px auto 0; max-width:75.8mm; }
 .farm-reset-error[hidden] { display:none; }
 #tabFarmEditor .nav-game-editor { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/editor-game.svg?v=2') center/contain no-repeat; -webkit-mask:url('assets/editor-game.svg?v=2') center/contain no-repeat; vertical-align:middle; }
-@media(max-width:520px) { .wrap.farm-mode { padding-left:0; padding-right:0; } .farm-editor { padding:16px 8px; } }
+@media(max-width:520px) { .wrap.farm-mode { padding-left:0; padding-right:0; } .farm-editor, .stage { padding:16px 8px; } }

@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>GT30 PRO Launcher — Preview</title>
-<link rel="stylesheet" href="farm-editor.css?v=7">
+<link rel="stylesheet" href="farm-editor.css?v=8">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { min-height: 100%; }
@@ -96,7 +96,7 @@
     justify-content: center;
     gap: clamp(22px, 4vw, 52px);
     flex-wrap: wrap;
-    width: 100%;
+    width: min(1160px, 100%);
   }
 
   /* ===== SKALA NYATA 1:1 (satuan CSS mm — 1mm = 3,7795 px @96dpi) ===== */
@@ -104,6 +104,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    max-width:100%;
     gap: 10px;
     transition: transform .25s ease;
   }
@@ -1192,6 +1193,9 @@
     align-items: center;
     gap: 5px;
     margin-top: 6px;
+    width:min(100mm,100%);
+    overflow-x:auto;
+    align-items:flex-start;
   }
   .ruler-title {
     font-size: 10px;
@@ -1222,6 +1226,11 @@
   .ruler-labels span { width: 10mm; text-align: left; transform: translateX(-2px); }
   .ruler-labels span:last-child { transform: translateX(-100%); text-align: right; }
 
+  /* Keep the preview's controls legible on the same panel used by Game. */
+  .stage .voice-preview-note, .stage .ruler-title, .stage .ruler-labels { color:#3d434c; }
+  .stage .ruler { border-color:#76500a; background-image:repeating-linear-gradient(90deg,#76500a 0 .22mm,transparent .22mm 5mm),repeating-linear-gradient(90deg,#957334 0 .18mm,transparent .18mm 1mm); }
+  body:has(#farmEditor[data-theme="dark"]) .stage .voice-preview-note, body:has(#farmEditor[data-theme="dark"]) .stage .ruler-title, body:has(#farmEditor[data-theme="dark"]) .stage .ruler-labels { color:#d4d7dd; }
+  body:has(#farmEditor[data-theme="dark"]) .stage .ruler { border-color:#e4b564; background-image:repeating-linear-gradient(90deg,#e4b564 0 .22mm,transparent .22mm 5mm),repeating-linear-gradient(90deg,#b68b4e 0 .18mm,transparent .18mm 1mm); }
 </style>
 </head>
 <body>

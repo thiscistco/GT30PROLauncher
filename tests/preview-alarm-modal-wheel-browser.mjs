@@ -44,7 +44,7 @@ try {
   await page.click('.alarm-card-days');await page.click('#previewAlarmInfoClose');assert(await page.$eval('#previewAlarmInfoOverlay',e=>e.hidden));
   // The floating voice button is also outside the info and must dismiss it,
   // not start a different action while the overlay is open.
-  await page.click('.alarm-card-days');const voice=await page.$eval('#appVoiceFab',e=>{let r=e.getBoundingClientRect();return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2}});await page.mouse.click(voice.x,voice.y);assert(await page.$eval('#previewAlarmInfoOverlay',e=>e.hidden));
+  await page.click('.alarm-card-days');await page.$eval('#appVoiceFab',e=>e.scrollIntoView({block:'nearest'}));const voice=await page.$eval('#appVoiceFab',e=>{let r=e.getBoundingClientRect();return {x:(r.left+r.right)/2,y:(r.top+r.bottom)/2}});await page.mouse.click(voice.x,voice.y);assert(await page.$eval('#previewAlarmInfoOverlay',e=>e.hidden));
   await page.click('.alarm-delete');assert.equal(await page.$$('.alarm-card').then(x=>x.length),1);assert(!await page.$eval('#previewAlarmConfirmOverlay',e=>e.hidden));
   await page.click('#previewAlarmDeleteCancel');assert.equal(await page.$$('.alarm-card').then(x=>x.length),1,'cancel keeps alarm');
   await page.click('.alarm-delete');await page.keyboard.press('Escape');assert.equal(await page.$$('.alarm-card').then(x=>x.length),1,'escape cancels delete');

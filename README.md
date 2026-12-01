@@ -28,6 +28,8 @@ sampai pilihan baru disimpan. Tombol tambah Alarm/Timer, pilihan kota, dan reset
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
+
 ## Uji gaya Super App dan Cuaca v0.1.307
 
 Super App dan Cuaca mencoba neumorphism yang lebih mudah dibaca: permukaan lebih jelas, bayangan terang dan gelap yang lebih kuat, serta tombol cekung saat ditekan atau aktif. Tema gelap memakai abu-abu arang, sedangkan tema terang tetap netral; font dan ikon dot-matrix tidak diganti. Data cuaca contoh di preview tetap hanya simulasi. Halaman lain belum dialihkan ke gaya ini; tombol suara tetap terpisah.
