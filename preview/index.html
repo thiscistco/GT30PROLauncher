@@ -599,6 +599,8 @@
   .calendar-weekday { color:var(--cal-text); font-size:2.4mm; font-weight:900; font-variation-settings:'wght' 900; }
   .calendar-weekday.weekend, .calendar-day.weekend, .calendar-day.holiday { color:var(--cal-weekend); }
   .calendar-day.selected.weekend, .calendar-day.selected.holiday { color:var(--cal-weekend); }
+  /* Holiday red takes priority; observances otherwise override weekend red. */
+  .calendar-day.marker-observance:not(.holiday) { color:var(--cal-observe-date); }
   .calendar-agenda-head { border-color:var(--cal-border); }
   .calendar-kicker, .calendar-legend, .calendar-page .clock-muted { color:var(--cal-muted); }
   .calendar-page .calendar-holiday-detail { color:var(--cal-observe); }
@@ -648,19 +650,12 @@
   .calendar-icon-button[aria-expanded="true"] .calendar-expand-icon { transform:rotate(180deg); }
   .calendar-nav { justify-content:space-between; }
   .calendar-expand-row { display:flex; justify-content:center; }
-  .calendar-page { --cal-event-ring:#9f3d12; --cal-observe-ring:#927000; --cal-today:#d4d4d4; }
-  .calendar-page[data-theme="dark"] { --cal-event-ring:#ffb000; --cal-observe-ring:#ffd335; --cal-today:#10100e; }
+  .calendar-page { --cal-event-ring:#9f3d12; --cal-observe-date:#735700; --cal-today:#d4d4d4; }
+  .calendar-page[data-theme="dark"] { --cal-event-ring:#ffb000; --cal-observe-date:#ffd335; --cal-today:#10100e; }
   .calendar-day, .calendar-day.today, .calendar-day.selected { isolation:isolate; background:transparent; border:0; border-radius:0; }
   .calendar-day::before { content:''; position:absolute; z-index:-1; width:6.4mm; height:6.4mm; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:30%; background:var(--cal-day); }
   .calendar-day.today::before { background:var(--cal-today); }
-  .calendar-day { --ring-h:var(--cal-weekend); --ring-o:var(--cal-observe-ring); --ring-e:var(--cal-event-ring); }
-  .calendar-day.marker-holiday::before { --day-ring:inset 0 0 0 .32mm var(--ring-h); }
-  .calendar-day.marker-observance::before { --day-ring:inset 0 0 0 .32mm var(--ring-o); }
-  .calendar-day.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-e); }
-  .calendar-day.marker-holiday.marker-observance::before { --day-ring:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-o); }
-  .calendar-day.marker-holiday.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-e); }
-  .calendar-day.marker-observance.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-o), inset 0 0 0 .64mm var(--ring-e); }
-  .calendar-day.marker-holiday.marker-observance.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--ring-h), inset 0 0 0 .64mm var(--ring-o), inset 0 0 0 .96mm var(--ring-e); }
+  .calendar-day.marker-event::before { --day-ring:inset 0 0 0 .32mm var(--cal-event-ring); }
   .date-led:focus-visible { outline: 1px solid #ffc477; outline-offset: 3px; }
   .clock-display { font-size: 6.5mm; text-align: center; margin: 4mm 0; color: #ffd49d; }
   .timer-inputs { display: flex; gap: 1mm; margin-bottom: 3mm; }
@@ -1404,7 +1399,7 @@
                 <div id="calendarInfoOverlay" class="calendar-info-overlay" hidden>
                   <section class="calendar-info-box" role="dialog" aria-modal="true" aria-labelledby="calendarInfoTitle">
                     <div class="calendar-info-heading"><h3 id="calendarInfoTitle">Keterangan</h3><button class="calendar-icon-button" id="calendarInfoClose" type="button" aria-label="Tutup keterangan" title="Tutup"><span class="calendar-action-icon calendar-cancel-icon" aria-hidden="true"></span></button></div>
-                    <div class="calendar-info-scroll"><p class="calendar-legend">Garis merah: libur nasional · kuning: peringatan · jingga: acara. Beberapa garis berarti beberapa penanda.</p>
+                    <div class="calendar-info-scroll"><p class="calendar-legend">Tanggal merah: libur nasional dan akhir pekan · kuning: peringatan · garis jingga: acara. Jika libur nasional dan peringatan bertepatan, tanggal merah; rinciannya tersedia di agenda.</p>
                       <h3>LIBUR &amp; PERINGATAN</h3><div id="calendarMonthHolidays"></div>
                       <p class="clock-muted" id="calendarHolidayStatus" role="status"></p><button class="clock-action" id="calendarRefresh" type="button">Perbarui data libur</button>
                       <p class="clock-muted" id="calendarStorageNote">Acara disimpan di browser tanpa sinkronisasi. Preview tidak mengirim pengingat; notifikasi tersedia pada aplikasi Android. Menghapus data browser menghapus acara.</p></div>

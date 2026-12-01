@@ -94,7 +94,7 @@ let march=createUI(); navigateTo(march,2026,3); let cuti=march.calendarGrid.chil
 assert(!cuti.classes.has('holiday') && !cuti.classes.has('marker-holiday') && !cuti.classes.has('marker-observance')); cuti.fire('click'); assert.match(march.calendarHolidayDetails.children[0].textContent,/Cuti bersama/);
 let missing=createUI(); navigateTo(missing,2028,1); assert.match(missing.calendarHolidayStatus.textContent,/belum tersedia/);
 assert(missing.calendarGrid.children.every(e=>!e.classes.has('marker-holiday')&&!e.classes.has('marker-observance')));
-assert.match(html,/marker-holiday::before/); assert.match(html,/marker-observance::before/); assert(!html.includes('marker-holiday::after')); assert.match(html,/Garis merah: libur nasional/);
+assert(!html.includes('marker-holiday::before')); assert(!html.includes('marker-observance::before')); assert.match(html,/marker-observance:not\(\.holiday\)/); assert.match(html,/Tanggal merah: libur nasional/);
 storage.clear(); let events=createUI(); navigateTo(events,2026,8);
 events.calendarGrid.children.find(e=>e.textContent==='17').fire('click');
 events.calendarAdd.fire('click'); events.calendarTitle.value='Acara'; events.calendarForm.fire('submit');
@@ -169,7 +169,7 @@ weekly._win.matchMedia=q=>({matches:true}); const beforeReduced=animations.lengt
 weekly.calendarExpand.fire('click');assert.equal(weekly.calendarGrid.children.length,14);assert.equal(weekly.calendarSelected.textContent,first);
 assert.match(html,/id="calendarAdd"[^>]*aria-label="Tambah acara"/);
 assert.match(html,/id="calendarBack"[^>]*aria-label="Kembali"/);
-assert.match(html,/marker-holiday\.marker-observance\.marker-event::before/); assert.match(html,/calendar-day, \.calendar-day\.today, \.calendar-day\.selected \{[^}]*border:0/);
+assert.match(html,/marker-event::before/); assert.match(html,/calendar-day, \.calendar-day\.today, \.calendar-day\.selected \{[^}]*border:0/);
 console.log('Calendar week/month, squircle outlines and icon controls: OK');
 
 const a=[{id:'late',date:'2026-12-31',time:'14:00'}, {id:'untimed',date:'2026-12-31',time:''}, {id:'early',date:'2026-12-31',time:'08:00'}, {id:'next',date:'2027-01-02',time:'09:00'}, {id:'outside',date:'2027-01-04',time:'08:00'}, {id:'today',date:'2028-05-01',time:'10:00'}];

@@ -149,9 +149,9 @@ aplikasi bawaan baru tersedia di `docs/app-ui.md`.
   berpindah minggu atau bulan sesuai tampilan. Ketuk label bulan atau ikon kalender
   di dalamnya untuk kembali ke hari ini; tekan lama label untuk navigasi tanpa swipe
   (di preview juga bisa memakai Shift+F10 atau menu konteks).
-  Tanggal berbentuk squircle: garis merah menandai libur nasional,
-  amber peringatan, biru acara; beberapa garis berarti beberapa penanda. Akhir
-  pekan dan libur nasional tetap merah. Tahun berada di sebelah tombol kembali;
+  Tanggal berbentuk squircle: angka merah menandai libur nasional dan akhir pekan,
+  kuning menandai peringatan, dan garis jingga menandai acara. Jika libur dan
+  peringatan bertepatan, angka merah dan rincian keduanya tetap tersedia. Tahun berada di sebelah tombol kembali;
   informasi tambahan tersedia lewat ikon **Info kalender**.
   Data libur terkurasi dari GitHub diperiksa setiap kali kalender dibuka (permintaan
   bersamaan digabung); jika offline atau terbatas, data terakhir/bawaan dipakai.
@@ -431,4 +431,4 @@ Tombol urutan pada masing-masing halaman berganti langsung antara abjad dan favo
 
 Font default antarmuka launcher adalah Doto. Pada pencarian Super App dan App Drawer, ikon kaca pembesar di kiri memakai ukuran 18 dp di Android dan proporsi yang sama di preview; teks kedua kolom memakai Doto. Font sistem dapat menjadi fallback untuk karakter yang tidak tersedia atau antarmuka milik sistem.
 
-Kalender mengisi seluruh sel minggu dan bulan dengan tanggal berurutan, termasuk bulan tetangga yang ditampilkan lebih transparan. Tanggal di luar rentang 1900–2100 ditampilkan tetapi tidak dapat dipilih. Tanggal terpilih cekung; hari ini berlatar lebih gelap dan hanya cekung saat terpilih. Outline merah untuk libur, kuning untuk peringatan, dan jingga untuk acara; warna tanda libur mengikuti merah Super App. Keterangan tanggal berada di bawah header, di atas bingkai kalender. Animasi penutupan bulan membalik urutan pembukaan dan menghormati reduced motion.
+Kalender mengisi seluruh sel minggu dan bulan dengan tanggal berurutan, termasuk bulan tetangga yang ditampilkan lebih transparan. Tanggal di luar rentang 1900–2100 ditampilkan tetapi tidak dapat dipilih. Tanggal terpilih cekung; hari ini berlatar lebih gelap dan hanya cekung saat terpilih. Angka tanggal merah untuk libur nasional dan akhir pekan, kuning untuk peringatan, serta outline jingga untuk acara; libur nasional diutamakan jika bertepatan dengan peringatan. Keterangan tanggal berada di bawah header, di atas bingkai kalender. Animasi penutupan bulan membalik urutan pembukaan dan menghormati reduced motion.

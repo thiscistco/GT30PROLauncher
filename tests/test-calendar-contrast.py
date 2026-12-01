@@ -22,6 +22,8 @@ for p in (palette(r'\.calendar-page'), palette(r'\.calendar-page\[data-theme="da
     for fg,bgs in {'cal-text':['cal-bg','cal-card','cal-control','cal-day','cal-event'], 'cal-muted':['cal-bg','cal-card','cal-event'], 'cal-weekend':['cal-card','cal-day','cal-event'], 'cal-selected-text':['cal-select'], 'cal-selected-weekend':['cal-select'], 'cal-observe':['cal-bg','cal-card','cal-event']}.items():
         for bg in bgs:
             ratio=contrast(p[fg],p[bg]); assert ratio >= 4.5, (fg,bg,ratio)
+for fg, bg in [('#735700','#e5e5e5'),('#735700','#d4d4d4'),('#ffd335','#1e1b16'),('#ffd335','#10100e'),('#a92a1d','#d4d4d4'),('#ff625a','#10100e')]:
+    assert contrast(fg,bg)>=4.5,(fg,bg,contrast(fg,bg))
 assert '.calendar-day { color:var(--cal-text); }' in html
 assert '.calendar-day.selected { color:var(--cal-text); }' in html
 print('Calendar palette contrast >= 4.5:1: OK')

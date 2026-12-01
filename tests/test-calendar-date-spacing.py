@@ -7,5 +7,5 @@ assert 'new FrameLayout.LayoutParams(-1, dp(38), Gravity.CENTER)' in java
 assert 'plate.leftMargin=dp(3); plate.rightMargin=dp(3)' in java
 assert 'fill,dark,chosen || pressed,false' in java
 assert 'item.setOnClickListener' in java and 'item.setContentDescription' in java
-assert 'holiday' in java and 'observanceDay' in java and 'event' in java
+assert 'isHoliday' in java and 'isObservance' in java and 'event' in java
 print('Calendar Android date plates retain spaced touch targets and markers')

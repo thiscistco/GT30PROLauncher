@@ -218,7 +218,7 @@ public class CalendarActivity extends SwipeBackActivity {
         dark = palette.dark; canvasColor = palette.canvas; cardColor = palette.card;
         ink = palette.ink; muted = palette.muted;
         weekend = dark ? 0xFFFF625A : 0xFFA92A1D;
-        observance = dark ? 0xFFFFD335 : 0xFF927000;
+        observance = dark ? 0xFFFFD335 : 0xFF735700;
         controlColor = palette.control;
         dayColor = palette.control;
         eventColor = palette.event;
@@ -379,10 +379,8 @@ public class CalendarActivity extends SwipeBackActivity {
         }
         return false;
     }
-    private Drawable dayBackground(int fill, boolean isToday, boolean chosen, boolean holiday, boolean observanceDay, boolean event, boolean pressed) {
-        int[] marks = new int[3]; int count = 0;
-        if (holiday) marks[count++] = weekend;
-        if (observanceDay) marks[count++] = observance;
+    private Drawable dayBackground(int fill, boolean chosen, boolean event, boolean pressed) {
+        int[] marks = new int[1]; int count = 0;
         if (event) marks[count++] = dark ? 0xFFFFB000 : 0xFF9F3D12;
         Drawable[] parts = new Drawable[count + 1];
         parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,false);
@@ -405,13 +403,13 @@ public class CalendarActivity extends SwipeBackActivity {
         ImageButton button=actionIcon(resource,description,click);
         float density=getResources().getDisplayMetrics().density;
         android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
-        states.addState(new int[]{android.R.attr.state_pressed},dayBackground(dayColor,false,false,false,false,false,true));
+        states.addState(new int[]{android.R.attr.state_pressed},dayBackground(dayColor,false,false,true));
         Drawable focused=new LayerDrawable(new Drawable[]{
-            dayBackground(dayColor,false,false,false,false,false,false),
+            dayBackground(dayColor,false,false,false),
             new SoftFocusDrawable(ink,dp(2),density)
         });
         states.addState(new int[]{android.R.attr.state_focused},focused);
-        states.addState(new int[]{},dayBackground(dayColor,false,false,false,false,false,false));
+        states.addState(new int[]{},dayBackground(dayColor,false,false,false));
         button.setBackground(new android.graphics.drawable.InsetDrawable(states,dp(5)));
         return button;
     }
@@ -530,13 +528,13 @@ public class CalendarActivity extends SwipeBackActivity {
                 boolean chosen = day.equals(selected);
                 boolean isToday = day.equals(actualToday);
                 TextView number = text(String.valueOf(dayNumber), 14,
-                        col >= 5 || isHoliday ? weekend : ink);
+                        isHoliday ? weekend : isObservance ? observance : col >= 5 ? weekend : ink);
                 number.setGravity(Gravity.CENTER);
                 number.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 int fill=isToday ? todayColor : dayColor;
                 android.graphics.drawable.StateListDrawable dayStates=new android.graphics.drawable.StateListDrawable();
-                dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,isToday,chosen,isHoliday,isObservance,has,true));
-                dayStates.addState(new int[]{},dayBackground(fill,isToday,chosen,isHoliday,isObservance,has,false));
+                dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,chosen,has,true));
+                dayStates.addState(new int[]{},dayBackground(fill,chosen,has,false));
                 number.setDuplicateParentStateEnabled(true); number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayStates);
                 // All dates retain the same inset plate and full-cell touch target.
                 FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(38), Gravity.CENTER);
@@ -698,7 +696,7 @@ public class CalendarActivity extends SwipeBackActivity {
         if(calendarCardLayer==null || infoOverlay!=null) return;
         infoOpen=true;
         YearMonth month=YearMonth.from(selected);
-        StringBuilder info = new StringBuilder("Garis merah: libur nasional. Garis kuning: peringatan. Garis jingga: acara. Beberapa garis berarti beberapa penanda.\n\nLibur dan peringatan bulan ini:\n");
+        StringBuilder info = new StringBuilder("Tanggal merah: libur nasional dan akhir pekan. Tanggal kuning: peringatan. Garis jingga: acara. Jika libur nasional dan peringatan bertepatan, tanggal merah; rinciannya tersedia di agenda.\n\nLibur dan peringatan bulan ini:\n");
         boolean found = false;
         for (int day = 1; day <= month.lengthOfMonth(); day++) {
             JSONArray entries = holidaysFor(month.atDay(day));
