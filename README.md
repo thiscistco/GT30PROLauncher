@@ -36,7 +36,9 @@ Ukuran bodi GT 30 Pro (X6873) adalah 75,8 × 163,7 × 7,99 mm dan diagonal layar
 
 Sisi kanan memiliki satu rocker volume di atas tombol daya dan dua area GT Trigger yang rata dengan bodi, sesuai [foto dan uraian FoneArena](https://www.fonearena.com/blog/457383/infinix-gt-30-pro-review.html). Bezel bawah digambarkan sedikit lebih tebal. **Ketebalan bezel per sisi, radius sudut, diameter dan posisi punch-hole, serta dimensi/posisi tombol dan trigger belum dipublikasikan secara presisi di sumber tersebut**: nilai di preview hanyalah perkiraan, bukan pengukuran perangkat. Bezel samping didapat dari asumsi layar di tengah; bezel atas/bawah dibagi secara perkiraan.
 
-Satuan mm pada halaman adalah **CSS mm**, sehingga bergantung pada zoom, sistem operasi, kerapatan layar, dan perangkat yang digunakan untuk membuka preview; penggaris belum dikalibrasi dan tidak menjamin ukuran fisik 1:1. Perubahan ini hanya mockup preview, bukan ukuran area Android atau jaminan tampilan identik pada perangkat.
+Pengguna mengukur bodi preview sebelumnya selebar **50 mm** dan tinggi **108,5 mm**. Kalibrasi awal mengonversi ukuran dari lebar yang diukur tersebut agar lebar target bodi 75,8 mm; tinggi memakai ukuran spesifikasi 163,7 mm dan bukan pengukuran terpisah. Hasil hanya merupakan perkiraan sampai diukur ulang (tinggi dari pengukuran awal tersebut diproyeksikan sekitar 164,5 mm). Bodi tidak dikecilkan agar muat: area dapat digeser mendatar pada layar sempit.
+
+Browser tidak dapat mengetahui ukuran fisik layar. Pengguna dapat mengukur ulang lebar bodi yang sedang tampil, memasukkannya dalam mm dan menekan **Kalibrasi**; hasil disimpan secara lokal di browser. Ukur ulang saat berganti layar, perangkat, orientasi atau zoom. Penggaris di bawah mengikuti kalibrasi yang sama; ukur ulang untuk memastikan hasilnya pada layar tersebut. Kalibrasi ini menyangkut bodi dan elemen fisik mockup, bukan ukuran seluruh isi launcher atau jaminan tampilan Android identik. Perangkat fisik harus diperiksa untuk memastikan hasil.
 
 ## Reset daftar Super App v0.1.312
 

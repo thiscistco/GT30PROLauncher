@@ -27,10 +27,22 @@ try {
    near((g.power.y-g.body.y)/g.body.height,.45,.001);assert.notEqual(g.trigger1,'none');assert.notEqual(g.trigger2,'none');
   };
   let home=await read('.stage .phone');verify(home);
-  near(home.body.width,75.8*96/25.4,.1);
+  near(home.body.width,75.8*96/25.4*1.516,.1);
   await p.click('#tabSuper');verify(await read('.stage .phone'));
   await p.click('#tabFarmEditor');const farm=await read('.farm-phone');verify(farm);
+  if(width===320) { await p.click('#deviceScrollRight');assert(await p.$eval('#farmEditor',e=>e.scrollLeft>0)); }
   await p.click('#tabHome');assert(await p.$eval('#superPage',e=>e.hidden));
+  // No responsive shrink: overflow is available within the phone viewport.
+  let overflow=await p.$eval('.phone-viewport',e=>({width:e.clientWidth,scroll:e.scrollWidth}));
+  if(width===320) assert(overflow.scroll>overflow.width);
+  await p.$eval('.phone-viewport',e=>{e.scrollLeft=0;});
+  await p.click('#deviceScrollRight');
+  if(width===320) assert(await p.$eval('.phone-viewport',e=>e.scrollLeft>0));
+  await p.click('#deviceScrollLeft');assert.equal(await p.$eval('.phone-viewport',e=>e.scrollLeft),0);
+  await p.type('#deviceMeasuredWidth','70');await p.click('#deviceCalibration button[type=submit]');
+  let corrected=await read('.stage .phone');near(corrected.body.width,home.body.width*75.8/70,.2);
+  await p.reload({waitUntil:'load'});near((await read('.stage .phone')).body.width,corrected.body.width,.1);
+  await p.click('#deviceCalibrationReset');near((await read('.stage .phone')).body.width,home.body.width,.1);
   assert.deepEqual(errors,[]);await p.close();
  }
  console.log('Phone body, calculated display, estimated bezel/camera/buttons and preview modes at four widths OK');

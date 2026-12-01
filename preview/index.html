@@ -100,12 +100,17 @@
     width: min(1160px, 100%);
   }
 
-  /* ===== Proporsi perangkat (CSS mm mengikuti 96 CSS px/in, bukan mm fisik yang terkalibrasi) ===== */
+  /* User measured the previous 75.8mm body as 50mm wide on their display.
+     This unit converts nominal physical mm to the corresponding browser length;
+     it is not a responsive shrink-to-fit transform. */
+  :root { --device-mm: calc(1mm * 1.516); }
+  /* ===== Dimensi perangkat dalam mm yang dikalibrasi ===== */
   .phone-col {
     display: flex;
     flex-direction: column;
     align-items: center;
     max-width:100%;
+    width:100%;
     gap: 10px;
     transition: transform .25s ease;
   }
@@ -113,14 +118,15 @@
   /* ===== Bodi ponsel — ukuran asli 75,8 × 163,7 mm ===== */
   .phone {
     position: relative;
-    width: 75.8mm;
-    height: 163.7mm;
-    border-radius: 10.5mm;
+    width: calc(75.8 * var(--device-mm));
+    height: calc(163.7 * var(--device-mm));
+    flex: none;
+    border-radius: calc(10.5 * var(--device-mm));
     background:
       linear-gradient(152deg, #33373d 0%, #1b1e22 26%, #111316 62%, #1d2126 100%);
     box-shadow:
-      inset 0 0 0 0.3mm rgba(255, 255, 255, 0.10),
-      inset 0 0 0 1mm rgba(0, 0, 0, 0.55),
+      inset 0 0 0 calc(.3 * var(--device-mm)) rgba(255, 255, 255, 0.10),
+      inset 0 0 0 calc(1 * var(--device-mm)) rgba(0, 0, 0, 0.55),
       0 34px 70px rgba(0, 0, 0, 0.62),
       0 8px 22px rgba(0, 0, 0, 0.45);
   }
@@ -129,13 +135,13 @@
      Posisi dan bezel asimetris adalah perkiraan, bukan ukuran pabrikan. */
   .screen {
     position: absolute;
-    left:  2.56514mm;
-    right: 2.56514mm;
-    top:    3mm;
-    bottom: 3.65617mm;
-    border-radius: 8.4mm;
+    left:  calc(2.56514 * var(--device-mm));
+    right: calc(2.56514 * var(--device-mm));
+    top:    calc(3 * var(--device-mm));
+    bottom: calc(3.65617 * var(--device-mm));
+    border-radius: calc(8.4 * var(--device-mm));
     overflow: hidden;
-    box-shadow: inset 0 0 0 0.25mm rgba(0, 0, 0, 0.85);
+    box-shadow: inset 0 0 0 calc(.25 * var(--device-mm)) rgba(0, 0, 0, 0.85);
     z-index: 2;
   }
   /* Only the bare home intercepts vertical swipes; internal pages keep scrolling. */
@@ -337,7 +343,8 @@
   .super-weather svg { width:50%; height:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
   .weather-widget:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
   .weather-refresh { border: 1px solid #856a48; border-radius: 8px; background: #34302b; color: #f5e1c4; font: 700 12px Doto, monospace; padding: 9px 11px; cursor: pointer; }
-  .phone-row { display: flex; align-items: stretch; }
+  .phone-viewport { width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
+  .phone-row { display:flex; align-items:stretch; width:max-content; margin:0 auto; padding:0 8px; }
   .charging-toggle { color: #c3cad4; font: 600 12px 'Doto', monospace; display: flex; gap: 8px; align-items: center; }
   .charging-toggle input { accent-color: #f7a23b; }
   .animation-status { color: #a7aeba; font: 600 11px 'Doto', monospace; text-align: center; }
@@ -1170,16 +1177,16 @@
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
-    top: 2.7mm;
-    left: 50%;
-    transform: translateX(-50%);
-    width:  3.9mm;
-    height: 3.9mm;
+    top: calc(2.7 * var(--device-mm));
+    left: calc(33.38486 * var(--device-mm));
+    transform: none;
+    width: calc(3.9 * var(--device-mm));
+    height: calc(3.9 * var(--device-mm));
     border-radius: 50%;
     background: radial-gradient(circle at 34% 30%, #2e343d 0%, #0b0e13 52%, #04060a 100%);
     box-shadow:
-      0 0 0 0.5mm rgba(0, 0, 0, 0.9),
-      inset 0 0 0.7mm rgba(90, 130, 220, 0.28);
+      0 0 0 calc(.5 * var(--device-mm)) rgba(0, 0, 0, 0.9),
+      inset 0 0 calc(.7 * var(--device-mm)) rgba(90, 130, 220, 0.28);
     z-index: 1000;
     pointer-events: none;
   }
@@ -1196,9 +1203,9 @@
   /* ===== Tombol sisi kanan (ukuran dan posisi perkiraan) ===== */
   .side-btn {
     position: absolute;
-    right: -1.35mm;
-    width: 1.8mm;
-    border-radius: 0.9mm;
+    right: calc(-1.35 * var(--device-mm));
+    width: calc(1.8 * var(--device-mm));
+    border-radius: calc(.9 * var(--device-mm));
     background: linear-gradient(90deg, #43484f 0%, #262a30 55%, #14171b 100%);
     box-shadow:
       inset 0 0.3mm 0.3mm rgba(255, 255, 255, 0.22),
@@ -1206,34 +1213,47 @@
     z-index: 1;
   }
   /* Satu rocker volume, bukan dua tombol terpisah; GT Trigger rata dengan bodi. */
-  .vol-up   { top: 24%; height: 16%; }
+  .vol-up   { top: calc(39.288 * var(--device-mm)); height: calc(26.192 * var(--device-mm)); }
   .vol-down { display:none; }
-  .power    { top: 45%; height: 7%; width: 2.05mm; }
+  .power    { top: calc(73.665 * var(--device-mm)); height: calc(11.459 * var(--device-mm)); width: calc(2.05 * var(--device-mm)); }
   .power::after { content:""; position:absolute; top:18%; bottom:18%; right:20%; width:25%; border-radius:1mm; background:#ce6441; }
 
   /* The same proportions in Home/Super and in the smaller responsive Game preview.
      GT Triggers are touch-sensitive zones, not protruding physical buttons. */
   :is(.phone,.farm-shell .farm-phone)::before,
   :is(.phone,.farm-shell .farm-phone)::after {
-    content:""; position:absolute; z-index:3; right:0.3%; width:0.65%; height:8%;
+    content:""; position:absolute; z-index:3; right:calc(.2274 * var(--device-mm)); width:calc(.4927 * var(--device-mm)); height:calc(13.096 * var(--device-mm));
     border-radius:1mm; background:#7d858d; opacity:.55; pointer-events:none;
   }
-  :is(.phone,.farm-shell .farm-phone)::before { top:9%; }
-  :is(.phone,.farm-shell .farm-phone)::after { bottom:9%; }
-  .farm-shell .farm-phone-screen { left:3.38409%; right:3.38409%; top:1.83262%; bottom:2.23346%; }
-  .farm-shell .punch-hole { top:1.71927%; width:5.51863%; }
-  .farm-shell .vol-up { top:24%; height:16%; }
+  :is(.phone,.farm-shell .farm-phone)::before { top:calc(14.733 * var(--device-mm)); }
+  :is(.phone,.farm-shell .farm-phone)::after { bottom:calc(14.733 * var(--device-mm)); }
+  /* No shrinking on narrow screens: each device viewport scrolls instead. */
+  .farm-editor { overflow-x:auto; }
+  .farm-shell { width:calc(75.8 * var(--device-mm)); height:calc(163.7 * var(--device-mm)); aspect-ratio:auto; }
+  .farm-shell .farm-phone { width:100%; height:100%; border-radius:calc(10.5 * var(--device-mm)); }
+  .farm-shell .farm-phone-screen { left:calc(2.56514 * var(--device-mm)); right:calc(2.56514 * var(--device-mm)); top:calc(3 * var(--device-mm)); bottom:calc(3.65617 * var(--device-mm)); border-radius:calc(8.4 * var(--device-mm)); }
+  .farm-shell .punch-hole { top:calc(2.7 * var(--device-mm)); left:calc(33.38486 * var(--device-mm)); transform:none; width:calc(3.9 * var(--device-mm)); height:calc(3.9 * var(--device-mm)); box-shadow:0 0 0 calc(.5 * var(--device-mm)) #000e,inset 0 0 calc(.7 * var(--device-mm)) #5a82dc47; }
+  .farm-shell .side-btn { right:calc(-1.35 * var(--device-mm)); width:calc(1.8 * var(--device-mm)); border-radius:calc(.9 * var(--device-mm)); }
+  .farm-shell .vol-up { top:calc(39.288 * var(--device-mm)); height:calc(26.192 * var(--device-mm)); }
   .farm-shell .vol-down { display:none; }
-  .farm-shell .power { top:45%; height:7%; }
+  .farm-shell .power { top:calc(73.665 * var(--device-mm)); height:calc(11.459 * var(--device-mm)); width:calc(2.05 * var(--device-mm)); }
 
-  /* ===== Penggaris 10 cm (satuan CSS, tidak dikalibrasi) ===== */
+  .device-calibration { margin:10px auto 0; max-width:420px; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; align-items:center; font:600 11px/1.4 system-ui,sans-serif; color:#e9ecf1; }
+  .device-calibration label { flex-basis:100%; }
+  .device-calibration input { width:85px; min-height:36px; padding:6px; border:1px solid #aab2be; border-radius:5px; color:#151515; background:#fff; }
+  .device-calibration button { min-height:36px; padding:6px 10px; border:1px solid #707882; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
+  .device-calibration p { flex-basis:100%; color:#c5ccd5; }
+  .device-scroll-controls { display:flex; justify-content:center; gap:6px; margin:6px auto 0; }
+  .device-scroll-controls button { min-height:36px; padding:6px 12px; border:1px solid #707882; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
+
+  /* ===== Penggaris 10 cm mengikuti kalibrasi bodi ===== */
   .ruler-box {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 5px;
     margin-top: 6px;
-    width:min(100mm,100%);
+    width:min(calc(100 * var(--device-mm)),100%);
     overflow-x:auto;
     align-items:flex-start;
   }
@@ -1245,32 +1265,32 @@
     font-weight: 600;
   }
   .ruler {
-    width: 100mm;
-    height: 9mm;
-    border: 0.25mm solid rgba(247, 162, 59, 0.5);
+    width: calc(100 * var(--device-mm));
+    height: calc(9 * var(--device-mm));
+    border: calc(.25 * var(--device-mm)) solid rgba(247, 162, 59, 0.5);
     border-top: 0;
     background-image:
-      repeating-linear-gradient(90deg, rgba(247,162,59,0.95) 0 0.22mm, transparent 0.22mm 5mm),
-      repeating-linear-gradient(90deg, rgba(247,162,59,0.55) 0 0.18mm, transparent 0.18mm 1mm);
-    background-size: 100% 5.5mm, 100% 3mm;
+      repeating-linear-gradient(90deg, rgba(247,162,59,0.95) 0 calc(.22 * var(--device-mm)), transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))),
+      repeating-linear-gradient(90deg, rgba(247,162,59,0.55) 0 calc(.18 * var(--device-mm)), transparent calc(.18 * var(--device-mm)) calc(1 * var(--device-mm)));
+    background-size: 100% calc(5.5 * var(--device-mm)), 100% calc(3 * var(--device-mm));
     background-position: 0 0, 0 0;
     background-repeat: no-repeat;
   }
   .ruler-labels {
-    width: 100mm;
+    width: calc(100 * var(--device-mm));
     display: flex;
     font-size: 8.5px;
     color: #c99a5c;
     letter-spacing: 0.4px;
   }
-  .ruler-labels span { width: 10mm; text-align: left; transform: translateX(-2px); }
+  .ruler-labels span { flex:none; width: calc(10 * var(--device-mm)); text-align: left; transform: translateX(-2px); }
   .ruler-labels span:last-child { transform: translateX(-100%); text-align: right; }
 
   /* Keep the preview's controls legible on the same panel used by Game. */
   .stage .voice-preview-note, .stage .ruler-title, .stage .ruler-labels { color:#3d434c; }
-  .stage .ruler { border-color:#76500a; background-image:repeating-linear-gradient(90deg,#76500a 0 .22mm,transparent .22mm 5mm),repeating-linear-gradient(90deg,#957334 0 .18mm,transparent .18mm 1mm); }
+  .stage .ruler { border-color:#76500a; background-image:repeating-linear-gradient(90deg,#76500a 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))),repeating-linear-gradient(90deg,#957334 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) calc(1 * var(--device-mm))); }
   body:has(#farmEditor[data-theme="dark"]) .stage .voice-preview-note, body:has(#farmEditor[data-theme="dark"]) .stage .ruler-title, body:has(#farmEditor[data-theme="dark"]) .stage .ruler-labels { color:#d4d7dd; }
-  body:has(#farmEditor[data-theme="dark"]) .stage .ruler { border-color:#e4b564; background-image:repeating-linear-gradient(90deg,#e4b564 0 .22mm,transparent .22mm 5mm),repeating-linear-gradient(90deg,#b68b4e 0 .18mm,transparent .18mm 1mm); }
+  body:has(#farmEditor[data-theme="dark"]) .stage .ruler { border-color:#e4b564; background-image:repeating-linear-gradient(90deg,#e4b564 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))),repeating-linear-gradient(90deg,#b68b4e 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) calc(1 * var(--device-mm))); }
 </style>
 </head>
 <body>
@@ -1286,10 +1306,22 @@
         <button id="tabSuper" type="button" aria-label="Super App" title="Super App" aria-pressed="false"><span class="nav-star" aria-hidden="true"></span></button>
         <button id="tabFarmEditor" type="button" aria-label="Editor Game" title="Editor Game" aria-pressed="false"><span class="nav-game-editor" aria-hidden="true"></span></button>
       </div>
+      <form class="device-calibration" id="deviceCalibration">
+        <label for="deviceMeasuredWidth">Lebar bodi preview yang diukur (mm)</label>
+        <input id="deviceMeasuredWidth" type="number" min="10" max="300" step="0.1" inputmode="decimal" required>
+        <button type="submit">Kalibrasi</button>
+        <button type="button" id="deviceCalibrationReset">Kalibrasi awal</button>
+        <p id="deviceCalibrationStatus" role="status">Kalibrasi awal menggunakan ukuran 50 mm yang Anda berikan. Geser ponsel mendatar jika tidak muat.</p>
+      </form>
+      <div class="device-scroll-controls" aria-label="Geser tampilan ponsel">
+        <button type="button" id="deviceScrollLeft">Geser kiri</button>
+        <button type="button" id="deviceScrollRight">Geser kanan</button>
+      </div>
     </header>
 
     <div class="stage">
       <div class="phone-col" id="phone-col">
+        <div class="phone-viewport" tabindex="0" aria-label="Area ponsel; geser mendatar jika tidak muat">
         <div class="phone-row">
           <div class="phone">
             <div class="side-btn vol-up"></div>
@@ -1561,10 +1593,11 @@
             </div>
           </div>
         </div>
+        </div>
 
         <p class="voice-preview-note" id="voicePreviewStatus" role="status">Suara preview: browser dapat meminta izin mikrofon dan mengirim audio ke layanan pengenalan. Perintah hanya berjalan di preview setelah centang.</p>
         <div class="ruler-box">
-          <div class="ruler-title">Penggaris 10 cm · satuan CSS, belum dikalibrasi</div>
+          <div class="ruler-title">Penggaris 10 cm · mengikuti kalibrasi</div>
           <div class="ruler"></div>
           <div class="ruler-labels">
             <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
@@ -1623,6 +1656,7 @@
     </section>
   </div>
 
+<script src="phone-calibration.js"></script>
 <script>
   // ===== Jam HH:mm live + animasi label saat charge (pratinjau) =====
   (function () {

@@ -22,7 +22,9 @@ try {
   const rect=await page.$eval('.screen',el=>{let r=el.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height}});
   await page.mouse.move(rect.left+rect.width*.75,rect.top+rect.height*.5);await page.mouse.down();await page.mouse.move(rect.left+rect.width*.25,rect.top+rect.height*.5,{steps:5});await page.mouse.up();
   assert(await page.$eval('#drawerPage',e=>e.hidden));assert(!(await page.$eval('#superPage',e=>e.hidden)));
-  await page.mouse.move(rect.left+rect.width-2,rect.top+rect.height*.5);await page.mouse.down();await page.mouse.move(rect.left+rect.width*.7,rect.top+rect.height*.5,{steps:5});await page.mouse.up();assert(await page.$eval('#superPage',e=>e.hidden));
+  await page.$eval('.phone-viewport',e=>{e.scrollLeft=e.scrollWidth;});
+  const edge=await page.$eval('.screen',el=>{let r=el.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height}});
+  await page.mouse.move(edge.left+edge.width-2,edge.top+edge.height*.5);await page.mouse.down();await page.mouse.move(edge.left+edge.width*.7,edge.top+edge.height*.5,{steps:5});await page.mouse.up();assert(await page.$eval('#superPage',e=>e.hidden));
   await page.click('#tabSuper');await page.keyboard.press('Escape');assert(await page.$eval('#superPage',e=>e.hidden));
   const saved=await page.evaluate(()=>[localStorage.getItem('gt30-calendar-events-v1'),localStorage.getItem('gt30_super_example_v1')]);assert.deepEqual(saved,['retain-this','retain-this']);
   await page.click('#tabSuper');await page.click('#tabHome');assert(await page.$eval('#superPage',e=>e.hidden));
