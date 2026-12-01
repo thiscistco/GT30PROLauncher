@@ -17,7 +17,8 @@ try {
   let frame=await (await preview.$('#superSharedFrame')).contentFrame();
   await frame.waitForFunction(t=>location.hash===(t==='dark'?'#dark':''),{},theme);
   let a=await snapshot(frame);await direct.setViewport({width:a.viewport,height:800});await direct.goto(new URL('super-app.html'+(theme==='dark'?'#dark':''),root).href,{waitUntil:'load'});
-  let b=await snapshot(direct);assert.deepEqual(a,b);assert(a.loaded);assert(a.field.shadow.includes('inset'));assert.equal(a.field.height,48);assert.equal(a.icon.width,18);
+  let b=await snapshot(direct);assert.deepEqual(a,b);
+  assert.equal(await frame.$$eval('.search-icon circle',nodes=>nodes.length),33);assert.equal(await frame.$$eval('.search-icon path',nodes=>nodes.length),0);assert(a.loaded);assert(a.field.shadow.includes('inset'));assert.equal(a.field.height,48);assert.equal(a.icon.width,18);
   assert.equal(a.input.fontsize,'14px');assert(a.input.font.includes('Doto'));assert(a.field.x>=20);
   await frame.type('#superSearchInput','Catatan 123');assert.equal(await frame.$eval('#superSearchInput',e=>e.value),'Catatan 123');
   assert.equal(await frame.$eval('main',e=>e.querySelectorAll('button,li').length),0);

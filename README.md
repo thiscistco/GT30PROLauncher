@@ -42,11 +42,11 @@ Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat
 
 ## Zoom preview ponsel
 
-Kontrol di bawah ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
+Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
 
 ## Search bar Super App v0.1.313
 
-Tahap pertama pembangunan ulang menambahkan satu search bar cekung di header dengan font Doto dan tema terang/gelap. Preview dan Android memuat HTML, CSS, font dan token yang sama; ukuran ikon 18 CSS px, dan kontrol 48 CSS px sebelum zoom preview. Daftar masih kosong: teks dapat diketik atau dihapus, tetapi belum mencari aplikasi atau menampilkan hasil. Modul dan data tersimpan tetap ada. Di preview tombol Escape dan tab Homescreen dapat digunakan untuk kembali; di Android gunakan Back sistem. Tampilan dan keyboard Android pada perangkat fisik belum diverifikasi.
+Tahap pertama pembangunan ulang menambahkan satu search bar cekung di header dengan font Doto dan tema terang/gelap. Ikon pencarian diperbarui menjadi dot-matrix pada v0.1.314. Preview dan Android memuat HTML, CSS, font dan token yang sama; ukuran ikon 18 CSS px, dan kontrol 48 CSS px sebelum zoom preview. Daftar masih kosong: teks dapat diketik atau dihapus, tetapi belum mencari aplikasi atau menampilkan hasil. Modul dan data tersimpan tetap ada. Di preview tombol Escape dan tab Homescreen dapat digunakan untuk kembali; di Android gunakan Back sistem. Tampilan dan keyboard Android pada perangkat fisik belum diverifikasi.
 
 ## Reset daftar Super App v0.1.312
 

@@ -5,12 +5,12 @@
   var form=document.getElementById('deviceCalibration'), input=document.getElementById('deviceMeasured');
   var dimension=document.getElementById('deviceMeasureDimension'), label=document.getElementById('deviceMeasuredLabel');
   var status=document.getElementById('deviceCalibrationStatus'), reset=document.getElementById('deviceCalibrationReset');
-  var toolbar=document.getElementById('deviceToolbar'), game=document.getElementById('farmEditor');
+  var toolbar=document.getElementById('deviceToolbar'), zoomToolbar=document.getElementById('deviceZoomToolbar'), game=document.getElementById('farmEditor');
   var phoneColumn=document.getElementById('phone-col'), viewport=document.querySelector('.phone-viewport');
   var zoomOut=document.getElementById('deviceZoomOut'), zoomIn=document.getElementById('deviceZoomIn');
   var zoomReset=document.getElementById('deviceZoomReset'), zoomValue=document.getElementById('deviceZoomValue');
   var zoomNotice=document.getElementById('deviceZoomNotice');
-  if (!form || !input || !dimension || !label || !status || !reset || !toolbar || !game || !phoneColumn || !viewport || !zoomOut || !zoomIn || !zoomReset || !zoomValue || !zoomNotice) return;
+  if (!form || !input || !dimension || !label || !status || !reset || !toolbar || !zoomToolbar || !game || !phoneColumn || !viewport || !zoomOut || !zoomIn || !zoomReset || !zoomValue || !zoomNotice) return;
   var key='gt30-preview-device-calibration-v1', initial=1.516, factor=initial, dpr=window.devicePixelRatio;
   try {
     var saved=JSON.parse(localStorage.getItem(key));
@@ -62,11 +62,16 @@
     try { localStorage.removeItem(key); } catch (ignored) {}
     status.textContent='Kalibrasi awal berdasarkan lebar terukur 50 mm diterapkan kembali.';
   });
-  // A single toolbar follows the visible device, not the page header. Moving the
-  // existing node keeps its listeners, input and current calibration intact.
+  // Zoom remains above the visible phone; calibration stays below it.
+  // Moving the same nodes preserves listeners, input and calibration state.
   function placeToolbar() {
-    if(!game.hidden) { if(toolbar.previousElementSibling!==game) game.insertAdjacentElement('afterend',toolbar); }
-    else if(toolbar.previousElementSibling!==viewport) viewport.insertAdjacentElement('afterend',toolbar);
+    if(!game.hidden) {
+      if(zoomToolbar.nextElementSibling!==game) game.insertAdjacentElement('beforebegin',zoomToolbar);
+      if(toolbar.previousElementSibling!==game) game.insertAdjacentElement('afterend',toolbar);
+    } else {
+      if(zoomToolbar.nextElementSibling!==viewport) viewport.insertAdjacentElement('beforebegin',zoomToolbar);
+      if(toolbar.previousElementSibling!==viewport) viewport.insertAdjacentElement('afterend',toolbar);
+    }
   }
   game.setAttribute('tabindex','0');placeToolbar();
   if(typeof MutationObserver!=='undefined') new MutationObserver(placeToolbar).observe(game,{attributes:true,attributeFilter:['hidden']});

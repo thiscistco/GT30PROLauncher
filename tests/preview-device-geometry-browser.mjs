@@ -27,15 +27,16 @@ try {
    near((g.power.y-g.body.y)/g.body.height,.45,.001);assert.notEqual(g.trigger1,'none');assert.notEqual(g.trigger2,'none');
   };
   const checkToolbar=async selector=>{
-   const pos=await p.evaluate(selector=>{let d=document.querySelector(selector).getBoundingClientRect(), t=document.querySelector('#deviceToolbar'),r=t.getBoundingClientRect();return {bottom:d.bottom,top:r.top,display:getComputedStyle(t).display,inHeader:!!t.closest('header')};},selector);
+   const pos=await p.evaluate(selector=>{let d=document.querySelector(selector).getBoundingClientRect(), t=document.querySelector('#deviceToolbar'),r=t.getBoundingClientRect(),z=document.querySelector('#deviceZoomToolbar'),zr=z.getBoundingClientRect();return {bottom:d.bottom,top:r.top,display:getComputedStyle(t).display,inHeader:!!t.closest('header'),deviceTop:d.top,zoomBottom:zr.bottom,zoomDisplay:getComputedStyle(z).display,zoomInHeader:!!z.closest('header')};},selector);
    assert.notEqual(pos.display,'none');assert(!pos.inHeader);assert(pos.top>=pos.bottom,JSON.stringify(pos));
+   assert.notEqual(pos.zoomDisplay,'none');assert(!pos.zoomInHeader);assert(pos.zoomBottom<=pos.deviceTop,JSON.stringify(pos));
   };
   let home=await read('.stage .phone');verify(home);await checkToolbar('.stage .phone');
   near(home.body.width,75.8*96/25.4*1.516,.1);
   await p.click('#tabSuper');verify(await read('.stage .phone'));await checkToolbar('.stage .phone');
-  await p.click('#tabFarmEditor');const farm=await read('.farm-phone');verify(farm);await p.waitForFunction(()=>document.querySelector('#farmEditor').nextElementSibling?.id==='deviceToolbar');await checkToolbar('.farm-phone');
+  await p.click('#tabFarmEditor');const farm=await read('.farm-phone');verify(farm);await p.waitForFunction(()=>document.querySelector('#farmEditor').nextElementSibling?.id==='deviceToolbar' && document.querySelector('#farmEditor').previousElementSibling?.id==='deviceZoomToolbar');await checkToolbar('.farm-phone');
   if(width===320) { await p.click('#deviceScrollRight');assert(await p.$eval('#farmEditor',e=>e.scrollLeft>0)); }
-  await p.click('#tabHome');assert(await p.$eval('#superPage',e=>e.hidden));await p.waitForFunction(()=>document.querySelector('.phone-viewport').nextElementSibling?.id==='deviceToolbar');await checkToolbar('.stage .phone');
+  await p.click('#tabHome');assert(await p.$eval('#superPage',e=>e.hidden));await p.waitForFunction(()=>document.querySelector('.phone-viewport').nextElementSibling?.id==='deviceToolbar' && document.querySelector('.phone-viewport').previousElementSibling?.id==='deviceZoomToolbar');await checkToolbar('.stage .phone');
   // No responsive shrink: overflow is available within the phone viewport.
   let overflow=await p.$eval('.phone-viewport',e=>({width:e.clientWidth,scroll:e.scrollWidth}));
   if(width===320) assert(overflow.scroll>overflow.width);

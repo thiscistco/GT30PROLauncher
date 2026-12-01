@@ -11,6 +11,9 @@ assert 'SharedSuperClient' in java and 'onDestroy()' in java and 'sharedSuper.de
 assert "default-src 'none'" in html and '<main id="dark"' in html and '<script' not in html
 assert 'var(--theme-light-canvas)' in css and 'var(--theme-dark-canvas)' in css and ':target' in css
 assert 'src="super-app.html"' in outer and "superPage.dataset.theme==='dark'?'#dark':''" in outer
+# Match the existing dot-matrix search icon exactly, not a continuous outline.
+import re
+assert re.findall(r'<circle[^>]*/>',html)==re.findall(r'<circle[^>]*/>',(r/'preview/assets/notes-search.svg').read_text())
 assert 'id="superSearchInput"' in html and 'role="search"' in html and 'font-src \'self\'' in html
 assert '#superPage > :not(#superSharedFrame) { display:none !important; }' in outer
 for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTableActivity','NotesActivity','AppDrawerActivity'):

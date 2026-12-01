@@ -1242,7 +1242,8 @@
 
   .device-toolbar { width:min(100%,420px); margin:8px auto 0; padding:10px; border-radius:10px; background:#242a31; color:#f4f5f6; }
   body .wrap.farm-mode > #deviceToolbar { display:block !important; }
-  .device-zoom { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center; font:600 12px/1.4 system-ui,sans-serif; }
+  body .wrap.farm-mode > #deviceZoomToolbar { display:flex !important; }
+  .device-zoom { width:min(100%,420px); margin:0 auto 8px; padding:10px; border-radius:10px; background:#242a31; color:#f4f5f6; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center; font:600 12px/1.4 system-ui,sans-serif; }
   .device-zoom button { min-width:42px; min-height:40px; padding:6px 12px; border:1px solid #aab2be; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
   .device-zoom button:disabled { opacity:.5; cursor:default; }
   .device-zoom output { min-width:48px; text-align:center; font-variant-numeric:tabular-nums; }
@@ -1322,6 +1323,13 @@
 
     <div class="stage">
       <div class="phone-col" id="phone-col">
+        <div class="device-zoom" id="deviceZoomToolbar" role="group" aria-label="Zoom preview ponsel">
+          <button type="button" id="deviceZoomOut" aria-label="Perkecil preview">−</button>
+          <output id="deviceZoomValue" aria-live="polite" aria-label="Tingkat zoom">100%</output>
+          <button type="button" id="deviceZoomIn" aria-label="Perbesar preview">+</button>
+          <button type="button" id="deviceZoomReset">Ukuran asli · 100%</button>
+          <p id="deviceZoomNotice" hidden>Kembali ke 100% untuk mengukur atau mengubah kalibrasi.</p>
+        </div>
         <div class="phone-viewport" tabindex="0" aria-label="Area ponsel; geser mendatar jika tidak muat">
         <div class="phone-row">
           <div class="phone">
@@ -1596,14 +1604,7 @@
         </div>
         </div>
 
-        <div class="device-toolbar" id="deviceToolbar" aria-label="Zoom, kalibrasi dan posisi ponsel">
-          <div class="device-zoom" role="group" aria-label="Zoom preview ponsel">
-            <button type="button" id="deviceZoomOut" aria-label="Perkecil preview">−</button>
-            <output id="deviceZoomValue" aria-live="polite" aria-label="Tingkat zoom">100%</output>
-            <button type="button" id="deviceZoomIn" aria-label="Perbesar preview">+</button>
-            <button type="button" id="deviceZoomReset">Ukuran asli · 100%</button>
-            <p id="deviceZoomNotice" hidden>Kembali ke 100% untuk mengukur atau mengubah kalibrasi.</p>
-          </div>
+        <div class="device-toolbar" id="deviceToolbar" aria-label="Kalibrasi dan posisi ponsel">
           <form class="device-calibration" id="deviceCalibration">
             <label for="deviceMeasureDimension">Dimensi bodi yang diukur</label>
             <select id="deviceMeasureDimension" aria-label="Dimensi bodi yang diukur"><option value="height">Tinggi</option><option value="width">Lebar</option></select>
