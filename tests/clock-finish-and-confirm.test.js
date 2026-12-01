@@ -7,7 +7,7 @@ assert(clock.includes('hud.setTimerFinish(tab==2 && running ? end : 0)'));
 assert(hud.includes('end.setTimeInMillis(timerFinish)') && hud.includes('ClockMarkerGeometry.hourDegrees(end.get(Calendar.HOUR_OF_DAY),end.get(Calendar.MINUTE),end.get(Calendar.SECOND))'));
 assert(hud.includes('float[] widths={Math.max(1.25f*density,size*.01f),Math.max(1.25f*density,size*.01f),Math.max(1.25f*density,size*.01f)}'));
 assert(hud.includes('Math.cos(angle)*innerRadius') && hud.includes('Math.cos(angle)*radius'));
-assert(clock.includes('stage.addView(actionsScroll,new FrameLayout.LayoutParams(-1,dp(48)))') && clock.includes('baseTop+(tab==3?dp(60):0)') && clock.includes('stage.removeView(stopwatchActions)'));
+assert(clock.includes('stage.addView(actionsScroll,new FrameLayout.LayoutParams(-1,dp(48)))') && clock.includes('baseTop+((tab==2 || tab==3)?dp(60):0)') && clock.includes('stage.removeView(stopwatchActions)'));
 assert(clock.includes('choice.setOnCheckedChangeListener((v,checked)->setTimerSelection(id,checked))') && clock.includes('time.setOnClickListener(v->editTimer(item))'));
 assert(clock.includes('confirmClockAction("Hentikan timer ini?"') && clock.includes('confirmClockAction("Reset stopwatch dan hapus semua lap?"'));
 assert(receiver.includes('ClockDismissConfirmActivity.class') && receiver.includes('"Hentikan", confirmStopPi'));assert(confirm.includes('setNegativeButton("Batal",(d,w)->finish())') && confirm.includes('setPositiveButton("Hentikan"') && confirm.includes('manager.cancel('));

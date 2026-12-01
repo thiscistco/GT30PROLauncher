@@ -24,8 +24,7 @@ alarm; slider dan ikon tempat
 sampah berada di kanan.
 Jam Dunia menampilkan maksimal lima kota; pilihan sebelumnya yang melebihi batas
 ditampilkan lima kota pertama menurut urutan pilihan, tanpa mengubah data tersimpan
-sampai pilihan baru disimpan. Kontrol Jam Dunia, Timer, dan Stopwatch tetap di
-baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilihan kota memakai slider, kota Indonesia lebih dahulu lalu kota lain
+sampai pilihan baru disimpan. Tombol tambah Alarm/Timer, pilihan kota, dan reset Stopwatch berada di kanan header. Kontrol play dan stop Timer sejajar dengan play dan lap Stopwatch di bawah HUD, tetap terlihat saat daftar digulir; lap diurutkan dari pertama ke terakhir. Geser kiri atau kanan pada HUD untuk berpindah berurutan antara Jam Dunia, Alarm, Timer, dan Stopwatch tanpa melingkar. Gesture tidak menutup editor yang sedang terbuka. Pemilihan kota memakai slider, kota Indonesia lebih dahulu lalu kota lain
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 

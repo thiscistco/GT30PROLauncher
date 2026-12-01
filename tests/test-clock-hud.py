@@ -27,7 +27,7 @@ assert 'radius,card,dark,true,density,true,null)' in hud and 'innerRadius,card,d
 assert 'innerRadius=radius*.76f' in hud and 'paint.setColor(ink); canvas.drawText' in hud
 assert 'ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null)' in hud and 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html
 assert 'RectF frame=new RectF(horizontal,gap,getWidth()-horizontal,getHeight()-gap)' in hud
-assert '.clock-hud { position:absolute; inset:1.2mm 0;' in html and 'background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm' in html
+assert '.clock-hud { touch-action:pan-y; position:absolute; inset:1.2mm 0;' in html and 'background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm' in html
 assert 'container-type:size' in html and '100cqh - 62.7mm' in html
 assert '#clockPage .clock-tabs { flex:none; display:flex; justify-content:flex-start' in html
 assert 'clock-hud-face, .clock-hud-inner { fill:var(--app-card);' in html and "fill:var(--app-text); font:800 25.2px" in html

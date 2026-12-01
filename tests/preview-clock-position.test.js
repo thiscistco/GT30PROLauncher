@@ -22,9 +22,9 @@ assert(!html.includes('.screen:has(#clockPage:not([hidden])) .app-voice-fab'));
 assert(Math.abs((2.54+10.16/2+1.38)-(4+10/2))<1e-9);
 assert((2.54+10.16+2+1.2)-(4+10)>=1.9-1e-9);
 const row=html.match(/<div class="clock-time-row stopwatch-actions">([\s\S]*?)<\/div><\/div>/);
-assert(row);let previous=-1;for(const id of ['previewStopwatchStart','previewLap','previewReset']) {const at=row[1].indexOf('id="'+id+'"');assert(at>previous,id);previous=at;}
+assert(row);let previous=-1;for(const id of ['previewStopwatchStart','previewLap']) {const at=row[1].indexOf('id="'+id+'"');assert(at>previous,id);previous=at;}
 const timer=html.match(/<div class="clock-section" data-clock-panel="timer" hidden>([\s\S]*?)<p class="clock-muted" id="previewTimerMessage">/)[1];
-assert(!timer.includes('previewTimerDisplay') && !timer.includes('timerHourWheel') && !timer.includes('previewTimerAdd')); assert(timer.indexOf('id="previewTimerStart"')<timer.indexOf('id="previewTimerCancel"')); assert(header.includes('previewTimerAdd')); assert(html.includes('id="previewTimerForm"') && html.includes('id="timerHourWheel"'));
+assert(!timer.includes('previewTimerDisplay') && !timer.includes('timerHourWheel') && !timer.includes('previewTimerAdd')); assert(html.indexOf('id="previewTimerStart"')<html.indexOf('id="previewTimerCancel"')); assert(header.includes('previewReset')); assert(header.includes('previewTimerAdd')); assert(html.includes('id="previewTimerForm"') && html.includes('id="timerHourWheel"'));
 assert.match(java,/stopwatchRow.setGravity\(Gravity.CENTER\)/);assert.match(java,/timerRow.setGravity\(Gravity.CENTER\)/);
 assert.match(java,/timerPlay=alarmOption\(R\.drawable\.ic_clock_action_play/);assert.match(java,/addTimeAction\(timerRow,timerPlay\)/);assert.match(java,/addTimeAction\(stopwatchRow,alarmOption\(R\.drawable\.ic_clock_action_lap/);
 assert.match(java,/setAutoSizeTextTypeUniformWithConfiguration/);assert.match(html,/\.clock-time-scroll, \.clock-wheel-scroll \{ overflow-x:auto/);assert(!html.includes('id="previewStopwatchDisplay"'));

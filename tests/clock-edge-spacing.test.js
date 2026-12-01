@@ -8,6 +8,6 @@ assert.equal((java.match(/alarmEditor\.setPadding\(dp\(8\),dp\(8\),dp\(8\),dp\(4
 assert.equal((java.match(/alarmEditor\.addView\(new View\(this\),new LinearLayout\.LayoutParams\(1,0,1\)\)/g)||[]).length,2);
 // Both city rows and timer buttons start at the content top and have the same drawable inset.
 assert(java.includes('content.setPadding(0, dp(8), 0, dp(20))'));
-assert(java.includes('content.addView(timerRow,new LinearLayout.LayoutParams(-1,dp(48)))'));
+assert(java.includes('actionsScroll.addView(timerRow)'));
 assert(java.includes('content.addView(worldList); lastWorldSecond=-1; updateWorld()'));
 console.log('Native direct header exit and balanced editor/timer geometry OK');

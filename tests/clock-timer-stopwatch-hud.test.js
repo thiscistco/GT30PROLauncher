@@ -4,7 +4,7 @@ assert(java.includes('hud.setTimerFinish(tab==2 && running ? end : 0)'));assert(
 assert(.955+.025<1);assert(hud.includes('if(timerFinish>0)') && hud.includes('ClockMarkerGeometry.edge(innerRadius,radius,i)'));
 assert(hud.includes('void setStopwatch(long elapsedMs, boolean paused)') && hud.includes('totalSeconds/3600,(totalSeconds/60)%60,totalSeconds%60,ms%1000'));
 assert(java.includes('long stopwatchMs=elapsed()') && java.includes('hud.setStopwatch(stopwatchMs,!swRunning)') && java.includes('lastHudStopwatchMs=-1'));
-assert(java.includes('stopwatchRow.setGravity(Gravity.CENTER)') && java.includes('stopwatchRow.setMinimumWidth(dp(144))'));
+assert(java.includes('stopwatchRow.setGravity(Gravity.CENTER)') && java.includes('stopwatchRow.setMinimumWidth(dp(104))'));
 assert(!java.includes('stopwatchDisplay') && !html.includes('id="previewStopwatchDisplay"'));
 assert(java.includes('confirmClockAction("Reset stopwatch dan hapus semua lap?"') && java.includes('swRunning=false;swAccumulated=0;swStarted=0;laps=new JSONArray();saveStopwatch();showTab(3)'));
 for(const icon of ['lap','reset']) {
