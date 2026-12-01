@@ -375,7 +375,7 @@
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
-  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; margin-top: 5mm; margin-left:-1mm; margin-right:1mm; }
+  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 6); container-type:inline-size; margin-top: 5mm; margin-left:-1mm; margin-right:1mm; }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
   .super-star { color:var(--app-accent); }
@@ -716,12 +716,12 @@
   #clockPage:not([hidden]) { display:flex; flex-direction:column; overflow:hidden; padding:8mm 3.175mm 2.54mm; }
   #clockPage .app-top { flex:none; }
   /* Align the visible compact plate, not its larger touch target, to the HUD frame. */
-  #clockPage .clock-header-action { flex:0 0 7.62mm; margin-right:1.2mm; }
+  #clockPage .clock-header-action { flex:0 0 7.62mm; margin-right:0; }
   #clockPage #previewCitiesButton[hidden], #clockPage #previewAddAlarm[hidden], #clockPage #previewTimerAdd[hidden] { display:none; }
   .clock-stage { flex:1; min-height:0; margin-bottom:calc(2mm + 10px); position:relative; container-type:size; --clock-dial-size:max(0px, min(calc(100cqw - 2.4mm), calc(100cqh - 62.7mm))); --clock-content-half:max(10.16mm, min(calc(43cqw - 1.032mm), calc(43cqh - 26.961mm))); --clock-settings-top:min(calc(1.83mm + var(--clock-dial-size)), max(0px, calc(100cqh - 7.62mm))); --clock-settings-bottom:max(0px, min(calc(100cqh - var(--clock-settings-top)), calc(var(--clock-settings-top) - 1px - .9320833333 * var(--clock-dial-size)))); }
   /* Clock uses opaque surfaces in both themes. */
   #clockPage[data-theme="dark"] { --app-border:#fff; }
-  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:4.375mm; border-radius:32%; border-color:#b8b8b8; background:linear-gradient(135deg,#f4f4f4,#d4d4d4); box-shadow:.9mm .9mm 2mm #5e60645c, -.9mm -.9mm 2mm #ffffffbf; }
+  .screen:has(#clockPage:not([hidden])) .app-voice-fab { right:3.175mm; border-radius:32%; border-color:#b8b8b8; background:linear-gradient(135deg,#f4f4f4,#d4d4d4); box-shadow:.9mm .9mm 2mm #5e60645c, -.9mm -.9mm 2mm #ffffffbf; }
   .screen:has(#clockPage[data-theme="dark"]:not([hidden])) .app-voice-fab { border-color:#fff; background:linear-gradient(135deg,#373737,#151515); box-shadow:.9mm .9mm 2mm #000c, -.7mm -.7mm 2mm #ffffff24; }
   .notes-page { overflow-y:auto; }
   .notes-list { padding-bottom:18mm; }
@@ -788,7 +788,7 @@
   .home-active-clock .home-dial-timer-inner-marker { fill:var(--app-accent); }
   .home-active-clock text { fill:var(--app-text); font:800 25.2px 'Doto',monospace; font-variation-settings:'wght' 800; }
   .home-active-clock:focus-visible { outline:2px solid #ffb000; outline-offset:-5px; border-radius:0; }
-  .clock-hud { position:absolute; inset:1.2mm; display:flex; justify-content:center; align-items:flex-start; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
+  .clock-hud { position:absolute; inset:1.2mm 0; display:flex; justify-content:center; align-items:flex-start; background:var(--app-card); border:1px solid var(--app-border); border-radius:3mm; }
   .clock-hud[hidden], .clock-panel-scroll[hidden] { display:none; }
   .clock-hud-dial { width:var(--clock-dial-size); height:var(--clock-dial-size); flex:none; overflow:visible; }
   .clock-hud-face, .clock-hud-inner { fill:var(--app-card); stroke:var(--app-border); stroke-width:1; }
@@ -971,7 +971,9 @@
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage) :is(.app-back,.app-theme-button,.app-theme-option,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button:not(.tt-time),.tt-add-row,#ttAddEmpty,.super-suggestions button,.settings-theme-row button) { box-shadow:var(--soft-raised); }
   :is(#superPage,#drawerPage) :is(.app-back,.app-theme-button) { background:var(--app-control); }
-  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:1mm; width:calc(100% - 2mm); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
+  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; margin:1mm; width:min(7.62mm, calc(100% - 2mm)); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
+  #superPage :is(.super-icon-button,.super-weather) { position:relative; }
+  #superPage :is(.super-icon-button,.super-weather)::after { content:""; position:absolute; left:-1mm; top:-1mm; width:calc(100cqw / 6); height:calc(100cqw / 6); }
   #superPage :is(.super-icon-button,.super-weather):active { box-shadow:var(--soft-inset); }
   :is(#superPage,#drawerPage,#notesPage,#timetablePage) :is(input:not([type="checkbox"]),textarea,select) { box-shadow:var(--soft-inset); }
   #weatherPage :is(.weather-hour,.weather-daily-row) { background:var(--app-card); border-radius:2mm; }
@@ -1198,15 +1200,15 @@
               <div class="wallpaper" id="wallpaper"></div>
               <canvas class="amber-glow" id="amberGlow" aria-hidden="true"></canvas>
               <canvas class="path-draw" id="pathDraw" aria-label="Area menggambar jalur animasi" hidden></canvas>
-              <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Contoh teks suara untuk preview" hidden></textarea>
+              <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
                 <div class="voice-review-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                 <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
               </div>
-              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara simulasi" aria-controls="voiceReview" title="Panel suara · preview"><img src="assets/voice-command.svg?v=3" alt=""></button>
+              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img src="assets/voice-command.svg?v=3" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>
-              <button class="home-voice" id="homeVoice" type="button" aria-controls="voiceReview" aria-label="Simulasi suara. Ketuk atau tahan" aria-describedby="voicePreviewStatus" title="Simulasi suara"><span class="home-voice-icon" aria-hidden="true"><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span></span></button>
+              <button class="home-voice" id="homeVoice" type="button" aria-controls="voiceReview" aria-label="Suara preview. Ketuk atau tahan" aria-describedby="voicePreviewStatus" title="Suara preview"><span class="home-voice-icon" aria-hidden="true"><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span></span></button>
               <div class="clock-led" id="clockLed" role="button" tabindex="0" aria-label="Buka Jam Dunia di Super App">
                 <span id="clockHour">00</span>
                 <span class="clock-sep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -1455,7 +1457,7 @@
           </div>
         </div>
 
-        <p class="voice-preview-note" id="voicePreviewStatus" role="status">Ikon suara ada di kiri atas ikon pengisian daya. Ketuk untuk info.</p>
+        <p class="voice-preview-note" id="voicePreviewStatus" role="status">Suara preview: browser dapat meminta izin mikrofon dan mengirim audio ke layanan pengenalan. Perintah hanya berjalan di preview setelah centang.</p>
         <div class="ruler-box">
           <div class="ruler-title">Penggaris 10 cm · skala nyata</div>
           <div class="ruler"></div>
@@ -2174,7 +2176,7 @@
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=2"></script>
-<script src="voice-preview.js?v=5"></script>
+<script src="voice-preview.js?v=6"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

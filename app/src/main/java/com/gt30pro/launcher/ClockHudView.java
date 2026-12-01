@@ -59,6 +59,10 @@ final class ClockHudView extends View {
     static float frameGap(int width, int height, float density) {
         return Math.min(8f*density, Math.min(width,height)*.05f);
     }
+    static float horizontalFrameGap(int width,float density) {
+        int target=Math.round(48f*density);
+        return Math.min(Math.max(0f,width/2f),ClockShadowGeometry.inset(density,target,target));
+    }
     static float dialSize(int width, int height, float density, boolean editorOpen) {
         float gap=frameGap(width,height,density);
         return Math.max(0f,Math.min(width-2f*gap,height-2f*gap-(editorOpen ? 380f : 220f)*density));
@@ -69,7 +73,8 @@ final class ClockHudView extends View {
         super.onDraw(canvas);
         float density=getResources().getDisplayMetrics().density;
         float gap=frameGap(getWidth(),getHeight(),density);
-        RectF frame=new RectF(gap,gap,getWidth()-gap,getHeight()-gap);
+        float horizontal=compact ? gap : horizontalFrameGap(getWidth(),density);
+        RectF frame=new RectF(horizontal,gap,getWidth()-horizontal,getHeight()-gap);
         if (frame.width() <= 0 || frame.height() <= 0) return;
         if(compact) ClockSurfaceDrawable.drawPlate(canvas,frame,0f,card,dark,true,density,true,null);
         else ClockSurfaceDrawable.drawProportionalPlate(canvas,frame,card,dark,true,density,true,null);

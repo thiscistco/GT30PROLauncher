@@ -38,14 +38,14 @@ assert.match(fs.readFileSync('preview/super-reorder.js','utf8'),/localStorage\.s
 assert.match(java, /int cellWidth = Math\.max\(1, width \/ grid\.getColumnCount\(\)\)/);
 assert.match(java, /params\.width = cellWidth/);
 assert.match(java, /sizeGridCells\(container\)/);
-assert.match(grid, /grid-auto-rows:\s*auto/);
+assert.match(grid, /grid-auto-rows:\s*calc\(100cqw \/ 6\)/);
 assert.match(grid,/margin-left:-1mm; margin-right:1mm/);
 assert.match(java,/float offset=backInset-cellInset/);
 assert.match(java,/grid.setTranslationX\(offset\)/);
-assert.match(html, /#superPage :is\(\.super-icon-button,\.super-weather\) \{[^}]*width:calc\(100% - 2mm\); height:auto; min-width:0; min-height:0; aspect-ratio:1;[^}]*border-radius:25%/);
+assert.match(html, /#superPage :is\(\.super-icon-button,\.super-weather\) \{[^}]*width:min\(7\.62mm, calc\(100% - 2mm\)\); height:auto; min-width:0; min-height:0; aspect-ratio:1;[^}]*border-radius:25%/);
 assert.match(html, /\.super-icon-button img \{[^}]*width:min\(60%, 8mm\); height:auto; aspect-ratio:1/);
-assert.match(java, /Math\.round\(cellWidth\*\.22f\)/);
-assert.match(java, /child\.setPadding\(pad,pad,pad,pad\)/);
+assert.match(java, /Math\.round\(plateWidth\*\.25f\)/);
+assert.match(java, /child\.setPadding\(pad,pad,pad\+extra,pad\+extra\)/);
 const weather=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/WeatherView.java','utf8');
 assert.match(weather, /getWidth\(\)-getPaddingLeft\(\)-getPaddingRight\(\)/);
 // Every six-column cell is square and icons remain bounded by their plate.

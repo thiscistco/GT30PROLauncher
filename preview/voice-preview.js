@@ -1,18 +1,14 @@
-/* Design-only preview: typing here simulates transcript; no microphone or commands. */
+/* Browser-only speech preview. Recognition may use a browser-provided service. */
 (function () {
   'use strict';
   var home=document.getElementById('homeVoice'), fab=document.getElementById('appVoiceFab');
   var panel=document.getElementById('voiceReview'), box=document.getElementById('voiceTranscript');
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
   if(!home || !fab || !panel || !box || !status || !screen) return;
-  var active=false, control=null, textAnimation=null;
-  function cancelTextAnimation(){if(textAnimation){textAnimation.cancel();textAnimation=null;}}
+  var active=false, control=null, textAnimation=null, panelAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0;
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
-  function resizeText(){
-    box.style.height='0px'; var max=Math.max(38,screen.clientHeight-90);
-    box.style.height=Math.min(max,Math.max(box.scrollHeight,control ? control.offsetHeight : 38))+'px';
-    box.style.overflowY=box.scrollHeight>max?'auto':'hidden';
-  }
+  function cancel(a){if(a)a.cancel();}
+  function resizeText(){box.style.height='0px'; var max=Math.max(38,screen.clientHeight-90);box.style.height=Math.min(max,Math.max(box.scrollHeight,control ? control.offsetHeight : 38))+'px';box.style.overflowY=box.scrollHeight>max?'auto':'hidden';}
   function position(){
     if(!active || !control) return;
     var s=screen.getBoundingClientRect(), f=control.getBoundingClientRect();
@@ -22,43 +18,60 @@
     panel.style.right=(center-panel.offsetWidth/2)+'px'; panel.style.bottom=(bottom-4)+'px';
     box.style.left=left+'px'; box.style.right=(center+panel.offsetWidth/2+8)+'px'; box.style.bottom=bottom+'px'; resizeText();
   }
+  function startRecognition(){
+    var Recognition=window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!window.isSecureContext || !Recognition){status.textContent='Pengenalan suara tidak tersedia: gunakan browser yang mendukung di koneksi aman (HTTPS). Anda dapat mengetik teks untuk simulasi.';return;}
+    var current=++session, r;
+    try {r=new Recognition(); recognition=r; r.lang='id-ID'; r.continuous=true; r.interimResults=true; listening=true;
+      r.onresult=function(event){if(!active || current!==session)return; var partial='';for(var i=event.resultIndex;i<event.results.length;i++){var result=event.results[i];if(result.isFinal)finalText+=(finalText?' ':'')+result[0].transcript.trim();else partial+=result[0].transcript;}partialText=partial;box.value=[finalText,partialText].filter(Boolean).join(' ');resizeText();};
+      r.onerror=function(event){if(current!==session)return;listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
+      r.onend=function(){if(current!==session)return;listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
+      r.start();
+      status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
+    } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
+  }
   function show(which){
     if(active) return;
-    var openingFrom=(!box.hidden && textAnimation) ? getComputedStyle(box) : null;
-    var startTransform=openingFrom ? openingFrom.transform : 'scaleX(0)', startOpacity=openingFrom ? openingFrom.opacity : 0;
-    cancelTextAnimation(); active=true; control=which; panel.hidden=false; box.hidden=false; box.removeAttribute('aria-hidden'); box.style.pointerEvents=''; screen.classList.add('voice-control-open');
-    which.setAttribute('aria-expanded','true'); status.textContent='Simulasi desain: preview tidak mengakses mikrofon atau menjalankan perintah suara.';
-    position();
-    if(motionAllowed()) textAnimation=box.animate([{transform:startTransform,opacity:startOpacity},{transform:'scaleX(1)',opacity:1}],{duration:240,easing:'ease-out'});
-    if(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && panel.animate)
-      panel.animate([{transform:'scaleY(.2)',opacity:0},{transform:'scaleY(1)',opacity:1}],{duration:240,easing:'ease-out'});
+    var oldText=!box.hidden && textAnimation ? getComputedStyle(box) : null, ts=oldText?oldText.transform:'scaleX(0)', to=oldText?oldText.opacity:0;
+    var oldPanel=!panel.hidden && panelAnimation ? getComputedStyle(panel) : null, ps=oldPanel?oldPanel.transform:'scaleY(.2)', po=oldPanel?oldPanel.opacity:0;
+    cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null; active=true; control=which; finalText=partialText=''; panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';screen.classList.add('voice-control-open');
+    which.setAttribute('aria-expanded','true');position();
+    if(motionAllowed()) {textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(1)',opacity:1}],{duration:240,easing:'ease-out'});panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(1)',opacity:1}],{duration:240,easing:'ease-out'});}
+    startRecognition();
   }
-  function close(restore){
-    if(!active)return; var previous=control; active=false; panel.hidden=true; box.value=''; box.setAttribute('aria-hidden','true'); box.style.pointerEvents='none'; screen.classList.remove('voice-control-open');
-    var current=getComputedStyle(box), closingTransform=current.transform==='none' ? 'scaleX(1)' : current.transform, closingOpacity=current.opacity;
-    cancelTextAnimation();
-    if(motionAllowed() && restore) {
-      textAnimation=box.animate([{transform:closingTransform,opacity:closingOpacity},{transform:'scaleX(0)',opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});
-      var closing=textAnimation; closing.onfinish=function(){if(!active)box.hidden=true;if(textAnimation===closing)textAnimation=null;closing.cancel();};
-    } else box.hidden=true;
-    if(previous){previous.setAttribute('aria-expanded','false'); if(restore && !previous.hidden) previous.focus();}
-    status.textContent='Simulasi suara selesai; tidak ada perintah yang dijalankan.'; control=null;
+  function stopRecognition(){session++;listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
+  function close(restore,message){
+    if(!active)return;var previous=control; active=false; stopRecognition();box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;screen.classList.remove('voice-control-open');
+    var tc=getComputedStyle(box), pc=getComputedStyle(panel), ts=tc.transform==='none'?'scaleX(1)':tc.transform, ps=pc.transform==='none'?'scaleY(1)':pc.transform, to=tc.opacity, po=pc.opacity;
+    cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null;
+    if(motionAllowed() && restore){
+      textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(0)',opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});
+      panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(.2)',opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'});
+      var ta=textAnimation,pa=panelAnimation;ta.onfinish=function(){if(!active)box.hidden=true;if(textAnimation===ta)textAnimation=null;ta.cancel();};pa.onfinish=function(){if(!active)panel.hidden=true;if(panelAnimation===pa)panelAnimation=null;pa.cancel();};
+    } else {box.hidden=true;panel.hidden=true;}
+    if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
+    status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null;
   }
-  function register(button){
-    var held=false, down=false, suppressClick=false, timer;
-    button.setAttribute('aria-expanded','false');
-    button.addEventListener('pointerdown',function(e){if(e.button!==0)return;down=true;held=false;suppressClick=false;if(button.setPointerCapture)button.setPointerCapture(e.pointerId);timer=setTimeout(function(){if(!down)return;held=true;show(button);},500);});
-    function release(e){if(!down)return;down=false;clearTimeout(timer);if(held)suppressClick=true;if(e.type==='pointercancel'){suppressClick=true;if(held)close(false);}}
-    button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);
-    button.addEventListener('click',function(){if(suppressClick){suppressClick=false;return;}show(button);});
+  function approve(){
+    if(listening && partialText){status.textContent='Tunggu hasil akhir pengenalan sebelum menekan centang.';return;}
+    var text=box.value.trim(), match=/^(yo|ketik|type|input|masukkan)(?:\s+|[:,]\s*|$)(.*)$/i.exec(text);
+    var actions={'super app':'tabSuper','beranda':'tabHome','home':'tabHome','homescreen':'tabHome','jam':'openClockModule','jam dunia':'openClockModule','kalender':'openCalendarModule','catatan':'openNotesModule','jadwal mengajar':'openTimetableModule'};
+    if(!match || !match[2].trim()){status.textContent='Gunakan yo untuk navigasi, atau ketik, type, input, masukkan untuk teks.';return;}
+    if(match[1].toLowerCase()!=='yo'){close(true,'Teks disetujui untuk simulasi saja; tidak dikirim ke aplikasi Android.');return;}
+    var command=match[2].toLowerCase().trim().replace(/[.!?]+$/,'').replace(/^buka\s+/,'');var id=actions[command];
+    if(!id){status.textContent='Perintah belum didukung dalam preview; tidak ada tindakan dijalankan.';return;}
+    close(true,'Perintah navigasi dijalankan hanya di preview.');
+    if(id.startsWith('open'))document.getElementById('tabSuper').click();
+    document.getElementById(id).click();
   }
-  register(home); register(fab);
-  document.getElementById('voiceApprove').addEventListener('click',function(){close(true);});
-  document.getElementById('voiceCancel').addEventListener('click',function(){close(true);});
-  box.addEventListener('input',resizeText); window.addEventListener('resize',position);
-  var pages=['drawerPage','superPage','clockPage','calendarPage','weatherPage','timetablePage','notesPage','pathDraw']
-    .map(function(id){return document.getElementById(id);}).filter(Boolean);
+  function register(button){var held=false,down=false,suppressClick=false,timer;
+    button.setAttribute('aria-expanded','false');button.addEventListener('pointerdown',function(e){if(e.button!==0)return;down=true;held=false;suppressClick=false;if(button.setPointerCapture)button.setPointerCapture(e.pointerId);timer=setTimeout(function(){if(!down)return;held=true;show(button);},500);});
+    function release(e){if(!down)return;down=false;clearTimeout(timer);if(held){suppressClick=true;if(e.type==='pointercancel')close(false);else if(recognition){try{recognition.stop();}catch(err){}}}if(e.type==='pointercancel')suppressClick=true;}
+    button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('click',function(){if(suppressClick){suppressClick=false;return;}show(button);});
+  }
+  register(home);register(fab);document.getElementById('voiceApprove').addEventListener('click',approve);document.getElementById('voiceCancel').addEventListener('click',function(){close(true);});
+  box.addEventListener('input',function(){finalText=box.value;partialText='';resizeText();});window.addEventListener('resize',position);
+  var pages=['drawerPage','superPage','clockPage','calendarPage','weatherPage','timetablePage','notesPage','pathDraw'].map(function(id){return document.getElementById(id);}).filter(Boolean);
   function update(){home.hidden=pages.some(function(page){return !page.hidden;});if(active)close(false);}
-  update();
-  if(typeof MutationObserver!=='undefined'){var observer=new MutationObserver(update);pages.forEach(function(page){observer.observe(page,{attributes:true,attributeFilter:['hidden']});});}
+  update();if(typeof MutationObserver!=='undefined'){var observer=new MutationObserver(update);pages.forEach(function(page){observer.observe(page,{attributes:true,attributeFilter:['hidden']});});}
 })();

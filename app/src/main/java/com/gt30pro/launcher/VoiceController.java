@@ -34,6 +34,7 @@ final class VoiceController {
     private static boolean startingCombined;
     private static WeakReference<BottomSwipeActivity> heldOwner=new WeakReference<>(null);
     private static final WeakHashMap<TextView,Boolean> transcripts=new WeakHashMap<>();
+    private static final WeakHashMap<View,Boolean> reviewPanelStates=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<ImageButton>> reviewPanels=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<FrameLayout>> reviewDialogFrames=new WeakHashMap<>();
     private static final WeakHashMap<ImageView,Boolean> reviewWaves=new WeakHashMap<>();
@@ -289,20 +290,40 @@ final class VoiceController {
             WeakReference<ImageButton> anchorRef=reviewPanels.get(panel); ImageButton anchor=anchorRef==null ? null : anchorRef.get();
             if(anchor==null) continue;
             boolean show=owner!=null && panel.getContext()==owner && VoiceService.mode==VoiceCommands.COMBINED;
-            boolean changed=(panel.getVisibility()==View.VISIBLE)!=show;
-            panel.setVisibility(show?View.VISIBLE:View.GONE);
-            if(anchor!=null) anchor.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_NO:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-            WeakReference<FrameLayout> slotRef=reviewDialogFrames.get(panel); FrameLayout slot=slotRef==null ? null : slotRef.get();
-            if(slot!=null) {
-                LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams();
-                int size=((FrameLayout.LayoutParams)anchor.getLayoutParams()).width;
-                int height=show ? size*3+Math.round(16*anchor.getResources().getDisplayMetrics().density) : size;
-                if(lp.height!=height) { lp.height=height; slot.setLayoutParams(lp); }
+            boolean changed=Boolean.TRUE.equals(reviewPanelStates.get(panel))!=show;
+            if(!changed) continue;
+            reviewPanelStates.put(panel,show);
+            boolean wasVisible=panel.getVisibility()==View.VISIBLE;
+            float scale=panel.getScaleY(), alpha=panel.getAlpha();
+            panel.animate().cancel();
+            boolean restoreFocus=!show && panel.hasFocus() && anchor.isShown();
+            panel.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_AUTO:View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            panel.setEnabled(show);
+            if(panel instanceof android.view.ViewGroup) {
+                android.view.ViewGroup group=(android.view.ViewGroup)panel;
+                for(int i=0;i<group.getChildCount();i++) group.getChildAt(i).setEnabled(show);
             }
-            if(show && changed && android.animation.ValueAnimator.areAnimatorsEnabled()) {
-                panel.setPivotY(((FrameLayout.LayoutParams)anchor.getLayoutParams()).height*3+Math.round(16*anchor.getResources().getDisplayMetrics().density)); panel.setScaleY(.2f); panel.setAlpha(0f);
-                panel.animate().scaleY(1f).alpha(1f).setDuration(220).start();
-            } else if(changed) { panel.animate().cancel(); panel.setScaleY(1f); panel.setAlpha(1f); }
+            anchor.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_NO:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            if(restoreFocus) anchor.requestFocus();
+            WeakReference<FrameLayout> slotRef=reviewDialogFrames.get(panel); FrameLayout slot=slotRef==null ? null : slotRef.get();
+            int size=((FrameLayout.LayoutParams)anchor.getLayoutParams()).width;
+            int full=size*3+Math.round(16*anchor.getResources().getDisplayMetrics().density);
+            if(show && slot!=null) { LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams(); lp.height=full; slot.setLayoutParams(lp); }
+            boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && panel.isAttachedToWindow();
+            if(show) {
+                panel.setVisibility(View.VISIBLE); panel.setPivotY(full);
+                panel.setScaleY(wasVisible?scale:.2f); panel.setAlpha(wasVisible?alpha:0f);
+                if(animate) panel.animate().scaleY(1f).alpha(1f).setDuration(220).withEndAction(null).start();
+                else { panel.setScaleY(1f); panel.setAlpha(1f); }
+            } else {
+                Runnable finish=() -> {
+                    if(Boolean.TRUE.equals(reviewPanelStates.get(panel))) return;
+                    panel.setVisibility(View.GONE); panel.setScaleY(1f); panel.setAlpha(1f);
+                    if(slot!=null) { LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams(); lp.height=size; slot.setLayoutParams(lp); }
+                };
+                if(animate && wasVisible) panel.animate().scaleY(.2f).alpha(0f).setDuration(220).withEndAction(finish).start();
+                else finish.run();
+            }
         }
     }
     static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {

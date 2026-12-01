@@ -176,10 +176,9 @@ public class ClockActivity extends SwipeBackActivity {
         int top=Math.round(ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density)
                 + ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true) + dp(4));
         int inset=ClockLayout.contentInset(stage.getWidth(),ClockHudView.dialSize(stage.getWidth(),stage.getHeight(),density,true),density,ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density));
-        // The action's plate is inset within its 48dp target. Align that visible
-        // right edge with the HUD frame, even when the frame gap shrinks.
+        // Match the visible header plate and the Super App settings plate.
         LinearLayout.LayoutParams actionParams=(LinearLayout.LayoutParams)headerActionSlot.getLayoutParams();
-        int actionMargin=ClockLayout.headerActionMargin(ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),density),density,dp(48),0);
+        int actionMargin=ClockLayout.headerActionMargin(ClockHudView.horizontalFrameGap(stage.getWidth(),density),density,dp(48),0);
         if(actionParams.rightMargin!=actionMargin) { actionParams.rightMargin=actionMargin; headerActionSlot.setLayoutParams(actionParams); }
         FrameLayout.LayoutParams panelParams=(FrameLayout.LayoutParams) panelScroll.getLayoutParams();
         int baseTop=Math.max(0,Math.min(stage.getHeight(),top));
@@ -224,12 +223,13 @@ public class ClockActivity extends SwipeBackActivity {
         if(Math.abs(target-tabsScroll.getTranslationY())>.5f) tabsScroll.setTranslationY(target);
         LinearLayout.LayoutParams params=(LinearLayout.LayoutParams)stage.getLayoutParams();
         float frameGap=ClockHudView.frameGap(stage.getWidth(),stage.getHeight(),getResources().getDisplayMetrics().density);
+        float frameHorizontal=ClockHudView.horizontalFrameGap(stage.getWidth(),getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams fabParams=(FrameLayout.LayoutParams)fab.getLayoutParams();
-        int rightMargin=ClockLayout.fabRightMargin(fabParams.rightMargin,fabPos[0]+fab.getWidth(),stagePos[0]+stage.getWidth()-frameGap);
+        int rightMargin=ClockLayout.fabRightMargin(fabParams.rightMargin,fabPos[0]+fab.getWidth(),stagePos[0]+stage.getWidth()-frameHorizontal);
         if(fabParams.rightMargin!=rightMargin) { fabParams.rightMargin=rightMargin; fab.setLayoutParams(fabParams); }
         float density=getResources().getDisplayMetrics().density;
         // The drawable is inset 4dp within its target; align the visible plate to the HUD.
-        int navLeft=Math.max(0,Math.round(frameGap)-dp(4));
+        int navLeft=Math.max(0,Math.round(frameHorizontal)-dp(4));
         int navRight=ClockLayout.navigationRightMargin(stage.getWidth(),navLeft,stagePos[0]+stage.getWidth(),fabPos[0],dp(16));
         LinearLayout.LayoutParams nav=(LinearLayout.LayoutParams)tabsScroll.getLayoutParams();
         if(nav.leftMargin!=navLeft || nav.rightMargin!=navRight) { nav.leftMargin=navLeft; nav.rightMargin=navRight; tabsScroll.setLayoutParams(nav); }

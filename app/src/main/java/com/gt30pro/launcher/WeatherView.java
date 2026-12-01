@@ -52,8 +52,8 @@ final class WeatherView extends View {
         float s = home ? Math.min(getWidth() / 20f, getHeight() / 25f)
                 : Math.min(Math.max(0,Math.min(getWidth()-getPaddingLeft()-getPaddingRight(),
                         getHeight()-getPaddingTop()-getPaddingBottom())), 50f * getResources().getDisplayMetrics().density) / 13f;
-        float x0 = (getWidth() - 13f*s) / 2f;
-        float y0 = (getHeight() - (home ? 22f : 13f)*s) / 2f;
+        float x0 = home ? (getWidth() - 13f*s) / 2f : getPaddingLeft() + (getWidth()-getPaddingLeft()-getPaddingRight()-13f*s)/2f;
+        float y0 = home ? (getHeight() - 22f*s) / 2f : getPaddingTop() + (getHeight()-getPaddingTop()-getPaddingBottom()-13f*s)/2f;
         paint.setColor(color); paint.setStyle(Paint.Style.FILL);
         paint.setShadowLayer(.65f*s, 0, 0, !home || color == Color.WHITE ? 0 : 0x99FF6919);
         String[] rows = WeatherIcons.forCode(code, day);

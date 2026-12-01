@@ -29,6 +29,12 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Tata letak dan suara v0.1.291
+
+Pelat Super App disamakan dengan tombol kembali sambil mempertahankan enam kolom dan area sentuh. Bingkai HUD dan tombol judul Jam Dunia disejajarkan. Panel suara menutup dengan animasi kebalikan dari pembukaannya, dan mengikuti pengaturan pengurangan animasi.
+
+Preview dapat menggunakan pengenalan suara browser pada HTTPS dan browser yang mendukung. Browser meminta izin mikrofon dan dapat mengirim audio ke penyedia pengenalan. Hanya perintah navigasi yang didukung pada preview dan hanya dijalankan setelah centang; dikte tidak dikirim ke Android. Teks juga dapat diketik untuk simulasi bila suara tidak tersedia.
+
 ## Tata letak dan suara v0.1.290
 
 Kotak transkrip terbuka dari kanan ke kiri dan menutup ke arah sebaliknya, mengikuti pengaturan pengurangan animasi. Pelat aplikasi pertama di Super App sejajar dengan pelat tombol kembali, tanpa mengubah ukuran grid.

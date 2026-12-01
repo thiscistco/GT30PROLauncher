@@ -18,6 +18,8 @@ public class SuperAppActivity extends SwipeBackActivity {
     private AppUi ui;
     private WeatherView weatherView;
     private GridLayout moduleGrid;
+    private final java.util.WeakHashMap<View,android.graphics.drawable.Drawable> moduleBackgrounds=new java.util.WeakHashMap<>();
+    private final java.util.WeakHashMap<View,Integer> moduleSizes=new java.util.WeakHashMap<>();
     private android.widget.EditText superSearch;
     private android.widget.LinearLayout suggestions;
     private ImageButton settingsButton;
@@ -107,7 +109,8 @@ public class SuperAppActivity extends SwipeBackActivity {
         // with the 48dp back plate, including unusually narrow windows.
         float density=getResources().getDisplayMetrics().density;
         float backInset=ClockShadowGeometry.inset(density,dp(48),dp(48));
-        float cellInset=ClockShadowGeometry.inset(density,cellWidth,cellWidth);
+        int plateWidth=Math.min(cellWidth,dp(48));
+        float cellInset=ClockShadowGeometry.inset(density,plateWidth,plateWidth);
         float offset=backInset-cellInset;
         if(Math.abs(grid.getTranslationX()-offset)>.01f) grid.setTranslationX(offset);
         for (int i = 0; i < grid.getChildCount(); i++) {
@@ -117,9 +120,18 @@ public class SuperAppActivity extends SwipeBackActivity {
                 params.width = cellWidth; params.height = cellWidth;
                 child.setLayoutParams(params);
             }
-            // Scale both app and weather artwork to fit inside the square soft plate.
-            int pad=Math.max(Math.round(cellWidth*.22f), (cellWidth-dp(50))/2);
-            child.setPadding(pad,pad,pad,pad);
+            // Keep the whole grid cell as the hit target, but draw the visible
+            // plate at the same 48dp size as the header back button.
+            android.graphics.drawable.Drawable base=moduleBackgrounds.get(child);
+            if(base==null) { base=child.getBackground(); if(base!=null) moduleBackgrounds.put(child,base); }
+            Integer previous=moduleSizes.get(child);
+            if(base!=null && (previous==null || previous!=cellWidth)) {
+                int extra=cellWidth-plateWidth;
+                child.setBackground(new android.graphics.drawable.InsetDrawable(base,0,0,extra,extra));
+                moduleSizes.put(child,cellWidth);
+            }
+            int pad=Math.max(0,Math.round(plateWidth*.25f)), extra=cellWidth-plateWidth;
+            child.setPadding(pad,pad,pad+extra,pad+extra);
         }
     }
 
