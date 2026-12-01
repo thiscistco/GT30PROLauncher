@@ -498,6 +498,8 @@ final class VoiceController {
         if (stop.isEmpty()) { Toast.makeText(a,"Perintah tidak dikenal.",Toast.LENGTH_SHORT).show(); return true; }
         if ("back".equals(stop)) { a.onBackPressed(); return true; }
         if (a.handleVoiceAction(stop)) return true;
+        if ("drawer".equals(stop) && a instanceof SuperAppActivity) { PageTransition.openDrawer(a); return true; }
+        if ("super".equals(stop) && a instanceof AppDrawerActivity) { ((AppDrawerActivity)a).openSuper(); return true; }
         Intent destination=destination(a,stop);
         if (destination!=null) a.startActivity(destination);
         else Toast.makeText(a,"Perintah ini digunakan di halaman terkait.",Toast.LENGTH_SHORT).show();

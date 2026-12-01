@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## App Drawer dan transisi v0.1.298
+
+Header App Drawer mengikuti Super App: tombol kembali, tombol ikon aplikasi, pencarian, favorit, dan pengurutan. Dock yang sama menyediakan Super App, App Drawer, dan pengaturan perangkat. Perpindahan dua arah memakai geser dan fade singkat; gerakan dinonaktifkan saat animasi sistem dimatikan. Editor hanya di preview dan tidak menggunakan voice command atau voice typing. Shortcut Android bernama Game tidak memakai kontrol suara; konten Android yang tersedia saat ini masih berupa layar kosong, belum ada game yang dapat dimainkan.
+
 ## Ikon, panel suara, dan Jam Dunia v0.1.296
 
 Textbox suara kembali sejajar dengan tombol suara dan boleh menutupi dock, tanpa menyembunyikan dock. Shortcut game dan ikon bawaan launcher, termasuk notifikasi serta lambang aplikasi, memakai tema dot-matrix. Ikon aplikasi pihak ketiga tetap menggunakan gambar aslinya. Jam Dunia kembali memakai tanggal singkat sesuai zona waktu kota; nama kota berada di tengah vertikal dan tetap dapat membungkus jika panjang.
@@ -412,4 +416,4 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 - Bingkai luar navigasi fitur dihapus; tombol tetap dapat digulir pada layar sempit.
 - Pemilih kota berada di dalam HUD dengan tombol tutup tetap di atas daftar, label berjarak, dan waktu setempat di kiri slider. Di Android pilihan disimpan dengan Simpan; X/Batal membuang perubahan.
 
-Dikte suara tanpa kata kunci tersedia saat kursor berada di kolom teks native launcher yang aman; kolom angka dan formulir WebView Editor Kebun belum didukung. Ucapan dimasukkan secara literal pada kursor atau seleksi; panel gabungan tetap memerlukan persetujuan. Jika kolom awal kehilangan fokus, hasil tidak dialihkan ke kolom lain. Di luar kolom teks, tata bahasa perintah dan kata kunci sebelumnya tetap berlaku. Kolom sandi tidak didukung.
+Dikte suara tanpa kata kunci tersedia saat kursor berada di kolom teks native launcher yang aman; kolom angka belum didukung. Editor preview dan halaman Game tidak menggunakan fitur suara. Ucapan dimasukkan secara literal pada kursor atau seleksi; panel gabungan tetap memerlukan persetujuan. Jika kolom awal kehilangan fokus, hasil tidak dialihkan ke kolom lain. Di luar kolom teks, tata bahasa perintah dan kata kunci sebelumnya tetap berlaku. Kolom sandi tidak didukung.

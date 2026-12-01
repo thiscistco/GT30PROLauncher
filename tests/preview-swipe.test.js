@@ -17,7 +17,7 @@ class Element {
 }
 const ids = ['chargeToggle','batteryLed','previewBatteryStatus','previewBatterySource','amberGlow','amberToggle','clockHour','clockMin','clockLed','homeActiveClock','clockPage','clockBack',
   'settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','dockSuper','dockDrawer','dockDeviceSettings','superSearch','superStar','superSearchField','settingsTitle','superPage','superGrid','superAddApp','superAppPreviewHint','previewSettings','openSettingsModule','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
-  'farmEditor','tabFarmEditor','notesPage','notesBack','openNotesModule','openFarmModule','calendarPage','calendarBack','openCalendarModule','homeDate','weatherPage','weatherBack','superWeather','homeWeather','timetablePage','timetableBack','openTimetableModule','drawerPage','drawerBack','pathDraw'];
+  'farmEditor','tabFarmEditor','notesPage','notesBack','openNotesModule','openFarmModule','calendarPage','calendarBack','openCalendarModule','homeDate','weatherPage','weatherBack','superWeather','homeWeather','timetablePage','timetableBack','openTimetableModule','drawerPage','drawerBack','drawerIcon','drawerSearch','pathDraw'];
 const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
 elements.farmEditor.hidden = true; elements.farmEditor.parentElement = new Element();
 elements.clockPage.hidden = true; elements.calendarPage.hidden = true; elements.weatherPage.hidden = true; elements.superPage.hidden = true;

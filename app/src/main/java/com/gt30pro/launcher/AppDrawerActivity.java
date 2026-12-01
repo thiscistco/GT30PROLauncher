@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ImageView;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import java.util.List;
@@ -39,21 +40,28 @@ public class AppDrawerActivity extends SwipeBackActivity {
         Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.drawer_title));
         android.widget.LinearLayout header=ui.header(this, doto, "Semua Aplikasi");
-        android.widget.ImageButton sort=new android.widget.ImageButton(this); sort.setImageResource(R.drawable.ic_notes_list); sort.setColorFilter(ui.ink); sort.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        sort.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(sort,ui.control,false); sort.setContentDescription("Urutkan aplikasi"); sort.setTooltipText("Urutkan aplikasi");
-        sort.setOnClickListener(v->showSort());
+        header.removeViewAt(1);
+        android.widget.ImageButton drawerIcon=ui.icon(this,R.drawable.ic_dock_grid,"Kembali ke daftar aplikasi");
+        drawerIcon.setOnClickListener(v->{ EditText search=findViewById(R.id.search); search.setText(""); ((GridView)findViewById(R.id.grid)).smoothScrollToPosition(0); });
+        header.addView(drawerIcon,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
+        EditText searchBox = findViewById(R.id.search); content.removeView(searchBox); searchBox.setTypeface(doto);
+        searchBox.setSingleLine(true); searchBox.setHint("Cari..."); searchBox.setContentDescription("Cari aplikasi");
+        searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); ui.soft(searchBox,ui.card,true); searchBox.setPadding(dp(8),0,dp(8),0);
+        android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
+        searchBox.setCompoundDrawablesRelative(searchIcon,null,null,null); searchBox.setCompoundDrawablePadding(dp(4));
+        header.addView(searchBox,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
+        android.widget.ImageButton sort=ui.icon(this,R.drawable.ic_notes_list,"Urutkan aplikasi"); sort.setOnClickListener(v->showSort());
         favoriteFirst=getPreferences(MODE_PRIVATE).getBoolean("favorite_first",false);
-        favoriteSort=new android.widget.ImageButton(this); favoriteSort.setImageResource(R.drawable.ic_notes_heart); favoriteSort.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        favoriteSort.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(favoriteSort,ui.control,false);
+        favoriteSort=ui.icon(this,R.drawable.ic_notes_heart,"Urutkan favorit dahulu");
         favoriteSort.setOnClickListener(v->{favoriteFirst=!favoriteFirst; getPreferences(MODE_PRIVATE).edit().putBoolean("favorite_first",favoriteFirst).apply(); updateFavoriteIcon(); applySort();});
-        updateFavoriteIcon(); header.addView(favoriteSort,2,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
-        header.addView(sort,3,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
+        updateFavoriteIcon(); header.addView(favoriteSort,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
+        header.addView(sort,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
         frequent=getPreferences(MODE_PRIVATE).getBoolean("frequent",false);
         TextView favoriteHint=new TextView(this); favoriteHint.setText("Tekan lama aplikasi untuk menambah atau menghapus favorit."); favoriteHint.setTextColor(ui.muted); favoriteHint.setTextSize(12); favoriteHint.setPadding(0,dp(4),0,dp(4)); content.addView(favoriteHint,1);
-        EditText searchBox = findViewById(R.id.search); searchBox.setTypeface(doto);
-        searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); ui.soft(searchBox,ui.card,true);
+        addDock();
 
         GridView grid = findViewById(R.id.grid);
+        grid.setClipToPadding(false); grid.setPadding(grid.getPaddingLeft(),grid.getPaddingTop(),grid.getPaddingRight(),dp(90));
         adapter = new AppGridAdapter(this);
         adapter.setTextColor(ui.ink); adapter.setFavoriteColor(ui.red);
         grid.setAdapter(adapter);
@@ -92,6 +100,43 @@ public class AppDrawerActivity extends SwipeBackActivity {
     }
 
     @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(apps!=null) applySort(); }
+
+    @Override public void finish() {
+        boolean fromSuper=getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false);
+        super.finish(); if(fromSuper) PageTransition.back(this);
+    }
+    void openSuper() {
+        if(getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false)) finish();
+        else { PageTransition.openSuper(this); super.finish(); PageTransition.back(this); }
+    }
+    private void addDock() {
+        android.widget.FrameLayout root=findViewById(android.R.id.content);
+        android.widget.HorizontalScrollView dock=new android.widget.HorizontalScrollView(this); dock.setTag("drawer_voice_dock");
+        dock.setHorizontalScrollBarEnabled(false); dock.setFillViewport(false); dock.setClipToPadding(false);
+        android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL); row.setPadding(dp(4),0,dp(4),0); row.setClipChildren(false);
+        dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
+        ImageButton superButton=dockButton(R.drawable.ic_dock_star,"Super App",v->openSuper()); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
+        ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->{ EditText search=findViewById(R.id.search); search.setText(""); ((GridView)findViewById(R.id.grid)).smoothScrollToPosition(0); }); drawer.setSelected(true);
+        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
+        ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Pengaturan perangkat",v->{ try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
+        android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
+        root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
+        Runnable position=()->{
+            View fab=root.findViewWithTag("voice_fab"); if(fab==null || fab.getWidth()==0 || root.getWidth()==0) return;
+            int[] rp=new int[2],fp=new int[2]; root.getLocationOnScreen(rp); fab.getLocationOnScreen(fp);
+            int inset=dp(4), visible=VoiceController.floatingTranscriptVisibleLeft(root,fab);
+            int left=Math.max(0,visible-inset),right=Math.max(left,fp[0]-rp[0]-dp(8));
+            int top=Math.max(0,fp[1]-rp[1]+(fab.getHeight()-dp(64))/2);
+            android.widget.FrameLayout.LayoutParams lp=(android.widget.FrameLayout.LayoutParams)dock.getLayoutParams();
+            int width=Math.max(1,right-left);
+            if(lp.width!=width || lp.leftMargin!=left || lp.topMargin!=top) { lp.width=width; lp.leftMargin=left; lp.topMargin=top; dock.setLayoutParams(lp); }
+        };
+        root.getViewTreeObserver().addOnGlobalLayoutListener(position::run); root.post(position);
+    }
+    private android.widget.ImageButton dockButton(int icon,String label,View.OnClickListener listener) {
+        android.widget.ImageButton b=new android.widget.ImageButton(this); b.setImageResource(icon); b.setColorFilter(ui.ink); b.setScaleType(ImageView.ScaleType.FIT_XY);
+        b.setPadding(dp(14),dp(14),dp(14),dp(14)); b.setContentDescription(label); b.setTooltipText(label); b.setOnClickListener(listener); ui.soft(b,ui.control,false); return b;
+    }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 

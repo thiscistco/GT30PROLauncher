@@ -380,8 +380,8 @@
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
   .super-dock { --app-control:#e5e5e5; --app-text:#242424; --soft-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; --soft-inset:inset 2px 2px 4px #5e60647a, inset -2px -2px 4px #ffffffe0; position:absolute; z-index:12; left:calc(3mm + 10px); right:calc(3mm + 10px + 10mm + 8px); bottom:calc(3mm + 10px); padding:1mm; box-sizing:border-box; display:none; overflow-x:auto; scrollbar-width:thin; }
-  .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview,#previewSettings):not([hidden]))) .super-dock { display:block; }
-  .screen:has(#superPage[data-theme="dark"]:not([hidden])) .super-dock { --app-control:#1e1b16; --app-text:#f7f3e8; --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview,#previewSettings):not([hidden]))) .super-dock { display:block; }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])) .super-dock { --app-control:#1e1b16; --app-text:#f7f3e8; --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   .super-dock-row { display:flex; gap:2mm; width:max-content; padding:1mm; background:transparent; box-shadow:none; }
   .super-dock button { display:grid; place-items:center; box-sizing:border-box; flex:none; width:8.89mm; height:8.89mm; padding:2.2225mm; border:0; border-radius:2.5mm; background:var(--app-control); color:var(--app-text); box-shadow:var(--soft-raised); cursor:pointer; }
   .super-dock button[aria-pressed="true"],.super-dock button:active { box-shadow:var(--soft-inset); }
@@ -389,6 +389,7 @@
   .super-dock button span { display:block; width:100%; height:100%; background:currentColor; mask-position:center; mask-size:contain; mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; }
   .super-dock-star { mask-image:url('assets/dock-star.svg'); -webkit-mask-image:url('assets/dock-star.svg'); }
   .super-dock-grid { mask-image:url('assets/dock-grid.svg'); -webkit-mask-image:url('assets/dock-grid.svg'); }
+  .drawer-header-icon { display:block; width:22px; height:22px; background:currentColor; mask-position:center; mask-size:contain; mask-repeat:no-repeat; -webkit-mask-position:center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; }
   .super-dock-settings { mask-image:url('assets/dock-settings.svg'); -webkit-mask-image:url('assets/dock-settings.svg'); }
   .super-grid-shell { container-type:inline-size; }
   .super-grid[hidden] { display:none; }
@@ -400,7 +401,7 @@
   #drawerFavorite[aria-pressed="true"] { color:var(--app-red); }
   .super-search-field { min-width:0; flex:1; position:relative; display:flex; align-items:center; height:37px; }
   .super-search-icon { position:absolute; left:8px; top:50%; transform:translateY(-50%); width:18px; height:18px; background:var(--app-muted); mask:url('assets/notes-search.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-search.svg') center/contain no-repeat; pointer-events:none; }
-  #superSearch { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; height:100%; padding:0 8px 0 30px; }
+  :is(#superSearch,#drawerSearch) { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; height:100%; padding:0 8px 0 30px; }
   .super-suggestions { margin:4px 0 10px; background:var(--app-card); color:var(--app-text); border-radius:12px; }
   .super-suggestions button { display:block; width:100%; text-align:left; padding:10px; border:0; background:transparent; color:inherit; cursor:pointer; }
   .super-suggestions p { padding:10px; margin:0; }
@@ -1268,8 +1269,7 @@
                 <p id="systemPanelNote">Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.</p>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>
-                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><span class="app-title">Semua Aplikasi</span><button id="drawerFavorite" class="app-theme-button" type="button" aria-label="Urutkan favorit dahulu: nonaktif" aria-pressed="false" title="Urutkan favorit dahulu"><span class="super-heart" aria-hidden="true"></span></button><label class="notes-section-control" title="Urutkan aplikasi"><span class="notes-icon notes-icon-list" aria-hidden="true"></span><select id="drawerSort" aria-label="Urutkan aplikasi"><option value="alphabetical">Abjad</option><option value="frequent">Sering dibuka lewat launcher ini</option></select></label></div>
-                <input type="search" aria-label="Cari aplikasi" placeholder="Cari aplikasi…" disabled>
+                <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="drawerIcon" type="button" aria-label="Kembali ke daftar aplikasi" title="Kembali ke daftar aplikasi"><span class="super-dock-grid drawer-header-icon" aria-hidden="true"></span></button><label class="super-search-field"><span class="super-search-icon" aria-hidden="true"></span><input id="drawerSearch" type="search" aria-label="Cari aplikasi" placeholder="Cari..." disabled></label><button id="drawerFavorite" class="app-theme-button" type="button" aria-label="Urutkan favorit dahulu: nonaktif" aria-pressed="false" title="Urutkan favorit dahulu"><span class="super-heart" aria-hidden="true"></span></button><label class="notes-section-control" title="Urutkan aplikasi"><span class="notes-icon notes-icon-list" aria-hidden="true"></span><select id="drawerSort" aria-label="Urutkan aplikasi"><option value="alphabetical">Abjad</option><option value="frequent">Sering dibuka lewat launcher ini</option></select></label></div>
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
@@ -1585,7 +1585,7 @@
     function settingsHeader(open) { document.getElementById('superStar').hidden=open; document.getElementById('superSearchField').hidden=open; document.getElementById('settingsTitle').hidden=!open; }
     function closeSettings() { settingsHeader(false); previewSettings.hidden=true; superGrid.hidden=false; superAddApp.hidden=false; settingsOrigin.hidden=false; settingsOrigin.focus(); }
     var drawerPage = document.getElementById('drawerPage');
-    var drawerBack = document.getElementById('drawerBack'), drawerReturnToSuper=false, systemReturnToSuper=false;
+    var drawerBack = document.getElementById('drawerBack'), drawerReturnToSuper=false, systemReturnToSuper=false, systemReturnToDrawer=false;
     var homeTab = document.getElementById('tabHome');
     var superTab = document.getElementById('tabSuper');
     var clockOrigin = clockLed;
@@ -1595,7 +1595,7 @@
       farm.hidden = true; farm.parentElement.classList.remove('farm-mode');
       farmTab.classList.remove('active'); farmTab.setAttribute('aria-pressed', 'false');
       notesPage.hidden = true;
-      drawerReturnToSuper=false; systemReturnToSuper=false;
+      drawerReturnToSuper=false; systemReturnToSuper=false; systemReturnToDrawer=false;
       systemPanel.hidden = true;
       settingsHeader(false); previewSettings.hidden = true; superGrid.hidden = false; superAddApp.hidden=false; settingsOrigin.hidden=false; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false');
       page.hidden = true;
@@ -1621,7 +1621,7 @@
     });
     document.getElementById('openFarmModule').addEventListener('click', function () { document.getElementById('tabFarmEditor').click(); });
     homeTab.addEventListener('click', function () { setTab(false); });
-    superTab.addEventListener('click', function () { setTab(true); });
+    superTab.addEventListener('click', function () { var fromDrawer=!drawerPage.hidden; if(setTab(true) && fromDrawer) animatePage(superPage,-8); });
     document.getElementById('superBack').addEventListener('click', function () { if (!previewSettings.hidden) closeSettings(); else { setTab(false); homeTab.focus(); } });
     settingsOrigin.addEventListener('click', function () { settingsHeader(true); superGrid.hidden=true; previewSettings.hidden=false; superAddApp.hidden=true; settingsOrigin.hidden=true; superAppPreviewHint.hidden=true; superAddApp.setAttribute('aria-expanded','false'); document.getElementById('settingsGlow').checked=amberToggle.checked; document.getElementById('superBack').focus(); });
     document.getElementById('settingsGlow').addEventListener('change', function () { amberToggle.checked=this.checked; amberToggle.dispatchEvent(new Event('change')); });
@@ -1641,17 +1641,31 @@
     clockLed.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openClock(clockLed); }
     });
+    function updateDockSelection(){var drawer=!drawerPage.hidden;document.getElementById('dockSuper').setAttribute('aria-pressed',String(!drawer));document.getElementById('dockDrawer').setAttribute('aria-pressed',String(drawer));}
+    if(typeof MutationObserver!=='undefined') new MutationObserver(updateDockSelection).observe(drawerPage,{attributes:true,attributeFilter:['hidden']});
+    var pageMotion=null;
+    function animatePage(page,direction) {
+      if(pageMotion) {pageMotion.cancel();pageMotion=null;}
+      if(!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !page.animate) return;
+      pageMotion=page.animate([{transform:'translateX('+direction+'%)',opacity:.75},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'cubic-bezier(.2,0,0,1)'});
+      var current=pageMotion;current.onfinish=function(){if(pageMotion===current)pageMotion=null;};
+    }
     function openDrawer(fromSuper) {
       if(!setTab(false)) return; drawerReturnToSuper=fromSuper===true; drawerPage.hidden = false; drawerBack.focus();
+      if(fromSuper) animatePage(drawerPage,12);
+    }
+    function openSuperFromDrawer(){
+      if(!setTab(true))return; animatePage(superPage,-8); document.getElementById('dockSuper').focus();
     }
     function resetSuperGrid(){superGrid.scrollIntoView({block:'nearest'}); document.getElementById('superSearch').value=''; document.getElementById('superSearch').dispatchEvent(new Event('input'));}
-    document.getElementById('dockSuper').addEventListener('click',resetSuperGrid); document.getElementById('superStar').addEventListener('click',resetSuperGrid);
-    document.getElementById('dockDrawer').addEventListener('click',function(){openDrawer(true);});
-    document.getElementById('dockDeviceSettings').addEventListener('click',function(){if(!setTab(false))return; systemReturnToSuper=true;systemPanelTitle.textContent='Pengaturan perangkat · simulasi';systemPanelNote.textContent='Browser tidak dapat membuka pengaturan perangkat. Di Android tombol ini membuka pengaturan sistem.';systemPanel.hidden=false;systemPanelBack.focus();});
+    document.getElementById('dockSuper').addEventListener('click',function(){if(!drawerPage.hidden)openSuperFromDrawer();else resetSuperGrid();}); document.getElementById('superStar').addEventListener('click',resetSuperGrid);
+    document.getElementById('dockDrawer').addEventListener('click',function(){if(drawerPage.hidden)openDrawer(true);else document.getElementById('drawerSearch').value='';});
+    document.getElementById('drawerIcon').addEventListener('click',function(){document.getElementById('drawerSearch').value='';});
+    document.getElementById('dockDeviceSettings').addEventListener('click',function(){var fromDrawer=!drawerPage.hidden, returnSuper=drawerReturnToSuper; if(!setTab(false))return; systemReturnToDrawer=fromDrawer; systemReturnToSuper=fromDrawer?returnSuper:true;systemPanelTitle.textContent='Pengaturan perangkat · simulasi';systemPanelNote.textContent='Browser tidak dapat membuka pengaturan perangkat. Di Android tombol ini membuka pengaturan sistem.';systemPanel.hidden=false;systemPanelBack.focus();});
     function goBack() {
       if (!document.getElementById('farmEditor').hidden) { setTab(false); homeTab.focus(); return; }
-      if (!systemPanel.hidden) { systemPanel.hidden=true; if(systemReturnToSuper){systemReturnToSuper=false;setTab(true);document.getElementById('dockDeviceSettings').focus();}else homeTab.focus(); return; }
-      if (!drawerPage.hidden) { drawerPage.hidden = true; if(drawerReturnToSuper){drawerReturnToSuper=false;setTab(true);document.getElementById('dockDrawer').focus();}else homeTab.focus(); return; }
+      if (!systemPanel.hidden) { systemPanel.hidden=true; if(systemReturnToDrawer){var origin=systemReturnToSuper;systemReturnToDrawer=false;systemReturnToSuper=false;openDrawer(origin);document.getElementById('dockDeviceSettings').focus();} else if(systemReturnToSuper){systemReturnToSuper=false;setTab(true);document.getElementById('dockDeviceSettings').focus();}else homeTab.focus(); return; }
+      if (!drawerPage.hidden) { drawerPage.hidden = true; if(drawerReturnToSuper){drawerReturnToSuper=false;setTab(true);animatePage(superPage,-8);document.getElementById('dockDrawer').focus();}else homeTab.focus(); return; }
       if (!calendarPage.hidden) { if (window.calendarGoBack && window.calendarGoBack()) return; calendarPage.hidden = true; calendarReturn.focus(); return; }
       if (!notesPage.hidden) { if (window.notesGoBack && window.notesGoBack()) return; notesPage.hidden=true; notesOrigin.focus(); return; }
       if (!timetablePage.hidden) { if (window.timetableCloseEditor && window.timetableCloseEditor()) return; timetablePage.hidden=true; timetableOrigin.focus(); return; }

@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import xml.etree.ElementTree as ET
+r=Path(__file__).resolve().parents[1]; base=r/'app/src/main/java/com/gt30pro/launcher'; ns='{http://schemas.android.com/apk/res/android}'
+drawer=(base/'AppDrawerActivity.java').read_text(); superapp=(base/'SuperAppActivity.java').read_text(); transition=(base/'PageTransition.java').read_text(); voice=(base/'VoiceController.java').read_text(); bottom=(base/'BottomSwipeActivity.java').read_text(); farm=(base/'FarmEditorActivity.java').read_text()
+for token in ('header.removeViewAt(1)','R.drawable.ic_dock_grid','header.addView(searchBox','setCompoundDrawablesRelative','R.drawable.ic_notes_heart','R.drawable.ic_notes_list','drawer_voice_dock','R.drawable.ic_dock_star','R.drawable.ic_dock_settings','drawer.setSelected(true)','VoiceController.floatingTranscriptVisibleLeft(root,fab)','grid.setClipToPadding(false)','dp(90)','PageTransition.FROM_SUPER','PageTransition.openSuper(this)'):
+ assert token in drawer,token
+assert 'PageTransition.openDrawer(this)' in superapp
+assert 'ValueAnimator.areAnimatorsEnabled()' in transition and 'overridePendingTransition(0,0)' in transition
+assert 'FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP' in transition
+assert 'PageTransition.openDrawer(a)' in voice and '((AppDrawerActivity)a).openSuper()' in voice
+assert 'protected boolean supportsVoice() { return true; }' in bottom and 'if(!supportsVoice()) return false;' in bottom
+assert 'supportsVoice(){return false;}' in farm and 'VoiceController.stop(this)' in farm
+for name in ('drawer_enter','super_exit','super_enter','drawer_exit'):
+ e=ET.parse(r/'app/src/main/res/anim'/f'{name}.xml').getroot();assert e.get(ns+'duration')=='220';assert e.find('alpha') is not None and e.find('translate') is not None
+print('Native drawer header, dock, paired transitions, reduced motion and game voice exclusion OK')

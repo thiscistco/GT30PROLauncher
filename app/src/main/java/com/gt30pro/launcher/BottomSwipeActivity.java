@@ -10,12 +10,14 @@ public abstract class BottomSwipeActivity extends Activity {
     private boolean candidate, intercepting;
 
     private final VoiceVolumeShortcut volumeShortcut=new VoiceVolumeShortcut();
-    @Override protected void onResume() { super.onResume(); VoiceController.resume(this); VoiceController.attachFloatingButton(this); }
+    protected boolean supportsVoice() { return true; }
+    @Override protected void onResume() { super.onResume(); if(supportsVoice()) { VoiceController.resume(this); VoiceController.attachFloatingButton(this); } }
     @Override protected void onPause() { VoiceController.pause(this); super.onPause(); }
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request,permissions,results); VoiceController.permissionResult(this,request);
     }
     boolean handleVoiceVolumeKey(KeyEvent event) {
+        if(!supportsVoice()) return false;
         int key=event.getKeyCode();
         if ((key!=KeyEvent.KEYCODE_VOLUME_UP && key!=KeyEvent.KEYCODE_VOLUME_DOWN) || event.getAction()!=KeyEvent.ACTION_DOWN || event.getRepeatCount()!=0) return false;
         if (volumeShortcut.press(key,event.getEventTime())) {

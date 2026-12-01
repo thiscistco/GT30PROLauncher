@@ -22,13 +22,15 @@ public final class FarmEditorActivity extends BottomSwipeActivity {
     private static final String PAGE="https://farm.gt30.local/index.html";
     private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","android.css","android.js","farm-editor.css","farm-reset.js"));
     private WebView web;
+    @Override protected boolean supportsVoice(){return false;}
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if(VoiceService.mode!=VoiceCommands.OFF) VoiceController.stop(this);
         AppUi ui=new AppUi(this);ui.window(this);
         android.widget.FrameLayout root=new android.widget.FrameLayout(this);root.setBackgroundColor(ui.canvas);
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
         root.addView(content,new android.widget.FrameLayout.LayoutParams(-1,-1));AppUi.pageInsets(root,content,12);
-        Typeface font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf");content.addView(ui.header(this,font,"Editor Kebun"));
+        Typeface font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf");content.addView(ui.header(this,font,"Game"));
         web=new WebView(this);web.setBackgroundColor(ui.canvas);content.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
         // A previous in-progress export can leave a private temporary copy.
         File oldExport=new File(getCacheDir(),"farm-export.json");

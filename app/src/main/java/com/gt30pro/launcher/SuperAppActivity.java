@@ -68,7 +68,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         weatherView.setOnClickListener(v -> startActivity(new Intent(this, WeatherActivity.class)));
         addModule(container, R.drawable.ic_module_timetable, "Jadwal Mengajar", TimeTableActivity.class);
         addModule(container, R.drawable.ic_module_notes, "Catatan", NotesActivity.class);
-        addModule(container, R.drawable.ic_module_farm, "Editor Kebun", FarmEditorActivity.class);
+        addModule(container, R.drawable.ic_module_farm, "Game", FarmEditorActivity.class);
         String[] ids={"clock","calendar","weather","timetable","notes","farm"};
         for (int i=0;i<ids.length;i++) container.getChildAt(i).setTag(ids[i]);
         sortModules(container);
@@ -134,7 +134,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         row.setPadding(dp(4),0,dp(4),0); row.setClipChildren(false); dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
         ImageButton superButton=dockButton(R.drawable.ic_dock_star,"Super App",v->resetSuperGrid());
         superButton.setSelected(true); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
-        ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->startActivity(new Intent(this,AppDrawerActivity.class)));
+        ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->PageTransition.openDrawer(this));
         android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
         ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Pengaturan perangkat",v->{ try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
         android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);

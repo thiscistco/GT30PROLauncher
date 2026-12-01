@@ -12,7 +12,7 @@ for required in ['setJavaScriptEnabled(true)','setDomStorageEnabled(true)','setA
     assert required in java,required
 for forbidden in ['addJavascriptInterface','ACTION_CREATE_DOCUMENT','ACTION_OPEN_DOCUMENT']:
     assert forbidden not in java,forbidden
-assert 'addModule(container, R.drawable.ic_module_farm, "Editor Kebun", FarmEditorActivity.class)' in (root/'app/src/main/java/com/gt30pro/launcher/SuperAppActivity.java').read_text()
+assert 'addModule(container, R.drawable.ic_module_farm, "Game", FarmEditorActivity.class)' in (root/'app/src/main/java/com/gt30pro/launcher/SuperAppActivity.java').read_text()
 reset=(root/'preview/farm-reset.js').read_text();assert "localStorage.removeItem('gt30_farm_design_v1')" in reset;assert 'localStorage.clear' not in reset
 with tempfile.TemporaryDirectory() as d:
     subprocess.run(['python3',str(root/'tools/prepare_farm_assets.py'),d],check=True);out=Path(d)/'farm';html=(out/'index.html').read_text()

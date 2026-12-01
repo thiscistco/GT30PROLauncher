@@ -28,7 +28,7 @@ try {
     });
     const reference=positions[0];
     for(const p of positions) for(const key of ['left','top','width','height']) assert(Math.abs(p[key]-reference[key])<.05,`${width}px ${p.name} ${key}: ${p[key]} != ${reference[key]}`);
-    const titles=positions.slice(1), first=titles[0];
+    const titles=positions.slice(1).filter(p=>p.name!=='drawer'), first=titles[0];
     for(const p of titles) {
       assert(Math.abs(p.titleLeft-first.titleLeft)<.05,`${width}px ${p.name} title left`);
       assert(Math.abs(p.titleCenter-first.titleCenter)<.05,`${width}px ${p.name} title center`);
