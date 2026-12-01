@@ -260,7 +260,9 @@ final class VoiceController {
         t.setTextColor(ui.ink); t.setTextSize(13); t.setPadding(ui.dp(context,12),ui.dp(context,8),ui.dp(context,12),ui.dp(context,8));
         t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); ui.soft(t,ui.control,false,12);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        t.setVisibility(View.GONE); transcripts.put(t,Boolean.TRUE); return t;
+        t.setVisibility(View.GONE); transcripts.put(t,Boolean.FALSE);
+        t.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,oright,ob) -> v.setPivotX(r-l));
+        return t;
     }
     private static LinearLayout reviewPanel(BottomSwipeActivity a,int size,ImageButton anchor) {
         AppUi ui=new AppUi(a); float density=a.getResources().getDisplayMetrics().density;
@@ -360,7 +362,38 @@ final class VoiceController {
         BottomSwipeActivity owner=active.get();
         for(TextView t:transcripts.keySet()) {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible);
-            t.setText(transcript.isEmpty() ? "berikan perintah" : transcript); t.setVisibility(show ? View.VISIBLE : "voice_dialog_transcript".equals(t.getTag()) ? View.INVISIBLE : View.GONE);
+            t.setText(transcript.isEmpty() ? "berikan perintah" : transcript);
+            animateTranscript(t,show);
+        }
+    }
+    /** Reveal toward the left from the button; close back toward the right. */
+    private static void animateTranscript(TextView text,boolean show) {
+        boolean previous=Boolean.TRUE.equals(transcripts.get(text));
+        int hidden="voice_dialog_transcript".equals(text.getTag()) ? View.INVISIBLE : View.GONE;
+        if(previous==show) {
+            if(!show && text.getVisibility()!=View.VISIBLE && text.getVisibility()!=hidden) text.setVisibility(hidden);
+            return;
+        }
+        boolean wasVisible=text.getVisibility()==View.VISIBLE;
+        float currentScale=text.getScaleX(), currentAlpha=text.getAlpha();
+        transcripts.put(text,show); text.animate().cancel();
+        boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
+        if(show) {
+            text.setVisibility(View.VISIBLE); text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            if(!animate) { text.setScaleX(1f); text.setAlpha(1f); return; }
+            text.setPivotX(text.getWidth()); text.setScaleX(wasVisible ? currentScale : 0f); text.setAlpha(wasVisible ? currentAlpha : 0f);
+            text.post(() -> {
+                if(!Boolean.TRUE.equals(transcripts.get(text))) return;
+                text.setPivotX(text.getWidth());
+                text.animate().scaleX(1f).alpha(1f).setDuration(240).withEndAction(null).start();
+            });
+        } else {
+            text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            if(!animate || text.getVisibility()!=View.VISIBLE) { text.setVisibility(hidden); text.setScaleX(1f); text.setAlpha(1f); return; }
+            text.setPivotX(text.getWidth());
+            text.animate().scaleX(0f).alpha(0f).setDuration(220).withEndAction(() -> {
+                if(!Boolean.TRUE.equals(transcripts.get(text))) { text.setVisibility(hidden); text.setScaleX(1f); text.setAlpha(1f); }
+            }).start();
         }
     }
     static boolean foregroundUnlocked(Context c) {

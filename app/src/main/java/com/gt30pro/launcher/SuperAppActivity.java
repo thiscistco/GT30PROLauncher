@@ -103,6 +103,13 @@ public class SuperAppActivity extends SwipeBackActivity {
         int width = grid.getWidth();
         if (width <= 0) return;
         int cellWidth = Math.max(1, width / grid.getColumnCount());
+        // Align visible raised plates (not just their shadow-bearing touch bounds)
+        // with the 48dp back plate, including unusually narrow windows.
+        float density=getResources().getDisplayMetrics().density;
+        float backInset=ClockShadowGeometry.inset(density,dp(48),dp(48));
+        float cellInset=ClockShadowGeometry.inset(density,cellWidth,cellWidth);
+        float offset=backInset-cellInset;
+        if(Math.abs(grid.getTranslationX()-offset)>.01f) grid.setTranslationX(offset);
         for (int i = 0; i < grid.getChildCount(); i++) {
             View child = grid.getChildAt(i);
             GridLayout.LayoutParams params = (GridLayout.LayoutParams) child.getLayoutParams();

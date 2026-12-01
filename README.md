@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Tata letak dan suara v0.1.290
+
+Kotak transkrip terbuka dari kanan ke kiri dan menutup ke arah sebaliknya, mengikuti pengaturan pengurangan animasi. Pelat aplikasi pertama di Super App sejajar dengan pelat tombol kembali, tanpa mengubah ukuran grid.
+
 ## Panel suara v0.1.289
 
 Panel suara menyediakan centang untuk menyetujui dan silang untuk membatalkan ucapan, dengan gelombang dan kotak teks yang bertambah tinggi. Mode tahan menghentikan perekaman saat dilepas tetapi menunggu keputusan pengguna.

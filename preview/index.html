@@ -314,7 +314,7 @@
   .voice-review svg{width:5mm;height:5mm;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;animation:voice-wave-demo .8s ease-in-out infinite alternate;transform-origin:center}
   .voice-review-wave i:nth-child(1){clip-path:inset(0 80% 0 0);animation-delay:-.1s}.voice-review-wave i:nth-child(2){clip-path:inset(0 60% 0 20%);animation-delay:-.3s}.voice-review-wave i:nth-child(3){clip-path:inset(0 40% 0 40%);animation-delay:-.5s}.voice-review-wave i:nth-child(4){clip-path:inset(0 20% 0 60%);animation-delay:-.2s}.voice-review-wave i:nth-child(5){clip-path:inset(0 0 0 80%);animation-delay:-.4s}
-  .voice-review-text{position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
+  .voice-review-text{transform-origin:right center;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
   .screen:has([data-theme="dark"]:not([hidden])) :is(.voice-review,.voice-review button,.voice-review-wave,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
   .screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave{box-shadow:none}.screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave i{background:#f7f3e8}
@@ -375,7 +375,7 @@
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
   .super-grid[hidden] { display:none; }
-  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; margin-top: 5mm; }
+  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; margin-top: 5mm; margin-left:-1mm; margin-right:1mm; }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
   .super-star { color:var(--app-accent); }
@@ -2174,7 +2174,7 @@
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=2"></script>
-<script src="voice-preview.js?v=4"></script>
+<script src="voice-preview.js?v=5"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>
