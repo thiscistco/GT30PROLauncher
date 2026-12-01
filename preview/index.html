@@ -305,6 +305,20 @@
   .voice-transcript[hidden] { display:none; }
   .home-voice-transcript { right:calc(50% + 40px + 5mm); bottom:calc(1.2% + 13.75px + 3mm); width:min(25mm, 30%); }
   .screen:has([data-theme="dark"]:not([hidden])) .voice-transcript { background:#292929; color:#eee; box-shadow:-1px -1px 2px #ffffff50, 1px 2px 3px #000e; }
+  /* Voice review panel: the preview is a visual simulation, never a microphone. */
+  .voice-review {position:absolute;z-index:15;width:calc(10mm + 8px);padding:4px;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:100px;background:#e5e5e5;box-shadow:-1px -1px 3px #fff,1px 2px 4px #5e6064aa;transform-origin:bottom center;}
+  .voice-review[hidden],.voice-review-text[hidden]{display:none!important}
+  .voice-review button,.voice-review-wave{flex:none;width:10mm;height:10mm;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;color:#242424;background:#e5e5e5;}
+  .voice-review button{cursor:pointer;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa}.voice-review button:active{box-shadow:inset 2px 2px 4px #5e60647a,inset -2px -2px 4px #ffffffe0}
+  .voice-review button:focus-visible,.voice-review-text:focus-visible{outline:1px solid #9f3d12;outline-offset:2px}
+  .voice-review svg{width:5mm;height:5mm;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;animation:voice-wave-demo .8s ease-in-out infinite alternate;transform-origin:center}
+  .voice-review-wave i:nth-child(1){clip-path:inset(0 80% 0 0);animation-delay:-.1s}.voice-review-wave i:nth-child(2){clip-path:inset(0 60% 0 20%);animation-delay:-.3s}.voice-review-wave i:nth-child(3){clip-path:inset(0 40% 0 40%);animation-delay:-.5s}.voice-review-wave i:nth-child(4){clip-path:inset(0 20% 0 60%);animation-delay:-.2s}.voice-review-wave i:nth-child(5){clip-path:inset(0 0 0 80%);animation-delay:-.4s}
+  .voice-review-text{position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
+  .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
+  .screen:has([data-theme="dark"]:not([hidden])) :is(.voice-review,.voice-review button,.voice-review-wave,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
+  .screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave{box-shadow:none}.screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave i{background:#f7f3e8}
+  @media(prefers-reduced-motion:reduce){.voice-review-wave i{animation:none}}
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
   .super-weather svg { width:min(60%, 8mm); height:min(60%, 8mm); top:50%; left:50%; transform:translate(-50%,-50%); }
@@ -1184,10 +1198,15 @@
               <div class="wallpaper" id="wallpaper"></div>
               <canvas class="amber-glow" id="amberGlow" aria-hidden="true"></canvas>
               <canvas class="path-draw" id="pathDraw" aria-label="Area menggambar jalur animasi" hidden></canvas>
-              <div class="voice-transcript" id="voiceTranscript" role="status" hidden></div>
-              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Perintah suara · info preview" title="Perintah suara · info preview"><img src="assets/voice-command.svg?v=3" alt=""></button>
+              <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Contoh teks suara untuk preview" hidden></textarea>
+              <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
+                <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+                <div class="voice-review-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+              </div>
+              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara simulasi" aria-controls="voiceReview" title="Panel suara · preview"><img src="assets/voice-command.svg?v=3" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>
-              <button class="home-voice" id="homeVoice" type="button" aria-label="Simulasi suara. Ketuk atau tahan" aria-describedby="voicePreviewStatus" title="Simulasi suara"><span class="home-voice-icon" aria-hidden="true"><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span></span></button>
+              <button class="home-voice" id="homeVoice" type="button" aria-controls="voiceReview" aria-label="Simulasi suara. Ketuk atau tahan" aria-describedby="voicePreviewStatus" title="Simulasi suara"><span class="home-voice-icon" aria-hidden="true"><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span></span></button>
               <div class="clock-led" id="clockLed" role="button" tabindex="0" aria-label="Buka Jam Dunia di Super App">
                 <span id="clockHour">00</span>
                 <span class="clock-sep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -2155,7 +2174,7 @@
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=2"></script>
-<script src="voice-preview.js?v=3"></script>
+<script src="voice-preview.js?v=4"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

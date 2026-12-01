@@ -29,6 +29,10 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Panel suara v0.1.289
+
+Panel suara menyediakan centang untuk menyetujui dan silang untuk membatalkan ucapan, dengan gelombang dan kotak teks yang bertambah tinggi. Mode tahan menghentikan perekaman saat dilepas tetapi menunggu keputusan pengguna.
+
 ## Suara v0.1.288
 
 Tombol suara mendukung ketuk untuk tetap aktif dan tahan untuk berbicara; awalan menentukan perintah atau dikte. Kotak di sebelah kiri menampilkan hasil pengenalan sementara/akhir tanpa menyimpannya.
@@ -225,11 +229,13 @@ pengingat. Preview menggunakan penyimpanan browser yang terpisah.
 
 ### Perintah suara dan dikte (Android)
 
-Pada beranda dan aplikasi bawaan (kecuali Editor Kebun), tombol suara menjalankan **perintah dan dikte bersama**. Ketuk untuk mendengarkan terus, lalu ketuk lagi untuk berhenti. Atau tahan sampai indikator aktif, berbicaralah, lalu lepaskan untuk berhenti; jika sebelumnya sudah diaktifkan dengan ketukan, melepaskan tahanan tidak mematikan sesi tersebut. Untuk penggunaan pertama, ketuk untuk menyetujui dan memberikan izin mikrofon dan notifikasi; aktifkan notifikasi launcher agar tombol **Hentikan** tersedia. Setelah izin diberikan, mode tahan dapat digunakan. Tombol dan kotak transkrip juga tersedia di formulir acara Kalender.
+Pada beranda dan aplikasi bawaan (kecuali Editor Kebun), tombol suara membuka panel **perintah dan dikte bersama**. Ucapan ditampilkan dalam kotak di kiri; tombol centang menghentikan perekaman lalu menyetujui ucapan, sedangkan silang membatalkan dan menghapusnya. Ucapan dari tombol ini tidak dijalankan atau dimasukkan sebelum disetujui. Untuk berbicara sementara, tahan tombol hingga aktif lalu lepaskan: mikrofon berhenti dan panel tetap terbuka untuk persetujuan atau pembatalan.
 
-Kotak di kiri tombol menampilkan ucapan yang dikenali; hasil sementara bergantung pada penyedia pengenalan. Setelah tahanan dilepas, hasil akhir dapat muncul sebentar lalu hilang. Transkrip tidak disimpan dan dihapus ketika halaman kehilangan fokus. Pengenalan berlangsung sebaik mungkin, dapat memerlukan jaringan, dan suara dapat dikirim ke penyedia perangkat. Tombol volume naik dua kali masih mengaktifkan/menonaktifkan mode perintah saja; volume turun dua kali mode dikte saja. Tekanan pertama tetap dapat mengubah volume.
+Untuk penggunaan pertama, ketuk untuk menyetujui dan memberikan izin mikrofon dan notifikasi; aktifkan notifikasi launcher agar tombol **Hentikan** tersedia. Setelah izin diberikan, mode tahan dapat digunakan. Tombol dan kotak transkrip juga tersedia di formulir acara Kalender. Hasil sementara bergantung pada penyedia pengenalan. Hasil final yang belum tersedia tidak dijalankan; ucapan lebih dari 1.500 karakter harus dibagi. Transkrip tidak disimpan dan dibuang ketika meninggalkan halaman atau formulir. Pengenalan dapat memerlukan jaringan dan suara dapat dikirim ke penyedia perangkat.
 
-Preview browser hanya menampilkan simulasi tombol dan kotak transkrip; contoh teks bukan pengenalan suara. Preview tidak mengakses mikrofon atau menjalankan perintah suara APK Android.
+Tombol volume naik dua kali dan tombol Setelan **Mulai voice command** tetap menjalankan mode perintah lama secara langsung; volume turun dua kali dan Setelan **Mulai voice typing** tetap menjalankan mode dikte lama secara langsung, tanpa panel persetujuan. Tekanan volume pertama tetap dapat mengubah volume.
+
+Preview browser menampilkan simulasi panel dan memungkinkan teks dicoba secara manual; preview tidak mengakses mikrofon atau menjalankan perintah suara APK Android.
 
 - Mode perintah: perintah umum diawali **“yo”**, misalnya “yo buka kalender”, “yo buka jadwal mengajar”, “yo buka timer”, “yo buka alarm”, “yo buka jam dunia”, “yo buka stopwatch”, “yo buka cuaca”, “yo buka super app”, “yo buka semua aplikasi”, “yo buka beranda”. Di Kalender: “yo tambah acara”, “yo hari ini”, “yo minggu berikutnya/sebelumnya” atau “yo bulan berikutnya/sebelumnya” mengikuti tampilan. Di Jam: “yo tambah alarm”, “yo mulai stopwatch”, “yo jeda stopwatch”, “yo catat lap”. “yo selesai” atau “yo berhenti mendengarkan” menghentikan mode perintah. Khusus **“kalender ada acara minggu ini?”**, **“set alarm”**, **“set timer”**, **“set jam dunia”**, dan **“set stopwatch”**, awalan “yo” boleh dipakai atau dilewati. “Set alarm” membuka editor alarm dan “set timer” membuka pengaturan timer; isi waktu/durasi dan tekan simpan/mulai sendiri. Perintah dengan waktu atau durasi yang disebutkan belum dipahami. Perintah yang tidak dikenal diabaikan; tidak ada perintah hapus/simpan otomatis.
 - Jawaban suara Kalender membaca acara lokal minggu ini (Senin–Minggu, termasuk acara yang sudah lewat dan pengulangan); maksimal lima acara dibacakan, sisanya ditunjukkan jumlahnya. Jawaban hanya dibacakan saat launcher di depan dan perangkat tidak terkunci; saat di latar belakang ketuk notifikasi, lalu tanyakan lagi. Pasang suara **Bahasa Indonesia offline** pada mesin text-to-speech Android. Launcher memilih suara yang ditandai offline oleh mesin; gunakan mesin yang dipercaya. Pengenalan suara ditunda saat jawaban dibacakan dan dilanjutkan sesudahnya. Jika suara offline tidak tersedia, tampil pesan kesalahan, bukan jawaban palsu.

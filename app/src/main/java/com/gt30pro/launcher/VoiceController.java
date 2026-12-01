@@ -34,6 +34,12 @@ final class VoiceController {
     private static boolean startingCombined;
     private static WeakReference<BottomSwipeActivity> heldOwner=new WeakReference<>(null);
     private static final WeakHashMap<TextView,Boolean> transcripts=new WeakHashMap<>();
+    private static final WeakHashMap<View,WeakReference<ImageButton>> reviewPanels=new WeakHashMap<>();
+    private static final WeakHashMap<View,WeakReference<FrameLayout>> reviewDialogFrames=new WeakHashMap<>();
+    private static final WeakHashMap<ImageView,Boolean> reviewWaves=new WeakHashMap<>();
+    private static WeakReference<BottomSwipeActivity> reviewOwner=new WeakReference<>(null);
+    private static WeakReference<Dialog> reviewDialog=new WeakReference<>(null);
+    private static boolean reviewStartedInDialog;
     private static String transcript="";
     private static boolean finalVisible;
     private static int transcriptGeneration;
@@ -45,7 +51,8 @@ final class VoiceController {
         updateTranscripts();
     }
     static void pause(BottomSwipeActivity activity) {
-        if (heldOwner.get()==activity) { heldOwner.clear(); stop(activity); }
+        if (heldOwner.get()==activity) heldOwner.clear();
+        if (reviewOwner.get()==activity && (VoiceService.mode==VoiceCommands.COMBINED || startingCombined)) stop(activity);
         if (active.get()==activity) { active.clear(); clearTranscript(); resetWave(); }
     }
     static void watchDialog(BottomSwipeActivity activity, Dialog value) {
@@ -122,13 +129,17 @@ final class VoiceController {
     }
     static void setButtonColor(ImageButton b,int color) { buttons.put(b,color); updateButton(b,color); }
     static void refreshButtons() {
-        startingCombined=false; updateTranscripts();
+        startingCombined=false; updateTranscripts(); updateReviewPanels();
         for (java.util.Map.Entry<ImageButton,Integer> entry : buttons.entrySet()) updateButton(entry.getKey(),entry.getValue());
     }
     static void voiceLevel(float rms) {
         BottomSwipeActivity foreground=active.get();
         if (foreground==null || VoiceService.mode==VoiceCommands.OFF) return;
         int phase=wavePhase++ & 1023;
+        for (ImageView w : reviewWaves.keySet()) {
+            if(w.getContext()==foreground && w.isShown() && w.getDrawable() instanceof VoiceWaveDrawable)
+                ((VoiceWaveDrawable)w.getDrawable()).setLevel(rms,phase);
+        }
         for (ImageButton b : buttons.keySet()) {
             if (b.getContext()==foreground && b.isShown() && b.getWindowVisibility()==View.VISIBLE && b.getDrawable() instanceof VoiceWaveDrawable)
                 ((VoiceWaveDrawable)b.getDrawable()).setLevel(rms,phase);
@@ -136,6 +147,7 @@ final class VoiceController {
     }
     static void resetWave() {
         for (ImageButton b : buttons.keySet()) if (b.getDrawable() instanceof VoiceWaveDrawable) ((VoiceWaveDrawable)b.getDrawable()).reset();
+        for (ImageView w : reviewWaves.keySet()) if(w.getDrawable() instanceof VoiceWaveDrawable) ((VoiceWaveDrawable)w.getDrawable()).reset();
     }
     private static void updateButton(ImageButton b,int color) {
         int mode=VoiceService.mode;
@@ -159,7 +171,7 @@ final class VoiceController {
         b.setSelected(mode!=VoiceCommands.OFF);
         String label=mode!=VoiceCommands.OFF ? "Hentikan suara" : "Aktifkan suara";
         String state=mode==VoiceCommands.TYPING ? ". Mode mengetik aktif" : "";
-        b.setContentDescription(label+state+(b.getContext() instanceof FarmEditorActivity ? ". Tekan lama untuk pilihan suara" : ". Ketuk untuk mengunci; tahan untuk berbicara"));
+        b.setContentDescription(label+state+(b.getContext() instanceof FarmEditorActivity ? ". Tekan lama untuk pilihan suara" : ". Ketuk atau tahan, lalu setujui atau batalkan"));
         b.setTooltipText(label);
     }
     private static AlertDialog.Builder voiceDialog(BottomSwipeActivity a) {
@@ -199,6 +211,11 @@ final class VoiceController {
         if (!nm.areNotificationsEnabled() || (channel!=null && channel.getImportance()==android.app.NotificationManager.IMPORTANCE_NONE)) {
             startingCombined=false; Toast.makeText(a,"Aktifkan notifikasi launcher di setelan agar tombol Hentikan tersedia.",Toast.LENGTH_LONG).show(); return;
         }
+        if(mode==VoiceCommands.COMBINED) {
+            reviewOwner=new WeakReference<>(a); Dialog visible=dialog.get();
+            reviewStartedInDialog=visible!=null && visible.isShowing() && visible.getWindow()!=null && visible.getWindow().getDecorView().hasWindowFocus();
+            reviewDialog=new WeakReference<>(reviewStartedInDialog ? visible : null);
+        }
         try {
             Intent i=new Intent(a,VoiceService.class).setAction(VoiceService.ACTION_START).putExtra("mode",mode);
             a.startForegroundService(i);
@@ -212,7 +229,21 @@ final class VoiceController {
         if (requested!=VoiceCommands.OFF && audio && notification) start(a,requested);
         else Toast.makeText(a,"Izin mikrofon dan notifikasi diperlukan. Aktifkan di setelan aplikasi.",Toast.LENGTH_LONG).show();
     }
-    static void stop(Context c) { startingCombined=false; clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
+    static void stop(Context c) { startingCombined=false; heldOwner.clear(); reviewOwner.clear(); reviewDialog.clear(); reviewStartedInDialog=false; clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
+    static void cancelReviewForDialog(BottomSwipeActivity a,Dialog d) {
+        if(reviewOwner.get()==a && reviewStartedInDialog && reviewDialog.get()==d) stop(a);
+    }
+    static boolean reviewValid(Context c) {
+        BottomSwipeActivity a=reviewOwner.get(); if(a==null || active.get()!=a || !foregroundUnlocked(c)) return false;
+        Dialog d=reviewDialog.get();
+        if(reviewStartedInDialog) return d!=null && d==dialog.get() && d.isShowing() && d.getWindow()!=null && d.getWindow().getDecorView().hasWindowFocus();
+        return a.getWindow().getDecorView().hasWindowFocus();
+    }
+    private static void approve(BottomSwipeActivity a) {
+        if(VoiceService.mode!=VoiceCommands.COMBINED || !reviewValid(a)) { stop(a); return; }
+        try { a.startService(new Intent(a,VoiceService.class).setAction(VoiceService.ACTION_APPROVE)); }
+        catch(RuntimeException e) { stop(a); Toast.makeText(a,"Suara tidak dapat diselesaikan.",Toast.LENGTH_SHORT).show(); }
+    }
     private static void finishHold(Context c) {
         startingCombined=false;
         try { c.startService(new Intent(c,VoiceService.class).setAction(VoiceService.ACTION_FINISH)); }
@@ -225,38 +256,97 @@ final class VoiceController {
     }
     private static TextView transcriptView(Context context) {
         TextView t=new TextView(context); AppUi ui=new AppUi(context);
+        t.setTypeface(android.graphics.Typeface.createFromAsset(context.getAssets(),"fonts/Doto.ttf"));
         t.setTextColor(ui.ink); t.setTextSize(13); t.setPadding(ui.dp(context,12),ui.dp(context,8),ui.dp(context,12),ui.dp(context,8));
-        t.setMaxLines(3); t.setEllipsize(android.text.TextUtils.TruncateAt.END); ui.soft(t,ui.control,false,12);
+        t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); ui.soft(t,ui.control,false,12);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         t.setVisibility(View.GONE); transcripts.put(t,Boolean.TRUE); return t;
+    }
+    private static LinearLayout reviewPanel(BottomSwipeActivity a,int size,ImageButton anchor) {
+        AppUi ui=new AppUi(a); float density=a.getResources().getDisplayMetrics().density;
+        int pad=ui.dp(a,4), gap=ui.dp(a,4);
+        LinearLayout panel=new LinearLayout(a); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(android.view.Gravity.CENTER);
+        panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        panel.setBackground(new ClockSurfaceDrawable(density,ui.control,ui.dark,false,false,36));
+        ImageButton yes=new ImageButton(a); yes.setImageResource(R.drawable.ic_calendar_save); yes.setColorFilter(ui.ink);
+        yes.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(yes,ui.control,false,36);
+        yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
+        panel.addView(yes,new LinearLayout.LayoutParams(size,size));
+        ImageView wave=new ImageView(a); wave.setImageDrawable(new VoiceWaveDrawable(a)); wave.setColorFilter(ui.ink);
+        wave.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
+        LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.topMargin=gap; panel.addView(wave,mid);
+        ImageButton no=new ImageButton(a); no.setImageResource(R.drawable.ic_calendar_cancel); no.setColorFilter(ui.ink);
+        no.setPadding(ui.dp(a,14),ui.dp(a,14),ui.dp(a,14),ui.dp(a,14)); ui.soft(no,ui.control,false,36);
+        no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
+        LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.topMargin=gap; panel.addView(no,bottom);
+        panel.setVisibility(View.GONE); reviewPanels.put(panel,new WeakReference<>(anchor)); return panel;
+    }
+    private static void updateReviewPanels() {
+        BottomSwipeActivity owner=reviewOwner.get();
+        for(View panel:reviewPanels.keySet()) {
+            WeakReference<ImageButton> anchorRef=reviewPanels.get(panel); ImageButton anchor=anchorRef==null ? null : anchorRef.get();
+            if(anchor==null) continue;
+            boolean show=owner!=null && panel.getContext()==owner && VoiceService.mode==VoiceCommands.COMBINED;
+            boolean changed=(panel.getVisibility()==View.VISIBLE)!=show;
+            panel.setVisibility(show?View.VISIBLE:View.GONE);
+            if(anchor!=null) anchor.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_NO:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+            WeakReference<FrameLayout> slotRef=reviewDialogFrames.get(panel); FrameLayout slot=slotRef==null ? null : slotRef.get();
+            if(slot!=null) {
+                LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams();
+                int size=((FrameLayout.LayoutParams)anchor.getLayoutParams()).width;
+                int height=show ? size*3+Math.round(16*anchor.getResources().getDisplayMetrics().density) : size;
+                if(lp.height!=height) { lp.height=height; slot.setLayoutParams(lp); }
+            }
+            if(show && changed && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                panel.setPivotY(((FrameLayout.LayoutParams)anchor.getLayoutParams()).height*3+Math.round(16*anchor.getResources().getDisplayMetrics().density)); panel.setScaleY(.2f); panel.setAlpha(0f);
+                panel.animate().scaleY(1f).alpha(1f).setDuration(220).start();
+            } else if(changed) { panel.animate().cancel(); panel.setScaleY(1f); panel.setAlpha(1f); }
+        }
     }
     static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
         TextView text=transcriptView(a); text.setElevation(8*a.getResources().getDisplayMetrics().density);
         root.addView(text,new FrameLayout.LayoutParams(1,-2));
+        int size=((FrameLayout.LayoutParams)button.getLayoutParams()).width;
+        LinearLayout panel=reviewPanel(a,size,button); panel.setElevation(10*a.getResources().getDisplayMetrics().density);
+        root.addView(panel,new FrameLayout.LayoutParams(-2,-2));
         Runnable position=() -> {
             if(button.getWidth()==0 || root.getWidth()==0) return;
             int[] bp=new int[2], rp=new int[2]; button.getLocationOnScreen(bp); root.getLocationOnScreen(rp);
             int gap=Math.round(8*a.getResources().getDisplayMetrics().density), left=gap;
-            int right=bp[0]-rp[0]-gap, available=right-left;
-            if(available<=0) { text.setVisibility(View.GONE); return; }
+            View back=root.findViewWithTag("calendar_voice_back");
+            if(back!=null && back.isShown()) { int[] xy=new int[2]; back.getLocationOnScreen(xy); left=xy[0]-rp[0]; }
+            int panelWidth=size+Math.round(8*a.getResources().getDisplayMetrics().density);
+            int panelHeight=size*3+Math.round(16*a.getResources().getDisplayMetrics().density);
+            int panelLeft=bp[0]-rp[0]+(button.getWidth()-panelWidth)/2;
+            int panelTop=Math.max(0,bp[1]-rp[1]+button.getHeight()-panelHeight);
+            FrameLayout.LayoutParams pp=(FrameLayout.LayoutParams)panel.getLayoutParams();
+            if(pp.width!=panelWidth || pp.height!=panelHeight || pp.leftMargin!=panelLeft || pp.topMargin!=panelTop) {
+                pp.width=panelWidth; pp.height=panelHeight; pp.leftMargin=panelLeft; pp.topMargin=panelTop; panel.setLayoutParams(pp);
+            }
+            int right=(VoiceService.mode==VoiceCommands.COMBINED ? panelLeft : bp[0]-rp[0])-gap, width=right-left;
+            if(width<=0) { text.setVisibility(View.GONE); return; }
+            int maxHeight=Math.max(size,root.getHeight()-gap*2); if(text.getMaxHeight()!=maxHeight) text.setMaxHeight(maxHeight);
             FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)text.getLayoutParams();
-            int width=Math.min(available,Math.round(220*a.getResources().getDisplayMetrics().density));
-            int x=right-width, y=Math.max(0,bp[1]-rp[1]+button.getHeight()-text.getHeight());
-            if(p.width!=width || p.leftMargin!=x || p.topMargin!=y) { p.width=width; p.leftMargin=x; p.topMargin=y; text.setLayoutParams(p); }
+            int y=Math.max(0,bp[1]-rp[1]+button.getHeight()-text.getHeight());
+            if(p.width!=width || p.leftMargin!=left || p.topMargin!=y) { p.width=width; p.leftMargin=left; p.topMargin=y; text.setLayoutParams(p); }
         };
         root.getViewTreeObserver().addOnGlobalLayoutListener(position::run); root.post(position);
-        updateTranscripts();
+        updateTranscripts(); updateReviewPanels();
     }
     static void addDialogVoiceRow(BottomSwipeActivity a,LinearLayout form) {
-        LinearLayout row=new LinearLayout(a); row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout row=new LinearLayout(a); row.setGravity(android.view.Gravity.BOTTOM);
         TextView text=transcriptView(a); text.setTag("voice_dialog_transcript"); row.addView(text,new LinearLayout.LayoutParams(0,-2,1));
-        ImageButton b=button(a,new AppUi(a).ink); int size=Math.round(48*a.getResources().getDisplayMetrics().density);
-        row.addView(b,new LinearLayout.LayoutParams(size,size)); form.addView(row); updateTranscripts();
+        int size=Math.round(48*a.getResources().getDisplayMetrics().density), pad=Math.round(8*a.getResources().getDisplayMetrics().density);
+        FrameLayout slot=new FrameLayout(a); row.addView(slot,new LinearLayout.LayoutParams(size+pad,size));
+        ImageButton b=button(a,new AppUi(a).ink);
+        slot.addView(b,new FrameLayout.LayoutParams(size,size,android.view.Gravity.BOTTOM|android.view.Gravity.CENTER_HORIZONTAL));
+        LinearLayout panel=reviewPanel(a,size,b); slot.addView(panel,new FrameLayout.LayoutParams(size+pad,-1,android.view.Gravity.BOTTOM));
+        reviewDialogFrames.put(panel,new WeakReference<>(slot)); form.addView(row); updateTranscripts(); updateReviewPanels();
     }
     static void showTranscript(String value) {
         BottomSwipeActivity a=active.get();
         if(a==null || !foregroundUnlocked(a)) return;
-        transcript=value==null ? "" : value.trim(); if(transcript.length()>200) transcript=transcript.substring(0,200)+"…";
+        transcript=value==null ? "" : value.trim(); if(transcript.length()>VoiceReviewBuffer.LIMIT) transcript=transcript.substring(0,VoiceReviewBuffer.LIMIT)+"…";
         updateTranscripts();
     }
     static void clearTranscript() { transcriptGeneration++; finalVisible=false; transcript=""; updateTranscripts(); }
@@ -270,7 +360,7 @@ final class VoiceController {
         BottomSwipeActivity owner=active.get();
         for(TextView t:transcripts.keySet()) {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible);
-            t.setText(transcript.isEmpty() ? "Mendengarkan…" : transcript); t.setVisibility(show ? View.VISIBLE : "voice_dialog_transcript".equals(t.getTag()) ? View.INVISIBLE : View.GONE);
+            t.setText(transcript.isEmpty() ? "berikan perintah" : transcript); t.setVisibility(show ? View.VISIBLE : "voice_dialog_transcript".equals(t.getTag()) ? View.INVISIBLE : View.GONE);
         }
     }
     static boolean foregroundUnlocked(Context c) {

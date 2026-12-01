@@ -453,6 +453,7 @@ public class CalendarActivity extends SwipeBackActivity {
         LocalDate actualToday = LocalDate.now();
         infoOverlay=null;
         LinearLayout top = new AppUi(this).header(this,doto,"Kalender " + selected.getYear());
+        ((View)top.getChildAt(0)).setTag("calendar_voice_back");
         ((View)top.getChildAt(0)).setOnClickListener(v -> onBackPressed());
         calendarInfoButton=actionIcon(R.drawable.ic_calendar_info,"Info kalender",() -> {
             if(infoOpen) closeCalendarInfo(true); else showCalendarInfo();
@@ -766,9 +767,9 @@ public class CalendarActivity extends SwipeBackActivity {
     private void addEvent() {
         AlertDialog.Builder builder=dialog(); android.content.Context ctx=builder.getContext();
         LinearLayout form = new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL); form.setPadding(dp(20), dp(8), dp(20), dp(8));
-        VoiceController.addDialogVoiceRow(this,form);
         EditText title = new EditText(ctx); title.setTypeface(doto); title.setSingleLine(true); title.setHint("Nama acara"); title.setContentDescription("Nama acara");
         title.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)}); new AppUi(this).soft(title,cardColor,true); title.setTextColor(ink); title.setHintTextColor(muted); title.setPadding(dp(12),dp(8),dp(12),dp(8)); formRow(form,"Nama acara",title);
+        VoiceController.addDialogVoiceRow(this,form);
         String[] types={"Pribadi","Pekerjaan","Keluarga","Lainnya"}; Spinner type=choices(ctx,types); type.setContentDescription("Jenis acara"); formRow(form,"Jenis acara",type);
         LocalDateTime[] values={selected.atTime(9,0),selected.atTime(10,0)};
         dateTimeFields(form,"Tanggal mulai",values,0); dateTimeFields(form,"Tanggal selesai",values,1);
@@ -827,6 +828,7 @@ public class CalendarActivity extends SwipeBackActivity {
                 } catch (JSONException ex) { title.setError("Acara tidak dapat disimpan"); }
             });
         });
+        dialog.setOnDismissListener(d -> VoiceController.cancelReviewForDialog(this,dialog));
         dialog.show(); VoiceController.watchDialog(this,dialog);
     }
 
