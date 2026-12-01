@@ -10,7 +10,7 @@ for text in ('public boolean onDoubleTap(MotionEvent e)', 'lockHomeScreen();', '
 assert 'HomeGesture.twoFingerUp' in main and 'MotionEvent.ACTION_POINTER_UP' in main and 'AppDrawerActivity.class' in main
 assert 'home_swipe_time' not in main and 'doubleSwipeWindow' not in sup
 for text in ('sortModules(container)', 'sortModules(moduleGrid)', 'Collator.getInstance', 'params.height=cellHeight'): assert text in sup
-assert '#superGrid > * { aspect-ratio:1; height:auto; }' in html and 'super-reorder.js?v=5' in html
+assert '#superGrid > * { aspect-ratio:1; height:auto; }' in html and 'super-reorder.js?v=6' in html
 for text in ('new Switch(this)', 'setOnCheckedChangeListener', 'themeChoices()', 'ModelDownload.start(this)', 'ModelDownload.cancel()', 'ModelDownload.delete(this)', 'Runtime AI belum terintegrasi'): assert text in settings
 for text in ('639446688L', '9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031', 'setInstanceFollowRedirects(false)', '"https"', 'MessageDigest.getInstance("SHA-256")', 'ModelIntegrity.matches(BYTES,received,SHA256,digest.digest())', 'temp.renameTo(model(app))', 'if(temp.exists())temp.delete()', 'setReadTimeout'): assert text in download
 for f in ('backup_rules.xml','data_extraction_rules.xml'): assert 'domain="file" path="ai/"' in (root/'app/src/main/res/xml'/f).read_text()

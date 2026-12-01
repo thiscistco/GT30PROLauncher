@@ -3,7 +3,7 @@ root=Path('app/src/main/java/com/gt30pro/launcher')
 superapp=(root/'SuperAppActivity.java').read_text(); voice=(root/'VoiceController.java').read_text(); service=(root/'VoiceService.java').read_text(); wave=(root/'VoiceWaveLogic.java').read_text(); clock=(root/'ClockActivity.java').read_text()
 html=Path('preview/index.html').read_text(); js=Path('preview/voice-preview.js').read_text(); xml=Path('app/src/main/res/layout/item_app.xml').read_text()
 assert 'VoiceController.floatingTranscriptVisibleLeft(root,fab)' in clock and 'VoiceController.floatingTranscriptVisibleLeft(root,fab)' in superapp
-for token in ('super_voice_dock','R.drawable.ic_notes_star','R.drawable.ic_dock_grid','R.drawable.ic_dock_settings','PageTransition.openDrawer(this)','android.provider.Settings.ACTION_SETTINGS','ActivityNotFoundException','setHorizontalScrollBarEnabled(false)'):
+for token in ('super_voice_dock','R.drawable.ic_notes_star','R.drawable.ic_dock_grid','R.drawable.ic_dock_settings','PageTransition.openDrawer(this)','LauncherSettingsActivity.class','setHorizontalScrollBarEnabled(false)'):
  assert token in superapp,token
 assert 'dock.setVisibility' not in voice and 'bp[1]-rp[1]+button.getHeight()-text.getHeight()' in voice
 assert "getElementById('superDock')" not in js
@@ -16,3 +16,5 @@ assert 'animation:voice-wave-demo' not in html.split('.voice-review-wave i{',1)[
 assert 'ImageView.ScaleType.FIT_XY' in superapp and 'android:scaleType="fitXY"' in xml
 assert Path('ICON_GUIDELINES.md').exists()
 print('Native/preview dock, voice levels, palette and square app-icon rules wired')
+
+drawer=(root/'AppDrawerActivity.java').read_text(); assert 'android.provider.Settings.ACTION_SETTINGS' in drawer and 'ActivityNotFoundException' in drawer

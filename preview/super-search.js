@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const input=document.getElementById('superSearch'), results=document.getElementById('superSuggestions');
-  const grid=document.getElementById('superGrid'), settings=document.getElementById('openSettingsModule');
+  const grid=document.getElementById('superGrid'), settings=document.getElementById('dockDeviceSettings');
   if(!input || !results || !grid || !settings) return;
   function render() {
     const query=input.value.trim().toLocaleLowerCase(); results.replaceChildren(); results.hidden=!query;

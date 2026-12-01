@@ -11,8 +11,8 @@ try {
   // Home stays untouched; the owned-page surfaces include icon, search and settings.
   const homeRadius=await radius('#clockLed');
   await p.evaluate(theme=>{document.querySelectorAll('[data-theme]').forEach(e=>e.dataset.theme=theme);document.getElementById('tabSuper').click()},theme);
-  for(const s of ['#openClockModule','#superSearchField','#openSettingsModule']) await proportional(s);
-  await p.evaluate(()=>document.getElementById('openSettingsModule').click());await proportional('#previewSettings label');
+  for(const s of ['#openClockModule','#superSearchField','#superSort']) await proportional(s);
+  await p.evaluate(()=>document.getElementById('dockDeviceSettings').click());await proportional('#previewSettings label');
   await p.evaluate(()=>document.getElementById('superBack').click());
   await p.evaluate(()=>document.getElementById('openClockModule').click());
   for(const s of ['#clockHud','#clockBack','#previewWorld .world-city-row']) await proportional(s);

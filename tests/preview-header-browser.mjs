@@ -36,7 +36,7 @@ try {
     }
     const setting=await page.evaluate(()=>{
       document.getElementById('superPage').hidden=false;
-      document.getElementById('openSettingsModule').click();
+      document.getElementById('dockDeviceSettings').click();
       const back=document.getElementById('superBack').getBoundingClientRect();
       const label=document.getElementById('settingsTitle'), r=label.getBoundingClientRect();
       const screen=document.querySelector('.screen').getBoundingClientRect();

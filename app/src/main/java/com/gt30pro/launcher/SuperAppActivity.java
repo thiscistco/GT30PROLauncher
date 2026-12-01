@@ -21,6 +21,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     private android.widget.EditText superSearch;
     private android.widget.LinearLayout suggestions;
     private ImageButton settingsButton;
+    private boolean frequentSort;
     private android.widget.HorizontalScrollView dock;
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
@@ -45,12 +46,9 @@ public class SuperAppActivity extends SwipeBackActivity {
         superSearch.setCompoundDrawablesRelative(searchIcon,null,null,null); superSearch.setCompoundDrawablePadding(dp(4));
         superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); ui.soft(superSearch,ui.card,true); superSearch.setPadding(dp(8),0,dp(8),0);
         header.addView(superSearch,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
-        ImageButton manage=new ImageButton(this); manage.setImageResource(R.drawable.ic_calendar_add); manage.setColorFilter(ui.ink); manage.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        manage.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(manage,ui.control,false); manage.setContentDescription("Tambah atau hapus aplikasi"); manage.setTooltipText("Tambah atau hapus aplikasi");
-        manage.setOnClickListener(v -> showAppPicker()); header.addView(manage,3,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
-        ImageButton settings=new ImageButton(this); settingsButton=settings; settings.setImageResource(R.drawable.ic_module_settings); settings.setColorFilter(ui.ink); settings.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        settings.setPadding(dp(12),dp(12),dp(12),dp(12)); ui.soft(settings,ui.control,false); settings.setContentDescription("Setelan"); settings.setTooltipText("Setelan");
-        settings.setOnClickListener(v -> startActivity(new Intent(this,LauncherSettingsActivity.class))); header.addView(settings,4,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
+        frequentSort=getSharedPreferences("super_app",MODE_PRIVATE).getBoolean("frequent_sort",false);
+        ImageButton sort=ui.icon(this,R.drawable.ic_notes_list,"Urutkan aplikasi");
+        sort.setOnClickListener(v -> showSort()); header.addView(sort,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))); content.addView(header,0);
         suggestions=new android.widget.LinearLayout(this); suggestions.setOrientation(android.widget.LinearLayout.VERTICAL); suggestions.setVisibility(View.GONE); content.addView(suggestions,1);
         superSearch.addTextChangedListener(new android.text.TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){renderSuggestions();} public void afterTextChanged(android.text.Editable e){} });
 
@@ -65,7 +63,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         weather = new WeatherController(this, weatherView);
         weatherView.setOpensDetails(true);
         weatherView.setContentDescription("Cuaca");
-        weatherView.setOnClickListener(v -> startActivity(new Intent(this, WeatherActivity.class)));
+        weatherView.setOnClickListener(v -> openModule(WeatherActivity.class));
         addModule(container, R.drawable.ic_module_timetable, "Jadwal Mengajar", TimeTableActivity.class);
         addModule(container, R.drawable.ic_module_notes, "Catatan", NotesActivity.class);
         addModule(container, R.drawable.ic_module_farm, "Game", FarmEditorActivity.class);
@@ -76,11 +74,15 @@ public class SuperAppActivity extends SwipeBackActivity {
             if (r - l != oldR - oldL) sizeGridCells(container);
         });
         container.post(() -> sizeGridCells(container));
-        View spacer=new View(this); content.addView(spacer,new android.widget.LinearLayout.LayoutParams(1,dp(110)));
+        container.setClickable(true); container.setContentDescription("Area kosong Super App. Tekan lama untuk mengelola pintasan.");
+        container.setOnLongClickListener(v->{showShortcutMenu(); return true;});
+        View spacer=new View(this); spacer.setMinimumHeight(dp(110)); spacer.setContentDescription("Area kosong Super App. Tekan lama untuk mengelola pintasan."); spacer.setFocusable(true); spacer.setClickable(true);
+        spacer.setOnLongClickListener(v->{showShortcutMenu(); return true;});
+        content.addView(spacer,new android.widget.LinearLayout.LayoutParams(-1,dp(110),1));
         addDock();
     }
 
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if (weather != null) weather.resume(); refreshApps(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if (weather != null) weather.resume(); if(moduleGrid!=null) { sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); } refreshApps(); }
     @Override protected void onPause() { if (weather != null) weather.pause(); super.onPause(); }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -95,7 +97,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         button.setPadding(dp(13), dp(13), dp(13), dp(13));
         ui.soft(button,ui.control,false);
         button.setContentDescription(name);
-        button.setOnClickListener(v -> startActivity(new Intent(this, activity)));
+        button.setOnClickListener(v -> openModule(activity));
         GridLayout.LayoutParams params = new GridLayout.LayoutParams();
         params.width = 1;
         params.height = dp(76);
@@ -136,7 +138,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         superButton.setSelected(true); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)));
         ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->PageTransition.openDrawer(this));
         android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
-        ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Pengaturan perangkat",v->{ try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
+        ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Setelan Super App",v->startActivity(new Intent(this,LauncherSettingsActivity.class))); settingsButton=settings;
         android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(56),dp(56)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
         root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
         Runnable position=()->{
@@ -182,7 +184,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         for(String key:selectedApps()) {
             AppInfo app=lookup.get(key); ImageButton button=new ImageButton(this); button.setScaleType(ImageView.ScaleType.FIT_XY);
             ui.soft(button,ui.control,false); button.setImageTintList(null); button.clearColorFilter(); button.setImageDrawable(app==null?getPackageManager().getDefaultActivityIcon():app.icon);
-            String name=app==null?"Aplikasi tidak tersedia: "+key:app.label;
+            String name=shortcutName(key,app);
             button.setContentDescription(name); button.setTooltipText(name); button.setTag("app:"+key);
             button.setOnClickListener(v -> { if(!InstalledApps.launch(this,key)) android.widget.Toast.makeText(this,"Aplikasi tidak tersedia. Kelola pintasan untuk menghapusnya.",android.widget.Toast.LENGTH_LONG).show(); });
             GridLayout.LayoutParams p=new GridLayout.LayoutParams(); p.width=1; p.height=dp(76); moduleGrid.addView(button,p);
@@ -194,7 +196,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         suggestions.removeAllViews(); String query=superSearch.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
         if(query.isEmpty()) { suggestions.setVisibility(View.GONE); return; }
         suggestions.setVisibility(View.VISIBLE); int count=0;
-        if("setelan".contains(query)) { suggestion("Setelan",settingsButton); count++; }
+        if("setelan".contains(query) && settingsButton!=null) { suggestion("Setelan",settingsButton); count++; }
         for(int i=0;i<moduleGrid.getChildCount();i++) {
             View child=moduleGrid.getChildAt(i); CharSequence description=child.getContentDescription();
             if(description!=null && description.toString().toLowerCase(java.util.Locale.ROOT).contains(query)) { suggestion(description.toString(),child); count++; }
@@ -209,7 +211,7 @@ public class SuperAppActivity extends SwipeBackActivity {
     private void showAppPicker() {
         if(installedApps==null) { android.widget.Toast.makeText(this,"Memuat daftar aplikasi…",android.widget.Toast.LENGTH_SHORT).show(); refreshApps(); return; }
         final java.util.List<AppInfo> catalog=new java.util.ArrayList<>(installedApps);
-        final java.util.Set<String> chosen=new java.util.HashSet<>(selectedApps()), available=new java.util.HashSet<>();
+        final java.util.Set<String> chosen=new java.util.HashSet<>(selectedApps()), selectedAppsBefore=new java.util.HashSet<>(chosen), available=new java.util.HashSet<>();
         for(AppInfo app:catalog) available.add(app.component);
         final java.util.ArrayList<String> missing=new java.util.ArrayList<>(); for(String key:chosen) if(!available.contains(key)) missing.add(key); java.util.Collections.sort(missing);
         android.widget.LinearLayout box=new android.widget.LinearLayout(this); box.setOrientation(android.widget.LinearLayout.VERTICAL); box.setPadding(dp(16),0,dp(16),0);
@@ -225,7 +227,7 @@ public class SuperAppActivity extends SwipeBackActivity {
         render.run();
         ui.dialog(this).setTitle("Pilih aplikasi").setMessage("Centang aplikasi yang ingin ditampilkan. Menghapus centang hanya menghapus pintasan.").setView(box).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
             boolean ok=getSharedPreferences("super_app",MODE_PRIVATE).edit().putStringSet("selected_apps",new java.util.HashSet<>(chosen)).commit();
-            if(ok) rebuildShortcuts(); else android.widget.Toast.makeText(this,"Pilihan aplikasi gagal disimpan.",android.widget.Toast.LENGTH_LONG).show();
+            if(ok) { android.content.SharedPreferences.Editor aliases=getSharedPreferences("super_app_aliases",MODE_PRIVATE).edit(); for(String old:selectedAppsBefore) if(!chosen.contains(old)) aliases.remove(old); aliases.apply(); rebuildShortcuts(); } else android.widget.Toast.makeText(this,"Pilihan aplikasi gagal disimpan.",android.widget.Toast.LENGTH_LONG).show();
         }).show();
     }
     private void addPickerItem(android.widget.LinearLayout list,String label,String key,android.graphics.drawable.Drawable icon,java.util.Set<String> chosen) {
@@ -234,21 +236,76 @@ public class SuperAppActivity extends SwipeBackActivity {
         android.widget.CheckBox check=new android.widget.CheckBox(this); check.setText(label); check.setTextColor(ui.ink); check.setChecked(chosen.contains(key)); check.setPadding(dp(8),0,0,0); check.setOnCheckedChangeListener((v,on)->{if(on) chosen.add(key); else chosen.remove(key);});
         row.addView(check,new android.widget.LinearLayout.LayoutParams(0,-2,1)); list.addView(row);
     }
+    private void openModule(Class<?> activity) {
+        try { startActivity(new Intent(this,activity)); }
+        catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Aplikasi tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); return; }
+    }
+    private String shortcutName(String key,AppInfo app) {
+        String fallback=app==null?"Aplikasi tidak tersedia: "+key:app.label;
+        String alias=getSharedPreferences("super_app_aliases",MODE_PRIVATE).getString(key,"");
+        return alias==null || alias.trim().isEmpty()?fallback:alias.trim();
+    }
+    private AppInfo findApp(String key) { if(installedApps!=null) for(AppInfo app:installedApps) if(app.component.equals(key)) return app; return null; }
+    private void showSort() {
+        ui.dialog(this).setTitle("Urutkan aplikasi").setSingleChoiceItems(new String[]{"Abjad", "Favorit · paling sering dibuka"},frequentSort?1:0,(dialog,which)->{
+            frequentSort=which==1; getSharedPreferences("super_app",MODE_PRIVATE).edit().putBoolean("frequent_sort",frequentSort).apply();
+            dialog.dismiss(); sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
+        }).setNegativeButton("Batal",null).show();
+    }
+    private void showShortcutMenu() {
+        ui.dialog(this).setTitle("Kelola pintasan Super App")
+            .setItems(new String[]{"Tambah aplikasi", "Edit nama pintasan", "Hapus pintasan"},(dialog,which)->{
+                if(which==0) showAppPicker(); else showShortcutList(which==1);
+            }).setNegativeButton("Batal",null).show();
+    }
+    private void showShortcutList(boolean edit) {
+        java.util.ArrayList<String> keys=new java.util.ArrayList<>(selectedApps());
+        java.text.Collator collator=java.text.Collator.getInstance(new java.util.Locale("id","ID"));
+        java.util.Collections.sort(keys,(a,b)->{int c=collator.compare(shortcutName(a,findApp(a)),shortcutName(b,findApp(b)));return c!=0?c:a.compareTo(b);});
+        if(keys.isEmpty()) { android.widget.Toast.makeText(this,"Belum ada pintasan aplikasi yang dipilih.",android.widget.Toast.LENGTH_SHORT).show(); return; }
+        String[] names=new String[keys.size()]; for(int i=0;i<keys.size();i++) names[i]=shortcutName(keys.get(i),findApp(keys.get(i)));
+        ui.dialog(this).setTitle(edit?"Edit nama pintasan":"Hapus pintasan")
+            .setItems(names,(d,index)->{String key=keys.get(index); if(edit) editShortcut(key); else confirmRemoveShortcut(key);})
+            .setNegativeButton("Batal",null).show();
+    }
+    private void editShortcut(String key) {
+        android.widget.EditText input=new android.widget.EditText(this); input.setSingleLine(true); input.setTextColor(ui.ink); input.setHintTextColor(ui.muted); input.setHint("Nama asli aplikasi");
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(80)});
+        String alias=getSharedPreferences("super_app_aliases",MODE_PRIVATE).getString(key,""); input.setText(alias); input.setSelection(input.length()); ui.soft(input,ui.card,true); input.setPadding(dp(12),dp(8),dp(12),dp(8));
+        ui.dialog(this).setTitle("Edit nama pintasan").setMessage("Kosongkan untuk memakai nama asli aplikasi.").setView(input).setNegativeButton("Batal",null).setPositiveButton("Simpan",(d,w)->{
+            if(!selectedApps().contains(key)) return;
+            String name=input.getText().toString().trim(); android.content.SharedPreferences.Editor e=getSharedPreferences("super_app_aliases",MODE_PRIVATE).edit();
+            if(name.isEmpty()) e.remove(key); else e.putString(key,name);
+            if(e.commit()) rebuildShortcuts(); else android.widget.Toast.makeText(this,"Nama pintasan gagal disimpan.",android.widget.Toast.LENGTH_LONG).show();
+        }).show();
+    }
+    private void confirmRemoveShortcut(String key) {
+        ui.dialog(this).setTitle("Hapus pintasan?").setMessage("Aplikasi dan datanya tidak akan dihapus.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w)->{
+            java.util.Set<String> selected=selectedApps(); selected.remove(key);
+            if(getSharedPreferences("super_app",MODE_PRIVATE).edit().putStringSet("selected_apps",selected).commit()) {getSharedPreferences("super_app_aliases",MODE_PRIVATE).edit().remove(key).apply(); rebuildShortcuts();}
+            else android.widget.Toast.makeText(this,"Pintasan gagal dihapus.",android.widget.Toast.LENGTH_LONG).show();
+        }).show();
+    }
+    private long moduleCount(View view,android.content.SharedPreferences usage) {
+        String id=String.valueOf(view.getTag());
+        if(id.startsWith("app:")) {android.content.ComponentName c=android.content.ComponentName.unflattenFromString(id.substring(4)); return c==null?0:Math.max(0,usage.getLong(c.getPackageName(),0));}
+        return Math.max(0,usage.getLong("module:"+id,0));
+    }
     private void resetSuperGrid() {
         superSearch.setText("");
         ((android.widget.ScrollView)findViewById(R.id.root).findViewById(R.id.content).getParent()).smoothScrollTo(0,0);
     }
-    /** Ignore old manual order: names always fill each six-column row left to right. */
+    /** Sort each row left to right, with alphabetical tie-breaking in frequency mode. */
     private void sortModules(GridLayout grid) {
         java.util.ArrayList<View> items=new java.util.ArrayList<>();
         for(int i=0;i<grid.getChildCount();i++) items.add(grid.getChildAt(i));
         final java.text.Collator collator=java.text.Collator.getInstance(new java.util.Locale("id","ID"));
         collator.setStrength(java.text.Collator.PRIMARY);
+        android.content.SharedPreferences usage=getSharedPreferences("launcher_app_usage",MODE_PRIVATE);
         java.util.Collections.sort(items,(a,b)->{
             String x="weather".equals(a.getTag()) ? "Cuaca" : String.valueOf(a.getContentDescription());
             String y="weather".equals(b.getTag()) ? "Cuaca" : String.valueOf(b.getContentDescription());
-            int result=collator.compare(x,y);
-            return result!=0 ? result : String.valueOf(a.getTag()).compareTo(String.valueOf(b.getTag()));
+            return SuperAppOrder.compare(collator,frequentSort,x,String.valueOf(a.getTag()),moduleCount(a,usage),y,String.valueOf(b.getTag()),moduleCount(b,usage));
         });
         grid.removeAllViews(); for(View item:items) grid.addView(item);
     }

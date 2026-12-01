@@ -12,7 +12,7 @@ class Element {
 }
 const input=new Element('superSearch'), results=new Element('superSuggestions'), grid=new Element('superGrid');
 const jam=new Element('openClockModule','Jam'), weather=new Element('superWeather','Cuaca belum tersedia'), app=new Element('app','Kalkulator');
-grid.children=[jam,weather,app]; const settings=new Element('openSettingsModule','Setelan'), back=new Element('superBack'), favorite=new Element('drawerFavorite'); favorite.attrs['aria-pressed']='false';
+grid.children=[jam,weather,app]; const settings=new Element('dockDeviceSettings','Setelan'), back=new Element('superBack'), favorite=new Element('drawerFavorite'); favorite.attrs['aria-pressed']='false';
 const ids=Object.fromEntries([input,results,grid,settings,back,favorite].map(x=>[x.id,x]));
 vm.runInNewContext(fs.readFileSync('preview/super-search.js','utf8'),{document:{getElementById:id=>ids[id],createElement:()=>new Element()}});
 function search(value) {input.value=value;input.dispatch('input');}

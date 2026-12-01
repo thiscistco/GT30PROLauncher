@@ -29,6 +29,12 @@ baris judul saat daftar digulir; lap diurutkan dari pertama ke terakhir. Pemilih
 berdasarkan perkiraan jarak dari Jakarta; timer memakai roda jam–menit–detik.
 Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
+## Pengurutan dan pintasan Super App v0.1.299
+
+Tombol daftar di header memilih **Abjad** atau **Favorit · paling sering dibuka**; nilai yang sama diurutkan abjad. Hitungan bersifat lokal, hanya berdasarkan pembukaan melalui launcher ini (termasuk modul bawaan dan aplikasi yang dibuka lewat laci atau pintasan), bukan riwayat penggunaan perangkat. Pilihan urutan dan hitungan bertahan setelah aplikasi ditutup. Mengatur ulang hitungan di App Drawer juga mengatur ulang frekuensi Super App.
+
+Tekan dan tahan area kosong di bawah atau di dalam grid Super App untuk membuka menu **Tambah aplikasi**, **Edit nama pintasan**, dan **Hapus pintasan**. Edit mengubah nama pintasan saja; kosongkan nama untuk memakai nama asli. Hapus hanya menghapus pintasan, bukan aplikasi atau datanya. Pintasan modul bawaan tetap ada. Ikon roda gigi dock Super App membuka setelan launcher; roda gigi di dock App Drawer tetap membuka pengaturan perangkat. Preview hanya menyimulasikan aplikasi contoh dan menyimpan data secara terpisah di browser.
+
 ## App Drawer dan transisi v0.1.298
 
 Header App Drawer mengikuti Super App: tombol kembali, tombol ikon aplikasi, pencarian, favorit, dan pengurutan. Dock yang sama menyediakan Super App, App Drawer, dan pengaturan perangkat. Perpindahan dua arah memakai geser dan fade singkat; gerakan dinonaktifkan saat animasi sistem dimatikan. Editor hanya di preview dan tidak menggunakan voice command atau voice typing. Shortcut Android bernama Game tidak memakai kontrol suara; konten Android yang tersedia saat ini masih berupa layar kosong, belum ada game yang dapat dimainkan.
@@ -332,7 +338,7 @@ Satu catatan dapat menyimpan sampai 20 tag, masing-masing hingga 60 karakter. Ca
 Preview mendukung beberapa tag tetapi belum memiliki editor format visual. Pengambilan foto kamera dan penyisipan gambar atau file belum tersedia. Catatan tetap lokal dan tidak terkunci atau tersinkronisasi otomatis.
 
 ### Super App v0.1.225
-Ketuk ikon **+** di bagian atas Super App, cari dan centang aplikasi yang ingin ditampilkan, lalu pilih Simpan. Hapus centang untuk menghapus pintasan saja; aplikasi dan datanya tidak dihapus. Pintasan dan modul bawaan selalu diurutkan bersama secara abjad. Ikon menggunakan sumber yang sama dengan laci aplikasi launcher ini tanpa pewarnaan ulang. Daftar berasal dari aplikasi launcher pada profil Android saat ini; ikon khusus dari launcher lain atau icon pack-nya tidak otomatis diterapkan.
+Tekan dan tahan area kosong di Super App, pilih **Tambah aplikasi**, cari dan centang aplikasi yang ingin ditampilkan, lalu pilih Simpan. Hapus centang untuk menghapus pintasan saja; aplikasi dan datanya tidak dihapus. Pintasan dan modul bawaan diurutkan bersama sesuai pilihan Abjad atau Favorit. Ikon menggunakan sumber yang sama dengan laci aplikasi launcher ini tanpa pewarnaan ulang. Daftar berasal dari aplikasi launcher pada profil Android saat ini; ikon khusus dari launcher lain atau icon pack-nya tidak otomatis diterapkan.
 
 Pintasan yang aplikasinya tidak lagi tersedia tetap terlihat sebagai placeholder dan bisa dihapus melalui pemilih; jika aplikasi tersedia lagi ikon dapat kembali. Browser preview tidak dapat membaca aplikasi perangkat dan tombol + hanya menjelaskan batasannya.
 

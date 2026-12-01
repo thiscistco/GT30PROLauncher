@@ -10,6 +10,17 @@ public abstract class BottomSwipeActivity extends Activity {
     private boolean candidate, intercepting;
 
     private final VoiceVolumeShortcut volumeShortcut=new VoiceVolumeShortcut();
+    @Override protected void onCreate(android.os.Bundle state) { super.onCreate(state); if(state==null) recordBuiltInOpen(); }
+    @Override protected void onNewIntent(android.content.Intent intent) { super.onNewIntent(intent); recordBuiltInOpen(); }
+    private void recordBuiltInOpen() {
+        String key=this instanceof ClockActivity ? "clock" : this instanceof CalendarActivity ? "calendar" :
+            this instanceof WeatherActivity ? "weather" : this instanceof TimeTableActivity ? "timetable" :
+            this instanceof NotesActivity ? "notes" : this instanceof FarmEditorActivity ? "farm" : null;
+        if(key==null) return;
+        android.content.SharedPreferences usage=getSharedPreferences("launcher_app_usage",MODE_PRIVATE);
+        String id="module:"+key; long count=Math.max(0,usage.getLong(id,0));
+        usage.edit().putLong(id,count==Long.MAX_VALUE?count:count+1).apply();
+    }
     protected boolean supportsVoice() { return true; }
     @Override protected void onResume() { super.onResume(); if(supportsVoice()) { VoiceController.resume(this); VoiceController.attachFloatingButton(this); } }
     @Override protected void onPause() { VoiceController.pause(this); super.onPause(); }

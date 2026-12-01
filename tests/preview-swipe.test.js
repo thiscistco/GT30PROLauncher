@@ -16,7 +16,7 @@ class Element {
   getBoundingClientRect() { return { left: 0, top: 0, bottom: 1000, right: 445, width: 445, height: 1000 }; }
 }
 const ids = ['chargeToggle','batteryLed','previewBatteryStatus','previewBatterySource','amberGlow','amberToggle','clockHour','clockMin','clockLed','homeActiveClock','clockPage','clockBack',
-  'settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','dockSuper','dockDrawer','dockDeviceSettings','superSearch','superStar','superSearchField','settingsTitle','superPage','superGrid','superAddApp','superAppPreviewHint','previewSettings','openSettingsModule','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
+  'settingsGlow','settingsThemeSystem','settingsThemeLight','settingsThemeDark','superThemeSystem','superThemeLight','superThemeDark','systemPanelPreview','systemPanelBack','systemPanelTitle','systemPanelNote','dockSuper','dockDrawer','dockDeviceSettings','superSearch','superStar','superSearchField','settingsTitle','superPage','superGrid','superSort','superEmpty','previewSettings','tabHome','tabSuper','superBack','openClockModule','clockPageTime','clockPageDate',
   'farmEditor','tabFarmEditor','notesPage','notesBack','openNotesModule','openFarmModule','calendarPage','calendarBack','openCalendarModule','homeDate','weatherPage','weatherBack','superWeather','homeWeather','timetablePage','timetableBack','openTimetableModule','drawerPage','drawerBack','drawerIcon','drawerSearch','pathDraw'];
 const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
 elements.farmEditor.hidden = true; elements.farmEditor.parentElement = new Element();
@@ -31,8 +31,8 @@ function swipe(x1, y1, x2, y2) {
   doc.fire('pointerup', { pointerId:1, clientX:x2, clientY:y2 });
 }
 elements.tabSuper.fire('click');
-assert.strictEqual(elements.superPage.hidden, false); elements.superAddApp.fire('click'); assert.strictEqual(elements.superAppPreviewHint.hidden,false); elements.superAddApp.fire('click'); assert.strictEqual(elements.superAppPreviewHint.hidden,true);
-elements.openSettingsModule.fire('click');
+assert.strictEqual(elements.superPage.hidden, false);
+elements.dockDeviceSettings.fire('click');
 assert.strictEqual(elements.previewSettings.hidden,false); assert.strictEqual(elements.superGrid.hidden,true);
 swipe(440, 100, 360, 100); assert.strictEqual(elements.previewSettings.hidden,true); assert.strictEqual(elements.superGrid.hidden,false);
 assert.strictEqual(elements.superPage.hidden,false);
@@ -127,9 +127,9 @@ let prevented=false; screen.fire('touchmove',{touches:[{clientX:202,clientY:900}
 assert(prevented,'bottom touch drag prevents page scrolling');
 doc.fire('pointercancel',{}); doc.fire('pointerup',{pointerId:11,clientX:200,clientY:500}); assert.strictEqual(elements.drawerPage.hidden,true,'cancelled bottom gesture ignored');
 // Settings uses the same left-aligned title header and restores the Super App search on return.
-elements.tabSuper.fire('click'); elements.openSettingsModule.fire('click');
+elements.tabSuper.fire('click'); elements.dockDeviceSettings.fire('click');
 assert.equal(elements.settingsTitle.hidden,false); assert.equal(elements.superStar.hidden,true); assert.equal(elements.superSearchField.hidden,true);
 elements.superBack.fire('click'); assert.equal(elements.settingsTitle.hidden,true); assert.equal(elements.superStar.hidden,false); assert.equal(elements.superSearchField.hidden,false);
-elements.openSettingsModule.fire('click'); elements.tabHome.fire('click'); elements.tabSuper.fire('click');
+elements.dockDeviceSettings.fire('click'); elements.tabHome.fire('click'); elements.tabSuper.fire('click');
 assert.equal(elements.settingsTitle.hidden,true); assert.equal(elements.superSearchField.hidden,false);
 console.log('Preview back, bottom gestures, settings header and touch cancellation tests passed');
