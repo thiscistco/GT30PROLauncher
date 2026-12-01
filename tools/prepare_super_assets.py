@@ -8,3 +8,7 @@ out=Path(sys.argv[1])/'super-app'
 out.mkdir(parents=True,exist_ok=True)
 for name in ('super-app.html','super-app.css','theme-tokens.css'):
     shutil.copyfile(root/'preview'/name,out/name)
+
+font=out/'assets/fonts/Doto.ttf'
+font.parent.mkdir(parents=True,exist_ok=True)
+shutil.copyfile(root/'preview/assets/fonts/Doto.ttf',font)

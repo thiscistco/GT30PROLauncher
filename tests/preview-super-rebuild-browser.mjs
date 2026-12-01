@@ -14,10 +14,15 @@ try {
    const frame=await (await page.$('#superSharedFrame')).contentFrame();
    await frame.waitForFunction(t=>location.hash===(t==='dark'?'#dark':''),{},theme);
    const result=await page.evaluate(()=>{let pg=document.querySelector('#superPage'),frame=document.querySelector('#superSharedFrame'),p=pg.getBoundingClientRect(),f=frame.getBoundingClientRect(),visible=s=>{let e=document.querySelector(s),c=getComputedStyle(e);return c.display!=='none'&&e.getClientRects().length>0};return {page:[p.width,p.height],frame:[f.width,f.height],old:visible('#superGrid'),header:visible('#superBack'),dock:visible('#superDock'),voice:visible('#appVoiceFab')};});
-   assert.deepEqual(result.frame,result.page);assert(!result.old && !result.header && !result.dock && !result.voice);
-   const inside=await frame.evaluate(()=>({color:getComputedStyle(document.querySelector('main')).backgroundColor,content:document.querySelector('main').children.length,text:document.querySelector('main').textContent.trim()}));
-   assert.equal(inside.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');assert.equal(inside.content,0);assert.equal(inside.text,'');
+   assert.equal(result.frame[0],result.page[0]);assert(result.frame[1]>0 && result.frame[1]<result.page[1]);assert(!result.old && !result.header && !result.dock && !result.voice);
+   const inside=await frame.evaluate(async()=>{await document.fonts.ready;let field=document.querySelector('.search-field'),input=document.querySelector('#superSearchInput'),icon=document.querySelector('.search-icon'),r=field.getBoundingClientRect(),i=icon.getBoundingClientRect();return {color:getComputedStyle(document.querySelector('main')).backgroundColor,content:document.querySelector('main').children.length,search:getComputedStyle(field).boxShadow,icon:[i.width,i.height],rect:[r.width,r.height],font:getComputedStyle(input).fontFamily,loaded:document.fonts.check('700 14px Doto'),placeholder:input.placeholder,body:document.querySelector('main').textContent.trim()}});
+   assert.equal(inside.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');assert.equal(inside.content,1);assert.equal(inside.body,'');assert(inside.search.includes('inset'));assert.deepEqual(inside.icon,[18,18]);assert.equal(inside.rect[1],48);assert.equal(inside.placeholder,'Cari...');assert(inside.font.includes('Doto') && inside.loaded);
   }
+  // The shared input accepts text; a theme change does not discard the query.
+  let frame=await (await page.$('#superSharedFrame')).contentFrame();
+  await frame.type('#superSearchInput','Catatan');assert.equal(await frame.$eval('#superSearchInput',e=>e.value),'Catatan');
+  await page.$eval('#superPage',e=>e.dataset.theme='light');await frame.waitForFunction(()=>location.hash==='');assert.equal(await frame.$eval('#superSearchInput',e=>e.value),'Catatan');
+  await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelector('#superPage').hidden);await page.click('#tabSuper');
   await page.$eval('.screen',el=>el.scrollIntoView({block:'center'}));
   const rect=await page.$eval('.screen',el=>{let r=el.getBoundingClientRect();return {left:r.left,top:r.top,width:r.width,height:r.height}});
   await page.mouse.move(rect.left+rect.width*.75,rect.top+rect.height*.5);await page.mouse.down();await page.mouse.move(rect.left+rect.width*.25,rect.top+rect.height*.5,{steps:5});await page.mouse.up();
@@ -35,5 +40,5 @@ try {
   assert.deepEqual(errors,[]);
   await page.close();
  }
- console.log('Shared blank Super App: both themes, empty surface, preserved data and exit paths at three sizes');
+ console.log('Shared search header: themes, input, font, empty list, preserved data and exit paths at three sizes');
 } finally {await browser.close();}

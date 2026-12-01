@@ -1169,10 +1169,12 @@
   #weatherPage .weather-daily-row { font-size:2.2mm; }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); }
-  /* Blank shared Super App surface; old list remains dormant during the rebuild. */
-  #superPage { padding:0 !important; overflow:hidden; }
+  /* Shared WebView header; the old list remains dormant during the rebuild.
+     Reserve a simulated system-bar area above the same Android content viewport. */
+  #superPage { padding:0 !important; overflow:hidden; background:var(--theme-light-canvas); }
+  #superPage[data-theme="dark"] { background:var(--theme-dark-canvas); }
   #superPage > :not(#superSharedFrame) { display:none !important; }
-  #superSharedFrame { display:block; border:0; width:100%; height:100%; pointer-events:none; }
+  #superSharedFrame { position:absolute; left:0; top:28px; display:block; border:0; width:100%; height:88px; }
   .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview):not([hidden]))) :is(#superDock,#appVoiceFab,#voiceReview,#voiceTranscript) { display:none !important; }
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
@@ -1386,7 +1388,7 @@
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
               <section class="super-page" id="superPage" aria-label="Super App" hidden>
-                <iframe id="superSharedFrame" src="super-app.html" title="Daftar Super App kosong" tabindex="-1"></iframe>
+                <iframe id="superSharedFrame" src="super-app.html" title="Pencarian Super App"></iframe>
                 <div class="app-top"><button class="app-back" id="superBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="superStar" type="button" aria-label="Kembali ke daftar Super App" title="Kembali ke daftar Super App"><span class="super-star" aria-hidden="true"></span></button><label class="super-search-field" id="superSearchField"><span class="super-search-icon" aria-hidden="true"></span><input id="superSearch" type="search" placeholder="Cari..." aria-label="Cari di Super App" autocomplete="off"></label><span class="app-title" id="settingsTitle" hidden>Setelan</span><button class="app-theme-button sort-toggle" id="superSort" type="button" aria-label="Urutkan aplikasi" title="Urutkan aplikasi"><span class="sort-icon" aria-hidden="true"></span></button></div>
                 <div id="superSuggestions" class="super-suggestions" aria-live="polite" hidden></div>
                 <div class="super-grid-shell"><div class="super-grid" id="superGrid" aria-label="Aplikasi Super App">
@@ -1724,9 +1726,33 @@
     superPage.addEventListener('dragstart',function(event){ event.preventDefault(); });
     var superSharedFrame=document.getElementById('superSharedFrame');
     function syncSharedSuperTheme() {
-      var next='super-app.html'+(superPage.dataset.theme==='dark'?'#dark':'');
-      if(superSharedFrame.getAttribute('src')!==next) superSharedFrame.setAttribute('src',next);
+      var hash=superPage.dataset.theme==='dark'?'#dark':'';
+      try {
+        var frame=superSharedFrame.contentWindow;
+        if(frame && frame.location.pathname.endsWith('/super-app.html') && frame.location.hash!==hash) frame.location.hash=hash;
+      } catch (ignored) { /* the preview server serves both pages from the same origin */ }
     }
+    var configuredSuperDocument=null;
+    function configureSuperFrame() {
+      syncSharedSuperTheme();
+      try {
+        var doc=superSharedFrame.contentDocument, start=null;
+        if(!doc || !doc.location.pathname.endsWith('/super-app.html') || doc===configuredSuperDocument)return;
+        configuredSuperDocument=doc;
+        doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();goBack();}});
+        doc.addEventListener('pointerdown',function(event){
+          if(event.isPrimary!==false && event.clientX>=doc.documentElement.clientWidth-32)
+            start={id:event.pointerId,x:event.clientX,y:event.clientY};
+        });
+        doc.addEventListener('pointerup',function(event){
+          if(start && start.id===event.pointerId && start.x-event.clientX>=64 && start.x-event.clientX>Math.abs(start.y-event.clientY)*1.5) goBack();
+          start=null;
+        });
+        doc.addEventListener('pointercancel',function(){start=null;});
+      } catch (ignored) { }
+    }
+    superSharedFrame.addEventListener('load',configureSuperFrame);
+    configureSuperFrame();
     new MutationObserver(syncSharedSuperTheme).observe(superPage,{attributes:true,attributeFilter:['data-theme']});
     syncSharedSuperTheme();
     var previewSettings = document.getElementById('previewSettings');

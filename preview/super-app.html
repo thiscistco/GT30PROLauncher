@@ -3,10 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>Super App</title>
   <link rel="stylesheet" href="theme-tokens.css">
   <link rel="stylesheet" href="super-app.css">
 </head>
-<body><main id="dark" class="super-app-surface" aria-label="Daftar Super App kosong"></main></body>
+<body>
+  <main id="dark" class="super-app-surface" aria-label="Super App">
+    <header class="super-header">
+      <div class="search-field" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4.5 4.5"></path></svg>
+        <input id="superSearchInput" type="search" aria-label="Cari di Super App" placeholder="Cari..." autocomplete="off" enterkeyhint="search">
+      </div>
+    </header>
+  </main>
+</body>
 </html>
