@@ -310,7 +310,7 @@ public class CalendarActivity extends SwipeBackActivity {
         return view;
     }
     private Drawable bg(int color) {
-        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,dark,false,true,12f,null,true);
+        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,dark,false,true,12f,null,true,false);
     }
     private TextView button(String label, Runnable click) {
         TextView v = text(label, 13, ink); v.setGravity(Gravity.CENTER); v.setMinHeight(dp(48));
@@ -383,7 +383,7 @@ public class CalendarActivity extends SwipeBackActivity {
         int[] marks = new int[1]; int count = 0;
         if (event) marks[count++] = dark ? 0xFFFFB000 : 0xFF9F3D12;
         Drawable[] parts = new Drawable[count + 1];
-        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,false,12f,null,true);
+        parts[0] = new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,fill,dark,chosen || pressed,false,12f,null,true,false);
         for (int i=0; i<count; i++) {
             GradientDrawable ring = new GradientDrawable(); ring.setColor(Color.TRANSPARENT);
             ring.setCornerRadius(dp(Math.max(4,11-i*2))); ring.setStroke(dp(2), marks[i]); parts[i+1] = ring;
@@ -469,7 +469,7 @@ public class CalendarActivity extends SwipeBackActivity {
         page.addView(agendaTitle); space(10);
         LinearLayout root = page;
         LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(8),dp(8),dp(8),dp(8)); card.setLayerType(View.LAYER_TYPE_SOFTWARE,null); card.setBackground(bg(cardColor));
+        card.setPadding(dp(8),dp(8),dp(8),dp(8)); AppUi.shadowLayer(card,true); card.setBackground(bg(cardColor));
         calendarCardLayer=new FrameLayout(this); calendarCard=card;
         calendarCardLayer.addView(card,new FrameLayout.LayoutParams(-1,-2));
         root.addView(calendarCardLayer); page = card;
@@ -535,7 +535,7 @@ public class CalendarActivity extends SwipeBackActivity {
                 android.graphics.drawable.StateListDrawable dayStates=new android.graphics.drawable.StateListDrawable();
                 dayStates.addState(new int[]{android.R.attr.state_pressed},dayBackground(fill,chosen,has,true));
                 dayStates.addState(new int[]{},dayBackground(fill,chosen,has,false));
-                number.setDuplicateParentStateEnabled(true); number.setLayerType(View.LAYER_TYPE_SOFTWARE,null); number.setBackground(dayStates);
+                number.setDuplicateParentStateEnabled(true); AppUi.shadowLayer(number,true); number.setBackground(dayStates);
                 // All dates retain the same inset plate and full-cell touch target.
                 FrameLayout.LayoutParams plate = new FrameLayout.LayoutParams(-1, dp(38), Gravity.CENTER);
                 plate.leftMargin=dp(3); plate.rightMargin=dp(3);

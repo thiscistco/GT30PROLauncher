@@ -17,7 +17,7 @@ import android.widget.TextView;
 /** Shared visual language for launcher-owned applications, based on Calendar. */
 final class AppUi {
     final boolean dark;
-    private final boolean preserveFarmStyle;
+    private final boolean preserveFarmStyle, calendarStyle;
     final boolean refined;
     final int canvas, card, ink, muted, control, border, selected, selectedText, event, accent, red;
     final String choice;
@@ -25,6 +25,7 @@ final class AppUi {
     AppUi(Context context, boolean refined) {
         this.refined=refined;
         preserveFarmStyle = context instanceof FarmEditorActivity;
+        calendarStyle = context instanceof CalendarActivity;
         choice = context.getSharedPreferences("calendar_appearance", Context.MODE_PRIVATE).getString("theme", "system");
         dark = "dark".equals(choice) || (!"light".equals(choice) &&
                 (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
@@ -65,12 +66,15 @@ final class AppUi {
         boolean buttonPlate = !preserveFarmStyle && !(view instanceof android.widget.EditText) &&
                 (view.isClickable() || view.isDuplicateParentStateEnabled() || view instanceof ImageView || view instanceof TextView);
         boolean outline = !buttonPlate;
+        // Cards and calendar plates use a flat fill in the preview; only
+        // ordinary control plates use its neutral raised gradient.
+        boolean raisedGradient=!calendarStyle && !(view instanceof android.widget.LinearLayout) && !(view instanceof android.widget.ScrollView) && !(view instanceof android.widget.HorizontalScrollView);
         if(refined) {
-            states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true));
-            if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},refinedFocusSurface(view,color,true,cornerDp,gradient,outline));
-            if(button) states.addState(new int[]{android.R.attr.state_focused},refinedFocusSurface(view,color,recessed,cornerDp,gradient,outline));
-            states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true));
-            states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true));
+            states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true,raisedGradient));
+            if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},refinedFocusSurface(view,color,true,cornerDp,gradient,outline,raisedGradient));
+            if(button) states.addState(new int[]{android.R.attr.state_focused},refinedFocusSurface(view,color,recessed,cornerDp,gradient,outline,raisedGradient));
+            states.addState(new int[]{android.R.attr.state_selected},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true,raisedGradient));
+            states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true,raisedGradient));
         } else {
             states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient));
             if(button) states.addState(new int[]{android.R.attr.state_focused,android.R.attr.state_selected},focusSurface(view,color,true,cornerDp,gradient,outline));
@@ -81,14 +85,41 @@ final class AppUi {
         if(button) {
             // Avoid a second platform elevation/foreground plate around the soft drawable.
             view.setStateListAnimator(null); view.setElevation(0f); view.setTranslationZ(0f);
-            view.setBackgroundTintList(null); view.setForeground(null);
+            view.setForeground(null);
         }
-        view.setLayerType(View.LAYER_TYPE_SOFTWARE,null); view.setBackground(states);
+        // Material widget defaults must not tint the shared drawable's colors.
+        view.setBackgroundTintList(null);
+        shadowLayer(view,refined); view.setBackground(states);
     }
-    private android.graphics.drawable.Drawable refinedFocusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient,boolean outline) {
+    private static final java.util.WeakHashMap<View,Boolean> shadowListeners=new java.util.WeakHashMap<>();
+    /** Let refined outer shadows extend beyond their view, but never outside a scroll viewport. */
+    static void shadowLayer(View view,boolean refined) {
+        boolean hardware=refined && android.os.Build.VERSION.SDK_INT>=28;
+        view.setLayerType(hardware ? View.LAYER_TYPE_NONE : View.LAYER_TYPE_SOFTWARE,null);
+        if(!hardware) return;
+        if(!shadowListeners.containsKey(view)) {
+            shadowListeners.put(view,Boolean.TRUE);
+            view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View child) { enableShadowOverflow(child); }
+                @Override public void onViewDetachedFromWindow(View child) { }
+            });
+        }
+        if(view.isAttachedToWindow()) enableShadowOverflow(view);
+    }
+    private static void enableShadowOverflow(View child) {
+        android.view.ViewParent parent=child.getParent();
+        while(parent instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group=(android.view.ViewGroup)parent;
+            // Keep scrolling contents clipped to the viewport.
+            if(group instanceof android.widget.ScrollView || group instanceof android.widget.HorizontalScrollView || group instanceof android.widget.AbsListView) break;
+            group.setClipChildren(false); group.setClipToPadding(false);
+            parent=group.getParent();
+        }
+    }
+    private android.graphics.drawable.Drawable refinedFocusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient,boolean outline,boolean raisedGradient) {
         float density=view.getResources().getDisplayMetrics().density;
         android.graphics.drawable.Drawable ring=new SoftFocusDrawable(ink,Math.max(1,Math.round(2*density)),density);
-        android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true),ring});
+        android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true,raisedGradient),ring});
         int inset=Math.round(4*density); layers.setLayerInset(1,inset,inset,inset,inset); return layers;
     }
     private android.graphics.drawable.Drawable focusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient,boolean outline) {

@@ -30,9 +30,13 @@ Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
 Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
 
+## Penyelarasan permukaan Android dan preview v0.1.310
+
+Warna gradasi dan pasangan bayangan terang/gelap permukaan netral Android diselaraskan dengan preview. Pada Android 9 ke atas, bayangan tombol dapat meluas melewati batas view tanpa terpotong pada kontainer biasa; konten gulir tetap dibatasi viewport. Android 8 memakai jalur software yang menjaga bayangan di dalam batas view sehingga bisa terlihat lebih pendek. Ukuran area sentuh, ikon, serta bentuk dan warna khusus (misalnya label kalender dan catatan) tetap dipertahankan. Perbandingan visual aktual di GT 30 Pro masih diperlukan karena perbedaan renderer, kerapatan layar, dan profil warna perangkat.
+
 ## Efek cekung Android v0.1.309
 
-Permukaan cekung Android diperjelas dengan bayangan dalam di sisi atas dan kiri serta sorotan dalam di sisi bawah dan kanan. Efek ini mengikuti tema terang/gelap dan tetap berada di dalam tombol; ukuran, ikon, bagian tengah, warna penanda kalender, dan tata letak tidak berubah. Tombol suara dan tampilan Homescreen tetap terpisah. Perubahan khusus Android ini masih perlu diperiksa pada perangkat fisik, terutama saat tombol ditekan dan saat pilihan aktif.
+Permukaan cekung Android diperjelas dengan bayangan dalam di sisi atas dan kiri serta sorotan dalam di sisi bawah dan kanan. Efek ini mengikuti tema terang/gelap dan tetap berada di dalam tombol; ukuran, ikon, bagian tengah, warna penanda kalender, dan tata letak tidak berubah. Tombol suara dan tampilan Homescreen tetap terpisah. Pada v0.1.310 efek ini diselaraskan kembali dengan warna dan bayangan inset preview. Tampilan pada perangkat fisik masih perlu diperiksa.
 
 ## Neumorphism seluruh modul v0.1.308
 

@@ -5,14 +5,14 @@ for name in ('SuperAppActivity','WeatherActivity'):
 for name in ('ClockActivity','CalendarActivity','AppDrawerActivity','NotesActivity','TimeTableActivity','LauncherSettingsActivity'):
     assert 'new AppUi(this)' in (java/(name+'.java')).read_text()
 assert 'AppUi(Context context) { this(context, !(context instanceof MainActivity || context instanceof FarmEditorActivity)); }' in ui
-assert 'new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true)' in ui
-assert 'new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true)' in ui
+assert 'new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient,true,raisedGradient)' in ui
+assert 'new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true,raisedGradient)' in ui
 assert 'refinedFocusSurface' in ui and 'new SoftFocusDrawable' in ui
 assert 'ClockShadowGeometry.refinedBlur(shadowInset)' in draw and 'ClockShadowGeometry.refinedOffset(shadowInset)' in draw
 for hex in ('292d32','30353c','f5f6f8','d4d7dd','e5e5e5','e9eaec','20242b','484d55'):
     assert f'#{hex}' in css and '0xFF'+hex.upper() in ui
 assert '#weatherPage #weatherHours .weather-hour { background:transparent; box-shadow:none; border:0; }' in css
-assert 'if(refined)' in ui and 'view.setLayerType(View.LAYER_TYPE_SOFTWARE,null)' in ui
+assert 'if(refined)' in ui and 'View.LAYER_TYPE_NONE : View.LAYER_TYPE_SOFTWARE' in ui
 print('Shared refined native/preview palettes, focus and weather layout OK')
 
 def lum(hexcolor):

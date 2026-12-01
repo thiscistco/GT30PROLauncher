@@ -265,13 +265,13 @@ public class ClockActivity extends SwipeBackActivity {
         v.setTypeface(doto); v.setFontVariationSettings("'wght' 800"); return v;
     }
     private ClockSurfaceDrawable bg(int color, boolean recessed, boolean outline) {
-        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,ui.dark,recessed,outline,12f,null,true);
+        return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,ui.dark,recessed,outline,12f,null,true,!outline);
     }
     private void soft(View view,int color,boolean recessed,boolean outline) {
         StateListDrawable states=new StateListDrawable();
         states.addState(new int[]{android.R.attr.state_pressed},bg(color,true,outline));
         states.addState(new int[]{},bg(color,recessed,outline));
-        view.setLayerType(View.LAYER_TYPE_SOFTWARE,null); view.setBackground(states);
+        view.setBackgroundTintList(null); AppUi.shadowLayer(view,true); view.setBackground(states);
     }
     private void timeIcon(ImageButton button) {
         android.graphics.drawable.Drawable original=button.getDrawable();

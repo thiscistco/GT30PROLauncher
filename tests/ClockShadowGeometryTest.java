@@ -10,7 +10,9 @@ public class ClockShadowGeometryTest {
                 if(blur>0) check(3f*(.57735f*blur+.5f)+offset<=inset+.01f,"shadow exceeds drawable on "+size+"dp density "+density);
                 float refinedBlur=ClockShadowGeometry.refinedBlur(inset), refinedOffset=ClockShadowGeometry.refinedOffset(inset);
                 check(refinedBlur>=0 && refinedOffset>=0,"refined shadow non-negative");
-                if(refinedBlur>0) check(3f*(.57735f*refinedBlur+.5f)+refinedOffset<=inset+.01f,"refined shadow exceeds bounds");
+                float refinedY=ClockShadowGeometry.refinedVerticalOffset(inset);
+                if(refinedBlur>0) check(2f*(.57735f*refinedBlur+.5f)+refinedY<=inset+.01f,"refined shadow exceeds two-sigma bounds");
+                check(refinedY>=refinedOffset,"lower shadow is slightly farther down");
             }
             // 88dp frame less its two insets encloses the 80dp alarm wheels.
             for(float widthDp : new float[]{24f,100f,250f}) {
