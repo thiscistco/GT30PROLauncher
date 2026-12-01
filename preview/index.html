@@ -410,6 +410,8 @@
   .super-star { color:var(--app-text); }
   .super-heart { mask-image:url('assets/notes-heart.svg'); -webkit-mask-image:url('assets/notes-heart.svg'); }
   #drawerFavorite[aria-pressed="true"] { color:var(--app-red); }
+  /* Header glyphs share the back arrow's centered 3.81mm square. */
+  :is(#superPage,#drawerPage) .app-top :is(.super-star,.super-heart,.drawer-header-icon,.sort-icon) { width:3.81mm; height:3.81mm; }
   .super-search-field { min-width:0; flex:1; position:relative; display:flex; align-items:center; height:37px; }
   .super-search-icon { position:absolute; left:8px; top:50%; transform:translateY(-50%); width:18px; height:18px; background:var(--app-muted); mask:url('assets/notes-search.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-search.svg') center/contain no-repeat; pointer-events:none; }
   :is(#superSearch,#drawerSearch) { box-sizing:border-box; width:100%; min-width:0; border:1px solid var(--app-border); background:var(--app-card); color:var(--app-text); border-radius:12px; height:100%; padding:0 8px 0 30px; }

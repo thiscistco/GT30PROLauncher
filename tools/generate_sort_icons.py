@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Generate the alphabet and outline (non-filled) favorite sort icons."""
 from pathlib import Path
+import sys
 root=Path(__file__).resolve().parents[1]
 patterns={
-'alpha':['.###.....#...','#...#....#...', '#...#....#...', '#####....#...', '#...#....#...', '#...#....#...', '#...#....#...', '.........#...', '.#####.#####.', '....#...###..', '...#.....#...', '..#..........', '.#####.......'],
+'alpha':['.............','......#......','.....#.#.....','....#...#....','...#.....#...','..#.......#..','..#.......#..','..#########..','..#.......#..','..#.......#..','..#.......#..','..#.......#..','.............'],
 'favorite':['.............','..###...###..','.#...#.#...#.','#.....#.....#','#...........#','#...........#','.#.........#.','..#.......#..','...#.....#...','....#...#....','.....#.#.....','......#......','.............']}
 for name,rows in patterns.items():
+ if len(sys.argv)>1 and name not in sys.argv[1:]: continue
  assert len(rows)==13 and all(len(r)==13 for r in rows)
  dots=[(x+.5,y+.5,.36) for y,row in enumerate(rows) for x,c in enumerate(row) if c=='#']
  svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13" fill="#ffffff">\n'+''.join(f'  <circle cx="{x:g}" cy="{y:g}" r="{r:g}" />\n' for x,y,r in dots)+'</svg>\n'
