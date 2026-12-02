@@ -44,6 +44,10 @@ Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat
 
 Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
 
+## Ukuran dan sudut kontrol v0.1.320
+
+Di Super App dan App Drawer, search bar dan tombol ikon switch/setelan memakai tinggi 48 CSS px; setiap tombol ikon berukuran 48 × 48 CSS px. Tombol suara dibuat lebih besar, 76 × 76 CSS px/dp. Sudut kontrol memakai proporsi radius layar pada preview (8,4 mm dibagi lebar layar ideal sekitar 70,67 mm) terhadap sisi pendek masing-masing kontrol, sehingga bentuknya konsisten tanpa mengubah ukuran atau kalibrasi perangkat. Radius layar sendiri masih merupakan estimasi, bukan ukuran resmi pabrikan. Halaman lain tidak diubah. Android fisik belum diuji.
+
 ## Penyesuaian dock v0.1.319
 
 Tombol suara Super App dan App Drawer diperbesar sekitar 20%; halaman lain tidak diubah. Tombol setelan memiliki radius sudut yang sama dengan switch dan bergeser 1 mm CSS ke kanan. Posisi panel suara di preview juga mengikuti zoom, tanpa mengubah kalibrasi perangkat. Ukuran/rendering Android belum diuji pada perangkat fisik.
