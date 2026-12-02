@@ -29,9 +29,9 @@ try {
    near((g.power.y-g.body.y)/scale,73.665-adjustment/scale);assert.notEqual(g.trigger1,'none');assert.notEqual(g.trigger2,'none');
   };
   const checkRulers=async selector=>{
-   const pos=await p.evaluate(selector=>{let d=document.querySelector(selector).getBoundingClientRect(),visual=document.querySelector(selector).closest('.device-visual'),h=visual.querySelector('.ruler').getBoundingClientRect(),v=visual.querySelector('.ruler-vertical').getBoundingClientRect(),z=document.querySelector('#deviceZoomToolbar').getBoundingClientRect();return {phone:d.toJSON(),horizontal:h.toJSON(),vertical:v.toJSON(),zoom:z.toJSON()};},selector);
+   const pos=await p.evaluate(selector=>{let d=document.querySelector(selector).getBoundingClientRect(),screen=document.querySelector(selector).querySelector('.screen').getBoundingClientRect(),visual=document.querySelector(selector).closest('.device-visual'),h=visual.querySelector('.ruler').getBoundingClientRect(),v=visual.querySelector('.ruler-vertical').getBoundingClientRect(),z=document.querySelector('#deviceZoomToolbar').getBoundingClientRect();return {phone:d.toJSON(),screen:screen.toJSON(),horizontal:h.toJSON(),vertical:v.toJSON(),zoom:z.toJSON()};},selector);
    assert(pos.horizontal.top>=pos.phone.bottom && pos.vertical.right<=pos.phone.left,JSON.stringify(pos));
-   near(pos.vertical.top,pos.phone.top,.1);near(pos.vertical.bottom,pos.phone.bottom,.1);assert(pos.zoom.bottom<=pos.phone.top,JSON.stringify(pos));
+   near(pos.vertical.top,pos.screen.top,.1);near(pos.vertical.bottom,pos.screen.bottom,.1);near(pos.horizontal.left,pos.screen.left,.1);assert(pos.zoom.bottom<=pos.phone.top,JSON.stringify(pos));
   };
   let home=await read('.stage .phone');verify(home);await checkRulers('.stage .phone');
   near(home.body.width,75.8*96/25.4*1.516,.1);

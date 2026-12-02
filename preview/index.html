@@ -1287,18 +1287,22 @@
   /* Both rulers scale with the locked device unit and preview zoom. */
   .device-visual { --ruler-major:#76500a; --ruler-minor:#957334; position:relative; width:calc(100 * var(--device-mm)); display:flex; flex-direction:column; align-items:center; }
   .farm-editor > .device-visual { margin:0 auto; zoom:var(--preview-zoom); }
-  .ruler-box { width:calc(100 * var(--device-mm)); margin-top:8px; }
+  .ruler-box { width:calc(100 * var(--device-mm)); margin-top:8px; transform:translateX(calc((100 - 75.8) / 2 * var(--device-mm) + 2.56514 * var(--device-mm))); }
   .ruler { width:100%; height:calc(2.25 * var(--device-mm)); border-bottom:calc(.25 * var(--device-mm)) solid var(--ruler-major);
     background-image:repeating-linear-gradient(90deg,var(--ruler-major) 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))), repeating-linear-gradient(90deg,var(--ruler-minor) 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) var(--device-mm));
     background-size:100% calc(1.375 * var(--device-mm)),100% calc(.75 * var(--device-mm)); background-repeat:no-repeat; }
   .ruler-labels { width:100%; display:flex; font:600 8.5px/1 system-ui,sans-serif; color:var(--ruler-major); }
   .ruler-labels span { flex:none; width:calc(10 * var(--device-mm)); text-align:left; }
   .ruler-labels span:last-child { width:0; transform:translateX(-100%); white-space:nowrap; }
-  .ruler-vertical { position:absolute; top:var(--device-top-adjust); left:calc((100 - 75.8) / 2 * var(--device-mm) - 6 * var(--device-mm) - 4px); width:calc(6 * var(--device-mm)); height:calc(163.7 * var(--device-mm) - var(--device-top-adjust)); border-right:calc(.25 * var(--device-mm)) solid var(--ruler-major); overflow:hidden;
+  .ruler-vertical { position:absolute; top:calc(var(--device-top-adjust) + 3 * var(--device-mm)); left:calc((100 - 75.8) / 2 * var(--device-mm) - 6 * var(--device-mm) - 4px); width:calc(6 * var(--device-mm)); height:calc((163.7 - 3 - 3.65617) * var(--device-mm) - var(--device-top-adjust)); border-right:calc(.25 * var(--device-mm)) solid var(--ruler-major); overflow:hidden;
     background-image:repeating-linear-gradient(0deg,var(--ruler-major) 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))), repeating-linear-gradient(0deg,var(--ruler-minor) 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) var(--device-mm));
-    background-size:calc(1.375 * var(--device-mm)) 100%,calc(.75 * var(--device-mm)) 100%; background-position:right top; background-repeat:no-repeat; transform:scaleY(-1); }
-  .ruler-vertical-labels { position:absolute; inset:0; transform:scaleY(-1); color:var(--ruler-major); font:600 8.5px/1 system-ui,sans-serif; pointer-events:none; }
-  .ruler-vertical-labels span { position:absolute; top:calc(var(--mark) * 10 * var(--device-mm)); right:calc(1.65 * var(--device-mm)); }
+    background-size:calc(1.375 * var(--device-mm)) 100%,calc(.75 * var(--device-mm)) 100%; background-position:right bottom; background-repeat:no-repeat; }
+  .ruler-vertical-labels { position:absolute; inset:0; color:var(--ruler-major); font:600 8.5px/1 system-ui,sans-serif; pointer-events:none; }
+  .ruler-vertical-labels span { position:absolute; bottom:calc(var(--mark) * 10 * var(--device-mm)); right:calc(1.65 * var(--device-mm)); }
+  /* Preview-only grid, measured from the screen's lower-left corner. */
+  .preview-grid { position:absolute; inset:0; z-index:14; pointer-events:none;
+    background-image:linear-gradient(to right,rgba(164,94,29,.25) 1px,transparent 1px),linear-gradient(to top,rgba(164,94,29,.25) 1px,transparent 1px);
+    background-size:calc(10 * var(--device-mm)) calc(10 * var(--device-mm)); background-position:left bottom; }
   body:has(#farmEditor[data-theme="dark"]) .device-visual { --ruler-major:#e4b564; --ruler-minor:#b68b4e; }
   .preview-tools[hidden] { display:none !important; }
   .voice-preview-note { position:absolute; z-index:30; left:8px; right:8px; top:90px; max-width:none; padding:5px; border-radius:6px; background:#202630ed; color:#fff; font:600 11px/1.3 system-ui,sans-serif; text-align:center; pointer-events:none; }
@@ -1338,6 +1342,7 @@
             <div class="side-btn vol-down"></div>
             <div class="side-btn power"></div>
             <div class="screen">
+              <div class="preview-grid" aria-hidden="true"></div>
               <div class="wallpaper" id="wallpaper"></div>
               <p class="voice-preview-note" id="voicePreviewStatus" role="status">Suara preview: browser dapat meminta izin mikrofon dan mengirim audio ke layanan pengenalan. Perintah hanya berjalan di preview setelah centang.</p>
               <canvas class="amber-glow" id="amberGlow" aria-hidden="true"></canvas>
@@ -1655,7 +1660,7 @@
     <section id="farmEditor" class="farm-editor" aria-label="Editor game" hidden>
       <div class="device-visual"><div class="ruler-vertical" aria-label="Penggaris vertikal dalam sentimeter"><div class="ruler-vertical-labels" aria-hidden="true"><span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span></div></div><div class="farm-shell"><div class="phone farm-phone">
         <div class="side-btn vol-up"></div><div class="side-btn vol-down"></div><div class="side-btn power"></div>
-        <div class="screen farm-phone-screen" id="farmPhoneScreen" aria-label="Layar HP kosong"><div class="punch-hole" aria-hidden="true"></div></div>
+        <div class="screen farm-phone-screen" id="farmPhoneScreen" aria-label="Layar HP kosong"><div class="preview-grid" aria-hidden="true"></div><div class="punch-hole" aria-hidden="true"></div></div>
       </div></div><div class="ruler-box" aria-label="Penggaris horizontal 10 sentimeter"><div class="ruler"></div><div class="ruler-labels" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div></div></div>
       <p id="farmResetError" class="farm-reset-error" role="alert" hidden>Rancangan lama belum dapat dihapus dari penyimpanan. Coba buka kembali editor.</p>
     </section>
