@@ -26,8 +26,6 @@ import java.util.WeakHashMap;
 /** UI bridge: microphone control and foreground-only safe operations. */
 final class VoiceController {
     static final int AUDIO_PERMISSION=713;
-    // Estimated screen radius / width; scale to the smaller side of each control.
-    private static final float SHARED_SCREEN_CORNER_RATIO=8.4f/70.66972f;
     private static final float SHARED_VOICE_SIZE_DP=76f;
     private static boolean sharedPage(Context c) { return c instanceof SuperAppActivity || c instanceof AppDrawerActivity; }
     private static WeakReference<BottomSwipeActivity> active=new WeakReference<>(null);
@@ -171,7 +169,7 @@ final class VoiceController {
             bg.setColor(android.graphics.Color.TRANSPARENT); bg.setCornerRadius(12*b.getResources().getDisplayMetrics().density); b.setBackground(bg);
         } else {
             AppUi ui=new AppUi(b.getContext(),false);
-            if(sharedPage(b.getContext())) ui.soft(b,ui.control,false,SHARED_VOICE_SIZE_DP*SHARED_SCREEN_CORNER_RATIO);
+            if(sharedPage(b.getContext())) ui.soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f);
             else ui.soft(b,ui.control,false,36);
         }
         b.setSelected(mode!=VoiceCommands.OFF);
@@ -265,7 +263,7 @@ final class VoiceController {
         TextView t=new TextView(context); AppUi ui=new AppUi(context);
         t.setTypeface(android.graphics.Typeface.createFromAsset(context.getAssets(),"fonts/Doto.ttf"));
         t.setTextColor(ui.ink); t.setTextSize(13); t.setPadding(ui.dp(context,12),ui.dp(context,8),ui.dp(context,12),ui.dp(context,8));
-        t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); ui.soft(t,ui.control,false,sharedPage(context)?SHARED_VOICE_SIZE_DP*SHARED_SCREEN_CORNER_RATIO:12f);
+        t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); ui.soft(t,ui.control,false,12);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         t.setVisibility(View.GONE); transcripts.put(t,Boolean.FALSE);
         t.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,oright,ob) -> v.setPivotX(r-l));
@@ -276,9 +274,8 @@ final class VoiceController {
         int pad=ui.dp(a,4), gap=ui.dp(a,4), iconPadding=ui.dp(a,sharedPage(a)?18:14);
         LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-        float corner=sharedPage(a)?(size/density)*SHARED_SCREEN_CORNER_RATIO:36f;
-        float panelCorner=sharedPage(a)?(size/density+8f)*SHARED_SCREEN_CORNER_RATIO:36f;
-        panel.setBackground(new ClockSurfaceDrawable(density,ui.control,ui.dark,false,false,panelCorner));
+        float corner=sharedPage(a)?(size/density)/2f:36f;
+        panel.setBackground(new ClockSurfaceDrawable(density,ui.control,ui.dark,false,false,36));
         ImageButton yes=new ImageButton(a); yes.setImageResource(R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); if(sharedPage(a)) ui.soft(yes,ui.control,false,corner); else ui.soft(yes,ui.control,false,36);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));

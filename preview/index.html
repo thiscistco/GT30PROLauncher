@@ -1190,12 +1190,11 @@
   #drawerSharedFrame { position:absolute; left:0; top:28px; display:block; border:0; width:100%; height:calc(100% - 28px); }
   .screen:has(#drawerPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) #superDock { display:none !important; }
   /* A larger voice control is limited to the rebuilt Super/Drawer surface. */
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab { width:76px; height:76px; border-radius:calc(76px * 0.1188626); }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab { width:76px; height:76px; border-radius:50%; }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab img { width:40px; height:40px; }
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-review { width:84px; border-radius:calc(84px * 0.1188626); }
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button,.voice-review-wave) { width:76px; height:76px; border-radius:calc(76px * 0.1188626); }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-review { width:84px; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button,.voice-review-wave) { width:76px; height:76px; border-radius:50%; }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button>span.calendar-action-icon,.voice-review-wave i) { width:40px; height:40px; }
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-review-text { border-radius:calc(76px * 0.1188626); }
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
