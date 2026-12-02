@@ -6,7 +6,7 @@ import sys
 root=Path(__file__).resolve().parents[1]
 out=Path(sys.argv[1])/'super-app'
 out.mkdir(parents=True,exist_ok=True)
-for name in ('super-app.html','super-app.css','theme-tokens.css'):
+for name in ('super-app.html','drawer.html','super-app.css','theme-tokens.css'):
     shutil.copyfile(root/'preview'/name,out/name)
 
 font=out/'assets/fonts/Doto.ttf'

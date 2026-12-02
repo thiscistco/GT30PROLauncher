@@ -118,7 +118,8 @@ assert(!html.includes('id="calendarPrev" type="button" aria-label="Bulan sebelum
 
 
 storage.clear(); const interactive=createUI();
-assert.equal(interactive.settingsThemeSystem.attrs['aria-pressed'],'true'); assert.equal(interactive.calendarPage.attrs['data-theme'],'dark');
+assert.equal(interactive.settingsThemeLight.attrs['aria-pressed'],'true'); assert.equal(interactive.calendarPage.attrs['data-theme'],'light');
+interactive.settingsThemeSystem.fire('click'); assert.equal(interactive.calendarPage.attrs['data-theme'],'dark');
 interactive._media.matches=false;interactive._media.change();assert.equal(interactive.calendarPage.attrs['data-theme'],'light');
 interactive.settingsThemeDark.fire('click');assert.equal(storage.get('gt30-calendar-theme'),'dark');assert.equal(interactive.settingsThemeDark.attrs['aria-pressed'],'true');
 interactive._media.change();assert.equal(interactive.calendarPage.attrs['data-theme'],'dark');

@@ -15,12 +15,21 @@ assert 'src="super-app.html"' in outer and "superPage.dataset.theme==='dark'?'#d
 import re
 assert re.findall(r'<circle[^>]*/>',html)==re.findall(r'<circle[^>]*/>',(r/'preview/assets/notes-search.svg').read_text())
 assert 'id="openAppDrawer"' in html and 'aria-current="page"' in html and '/open-drawer' in java
+assert '<header class="super-header" hidden>' in html
+drawer=(r/'app/src/main/java/com/gt30pro/launcher/AppDrawerActivity.java').read_text()
+drawer_html=(r/'preview/drawer.html').read_text()
+drawer_active=drawer[drawer.index('@Override protected void onCreate'):drawer.index('private void createPreviousList()')]
+assert 'setContentView(sharedDrawer)' in drawer_active and 'createPreviousList()' not in drawer_active
+for x in ('supportsVoice() { return false; }','setJavaScriptEnabled(false)','setAllowFileAccess(false)','/drawer.html','/open-super','request.isForMainFrame()','403,"Forbidden"','sharedDrawer.destroy()'):
+ assert x in drawer,x
+assert 'id="openSuperApp"' in drawer_html and 'aria-current="page"' in drawer_html and '<script' not in drawer_html
+assert 'src="drawer.html"' in outer
 assert 'id="superSearchInput"' in html and 'role="search"' in html and 'font-src \'self\'' in html
 assert '#superPage > :not(#superSharedFrame) { display:none !important; }' in outer
 for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTableActivity','NotesActivity','AppDrawerActivity'):
  assert (r/'app/src/main/java/com/gt30pro/launcher'/f'{activity}.java').exists()
 with tempfile.TemporaryDirectory() as d:
  subprocess.run([sys.executable,str(r/'tools/prepare_super_assets.py'),d],check=True)
- for name in ('super-app.html','super-app.css','theme-tokens.css','assets/fonts/Doto.ttf'):
+ for name in ('super-app.html','drawer.html','super-app.css','theme-tokens.css','assets/fonts/Doto.ttf'):
   assert (Path(d)/'super-app'/name).read_bytes()==(r/'preview'/name).read_bytes(),name
 print('Identical shared Super App assets, offline allowlist, lifecycle and non-destructive rebuild wired')

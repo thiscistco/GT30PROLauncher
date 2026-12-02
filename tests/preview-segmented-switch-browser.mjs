@@ -2,26 +2,40 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 const {default:puppeteer}=await import(pathToFileURL(process.env.PUPPETEER_MODULE).href);
 const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage'],headless:true});
+const root=process.env.PREVIEW_URL || 'http://127.0.0.1:4173/';
 try {
  for(const width of [320,768,1280]) for(const theme of ['light','dark']) {
-  const p=await browser.newPage();await p.setViewport({width,height:900});
+  const p=await browser.newPage();await p.setViewport({width,height:900});await p.emulateMediaFeatures([{name:'prefers-color-scheme',value:'dark'}]);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(process.env.PREVIEW_URL || 'http://127.0.0.1:4173/',{waitUntil:'load'});
-  await p.click('#tabSuper');await p.$eval('#superPage',(e,t)=>e.dataset.theme=t,theme);
-  let frame=await (await p.$('#superSharedFrame')).contentFrame();
-  await frame.waitForFunction(t=>location.hash===(t==='dark'?'#dark':''),{},theme);
-  assert.equal(await frame.$eval('.page-switch [aria-current]',e=>e.textContent),'Super App');
-  const geom=await frame.$eval('.page-switch',e=>{let r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,innerWidth,innerHeight];});
-  assert(geom[0]>=0 && geom[1]>=0 && geom[2]<=geom[4] && geom[3]<=geom[5]);
-  const clickDrawer=async()=>{const fr=await p.$eval('#superSharedFrame',e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,width:r.width};});const target=await frame.$eval('#openAppDrawer',e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,width:innerWidth};});await p.mouse.click(fr.x+target.x*fr.width/target.width,fr.y+target.y*fr.width/target.width);};
-  await clickDrawer();await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
-  assert.equal(await p.$eval('#dockDrawer',e=>e.getAttribute('aria-pressed')),'true');
-  assert.equal(await p.$eval('#dockSuper',e=>e.getAttribute('aria-pressed')),'false');
-  await p.click('#dockSuper');await p.waitForFunction(()=>!document.querySelector('#superPage').hidden && document.querySelector('#drawerPage').hidden);
-  frame=await (await p.$('#superSharedFrame')).contentFrame();await clickDrawer();
-  await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
+  await p.goto(root,{waitUntil:'load'});await p.evaluate(()=>localStorage.removeItem('gt30-calendar-theme'));await p.reload({waitUntil:'load'});
+  assert.equal(await p.$eval('#superPage',e=>e.dataset.theme),'light','fresh preview defaults to light even when OS is dark');
+  await p.click('#tabSuper');
+  if(theme==='dark') await p.evaluate(()=>{document.querySelector('#superPage').dataset.theme='dark';document.querySelector('#drawerPage').dataset.theme='dark';});
+  async function frame(id){return (await p.$(id)).contentFrame();}
+  async function clickLink(outer,selector) {
+   const f=await frame(outer),fr=await p.$eval(outer,e=>{let r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width};});
+   const target=await f.$eval(selector,e=>{let r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:innerWidth};});
+   await p.mouse.click(fr.x+target.x*fr.w/target.w,fr.y+target.y*fr.w/target.w);
+  }
+  async function inspect(outer,active) {
+   const f=await frame(outer);await f.waitForFunction(t=>location.hash===(t==='dark'?'#dark':''),{},theme);
+   const state=await f.evaluate(()=>{let main=document.querySelector('main'),nav=document.querySelector('.page-switch'),r=nav.getBoundingClientRect();return {active:nav.querySelector('[aria-current]').textContent,visible:[...main.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.tagName),bounds:[r.left,r.top,r.right,r.bottom,innerWidth,innerHeight],color:getComputedStyle(main).backgroundColor};});
+   assert.equal(state.active,active);assert.deepEqual(state.visible,['NAV']);assert.equal(state.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');
+   let [l,t,r,b,w,h]=state.bounds;assert(l>=0&&t>=0&&r<=w&&b<=h);
+   assert.equal(await p.$eval('#superDock',e=>getComputedStyle(e).display),'none');assert.equal(await p.$eval('#appVoiceFab',e=>getComputedStyle(e).display),'none');
+  }
+  await inspect('#superSharedFrame','Super App');
+  await clickLink('#superSharedFrame','#openAppDrawer');await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
+  await inspect('#drawerSharedFrame','App Drawer');
+  await clickLink('#drawerSharedFrame','#openSuperApp');await p.waitForFunction(()=>!document.querySelector('#superPage').hidden&&document.querySelector('#drawerPage').hidden);
+  await inspect('#superSharedFrame','Super App');
+  await clickLink('#superSharedFrame','#openAppDrawer');await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#superPage').hidden);
+  await p.keyboard.press('Escape');await p.waitForFunction(()=>document.querySelector('#superPage').hidden);
   assert.deepEqual(errors,[]);await p.close();
  }
- console.log('Two-way page switch: themes, zoom, bounds, navigation, selection and back OK');
+ // Explicit saved choices continue to override the default.
+ const p=await browser.newPage();await p.emulateMediaFeatures([{name:'prefers-color-scheme',value:'dark'}]);await p.goto(root);await p.evaluate(()=>localStorage.setItem('gt30-calendar-theme','dark'));await p.reload();assert.equal(await p.$eval('#superPage',e=>e.dataset.theme),'dark');
+ await p.evaluate(()=>localStorage.setItem('gt30-calendar-theme','system'));await p.reload();assert.equal(await p.$eval('#superPage',e=>e.dataset.theme),'dark');await p.evaluate(()=>localStorage.removeItem('gt30-calendar-theme'));await p.close();
+ console.log('Switch-only surfaces: light default, saved themes, dark mode, navigation, back and responsive bounds OK');
 } finally {await browser.close();}

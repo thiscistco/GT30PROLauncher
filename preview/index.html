@@ -1182,6 +1182,12 @@
   .super-dock-row button { flex:1; width:auto; height:40px; padding:0 3px; border-radius:10px; box-shadow:none; font:700 12px Doto, monospace; white-space:nowrap; }
   .super-dock-row button[aria-pressed="true"] { box-shadow:var(--soft-raised); }
   .super-dock > #dockDeviceSettings { flex:none; }
+  /* Both rebuilt pages contain only the shared switch for now. */
+  #drawerPage { padding:0 !important; overflow:hidden; background:var(--theme-light-canvas); }
+  #drawerPage[data-theme="dark"] { background:var(--theme-dark-canvas); }
+  #drawerPage > :not(#drawerSharedFrame) { display:none !important; }
+  #drawerSharedFrame { position:absolute; left:0; top:28px; display:block; border:0; width:100%; height:calc(100% - 28px); }
+  .screen:has(#drawerPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(#superDock,#appVoiceFab,#voiceReview,#voiceTranscript) { display:none !important; }
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
@@ -1398,6 +1404,7 @@
                 <p id="systemPanelNote">Ini hanya simulasi preview. Browser tidak dapat membuka panel sistem perangkat; panel asli tersedia di Android jika perangkat mendukung.</p>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>
+                <iframe id="drawerSharedFrame" src="drawer.html" title="App Drawer"></iframe>
                 <div class="app-top"><button class="app-back" id="drawerBack" type="button" aria-label="Kembali" title="Kembali"><span class="calendar-action-icon calendar-back-icon" aria-hidden="true"></span></button><button class="app-back" id="drawerIcon" type="button" aria-label="Kembali ke daftar aplikasi" title="Kembali ke daftar aplikasi"><span class="super-dock-grid drawer-header-icon" aria-hidden="true"></span></button><label class="super-search-field"><span class="super-search-icon" aria-hidden="true"></span><input id="drawerSearch" type="search" aria-label="Cari aplikasi" placeholder="Cari..." disabled></label><button id="drawerSort" class="app-theme-button sort-toggle" type="button"><span class="sort-icon" aria-hidden="true"></span></button></div>
                 <p>Preview tidak dapat membaca aplikasi yang terpasang. Daftar dan pengurutan tersedia di Android; frekuensi hanya menghitung pembukaan melalui launcher ini.</p>
               </section>
@@ -1765,13 +1772,39 @@
     configureSuperFrame();
     new MutationObserver(syncSharedSuperTheme).observe(superPage,{attributes:true,attributeFilter:['data-theme']});
     syncSharedSuperTheme();
+    var drawerPage = document.getElementById('drawerPage');
+    var drawerSharedFrame=document.getElementById('drawerSharedFrame');
+    function syncSharedDrawerTheme() {
+      var hash=drawerPage.dataset.theme==='dark'?'#dark':'';
+      try { var frame=drawerSharedFrame.contentWindow;
+        if(frame && frame.location.pathname.endsWith('/drawer.html') && frame.location.hash!==hash) frame.location.hash=hash;
+      } catch (ignored) { }
+    }
+    var configuredDrawerDocument=null;
+    function configureDrawerFrame() {
+      syncSharedDrawerTheme();
+      try {
+        var doc=drawerSharedFrame.contentDocument, start=null;
+        if(!doc || !doc.location.pathname.endsWith('/drawer.html') || doc===configuredDrawerDocument)return;
+        var superLink=doc.getElementById('openSuperApp'); if(!superLink)return;
+        configuredDrawerDocument=doc;
+        superLink.addEventListener('click',function(event){event.preventDefault();openSuperFromDrawer();});
+        doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();goBack();}});
+        doc.addEventListener('pointerdown',function(event){if(event.isPrimary!==false && event.clientX>=doc.documentElement.clientWidth-32)start={id:event.pointerId,x:event.clientX,y:event.clientY};});
+        doc.addEventListener('pointerup',function(event){if(start && start.id===event.pointerId && start.x-event.clientX>=64 && start.x-event.clientX>Math.abs(start.y-event.clientY)*1.5)goBack();start=null;});
+        doc.addEventListener('pointercancel',function(){start=null;});
+      } catch (ignored) { }
+    }
+    drawerSharedFrame.addEventListener('load',configureDrawerFrame);
+    configureDrawerFrame();
+    new MutationObserver(syncSharedDrawerTheme).observe(drawerPage,{attributes:true,attributeFilter:['data-theme']});
+    syncSharedDrawerTheme();
     var previewSettings = document.getElementById('previewSettings');
     var settingsOrigin = document.getElementById('dockDeviceSettings');
     var superSort = document.getElementById('superSort'), superEmpty=document.getElementById('superEmpty');
     var superGrid = document.getElementById('superGrid');
     function settingsHeader(open) { document.getElementById('superStar').hidden=open; document.getElementById('superSearchField').hidden=open; document.getElementById('settingsTitle').hidden=!open; }
     function closeSettings() { settingsHeader(false); previewSettings.hidden=true; superGrid.hidden=false; superEmpty.hidden=false; superSort.hidden=false; settingsOrigin.focus(); }
-    var drawerPage = document.getElementById('drawerPage');
     var drawerBack = document.getElementById('drawerBack'), drawerReturnToSuper=false, systemReturnToSuper=false, systemReturnToDrawer=false;
     var homeTab = document.getElementById('tabHome');
     var superTab = document.getElementById('tabSuper');
@@ -1838,11 +1871,11 @@
       var current=pageMotion;current.onfinish=function(){if(pageMotion===current)pageMotion=null;};
     }
     function openDrawer(fromSuper) {
-      if(!setTab(false)) return; drawerReturnToSuper=fromSuper===true; drawerPage.hidden = false; drawerBack.focus();
+      if(!setTab(false)) return; drawerReturnToSuper=fromSuper===true; drawerPage.hidden = false; drawerSharedFrame.focus();
       if(fromSuper) animatePage(drawerPage,12);
     }
     function openSuperFromDrawer(){
-      if(!setTab(true))return; animatePage(superPage,-8); document.getElementById('dockSuper').focus();
+      if(!setTab(true))return; animatePage(superPage,-8); superSharedFrame.focus();
     }
     function resetSuperGrid(){superGrid.scrollIntoView({block:'nearest'}); document.getElementById('superSearch').value=''; document.getElementById('superSearch').dispatchEvent(new Event('input'));}
     document.getElementById('dockSuper').addEventListener('click',function(){if(!drawerPage.hidden)openSuperFromDrawer();else resetSuperGrid();}); document.getElementById('superStar').addEventListener('click',resetSuperGrid);
@@ -1852,7 +1885,7 @@
     function goBack() {
       if (!document.getElementById('farmEditor').hidden) { setTab(false); homeTab.focus(); return; }
       if (!systemPanel.hidden) { systemPanel.hidden=true; if(systemReturnToDrawer){var origin=systemReturnToSuper;systemReturnToDrawer=false;systemReturnToSuper=false;openDrawer(origin);document.getElementById('dockDeviceSettings').focus();} else if(systemReturnToSuper){systemReturnToSuper=false;setTab(true);document.getElementById('dockDeviceSettings').focus();}else homeTab.focus(); return; }
-      if (!drawerPage.hidden) { drawerPage.hidden = true; if(drawerReturnToSuper){drawerReturnToSuper=false;setTab(true);animatePage(superPage,-8);document.getElementById('dockDrawer').focus();}else homeTab.focus(); return; }
+      if (!drawerPage.hidden) { drawerPage.hidden = true; if(drawerReturnToSuper){drawerReturnToSuper=false;setTab(true);animatePage(superPage,-8);superSharedFrame.focus();}else homeTab.focus(); return; }
       if (!calendarPage.hidden) { if (window.calendarGoBack && window.calendarGoBack()) return; calendarPage.hidden = true; calendarReturn.focus(); return; }
       if (!notesPage.hidden) { if (window.notesGoBack && window.notesGoBack()) return; notesPage.hidden=true; notesOrigin.focus(); return; }
       if (!timetablePage.hidden) { if (window.timetableCloseEditor && window.timetableCloseEditor()) return; timetablePage.hidden=true; timetableOrigin.focus(); return; }

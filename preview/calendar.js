@@ -154,7 +154,7 @@
     } catch (ignored) { updater = null; }
     var note = byId('calendarStorageNote'), error = byId('calendarError');
     var calendarPage = byId('calendarPage'), media = win.matchMedia ? win.matchMedia('(prefers-color-scheme: dark)') : null;
-    var themeChoice = 'system', names = {system:'Sistem', light:'Terang', dark:'Gelap'};
+    var themeChoice = 'light', names = {system:'Sistem', light:'Terang', dark:'Gelap'};
     try { var savedTheme = win.localStorage.getItem('gt30-calendar-theme'); if (Object.prototype.hasOwnProperty.call(names, savedTheme)) themeChoice = savedTheme; } catch (ignored) {}
     function applyTheme() {
       var dark = themeChoice === 'dark' || (themeChoice === 'system' && media && media.matches);

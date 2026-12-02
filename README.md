@@ -44,6 +44,12 @@ Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat
 
 Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
 
+## Tampilan switch saja v0.1.316
+
+Preview menggunakan tema terang secara default, termasuk jika tema sistem browser gelap. Pilihan tema yang telah disimpan tetap dihormati (termasuk pilihan Sistem); ini tidak mengubah pengaturan tema Android.
+
+Super App dan App Drawer kini hanya menampilkan switch untuk berpindah halaman di preview maupun Android. Pencarian, daftar aplikasi, setelan dan tombol suara pada kedua halaman disembunyikan untuk sementara; App Drawer belum bisa dipakai untuk membuka aplikasi pada tahap ini. Kode dan data lama tidak dihapus. Back/Escape tetap tersedia. Kedua layar memakai HTML/CSS lokal bersama; belum diuji pada perangkat Android fisik.
+
 ## Switch Super App / App Drawer v0.1.315
 
 Dock di bagian bawah Super App dan App Drawer memiliki dua pilihan; ketuk pilihan lain untuk berpindah, dan pilihan aktif ditandai. Pengaturan perangkat tetap tersedia terpisah di App Drawer. Preview tidak dapat membaca daftar aplikasi perangkat; daftar asli tersedia di Android. Super App masih dalam pembangunan ulang dan pencariannya belum terhubung ke hasil.

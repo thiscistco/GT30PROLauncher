@@ -22,10 +22,24 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private boolean frequent;
     private android.widget.ImageButton sortButton;
     private int generation;
+    private android.webkit.WebView sharedDrawer;
+    private static final String SHARED_DRAWER_URL="https://super.gt30.local/drawer.html";
+    @Override protected boolean supportsVoice() { return false; }
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ui=new AppUi(this); ui.window(this);
+        sharedDrawer=new android.webkit.WebView(this); sharedDrawer.setBackgroundColor(ui.canvas);
+        android.webkit.WebSettings settings=sharedDrawer.getSettings();
+        settings.setJavaScriptEnabled(false); settings.setDomStorageEnabled(false);
+        settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false); settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        sharedDrawer.setWebViewClient(new SharedDrawerClient()); setContentView(sharedDrawer);
+        sharedDrawer.loadUrl(SHARED_DRAWER_URL+(ui.dark?"#dark":""));
+    }
+    /** The previous drawer is kept for later rebuilding; no app data is removed. */
+    private void createPreviousList() {
         setContentView(R.layout.activity_app_drawer);
 
         ui = new AppUi(this); ui.window(this);
@@ -97,8 +111,34 @@ public class AppDrawerActivity extends PageSwipeActivity {
         loadApps();
     }
 
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(apps!=null) applySort(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(apps!=null) applySort(); }
 
+    @Override protected void onPause() { if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
+    @Override protected void onDestroy() {
+        if(sharedDrawer!=null) { sharedDrawer.stopLoading(); android.view.ViewParent parent=sharedDrawer.getParent();
+            if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedDrawer);
+            sharedDrawer.destroy(); sharedDrawer=null; }
+        super.onDestroy();
+    }
+    private final class SharedDrawerClient extends android.webkit.WebViewClient {
+        private boolean handleNavigation(String url,boolean mainFrame) {
+            android.net.Uri uri=android.net.Uri.parse(url);
+            if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 &&
+               "/open-super".equals(uri.getPath()) && uri.getQuery()==null && uri.getFragment()==null) openSuper();
+            return true;
+        }
+        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) { return handleNavigation(request.getUrl().toString(),request.isForMainFrame()); }
+        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,String url) { return handleNavigation(url,true); }
+        @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
+            android.net.Uri uri=request.getUrl(); String path=uri.getPath();
+            if("https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && path!=null &&
+               ("/drawer.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Doto.ttf".equals(path))) {
+                try { return new android.webkit.WebResourceResponse(path.endsWith(".html")?"text/html":path.endsWith(".ttf")?"font/ttf":"text/css","UTF-8",getAssets().open("super-app"+path)); }
+                catch(java.io.IOException ignored) { }
+            }
+            return new android.webkit.WebResourceResponse("text/plain","UTF-8",403,"Forbidden",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
     @Override public void finish() {
         boolean fromSuper=getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false);
         super.finish(); if(fromSuper) PageTransition.back(this);
