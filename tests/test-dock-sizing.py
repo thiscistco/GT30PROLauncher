@@ -4,8 +4,8 @@ r=Path(__file__).resolve().parents[1]
 css=(r/'preview/super-app.css').read_text();outer=(r/'preview/index.html').read_text();voice=(r/'app/src/main/java/com/gt30pro/launcher/VoiceController.java').read_text();preview=(r/'preview/voice-preview.js').read_text()
 assert 'left:calc(20px + 2 * var(--control-size) + 8px + 1mm)' in css
 assert '--screen-corner-ratio' not in css
-assert '--control-size:5mm' in css
-assert 'height:var(--control-size); padding:0 2mm; border-radius:1.25mm' in css
+assert '--control-size:15mm' in css
+assert 'height:var(--control-size); padding:0 6mm; border-radius:3.75mm' in css
 assert 'height:var(--control-size); padding:0; border-radius:calc(var(--control-size) / 2)' in css
 assert 'width:calc(var(--control-size) - 2 * var(--switch-inset-size)); height:calc(var(--control-size) - 2 * var(--switch-inset-size)); border-radius:50%' in css
 assert 'background:#e4936a' in css

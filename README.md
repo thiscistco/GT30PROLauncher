@@ -44,6 +44,10 @@ Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat
 
 Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
 
+## Kontrol 15 mm v0.1.325
+
+Tinggi search bar, diameter tombol setting, dan tinggi switch pada Super App/App Drawer menjadi 15 mm CSS. Switch selebar 30 mm CSS, sementara ikon, font, lingkaran dan titik jingga diperbesar sebanding. Tombol suara dan kalibrasi tidak diubah. Nilai CSS mm bukan jaminan ukuran fisik yang sama di setiap browser atau perangkat Android.
+
 ## Kontrol 5 mm dan ikon tujuan v0.1.324
 
 Di Super App dan App Drawer, tinggi search bar, diameter setting dan tinggi switch adalah 5 mm dalam unit CSS; switch lebarnya 10 mm. Ikon dan font ikut diperkecil. Tombol switch di kiri menunjukkan App Drawer aktif dan sisi kanan menampilkan ikon Super App sebagai tujuan; saat Super App aktif, lingkaran di kanan dan ikon App Drawer di kiri. Titik pada lingkaran memakai warna jingga `#e4936a` yang disampel dari aset ilustrasi internals GT30 Pro. Area sentuh switch diperluas secara vertikal tanpa tumpang tindih; setiap separuh switch tetap sempit. Ukuran CSS mm tidak menjamin ukuran fisik Android atau browser yang sama tanpa pengukuran di perangkat. Kalibrasi preview dan tombol suara tidak diubah.
