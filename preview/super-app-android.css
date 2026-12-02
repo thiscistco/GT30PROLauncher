@@ -5,3 +5,7 @@
    integer pixel rounding may leave a sub-dp difference. On narrow screens
    the shared margins compress together to prevent overlapping touch targets. */
 :root { --dock-bottom:min(calc(54px + 3.73178185vw - var(--control-size) / 2), max(0px, calc((100vw - 3 * var(--control-size) - 76px - 2px) / 2))); --voice-margin:var(--dock-bottom); }
+
+/* Estimated distance from the content top: 9.3/70.66972 of viewport width.
+   Actual camera location and OS insets vary; verify on a physical device. */
+.super-header { padding-top:13.159809vw; }

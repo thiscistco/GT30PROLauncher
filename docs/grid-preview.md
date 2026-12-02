@@ -21,9 +21,13 @@ Periksa perangkat nyata sebelum menyatakan kedua tampilan identik. Jangan
 mengubah ukuran, posisi atau kalibrasi yang sudah disetujui hanya untuk
 menyelaraskan grid, kecuali ada permintaan baru.
 
-Titik tengah vertikal kolom pencarian Super App dan App Drawer ditempatkan pada
-garis Y = 14 cm dari bawah layar, menggunakan rasio `140 / 70.66972` terhadap
-lebar layar. Di Android acuannya bawah viewport WebView, yang dapat berbeda dari
-tepi fisik layar karena system insets. Jika viewport terlalu pendek sehingga
-garis tersebut tidak dapat dicapai tanpa memotong kolom, posisi dibatasi di
-tepi atas viewport. Pastikan kembali pada perangkat nyata.
+Sisi atas search Super App dan App Drawer diletakkan pada jarak yang sama di
+bawah pusat punch-hole dengan jarak pusat punch-hole dari sisi atas layar.
+Model preview menempatkan pusat kamera pada 4,65 mm model dari atas layar;
+sisi atas search karenanya 9,3 mm model dari atas. Ukuran bodi, layar dan
+kamera tidak berubah. Ini menggantikan acuan titik tengah search pada 14 cm.
+
+Pada Android, posisi kamera fisik dan insets sistem belum diketahui dari
+preview. Sebagai perkiraan, search diberi jarak `9.3 / 70.66972` kali lebar
+viewport dari atas konten WebView. Ini bukan jaminan jarak dari kamera atau
+tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.

@@ -104,7 +104,7 @@
      This unit converts nominal physical mm to the corresponding browser length;
      it is not a responsive shrink-to-fit transform. */
   :root { --device-mm: calc(1mm * 1.516); --preview-zoom: .5;
-    /* Keep the search bar and lower edge fixed while the upper chassis follows the camera. */
+    /* Preserve the approved device geometry and lower edge. */
     --device-top-adjust: calc(52px - 4.65 * var(--device-mm));
   }
   /* ===== Dimensi perangkat dalam mm yang dikalibrasi ===== */
@@ -1176,11 +1176,11 @@
   .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); }
   /* Shared WebView header; the old list remains dormant during the rebuild.
-     Reserve a simulated system-bar area above the same Android content viewport. */
+     Start the iframe at the reflected camera center, with its bottom fixed. */
   #superPage { padding:0 !important; overflow:hidden; background:var(--theme-light-canvas); }
   #superPage[data-theme="dark"] { background:var(--theme-dark-canvas); }
   #superPage > :not(#superSharedFrame) { display:none !important; }
-  #superSharedFrame { position:absolute; z-index:11; left:0; top:calc(28px - var(--device-top-adjust)); display:none; border:0; width:100%; height:calc(100% - 28px + var(--device-top-adjust)); }
+  #superSharedFrame { position:absolute; z-index:11; left:0; top:calc(9.3 * var(--device-mm)); display:none; border:0; width:100%; height:calc(100% - 9.3 * var(--device-mm)); }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview,#previewSettings):not([hidden]))) #superSharedFrame { display:block; }
   .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview):not([hidden]))) #superDock { display:none !important; }
   /* Drawer keeps settings separate from the two-page segmented dock. */
