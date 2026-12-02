@@ -329,7 +329,8 @@
   .voice-review-text{transform-origin:right center;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
   .screen:has([data-theme="dark"]:not([hidden])) :is(.voice-review,.voice-review button,.voice-review-wave,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
-  .screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave{box-shadow:none}.screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave i{background:#f7f3e8}
+  .voice-review .voice-review-wave, .screen:has([data-theme="dark"]:not([hidden])) .voice-review .voice-review-wave { background:transparent; box-shadow:none; }
+  .screen:has([data-theme="dark"]:not([hidden])) .voice-review-wave i{background:#f7f3e8}
   .voice-review button>span.calendar-action-icon{ width:5mm; height:5mm; }
   .screen #voiceApprove { color:#466d51; }
   .screen #voiceCancel { color:#9a5151; }
@@ -1200,9 +1201,6 @@
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button) { box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button):active { box-shadow:inset 4px 4px 9px #0d275029, inset -4px -4px 9px #ffffffb3; }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button):active { box-shadow:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466; }
-  /* On Super/Drawer the microphone glyph has no plate until review opens. */
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) #appVoiceFab,
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) #appVoiceFab:active { background:transparent; border-color:transparent; box-shadow:none; }
   #appVoiceFab:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   .screen.shared-voice-open .voice-review-text { min-height:76px; border-radius:38px; padding:25px 50px 25px 12px; text-align:center; font:700 18px/26px Doto,monospace; }
   /* Preview settings follow the originating shared page, not the system panel palette. */

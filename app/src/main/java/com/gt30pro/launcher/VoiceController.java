@@ -169,17 +169,7 @@ final class VoiceController {
             bg.setColor(android.graphics.Color.TRANSPARENT); bg.setCornerRadius(12*b.getResources().getDisplayMetrics().density); b.setBackground(bg);
         } else {
             AppUi ui=new AppUi(b.getContext(),false);
-            if(sharedPage(b.getContext())) {
-                // Keep a full-size accessible touch target, but draw only the voice glyph.
-                android.graphics.drawable.GradientDrawable ring=new android.graphics.drawable.GradientDrawable();
-                ring.setColor(android.graphics.Color.TRANSPARENT); ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                ring.setStroke(Math.max(1,Math.round(2*b.getResources().getDisplayMetrics().density)),color);
-                android.graphics.drawable.StateListDrawable focus=new android.graphics.drawable.StateListDrawable();
-                focus.addState(new int[]{android.R.attr.state_focused},ring);
-                focus.addState(new int[]{},new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-                b.setBackground(focus); b.setBackgroundTintList(null);
-                b.setStateListAnimator(null); b.setElevation(0f); b.setTranslationZ(0f); b.setForeground(null);
-            }
+            if(sharedPage(b.getContext())) new AppUi(b.getContext(),true).soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f);
             else ui.soft(b,ui.control,false,36);
         }
         b.setSelected(mode!=VoiceCommands.OFF);
@@ -290,7 +280,7 @@ final class VoiceController {
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); if(sharedPage(a)) ui.soft(yes,ui.control,false,corner); else ui.soft(yes,ui.control,false,36);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
         panel.addView(yes,new LinearLayout.LayoutParams(size,size));
-        ImageView wave=new ImageView(a); wave.setImageDrawable(new VoiceWaveDrawable(a)); wave.setColorFilter(ui.ink);
+        ImageView wave=new ImageView(a); wave.setBackgroundColor(android.graphics.Color.TRANSPARENT); wave.setImageDrawable(new VoiceWaveDrawable(a)); wave.setColorFilter(ui.ink);
         wave.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
         LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.topMargin=gap; panel.addView(wave,mid);
         ImageButton no=new ImageButton(a); no.setImageResource(R.drawable.ic_voice_review_cancel); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);

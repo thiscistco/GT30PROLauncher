@@ -21,7 +21,8 @@ assert 'justify-content:center; border-radius:50%' in css
 assert 'width:76px; height:76px; border-radius:50%' in outer and 'width:40px; height:40px' in outer
 assert 'c instanceof SuperAppActivity || c instanceof AppDrawerActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
-assert 'new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)' in voice and 'b.setElevation(0f)' in voice
+assert 'new AppUi(b.getContext(),true).soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f)' in voice
+assert 'wave.setBackgroundColor(android.graphics.Color.TRANSPARENT)' in voice
 assert 'boolean sharedFloating=sharedPage(anchor.getContext())' in voice
 assert "sharedOpen?'Berikan Perintah'" in preview
 assert 'float corner=sharedPage(a)?(size/density)/2f:36f;' in voice
