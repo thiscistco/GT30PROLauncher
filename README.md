@@ -44,6 +44,10 @@ Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat
 
 Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
 
+## Penyesuaian dock v0.1.319
+
+Tombol suara Super App dan App Drawer diperbesar sekitar 20%; halaman lain tidak diubah. Tombol setelan memiliki radius sudut yang sama dengan switch dan bergeser 1 mm CSS ke kanan. Posisi panel suara di preview juga mengikuti zoom, tanpa mengubah kalibrasi perangkat. Ukuran/rendering Android belum diuji pada perangkat fisik.
+
 ## Dock ringkas dan search bar stabil v0.1.318
 
 Switch disesuaikan dengan ikon, dengan tombol setelan launcher di sebelah kanannya dan tombol suara di kanan bawah. Preview memakai panel suara simulasinya; Android memakai kontrol suara launcher, yang dapat meminta izin mikrofon. Kedua mode sekarang berbagi satu tampilan dan satu search bar sehingga saat berpindah tidak mengganti/memuat ulang elemen tersebut. Teks pencarian tetap ada, tetapi pencarian dan daftar belum diimplementasikan. Geser dan animasi indikator switch tetap tersedia; halaman tidak beranimasi. Preview tidak mengubah data launcher. Hasil Android masih perlu diuji di perangkat fisik.

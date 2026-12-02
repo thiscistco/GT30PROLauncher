@@ -45,11 +45,15 @@
   function position(){
     if(!active || !control) return;
     var s=screen.getBoundingClientRect(), f=control.getBoundingClientRect();
-    var bottom=s.bottom-f.bottom, center=s.right-f.right+f.width/2;
+    // Rectangles are in viewport pixels; offsets below are local CSS pixels.
+    // Account for the preview's CSS zoom without changing physical calibration.
+    var scale=screen.offsetWidth ? s.width/screen.offsetWidth : 1;
+    if(!scale) scale=1;
+    var bottom=(s.bottom-f.bottom)/scale, center=(s.right-f.right+f.width/2)/scale;
     var right=center+panel.offsetWidth/2+8;
     // For centered home control or a very narrow screen, preserve a usable box
     // instead of letting a symmetric margin consume its entire width.
-    var left=Math.max(0,Math.min(s.right-f.right,Math.max(0,s.width-right-38)));
+    var left=Math.max(0,Math.min((s.right-f.right)/scale,Math.max(0,s.width/scale-right-38)));
     panel.style.right=(center-panel.offsetWidth/2)+'px'; panel.style.bottom=(bottom-4)+'px';
     box.style.left=left+'px'; box.style.right=right+'px'; box.style.bottom=bottom+'px'; resizeText();
   }

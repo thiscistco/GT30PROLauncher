@@ -55,7 +55,7 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 @keyframes to-drawer { from {transform:translateX(0)} to {transform:translateX(100%)} }
 :is(#dark-super,#light-super):target ~ .super-app-surface .page-switch::before { animation:to-super 240ms cubic-bezier(.2,0,0,1) both; }
 :is(#dark-drawer,#light-drawer):target ~ .super-app-surface .page-switch::before { animation:to-drawer 240ms cubic-bezier(.2,0,0,1) both; }
-.dock-settings { position:fixed; left:116px; bottom:20px; width:48px; height:48px; display:flex; align-items:center; justify-content:center; border-radius:12px; color:var(--ink); background:var(--canvas); box-shadow:var(--raised); }
+.dock-settings { position:fixed; left:calc(116px + 1mm); bottom:20px; width:48px; height:48px; display:flex; align-items:center; justify-content:center; border-radius:14px; color:var(--ink); background:var(--canvas); box-shadow:var(--raised); }
 .dock-settings:active { box-shadow:var(--inset); }
 .dock-settings:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) { :is(#dark-super,#light-super,#dark-drawer,#light-drawer):target ~ .super-app-surface .page-switch::before { animation:none; } }

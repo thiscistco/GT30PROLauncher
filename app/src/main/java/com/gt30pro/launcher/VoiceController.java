@@ -66,7 +66,8 @@ final class VoiceController {
         ImageButton b=new ImageButton(a);
         b.setImageDrawable(new VoiceWaveDrawable(a));
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int padding=Math.round(12*a.getResources().getDisplayMetrics().density);
+        boolean largePage=a instanceof SuperAppActivity || a instanceof AppDrawerActivity;
+        int padding=Math.round((largePage?14f:12f)*a.getResources().getDisplayMetrics().density);
         b.setPadding(padding,padding,padding,padding);
         if (a instanceof FarmEditorActivity) {
             b.setOnClickListener(v -> toggle(a,VoiceCommands.COMMAND));
@@ -112,7 +113,8 @@ final class VoiceController {
         android.widget.FrameLayout content=a.findViewById(android.R.id.content);
         if (content==null || content.findViewWithTag("voice_fab")!=null) return;
         ImageButton button=button(a,new AppUi(a).ink); button.setTag("voice_fab");
-        int size=Math.round(56*a.getResources().getDisplayMetrics().density);
+        boolean largePage=a instanceof SuperAppActivity || a instanceof AppDrawerActivity;
+        int size=Math.round((largePage?68f:56f)*a.getResources().getDisplayMetrics().density);
         int margin=Math.round(16*a.getResources().getDisplayMetrics().density);
         android.widget.FrameLayout.LayoutParams params=new android.widget.FrameLayout.LayoutParams(size,size,android.view.Gravity.BOTTOM|android.view.Gravity.RIGHT);
         params.rightMargin=margin; params.bottomMargin=margin;

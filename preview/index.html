@@ -1189,6 +1189,12 @@
   #drawerPage > :not(#drawerSharedFrame) { display:none !important; }
   #drawerSharedFrame { position:absolute; left:0; top:28px; display:block; border:0; width:100%; height:calc(100% - 28px); }
   .screen:has(#drawerPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) #superDock { display:none !important; }
+  /* A larger voice control is limited to the rebuilt Super/Drawer surface. */
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab { width:12mm; height:12mm; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab img { width:6mm; height:6mm; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-review { width:calc(12mm + 8px); }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button,.voice-review-wave) { width:12mm; height:12mm; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button>span.calendar-action-icon,.voice-review-wave i) { width:6mm; height:6mm; }
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
