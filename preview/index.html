@@ -349,7 +349,7 @@
   .weather-widget:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
   .weather-refresh { border: 1px solid #856a48; border-radius: 8px; background: #34302b; color: #f5e1c4; font: 700 12px Doto, monospace; padding: 9px 11px; cursor: pointer; }
   .phone-viewport { width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
-  .phone-row { display:flex; align-items:stretch; width:max-content; margin:0 auto; padding:0 8px; zoom:var(--preview-zoom); }
+  .phone-row { width:max-content; margin:0 auto; padding:0 8px; zoom:var(--preview-zoom); }
   .charging-toggle { color: #c3cad4; font: 600 12px 'Doto', monospace; display: flex; gap: 8px; align-items: center; }
   .charging-toggle input { accent-color: #f7a23b; }
   .animation-status { color: #a7aeba; font: 600 11px 'Doto', monospace; text-align: center; }
@@ -1270,7 +1270,7 @@
   :is(.phone,.farm-shell .farm-phone)::after { bottom:calc(14.733 * var(--device-mm)); }
   /* No shrinking on narrow screens: each device viewport scrolls instead. */
   .farm-editor { overflow-x:auto; }
-  .farm-shell { width:calc(75.8 * var(--device-mm)); height:calc(163.7 * var(--device-mm)); aspect-ratio:auto; zoom:var(--preview-zoom); }
+  .farm-shell { width:calc(75.8 * var(--device-mm)); height:calc(163.7 * var(--device-mm)); aspect-ratio:auto; zoom:1; }
   .farm-shell .farm-phone { width:100%; height:calc(100% - var(--device-top-adjust)); margin-top:0; top:var(--device-top-adjust); border-radius:calc(10.5 * var(--device-mm)); }
   .farm-shell .farm-phone-screen { left:calc(2.56514 * var(--device-mm)); right:calc(2.56514 * var(--device-mm)); top:calc(3 * var(--device-mm)); bottom:calc(3.65617 * var(--device-mm)); border-radius:calc(8.4 * var(--device-mm)); }
   .farm-shell .punch-hole { top:calc(2.7 * var(--device-mm)); left:calc(33.38486 * var(--device-mm)); transform:none; width:calc(3.9 * var(--device-mm)); height:calc(3.9 * var(--device-mm)); box-shadow:0 0 0 calc(.5 * var(--device-mm)) #000e,inset 0 0 calc(.7 * var(--device-mm)) #5a82dc47; }
@@ -1279,69 +1279,32 @@
   .farm-shell .vol-down { display:none; }
   .farm-shell .power { top:calc(73.665 * var(--device-mm) - var(--device-top-adjust)); height:calc(11.459 * var(--device-mm)); width:calc(2.05 * var(--device-mm)); }
 
-  .device-toolbar { width:min(100%,420px); margin:8px auto 0; padding:10px; border-radius:10px; background:#242a31; color:#f4f5f6; }
-  body .wrap.farm-mode > #deviceToolbar { display:block !important; }
   body .wrap.farm-mode > #deviceZoomToolbar { display:flex !important; }
-  .device-zoom { width:min(100%,420px); margin:0 auto 8px; padding:10px; border-radius:10px; background:#242a31; color:#f4f5f6; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center; font:600 12px/1.4 system-ui,sans-serif; }
-  .device-zoom button { min-width:42px; min-height:40px; padding:6px 12px; border:1px solid #aab2be; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
+  .device-zoom { width:max-content; max-width:100%; margin:0 auto 8px; padding:4px 8px; border-radius:8px; background:#242a31; color:#f4f5f6; display:flex; gap:4px; justify-content:center; align-items:center; font:600 12px/1.2 system-ui,sans-serif; }
+  .device-zoom button { min-width:36px; min-height:36px; padding:4px 8px; border:1px solid #aab2be; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
   .device-zoom button:disabled { opacity:.5; cursor:default; }
-  .device-zoom output { min-width:48px; text-align:center; font-variant-numeric:tabular-nums; }
-  .device-zoom p { flex-basis:100%; text-align:center; color:#e3d4af; }
-  .device-zoom p[hidden] { display:none; }
-  .device-calibration { margin:12px auto 0; max-width:420px; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; align-items:center; font:600 11px/1.4 system-ui,sans-serif; color:#e9ecf1; }
-  .device-calibration label { flex-basis:100%; }
-  .device-calibration select { min-height:36px; padding:6px; border:1px solid #aab2be; border-radius:5px; color:#151515; background:#fff; }
-  .device-calibration input { width:85px; min-height:36px; padding:6px; border:1px solid #aab2be; border-radius:5px; color:#151515; background:#fff; }
-  .device-calibration button { min-height:36px; padding:6px 10px; border:1px solid #707882; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
-  .device-calibration p { flex-basis:100%; color:#c5ccd5; }
-  .device-scroll-controls { display:flex; justify-content:center; gap:6px; margin:6px auto 0; }
-  .device-scroll-controls button { min-height:36px; padding:6px 12px; border:1px solid #707882; border-radius:5px; background:#242a31; color:#fff; cursor:pointer; }
-
-  /* ===== Penggaris 10 cm mengikuti kalibrasi bodi ===== */
-  .ruler-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    margin-top: 6px;
-    width:min(calc(100 * var(--device-mm)),100%);
-    overflow-x:auto;
-    align-items:flex-start;
-  }
-  .ruler-title {
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: #8b93a1;
-    font-weight: 600;
-  }
-  .ruler {
-    width: calc(100 * var(--device-mm));
-    height: calc(9 * var(--device-mm));
-    border: calc(.25 * var(--device-mm)) solid rgba(247, 162, 59, 0.5);
-    border-top: 0;
-    background-image:
-      repeating-linear-gradient(90deg, rgba(247,162,59,0.95) 0 calc(.22 * var(--device-mm)), transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))),
-      repeating-linear-gradient(90deg, rgba(247,162,59,0.55) 0 calc(.18 * var(--device-mm)), transparent calc(.18 * var(--device-mm)) calc(1 * var(--device-mm)));
-    background-size: 100% calc(5.5 * var(--device-mm)), 100% calc(3 * var(--device-mm));
-    background-position: 0 0, 0 0;
-    background-repeat: no-repeat;
-  }
-  .ruler-labels {
-    width: calc(100 * var(--device-mm));
-    display: flex;
-    font-size: 8.5px;
-    color: #c99a5c;
-    letter-spacing: 0.4px;
-  }
-  .ruler-labels span { flex:none; width: calc(10 * var(--device-mm)); text-align: left; transform: translateX(-2px); }
-  .ruler-labels span:last-child { transform: translateX(-100%); text-align: right; }
+  .device-zoom output { min-width:42px; text-align:center; font-variant-numeric:tabular-nums; }
+  /* Both rulers scale with the locked device unit and preview zoom. */
+  .device-visual { --ruler-major:#76500a; --ruler-minor:#957334; position:relative; width:calc(100 * var(--device-mm)); display:flex; flex-direction:column; align-items:center; }
+  .farm-editor > .device-visual { margin:0 auto; zoom:var(--preview-zoom); }
+  .ruler-box { width:calc(100 * var(--device-mm)); margin-top:8px; }
+  .ruler { width:100%; height:calc(2.25 * var(--device-mm)); border-bottom:calc(.25 * var(--device-mm)) solid var(--ruler-major);
+    background-image:repeating-linear-gradient(90deg,var(--ruler-major) 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))), repeating-linear-gradient(90deg,var(--ruler-minor) 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) var(--device-mm));
+    background-size:100% calc(1.375 * var(--device-mm)),100% calc(.75 * var(--device-mm)); background-repeat:no-repeat; }
+  .ruler-labels { width:100%; display:flex; font:600 8.5px/1 system-ui,sans-serif; color:var(--ruler-major); }
+  .ruler-labels span { flex:none; width:calc(10 * var(--device-mm)); text-align:left; }
+  .ruler-labels span:last-child { width:0; transform:translateX(-100%); white-space:nowrap; }
+  .ruler-vertical { position:absolute; top:var(--device-top-adjust); left:calc((100 - 75.8) / 2 * var(--device-mm) - 6 * var(--device-mm) - 4px); width:calc(6 * var(--device-mm)); height:calc(163.7 * var(--device-mm) - var(--device-top-adjust)); border-right:calc(.25 * var(--device-mm)) solid var(--ruler-major); overflow:hidden;
+    background-image:repeating-linear-gradient(0deg,var(--ruler-major) 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))), repeating-linear-gradient(0deg,var(--ruler-minor) 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) var(--device-mm));
+    background-size:calc(1.375 * var(--device-mm)) 100%,calc(.75 * var(--device-mm)) 100%; background-position:right top; background-repeat:no-repeat; transform:scaleY(-1); }
+  .ruler-vertical-labels { position:absolute; inset:0; transform:scaleY(-1); color:var(--ruler-major); font:600 8.5px/1 system-ui,sans-serif; pointer-events:none; }
+  .ruler-vertical-labels span { position:absolute; top:calc(var(--mark) * 10 * var(--device-mm)); right:calc(1.65 * var(--device-mm)); }
+  body:has(#farmEditor[data-theme="dark"]) .device-visual { --ruler-major:#e4b564; --ruler-minor:#b68b4e; }
+  .preview-tools[hidden] { display:none !important; }
+  .voice-preview-note { position:absolute; z-index:30; left:8px; right:8px; top:90px; max-width:none; padding:5px; border-radius:6px; background:#202630ed; color:#fff; font:600 11px/1.3 system-ui,sans-serif; text-align:center; pointer-events:none; }
+  .screen:not(.voice-control-open) .voice-preview-note { clip-path:inset(50%); width:1px; height:1px; overflow:hidden; padding:0; }
 
   /* Keep the preview's controls legible on the same panel used by Game. */
-  .stage .voice-preview-note, .stage .ruler-title, .stage .ruler-labels { color:#3d434c; }
-  .stage .ruler { border-color:#76500a; background-image:repeating-linear-gradient(90deg,#76500a 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))),repeating-linear-gradient(90deg,#957334 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) calc(1 * var(--device-mm))); }
-  body:has(#farmEditor[data-theme="dark"]) .stage .voice-preview-note, body:has(#farmEditor[data-theme="dark"]) .stage .ruler-title, body:has(#farmEditor[data-theme="dark"]) .stage .ruler-labels { color:#d4d7dd; }
-  body:has(#farmEditor[data-theme="dark"]) .stage .ruler { border-color:#e4b564; background-image:repeating-linear-gradient(90deg,#e4b564 0 calc(.22 * var(--device-mm)),transparent calc(.22 * var(--device-mm)) calc(5 * var(--device-mm))),repeating-linear-gradient(90deg,#b68b4e 0 calc(.18 * var(--device-mm)),transparent calc(.18 * var(--device-mm)) calc(1 * var(--device-mm))); }
 </style>
 </head>
 <body>
@@ -1366,17 +1329,17 @@
           <button type="button" id="deviceZoomOut" aria-label="Perkecil preview">−</button>
           <output id="deviceZoomValue" aria-live="polite" aria-label="Tingkat zoom">50%</output>
           <button type="button" id="deviceZoomIn" aria-label="Perbesar preview">+</button>
-          <button type="button" id="deviceZoomReset">Ukuran asli · 100%</button>
-          <p id="deviceZoomNotice">Kembali ke 100% untuk mengukur atau mengubah kalibrasi.</p>
         </div>
         <div class="phone-viewport" tabindex="0" aria-label="Area ponsel; geser mendatar jika tidak muat">
-        <div class="phone-row">
+        <div class="phone-row"><div class="device-visual">
+          <div class="ruler-vertical" aria-label="Penggaris vertikal dalam sentimeter"><div class="ruler-vertical-labels" aria-hidden="true"><span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span></div></div>
           <div class="phone">
             <div class="side-btn vol-up"></div>
             <div class="side-btn vol-down"></div>
             <div class="side-btn power"></div>
             <div class="screen">
               <div class="wallpaper" id="wallpaper"></div>
+              <p class="voice-preview-note" id="voicePreviewStatus" role="status">Suara preview: browser dapat meminta izin mikrofon dan mengirim audio ke layanan pengenalan. Perintah hanya berjalan di preview setelah centang.</p>
               <canvas class="amber-glow" id="amberGlow" aria-hidden="true"></canvas>
               <canvas class="path-draw" id="pathDraw" aria-label="Area menggambar jalur animasi" hidden></canvas>
               <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App">Super App</button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi">App Drawer</button></div><button id="dockDeviceSettings" type="button" aria-label="Setelan Super App" title="Setelan Super App"><span class="super-dock-settings" aria-hidden="true"></span></button></nav>
@@ -1641,40 +1604,16 @@
               <div class="punch-hole" aria-hidden="true"></div>
             </div>
           </div>
-        </div>
-        </div>
-
-        <div class="device-toolbar" id="deviceToolbar" aria-label="Kalibrasi dan posisi ponsel">
-          <form class="device-calibration" id="deviceCalibration">
-            <label for="deviceMeasureDimension">Dimensi bodi yang diukur</label>
-            <select id="deviceMeasureDimension" aria-label="Dimensi bodi yang diukur"><option value="height">Tinggi</option><option value="width">Lebar</option></select>
-            <label for="deviceMeasured" id="deviceMeasuredLabel">Tinggi bodi preview yang diukur (mm)</label>
-            <input id="deviceMeasured" type="number" min="10" max="500" step="0.1" inputmode="decimal" required>
-            <button type="submit">Kalibrasi</button>
-            <button type="button" id="deviceCalibrationReset">Kalibrasi awal</button>
-            <p id="deviceCalibrationStatus" role="status">Lebar tetap mengikuti kalibrasi. Bodi atas disesuaikan agar pusat kamera sejajar sisi atas pencarian; tinggi visual merupakan perkiraan.</p>
-          </form>
-          <div class="device-scroll-controls" aria-label="Geser tampilan ponsel">
-            <button type="button" id="deviceScrollLeft">Geser kiri</button>
-            <button type="button" id="deviceScrollRight">Geser kanan</button>
-          </div>
+          <div class="ruler-box" aria-label="Penggaris horizontal 10 sentimeter"><div class="ruler"></div><div class="ruler-labels" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div></div>
+        </div></div>
         </div>
 
-        <p class="voice-preview-note" id="voicePreviewStatus" role="status">Suara preview: browser dapat meminta izin mikrofon dan mengirim audio ke layanan pengenalan. Perintah hanya berjalan di preview setelah centang.</p>
-        <div class="ruler-box">
-          <div class="ruler-title">Penggaris 10 cm · mengikuti kalibrasi</div>
-          <div class="ruler"></div>
-          <div class="ruler-labels">
-            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
-            <span>6</span><span>7</span><span>8</span><span>9</span><span>10 cm</span>
-          </div>
-        </div>
       </div>
 
 
     </div>
 
-    <p class="animation-status">Cuaca: ketuk ikon homescreen untuk membuka Cuaca, lalu gunakan ikon perbarui untuk mengizinkan lokasi dan memperbarui suhu. Data lokasi perkiraan dikirim ke Open-Meteo.</p>
+    <div class="preview-tools" hidden><p class="animation-status">Cuaca: ketuk ikon homescreen untuk membuka Cuaca, lalu gunakan ikon perbarui untuk mengizinkan lokasi dan memperbarui suhu. Data lokasi perkiraan dikirim ke Open-Meteo.</p>
     <button class="weather-refresh" id="weatherRefresh" type="button">Aktifkan / perbarui cuaca</button>
     <label class="charging-toggle"><input type="checkbox" id="amberToggle" checked> Animasi jalur tembaga</label>
     <div class="animation-status" id="amberStatus" role="status">Memuat animasi…</div>
@@ -1712,11 +1651,12 @@
       <p>Penghapus hanya menghilangkan bagian garis buatan yang disentuh. Garis yang terputus menjadi jalur terpisah; gunakan Urungkan untuk mengembalikan. Goresan dihaluskan otomatis; prediksi sentuhan dipakai jika browser mendukungnya. Ketebalan berlaku untuk semua jalur buatan (piksel gambar asli).</p>
       <p>Jalur awal mengikuti gambar yang Anda kirim. Jalur hasil edit tersimpan di browser ini; pilih Muat jalur awal untuk mengembalikan gambar tersebut atau Hapus semua untuk mulai kosong. Baterai dan kabel tetap terlindungi. Untuk memperbarui APK, kirim kode atau berkas jalur ke chat.</p>
     </section>
+    </div>
     <section id="farmEditor" class="farm-editor" aria-label="Editor game" hidden>
-      <div class="farm-shell"><div class="phone farm-phone">
+      <div class="device-visual"><div class="ruler-vertical" aria-label="Penggaris vertikal dalam sentimeter"><div class="ruler-vertical-labels" aria-hidden="true"><span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span></div></div><div class="farm-shell"><div class="phone farm-phone">
         <div class="side-btn vol-up"></div><div class="side-btn vol-down"></div><div class="side-btn power"></div>
         <div class="screen farm-phone-screen" id="farmPhoneScreen" aria-label="Layar HP kosong"><div class="punch-hole" aria-hidden="true"></div></div>
-      </div></div>
+      </div></div><div class="ruler-box" aria-label="Penggaris horizontal 10 sentimeter"><div class="ruler"></div><div class="ruler-labels" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div></div></div>
       <p id="farmResetError" class="farm-reset-error" role="alert" hidden>Rancangan lama belum dapat dihapus dari penyimpanan. Coba buka kembali editor.</p>
     </section>
   </div>

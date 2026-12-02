@@ -5,7 +5,7 @@ try {
  for(const width of [320,1280]) for(const zoom of [50,100]) for(const theme of ['light','dark']) {
   const p=await browser.newPage();await p.setViewport({width,height:1000});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
-  if(zoom===100)await p.click('#deviceZoomReset');await p.click('#tabSuper');
+  if(zoom===100){await p.click('#deviceZoomIn');await p.click('#deviceZoomIn');}await p.click('#tabSuper');
   await p.$eval('.phone-viewport',e=>{e.scrollLeft=0;});
   await p.evaluate(t=>{document.querySelector('#superPage').dataset.theme=t;document.querySelector('#drawerPage').dataset.theme=t;},theme);
   const frame=await(await p.$('#superSharedFrame')).contentFrame();await frame.waitForFunction(t=>location.hash.startsWith('#'+t+'-'),{},theme);
