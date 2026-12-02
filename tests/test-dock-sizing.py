@@ -13,6 +13,8 @@ assert 'height:var(--control-size); padding:0; border-radius:calc(var(--control-
 assert 'width:calc(var(--control-size) - 2 * var(--switch-inset-size)); height:calc(var(--control-size) - 2 * var(--switch-inset-size)); border-radius:50%' in css
 assert 'background:#e4936a' in css
 assert 'transform:translateX(var(--control-size))' in css
+assert '@keyframes to-super { from {transform:translateX(var(--control-size))} to {transform:translateX(0)} }' in css
+assert '@keyframes to-drawer { from {transform:translateX(0)} to {transform:translateX(var(--control-size))} }' in css
 assert '--switch-track:' in css and '--switch-rim:' in css
 assert 'width:var(--control-size); height:var(--control-size)' in css
 assert 'justify-content:center; border-radius:50%' in css
