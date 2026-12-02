@@ -169,7 +169,7 @@ final class VoiceController {
             bg.setColor(android.graphics.Color.TRANSPARENT); bg.setCornerRadius(12*b.getResources().getDisplayMetrics().density); b.setBackground(bg);
         } else {
             AppUi ui=new AppUi(b.getContext(),false);
-            if(sharedPage(b.getContext())) ui.soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f);
+            if(sharedPage(b.getContext())) new AppUi(b.getContext(),true).soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f);
             else ui.soft(b,ui.control,false,36);
         }
         b.setSelected(mode!=VoiceCommands.OFF);

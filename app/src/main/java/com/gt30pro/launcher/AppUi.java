@@ -118,7 +118,12 @@ final class AppUi {
     }
     private android.graphics.drawable.Drawable refinedFocusSurface(View view,int color,boolean recessed,float cornerDp,int[] gradient,boolean outline,boolean raisedGradient) {
         float density=view.getResources().getDisplayMetrics().density;
-        android.graphics.drawable.Drawable ring=new SoftFocusDrawable(ink,Math.max(1,Math.round(2*density)),density);
+        android.graphics.drawable.Drawable ring;
+        if ((view.getContext() instanceof SuperAppActivity || view.getContext() instanceof AppDrawerActivity) && cornerDp>=36f) {
+            // The shared voice controls are circular; keep their focus outline circular too.
+            GradientDrawable circle=new GradientDrawable(); circle.setColor(Color.TRANSPARENT);
+            circle.setCornerRadius(cornerDp*density); circle.setStroke(Math.max(1,Math.round(2*density)),ink); ring=circle;
+        } else ring=new SoftFocusDrawable(ink,Math.max(1,Math.round(2*density)),density);
         android.graphics.drawable.LayerDrawable layers=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{new ClockSurfaceDrawable(density,color,dark,recessed,outline,cornerDp,gradient,true,raisedGradient),ring});
         int inset=Math.round(4*density); layers.setLayerInset(1,inset,inset,inset,inset); return layers;
     }

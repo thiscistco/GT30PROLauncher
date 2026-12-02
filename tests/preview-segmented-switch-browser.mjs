@@ -20,7 +20,7 @@ try {
   async function inspect(outer,active) {
    const f=await frame(outer);await f.waitForFunction(t=>location.hash.startsWith(t==='dark'?'#dark-':'#light-'),{},theme);
    const state=await f.evaluate(()=>{let main=document.querySelector('main'),nav=document.querySelector('.page-switch'),r=nav.getBoundingClientRect();return {active:[...nav.querySelectorAll('[aria-current]')].find(e=>e.getClientRects().length).getAttribute('aria-label'),visible:[...main.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.tagName),bounds:[r.left,r.top,r.right,r.bottom,innerWidth,innerHeight],color:getComputedStyle(main).backgroundColor};});
-   assert.equal(state.active,active);assert.deepEqual(state.visible,['HEADER','NAV','A']);assert.equal(state.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');
+   assert.equal(state.active,active);assert.deepEqual(state.visible,['HEADER','DIV']);assert.equal(state.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');
    let [l,t,r,b,w,h]=state.bounds;assert(l>=0&&t>=0&&r<=w&&b<=h);
    assert.equal(await p.$eval('#superDock',e=>getComputedStyle(e).display),'none');assert.notEqual(await p.$eval('#appVoiceFab',e=>getComputedStyle(e).display),'none');
   }

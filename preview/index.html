@@ -1195,6 +1195,11 @@
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-review { width:84px; }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button,.voice-review-wave) { width:76px; height:76px; border-radius:50%; }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button>span.calendar-action-icon,.voice-review-wave i) { width:40px; height:40px; }
+  /* Stronger raised shadows only for the rebuilt shared pages. */
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button) { box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button) { box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button):active { box-shadow:inset 4px 4px 9px #0d275029, inset -4px -4px 9px #ffffffb3; }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button):active { box-shadow:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466; }
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
@@ -1761,7 +1766,7 @@
       doc.addEventListener('pointerdown',function(e){
         if(e.isPrimary===false){start=null;return;}
         var edge=e.clientX>=doc.documentElement.clientWidth-32;
-        var excluded=e.target.closest && e.target.closest('.super-header,.page-switch,.dock-settings');
+        var excluded=e.target.closest && e.target.closest('.super-header,.shared-dock');
         if(edge || (!excluded && e.clientY>=88 && e.clientY<doc.documentElement.clientHeight-68))
           start={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,edge:edge};
       });

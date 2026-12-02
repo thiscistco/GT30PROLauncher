@@ -3,4 +3,4 @@
    16dp plus the width-dependent shift in VoiceController.updatePosition.
    At WebView's initial scale one CSS px corresponds to one dp. The native
    integer pixel rounding may leave a sub-dp difference. */
-:root { --dock-bottom:calc(54px + 3.73178185vw - var(--control-size) / 2); }
+:root { --dock-bottom:calc(54px + 3.73178185vw - var(--control-size) / 2); --voice-margin:calc(16px + 3.73178185vw); }

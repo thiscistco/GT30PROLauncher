@@ -2,7 +2,10 @@
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
 css=(r/'preview/super-app.css').read_text();outer=(r/'preview/index.html').read_text();voice=(r/'app/src/main/java/com/gt30pro/launcher/VoiceController.java').read_text();preview=(r/'preview/voice-preview.js').read_text()
-assert 'left:calc(20px + 2 * var(--control-size) + 8px + 1mm)' in css
+assert 'left:var(--dock-bottom); bottom:var(--dock-bottom)' in css
+assert '--dock-gap:clamp(1mm,' in css
+assert 'gap:var(--dock-gap)' in css
+assert '--switch-recessed:' in css and '5px 6px 10px' in css
 assert '--screen-corner-ratio' not in css
 assert '--control-size:15mm' in css
 assert 'height:var(--control-size); padding:0 6mm; border-radius:3.75mm' in css
@@ -16,9 +19,9 @@ assert 'justify-content:center; border-radius:50%' in css
 assert 'width:76px; height:76px; border-radius:50%' in outer and 'width:40px; height:40px' in outer
 assert 'c instanceof SuperAppActivity || c instanceof AppDrawerActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
-assert 'ui.soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f)' in voice
+assert 'new AppUi(b.getContext(),true).soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f)' in voice
 assert 'float corner=sharedPage(a)?(size/density)/2f:36f;' in voice
 assert 'ui.soft(t,ui.control,false,12)' in voice
 assert '(largePage?SHARED_VOICE_SIZE_DP:56f)' in voice and '(largePage?18f:12f)' in voice
 assert 's.width/screen.offsetWidth' in preview and '(s.right-f.right+f.width/2)/scale' in preview
-print('Scoped circular native voice, capsule switch, 1 mm shift and zoom-aware preview layout wired')
+print('Grouped aligned dock, stronger scoped shadows and zoom-aware preview layout wired')
