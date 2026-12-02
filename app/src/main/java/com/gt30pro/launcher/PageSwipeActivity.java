@@ -5,6 +5,7 @@ import android.view.View;
 abstract class PageSwipeActivity extends SwipeBackActivity {
     private float x,y; private long downTime; private int pointer=-1; private boolean candidate,intercepting;
     protected abstract void switchPageBySwipe();
+    protected abstract boolean isDrawerPage();
     private boolean inPageBody(MotionEvent e) {
         View root=findViewById(android.R.id.content);
         if(root==null) return false;
@@ -37,7 +38,7 @@ abstract class PageSwipeActivity extends SwipeBackActivity {
         else if(action==MotionEvent.ACTION_MOVE && candidate && !intercepting) {
             int i=event.findPointerIndex(pointer); if(i<0 || event.getEventTime()-downTime>android.view.ViewConfiguration.getLongPressTimeout())candidate=false;
             else {
-                float dx=(x-event.getX(i))*(this instanceof SuperAppActivity?1:-1),dy=Math.abs(y-event.getY(i));
+                float dx=(x-event.getX(i))*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY(i));
                 if(dy>threshold && dy>Math.abs(dx)) candidate=false;
                 else if(dx>=threshold && dx>dy*1.5f) {
                     MotionEvent cancel=MotionEvent.obtain(event);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();intercepting=true;
@@ -46,7 +47,7 @@ abstract class PageSwipeActivity extends SwipeBackActivity {
         }
         if(intercepting) {
             if(action==MotionEvent.ACTION_UP) {
-                float dx=(x-event.getX())*(this instanceof SuperAppActivity?1:-1),dy=Math.abs(y-event.getY()); boolean ok=candidate && event.getPointerId(0)==pointer && dx>=threshold && dx>dy*1.5f;
+                float dx=(x-event.getX())*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY()); boolean ok=candidate && event.getPointerId(0)==pointer && dx>=threshold && dx>dy*1.5f;
                 candidate=false;intercepting=false;pointer=-1;if(ok)switchPageBySwipe();
             } else if(action==MotionEvent.ACTION_CANCEL) { candidate=false;intercepting=false;pointer=-1; }
             return true;

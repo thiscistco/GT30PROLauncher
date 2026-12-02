@@ -23,8 +23,9 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private android.widget.ImageButton sortButton;
     private int generation;
     private android.webkit.WebView sharedDrawer;
-    private static final String SHARED_DRAWER_URL="https://super.gt30.local/drawer.html";
-    @Override protected boolean supportsVoice() { return false; }
+    private static final String SHARED_DRAWER_URL="https://super.gt30.local/super-app.html";
+    private boolean drawerMode=true;
+    @Override protected boolean supportsVoice() { return true; }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,8 +37,8 @@ public class AppDrawerActivity extends PageSwipeActivity {
         settings.setAllowFileAccessFromFileURLs(false); settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         sharedDrawer.setWebViewClient(new SharedDrawerClient()); setContentView(sharedDrawer);
-        boolean animate=getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false) && android.animation.ValueAnimator.areAnimatorsEnabled();
-        sharedDrawer.loadUrl(SHARED_DRAWER_URL+(animate ? (ui.dark?"#dark-motion":"#light-motion") : (ui.dark?"#dark":"")));
+        drawerMode=savedInstanceState==null || savedInstanceState.getBoolean("shared_drawer_mode",true);
+        sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(false));
     }
     /** The previous drawer is kept for later rebuilding; no app data is removed. */
     private void createPreviousList() {
@@ -112,6 +113,16 @@ public class AppDrawerActivity extends PageSwipeActivity {
         loadApps();
     }
 
+    private String switchHash(boolean animate) {
+        return "#"+(ui.dark?"dark":"light")+"-"+(drawerMode?"drawer":"super")+(animate && android.animation.ValueAnimator.areAnimatorsEnabled()?"":"-idle");
+    }
+    void setPage(boolean drawer,boolean animate) {
+        if(drawerMode==drawer)return; drawerMode=drawer;
+        if(sharedDrawer!=null) sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(animate));
+    }
+    @Override protected boolean isDrawerPage() { return drawerMode; }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); super.onSaveInstanceState(state); }
+    @Override public void onBackPressed() { if(!drawerMode) setPage(true,true); else super.onBackPressed(); }
     @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(apps!=null) applySort(); }
 
     @Override protected void onPause() { if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
@@ -124,8 +135,11 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private final class SharedDrawerClient extends android.webkit.WebViewClient {
         private boolean handleNavigation(String url,boolean mainFrame) {
             android.net.Uri uri=android.net.Uri.parse(url);
-            if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 &&
-               "/open-super".equals(uri.getPath()) && uri.getQuery()==null && uri.getFragment()==null) openSuper();
+            if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && uri.getQuery()==null && uri.getFragment()==null) {
+                if("/open-super".equals(uri.getPath())) setPage(false,true);
+                else if("/open-drawer".equals(uri.getPath())) setPage(true,true);
+                else if("/open-settings".equals(uri.getPath())) startActivity(new android.content.Intent(AppDrawerActivity.this,LauncherSettingsActivity.class));
+            }
             return true;
         }
         @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) { return handleNavigation(request.getUrl().toString(),request.isForMainFrame()); }
@@ -133,7 +147,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
             android.net.Uri uri=request.getUrl(); String path=uri.getPath();
             if("https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && path!=null &&
-               ("/drawer.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Doto.ttf".equals(path))) {
+               ("/super-app.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Doto.ttf".equals(path))) {
                 try { return new android.webkit.WebResourceResponse(path.endsWith(".html")?"text/html":path.endsWith(".ttf")?"font/ttf":"text/css","UTF-8",getAssets().open("super-app"+path)); }
                 catch(java.io.IOException ignored) { }
             }
@@ -143,10 +157,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
     @Override public void finish() {
         super.finish(); PageTransition.back(this);
     }
-    void openSuper() {
-        if(getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false)) finish();
-        else { PageTransition.openSuper(this); super.finish(); PageTransition.back(this); }
-    }
+    void openSuper() { setPage(false,true); }
     private void addDock() {
         android.widget.FrameLayout root=findViewById(android.R.id.content);
         android.widget.HorizontalScrollView dock=new android.widget.HorizontalScrollView(this); dock.setTag("drawer_voice_dock");
@@ -207,7 +218,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         ui.dialog(this).setTitle("Reset hitungan?").setMessage("Hanya hitungan pembukaan dari launcher ini yang dihapus.")
             .setNegativeButton("Batal",null).setPositiveButton("Reset",(d,w)->{getSharedPreferences("launcher_app_usage",MODE_PRIVATE).edit().clear().apply(); applySort();}).show();
     }
-    @Override protected void switchPageBySwipe() { openSuper(); }
+    @Override protected void switchPageBySwipe() { setPage(!drawerMode,true); }
     private void applySort() {
         if(apps==null || adapter==null) return;
         android.content.SharedPreferences usage=getSharedPreferences("launcher_app_usage",MODE_PRIVATE);

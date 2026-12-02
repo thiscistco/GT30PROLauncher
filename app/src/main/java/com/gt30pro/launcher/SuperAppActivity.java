@@ -27,9 +27,9 @@ public class SuperAppActivity extends PageSwipeActivity {
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
     private android.webkit.WebView sharedSuper;
-    private boolean animateSwitchOnResume;
+    private boolean drawerMode;
     private static final String SHARED_SUPER_URL="https://super.gt30.local/super-app.html";
-    @Override protected boolean supportsVoice() { return false; }
+    @Override protected boolean supportsVoice() { return true; }
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ui=new AppUi(this,true); ui.window(this);
@@ -43,8 +43,8 @@ public class SuperAppActivity extends PageSwipeActivity {
         settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         sharedSuper.setWebViewClient(new SharedSuperClient());
         setContentView(sharedSuper);
-        boolean fromDrawer=getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_DRAWER,false);
-        sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(fromDrawer));
+        drawerMode=savedInstanceState!=null && savedInstanceState.getBoolean("shared_drawer_mode",false);
+        sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false));
     }
     /** Retained while the list is rebuilt; not called and no existing data is reset. */
     private void createPreviousList() {
@@ -104,22 +104,27 @@ public class SuperAppActivity extends PageSwipeActivity {
     }
 
     private String switchHash(boolean animate) {
-        return animate && android.animation.ValueAnimator.areAnimatorsEnabled() ? (ui.dark?"#dark-motion":"#light-motion") : (ui.dark?"#dark":"#light-idle");
+        return "#"+(ui.dark?"dark":"light")+"-"+(drawerMode?"drawer":"super")+(animate && android.animation.ValueAnimator.areAnimatorsEnabled()?"":"-idle");
     }
-    void prepareForDrawer() {
-        if(sharedSuper!=null) sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false));
-        animateSwitchOnResume=true;
+    void setPage(boolean drawer,boolean animate) {
+        if(drawerMode==drawer)return; drawerMode=drawer;
+        if(sharedSuper!=null) sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(animate));
     }
-    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); if(intent.getBooleanExtra(PageTransition.FROM_DRAWER,false)) animateSwitchOnResume=true; }
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedSuper!=null) { sharedSuper.onResume(); if(animateSwitchOnResume) { sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(true)); animateSwitchOnResume=false; } } }
+    @Override protected boolean isDrawerPage() { return drawerMode; }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); super.onSaveInstanceState(state); }
+    @Override public void onBackPressed() { if(drawerMode) setPage(false,true); else super.onBackPressed(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedSuper!=null) sharedSuper.onResume(); }
     @Override public void finish() { super.finish(); PageTransition.back(this); }
     @Override protected void onPause() { if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
     @Override protected void onDestroy() { if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
     private final class SharedSuperClient extends android.webkit.WebViewClient {
         private boolean handleNavigation(String url, boolean mainFrame) {
             android.net.Uri uri=android.net.Uri.parse(url);
-            if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 &&
-               "/open-drawer".equals(uri.getPath()) && uri.getQuery()==null && uri.getFragment()==null) PageTransition.openDrawer(SuperAppActivity.this);
+            if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && uri.getQuery()==null && uri.getFragment()==null) {
+                if("/open-drawer".equals(uri.getPath())) setPage(true,true);
+                else if("/open-super".equals(uri.getPath())) setPage(false,true);
+                else if("/open-settings".equals(uri.getPath())) startActivity(new Intent(SuperAppActivity.this,LauncherSettingsActivity.class));
+            }
             return true; // All other navigation remains blocked.
         }
         @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) { return handleNavigation(request.getUrl().toString(),request.isForMainFrame()); }
@@ -305,7 +310,7 @@ public class SuperAppActivity extends PageSwipeActivity {
         frequentSort=!frequentSort; getSharedPreferences("super_app",MODE_PRIVATE).edit().putBoolean("frequent_sort",frequentSort).apply();
         updateSortButton(); sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
     }
-    @Override protected void switchPageBySwipe() { PageTransition.openDrawer(this); }
+    @Override protected void switchPageBySwipe() { setPage(!drawerMode,true); }
     private void showShortcutMenu() {
         ui.dialog(this).setTitle("Kelola pintasan Super App")
             .setItems(new String[]{"Tambah aplikasi", "Edit nama pintasan", "Hapus pintasan"},(dialog,which)->{

@@ -18,16 +18,16 @@ try {
    await p.mouse.click(fr.x+target.x*fr.w/target.w,fr.y+target.y*fr.w/target.w);
   }
   async function inspect(outer,active) {
-   const f=await frame(outer);await f.waitForFunction(t=>(t==='dark'?['#dark','#dark-motion']:['','#light-motion']).includes(location.hash),{},theme);
-   const state=await f.evaluate(()=>{let main=document.querySelector('main'),nav=document.querySelector('.page-switch'),r=nav.getBoundingClientRect();return {active:nav.querySelector('[aria-current]').getAttribute('aria-label'),visible:[...main.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.tagName),bounds:[r.left,r.top,r.right,r.bottom,innerWidth,innerHeight],color:getComputedStyle(main).backgroundColor};});
-   assert.equal(state.active,active);assert.deepEqual(state.visible,['HEADER','NAV']);assert.equal(state.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');
+   const f=await frame(outer);await f.waitForFunction(t=>location.hash.startsWith(t==='dark'?'#dark-':'#light-'),{},theme);
+   const state=await f.evaluate(()=>{let main=document.querySelector('main'),nav=document.querySelector('.page-switch'),r=nav.getBoundingClientRect();return {active:[...nav.querySelectorAll('[aria-current]')].find(e=>e.getClientRects().length).getAttribute('aria-label'),visible:[...main.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.tagName),bounds:[r.left,r.top,r.right,r.bottom,innerWidth,innerHeight],color:getComputedStyle(main).backgroundColor};});
+   assert.equal(state.active,active);assert.deepEqual(state.visible,['HEADER','NAV','A']);assert.equal(state.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');
    let [l,t,r,b,w,h]=state.bounds;assert(l>=0&&t>=0&&r<=w&&b<=h);
-   assert.equal(await p.$eval('#superDock',e=>getComputedStyle(e).display),'none');assert.equal(await p.$eval('#appVoiceFab',e=>getComputedStyle(e).display),'none');
+   assert.equal(await p.$eval('#superDock',e=>getComputedStyle(e).display),'none');assert.notEqual(await p.$eval('#appVoiceFab',e=>getComputedStyle(e).display),'none');
   }
   await inspect('#superSharedFrame','Super App');
   await clickLink('#superSharedFrame','#openAppDrawer');await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
-  await inspect('#drawerSharedFrame','App Drawer');
-  await clickLink('#drawerSharedFrame','#openSuperApp');await p.waitForFunction(()=>!document.querySelector('#superPage').hidden&&document.querySelector('#drawerPage').hidden);
+  await inspect('#superSharedFrame','App Drawer');
+  await clickLink('#superSharedFrame','#openSuperApp');await p.waitForFunction(()=>!document.querySelector('#superPage').hidden&&document.querySelector('#drawerPage').hidden);
   await inspect('#superSharedFrame','Super App');
   await clickLink('#superSharedFrame','#openAppDrawer');await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('#superPage').hidden);

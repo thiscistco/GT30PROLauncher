@@ -12,14 +12,14 @@ try {
   async function input(sel,input){await centerClick(sel,input);await p.keyboard.type('cari 123');let f=await frame(sel);assert.equal(await f.$eval(input,e=>e.value),'cari 123');await p.keyboard.down('Control');await p.keyboard.press('KeyA');await p.keyboard.up('Control');await p.keyboard.press('Backspace');assert.equal(await f.$eval(input,e=>e.value),'');}
   await input('#superSharedFrame','#superSearchInput');await centerClick('#superSharedFrame','#superSearchInput');await p.keyboard.type('tetap');
   let {v}=await dims('#superSharedFrame');await swipe('#superSharedFrame',[v.w*.65,v.h*.5],[v.w*.35,v.h*.5]);await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
-  const df=await frame('#drawerSharedFrame');assert.equal(await df.evaluate(()=>getComputedStyle(document.querySelector('.page-switch'),'::before').animationName),reduced?'none':'to-drawer');
+  const df=await frame('#superSharedFrame');assert.equal(await df.evaluate(()=>getComputedStyle(document.querySelector('.page-switch'),'::before').animationName),reduced?'none':'to-drawer');
   if(!reduced) { const motion=await df.evaluate(()=>{let a=document.getAnimations().find(a=>a.animationName==='to-drawer'),el=document.querySelector('.page-switch');if(!a)return null;a.pause();return [0,120,240].map(t=>{a.currentTime=t;return new DOMMatrix(getComputedStyle(el,'::before').transform).m41;});});assert(motion && motion[0]<motion[1] && motion[1]<motion[2],JSON.stringify(motion)); }
-  assert.equal(await p.$eval('#drawerPage',e=>e.getAnimations().length),0,'no page animation');await input('#drawerSharedFrame','#drawerSearchInput');
-  ({v}=await dims('#drawerSharedFrame'));await swipe('#drawerSharedFrame',[v.w*.35,v.h*.5],[v.w*.65,v.h*.5]);await p.waitForFunction(()=>!document.querySelector('#superPage').hidden);
+  assert.equal(await p.$eval('#drawerPage',e=>e.getAnimations().length),0,'no page animation');assert.equal(await df.$eval('#superSearchInput',e=>e.value),'tetap','search remains in the same DOM across switch');await centerClick('#superSharedFrame','#superSearchInput');await p.keyboard.down('Control');await p.keyboard.press('KeyA');await p.keyboard.up('Control');await p.keyboard.press('Backspace');await input('#superSharedFrame','#superSearchInput');await centerClick('#superSharedFrame','#superSearchInput');await p.keyboard.type('tetap');
+  ({v}=await dims('#superSharedFrame'));await swipe('#superSharedFrame',[v.w*.35,v.h*.5],[v.w*.65,v.h*.5]);await p.waitForFunction(()=>!document.querySelector('#superPage').hidden);
   const sf=await frame('#superSharedFrame');assert.equal(await sf.$eval('#superSearchInput',e=>e.value),'tetap');assert.equal(await sf.evaluate(()=>getComputedStyle(document.querySelector('.page-switch'),'::before').animationName),reduced?'none':'to-super');assert.equal(await p.$eval('#superPage',e=>e.getAnimations().length),0,'no page animation');
   ({v}=await dims('#superSharedFrame'));await swipe('#superSharedFrame',[v.w*.65,v.h*.5],[v.w*.50,v.h*.7]);assert(await p.$eval('#drawerPage',e=>e.hidden),'diagonal gesture ignored');
   await centerClick('#superSharedFrame','#openAppDrawer');await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
-  ({v}=await dims('#drawerSharedFrame'));await swipe('#drawerSharedFrame',[v.w-2,v.h*.5],[v.w-100,v.h*.5]);await p.waitForFunction(()=>!document.querySelector('#superPage').hidden);
+  ({v}=await dims('#superSharedFrame'));await swipe('#superSharedFrame',[v.w-2,v.h*.5],[v.w-100,v.h*.5]);await p.waitForFunction(()=>!document.querySelector('#superPage').hidden);
   assert.deepEqual(errors,[]);await p.close();
  }
  console.log('Actual clicks, search input, directional swipes, edge back, reduced motion and switch-only animation OK');

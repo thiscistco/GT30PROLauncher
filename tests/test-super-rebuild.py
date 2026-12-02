@@ -3,14 +3,14 @@ from pathlib import Path
 import subprocess, sys, tempfile
 r=Path(__file__).resolve().parents[1]; java=(r/'app/src/main/java/com/gt30pro/launcher/SuperAppActivity.java').read_text();html=(r/'preview/super-app.html').read_text();css=(r/'preview/super-app.css').read_text();outer=(r/'preview/index.html').read_text()
 active=java[java.index('@Override protected void onCreate'):java.index('private void createPreviousList()')]
-assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(fromDrawer))' in active and 'setContentView(sharedSuper)' in active
-assert 'createPreviousList()' not in active and 'supportsVoice() { return false; }' in java
+assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false))' in active and 'setContentView(sharedSuper)' in active
+assert 'createPreviousList()' not in active and 'supportsVoice() { return true; }' in java
 for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowFileAccess(false)','setAllowContentAccess(false)','setAllowUniversalAccessFromFileURLs(false)','MIXED_CONTENT_NEVER_ALLOW','shouldOverrideUrlLoading','super.gt30.local','/super-app.html','/super-app.css','/theme-tokens.css','/assets/fonts/Doto.ttf','403,"Forbidden"'):
  assert x in java,x
 assert 'SharedSuperClient' in java and 'onDestroy()' in java and 'sharedSuper.destroy()' in java
-assert "default-src 'none'" in html and '<main id="dark"' in html and '<script' not in html
+assert "default-src 'none'" in html and '<main class="super-app-surface"' in html and '<script' not in html
 assert 'var(--theme-light-canvas)' in css and 'var(--theme-dark-canvas)' in css and ':target' in css
-assert 'src="super-app.html"' in outer and "superPage.dataset.theme==='dark'?'#dark':''" in outer
+assert 'src="super-app.html"' in outer and 'setSharedMode' in outer
 # Match the existing dot-matrix search icon exactly, not a continuous outline.
 import re
 assert re.findall(r'<circle[^>]*/>',html[html.index('<svg class="search-icon"'):html.index('</svg>')])==re.findall(r'<circle[^>]*/>',(r/'preview/assets/notes-search.svg').read_text())
@@ -20,7 +20,7 @@ drawer=(r/'app/src/main/java/com/gt30pro/launcher/AppDrawerActivity.java').read_
 drawer_html=(r/'preview/drawer.html').read_text()
 drawer_active=drawer[drawer.index('@Override protected void onCreate'):drawer.index('private void createPreviousList()')]
 assert 'setContentView(sharedDrawer)' in drawer_active and 'createPreviousList()' not in drawer_active
-for x in ('supportsVoice() { return false; }','setJavaScriptEnabled(false)','setAllowFileAccess(false)','/drawer.html','/open-super','request.isForMainFrame()','403,"Forbidden"','sharedDrawer.destroy()'):
+for x in ('supportsVoice() { return true; }','setJavaScriptEnabled(false)','setAllowFileAccess(false)','/super-app.html','/open-super','request.isForMainFrame()','403,"Forbidden"','sharedDrawer.destroy()'):
  assert x in drawer,x
 assert 'id="drawerSearchInput"' in drawer_html
 for content in (html,drawer_html):
@@ -30,9 +30,12 @@ for content in (html,drawer_html):
   assert all(circle in content for circle in circles),icon
 assert '@keyframes to-super' in css and '@keyframes to-drawer' in css and 'prefers-reduced-motion:reduce' in css
 assert 'installSharedSwipe' in outer and 'animatePage(' not in outer
+assert '/open-settings' in java and '/open-settings' in drawer
+assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(animate))' in java
+assert 'sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(animate))' in drawer
 assert 'shared_page_surface' in (r/'app/src/main/java/com/gt30pro/launcher/PageSwipeActivity.java').read_text()
 assert 'id="openSuperApp"' in drawer_html and 'aria-current="page"' in drawer_html and '<script' not in drawer_html
-assert 'src="drawer.html"' in outer
+assert 'src="drawer.html"' not in outer
 assert 'id="superSearchInput"' in html and 'role="search"' in html and 'font-src \'self\'' in html
 assert '#superPage > :not(#superSharedFrame) { display:none !important; }' in outer
 for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTableActivity','NotesActivity','AppDrawerActivity'):
