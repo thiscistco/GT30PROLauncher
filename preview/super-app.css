@@ -6,12 +6,16 @@
   font-display: swap;
 }
 html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
-:root { --control-size:15mm; --switch-inset-size:1.5mm; --switch-dot-size:3.6mm;
+:root { --icon-scale:1; --font-scale:1; --control-size:15mm; --switch-inset-size:1.5mm; --switch-dot-size:3.6mm;
   /* The shared controls have equal outer side margins and aligned centers. */
   --dock-bottom:min(calc(4mm + 10px + (76px - var(--control-size)) / 2), max(0px, calc((100vw - 3 * var(--control-size) - 76px - 2px) / 2)));
   --voice-margin:var(--dock-bottom);
   /* Preserve the existing gap when possible, but prevent overlapping voice on narrow screens. */
   --dock-gap:clamp(0px, calc(100vw - var(--voice-margin) - 76px - var(--dock-bottom) - 3 * var(--control-size) - 2px), calc(8px + 1mm)); }
+:root[data-icon-size="small"] { --icon-scale:.8; }
+:root[data-icon-size="large"] { --icon-scale:1.2; }
+:root[data-font-size="small"] { --font-scale:.8; }
+:root[data-font-size="large"] { --font-scale:1.2; }
 .super-app-surface {
   --canvas:var(--theme-light-canvas);
   --ink:var(--theme-light-ink);
@@ -44,11 +48,11 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   background:var(--canvas); box-shadow:var(--inset);
 }
 .search-field:focus-within { outline:2px solid var(--ink); outline-offset:3px; }
-.search-icon { width:5.7mm; height:5.7mm; flex:none; fill:none; stroke:var(--muted); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.search-icon { width:calc(5.7mm * var(--icon-scale)); height:calc(5.7mm * var(--icon-scale)); flex:none; fill:none; stroke:var(--muted); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .search-field input {
   box-sizing:border-box; min-width:0; width:100%; height:100%; margin:0; padding:0;
   border:0; outline:0; background:transparent; color:var(--ink);
-  font:700 4.8mm Nunito, sans-serif; caret-color:var(--ink);
+  font:700 calc(4.8mm * var(--font-scale)) Nunito, sans-serif; caret-color:var(--ink);
 }
 .search-field input::placeholder { color:var(--muted); opacity:1; }
 
@@ -75,7 +79,7 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 .page-switch-item:nth-child(-n+2) { border-radius:calc(var(--control-size) / 2) 0 0 calc(var(--control-size) / 2); }
 .page-switch-item:nth-child(n+3) { border-radius:0 calc(var(--control-size) / 2) calc(var(--control-size) / 2) 0; }
 .page-switch-item:focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
-.dock-icon { width:6.3mm; height:6.3mm; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.dock-icon { width:calc(6.3mm * var(--icon-scale)); height:calc(6.3mm * var(--icon-scale)); fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
 .page-switch-item.selected .dock-icon { visibility:hidden; }
 /* Reveal the destination only after the knob has moved clear of it. */
 @keyframes show-destination { 0%, 95% { opacity:0; } 100% { opacity:1; } }

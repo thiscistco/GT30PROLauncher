@@ -69,8 +69,13 @@ final class VoiceController {
         b.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a)));
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
         boolean largePage=sharedPage(a);
-        int padding=Math.round((largePage?18f:12f)*a.getResources().getDisplayMetrics().density);
+        int padding=Math.round((largePage?(SHARED_VOICE_SIZE_DP-40f*SharedAppearance.iconScale(a))/2f:12f)*a.getResources().getDisplayMetrics().density);
         b.setPadding(padding,padding,padding,padding);
+        if(largePage) b.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,oright,ob) -> {
+            int side=Math.min(r-l,bottom-t);
+            int inset=Math.max(0,Math.round((side-side*(40f/SHARED_VOICE_SIZE_DP)*SharedAppearance.iconScale(a))/2f));
+            if(v.getPaddingLeft()!=inset) v.setPadding(inset,inset,inset,inset);
+        });
         if (a instanceof FarmEditorActivity) {
             b.setOnClickListener(v -> toggle(a,VoiceCommands.COMMAND));
             b.setOnLongClickListener(v -> { menu(a); return true; });
@@ -273,7 +278,7 @@ final class VoiceController {
     }
     private static LinearLayout reviewPanel(BottomSwipeActivity a,int size,ImageButton anchor) {
         AppUi ui=new AppUi(a); float density=a.getResources().getDisplayMetrics().density;
-        int pad=ui.dp(a,4), gap=ui.dp(a,4), iconPadding=ui.dp(a,sharedPage(a)?18:14);
+        int pad=ui.dp(a,4), gap=ui.dp(a,4), iconPadding=sharedPage(a)?Math.round((size-40f*SharedAppearance.iconScale(a)*density)/2f):ui.dp(a,14);
         LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         float corner=sharedPage(a)?(size/density)/2f:36f;
@@ -363,7 +368,7 @@ final class VoiceController {
     }
     static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
         TextView text=transcriptView(a); text.setTag("voice_floating_transcript"); text.setElevation(8*a.getResources().getDisplayMetrics().density);
-        if(sharedPage(a)) { AppUi u=new AppUi(a); text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD)); text.setTextSize(18); text.setGravity(android.view.Gravity.CENTER); text.setMinHeight(u.dp(a,76)); text.setPadding(u.dp(a,12),u.dp(a,8),u.dp(a,50),u.dp(a,8)); u.soft(text,u.control,false,38); }
+        if(sharedPage(a)) { AppUi u=new AppUi(a); text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD)); text.setTextSize(18*SharedAppearance.fontScale(a)); text.setGravity(android.view.Gravity.CENTER); text.setMinHeight(u.dp(a,76)); text.setPadding(u.dp(a,12),u.dp(a,8),u.dp(a,50),u.dp(a,8)); u.soft(text,u.control,false,38); }
         root.addView(text,new FrameLayout.LayoutParams(1,-2));
         int size=((FrameLayout.LayoutParams)button.getLayoutParams()).width;
         LinearLayout panel=reviewPanel(a,size,button); panel.setElevation(10*a.getResources().getDisplayMetrics().density);

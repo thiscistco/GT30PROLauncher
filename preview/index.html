@@ -1195,12 +1195,17 @@
   #drawerPage > :not(#drawerSharedFrame) { display:none !important; }
   #drawerSharedFrame { position:absolute; left:0; top:28px; display:block; border:0; width:100%; height:calc(100% - 28px); }
   .screen:has(#drawerPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) #superDock { display:none !important; }
+  .screen[data-icon-size="small"] { --shared-icon-scale:.8; }
+  .screen[data-icon-size="large"] { --shared-icon-scale:1.2; }
+  .screen[data-font-size="small"] { --shared-font-scale:.8; }
+  .screen[data-font-size="large"] { --shared-font-scale:1.2; }
+  .system-panel-preview[data-settings-theme] .preview-settings select { display:block; width:100%; min-height:40px; margin-top:4px; padding:4px; font:inherit; color:var(--app-text); background:var(--app-control); border:1px solid var(--app-border); }
   /* A larger voice control is limited to the rebuilt Super/Drawer surface. */
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab { width:76px; height:76px; border-radius:50%; right:min(calc(4mm + 10px + (76px - 15mm) / 2), max(0px, calc((100% - 45mm - 76px - 2px) / 2))); bottom:calc(min(calc(4mm + 10px + (76px - 15mm) / 2), max(0px, calc((100% - 45mm - 76px - 2px) / 2))) - (76px - 15mm) / 2); }
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab img { width:40px; height:40px; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .app-voice-fab img { width:calc(40px * var(--shared-icon-scale, 1)); height:calc(40px * var(--shared-icon-scale, 1)); }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-review { width:84px; }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button,.voice-review-wave) { width:76px; height:76px; border-radius:50%; }
-  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button>span.calendar-action-icon,.voice-review-wave i) { width:40px; height:40px; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.voice-review button>span.calendar-action-icon,.voice-review-wave i) { width:calc(40px * var(--shared-icon-scale, 1)); height:calc(40px * var(--shared-icon-scale, 1)); }
   /* Stronger raised shadows only for the rebuilt shared pages. */
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button) { box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button) { box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; }
@@ -1213,7 +1218,7 @@
   .screen.shared-voice-open .voice-review-wave i { mask-image:url('assets/voice-rounded.svg'); -webkit-mask-image:url('assets/voice-rounded.svg'); }
   .screen.shared-voice-open .voice-review-save { mask-image:url('assets/voice-review-save-rounded.svg'); -webkit-mask-image:url('assets/voice-review-save-rounded.svg'); }
   .screen.shared-voice-open .voice-review-cancel { mask-image:url('assets/voice-review-cancel-rounded.svg'); -webkit-mask-image:url('assets/voice-review-cancel-rounded.svg'); }
-  .screen.shared-voice-open .voice-review-text { min-height:76px; border-radius:38px; padding:25px 50px 25px 12px; text-align:center; font:700 18px/26px Nunito,sans-serif; }
+  .screen.shared-voice-open .voice-review-text { min-height:76px; border-radius:38px; padding:25px 50px 25px 12px; text-align:center; font:700 calc(18px * var(--shared-font-scale, 1))/1.45 Nunito,sans-serif; }
   /* Preview settings follow the originating shared page, not the system panel palette. */
   .system-panel-preview[data-settings-theme="light"] { --app-text:var(--theme-light-ink); --app-border:var(--theme-light-border); --app-control:var(--theme-light-card); --app-selected:#9f3d12; --app-selected-text:#fff; --app-accent:#9f3d12; background:var(--theme-light-canvas); color:var(--theme-light-ink); }
   .system-panel-preview[data-settings-theme="dark"] { --app-text:var(--theme-dark-ink); --app-border:var(--theme-dark-border); --app-control:var(--theme-dark-card); --app-selected:#ffb000; --app-selected-text:#1c1200; --app-accent:#ffb000; background:var(--theme-dark-canvas); color:var(--theme-dark-ink); }
@@ -1409,6 +1414,10 @@
                   <h3>Launcher · preview</h3>
                   <label><input type="checkbox" id="settingsGlow" checked> Animasi lampu jalur</label>
                   <div class="settings-theme-row" role="group" aria-label="Tema aplikasi"><button type="button" id="settingsThemeSystem" aria-label="Tema ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button type="button" id="settingsThemeLight" aria-label="Tema terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button type="button" id="settingsThemeDark" aria-label="Tema gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div>
+                  <h3>Ukuran tampilan Super App &amp; App Drawer</h3>
+                  <label for="settingsIconSize">Ukuran ikon <select id="settingsIconSize"><option value="small">Kecil</option><option value="medium" selected>Sedang</option><option value="large">Besar</option></select></label>
+                  <label for="settingsFontSize">Ukuran font <select id="settingsFontSize"><option value="small">Kecil</option><option value="medium" selected>Sedang</option><option value="large">Besar</option></select></label>
+                  <p>Hanya tampilan Super App dan App Drawer; ukuran area sentuh tetap.</p>
                   <h3>Izin dan penguncian</h3><p>Hanya APK Android dapat mengelola izin dan mengunci layar; double tap memerlukan persetujuan admin perangkat.</p>
                   <h3>Voice command dan typing</h3><p>Di Android, gunakan tombol mulai dan hentikan di Setelan. Pengenalan khusus suara pemilik belum tersedia.</p>
                   <h3>Model AI lokal</h3><p>Di Android tersedia pengunduhan model resmi Qwen 639 MB dengan verifikasi. Runtime AI belum tersedia, jadi model belum dapat dipakai. Preview tidak mengunduh model.</p>
@@ -1719,6 +1728,24 @@
     superPage.addEventListener('dragstart',function(event){ event.preventDefault(); });
     var superSharedFrame=document.getElementById('superSharedFrame');
     var drawerPage = document.getElementById('drawerPage');
+    var sharedAppearance={icon:'medium',font:'medium'};
+    function validSharedSize(value) { return ['small','medium','large'].includes(value) ? value : 'medium'; }
+    ['icon','font'].forEach(function(kind) {
+      try { sharedAppearance[kind]=validSharedSize(localStorage.getItem('gt30-shared-'+kind+'-size')); } catch (ignored) {}
+      var select=document.getElementById(kind==='icon'?'settingsIconSize':'settingsFontSize');
+      select.value=sharedAppearance[kind];
+      select.addEventListener('change',function(){
+        sharedAppearance[kind]=validSharedSize(select.value);
+        try { localStorage.setItem('gt30-shared-'+kind+'-size',sharedAppearance[kind]); } catch (ignored) {}
+        applySharedAppearance();
+      });
+    });
+    function applySharedAppearance() {
+      var screen=document.querySelector('.stage .screen');
+      screen.dataset.iconSize=sharedAppearance.icon; screen.dataset.fontSize=sharedAppearance.font;
+      try { var root=superSharedFrame.contentDocument.documentElement; root.dataset.iconSize=sharedAppearance.icon; root.dataset.fontSize=sharedAppearance.font; } catch (ignored) {}
+    }
+    applySharedAppearance();
     function setSharedMode(drawer,animate) {
       try {
         var frame=superSharedFrame.contentWindow;
@@ -1774,7 +1801,7 @@
         superLink.addEventListener('click',function(event){event.preventDefault();openSuperFromDrawer();});
         settings.addEventListener('click',function(event){event.preventDefault();openSharedSettings();});
         doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();goBack();}});
-        installSharedSwipe(doc);syncSharedSuperTheme();
+        installSharedSwipe(doc);syncSharedSuperTheme();applySharedAppearance();
       } catch (ignored) { }
     }
     superSharedFrame.addEventListener('load',configureSuperFrame);

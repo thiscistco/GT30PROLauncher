@@ -42,6 +42,9 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         glow.setOnCheckedChangeListener((v,checked) -> getSharedPreferences("launcher_effects",MODE_PRIVATE).edit().putBoolean("amber_glow",checked).apply());
         content.addView(glow);
         themeChoices();
+        text("Ukuran visual berlaku di Super App dan App Drawer; ukuran tombol tetap.");
+        sizeChoices("Ukuran ikon",SharedAppearance.ICON);
+        sizeChoices("Ukuran font",SharedAppearance.FONT);
         button("Izin kunci layar double tap",() -> {
             android.content.ComponentName admin=new android.content.ComponentName(this,ScreenLockAdmin.class);
             android.app.admin.DevicePolicyManager policy=(android.app.admin.DevicePolicyManager)getSystemService(DEVICE_POLICY_SERVICE);
@@ -100,6 +103,28 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             choice.setOnClickListener(v->{ if(!value.equals(ui.choice)) { getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",value).apply(); recreate(); } });
         }
         content.addView(row);
+    }
+    private void sizeChoices(String label,String key) {
+        TextView heading=new TextView(this); heading.setText(label); heading.setTypeface(font,Typeface.BOLD);
+        heading.setTextColor(ui.ink); heading.setTextSize(16); heading.setPadding(0,dp(10),0,dp(4)); content.addView(heading);
+        LinearLayout row=new LinearLayout(this); row.setContentDescription(label);
+        String[] values={"small","medium","large"}, names={"Kecil","Sedang","Besar"};
+        Button[] options=new Button[values.length];
+        Runnable refresh=() -> {
+            String current=SharedAppearance.choice(this,key);
+            for(int i=0;i<values.length;i++) {
+                boolean selected=values[i].equals(current); Button b=options[i]; b.setSelected(selected);
+                b.setTextColor(selected?ui.selectedText:ui.ink); ui.soft(b,selected?ui.selected:ui.control,false);
+                b.setContentDescription(label+" "+names[i]+(selected?", dipilih":""));
+            }
+        };
+        for(int i=0;i<values.length;i++) {
+            final String value=values[i]; Button b=new Button(this); options[i]=b;
+            b.setText(names[i]); b.setAllCaps(false); b.setTextSize(14); b.setTypeface(font); b.setMinWidth(0); b.setMinHeight(dp(48));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(48),1); if(i>0) lp.leftMargin=dp(4); row.addView(b,lp);
+            b.setOnClickListener(v -> { getSharedPreferences(SharedAppearance.PREFS,MODE_PRIVATE).edit().putString(key,value).apply(); refresh.run(); });
+        }
+        content.addView(row); refresh.run();
     }
     private void button(String label,Runnable action) {
         Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font); ui.soft(b,ui.control,false);

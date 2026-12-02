@@ -18,7 +18,7 @@ assert '@keyframes to-drawer { from {transform:translateX(0)} to {transform:tran
 assert '--switch-track:' in css and '--switch-rim:' in css
 assert 'width:var(--control-size); height:var(--control-size)' in css
 assert 'justify-content:center; border-radius:50%' in css
-assert 'width:76px; height:76px; border-radius:50%' in outer and 'width:40px; height:40px' in outer
+assert 'width:76px; height:76px; border-radius:50%' in outer and 'width:calc(40px * var(--shared-icon-scale, 1))' in outer
 assert 'c instanceof SuperAppActivity || c instanceof AppDrawerActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
 assert 'new AppUi(b.getContext(),true).soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f)' in voice
@@ -27,6 +27,6 @@ assert 'boolean sharedFloating=sharedPage(anchor.getContext())' in voice
 assert "sharedOpen?'Berikan Perintah'" in preview
 assert 'float corner=sharedPage(a)?(size/density)/2f:36f;' in voice
 assert 'ui.soft(t,ui.control,false,12)' in voice
-assert '(largePage?SHARED_VOICE_SIZE_DP:56f)' in voice and '(largePage?18f:12f)' in voice
+assert '(largePage?SHARED_VOICE_SIZE_DP:56f)' in voice and 'SharedAppearance.iconScale(a)' in voice
 assert 's.width/screen.offsetWidth' in preview and '(s.right-f.right+f.width/2)/scale' in preview
 print('Grouped aligned dock, stronger scoped shadows and zoom-aware preview layout wired')

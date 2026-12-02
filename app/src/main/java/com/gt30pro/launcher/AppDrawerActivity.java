@@ -23,6 +23,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private android.widget.ImageButton sortButton;
     private int generation;
     private android.webkit.WebView sharedDrawer;
+    private String iconSize, fontSize;
     private static final String SHARED_DRAWER_URL="https://super.gt30.local/super-app.html";
     private boolean drawerMode=true;
     @Override protected boolean supportsVoice() { return true; }
@@ -30,9 +31,10 @@ public class AppDrawerActivity extends PageSwipeActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ui=new AppUi(this); ui.window(this);
+        iconSize=SharedAppearance.choice(this,SharedAppearance.ICON); fontSize=SharedAppearance.choice(this,SharedAppearance.FONT);
         sharedDrawer=new android.webkit.WebView(this); sharedDrawer.setTag("shared_page_surface"); sharedDrawer.setBackgroundColor(ui.canvas);
         android.webkit.WebSettings settings=sharedDrawer.getSettings();
-        settings.setJavaScriptEnabled(false); settings.setDomStorageEnabled(false);
+        settings.setJavaScriptEnabled(false); settings.setDomStorageEnabled(false); settings.setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
         settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false); settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -123,7 +125,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
     @Override protected boolean isDrawerPage() { return drawerMode; }
     @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); super.onSaveInstanceState(state); }
     @Override public void onBackPressed() { if(!drawerMode) setPage(true,true); else super.onBackPressed(); }
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(apps!=null) applySort(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(apps!=null) applySort(); }
 
     @Override protected void onPause() { if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
     @Override protected void onDestroy() {
@@ -153,7 +155,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
             android.net.Uri uri=request.getUrl(); String path=uri.getPath();
             if("https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && path!=null &&
                ("/super-app.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Doto.ttf".equals(path) || "/assets/fonts/Nunito.ttf".equals(path))) {
-                try { return new android.webkit.WebResourceResponse(path.endsWith(".html")?"text/html":path.endsWith(".ttf")?"font/ttf":"text/css","UTF-8",SharedDockStyles.open(getAssets(),path)); }
+                try { return new android.webkit.WebResourceResponse(path.endsWith(".html")?"text/html":path.endsWith(".ttf")?"font/ttf":"text/css","UTF-8",SharedDockStyles.open(AppDrawerActivity.this,path)); }
                 catch(java.io.IOException ignored) { }
             }
             return new android.webkit.WebResourceResponse("text/plain","UTF-8",403,"Forbidden",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));

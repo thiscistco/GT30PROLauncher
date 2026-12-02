@@ -37,7 +37,7 @@ assert 'installSharedSwipe' in outer and 'animatePage(' not in outer
 assert '/open-settings' in java and '/open-settings' in drawer
 assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(animate))' in java
 assert 'sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(animate))' in drawer
-assert 'SharedDockStyles.open(getAssets(),path)' in java and 'SharedDockStyles.open(getAssets(),path)' in drawer
+assert 'SharedDockStyles.open(SuperAppActivity.this,path)' in java and 'SharedDockStyles.open(AppDrawerActivity.this,path)' in drawer
 style=(r/'app/src/main/java/com/gt30pro/launcher/SharedDockStyles.java').read_text()
 assert 'SequenceInputStream' in style and 'super-app/super-app-android.css' in style and '"/super-app.css".equals(path)' in style
 assert 'shared_page_surface' in (r/'app/src/main/java/com/gt30pro/launcher/PageSwipeActivity.java').read_text()

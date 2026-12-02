@@ -541,3 +541,12 @@ Tombol urutan pada masing-masing halaman berganti langsung antara abjad dan favo
 Font default antarmuka launcher adalah Doto. Pada pencarian Super App dan App Drawer, ikon kaca pembesar di kiri memakai ukuran 18 dp di Android dan proporsi yang sama di preview; teks kedua kolom memakai Doto. Ikon dan teks memiliki ruang dari bayangan di tepi kolom pencarian, termasuk saat teks panjang; jarak mengikuti arah tulisan. Font sistem dapat menjadi fallback untuk karakter yang tidak tersedia atau antarmuka milik sistem.
 
 Kalender mengisi seluruh sel minggu dan bulan dengan tanggal berurutan, termasuk bulan tetangga yang ditampilkan lebih transparan. Tanggal di luar rentang 1900–2100 ditampilkan tetapi tidak dapat dipilih. Tanggal terpilih cekung; hari ini berlatar lebih gelap dan hanya cekung saat terpilih. Angka tanggal merah untuk libur nasional dan akhir pekan, kuning untuk peringatan, serta outline jingga untuk acara; libur nasional diutamakan jika bertepatan dengan peringatan. Keterangan tanggal berada di bawah header, di atas bingkai kalender. Animasi penutupan bulan membalik urutan pembukaan dan menghormati reduced motion.
+
+Di Setelan launcher, ukuran ikon dan font untuk Super App dan App Drawer dapat
+dipilih terpisah: Kecil (80%), Sedang (100%, bawaan), atau Besar (120%).
+Pengaturan juga memengaruhi ikon dan teks panel suara pada kedua halaman itu;
+ukuran area sentuh, dock, posisi search, halaman lain, dan geometri perangkat
+tetap. Pilihan tersimpan terpisah di browser preview dan di Android. Setelah
+berubah di Android, halaman bersama dimuat ulang saat kembali ke sana; teks
+pencarian yang belum disimpan dapat terhapus. Ukuran dan keterbacaan tetap
+perlu diperiksa pada perangkat fisik.
