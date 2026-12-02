@@ -14,6 +14,7 @@ assert 'src="super-app.html"' in outer and "superPage.dataset.theme==='dark'?'#d
 # Match the existing dot-matrix search icon exactly, not a continuous outline.
 import re
 assert re.findall(r'<circle[^>]*/>',html)==re.findall(r'<circle[^>]*/>',(r/'preview/assets/notes-search.svg').read_text())
+assert 'id="openAppDrawer"' in html and 'aria-current="page"' in html and '/open-drawer' in java
 assert 'id="superSearchInput"' in html and 'role="search"' in html and 'font-src \'self\'' in html
 assert '#superPage > :not(#superSharedFrame) { display:none !important; }' in outer
 for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTableActivity','NotesActivity','AppDrawerActivity'):

@@ -104,8 +104,14 @@ public class SuperAppActivity extends PageSwipeActivity {
     @Override protected void onPause() { if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
     @Override protected void onDestroy() { if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
     private final class SharedSuperClient extends android.webkit.WebViewClient {
-        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) { return true; }
-        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,String url) { return true; }
+        private boolean handleNavigation(String url, boolean mainFrame) {
+            android.net.Uri uri=android.net.Uri.parse(url);
+            if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 &&
+               "/open-drawer".equals(uri.getPath()) && uri.getQuery()==null && uri.getFragment()==null) PageTransition.openDrawer(SuperAppActivity.this);
+            return true; // All other navigation remains blocked.
+        }
+        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,android.webkit.WebResourceRequest request) { return handleNavigation(request.getUrl().toString(),request.isForMainFrame()); }
+        @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,String url) { return handleNavigation(url,true); }
         @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
             android.net.Uri uri=request.getUrl(); String path=uri.getPath();
             if("https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && path!=null &&

@@ -113,9 +113,14 @@ public class AppDrawerActivity extends PageSwipeActivity {
         dock.setHorizontalScrollBarEnabled(false); dock.setFillViewport(false); dock.setClipToPadding(false);
         android.widget.LinearLayout row=new android.widget.LinearLayout(this); row.setGravity(android.view.Gravity.CENTER_VERTICAL); row.setPadding(dp(4),0,dp(4),0); row.setClipChildren(false);
         dock.addView(row,new android.widget.FrameLayout.LayoutParams(-2,dp(64)));
-        ImageButton superButton=dockButton(R.drawable.ic_dock_star,"Super App",v->openSuper()); row.addView(superButton,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
-        ImageButton drawer=dockButton(R.drawable.ic_dock_grid,"Semua aplikasi di perangkat",v->{ EditText search=findViewById(R.id.search); search.setText(""); ((GridView)findViewById(R.id.grid)).smoothScrollToPosition(0); }); drawer.setSelected(true);
-        android.widget.LinearLayout.LayoutParams drawerParams=new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)); drawerParams.leftMargin=dp(8); row.addView(drawer,drawerParams);
+        android.widget.LinearLayout pageSwitch=new android.widget.LinearLayout(this);
+        pageSwitch.setOrientation(android.widget.LinearLayout.HORIZONTAL); pageSwitch.setPadding(dp(4),dp(4),dp(4),dp(4));
+        pageSwitch.setClipChildren(false); ui.soft(pageSwitch,ui.canvas,true,14f);
+        TextView superButton=switchButton("Super App",false,v->openSuper());
+        TextView drawer=switchButton("App Drawer",true,v->{ EditText search=findViewById(R.id.search); search.setText(""); ((GridView)findViewById(R.id.grid)).smoothScrollToPosition(0); });
+        pageSwitch.addView(superButton,new android.widget.LinearLayout.LayoutParams(0,dp(40),1));
+        pageSwitch.addView(drawer,new android.widget.LinearLayout.LayoutParams(0,dp(40),1));
+        row.addView(pageSwitch,new android.widget.LinearLayout.LayoutParams(dp(224),dp(48)));
         ImageButton settings=dockButton(R.drawable.ic_dock_settings,"Pengaturan perangkat",v->{ try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch(android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); } });
         android.widget.LinearLayout.LayoutParams settingsParams=new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)); settingsParams.leftMargin=dp(8); row.addView(settings,settingsParams);
         root.addView(dock,new android.widget.FrameLayout.LayoutParams(1,dp(64))); dock.setElevation(3*getResources().getDisplayMetrics().density);
@@ -131,6 +136,15 @@ public class AppDrawerActivity extends PageSwipeActivity {
         };
         root.getViewTreeObserver().addOnGlobalLayoutListener(position::run); root.post(position);
     }
+    private TextView switchButton(String label,boolean selected,View.OnClickListener listener) {
+        TextView button=new TextView(this); button.setText(label); button.setTextSize(12); button.setTextColor(ui.ink);
+        button.setTypeface(Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf"),Typeface.BOLD);
+        button.setGravity(android.view.Gravity.CENTER); button.setSingleLine(true); button.setOnClickListener(listener);
+        button.setContentDescription(label+(selected?", halaman aktif":"")); button.setSelected(selected);
+        if(selected) button.setBackground(new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,ui.canvas,ui.dark,false,false,10f,null,true,false));
+        return button;
+    }
+
     private android.widget.ImageButton dockButton(int icon,String label,View.OnClickListener listener) {
         android.widget.ImageButton b=new android.widget.ImageButton(this); b.setImageResource(icon); b.setColorFilter(ui.ink); b.setScaleType(ImageView.ScaleType.FIT_XY);
         b.setPadding(dp(12),dp(12),dp(12),dp(12)); b.setContentDescription(label); b.setTooltipText(label); b.setOnClickListener(listener); ui.soft(b,ui.control,false); return b;

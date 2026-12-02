@@ -44,13 +44,17 @@ Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat
 
 Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
 
+## Switch Super App / App Drawer v0.1.315
+
+Dock di bagian bawah Super App dan App Drawer memiliki dua pilihan; ketuk pilihan lain untuk berpindah, dan pilihan aktif ditandai. Pengaturan perangkat tetap tersedia terpisah di App Drawer. Preview tidak dapat membaca daftar aplikasi perangkat; daftar asli tersedia di Android. Super App masih dalam pembangunan ulang dan pencariannya belum terhubung ke hasil.
+
 ## Search bar Super App v0.1.313
 
 Tahap pertama pembangunan ulang menambahkan satu search bar cekung di header dengan font Doto dan tema terang/gelap. Ikon pencarian diperbarui menjadi dot-matrix pada v0.1.314. Preview dan Android memuat HTML, CSS, font dan token yang sama; ukuran ikon 18 CSS px, dan kontrol 48 CSS px sebelum zoom preview. Daftar masih kosong: teks dapat diketik atau dihapus, tetapi belum mencari aplikasi atau menampilkan hasil. Modul dan data tersimpan tetap ada. Di preview tombol Escape dan tab Homescreen dapat digunakan untuk kembali; di Android gunakan Back sistem. Tampilan dan keyboard Android pada perangkat fisik belum diverifikasi.
 
 ## Reset daftar Super App v0.1.312
 
-Pada v0.1.312 daftar Super App dikosongkan sebagai titik awal pembangunan ulang: header, daftar, pencarian, dock dan tombol suara saat itu tidak ditampilkan. Search bar ditambahkan kembali pada v0.1.313; elemen lain masih belum ditampilkan. Modul, urutan, favorit, pintasan, serta data yang tersimpan tidak dihapus. Modul lain dan Home tidak direset. Gunakan tombol Back Android atau geser dari tepi kanan untuk kembali; di preview gunakan Escape atau tab Homescreen. Gestur berpindah dari daftar kosong ke App Drawer sementara tidak tersedia.
+Pada v0.1.312 daftar Super App dikosongkan sebagai titik awal pembangunan ulang: header, daftar, pencarian, dock dan tombol suara saat itu tidak ditampilkan. Search bar ditambahkan kembali pada v0.1.313 dan switch Super App / App Drawer pada v0.1.315; daftar modul masih belum ditampilkan. Modul, urutan, favorit, pintasan, serta data yang tersimpan tidak dihapus. Modul lain dan Home tidak direset. Gunakan tombol Back Android atau geser dari tepi kanan untuk kembali; di preview gunakan Escape atau tab Homescreen. Gunakan switch untuk membuka App Drawer dari daftar kosong.
 
 Tampilan daftar yang dibangun ulang menggunakan `preview/super-app.html` dan `preview/super-app.css` yang sama di preview dan WebView Android; `tools/prepare_super_assets.py` menyalin aset langsung saat build. Warna terang/gelap mengikuti token tema. Aset WebView lokal dibatasi pada daftar file tersebut, tanpa JavaScript atau akses jaringan. Ini baru berlaku untuk **daftar kosong**, bukan seluruh modul; ukuran dan rendering di perangkat belum diverifikasi. Pengujian lama yang mensyaratkan tombol atau dock daftar Super App tidak berlaku selama reset; pengujian layar kosong ada di `tests/test-super-rebuild.py` dan `tests/preview-super-rebuild-browser.mjs`.
 

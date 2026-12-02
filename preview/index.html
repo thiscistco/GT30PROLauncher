@@ -1174,8 +1174,14 @@
   #superPage { padding:0 !important; overflow:hidden; background:var(--theme-light-canvas); }
   #superPage[data-theme="dark"] { background:var(--theme-dark-canvas); }
   #superPage > :not(#superSharedFrame) { display:none !important; }
-  #superSharedFrame { position:absolute; left:0; top:28px; display:block; border:0; width:100%; height:88px; }
+  #superSharedFrame { position:absolute; left:0; top:28px; display:block; border:0; width:100%; height:calc(100% - 28px); }
   .screen:has(#superPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#drawerPage,#systemPanelPreview):not([hidden]))) :is(#superDock,#appVoiceFab,#voiceReview,#voiceTranscript) { display:none !important; }
+  /* Drawer keeps settings separate from the two-page segmented dock. */
+  .screen:has(#drawerPage:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview,#previewSettings):not([hidden]))) .super-dock { left:20px; right:calc(3mm + 10px + 10mm + 8px); bottom:20px; display:flex; gap:8px; align-items:center; padding:4px; }
+  .super-dock-row { flex:none; width:224px; max-width:100%; height:48px; box-sizing:border-box; gap:0; padding:4px; border-radius:14px; background:var(--app-control); box-shadow:var(--soft-inset); }
+  .super-dock-row button { flex:1; width:auto; height:40px; padding:0 3px; border-radius:10px; box-shadow:none; font:700 12px Doto, monospace; white-space:nowrap; }
+  .super-dock-row button[aria-pressed="true"] { box-shadow:var(--soft-raised); }
+  .super-dock > #dockDeviceSettings { flex:none; }
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
@@ -1340,7 +1346,7 @@
               <div class="wallpaper" id="wallpaper"></div>
               <canvas class="amber-glow" id="amberGlow" aria-hidden="true"></canvas>
               <canvas class="path-draw" id="pathDraw" aria-label="Area menggambar jalur animasi" hidden></canvas>
-              <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App"><span class="super-dock-star" aria-hidden="true"></span></button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi"><span class="super-dock-grid" aria-hidden="true"></span></button><button id="dockDeviceSettings" type="button" aria-label="Setelan Super App" title="Setelan Super App"><span class="super-dock-settings" aria-hidden="true"></span></button></div></nav>
+              <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App">Super App</button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi">App Drawer</button></div><button id="dockDeviceSettings" type="button" aria-label="Setelan Super App" title="Setelan Super App"><span class="super-dock-settings" aria-hidden="true"></span></button></nav>
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
@@ -1739,7 +1745,10 @@
       try {
         var doc=superSharedFrame.contentDocument, start=null;
         if(!doc || !doc.location.pathname.endsWith('/super-app.html') || doc===configuredSuperDocument)return;
+        var drawerLink=doc.getElementById('openAppDrawer');
+        if(!drawerLink)return;
         configuredSuperDocument=doc;
+        drawerLink.addEventListener('click',function(event){event.preventDefault();openDrawer(true);});
         doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();goBack();}});
         doc.addEventListener('pointerdown',function(event){
           if(event.isPrimary!==false && event.clientX>=doc.documentElement.clientWidth-32)
