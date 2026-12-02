@@ -169,7 +169,17 @@ final class VoiceController {
             bg.setColor(android.graphics.Color.TRANSPARENT); bg.setCornerRadius(12*b.getResources().getDisplayMetrics().density); b.setBackground(bg);
         } else {
             AppUi ui=new AppUi(b.getContext(),false);
-            if(sharedPage(b.getContext())) new AppUi(b.getContext(),true).soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f);
+            if(sharedPage(b.getContext())) {
+                // Keep a full-size accessible touch target, but draw only the voice glyph.
+                android.graphics.drawable.GradientDrawable ring=new android.graphics.drawable.GradientDrawable();
+                ring.setColor(android.graphics.Color.TRANSPARENT); ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                ring.setStroke(Math.max(1,Math.round(2*b.getResources().getDisplayMetrics().density)),color);
+                android.graphics.drawable.StateListDrawable focus=new android.graphics.drawable.StateListDrawable();
+                focus.addState(new int[]{android.R.attr.state_focused},ring);
+                focus.addState(new int[]{},new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                b.setBackground(focus); b.setBackgroundTintList(null);
+                b.setStateListAnimator(null); b.setElevation(0f); b.setTranslationZ(0f); b.setForeground(null);
+            }
             else ui.soft(b,ui.control,false,36);
         }
         b.setSelected(mode!=VoiceCommands.OFF);
@@ -315,6 +325,23 @@ final class VoiceController {
             int full=size*3+Math.round(16*anchor.getResources().getDisplayMetrics().density);
             if(show && slot!=null) { LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams(); lp.height=full; slot.setLayoutParams(lp); }
             boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && panel.isAttachedToWindow();
+            boolean sharedFloating=sharedPage(anchor.getContext()) && "voice_fab".equals(anchor.getTag());
+            if(sharedFloating) {
+                // The check starts exactly at the voice glyph and moves upward with the panel.
+                float offset=full-size-Math.round(4*anchor.getResources().getDisplayMetrics().density);
+                float current=panel.getTranslationY();
+                if(show) {
+                    anchor.setAlpha(0f); panel.setVisibility(View.VISIBLE); panel.setScaleY(1f); panel.setAlpha(1f);
+                    panel.setTranslationY(wasVisible?current:offset);
+                    if(animate) panel.animate().translationY(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(null).start();
+                    else panel.setTranslationY(0f);
+                } else {
+                    Runnable finish=() -> { if(!Boolean.TRUE.equals(reviewPanelStates.get(panel))) { panel.setVisibility(View.GONE); panel.setTranslationY(0f); anchor.setAlpha(1f); } };
+                    if(animate && wasVisible) panel.animate().translationY(offset).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(finish).start();
+                    else finish.run();
+                }
+                continue;
+            }
             if(show) {
                 panel.setVisibility(View.VISIBLE); panel.setPivotY(full);
                 panel.setScaleY(wasVisible?scale:.2f); panel.setAlpha(wasVisible?alpha:0f);
@@ -344,6 +371,7 @@ final class VoiceController {
     }
     static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
         TextView text=transcriptView(a); text.setTag("voice_floating_transcript"); text.setElevation(8*a.getResources().getDisplayMetrics().density);
+        if(sharedPage(a)) { AppUi u=new AppUi(a); text.setTextSize(18); text.setGravity(android.view.Gravity.CENTER); text.setMinHeight(u.dp(a,76)); text.setPadding(u.dp(a,12),u.dp(a,8),u.dp(a,50),u.dp(a,8)); u.soft(text,u.control,false,38); }
         root.addView(text,new FrameLayout.LayoutParams(1,-2));
         int size=((FrameLayout.LayoutParams)button.getLayoutParams()).width;
         LinearLayout panel=reviewPanel(a,size,button); panel.setElevation(10*a.getResources().getDisplayMetrics().density);
@@ -361,7 +389,7 @@ final class VoiceController {
             if(pp.width!=panelWidth || pp.height!=panelHeight || pp.leftMargin!=panelLeft || pp.topMargin!=panelTop) {
                 pp.width=panelWidth; pp.height=panelHeight; pp.leftMargin=panelLeft; pp.topMargin=panelTop; panel.setLayoutParams(pp);
             }
-            int right=(VoiceService.mode==VoiceCommands.COMBINED ? panelLeft : bp[0]-rp[0])-gap;
+            int right=sharedPage(a) && VoiceService.mode==VoiceCommands.COMBINED ? panelLeft+panelWidth/2 : (VoiceService.mode==VoiceCommands.COMBINED ? panelLeft : bp[0]-rp[0])-gap;
             // Align visible edges, accounting for the soft drawable's shadow inset.
             // The centered homescreen control cannot satisfy symmetry without
             // collapsing the text, so clamp to keep a usable, non-overlapping box.
@@ -405,8 +433,29 @@ final class VoiceController {
         BottomSwipeActivity owner=active.get();
         for(TextView t:transcripts.keySet()) {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible);
-            t.setText(transcript.isEmpty() ? "berikan perintah" : transcript);
-            animateTranscript(t,show);
+            boolean sharedFloating=sharedPage(t.getContext()) && "voice_floating_transcript".equals(t.getTag());
+            t.setText(transcript.isEmpty() ? (sharedFloating?"Berikan Perintah":"berikan perintah") : transcript);
+            if(sharedFloating) animateSharedTranscript(t,show); else animateTranscript(t,show);
+        }
+    }
+    /** Keep the attached command field moving with the cancel button on shared pages. */
+    private static void animateSharedTranscript(TextView text,boolean show) {
+        boolean previous=Boolean.TRUE.equals(transcripts.get(text));
+        if(previous==show) return;
+        boolean visible=text.getVisibility()==View.VISIBLE; float current=text.getTranslationY();
+        transcripts.put(text,show); text.animate().cancel();
+        float offset=(2f*SHARED_VOICE_SIZE_DP+12f)*text.getResources().getDisplayMetrics().density;
+        boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
+        if(show) {
+            text.setVisibility(View.VISIBLE); text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);text.setAlpha(1f);
+            text.setTranslationY(visible?current:offset);
+            if(animate)text.animate().translationY(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(null).start();
+            else text.setTranslationY(0f);
+        } else {
+            text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            Runnable finish=() -> {if(!Boolean.TRUE.equals(transcripts.get(text))) {text.setVisibility(View.GONE);text.setTranslationY(0f);}};
+            if(animate && visible)text.animate().translationY(offset).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(finish).start();
+            else finish.run();
         }
     }
     /** Reveal toward the left from the button; close back toward the right. */

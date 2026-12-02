@@ -5,7 +5,7 @@
   var panel=document.getElementById('voiceReview'), box=document.getElementById('voiceTranscript');
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
   if(!home || !fab || !panel || !box || !status || !screen) return;
-  var active=false, control=null, textAnimation=null, panelAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0;
+  var active=false, control=null, textAnimation=null, panelAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
   var meterStream=null, meterContext=null, meterFrame=0, meterToken=0;
   var pendingTarget=null, target=null, targetInvalid=false;
   var bars=Array.prototype.slice.call(panel.querySelectorAll('.voice-review-wave i'));
@@ -50,7 +50,7 @@
     var scale=screen.offsetWidth ? s.width/screen.offsetWidth : 1;
     if(!scale) scale=1;
     var bottom=(s.bottom-f.bottom)/scale, center=(s.right-f.right+f.width/2)/scale;
-    var right=center+panel.offsetWidth/2+8;
+    var right=sharedOpen ? center : center+panel.offsetWidth/2+8;
     // For centered home control or a very narrow screen, preserve a usable box
     // instead of letting a symmetric margin consume its entire width.
     var left=Math.max(0,Math.min((s.right-f.right)/scale,Math.max(0,s.width/scale-right-38)));
@@ -71,24 +71,30 @@
   }
   function show(which){
     if(active) return;
-    var oldText=!box.hidden && textAnimation ? getComputedStyle(box) : null, ts=oldText?oldText.transform:'scaleX(0)', to=oldText?oldText.opacity:0;
-    var oldPanel=!panel.hidden && panelAnimation ? getComputedStyle(panel) : null, ps=oldPanel?oldPanel.transform:'scaleY(.2)', po=oldPanel?oldPanel.opacity:0;
-    cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null; active=true; control=which; finalText=partialText=''; panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';screen.classList.add('voice-control-open');
+    var useShared=which===fab && (!document.getElementById('superPage').hidden || !document.getElementById('drawerPage').hidden) && ['clockPage','calendarPage','weatherPage','timetablePage','notesPage','systemPanelPreview'].every(function(id){return document.getElementById(id).hidden;});
+    var oldText=!box.hidden && textAnimation ? getComputedStyle(box) : null, oldPanel=!panel.hidden && panelAnimation ? getComputedStyle(panel) : null;
+    var ts=oldText?oldText.transform:null, to=oldText?oldText.opacity:null, ps=oldPanel?oldPanel.transform:null, po=oldPanel?oldPanel.opacity:null;
+    cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null; active=true; control=which; sharedOpen=useShared;finalText=partialText=''; panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';screen.classList.add('voice-control-open');screen.classList.toggle('shared-voice-open',sharedOpen);box.placeholder=sharedOpen?'Berikan Perintah':'berikan perintah';
     target=pendingTarget; pendingTarget=null; targetInvalid=false;
     which.setAttribute('aria-expanded','true');position();
-    if(motionAllowed()) {textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});}
+    var offset=Math.max(0,panel.offsetHeight-control.offsetHeight-8);
+    if(!ts)ts=sharedOpen?'translateY('+offset+'px)':'scaleX(0)';if(to==null)to=sharedOpen?1:0;
+    if(!ps)ps=sharedOpen?'translateY('+offset+'px)':'scaleY(.2)';if(po==null)po=sharedOpen?1:0;
+    if(motionAllowed()) {textAnimation=box.animate([{transform:ts,opacity:to},{transform:sharedOpen?'translateY(0)':'scaleX(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:sharedOpen?'translateY(0)':'scaleY(1)',opacity:1}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'});}
     startRecognition();
   }
   function stopRecognition(){session++;stopMeter();listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
-    if(!active)return;var previous=control; active=false; stopRecognition();box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;screen.classList.remove('voice-control-open');
-    var tc=getComputedStyle(box), pc=getComputedStyle(panel), ts=tc.transform==='none'?'scaleX(1)':tc.transform, ps=pc.transform==='none'?'scaleY(1)':pc.transform, to=tc.opacity, po=pc.opacity;
+    if(!active)return;var previous=control, wasShared=sharedOpen; active=false; stopRecognition();box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
+    if(!wasShared)screen.classList.remove('voice-control-open');
+    var tc=getComputedStyle(box), pc=getComputedStyle(panel), ts=tc.transform==='none'?(wasShared?'translateY(0)':'scaleX(1)'):tc.transform, ps=pc.transform==='none'?(wasShared?'translateY(0)':'scaleY(1)'):pc.transform, to=tc.opacity, po=pc.opacity;
+    var offset=Math.max(0,panel.offsetHeight-previous.offsetHeight-8);
     cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null;
     if(motionAllowed() && restore){
-      textAnimation=box.animate([{transform:ts,opacity:to},{transform:'scaleX(0)',opacity:0}],{duration:320,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
-      panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:'scaleY(.2)',opacity:0}],{duration:320,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
-      var ta=textAnimation,pa=panelAnimation;ta.onfinish=function(){if(!active)box.hidden=true;if(textAnimation===ta)textAnimation=null;ta.cancel();};pa.onfinish=function(){if(!active)panel.hidden=true;if(panelAnimation===pa)panelAnimation=null;pa.cancel();};
-    } else {box.hidden=true;panel.hidden=true;}
+      textAnimation=box.animate([{transform:ts,opacity:to},{transform:wasShared?'translateY('+offset+'px)':'scaleX(0)',opacity:wasShared?1:0}],{duration:320,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
+      panelAnimation=panel.animate([{transform:ps,opacity:po},{transform:wasShared?'translateY('+offset+'px)':'scaleY(.2)',opacity:wasShared?1:0}],{duration:320,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
+      var ta=textAnimation,pa=panelAnimation;ta.onfinish=function(){if(!active)box.hidden=true;if(textAnimation===ta)textAnimation=null;ta.cancel();};pa.onfinish=function(){if(!active){panel.hidden=true;if(wasShared){screen.classList.remove('voice-control-open');screen.classList.remove('shared-voice-open');}}if(panelAnimation===pa)panelAnimation=null;pa.cancel();};
+    } else {box.hidden=true;panel.hidden=true;if(wasShared){screen.classList.remove('voice-control-open');screen.classList.remove('shared-voice-open');}}
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
     status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null; target=null; targetInvalid=false;
   }
@@ -121,6 +127,6 @@
   document.addEventListener('focusin',function(e){if(active && target && e.target!==target.el && e.target!==box && e.target!==document.getElementById('voiceApprove') && e.target!==document.getElementById('voiceCancel') && e.target!==control) targetInvalid=true;});
   box.addEventListener('input',function(){finalText=box.value;partialText='';resizeText();});window.addEventListener('resize',position);
   var pages=['drawerPage','superPage','clockPage','calendarPage','weatherPage','timetablePage','notesPage','pathDraw'].map(function(id){return document.getElementById(id);}).filter(Boolean);
-  function update(){home.hidden=pages.some(function(page){return !page.hidden;});if(active)close(false);}
+  function update(){home.hidden=pages.some(function(page){return !page.hidden;});if(active)close(false);else if(panelAnimation && sharedOpen){cancel(textAnimation);cancel(panelAnimation);textAnimation=panelAnimation=null;box.hidden=true;panel.hidden=true;screen.classList.remove('voice-control-open');screen.classList.remove('shared-voice-open');sharedOpen=false;}}
   update();if(typeof MutationObserver!=='undefined'){var observer=new MutationObserver(update);pages.forEach(function(page){observer.observe(page,{attributes:true,attributeFilter:['hidden']});});}
 })();

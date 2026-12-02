@@ -3,19 +3,27 @@ import android.view.MotionEvent;
 import android.view.View;
 /** Horizontal swipes within the page body switch the Super App / drawer pair. */
 abstract class PageSwipeActivity extends SwipeBackActivity {
-    private float x,y; private long downTime; private int pointer=-1; private boolean candidate,intercepting;
+    private float x,y; private long downTime; private int pointer=-1; private boolean candidate,intercepting,switchCandidate;
     protected abstract void switchPageBySwipe();
     protected abstract boolean isDrawerPage();
-    private boolean inPageBody(MotionEvent e) {
-        View root=findViewById(android.R.id.content);
-        if(root==null) return false;
+    private boolean hitsVoiceOverlay(View root,MotionEvent e) {
         for(String tag:new String[]{"voice_fab","voice_review_panel","voice_floating_transcript"}) {
             View overlay=root.findViewWithTag(tag);
             if(overlay!=null && overlay.isShown()) {
                 int[] pos=new int[2];overlay.getLocationOnScreen(pos);
-                if(e.getRawX()>=pos[0] && e.getRawX()<pos[0]+overlay.getWidth() && e.getRawY()>=pos[1] && e.getRawY()<pos[1]+overlay.getHeight()) return false;
+                if(e.getRawX()>=pos[0] && e.getRawX()<pos[0]+overlay.getWidth() && e.getRawY()>=pos[1] && e.getRawY()<pos[1]+overlay.getHeight()) return true;
             }
         }
+        return false;
+    }
+    private boolean inSwitch(MotionEvent e) {
+        View root=findViewById(android.R.id.content); if(root==null || hitsVoiceOverlay(root,e)) return false;
+        View shared=root.findViewWithTag("shared_page_surface"); if(shared==null || !shared.isShown()) return false;
+        int[] pos=new int[2]; shared.getLocationOnScreen(pos);
+        return PageSwitchGeometry.contains(e.getRawX()-pos[0],e.getRawY()-pos[1],shared.getWidth(),shared.getHeight(),getResources().getDisplayMetrics().density);
+    }
+    private boolean inPageBody(MotionEvent e) {
+        View root=findViewById(android.R.id.content); if(root==null || hitsVoiceOverlay(root,e)) return false;
         View shared=root.findViewWithTag("shared_page_surface");
         if(shared!=null && shared.isShown()) {
             int[] pos=new int[2]; shared.getLocationOnScreen(pos);
@@ -33,21 +41,22 @@ abstract class PageSwipeActivity extends SwipeBackActivity {
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
         int action=event.getActionMasked(); float threshold=64f*getResources().getDisplayMetrics().density;
         if(action==MotionEvent.ACTION_DOWN) {
-            x=event.getX();y=event.getY();downTime=event.getEventTime();pointer=event.getPointerId(0);intercepting=false;candidate=inPageBody(event);
+            x=event.getX();y=event.getY();downTime=event.getEventTime();pointer=event.getPointerId(0);intercepting=false;switchCandidate=inSwitch(event);candidate=switchCandidate || inPageBody(event);
         } else if(action==MotionEvent.ACTION_POINTER_DOWN) {candidate=false;}
         else if(action==MotionEvent.ACTION_MOVE && candidate && !intercepting) {
             int i=event.findPointerIndex(pointer); if(i<0 || event.getEventTime()-downTime>android.view.ViewConfiguration.getLongPressTimeout())candidate=false;
             else {
-                float dx=(x-event.getX(i))*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY(i));
+                float dx=(switchCandidate?event.getX(i)-x:x-event.getX(i))*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY(i));
+                float required=switchCandidate?18f*getResources().getDisplayMetrics().density:threshold;
                 if(dy>threshold && dy>Math.abs(dx)) candidate=false;
-                else if(dx>=threshold && dx>dy*1.5f) {
+                else if((switchCandidate?Math.abs(dx):dx)>=required && Math.abs(dx)>dy*1.5f) {
                     MotionEvent cancel=MotionEvent.obtain(event);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();intercepting=true;
                 }
             }
         }
         if(intercepting) {
             if(action==MotionEvent.ACTION_UP) {
-                float dx=(x-event.getX())*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY()); boolean ok=candidate && event.getPointerId(0)==pointer && dx>=threshold && dx>dy*1.5f;
+                float dx=(switchCandidate?event.getX()-x:x-event.getX())*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY()); float required=switchCandidate?18f*getResources().getDisplayMetrics().density:threshold; boolean ok=candidate && event.getPointerId(0)==pointer && (switchCandidate ? PageSwitchGeometry.completes(event.getX()-x,event.getY()-y,isDrawerPage(),getResources().getDisplayMetrics().density) : dx>=required && dx>dy*1.5f);
                 candidate=false;intercepting=false;pointer=-1;if(ok)switchPageBySwipe();
             } else if(action==MotionEvent.ACTION_CANCEL) { candidate=false;intercepting=false;pointer=-1; }
             return true;

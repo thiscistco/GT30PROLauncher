@@ -4,7 +4,7 @@ const m=process.env.PUPPETEER_MODULE;const {default:puppeteer}=await import(m.st
 const b=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox'],headless:true});
 try {
  const p=await b.newPage();await p.setViewport({width:1000,height:950});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
- await p.goto(pathToFileURL(resolve('preview/index.html')).href);await p.click('#tabSuper');await p.click('#openCalendarModule');
+ await p.goto(pathToFileURL(resolve('preview/index.html')).href);await p.click('#homeDate');
  const fab=await p.$('#appVoiceFab');await fab.click();
  let state=await p.evaluate(()=>{let r=s=>document.querySelector(s).getBoundingClientRect();let box=r('#voiceTranscript'),screen=r('.screen'),panel=r('#voiceReview'),fab=r('#appVoiceFab');return {hidden:document.querySelector('#voiceReview').hidden,placeholder:document.querySelector('#voiceTranscript').placeholder,left:box.left-screen.left,rightGap:screen.right-fab.right,right:box.right,panel:panel.left,fab:fab.width,buttons:['#voiceApprove','#voiceCancel'].map(s=>{let e=document.querySelector(s),r=e.getBoundingClientRect();return [r.width,r.height,getComputedStyle(e).borderRadius]})}});
  assert.equal(state.hidden,false);assert.equal(state.placeholder,'berikan perintah');assert(Math.abs(state.left-state.rightGap)<.5);assert(state.right<state.panel);for(const a of state.buttons){assert(Math.abs(a[0]-state.fab)<.5);assert(Math.abs(a[0]-a[1])<.5);assert.equal(a[2],'50%');}

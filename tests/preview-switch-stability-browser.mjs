@@ -16,7 +16,7 @@ try {
   assert(after.same,'search DOM remains mounted');assert.deepEqual(after.rect,initial.rect);assert.equal(after.shadow,initial.shadow);assert.equal(after.background,initial.background);
   assert.notEqual(await p.$eval('#appVoiceFab',e=>getComputedStyle(e).display),'none');
   await p.click('#appVoiceFab');assert(!(await p.$eval('#voiceReview',e=>e.hidden)));await p.click('#voiceCancel');await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);
-  await click('#openSettings');assert(!(await p.$eval('#systemPanelPreview',e=>e.hidden)));assert.match(await p.$eval('#systemPanelTitle',e=>e.textContent),/Setelan launcher/);await p.click('#systemPanelBack');assert(!(await p.$eval('#drawerPage',e=>e.hidden)));
+  await click('#openSettings');assert(!(await p.$eval('#systemPanelPreview',e=>e.hidden)));assert.match(await p.$eval('#systemPanelTitle',e=>e.textContent),/Pengaturan perangkat/);await p.click('#systemPanelBack');assert(!(await p.$eval('#drawerPage',e=>e.hidden)));
   await click('#openSuperApp');await p.waitForFunction(()=>!document.querySelector('#superPage').hidden);assert(await f.evaluate(()=>window.savedInput===document.querySelector('#superSearchInput')));
   assert.deepEqual(errors,[]);await p.close();
  }

@@ -117,13 +117,18 @@ public class SuperAppActivity extends PageSwipeActivity {
     @Override public void finish() { super.finish(); PageTransition.back(this); }
     @Override protected void onPause() { if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
     @Override protected void onDestroy() { if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
+    private void openCurrentSettings() {
+        if (!drawerMode) { startActivity(new android.content.Intent(this,LauncherSettingsActivity.class)); return; }
+        try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); }
+        catch (android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); }
+    }
     private final class SharedSuperClient extends android.webkit.WebViewClient {
         private boolean handleNavigation(String url, boolean mainFrame) {
             android.net.Uri uri=android.net.Uri.parse(url);
             if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && uri.getQuery()==null && uri.getFragment()==null) {
                 if("/open-drawer".equals(uri.getPath())) setPage(true,true);
                 else if("/open-super".equals(uri.getPath())) setPage(false,true);
-                else if("/open-settings".equals(uri.getPath())) startActivity(new Intent(SuperAppActivity.this,LauncherSettingsActivity.class));
+                else if("/open-settings".equals(uri.getPath())) openCurrentSettings();
             }
             return true; // All other navigation remains blocked.
         }

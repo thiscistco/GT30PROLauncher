@@ -34,8 +34,8 @@ function swipe(x1, y1, x2, y2) {
 elements.tabSuper.fire('click');
 assert.strictEqual(elements.superPage.hidden, false);
 elements.dockDeviceSettings.fire('click');
-assert.strictEqual(elements.previewSettings.hidden,false); assert.strictEqual(elements.superGrid.hidden,true);
-swipe(440, 100, 360, 100); assert.strictEqual(elements.previewSettings.hidden,true); assert.strictEqual(elements.superGrid.hidden,false);
+assert.strictEqual(elements.previewSettings.hidden,false); assert.strictEqual(elements.systemPanelPreview.hidden,false);
+swipe(440, 100, 360, 100); assert.strictEqual(elements.previewSettings.hidden,true); assert.strictEqual(elements.systemPanelPreview.hidden,true);
 assert.strictEqual(elements.superPage.hidden,false);
 swipe(440, 100, 360, 100);
 assert.strictEqual(elements.superPage.hidden, true, 'right edge goes back to home');
@@ -127,10 +127,11 @@ screen.fire('pointerdown', {isPrimary:true,button:0,pointerId:11,clientX:200,cli
 let prevented=false; screen.fire('touchmove',{touches:[{clientX:202,clientY:900}],cancelable:true,preventDefault(){prevented=true;}});
 assert(prevented,'bottom touch drag prevents page scrolling');
 doc.fire('pointercancel',{}); doc.fire('pointerup',{pointerId:11,clientX:200,clientY:500}); assert.strictEqual(elements.drawerPage.hidden,true,'cancelled bottom gesture ignored');
-// Settings uses the same left-aligned title header and restores the Super App search on return.
+// Launcher settings now have their own themed panel and return to the shared page.
 elements.tabSuper.fire('click'); elements.dockDeviceSettings.fire('click');
-assert.equal(elements.settingsTitle.hidden,false); assert.equal(elements.superStar.hidden,true); assert.equal(elements.superSearchField.hidden,true);
-elements.superBack.fire('click'); assert.equal(elements.settingsTitle.hidden,true); assert.equal(elements.superStar.hidden,false); assert.equal(elements.superSearchField.hidden,false);
+assert.equal(elements.systemPanelPreview.hidden,false); assert.equal(elements.previewSettings.hidden,false);
+assert.equal(elements.systemPanelPreview.dataset.settingsOrigin,'super');
+elements.systemPanelBack.fire('click'); assert.equal(elements.systemPanelPreview.hidden,true); assert.equal(elements.superPage.hidden,false);
 elements.dockDeviceSettings.fire('click'); elements.tabHome.fire('click'); elements.tabSuper.fire('click');
-assert.equal(elements.settingsTitle.hidden,true); assert.equal(elements.superSearchField.hidden,false);
+assert.equal(elements.systemPanelPreview.hidden,true); assert.equal(elements.previewSettings.hidden,true);
 console.log('Preview back, bottom gestures, settings header and touch cancellation tests passed');
