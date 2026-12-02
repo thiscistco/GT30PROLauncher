@@ -35,7 +35,10 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   --raised:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3;
   --switch-recessed:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466;
 }
-.super-header { box-sizing:border-box; padding:24px 20px 16px; }
+/* Grid origin is the bottom-left of the screen; one model cm is 10/70.66972
+   of its width. The iframe/WebView bottom is the content bottom. Clamp to the
+   visible viewport when the requested line falls outside a short window. */
+.super-header { box-sizing:border-box; padding: max(0px, calc(100vh - 198.104648vw - var(--control-size) / 2)) 20px 16px; }
 .search-field {
   box-sizing:border-box; display:flex; align-items:center; gap:3mm;
   height:var(--control-size); padding:0 6mm; border-radius:3.75mm;

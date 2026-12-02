@@ -20,3 +20,10 @@ kalibrasi preview, WebView, density dan ukuran sistem masing-masing berbeda.
 Periksa perangkat nyata sebelum menyatakan kedua tampilan identik. Jangan
 mengubah ukuran, posisi atau kalibrasi yang sudah disetujui hanya untuk
 menyelaraskan grid, kecuali ada permintaan baru.
+
+Titik tengah vertikal kolom pencarian Super App dan App Drawer ditempatkan pada
+garis Y = 14 cm dari bawah layar, menggunakan rasio `140 / 70.66972` terhadap
+lebar layar. Di Android acuannya bawah viewport WebView, yang dapat berbeda dari
+tepi fisik layar karena system insets. Jika viewport terlalu pendek sehingga
+garis tersebut tidak dapat dicapai tanpa memotong kolom, posisi dibatasi di
+tepi atas viewport. Pastikan kembali pada perangkat nyata.
