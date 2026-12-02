@@ -27,12 +27,14 @@ public class SuperAppActivity extends PageSwipeActivity {
     private java.util.List<AppInfo> installedApps;
     private int loadGeneration;
     private android.webkit.WebView sharedSuper;
+    private boolean animateSwitchOnResume;
     private static final String SHARED_SUPER_URL="https://super.gt30.local/super-app.html";
     @Override protected boolean supportsVoice() { return false; }
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ui=new AppUi(this,true); ui.window(this);
         sharedSuper=new android.webkit.WebView(this);
+        sharedSuper.setTag("shared_page_surface");
         sharedSuper.setBackgroundColor(ui.canvas);
         android.webkit.WebSettings settings=sharedSuper.getSettings();
         settings.setJavaScriptEnabled(false); settings.setDomStorageEnabled(false);
@@ -41,7 +43,8 @@ public class SuperAppActivity extends PageSwipeActivity {
         settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         sharedSuper.setWebViewClient(new SharedSuperClient());
         setContentView(sharedSuper);
-        sharedSuper.loadUrl(SHARED_SUPER_URL+(ui.dark?"#dark":""));
+        boolean fromDrawer=getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_DRAWER,false);
+        sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(fromDrawer));
     }
     /** Retained while the list is rebuilt; not called and no existing data is reset. */
     private void createPreviousList() {
@@ -100,7 +103,16 @@ public class SuperAppActivity extends PageSwipeActivity {
         addDock();
     }
 
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedSuper!=null) sharedSuper.onResume(); }
+    private String switchHash(boolean animate) {
+        return animate && android.animation.ValueAnimator.areAnimatorsEnabled() ? (ui.dark?"#dark-motion":"#light-motion") : (ui.dark?"#dark":"#light-idle");
+    }
+    void prepareForDrawer() {
+        if(sharedSuper!=null) sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false));
+        animateSwitchOnResume=true;
+    }
+    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); if(intent.getBooleanExtra(PageTransition.FROM_DRAWER,false)) animateSwitchOnResume=true; }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } if(sharedSuper!=null) { sharedSuper.onResume(); if(animateSwitchOnResume) { sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(true)); animateSwitchOnResume=false; } } }
+    @Override public void finish() { super.finish(); PageTransition.back(this); }
     @Override protected void onPause() { if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
     @Override protected void onDestroy() { if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
     private final class SharedSuperClient extends android.webkit.WebViewClient {

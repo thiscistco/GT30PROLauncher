@@ -15,6 +15,14 @@ abstract class PageSwipeActivity extends SwipeBackActivity {
                 if(e.getRawX()>=pos[0] && e.getRawX()<pos[0]+overlay.getWidth() && e.getRawY()>=pos[1] && e.getRawY()<pos[1]+overlay.getHeight()) return false;
             }
         }
+        View shared=root.findViewWithTag("shared_page_surface");
+        if(shared!=null && shared.isShown()) {
+            int[] pos=new int[2]; shared.getLocationOnScreen(pos);
+            float density=getResources().getDisplayMetrics().density;
+            float px=e.getRawX()-pos[0], py=e.getRawY()-pos[1];
+            // Header, dock and right-edge back gesture remain independently interactive.
+            return px>=0 && px<shared.getWidth()-32*density && py>=88*density && py<shared.getHeight()-68*density;
+        }
         View header=root.findViewWithTag("page_switch_header");
         View dock=root.findViewWithTag(this instanceof SuperAppActivity?"super_voice_dock":"drawer_voice_dock");
         if(header==null || dock==null || dock.getHeight()<=0) return false;

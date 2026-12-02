@@ -5,7 +5,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
-html, body { margin:0; width:100%; height:100%; }
+html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 .super-app-surface {
   --canvas:var(--theme-light-canvas);
   --ink:var(--theme-light-ink);
@@ -14,7 +14,7 @@ html, body { margin:0; width:100%; height:100%; }
   --raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow);
   width:100%; min-height:100%; background:var(--canvas); color:var(--ink);
 }
-.super-app-surface:target {
+.super-app-surface:target, #dark-motion:target ~ .super-app-surface {
   --canvas:var(--theme-dark-canvas);
   --ink:var(--theme-dark-ink);
   --muted:var(--theme-dark-muted);
@@ -36,11 +36,20 @@ html, body { margin:0; width:100%; height:100%; }
 }
 .search-field input::placeholder { color:var(--muted); opacity:1; }
 
-/* Two-page dock; active segment is inset, with no script or external navigation. */
+/* The surface changes instantly; only the indicator moves between positions. */
 .page-switch { position:fixed; left:20px; bottom:20px; display:flex; box-sizing:border-box;
   width:min(224px, calc(100% - 40px)); height:48px; padding:4px; border-radius:14px;
   background:var(--canvas); box-shadow:var(--inset); }
-.page-switch-item { display:flex; flex:1; min-width:0; align-items:center; justify-content:center;
-  border-radius:10px; color:var(--ink); text-decoration:none; font:700 12px Doto, monospace; }
-.page-switch-item.selected { box-shadow:var(--raised); }
+.page-switch::before { content:""; position:absolute; left:4px; top:4px;
+  width:calc((100% - 8px) / 2); height:40px; border-radius:10px;
+  background:var(--canvas); box-shadow:var(--raised); pointer-events:none; }
+.drawer-surface .page-switch::before { transform:translateX(100%); }
+.page-switch-item { position:relative; z-index:1; display:flex; flex:1; min-width:0; align-items:center; justify-content:center;
+  border-radius:10px; color:var(--ink); text-decoration:none; }
 .page-switch-item:focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+.dock-icon { width:20px; height:20px; fill:currentColor; }
+@keyframes to-super { from {transform:translateX(100%)} to {transform:translateX(0)} }
+@keyframes to-drawer { from {transform:translateX(0)} to {transform:translateX(100%)} }
+:is(#dark-motion,#light-motion):target ~ .super-app-surface .page-switch::before { animation:to-super 240ms cubic-bezier(.2,0,0,1) both; }
+:is(#dark-motion,#light-motion):target ~ .drawer-surface .page-switch::before { animation-name:to-drawer; }
+@media (prefers-reduced-motion:reduce) { :is(#dark-motion,#light-motion):target ~ .super-app-surface .page-switch::before { animation:none; } }

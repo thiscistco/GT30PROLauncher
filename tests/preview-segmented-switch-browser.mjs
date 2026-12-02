@@ -18,9 +18,9 @@ try {
    await p.mouse.click(fr.x+target.x*fr.w/target.w,fr.y+target.y*fr.w/target.w);
   }
   async function inspect(outer,active) {
-   const f=await frame(outer);await f.waitForFunction(t=>location.hash===(t==='dark'?'#dark':''),{},theme);
-   const state=await f.evaluate(()=>{let main=document.querySelector('main'),nav=document.querySelector('.page-switch'),r=nav.getBoundingClientRect();return {active:nav.querySelector('[aria-current]').textContent,visible:[...main.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.tagName),bounds:[r.left,r.top,r.right,r.bottom,innerWidth,innerHeight],color:getComputedStyle(main).backgroundColor};});
-   assert.equal(state.active,active);assert.deepEqual(state.visible,['NAV']);assert.equal(state.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');
+   const f=await frame(outer);await f.waitForFunction(t=>(t==='dark'?['#dark','#dark-motion']:['','#light-motion']).includes(location.hash),{},theme);
+   const state=await f.evaluate(()=>{let main=document.querySelector('main'),nav=document.querySelector('.page-switch'),r=nav.getBoundingClientRect();return {active:nav.querySelector('[aria-current]').getAttribute('aria-label'),visible:[...main.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.tagName),bounds:[r.left,r.top,r.right,r.bottom,innerWidth,innerHeight],color:getComputedStyle(main).backgroundColor};});
+   assert.equal(state.active,active);assert.deepEqual(state.visible,['HEADER','NAV']);assert.equal(state.color,theme==='light'?'rgb(229, 229, 229)':'rgb(41, 45, 50)');
    let [l,t,r,b,w,h]=state.bounds;assert(l>=0&&t>=0&&r<=w&&b<=h);
    assert.equal(await p.$eval('#superDock',e=>getComputedStyle(e).display),'none');assert.equal(await p.$eval('#appVoiceFab',e=>getComputedStyle(e).display),'none');
   }
@@ -37,5 +37,5 @@ try {
  // Explicit saved choices continue to override the default.
  const p=await browser.newPage();await p.emulateMediaFeatures([{name:'prefers-color-scheme',value:'dark'}]);await p.goto(root);await p.evaluate(()=>localStorage.setItem('gt30-calendar-theme','dark'));await p.reload();assert.equal(await p.$eval('#superPage',e=>e.dataset.theme),'dark');
  await p.evaluate(()=>localStorage.setItem('gt30-calendar-theme','system'));await p.reload();assert.equal(await p.$eval('#superPage',e=>e.dataset.theme),'dark');await p.evaluate(()=>localStorage.removeItem('gt30-calendar-theme'));await p.close();
- console.log('Switch-only surfaces: light default, saved themes, dark mode, navigation, back and responsive bounds OK');
+ console.log('Search and icon switch surfaces: light default, saved themes, dark mode, navigation, back and responsive bounds OK');
 } finally {await browser.close();}

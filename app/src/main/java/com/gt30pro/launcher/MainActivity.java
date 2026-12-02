@@ -68,7 +68,7 @@ public class MainActivity extends BottomSwipeActivity {
         if(action==MotionEvent.ACTION_POINTER_UP && homeIntercepting && twoTracking) {
             int a=event.findPointerIndex(firstPointer), b=event.findPointerIndex(secondPointer);
             boolean open=a>=0 && b>=0 && HomeGesture.twoFingerUp(twoX1,twoY1,twoX2,twoY2,event.getX(a),event.getY(a),event.getX(b),event.getY(b),getResources().getDisplayMetrics().density);
-            twoTracking=false; if(open) startActivity(new Intent(this,AppDrawerActivity.class)); return true;
+            twoTracking=false; if(open) { startActivity(new Intent(this,AppDrawerActivity.class)); overridePendingTransition(0,0); } return true;
         }
         if (action == MotionEvent.ACTION_MOVE && homeTracking && !homeIntercepting &&
                 HomeGesture.vertical(event.getX()-homeStartX,event.getY()-homeStartY,
@@ -705,17 +705,17 @@ public class MainActivity extends BottomSwipeActivity {
 
     private void openSuperAppFromSwipe() {
         startActivity(new Intent(this,SuperAppActivity.class));
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        overridePendingTransition(0,0);
     }
 
     private void openSuperApp() {
         startActivity(new Intent(this, SuperAppActivity.class));
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        overridePendingTransition(0,0);
     }
 
     private void openDrawer() {
         startActivity(new Intent(this, AppDrawerActivity.class));
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        overridePendingTransition(0,0);
     }
 
     private void showQuickMenu() {

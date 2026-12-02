@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess, sys, tempfile
 r=Path(__file__).resolve().parents[1]; java=(r/'app/src/main/java/com/gt30pro/launcher/SuperAppActivity.java').read_text();html=(r/'preview/super-app.html').read_text();css=(r/'preview/super-app.css').read_text();outer=(r/'preview/index.html').read_text()
 active=java[java.index('@Override protected void onCreate'):java.index('private void createPreviousList()')]
-assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+(ui.dark?"#dark":""))' in active and 'setContentView(sharedSuper)' in active
+assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(fromDrawer))' in active and 'setContentView(sharedSuper)' in active
 assert 'createPreviousList()' not in active and 'supportsVoice() { return false; }' in java
 for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowFileAccess(false)','setAllowContentAccess(false)','setAllowUniversalAccessFromFileURLs(false)','MIXED_CONTENT_NEVER_ALLOW','shouldOverrideUrlLoading','super.gt30.local','/super-app.html','/super-app.css','/theme-tokens.css','/assets/fonts/Doto.ttf','403,"Forbidden"'):
  assert x in java,x
@@ -13,15 +13,24 @@ assert 'var(--theme-light-canvas)' in css and 'var(--theme-dark-canvas)' in css 
 assert 'src="super-app.html"' in outer and "superPage.dataset.theme==='dark'?'#dark':''" in outer
 # Match the existing dot-matrix search icon exactly, not a continuous outline.
 import re
-assert re.findall(r'<circle[^>]*/>',html)==re.findall(r'<circle[^>]*/>',(r/'preview/assets/notes-search.svg').read_text())
+assert re.findall(r'<circle[^>]*/>',html[html.index('<svg class="search-icon"'):html.index('</svg>')])==re.findall(r'<circle[^>]*/>',(r/'preview/assets/notes-search.svg').read_text())
 assert 'id="openAppDrawer"' in html and 'aria-current="page"' in html and '/open-drawer' in java
-assert '<header class="super-header" hidden>' in html
+assert '<header class="super-header">' in html
 drawer=(r/'app/src/main/java/com/gt30pro/launcher/AppDrawerActivity.java').read_text()
 drawer_html=(r/'preview/drawer.html').read_text()
 drawer_active=drawer[drawer.index('@Override protected void onCreate'):drawer.index('private void createPreviousList()')]
 assert 'setContentView(sharedDrawer)' in drawer_active and 'createPreviousList()' not in drawer_active
 for x in ('supportsVoice() { return false; }','setJavaScriptEnabled(false)','setAllowFileAccess(false)','/drawer.html','/open-super','request.isForMainFrame()','403,"Forbidden"','sharedDrawer.destroy()'):
  assert x in drawer,x
+assert 'id="drawerSearchInput"' in drawer_html
+for content in (html,drawer_html):
+ for icon in ('dock-star.svg','dock-grid.svg'):
+  svg=(r/'preview/assets'/icon).read_text()
+  circles=re.findall(r'<circle[^>]*/>',svg)
+  assert all(circle in content for circle in circles),icon
+assert '@keyframes to-super' in css and '@keyframes to-drawer' in css and 'prefers-reduced-motion:reduce' in css
+assert 'installSharedSwipe' in outer and 'animatePage(' not in outer
+assert 'shared_page_surface' in (r/'app/src/main/java/com/gt30pro/launcher/PageSwipeActivity.java').read_text()
 assert 'id="openSuperApp"' in drawer_html and 'aria-current="page"' in drawer_html and '<script' not in drawer_html
 assert 'src="drawer.html"' in outer
 assert 'id="superSearchInput"' in html and 'role="search"' in html and 'font-src \'self\'' in html

@@ -29,14 +29,15 @@ public class AppDrawerActivity extends PageSwipeActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ui=new AppUi(this); ui.window(this);
-        sharedDrawer=new android.webkit.WebView(this); sharedDrawer.setBackgroundColor(ui.canvas);
+        sharedDrawer=new android.webkit.WebView(this); sharedDrawer.setTag("shared_page_surface"); sharedDrawer.setBackgroundColor(ui.canvas);
         android.webkit.WebSettings settings=sharedDrawer.getSettings();
         settings.setJavaScriptEnabled(false); settings.setDomStorageEnabled(false);
         settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false); settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         sharedDrawer.setWebViewClient(new SharedDrawerClient()); setContentView(sharedDrawer);
-        sharedDrawer.loadUrl(SHARED_DRAWER_URL+(ui.dark?"#dark":""));
+        boolean animate=getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false) && android.animation.ValueAnimator.areAnimatorsEnabled();
+        sharedDrawer.loadUrl(SHARED_DRAWER_URL+(animate ? (ui.dark?"#dark-motion":"#light-motion") : (ui.dark?"#dark":"")));
     }
     /** The previous drawer is kept for later rebuilding; no app data is removed. */
     private void createPreviousList() {
@@ -140,8 +141,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         }
     }
     @Override public void finish() {
-        boolean fromSuper=getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false);
-        super.finish(); if(fromSuper) PageTransition.back(this);
+        super.finish(); PageTransition.back(this);
     }
     void openSuper() {
         if(getIntent()!=null && getIntent().getBooleanExtra(PageTransition.FROM_SUPER,false)) finish();

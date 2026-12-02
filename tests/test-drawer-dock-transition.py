@@ -6,7 +6,8 @@ drawer=(base/'AppDrawerActivity.java').read_text(); superapp=(base/'SuperAppActi
 for token in ('header.removeViewAt(1)','R.drawable.ic_dock_grid','header.addView(searchBox','setCompoundDrawablesRelative','R.drawable.ic_sort_alpha','drawer_voice_dock','switchButton("Super App",false','switchButton("App Drawer",true','R.drawable.ic_dock_settings','button.setSelected(selected)','VoiceController.floatingTranscriptVisibleLeft(root,fab)','grid.setClipToPadding(false)','dp(90)','PageTransition.FROM_SUPER','PageTransition.openSuper(this)'):
  assert token in drawer,token
 assert 'PageTransition.openDrawer(this)' in superapp
-assert 'ValueAnimator.areAnimatorsEnabled()' in transition and 'overridePendingTransition(0,0)' in transition
+assert 'overridePendingTransition(0,0)' in transition and 'R.anim.drawer_enter' not in transition
+assert 'ValueAnimator.areAnimatorsEnabled()' in drawer and 'ValueAnimator.areAnimatorsEnabled()' in superapp
 assert 'FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP' in transition
 assert 'PageTransition.openDrawer(a)' in voice and '((AppDrawerActivity)a).openSuper()' in voice
 assert 'protected boolean supportsVoice() { return true; }' in bottom and 'if(!supportsVoice()) return false;' in bottom

@@ -1738,12 +1738,42 @@
     var superPage = document.getElementById('superPage');
     // The empty embedded surface must not start browser drag-and-drop during back swipes.
     superPage.addEventListener('dragstart',function(event){ event.preventDefault(); });
+    function installSharedSwipe(doc,mode) {
+      var start=null;
+      doc.addEventListener('pointerdown',function(e){
+        if(e.isPrimary===false){start=null;return;}
+        var edge=e.clientX>=doc.documentElement.clientWidth-32;
+        var excluded=e.target.closest && e.target.closest('.super-header,.page-switch');
+        if(edge || (!excluded && e.clientY>=88 && e.clientY<doc.documentElement.clientHeight-68))
+          start={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,edge:edge};
+      });
+      doc.addEventListener('pointerup',function(e){
+        if(!start || start.id!==e.pointerId)return;
+        var dx=e.clientX-start.x, dy=Math.abs(e.clientY-start.y), elapsed=e.timeStamp-start.time, edge=start.edge;start=null;
+        if(elapsed>500 || Math.abs(dx)<64 || Math.abs(dx)<=dy*1.5)return;
+        if(edge && dx<0){goBack();return;}
+        if(!edge && mode==='super' && dx<0)openDrawer(true);
+        else if(!edge && mode==='drawer' && dx>0)openSuperFromDrawer();
+      });
+      doc.addEventListener('pointercancel',function(){start=null;});
+    }
+    function animateSwitch(frame,page) {
+      try {
+        var win=frame.contentWindow, doc=frame.contentDocument, dark=page.dataset.theme==='dark';
+        if(!win || !doc)return;
+        var base=win.location.href.split('#')[0];
+        win.location.replace(base+(dark?'#dark':'#'));
+        // Flush the non-animated state so every visit can replay the indicator.
+        void doc.documentElement.offsetWidth;
+        win.location.replace(base+(dark?'#dark-motion':'#light-motion'));
+      } catch (ignored) { }
+    }
     var superSharedFrame=document.getElementById('superSharedFrame');
     function syncSharedSuperTheme() {
       var hash=superPage.dataset.theme==='dark'?'#dark':'';
       try {
         var frame=superSharedFrame.contentWindow;
-        if(frame && frame.location.pathname.endsWith('/super-app.html') && frame.location.hash!==hash) frame.location.hash=hash;
+        if(frame && frame.location.pathname.endsWith('/super-app.html') && frame.location.hash!==hash && frame.location.hash!==(hash?'#dark-motion':'#light-motion')) frame.location.replace(frame.location.href.split('#')[0]+(hash || '#'));
       } catch (ignored) { /* the preview server serves both pages from the same origin */ }
     }
     var configuredSuperDocument=null;
@@ -1757,15 +1787,7 @@
         configuredSuperDocument=doc;
         drawerLink.addEventListener('click',function(event){event.preventDefault();openDrawer(true);});
         doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();goBack();}});
-        doc.addEventListener('pointerdown',function(event){
-          if(event.isPrimary!==false && event.clientX>=doc.documentElement.clientWidth-32)
-            start={id:event.pointerId,x:event.clientX,y:event.clientY};
-        });
-        doc.addEventListener('pointerup',function(event){
-          if(start && start.id===event.pointerId && start.x-event.clientX>=64 && start.x-event.clientX>Math.abs(start.y-event.clientY)*1.5) goBack();
-          start=null;
-        });
-        doc.addEventListener('pointercancel',function(){start=null;});
+        installSharedSwipe(doc,'super');
       } catch (ignored) { }
     }
     superSharedFrame.addEventListener('load',configureSuperFrame);
@@ -1777,7 +1799,7 @@
     function syncSharedDrawerTheme() {
       var hash=drawerPage.dataset.theme==='dark'?'#dark':'';
       try { var frame=drawerSharedFrame.contentWindow;
-        if(frame && frame.location.pathname.endsWith('/drawer.html') && frame.location.hash!==hash) frame.location.hash=hash;
+        if(frame && frame.location.pathname.endsWith('/drawer.html') && frame.location.hash!==hash && frame.location.hash!==(hash?'#dark-motion':'#light-motion')) frame.location.replace(frame.location.href.split('#')[0]+(hash || '#'));
       } catch (ignored) { }
     }
     var configuredDrawerDocument=null;
@@ -1790,9 +1812,7 @@
         configuredDrawerDocument=doc;
         superLink.addEventListener('click',function(event){event.preventDefault();openSuperFromDrawer();});
         doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();goBack();}});
-        doc.addEventListener('pointerdown',function(event){if(event.isPrimary!==false && event.clientX>=doc.documentElement.clientWidth-32)start={id:event.pointerId,x:event.clientX,y:event.clientY};});
-        doc.addEventListener('pointerup',function(event){if(start && start.id===event.pointerId && start.x-event.clientX>=64 && start.x-event.clientX>Math.abs(start.y-event.clientY)*1.5)goBack();start=null;});
-        doc.addEventListener('pointercancel',function(){start=null;});
+        installSharedSwipe(doc,'drawer');
       } catch (ignored) { }
     }
     drawerSharedFrame.addEventListener('load',configureDrawerFrame);
@@ -1841,7 +1861,7 @@
     });
     document.getElementById('openFarmModule').addEventListener('click', function () { document.getElementById('tabFarmEditor').click(); });
     homeTab.addEventListener('click', function () { setTab(false); });
-    superTab.addEventListener('click', function () { var fromDrawer=!drawerPage.hidden; if(setTab(true) && fromDrawer) animatePage(superPage,-8); });
+    superTab.addEventListener('click', function () { var fromDrawer=!drawerPage.hidden; if(setTab(true) && fromDrawer) animateSwitch(superSharedFrame,superPage); });
     document.getElementById('superBack').addEventListener('click', function () { if (!previewSettings.hidden) closeSettings(); else { setTab(false); homeTab.focus(); } });
     function openSuperSettings() { settingsHeader(true); superGrid.hidden=true; superEmpty.hidden=true; superSort.hidden=true; previewSettings.hidden=false; document.getElementById('settingsGlow').checked=amberToggle.checked; document.getElementById('superBack').focus(); }
     document.getElementById('settingsGlow').addEventListener('change', function () { amberToggle.checked=this.checked; amberToggle.dispatchEvent(new Event('change')); });
@@ -1863,19 +1883,12 @@
     });
     function updateDockSelection(){var drawer=!drawerPage.hidden;document.getElementById('dockSuper').setAttribute('aria-pressed',String(!drawer));document.getElementById('dockDrawer').setAttribute('aria-pressed',String(drawer));var settings=document.getElementById('dockDeviceSettings'),label=drawer?'Pengaturan perangkat':'Setelan Super App';settings.setAttribute('aria-label',label);settings.setAttribute('title',label);}
     if(typeof MutationObserver!=='undefined') new MutationObserver(updateDockSelection).observe(drawerPage,{attributes:true,attributeFilter:['hidden']});
-    var pageMotion=null;
-    function animatePage(page,direction) {
-      if(pageMotion) {pageMotion.cancel();pageMotion=null;}
-      if(!window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !page.animate) return;
-      pageMotion=page.animate([{transform:'translateX('+direction+'%)',opacity:.75},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'cubic-bezier(.2,0,0,1)'});
-      var current=pageMotion;current.onfinish=function(){if(pageMotion===current)pageMotion=null;};
-    }
     function openDrawer(fromSuper) {
       if(!setTab(false)) return; drawerReturnToSuper=fromSuper===true; drawerPage.hidden = false; drawerSharedFrame.focus();
-      if(fromSuper) animatePage(drawerPage,12);
+      if(fromSuper) animateSwitch(drawerSharedFrame,drawerPage);
     }
     function openSuperFromDrawer(){
-      if(!setTab(true))return; animatePage(superPage,-8); superSharedFrame.focus();
+      if(!setTab(true))return; animateSwitch(superSharedFrame,superPage); superSharedFrame.focus();
     }
     function resetSuperGrid(){superGrid.scrollIntoView({block:'nearest'}); document.getElementById('superSearch').value=''; document.getElementById('superSearch').dispatchEvent(new Event('input'));}
     document.getElementById('dockSuper').addEventListener('click',function(){if(!drawerPage.hidden)openSuperFromDrawer();else resetSuperGrid();}); document.getElementById('superStar').addEventListener('click',resetSuperGrid);
@@ -1885,7 +1898,7 @@
     function goBack() {
       if (!document.getElementById('farmEditor').hidden) { setTab(false); homeTab.focus(); return; }
       if (!systemPanel.hidden) { systemPanel.hidden=true; if(systemReturnToDrawer){var origin=systemReturnToSuper;systemReturnToDrawer=false;systemReturnToSuper=false;openDrawer(origin);document.getElementById('dockDeviceSettings').focus();} else if(systemReturnToSuper){systemReturnToSuper=false;setTab(true);document.getElementById('dockDeviceSettings').focus();}else homeTab.focus(); return; }
-      if (!drawerPage.hidden) { drawerPage.hidden = true; if(drawerReturnToSuper){drawerReturnToSuper=false;setTab(true);animatePage(superPage,-8);superSharedFrame.focus();}else homeTab.focus(); return; }
+      if (!drawerPage.hidden) { drawerPage.hidden = true; if(drawerReturnToSuper){drawerReturnToSuper=false;setTab(true);animateSwitch(superSharedFrame,superPage);superSharedFrame.focus();}else homeTab.focus(); return; }
       if (!calendarPage.hidden) { if (window.calendarGoBack && window.calendarGoBack()) return; calendarPage.hidden = true; calendarReturn.focus(); return; }
       if (!notesPage.hidden) { if (window.notesGoBack && window.notesGoBack()) return; notesPage.hidden=true; notesOrigin.focus(); return; }
       if (!timetablePage.hidden) { if (window.timetableCloseEditor && window.timetableCloseEditor()) return; timetablePage.hidden=true; timetableOrigin.focus(); return; }
