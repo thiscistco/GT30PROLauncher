@@ -48,7 +48,12 @@
   form.addEventListener('submit',function(event) {
     event.preventDefault();
     if(zoom!==100) return;
-    var measurement=Number(input.value), target=dimension.value==='height'?163.7:75.8, next=factor*target/measurement;
+    var measurement=Number(input.value), target=dimension.value==='height'?163.7:75.8;
+    // Height now has a fixed 52px search anchor as well as a scaled physical unit.
+    // Recalibrate the whole unit from the measured, adjusted body rather than
+    // treating the shortened visual height as a simple proportional scale.
+    var currentHeight=168.35*(96/25.4)*factor-52;
+    var next=dimension.value==='height' ? (currentHeight*target/measurement+52)/(168.35*(96/25.4)) : factor*target/measurement;
     if(!Number.isFinite(measurement) || measurement<10 || measurement>500 || !Number.isFinite(next) || next<.2 || next>8) {
       status.textContent='Masukkan hasil pengukuran antara 10 dan 500 mm.';return;
     }
@@ -56,7 +61,7 @@
     var persisted=true;
     try { localStorage.setItem(key,JSON.stringify({factor:factor,dpr:dpr})); } catch (ignored) { persisted=false; }
     input.value='';
-    status.textContent=persisted ? 'Kalibrasi diterapkan dan disimpan. Ukur kembali bodi untuk memeriksa 75,8 × 163,7 mm.' : 'Kalibrasi diterapkan sementara; browser tidak dapat menyimpan pengaturan.';
+    status.textContent=persisted ? 'Kalibrasi diterapkan dan disimpan. Ukur kembali bodi; bagian atas mengikuti acuan kamera dan pencarian.' : 'Kalibrasi diterapkan sementara; browser tidak dapat menyimpan pengaturan.';
   });
   reset.addEventListener('click',function() {
     factor=initial;dpr=window.devicePixelRatio;apply();input.value='';

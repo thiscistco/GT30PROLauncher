@@ -17,15 +17,16 @@ try {
    return {body:rect(phone),screen:rect(screen),camera:rect(camera),volume:rect(volume),power:rect(power),down:getComputedStyle(down).display,trigger1:getComputedStyle(phone,'::before').content,trigger2:getComputedStyle(phone,'::after').content};
   });
   const verify=(g)=>{
-   let scale=g.body.width/bodyWidth;near(g.body.height/g.body.width,bodyHeight/bodyWidth,.0002);
-   near(g.screen.width/scale,screenWidth);near(g.screen.height/scale,screenHeight);
+   let scale=g.body.width/bodyWidth, adjustment=52-4.65*scale;
+   near(g.body.height,bodyHeight*scale-adjustment,.1);
+   near(g.screen.width/scale,screenWidth);near(g.screen.height/scale,screenHeight-adjustment/scale);
    near((g.screen.x-g.body.x)/scale,(bodyWidth-screenWidth)/2);
    near((g.screen.y-g.body.y)/scale,3);near((g.body.y+g.body.height-g.screen.y-g.screen.height)/scale,bodyHeight-3-screenHeight);
    near((g.camera.x+g.camera.width/2-g.screen.x)/g.screen.width,.5,.0001);
    near(g.camera.width/scale,3.9);near(g.camera.height/scale,3.9);
    near((g.camera.y-g.screen.y)/scale,2.7);
-   assert.equal(g.down,'none');near((g.volume.y-g.body.y)/g.body.height,.24,.001);near(g.volume.height/g.body.height,.16,.001);
-   near((g.power.y-g.body.y)/g.body.height,.45,.001);assert.notEqual(g.trigger1,'none');assert.notEqual(g.trigger2,'none');
+   assert.equal(g.down,'none');near((g.volume.y-g.body.y)/scale,39.288-adjustment/scale);near(g.volume.height/scale,26.192);
+   near((g.power.y-g.body.y)/scale,73.665-adjustment/scale);assert.notEqual(g.trigger1,'none');assert.notEqual(g.trigger2,'none');
   };
   const checkToolbar=async selector=>{
    const pos=await p.evaluate(selector=>{let d=document.querySelector(selector).getBoundingClientRect(), t=document.querySelector('#deviceToolbar'),r=t.getBoundingClientRect(),z=document.querySelector('#deviceZoomToolbar'),zr=z.getBoundingClientRect();return {bottom:d.bottom,top:r.top,display:getComputedStyle(t).display,inHeader:!!t.closest('header'),deviceTop:d.top,zoomBottom:zr.bottom,zoomDisplay:getComputedStyle(z).display,zoomInHeader:!!z.closest('header')};},selector);
@@ -45,7 +46,7 @@ try {
   await p.click('#deviceScrollRight');
   if(width===320) assert(await p.$eval('.phone-viewport',e=>e.scrollLeft>0));
   await p.click('#deviceScrollLeft');assert.equal(await p.$eval('.phone-viewport',e=>e.scrollLeft),0);
-  // Height calibration converts one physical unit; it does not stretch the body.
+  // Height calibration still uses one physical unit after the top-edge adjustment.
   assert.equal(await p.$eval('#deviceMeasureDimension',e=>e.value),'height');
   await p.type('#deviceMeasured','150');await p.click('#deviceCalibration button[type=submit]');
   let corrected=await read('.stage .phone');near(corrected.body.height,home.body.height*163.7/150,.2);verify(corrected);
@@ -57,5 +58,5 @@ try {
   await p.click('#deviceCalibrationReset');
   assert.deepEqual(errors,[]);await p.close();
  }
- console.log('Phone body, calculated display, estimated bezel/camera/buttons and preview modes at four widths OK');
+ console.log('Adjusted phone height, fixed lower edge, estimated bezel/camera/buttons and preview modes at four widths OK');
 } finally {await browser.close();}
