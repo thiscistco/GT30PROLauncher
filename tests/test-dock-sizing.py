@@ -6,7 +6,9 @@ assert 'left:calc(124px + 1mm)' in css
 assert '--screen-corner-ratio' not in css
 assert 'height:var(--control-size); padding:0 16px; border-radius:12px' in css
 assert 'height:var(--control-size); padding:0; border-radius:24px' in css
-assert 'border-radius:24px 0 0 24px' in css and 'border-radius:0 24px 24px 0' in css
+assert 'width:calc(var(--control-size) - 8px); height:calc(var(--control-size) - 8px); border-radius:50%' in css
+assert 'transform:translateX(var(--control-size))' in css
+assert '--switch-track:' in css and '--switch-rim:' in css
 assert 'width:var(--control-size); height:var(--control-size)' in css
 assert 'justify-content:center; border-radius:50%' in css
 assert 'width:76px; height:76px; border-radius:50%' in outer and 'width:40px; height:40px' in outer
