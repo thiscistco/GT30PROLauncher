@@ -1,0 +1,6 @@
+/* Android-only override, appended to the shared stylesheet by the offline
+   WebView client. The native voice button is 76dp with a bottom margin of
+   16dp plus the width-dependent shift in VoiceController.updatePosition.
+   At WebView's initial scale one CSS px corresponds to one dp. The native
+   integer pixel rounding may leave a sub-dp difference. */
+:root { --dock-bottom:calc(54px + 3.73178185vw - var(--control-size) / 2); }

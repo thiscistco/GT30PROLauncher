@@ -33,6 +33,9 @@ assert 'installSharedSwipe' in outer and 'animatePage(' not in outer
 assert '/open-settings' in java and '/open-settings' in drawer
 assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(animate))' in java
 assert 'sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(animate))' in drawer
+assert 'SharedDockStyles.open(getAssets(),path)' in java and 'SharedDockStyles.open(getAssets(),path)' in drawer
+style=(r/'app/src/main/java/com/gt30pro/launcher/SharedDockStyles.java').read_text()
+assert 'SequenceInputStream' in style and 'super-app/super-app-android.css' in style and '"/super-app.css".equals(path)' in style
 assert 'shared_page_surface' in (r/'app/src/main/java/com/gt30pro/launcher/PageSwipeActivity.java').read_text()
 assert 'id="openSuperApp"' in drawer_html and 'aria-current="page"' in drawer_html and '<script' not in drawer_html
 assert 'src="drawer.html"' not in outer
@@ -42,6 +45,6 @@ for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTable
  assert (r/'app/src/main/java/com/gt30pro/launcher'/f'{activity}.java').exists()
 with tempfile.TemporaryDirectory() as d:
  subprocess.run([sys.executable,str(r/'tools/prepare_super_assets.py'),d],check=True)
- for name in ('super-app.html','drawer.html','super-app.css','theme-tokens.css','assets/fonts/Doto.ttf'):
+ for name in ('super-app.html','drawer.html','super-app.css','super-app-android.css','theme-tokens.css','assets/fonts/Doto.ttf'):
   assert (Path(d)/'super-app'/name).read_bytes()==(r/'preview'/name).read_bytes(),name
 print('Identical shared Super App assets, offline allowlist, lifecycle and non-destructive rebuild wired')
