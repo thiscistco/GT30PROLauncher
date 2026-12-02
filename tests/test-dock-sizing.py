@@ -18,7 +18,7 @@ assert '@keyframes to-drawer { from {transform:translateX(0)} to {transform:tran
 assert '--switch-track:' in css and '--switch-rim:' in css
 assert 'width:var(--control-size); height:var(--control-size)' in css
 assert 'justify-content:center; border-radius:50%' in css
-assert 'width:76px; height:76px; border-radius:50%' in outer and 'width:calc(40px * var(--shared-icon-scale, 1))' in outer
+assert 'width:76px; height:76px; border:0; border-radius:50%' in outer and 'width:calc(40px * var(--shared-icon-scale, 1))' in outer
 assert 'c instanceof SuperAppActivity || c instanceof AppDrawerActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
 assert 'new AppUi(b.getContext(),true).soft(b,ui.control,false,SHARED_VOICE_SIZE_DP/2f)' in voice

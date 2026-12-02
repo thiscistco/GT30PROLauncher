@@ -31,3 +31,11 @@ Pada Android, posisi kamera fisik dan insets sistem belum diketahui dari
 preview. Sebagai perkiraan, search diberi jarak `9.3 / 70.66972` kali lebar
 viewport dari atas konten WebView. Ini bukan jaminan jarak dari kamera atau
 tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.
+
+Bingkai tombol suara pada kedua halaman bersama memiliki pusat yang sama
+dengan tombol, dengan diameter 2,5 mm model lebih besar (tambahan 1,25 mm
+per sisi). Di Android diameter tambahan dihitung dari lebar viewport menggunakan
+rasio `2.5 / 70.66972`, bukan ukuran fisik yang dijamin. Pada Android diameter
+tombol dihitung dari bidang yang terlihat, setelah inset bayangan, bukan batas
+area sentuh. Bingkai hanya dekoratif: tidak memperbesar area sentuh atau
+menggeser tombol/dock. Pada layar terlalu sempit, tepi bingkai dapat terpotong.

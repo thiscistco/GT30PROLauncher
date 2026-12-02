@@ -125,8 +125,37 @@ final class VoiceController {
         int margin=Math.round(16*a.getResources().getDisplayMetrics().density);
         android.widget.FrameLayout.LayoutParams params=new android.widget.FrameLayout.LayoutParams(size,size,android.view.Gravity.BOTTOM|android.view.Gravity.RIGHT);
         params.rightMargin=margin; params.bottomMargin=margin;
-        // Added last in the content frame; the drawable supplies its only shadow.
+        // A decorative, non-interactive sibling keeps the original voice hit target unchanged.
+        View frame=null;
+        if(largePage) {
+            frame=new View(a); frame.setTag("voice_frame"); frame.setClickable(false); frame.setFocusable(false);
+            frame.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            android.graphics.drawable.GradientDrawable outline=new android.graphics.drawable.GradientDrawable();
+            outline.setShape(android.graphics.drawable.GradientDrawable.OVAL); outline.setColor(android.graphics.Color.TRANSPARENT);
+            outline.setStroke(Math.max(1,Math.round(a.getResources().getDisplayMetrics().density)),new AppUi(a).dark ? 0xff74818d : 0xff89929f);
+            frame.setBackground(outline);
+        }
         content.addView(button,params);
+        if(frame!=null) {
+            final View ring=frame;
+            content.addView(ring,new FrameLayout.LayoutParams(size,size,android.view.Gravity.TOP|android.view.Gravity.LEFT));
+            Runnable positionFrame=() -> {
+                if(content.getWidth()<=0 || button.getWidth()<=0 || button.getHeight()<=0) return;
+                float inset=ClockShadowGeometry.inset(a.getResources().getDisplayMetrics().density,button.getWidth(),button.getHeight());
+                int diameter=VoiceFrameGeometry.frameDiameter(content.getWidth(),button.getWidth(),inset);
+                float x=VoiceFrameGeometry.start(button.getLeft(),button.getWidth(),diameter);
+                float y=VoiceFrameGeometry.start(button.getTop(),button.getHeight(),diameter);
+                int left=(int)Math.floor(x), top=(int)Math.floor(y);
+                FrameLayout.LayoutParams fp=(FrameLayout.LayoutParams)ring.getLayoutParams();
+                if(fp.width!=diameter || fp.height!=diameter || fp.leftMargin!=left || fp.topMargin!=top) {
+                    fp.width=diameter; fp.height=diameter; fp.leftMargin=left; fp.topMargin=top; ring.setLayoutParams(fp);
+                }
+                ring.setTranslationX(x-left); ring.setTranslationY(y-top);
+            };
+            button.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> positionFrame.run());
+            content.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> positionFrame.run());
+            content.post(positionFrame);
+        }
         if (!(a instanceof FarmEditorActivity)) attachTranscript(a,content,button);
         // Match preview CSS pixels to the actual width of the home design, across densities.
         Runnable updatePosition=() -> {
@@ -296,6 +325,12 @@ final class VoiceController {
         LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.topMargin=gap; panel.addView(no,bottom);
         panel.setVisibility(View.GONE); reviewPanels.put(panel,new WeakReference<>(anchor)); return panel;
     }
+    private static void setVoiceFrameAlpha(ImageButton anchor,float alpha) {
+        if(!sharedPage(anchor.getContext()) || !"voice_fab".equals(anchor.getTag())) return;
+        ViewGroup root=(ViewGroup)anchor.getParent();
+        View frame=root==null?null:root.findViewWithTag("voice_frame");
+        if(frame!=null) frame.setAlpha(alpha);
+    }
     private static void updateReviewPanels() {
         BottomSwipeActivity owner=reviewOwner.get();
         for(View panel:reviewPanels.keySet()) {
@@ -328,12 +363,12 @@ final class VoiceController {
                 float offset=full-size-Math.round(4*anchor.getResources().getDisplayMetrics().density);
                 float current=panel.getTranslationY();
                 if(show) {
-                    anchor.setAlpha(0f); panel.setVisibility(View.VISIBLE); panel.setScaleY(1f); panel.setAlpha(1f);
+                    anchor.setAlpha(0f); setVoiceFrameAlpha(anchor,0f); panel.setVisibility(View.VISIBLE); panel.setScaleY(1f); panel.setAlpha(1f);
                     panel.setTranslationY(wasVisible?current:offset);
                     if(animate) panel.animate().translationY(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(null).start();
                     else panel.setTranslationY(0f);
                 } else {
-                    Runnable finish=() -> { if(!Boolean.TRUE.equals(reviewPanelStates.get(panel))) { panel.setVisibility(View.GONE); panel.setTranslationY(0f); anchor.setAlpha(1f); } };
+                    Runnable finish=() -> { if(!Boolean.TRUE.equals(reviewPanelStates.get(panel))) { panel.setVisibility(View.GONE); panel.setTranslationY(0f); anchor.setAlpha(1f); setVoiceFrameAlpha(anchor,1f); } };
                     if(animate && wasVisible) panel.animate().translationY(offset).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(finish).start();
                     else finish.run();
                 }
