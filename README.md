@@ -44,6 +44,10 @@ Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat
 
 Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
 
+## Ikon switch aktif v0.1.323
+
+Hanya ikon halaman yang aktif ditampilkan di lingkaran switch, dan ikon bergerak bersama lingkaran saat berpindah. Sisi lain tetap dapat diketuk dan memiliki label aksesibilitas. Posisi kontrol tidak diubah; selisih titik tengah switch dan tombol suara bergantung pada layout preview atau Android.
+
 ## Switch bergaya kapsul v0.1.322
 
 Switch Super App/App Drawer memiliki jalur kapsul dengan tepi lembut dan indikator lingkaran yang bergeser di dalamnya, mengikuti referensi. Ikon dan area sentuh tetap 48 × 48 CSS px; ukuran, animasi, aksesibilitas, pengaturan suara, dan kalibrasi dipertahankan. Tampilan tersedia pada tema terang dan gelap, baik di preview maupun Android.
