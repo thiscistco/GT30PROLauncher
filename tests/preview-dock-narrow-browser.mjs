@@ -7,8 +7,8 @@ try {
   const g=await p.evaluate(()=>{let r=s=>document.querySelector(s).getBoundingClientRect().toJSON();let visible=[...document.querySelectorAll('.page-switch-item')].filter(e=>e.getClientRects().length);return {search:r('.search-field'),nav:r('.page-switch'),settings:r('.dock-settings'),input:r('#superSearchInput'),links:visible.map(e=>({label:e.getAttribute('aria-label'),rect:e.getBoundingClientRect().toJSON()}))};});
   for(const r of [g.search,g.nav,g.settings,g.input,...g.links.map(x=>x.rect)])assert(r.left>=0 && r.right<=width && r.top>=0 && r.bottom<=480,JSON.stringify({width,theme,mode,g}));
   assert(g.nav.right<g.settings.left);assert(g.search.height>g.input.height-.05);
-  // Preview voice uses a 76px button with a 4mm + 10px right margin.
-  const voiceLeft=width-(4*96/25.4+10)-76;
+  // Voice has the same side margin as the switch, with the gap allowed to compress.
+  const voiceLeft=width-g.nav.left-76;
   assert(g.settings.right<voiceLeft,JSON.stringify({width,settings:g.settings.right,voiceLeft}));
   await p.close();
  }

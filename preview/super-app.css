@@ -7,11 +7,11 @@
 }
 html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 :root { --control-size:15mm; --switch-inset-size:1.5mm; --switch-dot-size:3.6mm;
-  /* Preview voice: 76px high, bottom offset 4mm + 10px. */
-  --dock-bottom:calc(4mm + 10px + (76px - var(--control-size)) / 2);
-  --voice-margin:calc(4mm + 10px);
+  /* The shared controls have equal outer side margins and aligned centers. */
+  --dock-bottom:min(calc(4mm + 10px + (76px - var(--control-size)) / 2), max(0px, calc((100vw - 3 * var(--control-size) - 76px - 2px) / 2)));
+  --voice-margin:var(--dock-bottom);
   /* Preserve the existing gap when possible, but prevent overlapping voice on narrow screens. */
-  --dock-gap:clamp(1mm, calc(100vw - var(--voice-margin) - 76px - var(--dock-bottom) - 3 * var(--control-size) - 2px), calc(8px + 1mm)); }
+  --dock-gap:clamp(0px, calc(100vw - var(--voice-margin) - 76px - var(--dock-bottom) - 3 * var(--control-size) - 2px), calc(8px + 1mm)); }
 .super-app-surface {
   --canvas:var(--theme-light-canvas);
   --ink:var(--theme-light-ink);

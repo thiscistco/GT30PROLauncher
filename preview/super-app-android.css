@@ -2,5 +2,6 @@
    WebView client. The native voice button is 76dp with a bottom margin of
    16dp plus the width-dependent shift in VoiceController.updatePosition.
    At WebView's initial scale one CSS px corresponds to one dp. The native
-   integer pixel rounding may leave a sub-dp difference. */
-:root { --dock-bottom:calc(54px + 3.73178185vw - var(--control-size) / 2); --voice-margin:calc(16px + 3.73178185vw); }
+   integer pixel rounding may leave a sub-dp difference. On narrow screens
+   the shared margins compress together to prevent overlapping touch targets. */
+:root { --dock-bottom:min(calc(54px + 3.73178185vw - var(--control-size) / 2), max(0px, calc((100vw - 3 * var(--control-size) - 76px - 2px) / 2))); --voice-margin:var(--dock-bottom); }

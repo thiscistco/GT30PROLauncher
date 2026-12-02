@@ -129,7 +129,9 @@ final class VoiceController {
             float cssPixel=(content.getWidth()/70.9f)*25.4f/96f;
             int shifted=margin+Math.round(10f*cssPixel);
             android.widget.FrameLayout.LayoutParams p=(android.widget.FrameLayout.LayoutParams)button.getLayoutParams();
-            if(p.rightMargin!=shifted || p.bottomMargin!=shifted) { p.rightMargin=shifted; p.bottomMargin=shifted; button.setLayoutParams(p); }
+            int right=largePage ? PageSwitchGeometry.voiceRight(content.getWidth(),a.getResources().getDisplayMetrics().density) : shifted;
+            int bottom=largePage ? PageSwitchGeometry.voiceBottom(content.getWidth(),a.getResources().getDisplayMetrics().density) : shifted;
+            if(p.rightMargin!=right || p.bottomMargin!=bottom) { p.rightMargin=right; p.bottomMargin=bottom; button.setLayoutParams(p); }
         };
         content.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { if(r-l!=oright-ol) updatePosition.run(); });
         content.post(updatePosition);

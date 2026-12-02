@@ -3,7 +3,7 @@ from pathlib import Path
 r=Path(__file__).resolve().parents[1]
 css=(r/'preview/super-app.css').read_text();outer=(r/'preview/index.html').read_text();voice=(r/'app/src/main/java/com/gt30pro/launcher/VoiceController.java').read_text();preview=(r/'preview/voice-preview.js').read_text()
 assert 'left:var(--dock-bottom); bottom:var(--dock-bottom)' in css
-assert '--dock-gap:clamp(1mm,' in css
+assert '--dock-gap:clamp(0px,' in css
 assert 'gap:var(--dock-gap)' in css
 assert '--switch-recessed:' in css and '5px 6px 10px' in css
 assert '--screen-corner-ratio' not in css
