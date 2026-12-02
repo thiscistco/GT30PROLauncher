@@ -103,7 +103,7 @@
   /* User measured the previous 75.8mm body as 50mm wide on their display.
      This unit converts nominal physical mm to the corresponding browser length;
      it is not a responsive shrink-to-fit transform. */
-  :root { --device-mm: calc(1mm * 1.516); --preview-zoom: 1; }
+  :root { --device-mm: calc(1mm * 1.516); --preview-zoom: .5; }
   /* ===== Dimensi perangkat dalam mm yang dikalibrasi ===== */
   .phone-col {
     display: flex;
@@ -1325,10 +1325,10 @@
       <div class="phone-col" id="phone-col">
         <div class="device-zoom" id="deviceZoomToolbar" role="group" aria-label="Zoom preview ponsel">
           <button type="button" id="deviceZoomOut" aria-label="Perkecil preview">−</button>
-          <output id="deviceZoomValue" aria-live="polite" aria-label="Tingkat zoom">100%</output>
+          <output id="deviceZoomValue" aria-live="polite" aria-label="Tingkat zoom">50%</output>
           <button type="button" id="deviceZoomIn" aria-label="Perbesar preview">+</button>
           <button type="button" id="deviceZoomReset">Ukuran asli · 100%</button>
-          <p id="deviceZoomNotice" hidden>Kembali ke 100% untuk mengukur atau mengubah kalibrasi.</p>
+          <p id="deviceZoomNotice">Kembali ke 100% untuk mengukur atau mengubah kalibrasi.</p>
         </div>
         <div class="phone-viewport" tabindex="0" aria-label="Area ponsel; geser mendatar jika tidak muat">
         <div class="phone-row">

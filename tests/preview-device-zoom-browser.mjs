@@ -10,7 +10,13 @@ try {
   await p.evaluate(()=>localStorage.setItem('gt30-preview-device-calibration-v1',JSON.stringify({factor:1.4,dpr:devicePixelRatio})));
   await p.reload({waitUntil:'load'});
   const measure=selector=>p.$eval(selector,e=>{let r=e.getBoundingClientRect();return [r.width,r.height];});
-  const home=await measure('.stage .phone'), ruler=await measure('.ruler');
+  const half=await measure('.stage .phone'), ruler=await measure('.ruler');
+  assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'50%');assert(await p.$eval('#deviceMeasured',e=>e.disabled));
+  assert(await p.$eval('#deviceZoomOut',e=>e.disabled));
+  await p.click('#tabSuper');near((await measure('.stage .phone'))[0],half[0]);assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'50%');
+  await p.click('#tabFarmEditor');near((await measure('.farm-phone'))[0],half[0]);near((await measure('.farm-phone'))[1],half[1]);assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'50%');
+  await p.click('#tabHome');await p.click('#deviceZoomReset');
+  const home=await measure('.stage .phone');near(half[0],home[0]*.5);near(half[1],home[1]*.5);
   assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'100%');
   await p.click('#deviceZoomIn');assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'125%');
   let scaled=await measure('.stage .phone');near(scaled[0],home[0]*1.25);near(scaled[1],home[1]*1.25);
@@ -32,7 +38,7 @@ try {
   assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'200%');assert(await p.$eval('#deviceZoomIn',e=>e.disabled));
   if(width===320) {assert(await p.$eval('.phone-viewport',e=>e.scrollWidth>e.clientWidth));await p.click('#deviceScrollRight');assert(await p.$eval('.phone-viewport',e=>e.scrollLeft>0));}
   assert.equal((await p.evaluate(()=>JSON.parse(localStorage.getItem('gt30-preview-device-calibration-v1')))).factor,1.4);
-  await p.reload({waitUntil:'load'});assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'100%');near((await measure('.stage .phone'))[0],home[0]);
+  await p.reload({waitUntil:'load'});assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'50%');near((await measure('.stage .phone'))[0],half[0]);assert.equal((await p.evaluate(()=>JSON.parse(localStorage.getItem('gt30-preview-device-calibration-v1')))).factor,1.4);
   await p.evaluate(()=>localStorage.removeItem('gt30-preview-device-calibration-v1'));assert.deepEqual(errors,[]);await p.close();
  }
  console.log('Preview zoom 50–200%, shared modes, scroll, 100% calibration isolation and reset OK');

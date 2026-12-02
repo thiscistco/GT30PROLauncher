@@ -10,6 +10,7 @@ try {
   const p=await browser.newPage(); await p.setViewport({width,height:1000});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
+  assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'50%');await p.click('#deviceZoomReset');
   const read=selector=>p.$eval(selector,phone=>{
    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};
    const screen=phone.querySelector('.screen'),camera=screen.querySelector('.punch-hole'),volume=phone.querySelector('.vol-up'),down=phone.querySelector('.vol-down'),power=phone.querySelector('.power');
@@ -48,7 +49,7 @@ try {
   assert.equal(await p.$eval('#deviceMeasureDimension',e=>e.value),'height');
   await p.type('#deviceMeasured','150');await p.click('#deviceCalibration button[type=submit]');
   let corrected=await read('.stage .phone');near(corrected.body.height,home.body.height*163.7/150,.2);verify(corrected);
-  await p.reload({waitUntil:'load'});near((await read('.stage .phone')).body.width,corrected.body.width,.1);
+  await p.reload({waitUntil:'load'});assert.equal(await p.$eval('#deviceZoomValue',e=>e.textContent),'50%');await p.click('#deviceZoomReset');near((await read('.stage .phone')).body.width,corrected.body.width,.1);
   await p.click('#deviceCalibrationReset');near((await read('.stage .phone')).body.width,home.body.width,.1);
   await p.select('#deviceMeasureDimension','width');assert.match(await p.$eval('#deviceMeasuredLabel',e=>e.textContent),/Lebar/);
   await p.type('#deviceMeasured','70');await p.click('#deviceCalibration button[type=submit]');

@@ -24,7 +24,8 @@
   apply();
   // Zoom is deliberately separate from physical calibration and is not saved.
   // Only 100% can be used for a real-size measurement.
-  var zoom=100, zoomSupported=typeof CSS!=='undefined' && CSS.supports('zoom','1');
+  var zoomSupported=typeof CSS!=='undefined' && CSS.supports('zoom','1');
+  var zoom=zoomSupported ? 50 : 100;
   var calibrate=form.querySelector('button[type="submit"]');
   function updateZoom() {
     document.documentElement.style.setProperty('--preview-zoom',String(zoom/100));
