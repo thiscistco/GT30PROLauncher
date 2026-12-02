@@ -9,11 +9,15 @@ for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowF
  assert x in java,x
 assert 'SharedSuperClient' in java and 'onDestroy()' in java and 'sharedSuper.destroy()' in java
 assert "default-src 'none'" in html and '<main class="super-app-surface"' in html and '<script' not in html
+assert 'preview-grid' not in html and 'preview-grid' not in css
 assert 'var(--theme-light-canvas)' in css and 'var(--theme-dark-canvas)' in css and ':target' in css
 assert 'src="super-app.html"' in outer and 'setSharedMode' in outer
-# Match the existing dot-matrix search icon exactly, not a continuous outline.
+# Shared pages use a rounded search glyph and Nunito; the legacy drawer remains unchanged.
 import re
-assert re.findall(r'<circle[^>]*/>',html[html.index('<svg class="search-icon"'):html.index('</svg>')])==re.findall(r'<circle[^>]*/>',(r/'preview/assets/notes-search.svg').read_text())
+search=html[html.index('<svg class="search-icon"'):html.index('</svg>')]
+assert '<circle' in search and '<path' in search and 'stroke-linecap:round' in css
+assert 'assets/fonts/Nunito.ttf' in css and 'Nunito' in css
+assert '/assets/fonts/Nunito.ttf' in java
 assert 'id="openAppDrawer"' in html and 'aria-current="page"' in html and '/open-drawer' in java
 assert '<header class="super-header">' in html
 drawer=(r/'app/src/main/java/com/gt30pro/launcher/AppDrawerActivity.java').read_text()
@@ -23,11 +27,11 @@ assert 'setContentView(sharedDrawer)' in drawer_active and 'createPreviousList()
 for x in ('supportsVoice() { return true; }','setJavaScriptEnabled(false)','setAllowFileAccess(false)','/super-app.html','/open-super','request.isForMainFrame()','403,"Forbidden"','sharedDrawer.destroy()'):
  assert x in drawer,x
 assert 'id="drawerSearchInput"' in drawer_html
-for content in (html,drawer_html):
- for icon in ('dock-star.svg','dock-grid.svg'):
-  svg=(r/'preview/assets'/icon).read_text()
-  circles=re.findall(r'<circle[^>]*/>',svg)
-  assert all(circle in content for circle in circles),icon
+for name in ('rounded-grid','rounded-star','rounded-settings'): assert 'data-icon="'+name+'"' in html
+for icon in ('dock-star.svg','dock-grid.svg'):
+ svg=(r/'preview/assets'/icon).read_text()
+ assert all(circle in drawer_html for circle in re.findall(r'<circle[^>]*/>',svg)),icon
+assert '/assets/fonts/Nunito.ttf' in drawer
 assert '@keyframes to-super' in css and '@keyframes to-drawer' in css and 'prefers-reduced-motion:reduce' in css
 assert 'installSharedSwipe' in outer and 'animatePage(' not in outer
 assert '/open-settings' in java and '/open-settings' in drawer
@@ -45,6 +49,6 @@ for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTable
  assert (r/'app/src/main/java/com/gt30pro/launcher'/f'{activity}.java').exists()
 with tempfile.TemporaryDirectory() as d:
  subprocess.run([sys.executable,str(r/'tools/prepare_super_assets.py'),d],check=True)
- for name in ('super-app.html','drawer.html','super-app.css','super-app-android.css','theme-tokens.css','assets/fonts/Doto.ttf'):
+ for name in ('super-app.html','drawer.html','super-app.css','super-app-android.css','theme-tokens.css','assets/fonts/Doto.ttf','assets/fonts/Nunito.ttf'):
   assert (Path(d)/'super-app'/name).read_bytes()==(r/'preview'/name).read_bytes(),name
 print('Identical shared Super App assets, offline allowlist, lifecycle and non-destructive rebuild wired')

@@ -32,17 +32,21 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 ## Proporsi perangkat pada preview
 
-Ukuran bodi GT 30 Pro (X6873) adalah 75,8 × 163,7 × 7,99 mm dan diagonal layar 6,78 inci menurut [Infinix](https://www.infinixmobility.com/specs/gt-30-pro). Resolusi layar 1224 × 2720 piksel tercantum pada [spesifikasi 91mobiles](https://www.91mobiles.com/infinix-gt-30-pro-price-in-india). Dengan menganggap ukuran diagonal adalah persegi panjang ideal, area layar dihitung sekitar **70,670 × 157,044 mm**; sudut membulat mengurangi area aktual. Preview memakai proporsi ini pada Home, Super App, dan Game.
+Ukuran bodi GT 30 Pro (X6873) adalah 75,8 × 163,7 × 7,99 mm dan diagonal layar 6,78 inci menurut [Infinix](https://www.infinixmobility.com/specs/gt-30-pro). Resolusi layar 1224 × 2720 piksel tercantum pada [spesifikasi 91mobiles](https://www.91mobiles.com/infinix-gt-30-pro-price-in-india). Dengan menganggap ukuran diagonal adalah persegi panjang ideal, area layar dihitung sekitar **70,670 × 157,044 mm**; sudut membulat mengurangi area aktual. Ini adalah dasar estimasi; tinggi visual preview kini mengikuti kalibrasi posisi kamera dan search bar yang disetujui pengguna.
 
 Sisi kanan memiliki satu rocker volume di atas tombol daya dan dua area GT Trigger yang rata dengan bodi, sesuai [foto dan uraian FoneArena](https://www.fonearena.com/blog/457383/infinix-gt-30-pro-review.html). Bezel bawah digambarkan sedikit lebih tebal. **Ketebalan bezel per sisi, radius sudut, diameter dan posisi punch-hole, serta dimensi/posisi tombol dan trigger belum dipublikasikan secara presisi di sumber tersebut**: nilai di preview hanyalah perkiraan, bukan pengukuran perangkat. Bezel samping didapat dari asumsi layar di tengah; bezel atas/bawah dibagi secara perkiraan.
 
 Pengguna mengukur bodi preview sebelumnya selebar **50 mm** dan tinggi **108,5 mm**. Kalibrasi awal mengonversi ukuran dari lebar yang diukur tersebut agar lebar target bodi 75,8 mm; tinggi memakai ukuran spesifikasi 163,7 mm dan bukan pengukuran terpisah. Hasil hanya merupakan perkiraan sampai diukur ulang (tinggi dari pengukuran awal tersebut diproyeksikan sekitar 164,5 mm). Bodi tidak dikecilkan agar muat: area dapat digeser mendatar pada layar sempit.
 
-Browser tidak dapat mengetahui ukuran fisik layar. Toolbar di bawah ponsel dapat mengkalibrasi berdasarkan **tinggi atau lebar** bodi yang sedang tampil. Pilih dimensi, ukur ulang dengan penggaris dalam mm, dan tekan **Kalibrasi**; satu ukuran digunakan untuk mengkalibrasi seluruh bodi tanpa meregangkan salah satu sisi; hasil disimpan secara lokal di browser. Ukur ulang saat berganti layar, perangkat, orientasi atau zoom. Penggaris di bawah mengikuti kalibrasi yang sama; ukur ulang untuk memastikan hasilnya pada layar tersebut. Kalibrasi ini menyangkut bodi dan elemen fisik mockup, bukan ukuran seluruh isi launcher atau jaminan tampilan Android identik. Perangkat fisik harus diperiksa untuk memastikan hasil.
+Browser tidak dapat mengetahui ukuran fisik layar. Kalibrasi preview yang telah disetujui dipertahankan; tinggi visual perangkat telah disesuaikan agar pusat kamera sejajar tepi atas search bar, dengan bagian bawah tetap. Penggaris dan grid hanya ada di preview. Posisi dapat dibandingkan dengan Android menggunakan [acuan grid](docs/grid-preview.md), tetapi hasilnya bukan jaminan ukuran fisik sama pada perangkat.
 
 ## Zoom preview ponsel
 
-Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil seluruh mockup (50–200%, langkah 25%) pada Home, Super App, dan Game. **Ukuran asli · 100%** kembali ke kalibrasi fisik yang tersimpan. Zoom hanya berlaku untuk sesi preview dan tidak mengubah kalibrasi, penggaris, atau APK. Ukur atau ubah kalibrasi hanya pada 100%; kontrol kalibrasi dinonaktifkan pada tingkat zoom lain. Pengaturan zoom browser atau perpindahan layar tetap dapat memerlukan kalibrasi ulang.
+Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau memperkecil perangkat, penggaris dan grid pada rentang **25–200%**, langkah 25%. Zoom tidak mengubah kalibrasi yang tersimpan atau tampilan Android. Bila tidak muat, area perangkat dapat digeser mendatar.
+
+## Gaya Super App dan App Drawer
+
+Pada kedua halaman bersama, ikon menggunakan garis membulat dan teks memakai Nunito. Kontrol suara di kedua halaman memakai gaya yang sama. Bagian launcher lain tetap menggunakan gaya sebelumnya. Nunito disertakan secara offline dengan lisensi SIL Open Font License.
 
 ## Posisi awal switch v0.1.328
 

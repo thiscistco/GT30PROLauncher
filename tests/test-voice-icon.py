@@ -27,10 +27,11 @@ assert [(float(c.get('cx')),float(c.get('cy'))) for c in circles]==generator.poi
 assert all(float(c.get('r'))==.36 for c in circles)
 java=root/'app/src/main/java/com/gt30pro/launcher'
 ctl=(java/'VoiceController.java').read_text(); service=(java/'VoiceService.java').read_text()
-assert 'b.setImageDrawable(new VoiceWaveDrawable(a))' in ctl
+assert 'b.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a)))' in ctl
+assert 'R.drawable.ic_voice_review_save_rounded' in ctl and 'R.drawable.ic_voice_review_cancel_rounded' in ctl
 wave=(java/'VoiceWaveDrawable.java').read_text()
 assert 'ValueAnimator.areAnimatorsEnabled()' in wave
-assert 'VoiceWaveLogic.heights' in wave and 'canvas.drawCircle' in wave
+assert 'VoiceWaveLogic.heights' in wave and 'canvas.drawCircle' in wave and 'canvas.drawRoundRect' in wave
 assert 'public void onRmsChanged(float rms)' in service
 assert 'VoiceController.voiceLevel(rms)' in service
 assert 'handler.postDelayed(resetRms,350)' in service

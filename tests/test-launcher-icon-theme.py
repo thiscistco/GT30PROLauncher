@@ -9,12 +9,20 @@ root=Path(__file__).resolve().parents[1]
 ns='{http://schemas.android.com/apk/res/android}'
 for icon in (root/'app/src/main/res/drawable').glob('ic_*.xml'):
     vector=ET.parse(icon).getroot()
+    if icon.name in ('ic_voice_review_save_rounded.xml','ic_voice_review_cancel_rounded.xml'):
+        assert vector.get(ns+'viewportWidth')=='24' and vector.get(ns+'viewportHeight')=='24'
+        assert all(p.get(ns+'strokeLineCap')=='round' for p in vector.findall('path'))
+        continue
     assert vector.get(ns+'viewportWidth')=='13' and vector.get(ns+'viewportHeight')=='13',icon
     assert vector.get(ns+'width')==vector.get(ns+'height'),icon
     paths=vector.findall('path'); assert paths and all(re.search(r'a(?:0?\.\d+),(?:0?\.\d+)',p.get(ns+'pathData','')) for p in paths),icon
     assert all(p.get(ns+'strokeColor') is None for p in paths),icon
 for icon in (root/'preview/assets').glob('*.svg'):
-    svg=ET.parse(icon).getroot(); assert svg.get('viewBox')=='0 0 13 13',icon
+    svg=ET.parse(icon).getroot()
+    if icon.name in ('voice-rounded.svg','voice-review-save-rounded.svg','voice-review-cancel-rounded.svg'):
+        assert svg.get('stroke-linecap')=='round' and svg.get('fill')=='none'
+        continue
+    assert svg.get('viewBox')=='0 0 13 13',icon
     circles=list(svg); assert len(circles)>0 and all(c.tag.endswith('circle') for c in circles),icon
 assert (root/'preview/assets/module-farm.svg').read_bytes()==(root/'preview/assets/editor-game.svg').read_bytes()
 for file,icon in [('NoteReminders.java','ic_module_notes'),('CalendarReminderReceiver.java','ic_module_calendar'),('ClockAlertReceiver.java','ic_clock_alarm'),('VoiceService.java','ic_voice_mic')]:
@@ -27,4 +35,4 @@ for folder,size in [('mipmap-xxxhdpi',192),('mipmap-xxhdpi',144)]:
         if size!=192: expected=expected.resize((size,size),Image.Resampling.LANCZOS)
         actual=Image.open(root/'app/src/main/res'/folder/(name+'.png')).convert('RGBA')
         assert actual.size==(size,size) and not ImageChops.difference(actual,expected).getbbox(),name
-print('Dot-matrix theme across native and preview icons, matching game shortcut, notification icons and launcher identity OK')
+print('Dot-matrix icons retained outside shared pages; rounded shared voice icons, matching game shortcut, notification icons and launcher identity OK')

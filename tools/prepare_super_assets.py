@@ -12,3 +12,7 @@ for name in ('super-app.html','drawer.html','super-app.css','super-app-android.c
 font=out/'assets/fonts/Doto.ttf'
 font.parent.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(root/'preview/assets/fonts/Doto.ttf',font)
+
+# The shared page font is served from the same offline origin as the HTML.
+nunito=out/'assets/fonts/Nunito.ttf'
+shutil.copyfile(root/'preview/assets/fonts/Nunito.ttf',nunito)

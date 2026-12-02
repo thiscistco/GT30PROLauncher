@@ -179,6 +179,7 @@
   .path-code[hidden] { display: none; }
   .path-code textarea { width: 100%; min-height: 160px; resize: vertical; padding: 10px; border: 1px solid #856a48; border-radius: 8px; background: #0e1115; color: #f5e1c4; font: 600 12px/1.5 'Doto', monospace; }
   @media (prefers-reduced-motion: reduce) { .amber-glow { display: none; } }
+  @font-face { font-family: 'Nunito'; src:url('assets/fonts/Nunito.ttf') format('truetype'); font-weight:100 900; font-display:swap; }
   @font-face {
     font-family: 'Doto';
     src: url('assets/fonts/Doto.ttf?v=1') format('truetype');
@@ -1206,7 +1207,13 @@
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button):active { box-shadow:inset 4px 4px 9px #0d275029, inset -4px -4px 9px #ffffffb3; }
   .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) :is(.app-voice-fab,.voice-review button):active { box-shadow:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466; }
   #appVoiceFab:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-  .screen.shared-voice-open .voice-review-text { min-height:76px; border-radius:38px; padding:25px 50px 25px 12px; text-align:center; font:700 18px/26px Doto,monospace; }
+  .voice-shared-icon { display:none; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-standard-icon { display:none; }
+  .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview):not([hidden]))) .voice-shared-icon { display:block; }
+  .screen.shared-voice-open .voice-review-wave i { mask-image:url('assets/voice-rounded.svg'); -webkit-mask-image:url('assets/voice-rounded.svg'); }
+  .screen.shared-voice-open .voice-review-save { mask-image:url('assets/voice-review-save-rounded.svg'); -webkit-mask-image:url('assets/voice-review-save-rounded.svg'); }
+  .screen.shared-voice-open .voice-review-cancel { mask-image:url('assets/voice-review-cancel-rounded.svg'); -webkit-mask-image:url('assets/voice-review-cancel-rounded.svg'); }
+  .screen.shared-voice-open .voice-review-text { min-height:76px; border-radius:38px; padding:25px 50px 25px 12px; text-align:center; font:700 18px/26px Nunito,sans-serif; }
   /* Preview settings follow the originating shared page, not the system panel palette. */
   .system-panel-preview[data-settings-theme="light"] { --app-text:var(--theme-light-ink); --app-border:var(--theme-light-border); --app-control:var(--theme-light-card); --app-selected:#9f3d12; --app-selected-text:#fff; --app-accent:#9f3d12; background:var(--theme-light-canvas); color:var(--theme-light-ink); }
   .system-panel-preview[data-settings-theme="dark"] { --app-text:var(--theme-dark-ink); --app-border:var(--theme-dark-border); --app-control:var(--theme-dark-card); --app-selected:#ffb000; --app-selected-text:#1c1200; --app-accent:#ffb000; background:var(--theme-dark-canvas); color:var(--theme-dark-ink); }
@@ -1355,7 +1362,7 @@
                 <div class="voice-review-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                 <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
               </div>
-              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img src="assets/voice-command.svg?v=3" alt=""></button>
+              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img class="voice-standard-icon" src="assets/voice-command.svg?v=3" alt=""><img class="voice-shared-icon" src="assets/voice-rounded.svg" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>
               <button class="home-voice" id="homeVoice" type="button" aria-controls="voiceReview" aria-label="Suara preview. Ketuk atau tahan" aria-describedby="voicePreviewStatus" title="Suara preview"><span class="home-voice-icon" aria-hidden="true"><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span></span></button>
               <div class="clock-led" id="clockLed" role="button" tabindex="0" aria-label="Buka Jam Dunia di Super App">
