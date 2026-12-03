@@ -32,8 +32,10 @@ preview. Sebagai perkiraan, search diberi jarak `9.3 / 70.66972` kali lebar
 viewport dari atas konten WebView. Ini bukan jaminan jarak dari kamera atau
 tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.
 
-Tombol suara dan silang cembung tanpa underlay cekung. Jarak sisi panel teks ke
-bidang tombol sama dengan jarak tepi atas panel teks ke centang: biasanya 12 px
-di preview dan sekitar 12 dp di Android. Pada tepi kiri atau saat panel membuka
-ke bawah, jaraknya dicerminkan; dekat tepi layar margin dapat mengecil. Perbedaan rendering preview
-dan Android, khususnya bayangan serta inset sistem, tetap perlu diuji perangkat.
+Panel teks suara berjarak 5 mm model grid dari sisi kiri dan kanan viewport.
+Jika tombol suara berada dekat tepi bawah, jarak bingkai ke bawah viewport juga
+5 mm model; pada tepi lain panel tetap mengikuti tombol. Baris kontrol tetap
+simetris dalam bingkai dan dapat menyusut bila ruang tidak cukup. Di dialog,
+viewport yang tersedia adalah area dialog, bukan seluruh layar. Keyboard,
+inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
+Tombol suara dan silang tetap cembung tanpa underlay cekung.

@@ -3,13 +3,17 @@ public final class VoiceReviewLayoutTest {
   public static void main(String[] args) {
     for(float density:new float[]{.75f,1f,1.25f,2f,2.75f,3f})for(float scale:new float[]{.8f,1f,1.1f})for(int dpWidth:new int[]{180,320,360,600}) {
       int w=Math.round(dpWidth*density),h=Math.round(760*density),anchor=Math.round(76*density*scale),gap=Math.max(1,Math.round(4*density*scale));
-      int size=Math.max(1,Math.min(anchor,(w-4*gap)/3)),pw=3*size+4*gap,ph=size+2*gap;
+      int margin=Math.round(w*(5f/70.66972f));
+      int size=Math.max(1,Math.min(anchor,(w-2*margin-4*gap)/3)),pw=3*size+4*gap,ph=size+2*gap;
       int[] xs={Math.round(12*density),(w-anchor)/2,w-anchor-Math.round(12*density)};
       int[] ys={Math.round(12*density),(h-anchor)/2,h-anchor-Math.round(12*density)};
       for(int x:xs)for(int y:ys) {
-        VoiceReviewLayout r=VoiceReviewLayout.calculate(w,h,x,y,anchor,pw,ph,size,gap,Math.round(120*density),Math.round(8*density),w-Math.round(24*density));
+        VoiceReviewLayout r=VoiceReviewLayout.calculate(w,h,x,y,anchor,pw,ph,size,gap,Math.round(120*density),Math.round(8*density),margin);
         if(r.panelLeft<0 || r.panelTop<0 || r.panelLeft+r.panelWidth>w || r.panelTop+ph>h)throw new AssertionError("row out of bounds");
         if(r.textLeft<0 || r.textTop<0 || r.textLeft+r.textWidth>w || r.textTop+r.textHeight>h)throw new AssertionError("text out of bounds");
+        if(r.textLeft!=margin || w-r.textLeft-r.textWidth!=margin)throw new AssertionError("5mm side margins");
+        if(h-r.textTop-r.textHeight<margin)throw new AssertionError("minimum bottom margin");
+        if(y==ys[2] && h-r.textTop-r.textHeight!=margin)throw new AssertionError("5mm bottom margin "+density+" "+scale+" "+dpWidth+" got "+(h-r.textTop-r.textHeight)+" expect "+margin);
         if(r.textLeft>r.panelLeft || r.textLeft+r.textWidth<r.panelLeft+r.panelWidth || r.textTop>r.panelTop || r.textTop+r.textHeight<r.panelTop+ph)throw new AssertionError("text does not enclose row");
         int leftInset=r.panelLeft+gap-r.textLeft;
         int rightInset=r.textLeft+r.textWidth-(r.panelLeft+r.panelWidth-gap);

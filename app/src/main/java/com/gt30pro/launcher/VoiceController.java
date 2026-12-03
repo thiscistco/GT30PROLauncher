@@ -568,12 +568,14 @@ final class VoiceController {
             float density=a.getResources().getDisplayMetrics().density;
             int anchorSize=button.getWidth();
             int gap=Math.max(1,Math.round(4*density*voiceScale(a)));
-            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-4*gap)/3)));
+            // Match the approved preview grid: 5 of 70.66972 model mm.
+            int screenMargin=Math.round(root.getWidth()*(5f/70.66972f));
+            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-2*screenMargin-4*gap)/3)));
             int panelWidth=3*size+4*gap,panelHeight=size+2*gap;
             if(panel.getPaddingLeft()!=gap || panel.getPaddingTop()!=gap || panel.getPaddingRight()!=gap || panel.getPaddingBottom()!=gap)panel.setPadding(gap,gap,gap,gap);
             int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
             int x=bp[0]-rp[0],y=bp[1]-rp[1],outer=Math.round(8*density);
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),outer,Math.max(0,root.getWidth()-Math.round(24*density)));
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),outer,screenMargin);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;

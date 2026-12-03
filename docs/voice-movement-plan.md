@@ -55,7 +55,9 @@ kemudian kontrol kembali ke titik awal. Ketika tombol berada di tepi kiri dan
 tidak cukup ruang, baris digeser masuk ke layar; posisi akhir centang tidak lagi
 konsentris dengan tombol awal. Jarak silang ke sisi kiri bingkai teks sama
 dengan jarak centang ke sisi kanan; gelombang tetap di tengah dengan jarak
-antarkontrol yang sama. Ketika ruang di atas tidak cukup, isi teks berada
+antarkontrol yang sama. Bingkai teks memakai jarak 5 mm model grid dari
+sisi kiri dan kanan viewport serta sisi bawah saat tombol dekat bawah; pada
+posisi lain panel mengikuti tombol, dengan batas bawah minimal yang sama. Ketika ruang di atas tidak cukup, isi teks berada
 di bawah kontrol dan kontrol tetap di bagian atas agar tidak keluar layar. Animasi
 panel tetap membuka dari bawah ke atas.
 Pengaturan kurangi animasi menampilkan keadaan akhir secara langsung. Centang
