@@ -1246,12 +1246,10 @@
   .screen .voice-review-face { position:absolute; z-index:15; pointer-events:none; transform-origin:center bottom; }
   .screen .voice-review-face[hidden] { display:none; }
   .screen .voice-review-mouth { position:absolute; display:block; pointer-events:none; }
-  .screen .voice-mouth-rim { fill:var(--theme-light-border); }
-  .screen .voice-mouth-interior { fill:var(--theme-light-muted); }
-  .screen .voice-mouth-tongue { fill:#9a5151; }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-rim { fill:var(--theme-dark-border); }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-interior { fill:#15191d; }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-tongue { fill:#e7a5a5; }
+  .screen .voice-mouth-base { fill:var(--theme-light-border); }
+  .screen .voice-mouth-smile { fill:none; stroke:#9a5151; stroke-width:3.7; stroke-linecap:round; stroke-linejoin:round; }
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-base { fill:var(--theme-dark-border); }
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-smile { stroke:#e7a5a5; }
   .screen #voiceApprove { z-index:1; }
   /* Round switch-style decorative frame, just larger than the voice plate. */
   .screen #appVoiceFab { isolation:isolate; background:transparent !important; box-shadow:none !important; }
@@ -1438,7 +1436,7 @@
               <iframe id="superSharedFrame" src="super-app.html" title="Super App dan App Drawer"></iframe>
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div id="voiceReviewFace" class="voice-review-face" aria-hidden="true" hidden>
-                <svg id="voiceReviewMouth" class="voice-review-mouth" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="voice-mouth-rim" x="1" y="1" width="98" height="30" rx="15"/><rect class="voice-mouth-interior" x="4" y="4" width="92" height="24" rx="12"/><path class="voice-mouth-tongue" d="M37 28 C39 20 45 19 50 24 C55 19 61 20 63 28 Z"/></svg>
+                <svg id="voiceReviewMouth" class="voice-review-mouth" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="voice-mouth-base" d="M16 2 C22 2 22 6 50 6 C78 6 78 2 84 2 C94 2 99 8 99 16 C99 27 90 31 50 31 C10 31 1 27 1 16 C1 8 6 2 16 2 Z"/><path class="voice-mouth-smile" d="M15 15 C24 21 76 21 85 15"/></svg>
               </div>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <div id="voiceReviewFrame" class="voice-review-frame" aria-hidden="true"></div>
@@ -2593,7 +2591,7 @@
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
 <script src="voice-triggers.js?v=1"></script>
-<script src="voice-preview.js?v=25"></script>
+<script src="voice-preview.js?v=26"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

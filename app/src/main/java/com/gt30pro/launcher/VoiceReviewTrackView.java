@@ -15,7 +15,7 @@ final class VoiceReviewTrackView extends View {
     private final View no,yes;
     private final TextView text;
     private boolean dark;
-    private int mouthRim,mouthInterior,mouthTongue;
+    private int mouthBase,mouthSmile;
     VoiceReviewTrackView(Context context,ViewGroup panel,TextView text) {
         super(context);this.panel=panel;this.text=text;
         no=panel.findViewWithTag("voice_review_no");yes=panel.findViewWithTag("voice_review_yes");
@@ -24,8 +24,8 @@ final class VoiceReviewTrackView extends View {
         refreshTheme();
     }
     void refreshTheme(){
-        AppUi ui=new AppUi(getContext(),true);dark=ui.dark;mouthRim=ui.border;
-        mouthInterior=dark?0xFF15191D:ui.muted;mouthTongue=dark?0xFFE7A5A5:0xFF9A5151;invalidate();
+        AppUi ui=new AppUi(getContext(),true);dark=ui.dark;mouthBase=ui.border;
+        mouthSmile=dark?0xFFE7A5A5:0xFF9A5151;invalidate();
     }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -49,16 +49,18 @@ final class VoiceReviewTrackView extends View {
         float scale=Math.max(0f,Math.min(1f,text.getScaleY()));
         float x=face.left,y=bottom+(face.top-bottom)*scale,w=face.width,h=face.height*scale;
         if(w<=0f || h<=0f)return;
-        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(mouthRim);
-        RectF rim=new RectF(x+w*.01f,y+h*.03125f,x+w*.99f,y+h*.96875f);
-        canvas.drawRoundRect(rim,w*.15f,h*.46875f,p);
-        p.setColor(mouthInterior);
-        RectF inside=new RectF(x+w*.04f,y+h*.125f,x+w*.96f,y+h*.875f);
-        canvas.drawRoundRect(inside,w*.12f,h*.375f,p);
-        p.setColor(mouthTongue);Path tongue=new Path();
-        tongue.moveTo(x+w*.37f,y+h*.875f);
-        tongue.cubicTo(x+w*.39f,y+h*.625f,x+w*.45f,y+h*.594f,x+w*.50f,y+h*.75f);
-        tongue.cubicTo(x+w*.55f,y+h*.594f,x+w*.61f,y+h*.625f,x+w*.63f,y+h*.875f);
-        tongue.close();canvas.drawPath(tongue,p);
+        // Normalized coordinates match the preview SVG, including the gently
+        // dipped upper edge and the separate rounded smile stroke.
+        canvas.save();canvas.translate(x,y);canvas.scale(w/100f,h/32f);
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(mouthBase);
+        Path base=new Path();base.moveTo(16,2);
+        base.cubicTo(22,2,22,6,50,6);base.cubicTo(78,6,78,2,84,2);
+        base.cubicTo(94,2,99,8,99,16);base.cubicTo(99,27,90,31,50,31);
+        base.cubicTo(10,31,1,27,1,16);base.cubicTo(1,8,6,2,16,2);base.close();
+        canvas.drawPath(base,p);
+        p.setColor(mouthSmile);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3.7f);
+        p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
+        Path smile=new Path();smile.moveTo(15,15);smile.cubicTo(24,21,76,21,85,15);
+        canvas.drawPath(smile,p);canvas.restore();
     }
 }

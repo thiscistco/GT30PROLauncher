@@ -17,7 +17,7 @@ public final class VoiceReviewTrackGeometryTest {
         VoiceReviewTrackGeometry a=VoiceReviewTrackGeometry.calculate(left,y,x,y,size,density);
         VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(left,x,y,size);
         near(face.left+face.width/2,(left+x)/2);near(face.top,y+size*.04f);
-        near(face.width,120*density*p*.78f);near(face.height,size*.32f);
+        near(face.width,120*density*p*.78f);near(face.height,size*.85f);
         near(face.top+face.height,y+VoiceReviewFaceGeometry.reserve(size));
         VoiceReviewFaceGeometry reversed=VoiceReviewFaceGeometry.calculate(x,left,y,size);
         near(reversed.left,face.left);near(reversed.width,face.width);

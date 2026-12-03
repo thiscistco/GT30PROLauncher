@@ -48,7 +48,7 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 
 Kontrol review hanya dua tombol dari kiri ke kanan: **batal dan setuju**.
 Keduanya memakai ikon lingkaran seperti mata robot; merah untuk batal dan
-hijau untuk setuju. Bingkai panel teks menjadi kepala, dan mulut kapsul
+hijau untuk setuju. Bingkai panel teks menjadi kepala, dan mulut senyum lebar
 dekoratif berada di bawah switch mata, bukan di antara tombol. Mulut mengikuti
 pembukaan panel teks dan tidak bisa diklik; warna mengikuti tema aplikasi.
 Label aksesibilitas dan fungsi masing-masing tetap ada.
