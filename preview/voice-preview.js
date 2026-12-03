@@ -6,11 +6,12 @@
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
   if(!home || !fab || !panel || !box || !status || !screen) return;
   var mainScreen=screen, farmScreen=document.getElementById('farmPhoneScreen');
-  var active=false, control=null, textAnimation=null, panelAnimation=null, yesAnimation=null, waveAnimation=null, noAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
+  var active=false, control=null, textAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, waveAnimation=null, noAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
   var meterStream=null, meterContext=null, meterFrame=0, meterToken=0;
   var pendingTarget=null, target=null, targetInvalid=false, triggerSession=null;
   var bars=Array.prototype.slice.call(panel.querySelectorAll('.voice-review-wave i'));
   var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), wave=panel.querySelector('.voice-review-wave');
+  var liftY=0;
   var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)','translate(0px, 0px)'];
   function resetWave(){bars.forEach(function(bar){bar.style.transform='';});}
   function stopMeter(){
@@ -71,8 +72,11 @@
     var textBottom=down?Math.min(h,top+panelHeight+content+outer):Math.min(h,top+panelHeight+outer);
     panel.dataset.direction=down?'down':'up';
     box.style.paddingLeft='12px';box.style.paddingRight='12px';
-    box.style.paddingTop=(down?top-textTop+panelHeight+8:8)+'px';
-    box.style.paddingBottom=(down?8:textBottom-top+8)+'px';
+    liftY=Math.min(0,textTop+(textBottom-top-panelHeight)-top);
+    if(liftAnimation && liftAnimation.effect)liftAnimation.effect.setKeyframes([{transform:'translateY(0px)'},{transform:'translateY('+liftY+'px)'}]);
+    else if(panel.classList.contains('text-surface-open'))panel.style.transform='translateY('+liftY+'px)';
+    box.style.paddingTop=((down?top-textTop:textBottom-top-panelHeight)+panelHeight+8)+'px';
+    box.style.paddingBottom='8px';
     box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
     box.style.left=start+'px';box.style.width=Math.max(1,textWidth)+'px';box.style.top=textTop+'px';box.style.height=Math.max(1,textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
     var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
@@ -91,17 +95,18 @@
       status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
     } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
   }
-  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);textAnimation=panelAnimation=yesAnimation=waveAnimation=noAnimation=null;}
+  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(liftAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);textAnimation=panelAnimation=liftAnimation=yesAnimation=waveAnimation=noAnimation=null;}
   function animatePanel(show,restore){
     var parts=[no,wave,yes],animations=[noAnimation,waveAnimation,yesAnimation];
     var current=parts.map(function(el){return getComputedStyle(el).transform;});
-    var waveOpacity=getComputedStyle(wave).opacity,textNow=getComputedStyle(box).transform;
-    parts.forEach(function(el,i){el.style.transform=current[i];});wave.style.opacity=waveOpacity;
+    var waveOpacity=getComputedStyle(wave).opacity,textNow=getComputedStyle(box).transform,panelNow=getComputedStyle(panel).transform;
+    parts.forEach(function(el,i){el.style.transform=current[i];});wave.style.opacity=waveOpacity;panel.style.transform=panelNow==='none'?'':panelNow;
     stopAnimations();
-    function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}
-    if(!motionAllowed() || !restore){if(show){yes.disabled=false;parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
+    function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');panel.style.transform='';parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}
+    if(!motionAllowed() || !restore){if(show){yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';wave.style.opacity='';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
     if(!show && !box.hidden){
       panel.classList.remove('text-surface-open');
+      liftAnimation=panel.animate([{transform:panelNow==='none'?'translateY(0px)':panelNow},{transform:'translateY(0px)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
       textAnimation=box.animate([{transform:textNow==='none'?'scaleY(1)':textNow},{transform:'scaleY(0)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
       var closing=textAnimation;closing.onfinish=function(){if(textAnimation===closing && !active){box.hidden=true;textAnimation=null;closing.cancel();animatePanel(false,true);}};return;
     }
@@ -120,13 +125,15 @@
     });
     noAnimation=animations[0];waveAnimation=animations[1];yesAnimation=animations[2];
     panelAnimation=panel.animate([{opacity:1},{opacity:1}],opt);
+    if(show){liftAnimation=panel.animate([{transform:'translateY(0px)'},{transform:'translateY('+liftY+'px)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
+      var lift=liftAnimation;lift.onfinish=function(){if(liftAnimation===lift && active){panel.style.transform='translateY('+liftY+'px)';liftAnimation=null;lift.cancel();}};}
     var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);panelAnimation=yesAnimation=waveAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}};
   }
   function show(which){
     if(active)return;
     stopAnimations();active=true;control=which;sharedOpen=which===fab;finalText=partialText='';
     panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';
-    screen.classList.add('voice-control-open');screen.classList.toggle('shared-voice-open',sharedOpen);box.placeholder=sharedOpen?'Berikan Perintah':'berikan perintah';
+    screen.classList.add('voice-control-open');screen.classList.toggle('shared-voice-open',sharedOpen);box.placeholder='';
     target=pendingTarget;pendingTarget=null;targetInvalid=false;triggerSession=null;
     if(!target && window.previewVoiceTriggers){var triggerConfig=window.previewVoiceTriggers.load();if(triggerConfig.enabled)triggerSession=window.previewVoiceTriggers.session(triggerConfig);}
     which.setAttribute('aria-expanded','true');position();animatePanel(true,true);startRecognition();

@@ -47,6 +47,7 @@ final class VoiceController {
     private static final WeakHashMap<View,Boolean> reviewPanelStates=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<ImageButton>> reviewPanels=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<TextView>> reviewTexts=new WeakHashMap<>();
+    private static final WeakHashMap<TextView,WeakReference<FrameLayout>> dialogVoiceSlots=new WeakHashMap<>();
     private static final WeakHashMap<ImageView,Boolean> reviewWaves=new WeakHashMap<>();
     private static WeakReference<BottomSwipeActivity> reviewOwner=new WeakReference<>(null);
     private static WeakReference<Dialog> reviewDialog=new WeakReference<>(null);
@@ -497,6 +498,8 @@ final class VoiceController {
                     if(text!=null)revealSharedTranscript(text);
                 } else if(!show && !Boolean.TRUE.equals(reviewPanelStates.get(panel))) {
                     panel.setVisibility(View.GONE);anchor.setAlpha(1f);
+                    WeakReference<TextView> ref=reviewTexts.get(panel);TextView text=ref==null?null:ref.get();
+                    if(text!=null)adjustDialogVoiceSlot(text);
                 }
             };
             java.util.function.Consumer<Float> apply=progress -> {
@@ -551,7 +554,7 @@ final class VoiceController {
         android.graphics.drawable.GradientDrawable shape=new android.graphics.drawable.GradientDrawable();
         shape.setColor(ui.control);shape.setCornerRadius(radius);return shape;
     }
-    static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
+    static TextView attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
         TextView text=transcriptView(a);text.setTag("voice_floating_transcript");text.setElevation(0);text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         AppUi u=new AppUi(a,true);text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         text.setTextSize(18*voiceScale(a));text.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
@@ -585,8 +588,10 @@ final class VoiceController {
                 pp.width=layout.panelWidth;pp.height=panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
             }
             int small=Math.round(12*density),vpad=Math.round(8*density);
-            int top=layout.down?layout.panelTop-layout.textTop+panelHeight+vpad:vpad;
-            int bottom=layout.down?vpad:layout.textTop+layout.textHeight-layout.panelTop+vpad;
+            // The controls end at the top of the revealed frame; reserve text below.
+            int top=panelHeight+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)+vpad;
+            if(layout.down)top=layout.panelTop-layout.textTop+panelHeight+vpad;
+            int bottom=vpad;
             if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
             FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
             if(tp.width!=layout.textWidth || tp.height!=layout.textHeight || tp.leftMargin!=layout.textLeft || tp.topMargin!=layout.textTop) {
@@ -594,41 +599,56 @@ final class VoiceController {
             }
         };
         root.getViewTreeObserver().addOnGlobalLayoutListener(position::run);root.post(position);
-        updateTranscripts();updateReviewPanels();
+        updateTranscripts();updateReviewPanels();return text;
     }
     static void addDialogVoiceRow(BottomSwipeActivity a,LinearLayout form) {
         float density=a.getResources().getDisplayMetrics().density;
         int desired=Math.round(SHARED_VOICE_SIZE_DP*voiceScale(a)*density),gap=Math.max(1,Math.round(4*voiceScale(a)*density));
-        LinearLayout row=new LinearLayout(a);row.setOrientation(LinearLayout.VERTICAL);
-        TextView text=transcriptView(a);text.setTag("voice_dialog_transcript");text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-        text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));text.setTextSize(18*voiceScale(a));
-        text.setBackground(joinedSurface(a,false,false,38f*voiceScale(a)*density));text.setPadding(Math.round(12*density),Math.round(8*density),Math.round(12*density),Math.round(8*density));
-        row.addView(text,new LinearLayout.LayoutParams(-1,Math.round(120*density)));
-        FrameLayout slot=new FrameLayout(a);row.addView(slot,new LinearLayout.LayoutParams(-1,desired+2*gap));
-        ImageButton b=button(a,new AppUi(a,true).ink);
-        FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(desired,desired,android.view.Gravity.RIGHT|android.view.Gravity.TOP);bp.rightMargin=gap;bp.topMargin=gap;slot.addView(b,bp);
-        LinearLayout panel=reviewPanel(a,desired,b);panel.setPadding(gap,gap,gap,gap);panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(desired*3+4*gap,desired+2*gap,android.view.Gravity.RIGHT|android.view.Gravity.TOP);slot.addView(panel,pp);
-        slot.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,oright,ob) -> {
+        FrameLayout slot=new FrameLayout(a);
+        form.addView(slot,new LinearLayout.LayoutParams(-1,desired+2*gap));
+        ImageButton button=button(a,new AppUi(a,true).ink);
+        FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(desired,desired,android.view.Gravity.RIGHT|android.view.Gravity.BOTTOM);
+        bp.rightMargin=gap;bp.bottomMargin=gap;slot.addView(button,bp);
+        TextView text=attachTranscript(a,slot,button);
+        dialogVoiceSlots.put(text,new WeakReference<>(slot));
+        slot.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> {
             int available=r-l;if(available<=0)return;
             int size=Math.max(1,Math.min(desired,Math.max(1,(available-4*gap)/3)));
-            LinearLayout.LayoutParams sl=(LinearLayout.LayoutParams)slot.getLayoutParams();
-            if(sl.height!=size+2*gap){sl.height=size+2*gap;slot.setLayoutParams(sl);}
-            FrameLayout.LayoutParams anchorParams=(FrameLayout.LayoutParams)b.getLayoutParams();
-            if(anchorParams.width!=size || anchorParams.height!=size){anchorParams.width=size;anchorParams.height=size;b.setLayoutParams(anchorParams);}
-            int spacing=Math.max(gap,(available-3*size-2*gap)/2);
-            int rowWidth=size*3+2*spacing+2*gap;
-            FrameLayout.LayoutParams panelParams=(FrameLayout.LayoutParams)panel.getLayoutParams();
-            if(panelParams.width!=rowWidth || panelParams.height!=size+2*gap){panelParams.width=rowWidth;panelParams.height=size+2*gap;panel.setLayoutParams(panelParams);}
-            for(int i=0;i<panel.getChildCount();i++) {
-                View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();int margin=i==0?0:spacing;
-                if(cp.width!=size || cp.height!=size || cp.leftMargin!=margin || cp.topMargin!=0){cp.width=size;cp.height=size;cp.leftMargin=margin;cp.topMargin=0;child.setLayoutParams(cp);}
-                int inset=Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f));
-                if(child.getPaddingLeft()!=inset)child.setPadding(inset,inset,inset,inset);
-            }
+            FrameLayout.LayoutParams params=(FrameLayout.LayoutParams)button.getLayoutParams();
+            if(params.width!=size || params.height!=size){params.width=size;params.height=size;button.setLayoutParams(params);}
+            adjustDialogVoiceSlot(text);
         });
-        text.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
-        reviewTexts.put(panel,new WeakReference<>(text));form.addView(row);updateTranscripts();updateReviewPanels();
+        adjustDialogVoiceSlot(text);
+    }
+    private static void adjustDialogVoiceSlot(TextView text) {
+        WeakReference<FrameLayout> ref=dialogVoiceSlots.get(text);FrameLayout slot=ref==null?null:ref.get();
+        if(slot==null || slot.getChildCount()==0)return;
+        View anchor=slot.getChildAt(0);FrameLayout.LayoutParams bp=(FrameLayout.LayoutParams)anchor.getLayoutParams();
+        View panel=panelForText(text);
+        int content=Boolean.TRUE.equals(transcripts.get(text)) || text.getVisibility()==View.VISIBLE || (panel!=null && panel.getVisibility()==View.VISIBLE)
+            ? Math.round(120*slot.getResources().getDisplayMetrics().density) : 0;
+        ViewGroup.LayoutParams p=slot.getLayoutParams();int height=bp.height+2*bp.bottomMargin+content;
+        if(p!=null && p.height!=height){p.height=height;slot.setLayoutParams(p);}
+    }
+    private static View panelForText(TextView text) {
+        for(java.util.Map.Entry<View,WeakReference<TextView>> entry:reviewTexts.entrySet())
+            if(entry.getValue()!=null && entry.getValue().get()==text)return entry.getKey();
+        return null;
+    }
+    private static void moveReviewWithText(TextView text,boolean open,boolean animate) {
+        View panel=panelForText(text);if(panel==null)return;
+        panel.animate().cancel();float target=0f;
+        if(open) {
+            int[] parentLocation=new int[2];
+            if(!(text.getParent() instanceof View) || text.getParent()!=panel.getParent())return;
+            ((View)text.getParent()).getLocationOnScreen(parentLocation);
+            float textTop=parentLocation[1]+text.getTop(),baseTop=parentLocation[1]+panel.getTop();
+            float bottomGap=textTop+text.getHeight()-(baseTop+panel.getHeight());
+            target=Math.min(0f,textTop+bottomGap-baseTop);
+        }
+        if(!animate){panel.setTranslationY(target);return;}
+        panel.animate().translationY(target).setStartDelay(0).setDuration(open?320:220)
+            .setInterpolator(open?new android.view.animation.PathInterpolator(.2f,0f,0f,1f):new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).start();
     }
     static void showTranscript(String value) {
         BottomSwipeActivity a=active.get();
@@ -647,8 +667,7 @@ final class VoiceController {
         BottomSwipeActivity owner=active.get();
         for(TextView t:transcripts.keySet()) {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible);
-            boolean floating="voice_floating_transcript".equals(t.getTag());
-            t.setText(transcript.isEmpty()?(floating?"Berikan Perintah":"berikan perintah"):transcript);
+            t.setText(transcript);
             animateSharedTranscript(t,show);
         }
     }
@@ -659,21 +678,24 @@ final class VoiceController {
         text.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_YES:View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
         if(!show) {
-            if(!animate || text.getVisibility()!=View.VISIBLE){text.setVisibility(View.GONE);text.setScaleY(1f);return;}
+            moveReviewWithText(text,false,animate);
+            if(!animate || text.getVisibility()!=View.VISIBLE){text.setVisibility(View.GONE);text.setScaleY(1f);adjustDialogVoiceSlot(text);return;}
             text.setPivotY(text.getHeight());
             text.animate().scaleY(0f).setStartDelay(0).setDuration(220)
                 .setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(() -> {
-                    if(!Boolean.TRUE.equals(transcripts.get(text))){text.setVisibility(View.GONE);text.setScaleY(1f);}
+                    if(!Boolean.TRUE.equals(transcripts.get(text))){text.setVisibility(View.GONE);text.setScaleY(1f);adjustDialogVoiceSlot(text);}
                 }).start();return;
         }
-        text.setVisibility(View.VISIBLE);
+        text.setVisibility(View.VISIBLE);adjustDialogVoiceSlot(text);
         boolean waitForPanel=VoiceService.mode==VoiceCommands.COMBINED && animate;
         text.setPivotY(text.getHeight());text.setScaleY(waitForPanel?0f:1f);
     }
     private static void revealSharedTranscript(TextView text) {
         if(!Boolean.TRUE.equals(transcripts.get(text)) || text.getVisibility()!=View.VISIBLE)return;
         text.setPivotY(text.getHeight());
-        if(!android.animation.ValueAnimator.areAnimatorsEnabled() || !text.isAttachedToWindow()){text.setScaleY(1f);return;}
+        boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
+        moveReviewWithText(text,true,animate);
+        if(!animate){text.setScaleY(1f);return;}
         text.animate().cancel();text.animate().scaleY(1f).setStartDelay(0).setDuration(320)
             .setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).start();
     }

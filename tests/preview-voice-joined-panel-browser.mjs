@@ -11,13 +11,14 @@ try {
   await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
   const g=await p.evaluate(()=>{
    let fab=document.querySelector('#appVoiceFab'), panel=document.querySelector('#voiceReview'), text=document.querySelector('#voiceTranscript');
-   fab.click();let pa=panel.getAnimations()[0],ta=text.getAnimations()[0];pa.pause();ta.pause();
-   const sample=t=>{pa.currentTime=Math.min(t,320);ta.currentTime=t;let r=e=>e.getBoundingClientRect().toJSON();return {panel:r(panel),text:r(text)}};
+   fab.click();let pa=panel.getAnimations()[0],lift=panel.getAnimations()[1],ta=text.getAnimations()[0];pa.pause();lift.pause();ta.pause();
+   const sample=t=>{pa.currentTime=Math.min(t,320);lift.currentTime=t;ta.currentTime=t;let r=e=>e.getBoundingClientRect().toJSON();return {panel:r(panel),text:r(text)}};
    return {zero:sample(0),during:sample(160),panelDone:sample(320),textMid:sample(480),end:sample(640),side:text.dataset.side,anchor:getComputedStyle(text).transformOrigin,shadow:getComputedStyle(panel).boxShadow};
   });
   near(g.zero.text.height,0);near(g.during.text.height,0);near(g.panelDone.text.height,0);
   assert(g.textMid.text.height>0 && g.textMid.text.height<g.end.text.height,JSON.stringify(g));
   near(g.textMid.text.bottom,g.end.text.bottom);
+  if(edge!=='top')assert(g.end.panel.top<g.panelDone.panel.top);
   assert(g.end.text.top<=g.end.panel.top+.4 && g.end.text.bottom>=g.end.panel.bottom-.4,JSON.stringify(g));
   assert(g.end.text.left<=g.end.panel.left+.4 && g.end.text.right>=g.end.panel.right-.4,JSON.stringify(g));
   assert.equal(g.side,edge==='top'?'below':'above');

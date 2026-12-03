@@ -24,7 +24,7 @@ assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
 assert 'VoiceButtonStyle.apply(b,ui)' in voice
 assert 'wave.setBackgroundColor(android.graphics.Color.TRANSPARENT)' in voice
 assert 'new VoiceWaveDrawable(a,sharedPage(a))' in voice
-assert "sharedOpen?'Berikan Perintah'" in preview
+assert "box.placeholder=''" in preview
 assert 'VoiceButtonStyle.apply(yes,ui)' in voice and 'VoiceButtonStyle.apply(no,ui)' in voice
 assert 'ui.soft(t,ui.control,false,12)' in voice
 assert '(largePage?SHARED_VOICE_SIZE_DP*voiceScale(a):56f)' in voice and 'SharedAppearance.iconScale(c)' in voice
