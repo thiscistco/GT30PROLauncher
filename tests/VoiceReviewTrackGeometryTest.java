@@ -48,7 +48,7 @@ public final class VoiceReviewTrackGeometryTest {
       if(group.innerLeft()<input.left || group.innerTop()<input.top
           || group.innerLeft()+group.innerWidth()>input.left+input.width+.001f
           || group.innerTop()+group.innerHeight()>input.top+input.height+.001f)throw new AssertionError("editor outside inner mouth");
-      near(group.inset,400f/70.66972f);
+      near(group.inset,Math.min(400f*2.5f/70.66972f,Math.min(input.width,input.height)/2f));
       near(group.innerLeft()-group.left,group.inset);near(group.innerTop()-group.top,group.inset);
       near(group.left+group.width-(group.innerLeft()+group.innerWidth()),group.inset);
       near(group.top+group.height-(group.innerTop()+group.innerHeight()),group.inset);
@@ -67,7 +67,7 @@ public final class VoiceReviewTrackGeometryTest {
         VoiceMouthPose pose=VoiceMouthPose.forCharacter(c);
         VoiceMouthGroupGeometry g=VoiceMouthGroupGeometry.calculate(slot,viewport,false,pose.width,pose.height);
         if(g.width>slot.width+.001f || g.height>slot.height+.001f || g.innerWidth()<0 || g.innerHeight()<0)throw new AssertionError("viseme bounds");
-        near(g.inset,Math.min(viewport/70.66972f,Math.min(slot.width,slot.height)/2f));
+        near(g.inset,Math.min(viewport*2.5f/70.66972f,Math.min(slot.width,slot.height)/2f));
         near(g.innerLeft()-g.left,g.inset);near(g.innerTop()-g.top,g.inset);
         near(g.left+g.width-g.innerLeft()-g.innerWidth(),g.inset);
         near(g.top+g.height-g.innerTop()-g.innerHeight(),g.inset);

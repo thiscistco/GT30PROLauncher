@@ -12,7 +12,7 @@ import android.widget.ImageButton;
 /** Blinks the image only; the raised button, hit target and accessibility stay fixed. */
 final class VoiceReviewEyeButton extends ImageButton {
     private static final long IDLE_DELAY_MS=4000, BLINK_MS=240;
-    private boolean idleEnabled;
+    private boolean idleEnabled,mirrorExpression;
     private float eyeScaleY=1f;
     private ValueAnimator blink;
     private final Runnable nextBlink=() -> {
@@ -31,7 +31,8 @@ final class VoiceReviewEyeButton extends ImageButton {
         blink.start();
     };
     VoiceReviewEyeButton(Context context){super(context);}
-    void setExpression(VoiceExpression.Kind expression){
+    void setExpression(VoiceExpression.Kind expression,boolean reflectAngry){
+        mirrorExpression=reflectAngry && expression==VoiceExpression.Kind.ANGRY;
         int image;
         switch(expression){
             case HAPPY:image=R.drawable.ic_voice_eye_happy;break;
@@ -57,7 +58,7 @@ final class VoiceReviewEyeButton extends ImageButton {
     @Override public void onVisibilityAggregated(boolean visible){super.onVisibilityAggregated(visible);updateBlink();}
     @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);updateBlink();}
     @Override protected void onDraw(Canvas canvas){
-        int save=canvas.save();canvas.scale(1f,eyeScaleY,getWidth()/2f,getHeight()/2f);
+        int save=canvas.save();canvas.scale(mirrorExpression?-1f:1f,eyeScaleY,getWidth()/2f,getHeight()/2f);
         super.onDraw(canvas);canvas.restoreToCount(save);
     }
 }

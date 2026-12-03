@@ -74,6 +74,12 @@ public class VoiceReviewServiceTest {
   s=start(VoiceCommands.COMBINED);result("yo hari ini");VoiceController.editing=true;VoiceController.manual="yo buka kalender";
   s.onStartCommand(action(VoiceService.ACTION_EDIT),0,2);result("yo buka jam");ok(VoiceController.delivered==0,"stale speech after manual edit");
   s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,3);ok(VoiceController.delivered==1 && VoiceController.phrase.equals("yo buka kalender"),"manual text must replace speech only after approval");close(s);
+  s=start(VoiceCommands.COMBINED);result("yo buka kalender");VoiceController.editing=false;
+  s.onStartCommand(action(VoiceService.ACTION_EDIT),0,2);result("yo buka jam");s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,3);
+  ok(VoiceController.delivered==0 && VoiceController.literal==0,"cancelled edit or late result must not resurrect earlier command");close(s);
+  s=start(VoiceCommands.COMBINED);result("ketik teks lama");
+  s.onStartCommand(action(VoiceService.ACTION_DISCARD_INPUT),0,2);result("ketik hasil terlambat");s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,3);
+  ok(VoiceController.delivered==0 && VoiceController.literal==0,"discarded dictation or late speech must not execute");close(s);
   s=start(VoiceCommands.COMBINED);VoiceController.editing=true;VoiceController.manual="yo buka kalender";s.onStartCommand(action(VoiceService.ACTION_EDIT),0,2);VoiceController.valid=false;
   s.onStartCommand(action(VoiceService.ACTION_APPROVE),0,3);ok(VoiceController.delivered==0,"manual text executed while background");close(s);
   s=start(VoiceCommands.COMBINED);VoiceController.implicit=1;VoiceController.editing=true;VoiceController.manual="  teks literal  ";

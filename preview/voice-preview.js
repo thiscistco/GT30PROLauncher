@@ -70,7 +70,7 @@
       var available=Math.max(0,editing?m.bottom-2*m.margin-m.top:Math.min(m.bottom-2*m.margin-m.top,m.bottom-8-line-m.top));
       var initial=Math.min(m.height,available),width=m.width+(Math.max(m.width,m.maxWidth)-m.width)*p;
       var height=initial+(available-initial)*p;
-      var gap=Math.max(0,Math.min(screen.clientWidth/70.66972,Math.min(width,height)/2));
+      var gap=Math.max(0,Math.min(screen.clientWidth*2.5/70.66972,Math.min(width,height)/2));
       var full=editing || greetingShown || (!!box.value.trim() && typingText() && !speaking && !simulation);
       var shape=simPose || speechPose || [.68,.32];
       var groupWidth=full?width:Math.min(width,width*shape[0]+2*gap);
@@ -342,6 +342,34 @@
     if(!active || editing)return;stopRecognition();stopSpeech();if(simulation)stopSimulation();clearGreeting();editing=true;setExpression(expression);if(replyMode){box.readOnly=false;box.value='';}editor.value=box.value;editor.hidden=false;mouth.classList.add('is-editing');box.classList.add('is-editing');resizeText();editor.focus();editor.setSelectionRange(editor.value.length,editor.value.length);
     status.textContent=replyMode?'Tulis pertanyaan dalam mulut; model chat tidak berjalan di preview.':'Pengenalan dihentikan saat mengetik. Periksa teks dan tekan centang; hanya simulasi preview.';
   }
+  function canDiscardInput(){return active && (editing || (!replyMode && !speaking && !!box.value.trim() && typingText()));}
+  function cancelManualInput(){
+    if(!canDiscardInput())return;
+    stopRecognition();stopSpeech();if(simulation)stopSimulation();clearGreeting();
+    editing=false;editor.blur();editor.hidden=true;editor.value='';box.blur();box.value='';box.readOnly=replyMode;
+    mouth.classList.remove('is-editing');box.classList.remove('is-editing');
+    finalText=partialText='';target=null;targetInvalid=false;
+    triggerSession=null;
+    if(window.previewVoiceTriggers){var cfg=window.previewVoiceTriggers.load();if(cfg.enabled)triggerSession=window.previewVoiceTriggers.session(cfg);}
+    setExpression('neutral');resizeText();
+    status.textContent='Input dibatalkan; mikrofon tetap berhenti. Ketuk panel untuk mengetik lagi.';
+  }
+  var discardGesture=null,suppressDiscardClick=false;
+  function belowMouth(x,y){var p=box.getBoundingClientRect(),m=mouth.getBoundingClientRect();return x>=p.left && x<p.right && y>=Math.max(p.top,m.bottom) && y<p.bottom;}
+  box.addEventListener('pointerdown',function(e){
+    if(!canDiscardInput() || e.button!==0 || !belowMouth(e.clientX,e.clientY))return;
+    discardGesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};e.preventDefault();
+    if(box.setPointerCapture)box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove',function(e){if(discardGesture && e.pointerId===discardGesture.id && Math.hypot(e.clientX-discardGesture.x,e.clientY-discardGesture.y)>10)discardGesture.moved=true;});
+  box.addEventListener('pointercancel',function(){discardGesture=null;});
+  box.addEventListener('pointerup',function(e){
+    if(!discardGesture || e.pointerId!==discardGesture.id)return;
+    var gesture=discardGesture;discardGesture=null;
+    if(!gesture.moved && belowMouth(e.clientX,e.clientY)){suppressDiscardClick=true;e.preventDefault();cancelManualInput();}
+  });
+  box.addEventListener('click',function(e){if(suppressDiscardClick){suppressDiscardClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+  editor.addEventListener('keydown',function(e){if(e.key==='Escape' && editing){e.preventDefault();cancelManualInput();}});
   box.addEventListener('focus',enterEditing);
   editor.addEventListener('input',function(){clearGreeting();box.value=editor.value;finalText=box.value;partialText='';resizeText();});
   box.addEventListener('input',function(){if(box.value)clearGreeting();finalText=box.value;partialText='';resizeText();});window.addEventListener('resize',position);

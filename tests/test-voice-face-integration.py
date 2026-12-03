@@ -20,6 +20,10 @@ assert 'editor.setGravity(android.view.Gravity.TOP|android.view.Gravity.START)' 
 assert 'targetSnapshot.contentEquals(target.getText())' in controller
 assert 'reviewHadUnsupportedTarget' in controller and 'TYPE_TEXT_VARIATION_PASSWORD' in controller
 assert 'VoiceService.ACTION_EDIT' in controller and 'SOFT_INPUT_ADJUST_RESIZE' in controller
+assert 'VoiceMouthHitGeometry.below' in controller and 'cancelInput(a,editor)' in controller
+assert 'voice_cancel_mouth_edit' in controller and 'KEYCODE_ESCAPE' in controller
+assert 'review.clear();if(triggerReview!=null)' in svc and 'ACTION_DISCARD_INPUT' in svc
+assert 'manualEditing || discardingInput' in controller
 assert 'ACTION_EDIT.equals(intent.getAction())' in svc and 'generation++;handler.removeCallbacksAndMessages(null)' in svc
 assert 'review.replaceManual(edited)' in svc and 'VoiceController.reviewValid(this)' in svc
 assert 'VoiceReviewFaceGeometry.expandInput' in track and 'ValueAnimator.areAnimatorsEnabled()' in track

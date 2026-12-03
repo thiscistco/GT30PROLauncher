@@ -21,8 +21,8 @@ final class VoiceReviewTrackView extends View {
     private void updateEyes(){
         VoiceExpression.Kind visible=editing || greeting!=null?VoiceExpression.Kind.NEUTRAL:expression;
         if(visible==shownExpression)return;shownExpression=visible;
-        if(no instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)no).setExpression(visible);
-        if(yes instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)yes).setExpression(visible);
+        if(no instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)no).setExpression(visible,false);
+        if(yes instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)yes).setExpression(visible,true);
     }
     private int speechIndex;
     private float idleAmount;

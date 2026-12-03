@@ -8,7 +8,7 @@ try {
   await p.evaluate(({theme,size})=>{document.querySelector('#superPage').dataset.theme=theme;document.querySelector('.screen').dataset.buttonSize=size;},{theme,size});
   await p.click('#mouthSimulator summary');await p.click('[data-face-expression="happy"]');
   const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen'),colors:[...document.querySelectorAll('#voiceReview button')].map(e=>getComputedStyle(e).color),radius:getComputedStyle(document.querySelector('#voiceReviewMouth')).borderRadius};});
-  assert(Math.abs(g.inner.left-g.outer.left-g.screen.width/70.66972)<1,'1 mm frame gap');
+  assert(Math.abs(g.inner.left-g.outer.left-g.screen.width*2.5/70.66972)<1,'2.5 mm frame gap');
   assert(g.outer.width<=g.eye.width+1 && g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);
   assert.notEqual(g.colors[0],g.colors[1]);assert.notEqual(g.radius,'999px');
   await p.click('#voiceCancel');await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);

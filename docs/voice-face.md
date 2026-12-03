@@ -9,6 +9,15 @@ centang. Jika kolom asal berubah/hilang atau tidak aman (misalnya kata sandi),
 dikte tidak dialihkan ke kolom lain. Tombol merah membatalkan. Teks, sesi chat,
 dan pertanyaan tidak disimpan atau dicetak ke log oleh fitur ini.
 
+Saat menyunting atau menerima teks dikte, ketuk area panel teks di bawah
+bingkai luar mulut untuk membatalkan input dan mengembalikan mulut ke idle;
+geser tidak membatalkan. Panel tetap terbuka, mikrofon tetap berhenti, teks
+dibuang tanpa dikirim, termasuk hasil pengenalan yang terlambat. Untuk memasukkan
+teks lagi ketuk panel; untuk memilih ulang kolom asal, tutup dan buka sesi baru.
+Aksi aksesibilitas “Batalkan input teks” dan tombol Escape juga tersedia saat
+menyunting. Jawaban yang hanya sedang ditampilkan tidak dibatalkan oleh gestur
+ini.
+
 Mulut memanjang sesuai teks dikte, input, dan jawaban chat, dibatasi selebar
 bingkai mata serta 5 mm model dari dasar panel teks. Pada layar kecil atau saat
 keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
@@ -16,7 +25,7 @@ jaminan. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
 tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Teks
 yang diketik diratakan kiri-kanan (justify); baris terakhir paragraf tetap rata
 awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis bibir;
-bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 1 mm model dari
+bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 2,5 mm model dari
 bingkai dalam pada setiap sisi (bila ruang tidak cukup, jarak dibatasi agar tetap
 di panel). Keduanya berjangkar di atas
 saat mulut menguap dan membesar ke bawah, tetap dalam batas panel. Gerak menguap idle dan bentuk A, O, E, L/N, W/R, T/S, U/Q, M/B/P,

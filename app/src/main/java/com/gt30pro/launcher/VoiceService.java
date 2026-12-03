@@ -19,7 +19,7 @@ import java.util.ArrayList;
 
 /** Best effort recognition: Android and the selected speech provider may suspend it. */
 public final class VoiceService extends Service {
-    static final String ACTION_START="com.gt30pro.launcher.VOICE_START", ACTION_STOP="com.gt30pro.launcher.VOICE_STOP", ACTION_FINISH="com.gt30pro.launcher.VOICE_FINISH", ACTION_APPROVE="com.gt30pro.launcher.VOICE_APPROVE", ACTION_EDIT="com.gt30pro.launcher.VOICE_EDIT";
+    static final String ACTION_START="com.gt30pro.launcher.VOICE_START", ACTION_STOP="com.gt30pro.launcher.VOICE_STOP", ACTION_FINISH="com.gt30pro.launcher.VOICE_FINISH", ACTION_APPROVE="com.gt30pro.launcher.VOICE_APPROVE", ACTION_EDIT="com.gt30pro.launcher.VOICE_EDIT", ACTION_DISCARD_INPUT="com.gt30pro.launcher.VOICE_DISCARD_INPUT";
     static volatile int mode=VoiceCommands.OFF;
     private static final String CHANNEL="voice_listening", ALERTS="voice_alerts";
     private static final int ID=731, ALERT_ID=732, OPEN_ID=733;
@@ -58,10 +58,12 @@ public final class VoiceService extends Service {
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if (intent==null || ACTION_STOP.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
-        if(ACTION_EDIT.equals(intent.getAction())) {
-            if(mode!=VoiceCommands.COMBINED || !VoiceController.reviewValid(this) || !VoiceController.manualEditing()){stopSelf();return START_NOT_STICKY;}
+        if(ACTION_EDIT.equals(intent.getAction()) || ACTION_DISCARD_INPUT.equals(intent.getAction())) {
+            if(mode!=VoiceCommands.COMBINED || !VoiceController.reviewValid(this)){stopSelf();return START_NOT_STICKY;}
             reviewPaused=true;reviewApproving=false;generation++;handler.removeCallbacksAndMessages(null);replies.cancel();
-            VoiceController.endMouthSpeech();VoiceController.resetWave();review.discardPartial();listeningNow=false;
+            // Manual approval supplies a fresh buffer; no earlier recognized command may survive cancellation.
+            review.clear();if(triggerReview!=null){triggerReview.close();triggerReview=new VoiceTriggerReview(VoiceTriggerPreferences.session(this));}
+            VoiceController.endMouthSpeech();VoiceController.resetWave();listeningNow=false;
             if(recognizer!=null){try{recognizer.cancel();}catch(RuntimeException ignored){}try{recognizer.destroy();}catch(RuntimeException ignored){}recognizer=null;}
             notifications.notify(ID,listening());return START_NOT_STICKY;
         }

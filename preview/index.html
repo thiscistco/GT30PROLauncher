@@ -350,6 +350,7 @@
   .voice-review[data-expression="surprised"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-surprised.svg"); -webkit-mask-image:url("assets/voice-eye-surprised.svg"); }
   .voice-review[data-expression="love"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-love.svg"); -webkit-mask-image:url("assets/voice-eye-love.svg"); }
   .voice-review[data-expression="angry"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-angry.svg"); -webkit-mask-image:url("assets/voice-eye-angry.svg"); }
+  .voice-review[data-expression="angry"] #voiceApprove .voice-review-save { scale:-1 1; }
   @media (prefers-reduced-motion: no-preference) {
     .voice-review.text-surface-open :is(.voice-review-save,.voice-review-cancel) { animation:voice-eye-blink 4.24s linear infinite; }
     @keyframes voice-eye-blink { 0%,94.34%,100% { transform:scaleY(1); } 97.17% { transform:scaleY(.12); } }
@@ -1483,7 +1484,7 @@
               <iframe id="superSharedFrame" src="super-app.html" title="Super App dan App Drawer"></iframe>
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div id="voiceReviewFace" class="voice-review-face" hidden>
-                <div id="voiceReviewMouth" class="voice-review-mouth"><div class="voice-mouth-inner"><span id="voiceMouthGreeting" class="voice-mouth-greeting" aria-hidden="true" hidden>pripun ndoro</span><textarea id="voiceMouthEditor" class="voice-mouth-editor" aria-label="Teks di dalam mulut suara" maxlength="1500" hidden></textarea></div></div>
+                <div id="voiceReviewMouth" class="voice-review-mouth"><div class="voice-mouth-inner"><span id="voiceMouthGreeting" class="voice-mouth-greeting" aria-hidden="true" hidden>pripun ndoro</span><textarea id="voiceMouthEditor" class="voice-mouth-editor" aria-label="Teks di dalam mulut suara" aria-description="Ketuk area di bawah mulut atau tekan Escape untuk membatalkan input." maxlength="1500" hidden></textarea></div></div>
               </div>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <div id="voiceReviewFrame" class="voice-review-frame" aria-hidden="true"></div>

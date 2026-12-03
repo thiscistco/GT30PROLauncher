@@ -25,16 +25,17 @@ try{
    await p.click(`[data-mouth-pose="${pose}"]`);
    await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
    const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};});
-   near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,g.screen.width/70.66972);
+   near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,Math.min(g.screen.width*2.5/70.66972,g.outer.width/2,g.outer.height/2));
    assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);widths.push(g.outer.width);
   }
   assert(new Set(widths.map(x=>Math.round(x))).size>=3,'visemes need visibly distinct widths');
   for(const expression of ['happy','sad','surprised','love','angry','neutral']){
    await p.click(`[data-face-expression="${expression}"]`);
-   const state=await p.evaluate(()=>({face:document.querySelector('#voiceReview').dataset.expression,mouth:document.querySelector('#voiceReviewMouth').dataset.expression,mask:getComputedStyle(document.querySelector('#voiceCancel span')).maskImage,mark:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').maskImage,markDisplay:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').display,buttons:[...document.querySelectorAll('#voiceReview button')].map(e=>e.getAttribute('aria-label'))}));
+   const state=await p.evaluate(()=>({face:document.querySelector('#voiceReview').dataset.expression,mouth:document.querySelector('#voiceReviewMouth').dataset.expression,mask:getComputedStyle(document.querySelector('#voiceCancel span')).maskImage,mark:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').maskImage,markDisplay:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').display,buttons:[...document.querySelectorAll('#voiceReview button')].map(e=>e.getAttribute('aria-label')),scales:[...document.querySelectorAll('#voiceReview button span')].map(e=>getComputedStyle(e).scale)}));
    assert.equal(state.face,expression);assert.equal(state.mouth,expression);
    if(expression!=='neutral'){assert(state.mask.includes('voice-eye-'+expression));assert(state.mark.includes('voice-mouth-'+expression));assert.equal(state.markDisplay,'block');}else assert.equal(state.markDisplay,'none');
    assert.deepEqual(state.buttons,['Batalkan dan selesaikan suara','Setujui dan selesaikan suara']);
+   assert.equal(state.scales[0],'none');if(expression==='angry')assert.equal(state.scales[1],'-1 1');else assert.equal(state.scales[1],'none');
   }
   for(const [text,expected] of [['Saya senang membantu','happy'],['Turut berduka cita','sad'],['Wah kaget!','surprised'],['Kasih sayang','love'],['Saya kesal','angry'],['Tidak senang','neutral'],['Sedih dan senang','neutral'],['Keselamatan jalan','neutral']]){
    await p.$eval('#faceReplyExample',(e,value)=>{e.value=value},text);await p.click('#simulateExpressionReply');

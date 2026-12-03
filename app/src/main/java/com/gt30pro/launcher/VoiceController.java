@@ -64,7 +64,7 @@ final class VoiceController {
     private static WeakReference<EditText> reviewTextTarget=new WeakReference<>(null);
     private static boolean reviewHadTextTarget;
     private static String transcript="";
-    private static boolean mouthTyping;
+    private static boolean mouthTyping,discardingInput;
     private static WeakReference<BottomSwipeActivity> outputOwner=new WeakReference<>(null);
     private static String outputText;
     private static Runnable outputDismiss;
@@ -606,6 +606,48 @@ final class VoiceController {
         editor.setSingleLine(false);editor.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(VoiceReviewBuffer.LIMIT)});
         editor.setContentDescription("Teks di dalam mulut suara");editor.setVisibility(View.GONE);
         root.addView(editor,new FrameLayout.LayoutParams(1,1));mouthEditors.put(text,new WeakReference<>(editor));
+        // The panel below the current outer mouth is a discard target only during editing.
+        final float[] mouthBottom={Float.POSITIVE_INFINITY};
+        final float[] down={0f,0f};final boolean[] tracking={false};
+        final int touchSlop=android.view.ViewConfiguration.get(a).getScaledTouchSlop();
+        text.setOnTouchListener((view,event) -> {
+            int action=event.getActionMasked();
+            float x=text.getLeft()+event.getX(),y=text.getTop()+event.getY();
+            boolean below=VoiceMouthHitGeometry.below(x,y,text.getLeft(),text.getTop(),text.getRight(),text.getBottom(),mouthBottom[0]);
+            if(action==android.view.MotionEvent.ACTION_DOWN){
+                tracking[0]=canDiscardInput(a,editor) && below;
+                if(tracking[0]){down[0]=event.getX();down[1]=event.getY();}return tracking[0];
+            }
+            if(!tracking[0])return false;
+            if(action==android.view.MotionEvent.ACTION_CANCEL || event.getPointerCount()!=1){tracking[0]=false;return true;}
+            if(!VoiceMouthHitGeometry.tap(event.getX()-down[0],event.getY()-down[1],touchSlop)){tracking[0]=false;return true;}
+            if(action==android.view.MotionEvent.ACTION_UP){tracking[0]=false;if(below)cancelInput(a,editor);return true;}
+            return true;
+        });
+        editor.setOnKeyListener((v,key,event) -> {
+            if(key==android.view.KeyEvent.KEYCODE_ESCAPE && event.getAction()==android.view.KeyEvent.ACTION_UP && manualEditing && manualEditor.get()==editor){cancelInput(a,editor);return true;}
+            return false;
+        });
+        editor.setAccessibilityDelegate(new View.AccessibilityDelegate(){
+            @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){
+                super.onInitializeAccessibilityNodeInfo(host,info);
+                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.voice_cancel_mouth_edit,"Batalkan input teks"));
+            }
+            @Override public boolean performAccessibilityAction(View host,int action,android.os.Bundle args){
+                if(action==R.id.voice_cancel_mouth_edit && manualEditing && manualEditor.get()==editor){cancelInput(a,editor);return true;}
+                return super.performAccessibilityAction(host,action,args);
+            }
+        });
+        text.setAccessibilityDelegate(new View.AccessibilityDelegate(){
+            @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){
+                super.onInitializeAccessibilityNodeInfo(host,info);
+                if(canDiscardInput(a,editor))info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.voice_cancel_mouth_edit,"Batalkan input teks"));
+            }
+            @Override public boolean performAccessibilityAction(View host,int action,android.os.Bundle args){
+                if(action==R.id.voice_cancel_mouth_edit && canDiscardInput(a,editor)){cancelInput(a,editor);return true;}
+                return super.performAccessibilityAction(host,action,args);
+            }
+        });
         text.setOnClickListener(v -> openManualEditor(a,text,editor,track));
         editor.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence value,int start,int count,int after){}
@@ -658,6 +700,7 @@ final class VoiceController {
             mouth=track.isEditing()?VoiceReviewFaceGeometry.expandInput(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,track.mouthProgress())
                 :VoiceReviewFaceGeometry.expand(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,text.getLineHeight(),vpad,track.mouthProgress());
             VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(mouth,root.getWidth(),true,.68f,.32f);
+            mouthBottom[0]=group.top+group.height;
             FrameLayout.LayoutParams ep=(FrameLayout.LayoutParams)editor.getLayoutParams();
             int ew=Math.max(1,Math.round(group.innerWidth())),eh=Math.max(1,Math.round(group.innerHeight()));
             int ex=Math.round(group.innerLeft()),ey=Math.round(group.innerTop());
@@ -785,7 +828,7 @@ final class VoiceController {
             if(reviewHadTextTarget && (target==null || focusedText(owner)!=target)){Toast.makeText(owner,"Kolom asal tidak lagi aktif.",Toast.LENGTH_SHORT).show();return;}
             if(target!=null){targetSnapshot=target.getText().toString();targetStart=target.getSelectionStart();targetEnd=target.getSelectionEnd();}
         }
-        manualEditing=true;manualChatEditing=chat;manualEditor=new WeakReference<>(editor);manualSurface=new WeakReference<>(surface);
+        discardingInput=false;manualEditing=true;manualChatEditing=chat;manualEditor=new WeakReference<>(editor);manualSurface=new WeakReference<>(surface);
         Dialog review=!chat && reviewStartedInDialog?reviewDialog.get():null;
         android.view.Window window=review!=null?review.getWindow():owner.getWindow();
         if(window!=null){manualWindow=new WeakReference<>(window);previousSoftInputMode=window.getAttributes().softInputMode;
@@ -807,6 +850,20 @@ final class VoiceController {
         if(prompt.length()>1200){Toast.makeText(owner,"Pertanyaan terlalu panjang (maksimum 1200 karakter).",Toast.LENGTH_SHORT).show();return;}
         closeManualEditor();finishOutput(owner);((LocalChatActivity)owner).submitFromFace(prompt);
     }
+    private static boolean canDiscardInput(BottomSwipeActivity owner,EditText editor){
+        if(manualEditing)return manualEditor.get()==editor;
+        return outputOwner.get()!=owner && reviewOwner.get()==owner && VoiceService.mode==VoiceCommands.COMBINED && mouthTyping && !transcript.isEmpty();
+    }
+    private static void cancelInput(BottomSwipeActivity owner,EditText editor){
+        if(!canDiscardInput(owner,editor))return;
+        boolean chat=manualChatEditing;discardingInput=!chat;
+        closeManualEditor();transcript="";mouthTyping=false;finalVisible=false;transcriptGeneration++;
+        if(chat && outputOwner.get()==owner)outputText="";
+        clearGreeting();endMouthSpeech();updateTranscripts();updateReviewPanels();
+        if(!chat)try {owner.startService(new Intent(owner,VoiceService.class).setAction(VoiceService.ACTION_DISCARD_INPUT));}
+        catch(RuntimeException ex){stop(owner);}
+        Toast.makeText(owner,"Input dibatalkan; mikrofon tetap berhenti.",Toast.LENGTH_SHORT).show();
+    }
     static boolean manualEditing(){return manualEditing && !manualChatEditing;}
     static String manualText(Context c){
         EditText editor=manualEditor.get();
@@ -824,12 +881,12 @@ final class VoiceController {
     static void showTranscript(String value) { showTranscript(value,false); }
     static void showTranscript(String value,boolean typing) {
         BottomSwipeActivity a=active.get();
-        if(a==null || !foregroundUnlocked(a) || manualEditing) return;
+        if(a==null || !foregroundUnlocked(a) || manualEditing || discardingInput) return;
         mouthTyping=typing;if(value!=null && !value.trim().isEmpty())clearGreeting();
         transcript=value==null ? "" : value.trim(); if(transcript.length()>VoiceReviewBuffer.LIMIT) transcript=transcript.substring(0,VoiceReviewBuffer.LIMIT)+"…";
         updateTranscripts();
     }
-    static void clearTranscript() { closeManualEditor();transcriptGeneration++; finalVisible=false; transcript=""; mouthTyping=false; updateTranscripts(); }
+    static void clearTranscript() { closeManualEditor();discardingInput=false;transcriptGeneration++; finalVisible=false; transcript=""; mouthTyping=false; updateTranscripts(); }
     static void showFinalTranscript() {
         BottomSwipeActivity a=active.get();
         if(transcript.isEmpty() || a==null || !foregroundUnlocked(a)) { clearTranscript(); return; }
