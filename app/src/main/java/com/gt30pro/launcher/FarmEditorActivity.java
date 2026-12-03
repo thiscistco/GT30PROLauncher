@@ -22,7 +22,7 @@ public final class FarmEditorActivity extends BottomSwipeActivity {
     private static final String PAGE="https://farm.gt30.local/index.html";
     private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","android.css","android.js","farm-editor.css","farm-reset.js"));
     private WebView web;
-    @Override protected boolean supportsVoice(){return false;}
+    @Override protected boolean supportsVoice(){return true;}
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         if(VoiceService.mode!=VoiceCommands.OFF) VoiceController.stop(this);

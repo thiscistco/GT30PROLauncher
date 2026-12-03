@@ -36,9 +36,8 @@ assert 'public void onRmsChanged(float rms)' in service
 assert 'VoiceController.voiceLevel(rms)' in service
 assert 'handler.postDelayed(resetRms,350)' in service
 assert 'VoiceController.resetWave()' in service and 'resetWave();' in ctl
-assert 'boolean home=b.getContext() instanceof MainActivity' in ctl and 'int tint=home ? color' in ctl
-assert 'b.setOnClickListener(v -> toggle(a,VoiceCommands.COMMAND))' in ctl
-assert 'b.setOnLongClickListener(v -> { menu(a); return true; })' in ctl
+assert 'c instanceof BottomSwipeActivity' in ctl
+assert 'b.setOnClickListener(v -> { if(VoiceService.mode' in ctl
 assert 'mode==VoiceCommands.COMMAND' in ctl and 'mode==VoiceCommands.TYPING' in ctl
 assert 'setContentDescription(label+state+' in ctl and 'WeakHashMap<ImageButton,Integer>' in ctl
 assert service.count('VoiceController.refreshButtons()')>=2
@@ -46,29 +45,12 @@ assert 'R.drawable.ic_voice_mic' in service
 mic,mic_expected=generator.generate_mic(); assert mic.read_text(encoding='utf8')==mic_expected
 assert ET.parse(mic).getroot().get(ns+'viewportWidth')=='13'
 home=(java/'MainActivity.java').read_text()
-assert 'VoiceController.setButtonColor(voiceButton,0xFFFFCD6A)' in home
-assert 'mic.setElevation(4f*' in home
-assert 'new FrameLayout.LayoutParams(micSize,micSize,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL)' in home
-assert 'Math.round(root.getHeight() - top + pixelsPerMm + 11f * cssPixel)' in home
-assert 'voiceButton.setTranslationX(-40f * cssPixel)' in home
-assert 'if (voiceParams.bottomMargin != margin)' in home
-assert 'micParams.topMargin' not in home and 'micParams.rightMargin' not in home
-# Relative to v0.1.193, move only the voice target 1 preview pixel left
-# and 1 preview pixel up, even when the bolt is hidden.
-for width,height in ((269,597),(720,1600),(1080,2400),(1224,2720)):
-    mm=width/70.9; css=mm*25.4/96
-    text_bottom=height-round(height*.012)
-    bolt_top=text_bottom-2.75*css-2*mm
-    previous_bottom=height-round(height-bolt_top+mm+10*css)
-    voice_bottom=height-round(height-bolt_top+mm+11*css)
-    assert abs((previous_bottom-voice_bottom)-css)<1.01
-    previous_center=width/2-39*css
-    voice_center=width/2-40*css
-    assert abs((previous_center-voice_center)-css)<1e-9
+assert 'VoiceController.button(this,0xFFB7CBD6)' not in home
+assert 'voice_fab' in ctl and 'VoiceController.attachFloatingButton(this)' in (java/'BottomSwipeActivity.java').read_text()
 assert 'VoiceController.button' not in (java/'AppUi.java').read_text()
 assert 'VoiceController.button' not in (java/'CalendarActivity.java').read_text()
 assert 'VoiceController.attachFloatingButton(this)' in (java/'BottomSwipeActivity.java').read_text()
-assert 'Gravity.BOTTOM|android.view.Gravity.RIGHT' in ctl and 'voice_fab' in ctl and 'a instanceof MainActivity' in ctl
+assert 'Gravity.BOTTOM|android.view.Gravity.RIGHT' in ctl and 'voice_fab' in ctl and 'c instanceof BottomSwipeActivity' in ctl
 assert 'margin+Math.round(10f*cssPixel)' in ctl and 'p.rightMargin=right; p.bottomMargin=bottom' in ctl
 assert 'PageSwitchGeometry.voiceRight' in ctl and 'PageSwitchGeometry.voiceBottom' in ctl
 print('Voice icon generation, click/long-click, state, theme and lifecycle wiring: OK')

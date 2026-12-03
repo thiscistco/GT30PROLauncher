@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';
+const {default:puppeteer}=await import(pathToFileURL(process.env.PUPPETEER_MODULE).href);
+const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']});
+const near=(a,b,t=.35)=>assert(Math.abs(a-b)<t,`${a} != ${b}`);
+try {for(const theme of ['light','dark']) for(const size of ['small','medium','large']) for(const zoom of [.5,1]) for(const viewportWidth of [320,1100]) for(const edge of ['left','right','top','bottom']) {
+ const p=await browser.newPage();await p.setViewport({width:viewportWidth,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+ await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
+ await p.evaluate(({theme,size,zoom})=>{document.querySelector('#superPage').dataset.theme=theme;document.querySelector('.stage .screen').dataset.buttonSize=size;document.documentElement.style.setProperty('--preview-zoom',zoom);},{theme,size,zoom});
+ await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
+ const g=await p.evaluate(()=>{let fab=document.querySelector('#appVoiceFab');fab.click();const read=s=>{let e=document.querySelector(s),r=e.getBoundingClientRect();return {r:r.toJSON(),under:getComputedStyle(e,'::before').content,plate:getComputedStyle(e,'::after').boxShadow,shadow:getComputedStyle(e).boxShadow};};let text=document.querySelector('#voiceTranscript'),panel=document.querySelector('#voiceReview');return {fab:read('#appVoiceFab'),cross:read('#voiceCancel'),yes:read('#voiceApprove'),panel:panel.getBoundingClientRect().toJSON(),text:text.getBoundingClientRect().toJSON(),side:text.dataset.side,down:panel.dataset.direction==='down'};});
+ near(g.fab.r.width,g.cross.r.width);near(g.fab.r.width,g.yes.r.width);near(g.fab.r.left,g.cross.r.left);near(g.fab.r.top,g.cross.r.top);
+ for(const c of [g.fab,g.cross]){assert.equal(c.under,'none');assert(!c.plate.includes('inset'));}assert(!g.yes.shadow.includes('inset'));
+ let horizontal=g.side==='left'?g.text.right-g.yes.r.right:g.yes.r.left-g.text.left;
+ let vertical=g.down?g.text.bottom-g.yes.r.bottom:g.yes.r.top-g.text.top;
+ near(horizontal,vertical,.8);await p.close();
+}console.log('Equal button margins and no recessed underlay across edges, sizes, zoom, widths and themes');}finally{await browser.close();}

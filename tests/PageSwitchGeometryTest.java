@@ -10,6 +10,20 @@ public final class PageSwitchGeometryTest {
       if(bottom*2+3*size+voice>width+1f)throw new AssertionError("overlap");
       if(!PageSwitchGeometry.contains(bottom+size,height-bottom-size/2,width,height,density))throw new AssertionError("center");
       if(PageSwitchGeometry.contains(bottom-1,height-bottom-size/2,width,height,density) || PageSwitchGeometry.contains(bottom+2*size+1,height-bottom-size/2,width,height,density))throw new AssertionError("bounds");
+      // Compute the CSS group's scaled switch bounds, not the old static plate.
+      float gap=(8f+96f/25.4f)*density;
+      for(float requested:new float[]{.8f,1f,1.1f}) {
+        float scale=requested;
+        float left=bottom+(3*size+gap)*(1-scale)/2;
+        float cy=height-bottom-size/2;
+        float groupRight=bottom+(3*size+gap)*(1+scale)/2;
+        float voiceLeft=width-bottom-voice*(1+scale)/2;
+        if(groupRight+width*(1.25f/70.66972f)>voiceLeft+.2f*density)throw new AssertionError("scaled voice overlap");
+        if(left<-.2f*density)throw new AssertionError("scaled group outside viewport");
+        if(!PageSwitchGeometry.contains(left+size*scale,cy,width,height,density,requested))throw new AssertionError("scaled center");
+        if(PageSwitchGeometry.contains(left-.1f*density,cy,width,height,density,requested) || PageSwitchGeometry.contains(left+2*size*scale+.1f*density,cy,width,height,density,requested))throw new AssertionError("scaled bounds");
+        if(PageSwitchGeometry.contains(left+size*scale,cy-size*scale/2-.1f*density,width,height,density,requested))throw new AssertionError("scaled vertical bounds");
+      }
       if(!PageSwitchGeometry.completes(19*density,2*density,false,density) || !PageSwitchGeometry.completes(-19*density,2*density,true,density))throw new AssertionError("direction");
       if(PageSwitchGeometry.completes(-19*density,0,false,density) || PageSwitchGeometry.completes(19*density,0,true,density) || PageSwitchGeometry.completes(17*density,0,false,density) || PageSwitchGeometry.completes(19*density,14*density,false,density))throw new AssertionError("invalid swipe");
     }

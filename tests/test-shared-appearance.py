@@ -19,15 +19,17 @@ public class AppearanceTest extends Context {
   static String read(InputStream in) throws Exception {ByteArrayOutputStream b=new ByteArrayOutputStream();byte[] buf=new byte[128];int n;while((n=in.read(buf))!=-1)b.write(buf,0,n);in.close();return new String(b.toByteArray(),"UTF-8");}
   public static void main(String[] args) throws Exception {
     AppearanceTest a=new AppearanceTest(); String[] options={"small","medium","large","invalid"};
-    float[] scales={.8f,1f,1.2f,1f};
+    float[] scales={.8f,1f,1.1f,1f};
     if(!SharedAppearance.choice(a,SharedAppearance.ICON).equals("medium"))throw new AssertionError();
     for(int i=0;i<options.length;i++) for(int j=0;j<options.length;j++) {
-      a.values.put(SharedAppearance.ICON,options[i]);a.values.put(SharedAppearance.FONT,options[j]);
-      if(SharedAppearance.iconScale(a)!=scales[i] || SharedAppearance.fontScale(a)!=scales[j])throw new AssertionError();
+      a.values.put(SharedAppearance.BUTTON,options[i]);a.values.put(SharedAppearance.FONT,options[j]);
+      if(SharedAppearance.iconScale(a)!=scales[i] || SharedAppearance.fontScale(a)!=scales[i])throw new AssertionError();
       String css=read(SharedDockStyles.open(a,"/super-app.css"));
-      if(!css.contains("asset:super-app/super-app.css") || !css.contains("asset:super-app/super-app-android.css") || !css.contains("--icon-scale:"+scales[i]+"; --font-scale:"+scales[j]+";"))throw new AssertionError(css);
+      if(!css.contains("asset:super-app/super-app.css") || !css.contains("asset:super-app/super-app-android.css") || !css.contains("--icon-scale:"+scales[i]+"; --font-scale:"+scales[i]+";"))throw new AssertionError(css);
       String html=read(SharedDockStyles.open(a,"/super-app.html")); if(!html.equals("asset:super-app/super-app.html\\n"))throw new AssertionError(html);
     }
+    a.values.remove(SharedAppearance.BUTTON); a.values.put(SharedAppearance.ICON,"small");
+    if(SharedAppearance.iconScale(a)!=.8f || SharedAppearance.fontScale(a)!=.8f) throw new AssertionError("migration");
   }
 }'''
     }
@@ -44,8 +46,8 @@ public class AppearanceTest extends Context {
     subprocess.run(command+['-source','8','-target','8','-d',str(d)]+[str(d/p) for p in files]+[str(source/'SharedAppearance.java'),str(source/'SharedDockStyles.java')],check=True)
     subprocess.run([java,'-cp',str(d),'com.gt30pro.launcher.AppearanceTest'],check=True)
 settings=(source/'LauncherSettingsActivity.java').read_text()
-assert 'sizeChoices("Ukuran ikon",SharedAppearance.ICON)' in settings and 'sizeChoices("Ukuran font",SharedAppearance.FONT)' in settings
+assert 'sizeChoices("Ukuran tombol",SharedAppearance.BUTTON)' in settings and 'sizeChoices("Ukuran ikon"' not in settings and 'sizeChoices("Ukuran font"' not in settings
 for page in ('SuperAppActivity','AppDrawerActivity'):
     activity=(source/(page+'.java')).read_text()
     assert 'LOAD_NO_CACHE' in activity and 'SharedAppearance.choice(this,SharedAppearance.ICON)' in activity and 'SharedAppearance.choice(this,SharedAppearance.FONT)' in activity and 'recreate(); return;' in activity
-print('Android appearance choices, independent scaling, invalid fallback, CSS stream and refresh wiring OK')
+print('Android unified appearance choices, migration, invalid fallback, CSS stream and refresh wiring OK')

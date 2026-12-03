@@ -18,7 +18,7 @@ final class SharedDockStyles {
         try {
             String icon=SharedAppearance.choice(context,SharedAppearance.ICON);
             String font=SharedAppearance.choice(context,SharedAppearance.FONT);
-            String css="\n:root { --icon-scale:"+SharedAppearance.scale(icon)+"; --font-scale:"+SharedAppearance.scale(font)+"; }\n";
+            String css="\n:root { --button-scale:"+SharedAppearance.scale(icon)+"; --icon-scale:"+SharedAppearance.scale(icon)+"; --font-scale:"+SharedAppearance.scale(font)+"; }\n";
             return new SequenceInputStream(new SequenceInputStream(base,assets.open("super-app/super-app-android.css")),new ByteArrayInputStream(css.getBytes(StandardCharsets.UTF_8)));
         }
         catch (IOException failure) { base.close(); throw failure; }

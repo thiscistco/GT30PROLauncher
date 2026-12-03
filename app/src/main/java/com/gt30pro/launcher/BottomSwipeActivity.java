@@ -2,6 +2,7 @@ package com.gt30pro.launcher;
 
 import android.app.Activity;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.KeyEvent;
 
 /** Intercepts only an upward drag starting near the bottom, before child scrolling or clicks. */
@@ -21,7 +22,11 @@ public abstract class BottomSwipeActivity extends Activity {
         String id="module:"+key; long count=Math.max(0,usage.getLong(id,0));
         usage.edit().putLong(id,count==Long.MAX_VALUE?count:count+1).apply();
     }
+    @Override protected void onStart() { super.onStart(); VoiceOverlayService.activityStarted(); }
+    @Override protected void onStop() { VoiceController.clearAuthorizedStart(this); VoiceOverlayService.activityStopped(); super.onStop(); }
+    @Override public void onWindowFocusChanged(boolean focused) { super.onWindowFocusChanged(focused); VoiceController.windowFocusChanged(this,focused); }
     protected boolean supportsVoice() { return true; }
+    @Override public void onConfigurationChanged(android.content.res.Configuration config) { super.onConfigurationChanged(config);VoiceController.refreshFloatingPalette(this); }
     @Override protected void onResume() { super.onResume(); if(supportsVoice()) { VoiceController.resume(this); VoiceController.attachFloatingButton(this); } }
     @Override protected void onPause() { VoiceController.pause(this); super.onPause(); }
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
@@ -39,6 +44,15 @@ public abstract class BottomSwipeActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent event) { return handleVoiceVolumeKey(event) || super.dispatchKeyEvent(event); }
     protected boolean handleVoiceAction(String action) { return false; }
 
+    protected boolean hitsVoiceControl(MotionEvent event) {
+        View root=findViewById(android.R.id.content); if(root==null)return false;
+        for(String tag:new String[]{"voice_fab","voice_review_panel","voice_floating_transcript"}) {
+            View v=root.findViewWithTag(tag); if(v==null || !v.isShown())continue;
+            int[] pos=new int[2];v.getLocationOnScreen(pos);
+            if(event.getRawX()>=pos[0] && event.getRawX()<pos[0]+v.getWidth() && event.getRawY()>=pos[1] && event.getRawY()<pos[1]+v.getHeight())return true;
+        }
+        return false;
+    }
     protected boolean supportsBottomSwipe() { return false; }
     protected void onBottomSwipe() { }
 
@@ -48,7 +62,7 @@ public abstract class BottomSwipeActivity extends Activity {
             startX = event.getX(); startY = event.getY();
             startHeight = getWindow().getDecorView().getHeight();
             intercepting = false;
-            candidate = supportsBottomSwipe() && BottomSwipe.startsAtBottom(startY, startHeight);
+            candidate = supportsBottomSwipe() && !hitsVoiceControl(event) && BottomSwipe.startsAtBottom(startY, startHeight);
             boolean handled = super.dispatchTouchEvent(event);
             return candidate || handled;
         }

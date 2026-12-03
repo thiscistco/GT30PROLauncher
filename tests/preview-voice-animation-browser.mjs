@@ -1,10 +1,16 @@
-import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {resolve} from 'node:path';
-const modulePath=process.env.PUPPETEER_MODULE;const {default:puppeteer}=await import(modulePath.startsWith('/')?pathToFileURL(modulePath).href:modulePath);const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox'],headless:true});
-try{
- const page=await browser.newPage();await page.setViewport({width:1100,height:950});await page.goto(pathToFileURL(resolve('preview/index.html')).href);await page.click('#homeDate');
- const sample=await page.evaluate(()=>{const b=document.querySelector('#voiceTranscript');document.querySelector('#appVoiceFab').click();let a=b.getAnimations()[0];a.pause();function rect(t){a.currentTime=t;let r=b.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}}let early=rect(0),middle=rect(160),late=rect(320);document.querySelector('#voiceCancel').click();let closing=b.getAnimations()[0];closing.pause();function r2(t){closing.currentTime=t;let r=b.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}}let c0=r2(0),cm=r2(160),c1=r2(320);return {early,middle,late,c0,cm,c1,hidden:b.hidden};});
- assert(sample.early.width<1);assert(sample.middle.width>sample.early.width && sample.middle.width<sample.late.width);assert(Math.abs(sample.early.right-sample.late.right)<.1);assert(sample.c0.width>sample.cm.width && sample.cm.width>sample.c1.width);assert(Math.abs(sample.c0.right-sample.c1.right)<.1);assert.equal(sample.hidden,false);
- await page.evaluate(()=>{document.getElementById('appVoiceFab').click();});assert.equal(await page.$eval('#voiceTranscript',e=>e.hidden),false);await page.waitForFunction(()=>document.getElementById('voiceTranscript').getAnimations().length===0);assert.equal(await page.$eval('#voiceReview',e=>e.hidden),false);
- await page.click('#voiceCancel');await page.waitForFunction(()=>document.getElementById('voiceTranscript').hidden);await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await page.click('#appVoiceFab');assert.equal(await page.$eval('#voiceTranscript',e=>e.getAnimations().length),0);await page.click('#voiceCancel');assert(await page.$eval('#voiceTranscript',e=>e.hidden));
- console.log('Voice text opens right-to-left, closes in reverse, survives interruption and respects reduced motion');
-}finally{await browser.close();}
+import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';
+const {default:puppeteer}=await import(pathToFileURL(process.env.PUPPETEER_MODULE).href);
+const b=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox']});
+try {
+ for(const edge of ['bottom','top']) {
+  const p=await b.newPage();await p.setViewport({width:1100,height:950});await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
+  await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(edge==='top'?'ArrowUp':'ArrowDown');await p.keyboard.up('Alt');
+  const data=await p.evaluate(()=>{let fab=document.querySelector('#appVoiceFab'),panel=document.querySelector('#voiceReview'),yes=document.querySelector('#voiceApprove'),no=document.querySelector('#voiceCancel'),wave=panel.querySelector('.voice-review-wave');fab.click();let parts=[panel,yes,wave].map(x=>x.getAnimations()[0]);parts.forEach(a=>a.pause());let geom=t=>{parts.forEach(a=>a.currentTime=t);let rect=e=>e.getBoundingClientRect().toJSON();return {fab:rect(fab),yes:rect(yes),no:rect(no),wave:rect(wave)}};return {a:geom(0),b:geom(160),c:geom(320),direction:panel.dataset.direction};});
+  assert.equal(data.direction,edge==='top'?'down':'up');let a=data.a,bm=data.b,c=data.c;
+  assert(Math.abs(a.yes.top-a.no.top)<.6 && Math.abs(a.no.top-a.fab.top)<.6,JSON.stringify(data));
+  assert(Math.abs(a.no.top-bm.no.top)<.1 && Math.abs(bm.no.top-c.no.top)<.1,JSON.stringify(data));
+  if(edge==='bottom')assert(a.yes.top>bm.yes.top && bm.yes.top>c.yes.top);else assert(a.yes.top<bm.yes.top && bm.yes.top<c.yes.top);
+  assert(Math.abs(c.wave.top-(c.no.top+c.yes.top)/2)<.6,JSON.stringify(data));await p.close();
+ }
+ console.log('Check overlays the anchored cross, then check and wave expand inward in both directions');
+} finally {await b.close();}

@@ -26,7 +26,7 @@ public abstract class SwipeBackActivity extends BottomSwipeActivity {
             downX = event.getX();
             downY = event.getY();
             intercepting = false;
-            candidate = getWindow().getDecorView().getWidth() - downX <= EDGE_DP * density;
+            candidate = !hitsVoiceControl(event) && getWindow().getDecorView().getWidth() - downX <= EDGE_DP * density;
             boolean handled = super.dispatchTouchEvent(event);
             return candidate || handled;
         }

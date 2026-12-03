@@ -52,7 +52,7 @@ public class MainActivity extends BottomSwipeActivity {
         if (action == MotionEvent.ACTION_DOWN) {
             homeStartX=event.getX(); homeStartY=event.getY();
             homeWidth=getWindow().getDecorView().getWidth(); homeHeight=getWindow().getDecorView().getHeight();
-            homeTracking=homeWidth>0 && homeHeight>0; homeIntercepting=false; homeCancelled=false; twoTracking=false; firstPointer=event.getPointerId(0);
+            homeTracking=homeWidth>0 && homeHeight>0 && !hitsVoiceControl(event); homeIntercepting=false; homeCancelled=false; twoTracking=false; firstPointer=event.getPointerId(0);
             boolean handled=super.dispatchTouchEvent(event);
             return homeTracking || handled;
         }
@@ -135,7 +135,6 @@ public class MainActivity extends BottomSwipeActivity {
     private ValueAnimator chargeAnim;
     private ValueAnimator dateAnim;
     private CircuitGlowView amberGlow;
-    private android.widget.ImageButton voiceButton;
     private boolean homeResumed;
     private ValueAnimator amberAnim;
     private double amberPhase, amberDurationMs;
@@ -184,13 +183,6 @@ public class MainActivity extends BottomSwipeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        FrameLayout micRoot=findViewById(R.id.root);
-        android.widget.ImageButton mic=VoiceController.button(this,0xFFB7CBD6); voiceButton=mic;
-        int micSize=Math.round(48*getResources().getDisplayMetrics().density);
-        FrameLayout.LayoutParams micParams=new FrameLayout.LayoutParams(micSize,micSize,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-        mic.setElevation(4f*getResources().getDisplayMetrics().density); micRoot.addView(mic,micParams);
-        VoiceController.attachTranscript(this,micRoot,mic);
-
         ImageView wallpaper = findViewById(R.id.wallpaper);
         wallpaper.setImageBitmap(Wallpapers.load(this));
         amberGlow = findViewById(R.id.amber_glow);
@@ -364,15 +356,7 @@ public class MainActivity extends BottomSwipeActivity {
         batteryBolt.setTranslationX(left - params.leftMargin);
         batteryBolt.setTranslationY(top - params.topMargin);
         batteryBolt.setLayoutParams(params);
-        // Anchor to the bolt's untransformed position, not the shifted battery percentage.
-        // Shift the voice button 41 preview pixels left and 11 up; keep it available
-        // even when the charging bolt is hidden.
-        if (voiceButton != null) {
-            FrameLayout.LayoutParams voiceParams=(FrameLayout.LayoutParams) voiceButton.getLayoutParams();
-            int margin=Math.max(0,Math.round(root.getHeight() - top + pixelsPerMm + 11f * cssPixel));
-            if (voiceParams.bottomMargin != margin) { voiceParams.bottomMargin=margin; voiceButton.setLayoutParams(voiceParams); }
-            voiceButton.setTranslationX(-40f * cssPixel);
-        }
+
     }
 
     private void createActiveClockHud(FrameLayout root) {
@@ -475,7 +459,6 @@ public class MainActivity extends BottomSwipeActivity {
     private void updateHomePalette() {
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        if (voiceButton != null) VoiceController.setButtonColor(voiceButton,0xFFFFCD6A);
         if (clockLed != null) clockLed.setLightGlass(!dark);
         if (dateLed != null) dateLed.setLightGlass(!dark);
         if (weatherLed != null) weatherLed.setLightGlass(!dark);

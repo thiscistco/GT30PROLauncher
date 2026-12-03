@@ -20,7 +20,7 @@ abstract class PageSwipeActivity extends SwipeBackActivity {
         View root=findViewById(android.R.id.content); if(root==null || hitsVoiceOverlay(root,e)) return false;
         View shared=root.findViewWithTag("shared_page_surface"); if(shared==null || !shared.isShown()) return false;
         int[] pos=new int[2]; shared.getLocationOnScreen(pos);
-        return PageSwitchGeometry.contains(e.getRawX()-pos[0],e.getRawY()-pos[1],shared.getWidth(),shared.getHeight(),getResources().getDisplayMetrics().density);
+        return PageSwitchGeometry.contains(e.getRawX()-pos[0],e.getRawY()-pos[1],shared.getWidth(),shared.getHeight(),getResources().getDisplayMetrics().density,SharedAppearance.iconScale(this));
     }
     private boolean inPageBody(MotionEvent e) {
         View root=findViewById(android.R.id.content); if(root==null || hitsVoiceOverlay(root,e)) return false;

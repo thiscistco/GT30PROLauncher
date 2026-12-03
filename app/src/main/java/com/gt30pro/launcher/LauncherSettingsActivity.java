@@ -21,6 +21,8 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
     private Typeface font;
     private LinearLayout content;
     private TextView modelStatus;
+    private Switch overlaySwitch;
+    private boolean changingOverlaySwitch;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable updateModel=new Runnable() { public void run() {
         if(modelStatus!=null) modelStatus.setText(ModelDownload.status(LauncherSettingsActivity.this));
@@ -42,9 +44,8 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         glow.setOnCheckedChangeListener((v,checked) -> getSharedPreferences("launcher_effects",MODE_PRIVATE).edit().putBoolean("amber_glow",checked).apply());
         content.addView(glow);
         themeChoices();
-        text("Ukuran visual berlaku di Super App dan App Drawer; ukuran tombol tetap.");
-        sizeChoices("Ukuran ikon",SharedAppearance.ICON);
-        sizeChoices("Ukuran font",SharedAppearance.FONT);
+        text("Ukuran tombol, ikon dan font Super App dan App Drawer berubah bersama. Tombol suara mengikuti ukuran yang sama di semua halaman dan overlay.");
+        sizeChoices("Ukuran tombol",SharedAppearance.BUTTON);
         button("Izin kunci layar double tap",() -> {
             android.content.ComponentName admin=new android.content.ComponentName(this,ScreenLockAdmin.class);
             android.app.admin.DevicePolicyManager policy=(android.app.admin.DevicePolicyManager)getSystemService(DEVICE_POLICY_SERVICE);
@@ -59,6 +60,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         text("Kelola izin mikrofon, notifikasi dan lokasi di info aplikasi Android. Beberapa izin hanya diminta saat fitur digunakan.");
         button("Buka izin aplikasi",() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));
         section("Voice command dan voice typing");
+        overlayControls();
         text("Perintah: ucapkan yo buka super app atau yo selesai untuk menghentikan mikrofon. Mengetik: awali dengan ketik, hanya di kolom launcher dan aplikasi bawaannya.");
         text("Pengenalan khusus suara Anda belum tersedia. Siapa pun yang terdengar dapat memicu perintah atau dikte. Jangan gunakan sebagai perlindungan akses; layanan pengenalan Android dapat mengirim audio ke penyedianya.");
         button("Mulai voice command",() -> VoiceController.start(this,VoiceCommands.COMMAND));
@@ -77,8 +79,37 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         button("Hapus model AI",() -> ui.dialog(this).setMessage("Hapus model yang diunduh?")
             .setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w) -> { if(!ModelDownload.delete(this)) Toast.makeText(this,"Batalkan unduhan terlebih dahulu.",Toast.LENGTH_LONG).show(); modelStatus.setText(ModelDownload.status(this)); }).show());
     }
-    @Override protected void onResume() { super.onResume(); AppUi current=new AppUi(this); if(ui!=null && (ui.dark!=current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } handler.removeCallbacks(updateModel); handler.post(updateModel); }
+    @Override protected void onResume() { super.onResume(); AppUi current=new AppUi(this); if(ui!=null && (ui.dark!=current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } handler.removeCallbacks(updateModel); handler.post(updateModel); syncOverlaySwitch(); }
     @Override protected void onPause() { handler.removeCallbacks(updateModel); super.onPause(); }
+    private void syncOverlaySwitch() {
+        if(overlaySwitch==null)return;
+        changingOverlaySwitch=true;overlaySwitch.setChecked(VoiceOverlayService.running() && Settings.canDrawOverlays(this));changingOverlaySwitch=false;
+    }
+    private void overlayControls() {
+        text("Tombol dapat tampil di atas aplikasi lain dengan izin Android. Mikrofon tidak aktif hanya karena tombol tampil. Panel suara sementara menutupi aplikasi; dikte ke kolom aplikasi lain tidak tersedia.");
+        overlaySwitch=new Switch(this);overlaySwitch.setText("Tombol suara di atas aplikasi lain");overlaySwitch.setTextColor(ui.ink);overlaySwitch.setTypeface(font);
+        ui.soft(overlaySwitch,ui.control,true);overlaySwitch.setPadding(dp(12),0,dp(12),0);overlaySwitch.setMinHeight(dp(48));content.addView(overlaySwitch);syncOverlaySwitch();
+        overlaySwitch.setOnCheckedChangeListener((v,enabled) -> {
+            if(changingOverlaySwitch)return;
+            if(!enabled) {stopService(new Intent(this,VoiceOverlayService.class));return;}
+            if(!Settings.canDrawOverlays(this)) {
+                syncOverlaySwitch();
+                ui.dialog(this).setTitle("Izinkan tombol di atas aplikasi lain?")
+                    .setMessage("Android akan membuka pengaturan izin. Izin ini memungkinkan tombol menutupi sebagian aplikasi lain. Setelah kembali, aktifkan sakelar ini lagi. Tombol tidak merekam sampai Anda memintanya.")
+                    .setNegativeButton("Batal",null).setPositiveButton("Buka izin",(d,w) -> open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())))).show();return;
+            }
+            if(!VoiceOverlayService.notificationsAllowed(this)) {
+                syncOverlaySwitch();
+                if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},735);
+                else ui.dialog(this).setMessage("Aktifkan notifikasi launcher agar kontrol untuk menyembunyikan tombol tersedia, lalu aktifkan sakelar lagi.")
+                    .setNegativeButton("Batal",null).setPositiveButton("Setelan notifikasi",(d,w) -> open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()))).show();
+                return;
+            }
+            try {startForegroundService(new Intent(this,VoiceOverlayService.class).setAction(VoiceOverlayService.START));handler.postDelayed(this::syncOverlaySwitch,500);}
+            catch(RuntimeException ex) {syncOverlaySwitch();Toast.makeText(this,"Tombol mengambang tidak dapat dimulai.",Toast.LENGTH_LONG).show();}
+        });
+    }
     private int dp(int v) { return Math.round(v*getResources().getDisplayMetrics().density); }
     private void section(String title) {
         TextView t=new TextView(this); t.setText(title); t.setTypeface(font,Typeface.BOLD); t.setTextColor(ui.ink); t.setTextSize(18);

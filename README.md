@@ -54,7 +54,7 @@ Pada Super App, lingkaran switch berada di kiri dan ikon tujuan App Drawer muncu
 
 ## Dock dan bayangan v0.1.327
 
-Switch dan setting pada Super App/App Drawer diposisikan sebagai satu dock. Jarak kiri switch sama dengan jarak bawah dock, dan titik tengah tetap sejajar tombol suara. Pada layar sempit jarak antar-switch dan setting dapat berkurang agar tidak bertabrakan dengan tombol suara. Bayangan dock, tombol suara, dan tombol review suara diperjelas dengan gaya timbul/cekung yang terinspirasi referensi, pada tema terang maupun gelap. Kalibrasi dan ukuran kontrol tetap; hasil Android perlu diperiksa di perangkat fisik.
+Switch dan setting pada Super App/App Drawer diposisikan sebagai satu dock. Jarak kiri switch sama dengan jarak bawah dock, dan titik tengah tetap sejajar tombol suara. Pada layar sempit posisi dasar dock dan tombol suara disesuaikan agar jarak dan ukuran tetap proporsional tanpa bertabrakan. Bayangan dock, tombol suara, dan tombol review suara diperjelas dengan gaya timbul/cekung yang terinspirasi referensi, pada tema terang maupun gelap. Kalibrasi dan ukuran kontrol tetap; hasil Android perlu diperiksa di perangkat fisik.
 
 ## Penyelarasan dock v0.1.326
 
@@ -146,7 +146,7 @@ Tekan dan tahan area kosong di bawah atau di dalam grid Super App untuk membuka 
 
 ## App Drawer dan transisi v0.1.298
 
-Header App Drawer mengikuti Super App: tombol kembali, tombol ikon aplikasi, pencarian, favorit, dan pengurutan. Dock yang sama menyediakan Super App, App Drawer, dan pengaturan perangkat. Perpindahan dua arah memakai geser dan fade singkat; gerakan dinonaktifkan saat animasi sistem dimatikan. Editor hanya di preview dan tidak menggunakan voice command atau voice typing. Shortcut Android bernama Game tidak memakai kontrol suara; konten Android yang tersedia saat ini masih berupa layar kosong, belum ada game yang dapat dimainkan.
+Header App Drawer mengikuti Super App: tombol kembali, tombol ikon aplikasi, pencarian, favorit, dan pengurutan. Dock yang sama menyediakan Super App, App Drawer, dan pengaturan perangkat. Perpindahan dua arah memakai geser dan fade singkat; gerakan dinonaktifkan saat animasi sistem dimatikan. Editor preview memiliki simulasi kontrol suara; perintah tetap terbatas pada navigasi preview. Shortcut Android bernama Game kini menyediakan tombol suara; konten Android yang tersedia saat ini masih berupa layar kosong, belum ada game yang dapat dimainkan.
 
 ## Ikon, panel suara, dan Jam Dunia v0.1.296
 
@@ -378,13 +378,19 @@ pengingat. Preview menggunakan penyimpanan browser yang terpisah.
 
 ### Perintah suara dan dikte (Android)
 
-Pada beranda dan aplikasi bawaan (kecuali Editor Kebun), tombol suara membuka panel **perintah dan dikte bersama**. Ucapan ditampilkan dalam kotak di kiri; tombol centang menghentikan perekaman lalu menyetujui ucapan, sedangkan silang membatalkan dan menghapusnya. Ucapan dari tombol ini tidak dijalankan atau dimasukkan sebelum disetujui. Untuk berbicara sementara, tahan tombol hingga aktif lalu lepaskan: mikrofon berhenti dan panel tetap terbuka untuk persetujuan atau pembatalan.
+Pada beranda dan aplikasi bawaan, termasuk Editor Kebun, tombol suara membuka panel **perintah dan dikte bersama**. Ucapan ditampilkan dalam kotak di kiri; tombol centang menghentikan perekaman lalu menyetujui ucapan, sedangkan silang membatalkan dan menghapusnya. Ucapan dari tombol ini tidak dijalankan atau dimasukkan sebelum disetujui. Untuk berbicara sementara, tahan tombol hingga aktif lalu lepaskan: mikrofon berhenti dan panel tetap terbuka untuk persetujuan atau pembatalan.
+
+Bidang teks cekung sedikit lebih tinggi dan lebih lebar daripada panel suara sehingga tombol berada di dalamnya; tombol suara dan silang cembung tanpa underlay cekung. Jarak sisi luar panel teks ke tombol sama dengan jarak tepi atas panel ke centang; pada tombol di tepi kiri atau panel yang membuka ke bawah, susunannya dicerminkan. Bila dekat tepi layar, jaraknya mengecil agar tetap muat. Tombol suara, centang, dan silang memiliki ukuran bidang yang sama. Setelah panel suara selesai membuka, bidang teks melebar ke kiri; bila tombol berada di sisi kiri layar, bidang membuka ke kanan agar tetap terlihat. Saat silang ditekan, mikrofon berhenti, bidang teks menyempit, lalu panel suara menyempit kembali ke tombol. Kepala robot melayang di luar, tepat di atas panel teks setelah animasi pembukaan selesai, lalu menghilang saat panel ditutup. Perspektif, bayangan, gerak melayang/goyangan kepala dan kedipan bergantian memberi ilusi tiga dimensi pada gambar 2D; animasi idle dinonaktifkan oleh pengaturan reduced motion sistem. Jika ruang di atas tidak cukup, robot berpindah ke bawah panel; jika ruang di kedua sisi terbatas, ukurannya menyesuaikan. Teks panjang tetap dapat digulir. Animasi mengikuti pengaturan pengurangan animasi sistem.
+
+Untuk memindahkan tombol di halaman launcher, ketuk sekali, ketuk lagi dan tahan, lalu seret ke salah satu dari empat tepi. Ketukan pertama ditunda agar tidak menyalakan mikrofon saat memindahkan; posisi disimpan setelah seret selesai. Pada Android, tindakan aksesibilitas tombol menyediakan pemindahan ke setiap tepi; pada preview gunakan Alt dan tombol panah. Panel membuka ke arah dalam ketika tombol berada dekat tepi. Fitur pada Android belum diverifikasi di perangkat fisik.
+
+Di Setelan, aktifkan **Tombol suara di atas aplikasi lain** untuk menampilkan tombol saat launcher tidak terlihat. Android meminta izin tampil di atas aplikasi lain dan notifikasi; setelah memberi izin, kembali dan aktifkan sakelar lagi. Notifikasi overlay memiliki tindakan **Sembunyikan tombol**. Overlay tidak menyalakan mikrofon: ketuk membuka panel suara di activity sementara yang terlihat; tahan setelah izin suara diberikan untuk berbicara, lalu lepaskan dan setujui atau batalkan. Panel menutupi aplikasi sebelumnya, dan tidak membaca layar maupun memasukkan dikte ke aplikasi lain. Tombol disembunyikan di launcher dan saat layar terkunci, serta tidak otomatis dimulai ulang setelah proses berhenti; hidupkan lagi di Setelan. Pencabutan izin atau penonaktifan notifikasi menghentikan overlay saat terdeteksi. Android atau aplikasi lain dapat membatasi tampilnya overlay, dan perilaku bergantung perangkat; izin, gestur, notifikasi, dan layar kunci belum diuji pada perangkat/emulator.
 
 Untuk penggunaan pertama, ketuk untuk menyetujui dan memberikan izin mikrofon dan notifikasi; aktifkan notifikasi launcher agar tombol **Hentikan** tersedia. Setelah izin diberikan, mode tahan dapat digunakan. Tombol dan kotak transkrip juga tersedia di formulir acara Kalender. Hasil sementara bergantung pada penyedia pengenalan. Hasil final yang belum tersedia tidak dijalankan; ucapan lebih dari 1.500 karakter harus dibagi. Transkrip tidak disimpan dan dibuang ketika meninggalkan halaman atau formulir. Pengenalan dapat memerlukan jaringan dan suara dapat dikirim ke penyedia perangkat.
 
 Tombol volume naik dua kali dan tombol Setelan **Mulai voice command** tetap menjalankan mode perintah lama secara langsung; volume turun dua kali dan Setelan **Mulai voice typing** tetap menjalankan mode dikte lama secara langsung, tanpa panel persetujuan. Tekanan volume pertama tetap dapat mengubah volume.
 
-Preview browser menampilkan simulasi panel dan memungkinkan teks dicoba secara manual; preview tidak mengakses mikrofon atau menjalankan perintah suara APK Android.
+Preview browser menampilkan simulasi panel dan memungkinkan teks dicoba secara manual. Browser yang mendukung dapat meminta izin mikrofon dan mengirim suara ke layanan pengenalannya; navigasi yang disetujui hanya berjalan di preview, bukan di APK Android.
 
 - Mode perintah: perintah umum diawali **“yo”**, misalnya “yo buka kalender”, “yo buka jadwal mengajar”, “yo buka timer”, “yo buka alarm”, “yo buka jam dunia”, “yo buka stopwatch”, “yo buka cuaca”, “yo buka super app”, “yo buka semua aplikasi”, “yo buka beranda”. Di Kalender: “yo tambah acara”, “yo hari ini”, “yo minggu berikutnya/sebelumnya” atau “yo bulan berikutnya/sebelumnya” mengikuti tampilan. Di Jam: “yo tambah alarm”, “yo mulai stopwatch”, “yo jeda stopwatch”, “yo catat lap”. “yo selesai” atau “yo berhenti mendengarkan” menghentikan mode perintah. Khusus **“kalender ada acara minggu ini?”**, **“set alarm”**, **“set timer”**, **“set jam dunia”**, dan **“set stopwatch”**, awalan “yo” boleh dipakai atau dilewati. “Set alarm” membuka editor alarm dan “set timer” membuka pengaturan timer; isi waktu/durasi dan tekan simpan/mulai sendiri. Perintah dengan waktu atau durasi yang disebutkan belum dipahami. Perintah yang tidak dikenal diabaikan; tidak ada perintah hapus/simpan otomatis.
 - Jawaban suara Kalender membaca acara lokal minggu ini (Senin–Minggu, termasuk acara yang sudah lewat dan pengulangan); maksimal lima acara dibacakan, sisanya ditunjukkan jumlahnya. Jawaban hanya dibacakan saat launcher di depan dan perangkat tidak terkunci; saat di latar belakang ketuk notifikasi, lalu tanyakan lagi. Pasang suara **Bahasa Indonesia offline** pada mesin text-to-speech Android. Launcher memilih suara yang ditandai offline oleh mesin; gunakan mesin yang dipercaya. Pengenalan suara ditunda saat jawaban dibacakan dan dilanjutkan sesudahnya. Jika suara offline tidak tersedia, tampil pesan kesalahan, bukan jawaban palsu.
@@ -531,7 +537,7 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 - Bingkai luar navigasi fitur dihapus; tombol tetap dapat digulir pada layar sempit.
 - Pemilih kota berada di dalam HUD dengan tombol tutup tetap di atas daftar, label berjarak, dan waktu setempat di kiri slider. Di Android pilihan disimpan dengan Simpan; X/Batal membuang perubahan.
 
-Dikte suara tanpa kata kunci tersedia saat kursor berada di kolom teks native launcher yang aman; kolom angka belum didukung. Editor preview dan halaman Game tidak menggunakan fitur suara. Ucapan dimasukkan secara literal pada kursor atau seleksi; panel gabungan tetap memerlukan persetujuan. Jika kolom awal kehilangan fokus, hasil tidak dialihkan ke kolom lain. Di luar kolom teks, tata bahasa perintah dan kata kunci sebelumnya tetap berlaku. Kolom sandi tidak didukung.
+Dikte suara tanpa kata kunci tersedia saat kursor berada di kolom teks native launcher yang aman; kolom angka belum didukung. Editor preview dan halaman Game memiliki tombol suara, tetapi dikte lintas aplikasi tidak tersedia. Ucapan dimasukkan secara literal pada kursor atau seleksi; panel gabungan tetap memerlukan persetujuan. Jika kolom awal kehilangan fokus, hasil tidak dialihkan ke kolom lain. Di luar kolom teks, tata bahasa perintah dan kata kunci sebelumnya tetap berlaku. Kolom sandi tidak didukung.
 
 ### Ikon, swipe dan urutan aplikasi
 Tombol Jadwal Mengajar adalah acuan default pelat dan ikon launcher; pengecualian dan cara membuat aset ada di `ICON_GUIDELINES.md`. Di area konten Super App, geser ke kiri menuju App Drawer; geser ke kanan pada konten App Drawer untuk kembali ke Super App. Header dan dock bukan area swipe ini. Gulir vertikal dan tekan lama tetap tersedia.
@@ -542,11 +548,14 @@ Font default antarmuka launcher adalah Doto. Pada pencarian Super App dan App Dr
 
 Kalender mengisi seluruh sel minggu dan bulan dengan tanggal berurutan, termasuk bulan tetangga yang ditampilkan lebih transparan. Tanggal di luar rentang 1900–2100 ditampilkan tetapi tidak dapat dipilih. Tanggal terpilih cekung; hari ini berlatar lebih gelap dan hanya cekung saat terpilih. Angka tanggal merah untuk libur nasional dan akhir pekan, kuning untuk peringatan, serta outline jingga untuk acara; libur nasional diutamakan jika bertepatan dengan peringatan. Keterangan tanggal berada di bawah header, di atas bingkai kalender. Animasi penutupan bulan membalik urutan pembukaan dan menghormati reduced motion.
 
-Di Setelan launcher, ukuran ikon dan font untuk Super App dan App Drawer dapat
-dipilih terpisah: Kecil (80%), Sedang (100%, bawaan), atau Besar (120%).
-Pengaturan juga memengaruhi ikon dan teks panel suara pada kedua halaman itu;
-ukuran area sentuh, dock, posisi search, halaman lain, dan geometri perangkat
-tetap. Pilihan tersimpan terpisah di browser preview dan di Android. Setelah
-berubah di Android, halaman bersama dimuat ulang saat kembali ke sana; teks
-pencarian yang belum disimpan dapat terhapus. Ukuran dan keterbacaan tetap
-perlu diperiksa pada perangkat fisik.
+Di Setelan launcher, **Ukuran tombol** pada Super App dan App Drawer memiliki
+pilihan Kecil (80%), Sedang (100%, bawaan), dan Besar (110%). Ukuran tombol,
+ikon dan font berubah bersama. Tombol suara mengikuti pilihan ukuran yang sama di semua halaman launcher dan overlay. Switch dan tombol setelan adalah satu grup:
+jarak antarbidang mengikuti skala ukuran Sedang, dan pusat grup tetap; pusat
+masing-masing anggota dapat bergeser. Kontrol lain mempertahankan pusatnya.
+Pada viewport sempit, posisi dasar grup dan tombol suara disesuaikan agar
+ukuran Besar tetap memiliki ruang; pusatnya tetap saat ukuran berubah.
+Pilihan disimpan terpisah di preview dan Android; pilihan ikon lama digunakan
+sebagai nilai awal ketika memperbarui aplikasi. Android memuat ulang halaman
+saat kembali dari setelan, sehingga teks pencarian yang belum disimpan dapat
+terhapus. Keterbacaan dan posisi masih perlu diperiksa pada perangkat fisik.

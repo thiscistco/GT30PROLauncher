@@ -18,7 +18,7 @@ assert(ui.includes('android.R.attr.state_pressed') && ui.includes('android.R.att
 assert(ui.includes('setStateListAnimator(null)') && ui.includes('setBackgroundTintList(null)') && ui.includes('focusSurface('));
 assert(ui.includes('if(!(a instanceof MainActivity))') && !fs.readFileSync(base+'MainActivity.java','utf8').includes('ui.soft('));
 assert(surface.includes('new LinearGradient(') && surface.includes('Path.FillType.EVEN_ODD'));
-assert(voice.includes('if(home)') && voice.includes('Color.TRANSPARENT') && !voice.includes('ui.softGradient(b,colors,18)') && voice.includes('ui.soft(b,ui.control,false,36)'));
+assert(voice.includes('c instanceof BottomSwipeActivity') && !voice.includes('ui.softGradient(b,colors,18)') && voice.includes('SHARED_VOICE_SIZE_DP*voiceScale'));
 assert(drawer.includes('ui.icon(this,R.drawable.ic_sort_alpha') && !drawer.includes('ui.icon(this,R.drawable.ic_notes_heart'));
 assert(ui.includes('soft(button,control,false)'));
 assert(calendar.includes('number.setDuplicateParentStateEnabled(true)') && calendar.includes('fill,dark,chosen || pressed,false') && calendar.includes('row.setPressed(true)'));

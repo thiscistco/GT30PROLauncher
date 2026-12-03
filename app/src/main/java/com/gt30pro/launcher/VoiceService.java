@@ -76,6 +76,9 @@ public final class VoiceService extends Service {
         if (!ACTION_START.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
         int requested=intent.getIntExtra("mode",VoiceCommands.OFF);
         if (requested!=VoiceCommands.COMMAND && requested!=VoiceCommands.TYPING && requested!=VoiceCommands.COMBINED) { stopSelf(); return START_NOT_STICKY; }
+        // A queued foreground-service start must not turn on the microphone if
+        // the review activity lost focus or the initiating hold was released.
+        if(requested==VoiceCommands.COMBINED && !VoiceController.reviewValid(this)) { stopSelf(); return START_NOT_STICKY; }
         VoiceController.clearTranscript(); review.clear(); reviewPaused=false; reviewApproving=false; mode=requested; finishing=false;
         try {
             if (Build.VERSION.SDK_INT>=29) startForeground(ID,listening(),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);

@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const {default:puppeteer}=await import(pathToFileURL(process.env.PUPPETEER_MODULE).href);
+const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']});
+const near=(a,b,t=.8)=>assert(Math.abs(a-b)<t,`${a} != ${b}`);
+try {
+ for(const edge of ['left','right','top','bottom']) for(const size of ['small','medium','large']) {
+  const p=await browser.newPage();await p.setViewport({width:1100,height:1050});
+  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
+  await p.evaluate(size=>document.querySelector('.stage .screen').dataset.buttonSize=size,size);
+  await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
+  const g=await p.evaluate(()=>{
+   let fab=document.querySelector('#appVoiceFab'), panel=document.querySelector('#voiceReview'), text=document.querySelector('#voiceTranscript');
+   fab.click();let pa=panel.getAnimations()[0],ta=text.getAnimations()[0];pa.pause();ta.pause();
+   const sample=t=>{pa.currentTime=Math.min(t,320);ta.currentTime=t;let r=e=>e.getBoundingClientRect().toJSON();return {panel:r(panel),text:r(text)}};
+   return {zero:sample(0),during:sample(160),panelDone:sample(320),textMid:sample(480),end:sample(640),side:text.dataset.side,anchor:getComputedStyle(text).transformOrigin,shadow:getComputedStyle(panel).boxShadow};
+  });
+  near(g.zero.text.width,0);near(g.during.text.width,0);near(g.panelDone.text.width,0);
+  assert(g.textMid.text.width>0 && g.textMid.text.width<g.end.text.width,JSON.stringify(g));
+  assert(g.end.text.top<g.end.panel.top && g.end.text.bottom>g.end.panel.bottom,JSON.stringify(g));
+  assert(g.end.text.left<=g.end.panel.left && g.end.text.right>=g.end.panel.right,JSON.stringify(g));
+  if(g.side==='left')near(g.end.text.right-g.end.panel.right,g.end.panel.top-g.end.text.top);else near(g.end.panel.left-g.end.text.left,g.end.panel.top-g.end.text.top);
+  near(g.zero.text.left,g.zero.panel.left+g.zero.panel.width/2);
+  assert.equal(g.shadow,'none');
+  // Cancel: the field shrinks first, then the controls collapse toward the button.
+  await p.evaluate(()=>document.querySelector('#voiceCancel').click());
+  await p.waitForFunction(()=>document.querySelector('#voiceTranscript').hidden);
+  await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);
+  assert(await p.$eval('#voiceTranscript',e=>e.hidden));await p.close();
+ }
+ // Interrupt both stages, then reopen: no stale reveal may leak into a later session.
+ for(const interrupt of [120,480]) {
+  const p=await browser.newPage();await p.setViewport({width:1100,height:1050});await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
+  await p.evaluate(t=>{let f=document.querySelector('#appVoiceFab'),panel=document.querySelector('#voiceReview'),box=document.querySelector('#voiceTranscript');f.click();let a=panel.getAnimations()[0],b=box.getAnimations()[0];a.pause();b.pause();a.currentTime=Math.min(t,320);b.currentTime=t;document.querySelector('#voiceCancel').click();},interrupt);
+  await p.waitForFunction(()=>document.querySelector('#voiceTranscript').hidden);await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);
+  await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.waitForFunction(()=>!document.querySelector('#voiceTranscript').hidden);
+  await p.waitForFunction(()=>document.querySelector('#voiceTranscript').getAnimations().length===0);assert(await p.$eval('#voiceTranscript',e=>!e.hidden && e.getBoundingClientRect().width>0));await p.evaluate(()=>document.querySelector('#voiceCancel').click());await p.close();
+ }
+ for(const theme of ['light','dark']) {
+  const p=await browser.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
+  await p.$eval('#superPage',(e,t)=>e.dataset.theme=t,theme);await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
+  const colors=await p.evaluate(()=>['#voiceReview','#voiceTranscript'].map(s=>{let cs=getComputedStyle(document.querySelector(s));return [cs.backgroundColor,cs.boxShadow,getComputedStyle(document.querySelector(s),'::placeholder').color]}));
+  assert.equal(colors[0][0],'rgba(0, 0, 0, 0)');assert.equal(colors[0][1],'none');
+  assert.equal((colors[1][1].match(/inset/g)||[]).length,2,theme+' transcript must have two inset shadows');
+  assert.equal(colors[1][2],theme==='dark'?'rgb(198, 190, 176)':'rgb(104, 104, 104)');await p.close();
+ }
+ // Reduced motion: both halves appear immediately; long text remains scrollable.
+ {
+  const p=await browser.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
+  await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
+  const state=await p.evaluate(()=>{let t=document.querySelector('#voiceTranscript'),v=document.querySelector('#voiceReview');t.value='Perintah panjang '.repeat(250);t.dispatchEvent(new Event('input',{bubbles:true}));let a=t.getBoundingClientRect(),b=v.getBoundingClientRect();return {top:a.top,height:a.height,panelTop:b.top,panelHeight:b.height,scroll:t.scrollHeight,client:t.clientHeight,overflow:getComputedStyle(t).overflowY,animations:t.getAnimations().length};});
+  assert(state.top<state.panelTop && state.top+state.height>state.panelTop+state.panelHeight);assert(state.scroll>state.client);assert.equal(state.overflow,'auto');assert.equal(state.animations,0);
+  await p.evaluate(()=>document.querySelector('#voiceCancel').click());assert(await p.$eval('#voiceReview',e=>e.hidden));await p.close();
+ }
+ console.log('Joined text height, sequential reveal, inward sides, cancellation and reduced motion OK');
+} finally {await browser.close();}

@@ -6,16 +6,15 @@
   font-display: swap;
 }
 html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
-:root { --icon-scale:1; --font-scale:1; --control-size:15mm; --switch-inset-size:1.5mm; --switch-dot-size:3.6mm;
-  /* The shared controls have equal outer side margins and aligned centers. */
-  --dock-bottom:min(calc(4mm + 10px + (76px - var(--control-size)) / 2), max(0px, calc((100vw - 3 * var(--control-size) - 76px - 2px) / 2)));
-  --voice-margin:var(--dock-bottom);
-  /* Preserve the existing gap when possible, but prevent overlapping voice on narrow screens. */
-  --dock-gap:clamp(0px, calc(100vw - var(--voice-margin) - 76px - var(--dock-bottom) - 3 * var(--control-size) - 2px), calc(8px + 1mm)); }
-:root[data-icon-size="small"] { --icon-scale:.8; }
-:root[data-icon-size="large"] { --icon-scale:1.2; }
-:root[data-font-size="small"] { --font-scale:.8; }
-:root[data-font-size="large"] { --font-scale:1.2; }
+:root { --button-scale:1; --dock-scale:var(--button-scale); --icon-scale:var(--button-scale); --font-scale:var(--button-scale); --control-size:15mm; --switch-inset-size:1.5mm; --switch-dot-size:3.6mm;
+  /* Reserve enough room for the 110% group, voice and its decorative frame
+     even at 320px. Narrow layouts move the medium-size anchors outward;
+     changing size never moves their centers. Wider layouts keep their anchors. */
+  --dock-gap:calc(8px + 1mm);
+  --dock-bottom:min(calc(4mm + 10px + (76px - var(--control-size)) / 2), max(0px, calc((100vw - 2px - 1.76879vw - 1.05 * (3 * var(--control-size) + var(--dock-gap) + 76px)) / 2)));
+  --voice-margin:var(--dock-bottom); }
+:root[data-button-size="small"] { --button-scale:.8; }
+:root[data-button-size="large"] { --button-scale:1.1; }
 .super-app-surface {
   --canvas:var(--theme-light-canvas);
   --ink:var(--theme-light-ink);
@@ -44,7 +43,8 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 .super-header { box-sizing:border-box; padding:0 20px 16px; }
 .search-field {
   box-sizing:border-box; display:flex; align-items:center; gap:3mm;
-  height:var(--control-size); padding:0 6mm; border-radius:3.75mm;
+  height:calc(var(--control-size) * var(--button-scale)); padding:0 6mm; border-radius:3.75mm;
+  transform:translateY(calc((var(--control-size) - var(--control-size) * var(--button-scale)) / 2));
   background:var(--canvas); box-shadow:var(--inset);
 }
 .search-field:focus-within { outline:2px solid var(--ink); outline-offset:3px; }
@@ -56,8 +56,9 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 }
 .search-field input::placeholder { color:var(--muted); opacity:1; }
 
-/* The switch and settings share one anchor and always move together. */
-.shared-dock { position:fixed; left:var(--dock-bottom); bottom:var(--dock-bottom); display:flex; align-items:center; gap:var(--dock-gap); }
+/* Scale the entire group about its center: both plates AND the gap scale
+   together. The medium-size layout is the reference anchor. */
+.shared-dock { position:fixed; left:var(--dock-bottom); bottom:var(--dock-bottom); display:flex; align-items:center; gap:var(--dock-gap); transform:scale(var(--dock-scale)); transform-origin:center center; }
 /* The knob shows the current side; the exposed icon names the destination. */
 .page-switch { position:relative; display:flex; flex:none; box-sizing:border-box; touch-action:pan-y;
   width:calc(2 * var(--control-size)); height:var(--control-size); padding:0; border-radius:calc(var(--control-size) / 2);
@@ -78,8 +79,10 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   color:var(--ink); text-decoration:none; }
 .page-switch-item:nth-child(-n+2) { border-radius:calc(var(--control-size) / 2) 0 0 calc(var(--control-size) / 2); }
 .page-switch-item:nth-child(n+3) { border-radius:0 calc(var(--control-size) / 2) calc(var(--control-size) / 2) 0; }
+/* Preserve a minimum 48px touch target when the plate is visually smaller. */
+.page-switch-item:is(a)::before, .dock-settings::before { content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:max(100%, calc(48px / var(--dock-scale))); height:max(100%, calc(48px / var(--dock-scale))); }
 .page-switch-item:focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
-.dock-icon { width:calc(6.3mm * var(--icon-scale)); height:calc(6.3mm * var(--icon-scale)); fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.dock-icon { width:6.3mm; height:6.3mm; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
 .page-switch-item.selected .dock-icon { visibility:hidden; }
 /* Reveal the destination only after the knob has moved clear of it. */
 @keyframes show-destination { 0%, 95% { opacity:0; } 100% { opacity:1; } }
