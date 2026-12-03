@@ -29,7 +29,7 @@ final class VoiceToggleDrawable extends Drawable {
         RectF bounds=new RectF(getBounds());float w=bounds.width(),h=bounds.height(),side=Math.min(w,h);
         if(side<=0)return;
         float cx=bounds.centerX(),cy=bounds.centerY();
-        RectF track=new RectF(cx-side*.48f,cy-side*.30f,cx+side*.48f,cy+side*.30f);
+        RectF track=new RectF(cx-side*.48f,cy-side*.44f,cx+side*.48f,cy+side*.44f);
         float radius=track.height()/2f;
         int save=alpha<255?canvas.saveLayerAlpha(bounds,alpha):canvas.save();
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
@@ -43,7 +43,7 @@ final class VoiceToggleDrawable extends Drawable {
         hole.addRect(outside,Path.Direction.CW);hole.addRoundRect(track,radius,radius,Path.Direction.CW);
         p.setColor(dark?0xFF000000:0xFF777C84);p.setShadowLayer(blur,offset,offset,dark?0xDD000000:0x95000000);canvas.drawPath(hole,p);
         p.setColor(Color.WHITE);p.setShadowLayer(blur,-offset,-offset,dark?0x55FFFFFF:0xBBFFFFFF);canvas.drawPath(hole,p);p.clearShadowLayer();canvas.restoreToCount(c);
-        float knob=side*.255f;
+        float knob=Math.max(0,side/2f-Math.min(7f*density,side*.18f));
         p.setColor(color);p.setShadowLayer(Math.max(.5f,3*density),-offset,-offset,dark?0x66FFFFFF:0xDDFFFFFF);canvas.drawCircle(cx,cy,knob,p);
         p.setShadowLayer(Math.max(.5f,3*density),offset,offset,dark?0xDD000000:0x88000000);canvas.drawCircle(cx,cy,knob,p);p.clearShadowLayer();
         p.setShader(new LinearGradient(0,cy-knob,0,cy+knob,blend(color,Color.WHITE,dark?.06f:.13f),blend(color,Color.BLACK,pressed?.12f:.04f),Shader.TileMode.CLAMP));

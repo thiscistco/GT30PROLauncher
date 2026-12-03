@@ -14,8 +14,8 @@ final class VoiceReviewLayout {
         int desiredWidth=Math.max(0,width-2*margin),tl=margin;
         int edgeInset=Math.max(0,margin-visualInset);
         int usable=Math.max(0,desiredWidth-2*edgeInset);
-        int controlGap=Math.max(pad,(usable-3*controlSize)/2);
-        int rowWidth=3*controlSize+2*controlGap+2*pad;
+        int controlGap=Math.max(pad,usable-2*controlSize);
+        int rowWidth=2*controlSize+controlGap+2*pad;
         int pl=tl+(desiredWidth-rowWidth)/2;
         int pt=Math.max(0,Math.min(Math.max(0,height-panelHeight),Math.round(y+anchorSize/2f-(pad+controlSize/2f))));
         int outer=Math.max(0,edgeInset-pad);

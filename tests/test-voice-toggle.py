@@ -7,8 +7,8 @@ for key in ('VoiceToggleDrawable','voiceIconInset','state_pressed','state_focuse
     assert key in style,key
 for key in ('drawRoundRect(track','drawCircle(cx,cy,knob','setShadowLayer','canvas.clipPath(shape)','centered raised voice plate'):
     assert key in drawable,key
-assert 'applyVoice(b,ui)' in controller and 'applyVoice(wave,ui)' in controller
+assert 'applyVoice(b,ui)' in controller and 'voice_review_wave' not in controller
 assert 'applyVoice(button,ui)' in overlay
-assert 'voiceIconInset(size)' in controller and 'voiceIconInset(size)' in overlay
+assert 'voiceIconInset(side)' in controller and 'voiceIconInset(size)' in overlay
 assert 'setOnClickListener(v -> launch(false))' in overlay
 print('Decorative centered voice toggle track, overlay and action wiring OK')

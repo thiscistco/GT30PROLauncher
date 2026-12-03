@@ -6,43 +6,11 @@
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
   if(!home || !fab || !panel || !box || !status || !screen) return;
   var mainScreen=screen, farmScreen=document.getElementById('farmPhoneScreen');
-  var active=false, control=null, textAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, waveAnimation=null, noAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
-  var meterStream=null, meterContext=null, meterFrame=0, meterToken=0;
+  var active=false, control=null, textAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, noAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
   var pendingTarget=null, target=null, targetInvalid=false, triggerSession=null;
-  var bars=Array.prototype.slice.call(panel.querySelectorAll('.voice-review-wave i'));
-  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), wave=panel.querySelector('.voice-review-wave');
+  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel');
   var liftY=0;
-  var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)','translate(0px, 0px)'];
-  function resetWave(){bars.forEach(function(bar){bar.style.transform='';});}
-  function stopMeter(){
-    meterToken++; if(meterFrame)cancelAnimationFrame(meterFrame);meterFrame=0;
-    if(meterStream){meterStream.getTracks().forEach(function(t){t.stop();});meterStream=null;}
-    if(meterContext){var ctx=meterContext;meterContext=null;try{var result=ctx.close();if(result && result.catch)result.catch(function(){});}catch(e){}}
-    resetWave();
-  }
-  function startMeter(current){
-    if(!motionAllowed() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) return;
-    var token=++meterToken;
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-      if(!active || current!==session || token!==meterToken){stream.getTracks().forEach(function(t){t.stop();});return;}
-      meterStream=stream;
-      try {
-        var ctx=new (window.AudioContext || window.webkitAudioContext)(); meterContext=ctx;
-        if(ctx.resume){var resumed=ctx.resume();if(resumed && resumed.catch)resumed.catch(function(){});}
-        var analyser=ctx.createAnalyser();analyser.fftSize=256;ctx.createMediaStreamSource(stream).connect(analyser);
-        var data=new Float32Array(analyser.fftSize);
-        function tick(){
-          if(!active || current!==session || token!==meterToken)return;
-          if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){resetWave();stopMeter();return;}
-          analyser.getFloatTimeDomainData(data);var sum=0;for(var i=0;i<data.length;i++)sum+=data[i]*data[i];
-          var level=Math.sqrt(sum/data.length);
-          if(level<.018)resetWave();else {var strength=Math.min(1,(level-.018)*8);bars.forEach(function(bar,i){bar.style.transform='scaleY('+(0.72+strength*(.20+.08*(i%3)))+')';});}
-          meterFrame=requestAnimationFrame(tick);
-        }
-        tick();
-      }catch(e){stopMeter();}
-    }).catch(function(){ /* Recognition can still work without a separate local level meter. */ });
-  }
+  var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)'];
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
   function resizeText(){box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';}
@@ -52,16 +20,17 @@
     var x=(f.left-s.left)/scale,y=(f.top-s.top)/scale,anchorSize=f.width/scale,w=screen.clientWidth,h=screen.clientHeight;
     var desired=parseFloat(getComputedStyle(fab).width)||76,gap=4*desired/76;
     var margin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
-    var size=Math.max(1,Math.min(desired,(textWidth-2*margin-2*gap)/3));
-    [yes,wave,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
+    var size=Math.max(1,Math.min(desired,(textWidth-2*margin-gap)/2));
+    [yes,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
     panel.style.padding=gap+'px';panel.style.flexDirection='row';
-    var panelWidth=3*size+4*gap,panelHeight=size+2*gap;
+    var panelWidth=2*size+3*gap,panelHeight=size+2*gap;
     var left=Math.max(0,Math.min(Math.max(0,w-panelWidth),x+anchorSize/2-(panelWidth-gap-size/2)));
     var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),y+anchorSize/2-(gap+size/2)));
     var center=start+textWidth/2;
-    var spacing=Math.max(gap,(textWidth-2*margin-3*size)/2);
-    panelWidth=3*size+2*spacing+2*gap;left=center-panelWidth/2;
-    var outer=Math.max(0,margin-gap);
+    var visualInset=Math.min(7,size*.18),edgeInset=Math.max(0,margin-visualInset);
+    var spacing=Math.max(gap,textWidth-2*edgeInset-2*size);
+    panelWidth=2*size+spacing+2*gap;left=center-panelWidth/2;
+    var outer=Math.max(0,edgeInset-gap);
     var bottomMargin=Math.min(margin,Math.max(0,h-panelHeight)),bottomLimit=h-bottomMargin;
     var lastTop=Math.max(0,bottomLimit-panelHeight-outer);
     top=h-(y+anchorSize)<=margin+anchorSize/2?lastTop:Math.min(top,lastTop);
@@ -82,7 +51,7 @@
     box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
     box.style.left=start+'px';box.style.width=Math.max(1,textWidth)+'px';box.style.top=textTop+'px';box.style.height=Math.max(1,textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
     var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
-    closedTransforms=[0,1,2].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, '+(ay-(gap+size/2))+'px)';});
+    closedTransforms=[0,1].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, '+(ay-(gap+size/2))+'px)';});
     resizeText();
   }
   function startRecognition(){
@@ -91,21 +60,21 @@
     var current=++session, r;
     try {r=new Recognition(); recognition=r; r.lang='id-ID'; r.continuous=true; r.interimResults=true; listening=true;
       r.onresult=function(event){if(!active || current!==session)return; var partial='';for(var i=event.resultIndex;i<event.results.length;i++){var result=event.results[i];if(result.isFinal){var segment=result[0].transcript.trim();finalText+=(finalText?' ':'')+segment;if(triggerSession){var activated=triggerSession.accept(segment,performance.now());if(activated)status.textContent=activated==='chat'?'Chatbot belum tersedia.':(activated==='command'?'Mode perintah':'Mode dikte')+' aktif. Ucapkan isi lalu tekan centang.';}}else partial+=result[0].transcript;}partialText=partial;box.value=[finalText,partialText].filter(Boolean).join(' ');resizeText();};
-      r.onerror=function(event){if(current!==session)return;stopMeter();listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
-      r.onend=function(){if(current!==session)return;stopMeter();listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
-      r.start();startMeter(current);
+      r.onerror=function(event){if(current!==session)return;listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
+      r.onend=function(){if(current!==session)return;listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
+      r.start();
       status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
     } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
   }
-  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(liftAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);textAnimation=panelAnimation=liftAnimation=yesAnimation=waveAnimation=noAnimation=null;}
+  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(liftAnimation);cancel(yesAnimation);cancel(noAnimation);textAnimation=panelAnimation=liftAnimation=yesAnimation=noAnimation=null;}
   function animatePanel(show,restore){
-    var parts=[no,wave,yes],animations=[noAnimation,waveAnimation,yesAnimation];
+    var parts=[no,yes],animations=[noAnimation,yesAnimation];
     var current=parts.map(function(el){return getComputedStyle(el).transform;});
-    var waveOpacity=getComputedStyle(wave).opacity,textNow=getComputedStyle(box).transform,panelNow=getComputedStyle(panel).transform;
-    parts.forEach(function(el,i){el.style.transform=current[i];});wave.style.opacity=waveOpacity;panel.style.transform=panelNow==='none'?'':panelNow;
+    var textNow=getComputedStyle(box).transform,panelNow=getComputedStyle(panel).transform;
+    parts.forEach(function(el,i){el.style.transform=current[i];});panel.style.transform=panelNow==='none'?'':panelNow;
     stopAnimations();
-    function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');panel.style.transform='';parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}
-    if(!motionAllowed() || !restore){if(show){yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';wave.style.opacity='';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
+    function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');panel.style.transform='';parts.forEach(function(el){el.style.transform='';});}}
+    if(!motionAllowed() || !restore){if(show){yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
     if(!show && !box.hidden){
       panel.classList.remove('text-surface-open');
       liftAnimation=panel.animate([{transform:panelNow==='none'?'translateY(0px)':panelNow},{transform:'translateY(0px)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
@@ -122,14 +91,13 @@
     animations=parts.map(function(el,i){
       var from=current[i]==='none'?(show?closedTransforms[i]:'translate(0px, 0px)'):current[i];
       var frames=[{transform:from},{transform:show?'translate(0px, 0px)':closedTransforms[i]}];
-      if(i===1){frames[0].opacity=show?0:waveOpacity;frames[1].opacity=show?1:0;}
       return el.animate(frames,opt);
     });
-    noAnimation=animations[0];waveAnimation=animations[1];yesAnimation=animations[2];
+    noAnimation=animations[0];yesAnimation=animations[1];
     panelAnimation=panel.animate([{opacity:1},{opacity:1}],opt);
     if(show){liftAnimation=panel.animate([{transform:'translateY(0px)'},{transform:'translateY('+liftY+'px)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
       var lift=liftAnimation;lift.onfinish=function(){if(liftAnimation===lift && active){panel.style.transform='translateY('+liftY+'px)';liftAnimation=null;lift.cancel();}};}
-    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);panelAnimation=yesAnimation=waveAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}};
+    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;cancel(panelAnimation);cancel(yesAnimation);cancel(noAnimation);panelAnimation=yesAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});}}};
   }
   function show(which){
     if(active)return;
@@ -140,7 +108,7 @@
     if(!target && window.previewVoiceTriggers){var triggerConfig=window.previewVoiceTriggers.load();if(triggerConfig.enabled)triggerSession=window.previewVoiceTriggers.session(triggerConfig);}
     which.setAttribute('aria-expanded','true');position();animatePanel(true,true);startRecognition();
   }
-  function stopRecognition(){session++;stopMeter();listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
+  function stopRecognition(){session++;listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
     if(!active)return;var previous=control;active=false;stopRecognition();box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
     animatePanel(false,restore);
@@ -216,7 +184,7 @@
     });
     function release(e){if(!down || e.pointerId!==pointerId)return;down=false;clearTimeout(timer);
       if(dragging){suppressClick=true;if(e.type==='pointercancel')place(origin);else {var q=screenPoint(e);store(nearest(q.x+dx,q.y+dy));}return;}
-      if(held){suppressClick=true;if(e.type==='pointercancel')close(false);else if(recognition){stopMeter();try{recognition.stop();}catch(err){}}return;}
+      if(held){suppressClick=true;if(e.type==='pointercancel')close(false);else if(recognition){try{recognition.stop();}catch(err){}}return;}
       if(e.type==='pointercancel'){suppressClick=false;return;}
       suppressClick=true;if(second){show(button);return;}
       pending=true;tapTimer=setTimeout(function(){if(pending){pending=false;show(button);}},301);

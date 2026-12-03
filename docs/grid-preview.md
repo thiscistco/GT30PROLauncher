@@ -41,4 +41,5 @@ inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
 Bidang tombol silang dan centang masing-masing berjarak 5 mm model dari
 tepi samping bingkai, serta 5 mm dari tepi atas saat panel terbuka.
 Tombol suara memakai bingkai kapsul cekung bergaya toggle OFF sebagai hiasan,
-dengan ikon di tengah; ini bukan indikator status mikrofon. Silang tetap cembung.
+dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
+Panel review hanya menampilkan silang dan centang. Silang tetap cembung.

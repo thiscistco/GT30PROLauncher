@@ -48,7 +48,6 @@ final class VoiceController {
     private static final WeakHashMap<View,WeakReference<ImageButton>> reviewPanels=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<TextView>> reviewTexts=new WeakHashMap<>();
     private static final WeakHashMap<TextView,WeakReference<FrameLayout>> dialogVoiceSlots=new WeakHashMap<>();
-    private static final WeakHashMap<ImageView,Boolean> reviewWaves=new WeakHashMap<>();
     private static WeakReference<BottomSwipeActivity> reviewOwner=new WeakReference<>(null);
     private static WeakReference<Dialog> reviewDialog=new WeakReference<>(null);
     private static boolean reviewStartedInDialog;
@@ -92,7 +91,7 @@ final class VoiceController {
         b.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a)));
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
         boolean largePage=sharedPage(a);
-        int padding=VoiceButtonStyle.voiceIconInset(Math.round((largePage?SHARED_VOICE_SIZE_DP*voiceScale(a):56f)*a.getResources().getDisplayMetrics().density));
+        int padding=largePage ? VoiceButtonStyle.voiceIconInset(Math.round(SHARED_VOICE_SIZE_DP*voiceScale(a)*a.getResources().getDisplayMetrics().density)) : Math.round(12f*a.getResources().getDisplayMetrics().density);
         b.setPadding(padding,padding,padding,padding);
         if(largePage) b.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,oright,ob) -> {
             int side=Math.min(r-l,bottom-t);
@@ -277,7 +276,6 @@ final class VoiceController {
                 View child=panel.getChildAt(i); LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 cp.width=size; cp.height=size; child.setLayoutParams(cp); child.setPadding(inset,inset,inset,inset);
                 if(child instanceof ImageButton) VoiceButtonStyle.apply(child,ui);
-                else {VoiceButtonStyle.applyVoice(child,ui);int vi=VoiceButtonStyle.voiceIconInset(size);child.setPadding(vi,vi,vi,vi);}
             }
         }
         TextView text=root.findViewWithTag("voice_floating_transcript");
@@ -295,10 +293,9 @@ final class VoiceController {
         LinearLayout panel=root.findViewWithTag("voice_review_panel");TextView text=root.findViewWithTag("voice_floating_transcript");
         if(panel!=null) {
             panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-            ImageButton yes=panel.findViewWithTag("voice_review_yes"),no=panel.findViewWithTag("voice_review_no");ImageView wave=panel.findViewWithTag("voice_review_wave");
+            ImageButton yes=panel.findViewWithTag("voice_review_yes"),no=panel.findViewWithTag("voice_review_no");
             if(yes!=null) {yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);VoiceButtonStyle.apply(yes,ui);}
             if(no!=null) {no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);VoiceButtonStyle.apply(no,ui);}
-            if(wave!=null){wave.setColorFilter(ui.ink);VoiceButtonStyle.applyVoice(wave,ui);}
         }
         if(text!=null) {text.setTextColor(ui.ink);text.setBackground(joinedSurface(activity,false,false,size/2f));}
     }
@@ -312,10 +309,6 @@ final class VoiceController {
         BottomSwipeActivity foreground=active.get();
         if (foreground==null || VoiceService.mode==VoiceCommands.OFF) return;
         int phase=wavePhase++ & 1023;
-        for (ImageView w : reviewWaves.keySet()) {
-            if(w.getContext()==foreground && w.isShown() && w.getDrawable() instanceof VoiceWaveDrawable)
-                ((VoiceWaveDrawable)w.getDrawable()).setLevel(rms,phase);
-        }
         for (ImageButton b : buttons.keySet()) {
             if (b.getContext()==foreground && b.isShown() && b.getWindowVisibility()==View.VISIBLE && b.getDrawable() instanceof VoiceWaveDrawable)
                 ((VoiceWaveDrawable)b.getDrawable()).setLevel(rms,phase);
@@ -323,7 +316,6 @@ final class VoiceController {
     }
     static void resetWave() {
         for (ImageButton b : buttons.keySet()) if (b.getDrawable() instanceof VoiceWaveDrawable) ((VoiceWaveDrawable)b.getDrawable()).reset();
-        for (ImageView w : reviewWaves.keySet()) if(w.getDrawable() instanceof VoiceWaveDrawable) ((VoiceWaveDrawable)w.getDrawable()).reset();
     }
     private static void updateButton(ImageButton b,int color) {
         int mode=VoiceService.mode;
@@ -447,9 +439,6 @@ final class VoiceController {
         no.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(no,ui);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
         panel.addView(no,new LinearLayout.LayoutParams(size,size));
-        ImageView wave=new ImageView(a); wave.setTag("voice_review_wave"); VoiceButtonStyle.applyVoice(wave,ui); wave.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a))); wave.setColorFilter(ui.ink);
-        int voiceInset=VoiceButtonStyle.voiceIconInset(size);wave.setPadding(voiceInset,voiceInset,voiceInset,voiceInset); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
-        LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.leftMargin=gap; panel.addView(wave,mid);
         ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_save_rounded : R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
@@ -483,7 +472,7 @@ final class VoiceController {
         android.animation.ValueAnimator old=panelAnimations.remove(panel);if(old!=null)old.cancel();
         final int generation=panelGenerations.containsKey(panel)?panelGenerations.get(panel)+1:1;panelGenerations.put(panel,generation);
         float from=panelProgress.containsKey(panel)?panelProgress.get(panel):(show?0f:1f);
-        View yes=panel.findViewWithTag("voice_review_yes"),wave=panel.findViewWithTag("voice_review_wave"),no=panel.findViewWithTag("voice_review_no");
+        View yes=panel.findViewWithTag("voice_review_yes"),no=panel.findViewWithTag("voice_review_no");
         if(show) {anchor.setAlpha(0f);panel.setVisibility(View.VISIBLE);panel.setAlpha(0f);
             if(animate && yes!=null){yes.setEnabled(false);yes.setClickable(false);}
         }
@@ -505,12 +494,11 @@ final class VoiceController {
             };
             java.util.function.Consumer<Float> apply=progress -> {
                 panelProgress.put(panel,progress);
-                for(View child:new View[]{yes,wave,no})if(child!=null) {
+                for(View child:new View[]{yes,no})if(child!=null) {
                     child.setTranslationX((ax-(child.getLeft()+child.getWidth()/2f))*(1f-progress));
                     child.setTranslationY((ay-(child.getTop()+child.getHeight()/2f))*(1f-progress));
                 }
                 if(no!=null)no.setTranslationZ(2f);
-                if(wave!=null)wave.setAlpha(progress);
             };
             if(!animate){apply.accept(show?1f:0f);finished.run();return;}
             android.animation.ValueAnimator animator=android.animation.ValueAnimator.ofFloat(from,show?1f:0f);
@@ -571,8 +559,8 @@ final class VoiceController {
             int gap=Math.max(1,Math.round(4*density*voiceScale(a)));
             // Match the approved preview grid: 5 of 70.66972 model mm.
             int screenMargin=Math.round(root.getWidth()*(5f/70.66972f));
-            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-4*screenMargin-2*gap)/3)));
-            int panelWidth=3*size+4*gap,panelHeight=size+2*gap;
+            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-4*screenMargin-gap)/2)));
+            int panelWidth=2*size+3*gap,panelHeight=size+2*gap;
             if(panel.getPaddingLeft()!=gap || panel.getPaddingTop()!=gap || panel.getPaddingRight()!=gap || panel.getPaddingBottom()!=gap)panel.setPadding(gap,gap,gap,gap);
             int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
             int x=bp[0]-rp[0],y=bp[1]-rp[1];
@@ -584,7 +572,7 @@ final class VoiceController {
                 if(cp.width!=size || cp.height!=size || cp.leftMargin!=margin || cp.topMargin!=0) {
                     cp.width=size;cp.height=size;cp.leftMargin=margin;cp.topMargin=0;child.setLayoutParams(cp);
                 }
-                int inset=child instanceof ImageButton ? Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f)) : VoiceButtonStyle.voiceIconInset(size);
+                int inset=Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f));
                 if(child.getPaddingLeft()!=inset)child.setPadding(inset,inset,inset,inset);
             }
             FrameLayout.LayoutParams pp=(FrameLayout.LayoutParams)panel.getLayoutParams();

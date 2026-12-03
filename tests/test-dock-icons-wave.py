@@ -11,8 +11,7 @@ assert 'ui.soft(row,ui.control,false)' not in superapp and 'drawerParams.leftMar
 assert '0xFF9BCDA8:0xFF466D51' in voice and '0xFFE7A5A5:0xFF9A5151' in voice and 'VoiceButtonStyle.apply(yes,ui)' in voice
 assert 'onRmsChanged(float rms)' in service and 'VoiceController.voiceLevel(rms)' in service and 'handler.postDelayed(resetRms,350)' in service
 assert 'rms<=1.5f' in wave and 'return REST.clone()' in wave
-assert 'getUserMedia({audio:true})' in js and 'getFloatTimeDomainData' in js and 'getTracks()' in js and 't.stop()' in js
-assert 'animation:voice-wave-demo' not in html.split('.voice-review-wave i{',1)[1].split('}',1)[0]
+assert 'getUserMedia({audio:true})' not in js and 'voice-review-wave' not in html
 assert 'ImageView.ScaleType.FIT_XY' in superapp and 'android:scaleType="fitXY"' in xml
 assert Path('ICON_GUIDELINES.md').exists()
 print('Native/preview dock, voice levels, palette and square app-icon rules wired')

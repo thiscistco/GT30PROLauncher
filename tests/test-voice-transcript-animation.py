@@ -9,10 +9,12 @@ js=Path('preview/voice-preview.js').read_text()
 assert 'voiceRobot' not in preview and 'voiceRobot' not in js
 print('Android horizontal controls, bottom-pivot text, cancellation, focus and no mascot wired')
 
-# Left-to-right order is cancel, wave, approve; cancel wins overlapping hits.
-assert s.index('panel.addView(no,new LinearLayout.LayoutParams(size,size))') < s.index('panel.addView(wave,mid)') < s.index('panel.addView(yes,last)')
+# Left-to-right order is cancel, approve; cancel wins overlapping hits.
+assert s.index('panel.addView(no,new LinearLayout.LayoutParams(size,size))') < s.index('panel.addView(yes,last)')
+assert 'voice_review_wave' not in s
 assert 'if(no!=null)no.setTranslationZ(2f)' in s
-assert preview.index('id="voiceCancel" type="button"') < preview.index('class="voice-review-wave" aria-hidden="true"') < preview.index('id="voiceApprove" type="button"')
+assert preview.index('id="voiceCancel" type="button"') < preview.index('id="voiceApprove" type="button"')
+assert 'voice-review-wave' not in preview
 assert '#voiceCancel { position:relative; z-index:2; }' in preview
 
 # Text and the full control row move together; spoken text replaces an empty label.

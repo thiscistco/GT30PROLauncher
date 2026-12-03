@@ -22,7 +22,7 @@ assert 'width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-
 assert 'c instanceof BottomSwipeActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
 assert 'VoiceButtonStyle.applyVoice(b,ui)' in voice
-assert 'VoiceButtonStyle.applyVoice(wave,ui)' in voice
+assert 'voice_review_wave' not in voice
 assert 'new VoiceWaveDrawable(a,sharedPage(a))' in voice
 assert "box.placeholder=''" in preview
 assert 'VoiceButtonStyle.apply(yes,ui)' in voice and 'VoiceButtonStyle.apply(no,ui)' in voice

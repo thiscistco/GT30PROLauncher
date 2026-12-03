@@ -46,19 +46,18 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 
 ## Panel review mendatar
 
-Kontrol review kini berurutan **silang, gelombang, centang** dari kiri ke kanan.
+Kontrol review kini hanya **silang dan centang** dari kiri ke kanan.
 Silang bergerak ke posisi kiri dari tombol suara. Saat panel teks membuka dari
-bawah ke atas, ketiga kontrol naik bersama ke bagian atas bingkai; jarak mereka
+bawah ke atas, kedua kontrol naik bersama ke bagian atas bingkai; jarak mereka
 ke tepi atas mencerminkan jarak semula ke tepi bawah. Label bawaan dihapus,
 namun hasil pengenalan tetap ditampilkan. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,
 kemudian kontrol kembali ke titik awal. Ketika tombol berada di tepi kiri dan
 tidak cukup ruang, baris digeser masuk ke layar; posisi akhir centang tidak lagi
 konsentris dengan tombol awal. Jarak silang ke sisi kiri bingkai teks sama
-dengan jarak centang ke sisi kanan; gelombang tetap di tengah dengan jarak
-antarkontrol yang sama. Bidang silang dan centang berjarak 5 mm model
+dengan jarak centang ke sisi kanan; ruang di tengah dibiarkan kosong. Bidang silang dan centang berjarak 5 mm model
 dari sisi samping dan sisi atas bingkai. Tombol suara memakai bingkai dekoratif
-berbentuk kapsul cekung bergaya toggle OFF dengan ikon di tengah, baik saat
-tertutup maupun di panel; ini tidak menunjukkan status mikrofon. Bingkai teks memakai jarak 5 mm model grid dari
+berbentuk kapsul cekung bergaya toggle OFF dengan ikon di tengah saat panel
+tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon. Bingkai teks memakai jarak 5 mm model grid dari
 sisi kiri dan kanan viewport serta sisi bawah saat tombol dekat bawah; pada
 posisi lain panel mengikuti tombol, dengan batas bawah minimal yang sama. Ketika ruang di atas tidak cukup, isi teks berada
 di bawah kontrol dan kontrol tetap di bagian atas agar tidak keluar layar. Animasi

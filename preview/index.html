@@ -331,18 +331,14 @@
   /* Hide the original control while the review controls occupy its place. */
   .screen.voice-control-open #appVoiceFab { opacity:0; pointer-events:none; }
   .screen.voice-control-open #appVoiceFab img { visibility:hidden; }
-  .voice-review button,.voice-review-wave{flex:none;width:10mm;height:10mm;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;color:#242424;background:#e5e5e5;}
+  .voice-review button{flex:none;width:10mm;height:10mm;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;color:#242424;background:#e5e5e5;}
   .voice-review button{cursor:pointer;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa}.voice-review button:active{box-shadow:inset 2px 2px 4px #5e60647a,inset -2px -2px 4px #ffffffe0}
   .voice-review button:focus-visible,.voice-review-text:focus-visible{outline:1px solid #9f3d12;outline-offset:2px}
   .voice-review svg{width:5mm;height:5mm;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-  .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;transform-origin:center;transition:transform .12s ease-out}
-  .voice-review-wave i:nth-child(1){clip-path:inset(0 80% 0 0)}.voice-review-wave i:nth-child(2){clip-path:inset(0 60% 0 20%)}.voice-review-wave i:nth-child(3){clip-path:inset(0 40% 0 40%)}.voice-review-wave i:nth-child(4){clip-path:inset(0 20% 0 60%)}.voice-review-wave i:nth-child(5){clip-path:inset(0 0 0 80%)}
   .voice-review-text{transform-origin:center bottom;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-review-text::placeholder{color:#c6beb0}
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(.voice-review,.voice-review button,.voice-review-wave,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
-  .voice-review .voice-review-wave, :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-review .voice-review-wave { background:transparent; box-shadow:none; }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-review-wave i{background:#f7f3e8}
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(.voice-review,.voice-review button,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
   .voice-review button>span.calendar-action-icon{ width:5mm; height:5mm; }
   .screen #voiceApprove { color:#466d51; }
   .screen #voiceCancel { color:#9a5151; }
@@ -350,7 +346,6 @@
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) #voiceCancel { color:#e7a5a5; }
   .voice-review-save { mask-image:url('assets/voice-review-save.svg'); -webkit-mask-image:url('assets/voice-review-save.svg'); }
   .voice-review-cancel { mask-image:url('assets/voice-review-cancel.svg'); -webkit-mask-image:url('assets/voice-review-cancel.svg'); }
-  @media(prefers-reduced-motion:reduce){.voice-review-wave i{transform:none !important;transition:none !important}}
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
   .super-weather svg { width:50%; height:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
@@ -1212,8 +1207,8 @@
   .screen .app-voice-fab { width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-scale,1)); border:0; border-radius:50%; right:calc(var(--voice-dock-anchor) + (76px - 76px * var(--voice-scale,1)) / 2); bottom:calc(var(--voice-dock-anchor) - (76px - 15mm) / 2 + (76px - 76px * var(--voice-scale,1)) / 2); }
   .screen .app-voice-fab img { width:calc(40px * var(--voice-scale, 1)); height:calc(40px * var(--voice-scale, 1)); }
   .screen .voice-review { width:calc(236px * var(--voice-scale,1)); padding:calc(4px * var(--voice-scale,1)); gap:calc(4px * var(--voice-scale,1)); flex-direction:row; }
-  .screen :is(.voice-review button,.voice-review-wave) { width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-scale,1)); border-radius:50%; }
-  .screen :is(.voice-review button>span.calendar-action-icon,.voice-review-wave i) { width:calc(40px * var(--voice-scale, 1)); height:calc(40px * var(--voice-scale, 1)); }
+  .screen .voice-review button { width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-scale,1)); border-radius:50%; }
+  .screen .voice-review button>span.calendar-action-icon { width:calc(40px * var(--voice-scale, 1)); height:calc(40px * var(--voice-scale, 1)); }
   /* Stronger raised shadows only for the rebuilt shared pages. */
   .screen:has(#appVoiceFab):not([hidden]) :is(.app-voice-fab,.voice-review button) { box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(.app-voice-fab,.voice-review button) { box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; }
@@ -1223,7 +1218,6 @@
   .voice-shared-icon { display:none; }
   .screen .voice-standard-icon { display:none; }
   .screen .voice-shared-icon { display:block; }
-  .screen.shared-voice-open .voice-review-wave i { mask-image:url('assets/voice-rounded.svg'); -webkit-mask-image:url('assets/voice-rounded.svg'); }
   .screen.shared-voice-open .voice-review-save { mask-image:url('assets/voice-review-save-rounded.svg'); -webkit-mask-image:url('assets/voice-review-save-rounded.svg'); }
   .screen.shared-voice-open .voice-review-cancel { mask-image:url('assets/voice-review-cancel-rounded.svg'); -webkit-mask-image:url('assets/voice-review-cancel-rounded.svg'); }
   .screen.shared-voice-open .voice-review-text { min-height:0; border-radius:calc(38px * var(--voice-scale,1)); padding:25px 50px 25px 12px; text-align:center; font:700 calc(18px * var(--voice-scale, 1))/1.45 Nunito,sans-serif; }
@@ -1233,38 +1227,36 @@
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review { box-shadow:none; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review-text { box-shadow:inset 5px 5px 8px var(--theme-dark-inset-shadow), inset -5px -5px 8px var(--theme-dark-inset-light); }
   .screen .voice-review, :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-review { background:transparent !important; box-shadow:none !important; }
-  /* Raised voice/cancel controls without a recessed underlay. */
-  .screen :is(#appVoiceFab,#voiceCancel) { position:absolute; isolation:isolate; background:transparent !important; box-shadow:none !important; }
-  .screen :is(#appVoiceFab,#voiceCancel) > :is(img,span) { position:relative; z-index:1; }
-  .screen #voiceCancel { position:relative; }
-  .screen :is(#appVoiceFab,#voiceCancel)::before { content:none; }
-  .screen :is(#appVoiceFab,#voiceCancel)::after {
-    content:""; position:absolute; z-index:-1; pointer-events:none; inset:0; border-radius:50%; background:#e5e5e5;
+  /* Raised review controls use the same inset plates as Android. */
+  .screen :is(#appVoiceFab,#voiceCancel,#voiceApprove) { position:absolute; isolation:isolate; background:transparent !important; box-shadow:none !important; }
+  .screen :is(#appVoiceFab,#voiceCancel,#voiceApprove) > :is(img,span) { position:relative; z-index:1; }
+  .screen :is(#voiceCancel,#voiceApprove) { position:relative; }
+  .screen :is(#appVoiceFab,#voiceCancel,#voiceApprove)::before { content:none; }
+  .screen :is(#appVoiceFab,#voiceCancel,#voiceApprove)::after {
+    content:""; position:absolute; z-index:-1; pointer-events:none; inset:min(7px,18%); border-radius:50%; background:#e5e5e5;
     box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040;
   }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(#appVoiceFab,#voiceCancel)::after {
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(#appVoiceFab,#voiceCancel,#voiceApprove)::after {
     background:#1e1b16; box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3;
   }
-  .screen :is(#appVoiceFab,#voiceCancel):active::after { box-shadow:inset 4px 4px 9px #0d275029, inset -4px -4px 9px #ffffffb3; }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(#appVoiceFab,#voiceCancel):active::after { box-shadow:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466; }
+  .screen :is(#appVoiceFab,#voiceCancel,#voiceApprove):active::after { box-shadow:inset 4px 4px 9px #0d275029, inset -4px -4px 9px #ffffffb3; }
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(#appVoiceFab,#voiceCancel,#voiceApprove):active::after { box-shadow:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466; }
   /* Decorative toggle-OFF-inspired track with the voice plate centered. */
-  .screen :is(#appVoiceFab,.voice-review-wave) { isolation:isolate; background:transparent !important; box-shadow:none !important; }
-  .screen .voice-review-wave { overflow:visible; }
-  .screen :is(#appVoiceFab,.voice-review-wave)::before {
-    content:""; position:absolute; pointer-events:none; z-index:0; inset:20% 2%; border-radius:999px;
+  .screen #appVoiceFab { isolation:isolate; background:transparent !important; box-shadow:none !important; }
+  .screen #appVoiceFab::before {
+    content:""; position:absolute; pointer-events:none; z-index:0; inset:6% 2%; border-radius:999px;
     background:linear-gradient(#cbd0d6,#e4e7ea); box-shadow:inset 3px 3px 6px #81868b80,inset -3px -3px 6px #ffffffa8;
   }
-  .screen :is(#appVoiceFab,.voice-review-wave)::after {
-    content:""; position:absolute; pointer-events:none; z-index:1; inset:24.5%; border-radius:50%;
+  .screen #appVoiceFab::after {
+    content:""; position:absolute; pointer-events:none; z-index:1; inset:min(7px,18%); border-radius:50%;
     background:linear-gradient(#f5f6f8,#dce0e4); box-shadow:-3px -3px 6px #ffffffc0,3px 3px 6px #686c716b;
   }
-  .screen :is(#appVoiceFab,.voice-review-wave) > :is(img,i) { z-index:2; width:32%; height:32%; }
+  .screen #appVoiceFab > img { z-index:2; width:calc(40px * var(--voice-scale, 1)); height:calc(40px * var(--voice-scale, 1)); }
   .screen #appVoiceFab > img { position:relative; }
-  .screen .voice-review-wave > i { position:absolute; }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) :is(#appVoiceFab,.voice-review-wave)::before {
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) #appVoiceFab::before {
     background:linear-gradient(#151515,#303030);box-shadow:inset 3px 3px 6px #000b,inset -3px -3px 6px #ffffff25;
   }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(#appVoiceFab,.voice-review-wave)::after {
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) #appVoiceFab::after {
     background:linear-gradient(#383838,#242424);box-shadow:-3px -3px 6px #ffffff35,3px 3px 6px #000a;
   }
   .screen #appVoiceFab:active::after { background:linear-gradient(#dedfe2,#c6c9cd); }
@@ -1435,7 +1427,6 @@
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
-                <div class="voice-review-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
               </div>
               <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img class="voice-standard-icon" src="assets/voice-command.svg?v=3" alt=""><img class="voice-shared-icon" src="assets/voice-rounded.svg" alt=""></button>
@@ -2586,7 +2577,7 @@
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
 <script src="voice-triggers.js?v=1"></script>
-<script src="voice-preview.js?v=19"></script>
+<script src="voice-preview.js?v=20"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

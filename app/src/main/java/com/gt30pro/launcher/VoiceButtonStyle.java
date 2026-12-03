@@ -9,7 +9,7 @@ import android.view.View;
 /** Raised voice plates stay inside the unchanged touch bounds. */
 final class VoiceButtonStyle {
     private VoiceButtonStyle() { }
-    static int voiceIconInset(int size) { return Math.max(0,Math.round(size*.34f)); }
+    static int voiceIconInset(int size) { return Math.max(0,Math.round(size*(18f/76f))); }
     static void applyVoice(View view,AppUi ui) {
         float density=view.getResources().getDisplayMetrics().density;
         StateListDrawable states=new StateListDrawable();
