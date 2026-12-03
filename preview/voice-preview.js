@@ -4,6 +4,8 @@
   var home=document.getElementById('homeVoice'), fab=document.getElementById('appVoiceFab');
   var panel=document.getElementById('voiceReview'), box=document.getElementById('voiceTranscript'), robot=document.getElementById('voiceRobot'), robotWrap=document.getElementById('voiceRobotWrap');
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
+  var robotEntrance=robotWrap&&robotWrap.querySelector('.voice-robot-entrance'), robotShadow=robotWrap&&robotWrap.querySelector('.voice-robot-shadow');
+  var robotEntranceAnimation=null, robotShadowAnimation=null;
   if(!home || !fab || !panel || !box || !robot || !robotWrap || !status || !screen) return;
   var mainScreen=screen, farmScreen=document.getElementById('farmPhoneScreen');
   var active=false, control=null, textAnimation=null, panelAnimation=null, yesAnimation=null, waveAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
@@ -42,6 +44,35 @@
   }
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
+  function hideMascot(){
+    cancel(robotEntranceAnimation);cancel(robotShadowAnimation);robotEntranceAnimation=robotShadowAnimation=null;
+    robotWrap.classList.remove('entering');robotWrap.hidden=true;
+  }
+  function showMascot(){
+    if(!active)return;
+    cancel(robotEntranceAnimation);cancel(robotShadowAnimation);robotEntranceAnimation=robotShadowAnimation=null;
+    robotWrap.hidden=false;
+    if(!motionAllowed() || !robotEntrance || !robotShadow)return;
+    // The stationary wrapper clips the head to the area outside the text.
+    // For the top-edge fallback the movement is mirrored, away from the panel.
+    var h=robotWrap.offsetHeight,sign=robotWrap.dataset.side==='below'?-1:1,bounce=Math.min(6,h*.05);
+    if(!h)return;
+    robotWrap.classList.add('entering');
+    var anim=robotEntrance.animate([
+      {transform:'translateY('+(sign*h)+'px)',easing:'cubic-bezier(.22,1,.36,1)'},
+      {transform:'translateY('+(-sign*bounce)+'px)',offset:.72,easing:'ease-in-out'},
+      {transform:'translateY(0)'}
+    ],{duration:480,fill:'both'});
+    robotEntranceAnimation=anim;
+    robotShadowAnimation=robotShadow.animate([{opacity:0},{opacity:1}],{duration:350,fill:'both'});
+    anim.onfinish=function(){if(robotEntranceAnimation===anim){robotEntranceAnimation=null;anim.cancel();cancel(robotShadowAnimation);robotShadowAnimation=null;robotWrap.classList.remove('entering');}};
+  }
+  if(window.matchMedia) {
+    var reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    var reduceChanged=function(e){if(e.matches){cancel(robotEntranceAnimation);cancel(robotShadowAnimation);robotEntranceAnimation=robotShadowAnimation=null;robotWrap.classList.remove('entering');}};
+    if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',reduceChanged);
+    else if(reducedMotion.addListener)reducedMotion.addListener(reduceChanged);
+  }
   // The text field surrounds the panel vertically and its outer side shares
   // the panel edge. Long results scroll without moving the controls.
   function updateRobotExpression(){
@@ -109,7 +140,7 @@
     yes.style.transform=yesNow;wave.style.transform=waveNow;wave.style.opacity=waveOpacity;panel.style.clipPath=clipNow;
     stopAnimations();
     function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');yes.style.transform='';wave.style.transform='';wave.style.opacity='';panel.style.clipPath='';}}
-    if(!motionAllowed() || !restore){if(show){box.style.pointerEvents='';panel.classList.add('text-surface-open');robotWrap.hidden=false;}else done();return;}
+    if(!motionAllowed() || !restore){if(show){box.style.pointerEvents='';panel.classList.add('text-surface-open');showMascot();}else done();return;}
     if(!show && !box.hidden) {
       panel.classList.remove('text-surface-open');
       textAnimation=box.animate([{transform:textNow==='none'?'scaleX(1)':textNow},{transform:'scaleX(0)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
@@ -123,7 +154,7 @@
     if(show) {
       panel.classList.remove('text-surface-open');box.style.pointerEvents='none';
       textAnimation=box.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
-      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){box.style.pointerEvents='';panel.classList.add('text-surface-open');robotWrap.hidden=false;}}};
+      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){box.style.pointerEvents='';panel.classList.add('text-surface-open');showMascot();}}};
     }
     var opt={duration:320,easing:show?'cubic-bezier(.2,0,0,1)':'cubic-bezier(1,0,.8,1)',fill:'forwards'};
     yesAnimation=yes.animate([{transform:fromY},{transform:show?'translateY(0)':'translateY('+(sign*2*step)+'px)'}],opt);
@@ -133,7 +164,7 @@
   }
   function show(which){
     if(active)return;
-    stopAnimations();robotWrap.hidden=true;active=true;control=which;sharedOpen=which===fab;finalText=partialText='';
+    stopAnimations();hideMascot();active=true;control=which;sharedOpen=which===fab;finalText=partialText='';
     panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';
     screen.classList.add('voice-control-open');screen.classList.toggle('shared-voice-open',sharedOpen);box.placeholder=sharedOpen?'Berikan Perintah':'berikan perintah';
     target=pendingTarget;pendingTarget=null;targetInvalid=false;triggerSession=null;
@@ -142,7 +173,7 @@
   }
   function stopRecognition(){session++;stopMeter();listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
-    if(!active)return;robotWrap.hidden=true;var previous=control;active=false;stopRecognition();box.value='';updateRobotExpression();box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
+    if(!active)return;hideMascot();var previous=control;active=false;stopRecognition();box.value='';updateRobotExpression();box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
     animatePanel(false,restore);
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
     status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null;target=null;targetInvalid=false;

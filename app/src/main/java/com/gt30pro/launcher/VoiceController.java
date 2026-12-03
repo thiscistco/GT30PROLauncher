@@ -453,11 +453,11 @@ final class VoiceController {
                 root.getOverlay().add(robot);transcriptRobots.put(text,new WeakReference<>(robot));
                 position=() -> {
                     if(robot==null || root==null || !view.isAttachedToWindow())return true;
-                    ((VoiceRobotView)robot).syncMotion();
                     int[] p=new int[2],r=new int[2];view.getLocationOnScreen(p);root.getLocationOnScreen(r);
                     VoiceRobotLayout g=VoiceRobotLayout.calculate(root.getWidth(),root.getHeight(),p[0]-r[0],p[1]-r[1],view.getWidth(),view.getHeight(),view.getResources().getDisplayMetrics().density);
                     if(robot.getLeft()!=g.left || robot.getTop()!=g.top || robot.getWidth()!=g.width || robot.getHeight()!=g.height)
                         robot.layout(g.left,g.top,g.left+g.width,g.top+g.height);
+                    ((VoiceRobotView)robot).syncMotion(g.below);
                     return true;
                 };
                 root.getViewTreeObserver().addOnPreDrawListener(position);
@@ -479,7 +479,11 @@ final class VoiceController {
     }
     private static void setRobotVisible(TextView text,boolean visible) {
         WeakReference<ImageView> ref=transcriptRobots.get(text); ImageView robot=ref==null?null:ref.get();
-        if(robot!=null) {robot.setVisibility(visible?View.VISIBLE:View.GONE);((VoiceRobotView)robot).syncMotion();}
+        if(robot!=null) {
+            VoiceRobotView mascot=(VoiceRobotView)robot;
+            if(visible && robot.getVisibility()!=View.VISIBLE) {mascot.prepareEntrance();robot.setVisibility(View.VISIBLE);}
+            else if(!visible) {robot.setVisibility(View.GONE);mascot.stopMotion();}
+        }
     }
     private static LinearLayout reviewPanel(BottomSwipeActivity a,int size,ImageButton anchor) {
         AppUi ui=new AppUi(a,true); float density=a.getResources().getDisplayMetrics().density;

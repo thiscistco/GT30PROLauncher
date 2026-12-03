@@ -13,7 +13,7 @@ try {
   let samples=[];for(let t=6080;t<6320;t+=10){a.currentTime=t;b.currentTime=t;samples.push([getComputedStyle(stage).transform,getComputedStyle(blink).opacity]);}
   let closed=samples[0][1];
   text.value='sedih';text.dispatchEvent(new Event('input',{bubbles:true}));let expr=document.querySelector('#voiceRobot').dataset.expression;
-  return {first,middle,noRotation,open,closed,resting,samples,expr,shadow:getComputedStyle(wrap,'::before').backgroundColor,clip:getComputedStyle(wrap).overflow,pointer:getComputedStyle(wrap).pointerEvents};
+  return {first,middle,noRotation,open,closed,resting,samples,expr,shadow:getComputedStyle(document.querySelector('.voice-robot-shadow')).backgroundColor,clip:getComputedStyle(wrap).overflow,pointer:getComputedStyle(wrap).pointerEvents};
  });
  assert.notEqual(result.first,result.middle);assert(result.noRotation);assert.equal(result.open,'0');assert.equal(result.closed,'1');for(const [transform,opacity] of result.samples){assert.equal(transform,result.resting);assert.equal(opacity,'1');}assert.equal(result.expr,'sad');assert(result.shadow!=='rgba(0, 0, 0, 0)');assert.equal(result.pointer,'none');assert.equal(result.clip,'hidden');
  await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);

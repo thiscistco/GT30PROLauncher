@@ -43,3 +43,16 @@ gesture tahan dan navigasi, pengaturan/pencabutan izin, notifikasi, TalkBack,
 keyboard, perubahan ukuran layar, animasi, batasan peluncuran activity dan layar
 terkunci. Android atau aplikasi tertentu dapat membatasi overlay; jangan
 menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
+
+## Kemunculan maskot
+
+Setelah panel teks terbuka, maskot muncul melalui area terpotong di luar panel:
+dari arah tepi panel lalu melewati posisi akhirnya sedikit dan kembali, tanpa
+kepala bergoyang. Jika ruang di atas tidak cukup dan maskot ditempatkan di
+bawah, arah kemunculan dicerminkan agar tetap berasal dari tepi panel.
+Bayangan tetap di bawahnya dan muncul bertahap. Menutup panel membatalkan
+animasi; pengaturan kurangi animasi menampilkan maskot langsung. Ini masih aset
+2D, bukan model atau animasi 3D sungguhan, dan perlu diuji di Android nyata.
+
+Susunan tombol review masih vertikal: perubahan centang bergeser ke kiri,
+kontrol mendatar, dan panel teks naik dari bawah **belum diimplementasikan**.
