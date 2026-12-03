@@ -16,7 +16,9 @@ jaminan. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
 tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Teks
 yang diketik diratakan kiri-kanan (justify); baris terakhir paragraf tetap rata
 awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis bibir;
-bingkai luar mengikuti bentuknya sebagai satu grup. Keduanya berjangkar di atas
+bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 1 mm model dari
+bingkai dalam pada setiap sisi (bila ruang tidak cukup, jarak dibatasi agar tetap
+di panel). Keduanya berjangkar di atas
 saat mulut menguap dan membesar ke bawah, tetap dalam batas panel. Gerak menguap idle dan bentuk A, O, E, L/N, W/R, T/S, U/Q, M/B/P,
 F/V dihitung dari karakter dan callback rentang TTS bila tersedia; ini **bukan
 lip-sync fonem sempurna**. Animasi mengikuti pengurangan gerakan Android/browser.
@@ -46,3 +48,13 @@ bicara, atau masing-masing bentuk bibir tanpa mikrofon, TTS, maupun model AI.
 Tombol Tutup menghentikan simulasi; perpindahan halaman dan penutupan panel juga
 membersihkannya. Jika pengurangan gerakan aktif, bentuk ditampilkan diam.
 Simulasi menggantikan panel suara yang sedang terbuka, bukan sesi model sungguhan.
+
+Ekspresi mata dan mulut terinspirasi gambar referensi, bukan salinan persis:
+netral, senang, sedih, terkejut, sayang dan kesal. Warna mata merah dan hijau,
+area sentuh, fungsi serta label tombol tetap sama. Jawaban chat/suara memakai
+pencocokan kata sederhana lokal pada teks jawaban; tanpa petunjuk, atau bila
+terdapat negasi/emosi campuran, tampil netral. Ini bukan pemahaman suasana atau
+deteksi emosi pengguna dan bisa salah; teks input pengguna tidak dipakai untuk
+menyimpulkan emosi. Tidak ada pemanggilan jaringan tambahan atau penyimpanan
+untuk fitur ini. Di simulasi preview pilih ekspresi atau masukkan contoh jawaban
+untuk melihat kecocokan tanpa menjalankan model, mikrofon, atau audio.

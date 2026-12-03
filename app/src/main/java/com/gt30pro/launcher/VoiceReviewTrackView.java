@@ -16,6 +16,14 @@ final class VoiceReviewTrackView extends View {
     private boolean dark;
     private boolean idleEnabled,hasTyping,editing;
     private String spoken,greeting;
+    private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
+    void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
+    private void updateEyes(){
+        VoiceExpression.Kind visible=editing || greeting!=null?VoiceExpression.Kind.NEUTRAL:expression;
+        if(visible==shownExpression)return;shownExpression=visible;
+        if(no instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)no).setExpression(visible);
+        if(yes instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)yes).setExpression(visible);
+    }
     private int speechIndex;
     private float idleAmount;
     private VoiceMouthPose pose=VoiceMouthPose.forCharacter(' ');
@@ -42,7 +50,7 @@ final class VoiceReviewTrackView extends View {
         idleAmount=0;invalidate();if(canIdle())postDelayed(idleTick,8000);
     }
     void setIdleEnabled(boolean enabled){idleEnabled=enabled;scheduleIdle();}
-    void setGreeting(boolean show){greeting=show?"pripun ndoro":null;scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
+    void setGreeting(boolean show){greeting=show?"pripun ndoro":null;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
     void beginSpeech(String value){spoken=value;speechIndex=0;removeCallbacks(speechTick);scheduleIdle();if(spoken!=null && android.animation.ValueAnimator.areAnimatorsEnabled())post(speechTick);}
     void speechRange(int start){if(spoken!=null)speechIndex=Math.max(0,Math.min(start,spoken.length()));}
     void endSpeech(){spoken=null;removeCallbacks(speechTick);pose=VoiceMouthPose.forCharacter(' ');scheduleIdle();invalidate();}
@@ -52,7 +60,7 @@ final class VoiceReviewTrackView extends View {
     void setMouthChanged(Runnable callback){mouthChanged=callback;}
     float mouthProgress(){return editing?.35f+.65f*mouthProgress:Math.max(mouthProgress,greeting!=null?.35f:0f);}
     boolean isEditing(){return editing;}
-    void setEditing(boolean value){editing=value;scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
+    void setEditing(boolean value){editing=value;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
     void setMouthText(String value) {
         boolean typing=value!=null && !value.isEmpty();if(hasTyping!=typing){hasTyping=typing;scheduleIdle();}
         float target=VoiceReviewFaceGeometry.progress(value);
@@ -119,9 +127,33 @@ final class VoiceReviewTrackView extends View {
             float radius=Math.min(12*density,ih/2f);
             VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
+        } else if(greeting==null && expression!=VoiceExpression.Kind.NEUTRAL && expression!=VoiceExpression.Kind.SURPRISED && iw>0 && ih>0) {
+            float radius=Math.min(iw,ih)/2f,small=radius*.3f;
+            boolean inverted=expression==VoiceExpression.Kind.SAD;
+            float top=inverted?radius:small,base=inverted?small:radius;
+            float[] innerRadii={top,top,top,top,base,base,base,base};
+            float[] outerRadii={top+lipInset,top+lipInset,top+lipInset,top+lipInset,base+lipInset,base+lipInset,base+lipInset,base+lipInset};
+            VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,outerRadii);
+            VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,innerRadii);
         } else {
             VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
+        }
+        if(!editing && greeting==null && expression!=VoiceExpression.Kind.NEUTRAL && iw>4 && ih>4) {
+            // Stylized expression inside the lips; both frames remain concentric.
+            int saved=canvas.save();android.graphics.Path clip=new android.graphics.Path();
+            clip.addRoundRect(inner,ih/2f,ih/2f,android.graphics.Path.Direction.CW);canvas.clipPath(clip);
+            Paint mark=new Paint(Paint.ANTI_ALIAS_FLAG);mark.setColor(0xFFF6E8E8);
+            mark.setStyle(Paint.Style.STROKE);mark.setStrokeCap(Paint.Cap.ROUND);mark.setStrokeWidth(Math.max(1f,Math.min(iw,ih)*.10f));
+            android.graphics.Path curve=new android.graphics.Path();float cx=inner.centerX(),cy=inner.centerY();
+            if(expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY){
+                curve.moveTo(inner.left+iw*.23f,cy+ih*.20f);curve.quadTo(cx,cy-ih*.22f,inner.right-iw*.23f,cy+ih*.20f);
+            } else if(expression==VoiceExpression.Kind.SURPRISED){
+                canvas.drawOval(new RectF(cx-iw*.10f,cy-ih*.19f,cx+iw*.10f,cy+ih*.19f),mark);
+            } else {
+                curve.moveTo(inner.left+iw*.20f,cy-ih*.05f);curve.quadTo(cx,cy+ih*.34f,inner.right-iw*.20f,cy-ih*.05f);
+            }
+            canvas.drawPath(curve,mark);canvas.restoreToCount(saved);
         }
         if(greeting!=null && iw>1 && ih>1) {
             Paint label=new Paint(Paint.ANTI_ALIAS_FLAG);label.setColor(0xFFFFFFFF);label.setTextAlign(Paint.Align.CENTER);

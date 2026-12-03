@@ -843,7 +843,10 @@ final class VoiceController {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible || output);
             t.setText(output?outputText:transcript);
             View panel=panelForText(t);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
-            if(track!=null)track.setMouthText(show && (mouthTyping || (output && outputGrowth))?(output?outputText:transcript):"");
+            if(track!=null){
+                track.setExpression(show && output?VoiceExpression.fromReply(outputText):VoiceExpression.Kind.NEUTRAL);
+                track.setMouthText(show && (mouthTyping || (output && outputGrowth))?(output?outputText:transcript):"");
+            }
             animateSharedTranscript(t,show);
         }
     }

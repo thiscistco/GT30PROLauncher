@@ -31,6 +31,18 @@ final class VoiceReviewEyeButton extends ImageButton {
         blink.start();
     };
     VoiceReviewEyeButton(Context context){super(context);}
+    void setExpression(VoiceExpression.Kind expression){
+        int image;
+        switch(expression){
+            case HAPPY:image=R.drawable.ic_voice_eye_happy;break;
+            case SAD:image=R.drawable.ic_voice_eye_sad;break;
+            case SURPRISED:image=R.drawable.ic_voice_eye_surprised;break;
+            case LOVE:image=R.drawable.ic_voice_eye_love;break;
+            case ANGRY:image=R.drawable.ic_voice_eye_angry;break;
+            default:image=R.drawable.ic_voice_review_eye;
+        }
+        setImageResource(image);
+    }
     void setIdleBlinkEnabled(boolean enabled){idleEnabled=enabled;updateBlink();}
     private boolean canBlink(){return idleEnabled && isAttachedToWindow() && isShown()
         && getWindowVisibility()==View.VISIBLE && ValueAnimator.areAnimatorsEnabled();}

@@ -25,10 +25,24 @@ try{
    await p.click(`[data-mouth-pose="${pose}"]`);
    await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
    const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};});
-   near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);
+   near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,g.screen.width/70.66972);
    assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);widths.push(g.outer.width);
   }
   assert(new Set(widths.map(x=>Math.round(x))).size>=3,'visemes need visibly distinct widths');
+  for(const expression of ['happy','sad','surprised','love','angry','neutral']){
+   await p.click(`[data-face-expression="${expression}"]`);
+   const state=await p.evaluate(()=>({face:document.querySelector('#voiceReview').dataset.expression,mouth:document.querySelector('#voiceReviewMouth').dataset.expression,mask:getComputedStyle(document.querySelector('#voiceCancel span')).maskImage,mark:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').maskImage,markDisplay:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').display,buttons:[...document.querySelectorAll('#voiceReview button')].map(e=>e.getAttribute('aria-label'))}));
+   assert.equal(state.face,expression);assert.equal(state.mouth,expression);
+   if(expression!=='neutral'){assert(state.mask.includes('voice-eye-'+expression));assert(state.mark.includes('voice-mouth-'+expression));assert.equal(state.markDisplay,'block');}else assert.equal(state.markDisplay,'none');
+   assert.deepEqual(state.buttons,['Batalkan dan selesaikan suara','Setujui dan selesaikan suara']);
+  }
+  for(const [text,expected] of [['Saya senang membantu','happy'],['Turut berduka cita','sad'],['Wah kaget!','surprised'],['Kasih sayang','love'],['Saya kesal','angry'],['Tidak senang','neutral'],['Sedih dan senang','neutral'],['Keselamatan jalan','neutral']]){
+   await p.$eval('#faceReplyExample',(e,value)=>{e.value=value},text);await p.click('#simulateExpressionReply');
+   assert.equal(await p.$eval('#voiceReview',e=>e.dataset.expression),expected,text);
+   assert.equal(await p.$eval('#voiceTranscript',e=>e.value),text,'example text not changed');
+  }
+  await p.$eval('#faceReplyExample',e=>e.value='Saya senang membantu');await p.click('#simulateExpressionReply');
+  await p.focus('#voiceTranscript');assert.equal(await p.$eval('#voiceReview',e=>e.dataset.expression),'neutral','editing never analyzes user input');
   await p.click('[data-mouth-pose="talk"]');assert.match(await p.$eval('#mouthSimulationStatus',e=>e.textContent),/tanpa audio/);
   assert.equal(await p.evaluate(()=>micCount),0);assert.equal(await p.evaluate(()=>ttsCount),0);
   await p.click('[data-mouth-pose="stop"]');await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);

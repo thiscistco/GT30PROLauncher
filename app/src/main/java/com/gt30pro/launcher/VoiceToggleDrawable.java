@@ -50,23 +50,27 @@ final class VoiceToggleDrawable extends Drawable {
         drawTrack(canvas,track,density,dark,filter,fill,track.height()/2f);
     }
     static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,float radius) {
-        radius=Math.max(0,Math.min(radius,Math.min(track.width(),track.height())/2f));
+        float[] radii={radius,radius,radius,radius,radius,radius,radius,radius};
+        drawTrack(canvas,track,density,dark,filter,fill,radii);
+    }
+    static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,float[] radii) {
+        float limit=Math.max(0,Math.min(track.width(),track.height())/2f);
+        float[] outer=new float[8],inside=new float[8];
+        for(int i=0;i<8;i++){outer[i]=Math.max(0,Math.min(radii[i],limit));inside[i]=Math.max(0,outer[i]-.5f*density);}
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
-        // Match the page switch: neutral track, fine rim, raised outside and inset inside.
+        Path shape=new Path();shape.addRoundRect(track,outer,Path.Direction.CW);
         p.setColor(dark?0xFF424A54:0xFFF2F3F5);
         p.setShadowLayer(Math.max(.5f,4*density),-2*density,-2*density,dark?0x35FFFFFF:0xB3FFFFFF);
-        canvas.drawRoundRect(track,radius,radius,p);
+        canvas.drawPath(shape,p);
         p.setShadowLayer(Math.max(.5f,4*density),2*density,3*density,dark?0xB3000000:0x40000000);
-        canvas.drawRoundRect(track,radius,radius,p);p.clearShadowLayer();
+        canvas.drawPath(shape,p);p.clearShadowLayer();
         RectF inner=new RectF(track);inner.inset(.5f*density,.5f*density);
-        p.setColor(fill);
-        canvas.drawRoundRect(inner,Math.max(0,radius-.5f*density),Math.max(0,radius-.5f*density),p);
-        Path shape=new Path();shape.addRoundRect(track,radius,radius,Path.Direction.CW);
+        if(inner.width()>0 && inner.height()>0){Path fillPath=new Path();fillPath.addRoundRect(inner,inside,Path.Direction.CW);p.setColor(fill);canvas.drawPath(fillPath,p);}
         int c=canvas.save();canvas.clipPath(shape);
         Path hole=new Path();hole.setFillType(Path.FillType.EVEN_ODD);
         float blur=Math.max(.5f,4*density),offset=4f*density;
         RectF outside=new RectF(track);outside.inset(-blur*6,-blur*6);
-        hole.addRect(outside,Path.Direction.CW);hole.addRoundRect(track,radius,radius,Path.Direction.CW);
+        hole.addRect(outside,Path.Direction.CW);hole.addRoundRect(track,outer,Path.Direction.CW);
         p.setColor(dark?0xFF000000:0xFF777C84);p.setShadowLayer(blur,offset,offset,dark?0xAA000000:0x290D2750);canvas.drawPath(hole,p);
         p.setColor(Color.WHITE);p.setShadowLayer(blur,-offset,-offset,dark?0x66697584:0xB3FFFFFF);canvas.drawPath(hole,p);p.clearShadowLayer();canvas.restoreToCount(c);
     }

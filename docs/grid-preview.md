@@ -77,7 +77,8 @@ atau atas baris bergeser masuk atau isi diletakkan di bawah agar tetap terlihat.
 
 Input mulut memakai padding 1 mm model pada keempat sisi switch hitam, dihitung
 dari lebar viewport / 70,66972; ukuran fisik tidak dijamin. Bingkai luar dan
-bibir hitam adalah satu grup dengan celah konsisten, dan menguap berjangkar di
+bibir hitam adalah satu grup dengan celah 1 mm model (dibatasi jika ruang tidak
+cukup), dan menguap berjangkar di
 atas serta terbuka ke bawah. Kontrol simulasi preview di dekat zoom menampilkan
 pose dan animasi tanpa mikrofon atau suara; tetap gunakan batas lebar bingkai
 mata dan 5 mm model dari tepi bawah panel teks.
