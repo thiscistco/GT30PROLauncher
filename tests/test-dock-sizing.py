@@ -21,11 +21,11 @@ assert 'justify-content:center; border-radius:50%' in css
 assert 'width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-scale,1)); border:0; border-radius:50%' in outer and 'width:calc(40px * var(--voice-scale, 1))' in outer
 assert 'c instanceof BottomSwipeActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
-assert 'shared.soft(b,shared.control,false,SHARED_VOICE_SIZE_DP*voiceScale(b.getContext())/2f)' in voice
+assert 'VoiceButtonStyle.apply(b,ui)' in voice
 assert 'wave.setBackgroundColor(android.graphics.Color.TRANSPARENT)' in voice
 assert 'boolean sharedFloating=sharedPage(anchor.getContext())' in voice
 assert "sharedOpen?'Berikan Perintah'" in preview
-assert 'float corner=sharedPage(a)?(size/density)/2f:36f;' in voice
+assert 'VoiceButtonStyle.apply(yes,ui)' in voice and 'VoiceButtonStyle.apply(no,ui)' in voice
 assert 'ui.soft(t,ui.control,false,12)' in voice
 assert '(largePage?SHARED_VOICE_SIZE_DP*voiceScale(a):56f)' in voice and 'SharedAppearance.iconScale(c)' in voice
 assert 's.width/screen.offsetWidth' in preview and '(f.left-s.left)/scale' in preview

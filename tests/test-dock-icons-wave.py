@@ -8,7 +8,7 @@ for token in ('super_voice_dock','R.drawable.ic_notes_star','R.drawable.ic_dock_
 assert 'dock.setVisibility' not in voice and 'VoiceReviewLayout.calculate' in voice
 assert "getElementById('superDock')" not in js
 assert 'ui.soft(row,ui.control,false)' not in superapp and 'drawerParams.leftMargin=dp(8)' in superapp and 'settingsParams.leftMargin=dp(8)' in superapp
-assert '0xFF9BCDA8:0xFF466D51' in voice and '0xFFE7A5A5:0xFF9A5151' in voice and 'ui.soft(yes,ui.control,false,36)' in voice
+assert '0xFF9BCDA8:0xFF466D51' in voice and '0xFFE7A5A5:0xFF9A5151' in voice and 'VoiceButtonStyle.apply(yes,ui)' in voice
 assert 'onRmsChanged(float rms)' in service and 'VoiceController.voiceLevel(rms)' in service and 'handler.postDelayed(resetRms,350)' in service
 assert 'rms<=1.5f' in wave and 'return REST.clone()' in wave
 assert 'getUserMedia({audio:true})' in js and 'getFloatTimeDomainData' in js and 'getTracks()' in js and 't.stop()' in js

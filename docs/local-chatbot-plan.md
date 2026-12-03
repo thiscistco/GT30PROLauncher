@@ -1,6 +1,6 @@
 # Rencana chatbot lokal dan ekspresi robot
 
-Status: **belum ada chatbot atau pengunduhan model terintegrasi**. Pengenalan suara dan perintah launcher tetap memakai alur yang sudah ada. Ekspresi sementara mengikuti kata pada transkrip melalui aturan sederhana, bukan pemahaman isi percakapan atau emosi pengguna; kata duka didahulukan, lalu kata kegembiraan, tanda tanya, dan netral. Gambar tidak membuat klaim psikologis dan tidak mengirim teks ke mana pun.
+Status: **chatbot belum terintegrasi**. Setelan Android sudah menawarkan unduhan Qwen3 0.6B Q8 (639 MB) dengan verifikasi SHA-256, tetapi runtime AI belum tersedia sehingga model belum bisa digunakan. Pilihan beberapa model dan percakapan AI juga belum ada. Pengenalan suara dan perintah launcher tetap memakai alur yang sudah ada. Ekspresi sementara mengikuti kata pada transkrip melalui aturan sederhana, bukan pemahaman isi percakapan atau emosi pengguna; kata duka didahulukan, lalu kata kegembiraan, tanda tanya, dan netral. Gambar tidak membuat klaim psikologis dan tidak mengirim teks ke mana pun.
 
 Infinix GT 30 Pro tersedia dengan RAM fisik 8/12 GB dan Dimensity 8350 Ultimate; extended RAM bukan pengganti memori fisik. Usulan model (perkiraan ukuran berkas, bukan kebutuhan RAM, kompatibilitas, atau kecepatan yang dijamin):
 

@@ -38,6 +38,6 @@ for(const [width,height] of [[70,110],[70,165],[35,90],[100,40]]) {
  assert(Math.abs(inset-expected)<1e-8);
 }
 assert.match(java,/actionScroll\.setFillViewport\(true\)/); assert.match(java,/row\.setMinimumWidth\(dp\(200\)\)/);assert.match(java,/wheelScroll\.setFillViewport\(true\)/);
-const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert(!voice.includes("ui.softGradient(b,colors,18)"));assert.match(voice,/ui\.soft\(b,ui\.control,false,36\)/);assert.match(voice,/c instanceof BottomSwipeActivity/);
+const voice=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/VoiceController.java','utf8');assert(!voice.includes("ui.softGradient(b,colors,18)"));assert.match(voice,/VoiceButtonStyle\.apply\(b,ui\)/);assert.match(voice,/c instanceof BottomSwipeActivity/);
 assert.match(html,/class="calendar-action-icon clock-cities-icon" aria-hidden="true"/);assert.match(html,/src="clock-nav-layout\.js\?v=4"/);
 console.log('Clock placement: aligned navigation, circle panels, raised FAB and accessible time controls OK');

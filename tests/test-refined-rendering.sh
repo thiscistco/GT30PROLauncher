@@ -19,6 +19,6 @@ for text in ('RefinedSurfaceStyle.neutralGradient(color,dark)','RefinedSurfaceSt
 for text in ('SDK_INT>=28','View.LAYER_TYPE_NONE : View.LAYER_TYPE_SOFTWARE','group.setClipChildren(false)','group instanceof android.widget.ScrollView','group instanceof android.widget.HorizontalScrollView','view.isAttachedToWindow()','shadowLayer(view,refined)'):
  assert text in ui,text
 assert 'AppUi.shadowLayer(number,true)' in cal and 'AppUi.shadowLayer(view,true)' in clock
-assert 'new AppUi(b.getContext(),false)' in voice
+assert 'VoiceButtonStyle.apply(b,ui)' in voice
 print('Android rendering: CSS palette, shadow states, hardware overflow, scroll clipping and software/voice fallback wired')
 PY
