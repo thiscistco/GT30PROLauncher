@@ -23,7 +23,7 @@ assert 'c instanceof BottomSwipeActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
 assert 'VoiceButtonStyle.apply(b,ui)' in voice
 assert 'wave.setBackgroundColor(android.graphics.Color.TRANSPARENT)' in voice
-assert 'boolean sharedFloating=sharedPage(anchor.getContext())' in voice
+assert 'new VoiceWaveDrawable(a,sharedPage(a))' in voice
 assert "sharedOpen?'Berikan Perintah'" in preview
 assert 'VoiceButtonStyle.apply(yes,ui)' in voice and 'VoiceButtonStyle.apply(no,ui)' in voice
 assert 'ui.soft(t,ui.control,false,12)' in voice

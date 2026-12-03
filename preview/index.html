@@ -324,9 +324,10 @@
   .home-voice-transcript { right:calc(50% + 40px + 5mm); bottom:calc(1.2% + 13.75px + 3mm); width:min(25mm, 30%); }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-transcript { background:#292929; color:#eee; box-shadow:-1px -1px 2px #ffffff50, 1px 2px 3px #000e; }
   /* Voice review panel: the preview is a visual simulation, never a microphone. */
-  .voice-review {position:absolute;z-index:15;width:calc(10mm + 8px);padding:4px;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:100px;background:#e5e5e5;box-shadow:-1px -1px 3px #fff,1px 2px 4px #5e6064aa;transform-origin:bottom center;}
+  .voice-review {box-sizing:content-box;position:absolute;z-index:15;width:calc(30mm + 8px);padding:4px;display:flex;flex-direction:row;align-items:center;gap:4px;border-radius:100px;background:#e5e5e5;box-shadow:-1px -1px 3px #fff,1px 2px 4px #5e6064aa;transform-origin:bottom center;}
   .voice-review[hidden],.voice-review-text[hidden]{display:none!important}
   #voiceApprove { position:relative; z-index:2; }
+  #voiceApprove:disabled { pointer-events:none; }
   #voiceCancel { position:relative; z-index:1; }
   /* Hide the original control while the review controls occupy its place. */
   .screen.voice-control-open #appVoiceFab { opacity:0; pointer-events:none; }
@@ -337,23 +338,7 @@
   .voice-review svg{width:5mm;height:5mm;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   .voice-review-wave{position:relative;overflow:hidden}.voice-review-wave i{position:absolute;width:5mm;height:5mm;inset:0;margin:auto;background:#242424;mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;-webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;transform-origin:center;transition:transform .12s ease-out}
   .voice-review-wave i:nth-child(1){clip-path:inset(0 80% 0 0)}.voice-review-wave i:nth-child(2){clip-path:inset(0 60% 0 20%)}.voice-review-wave i:nth-child(3){clip-path:inset(0 40% 0 40%)}.voice-review-wave i:nth-child(4){clip-path:inset(0 20% 0 60%)}.voice-review-wave i:nth-child(5){clip-path:inset(0 0 0 80%)}
-  .voice-review-text{transform-origin:right center;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
-  .voice-robot-wrap { position:absolute; z-index:10000; pointer-events:none; perspective:500px; overflow:hidden; }
-  .voice-robot-wrap[hidden] { display:none!important; }
-  .voice-robot-shadow { position:absolute; left:25.7%; right:25.7%; top:87%; height:4.5%; border-radius:50%; background:#0007; filter:blur(5px); }
-  .voice-robot-entrance { position:absolute; inset:0; }
-  .voice-robot-stage { position:absolute; inset:0 0 14%; transform:scale(.9); animation:robot-idle 8s linear infinite; }
-  .voice-robot, .voice-robot-blink { position:absolute; display:block; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
-  .voice-robot-blink { opacity:0; animation:robot-blink 8s step-end infinite; }
-  .voice-robot-wrap.entering .voice-robot-stage, .voice-robot-wrap.entering .voice-robot-blink { animation-play-state:paused; }
-  /* Gentle vertical float; the head does not sway or rotate. The shadow stays below. */
-  @keyframes robot-idle {
-    0%,60%,100% { transform:scale(.9) translateY(0); }
-    30% { transform:scale(.9) translateY(-2px); animation-timing-function:ease-in-out; }
-  }
-  @keyframes robot-blink { 0%,79%,100% { opacity:0; } 76% { opacity:1; } }
-  @media (prefers-reduced-motion:reduce) { .voice-robot-stage,.voice-robot-blink { animation:none; } }
-
+  .voice-review-text{transform-origin:center bottom;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Doto,monospace}
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-review-text::placeholder{color:#c6beb0}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(.voice-review,.voice-review button,.voice-review-wave,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
@@ -1227,7 +1212,7 @@
   /* One shared voice appearance on all launcher pages. */
   .screen .app-voice-fab { width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-scale,1)); border:0; border-radius:50%; right:calc(var(--voice-dock-anchor) + (76px - 76px * var(--voice-scale,1)) / 2); bottom:calc(var(--voice-dock-anchor) - (76px - 15mm) / 2 + (76px - 76px * var(--voice-scale,1)) / 2); }
   .screen .app-voice-fab img { width:calc(40px * var(--voice-scale, 1)); height:calc(40px * var(--voice-scale, 1)); }
-  .screen .voice-review { width:calc(76px * var(--voice-scale,1) + 8px); }
+  .screen .voice-review { width:calc(236px * var(--voice-scale,1)); padding:calc(4px * var(--voice-scale,1)); gap:calc(4px * var(--voice-scale,1)); flex-direction:row; }
   .screen :is(.voice-review button,.voice-review-wave) { width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-scale,1)); border-radius:50%; }
   .screen :is(.voice-review button>span.calendar-action-icon,.voice-review-wave i) { width:calc(40px * var(--voice-scale, 1)); height:calc(40px * var(--voice-scale, 1)); }
   /* Stronger raised shadows only for the rebuilt shared pages. */
@@ -1243,12 +1228,12 @@
   .screen.shared-voice-open .voice-review-save { mask-image:url('assets/voice-review-save-rounded.svg'); -webkit-mask-image:url('assets/voice-review-save-rounded.svg'); }
   .screen.shared-voice-open .voice-review-cancel { mask-image:url('assets/voice-review-cancel-rounded.svg'); -webkit-mask-image:url('assets/voice-review-cancel-rounded.svg'); }
   .screen.shared-voice-open .voice-review-text { min-height:0; border-radius:calc(38px * var(--voice-scale,1)); padding:25px 50px 25px 12px; text-align:center; font:700 calc(18px * var(--voice-scale, 1))/1.45 Nunito,sans-serif; }
-  /* The enlarged recessed field surrounds the voice controls. The control
-     panel is transparent once the text surface has finished opening. */
-  .screen.shared-voice-open .voice-review { box-shadow:none; }
+  /* The raised controls have no separate recessed underlay. */
+  .screen.shared-voice-open .voice-review { box-shadow:none; background:transparent; }
   .screen.shared-voice-open .voice-review-text { box-shadow:inset 5px 5px 8px var(--theme-light-inset-shadow), inset -5px -5px 8px var(--theme-light-inset-light); }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review { box-shadow:none; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review-text { box-shadow:inset 5px 5px 8px var(--theme-dark-inset-shadow), inset -5px -5px 8px var(--theme-dark-inset-light); }
+  .screen .voice-review, :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-review { background:transparent !important; box-shadow:none !important; }
   /* Raised voice/cancel controls without a recessed underlay. */
   .screen :is(#appVoiceFab,#voiceCancel) { position:absolute; isolation:isolate; background:transparent !important; box-shadow:none !important; }
   .screen :is(#appVoiceFab,#voiceCancel) > :is(img,span) { position:relative; z-index:1; }
@@ -1427,7 +1412,6 @@
               <canvas class="path-draw" id="pathDraw" aria-label="Area menggambar jalur animasi" hidden></canvas>
               <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App">Super App</button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi">App Drawer</button></div><button id="dockDeviceSettings" type="button" aria-label="Setelan Super App" title="Setelan Super App"><span class="super-dock-settings" aria-hidden="true"></span></button></nav>
               <iframe id="superSharedFrame" src="super-app.html" title="Super App dan App Drawer"></iframe>
-              <div class="voice-robot-wrap" id="voiceRobotWrap" aria-hidden="true" hidden><span class="voice-robot-shadow"></span><div class="voice-robot-entrance"><div class="voice-robot-stage"><img class="voice-robot" id="voiceRobot" src="assets/voice-robot.png" alt=""><img class="voice-robot-blink" src="assets/voice-robot-thinking.png" alt=""></div></div></div>
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" placeholder="berikan perintah" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
@@ -2582,7 +2566,7 @@
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
 <script src="voice-triggers.js?v=1"></script>
-<script src="voice-preview.js?v=13"></script>
+<script src="voice-preview.js?v=14"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

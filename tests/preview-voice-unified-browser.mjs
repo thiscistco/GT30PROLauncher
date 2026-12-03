@@ -27,7 +27,7 @@ try {
   let s=await p.$eval('#appVoiceFab',e=>{let cs=getComputedStyle(e),p=getComputedStyle(e,'::before');return {display:cs.display,size:parseFloat(cs.width),frame:p.content,icon:getComputedStyle(e.querySelector('.voice-shared-icon')).display};});
   assert.equal(s.display,'flex',pageName);assert.equal(s.icon,'block',pageName);assert.equal(s.frame,'none',pageName);assert(Math.abs(s.size-76)<.1,pageName);
   await p.$eval('#appVoiceFab',e=>e.scrollIntoView({block:'center'}));await p.click('#appVoiceFab');await p.waitForFunction(()=>!document.querySelector('#voiceReview').hidden);
-  assert.equal(await p.$eval('#voiceReview',e=>e.hidden),false,pageName);assert.match(await p.$eval('#voiceTranscript',e=>getComputedStyle(e).fontFamily),/Nunito/);assert.match(await p.$eval('.voice-review-save',e=>getComputedStyle(e).maskImage),/rounded/);await p.click('#voiceCancel');await p.close();
+  assert.equal(await p.$eval('#voiceReview',e=>e.hidden),false,pageName);assert.equal(await p.$('#voiceRobotWrap'),null,pageName+' no mascot');assert.match(await p.$eval('#voiceTranscript',e=>getComputedStyle(e).fontFamily),/Nunito/);assert.match(await p.$eval('.voice-review-save',e=>getComputedStyle(e).maskImage),/rounded/);await p.click('#voiceCancel');await p.close();
  }
  // Navigating away must abort recognition, including the previously unobserved
  // settings and farm containers, and must not silently leave the mic active.

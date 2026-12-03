@@ -15,12 +15,12 @@ try {
    const sample=t=>{pa.currentTime=Math.min(t,320);ta.currentTime=t;let r=e=>e.getBoundingClientRect().toJSON();return {panel:r(panel),text:r(text)}};
    return {zero:sample(0),during:sample(160),panelDone:sample(320),textMid:sample(480),end:sample(640),side:text.dataset.side,anchor:getComputedStyle(text).transformOrigin,shadow:getComputedStyle(panel).boxShadow};
   });
-  near(g.zero.text.width,0);near(g.during.text.width,0);near(g.panelDone.text.width,0);
-  assert(g.textMid.text.width>0 && g.textMid.text.width<g.end.text.width,JSON.stringify(g));
-  assert(g.end.text.top<g.end.panel.top && g.end.text.bottom>g.end.panel.bottom,JSON.stringify(g));
-  assert(g.end.text.left<=g.end.panel.left && g.end.text.right>=g.end.panel.right,JSON.stringify(g));
-  if(g.side==='left')near(g.end.text.right-g.end.panel.right,g.end.panel.top-g.end.text.top);else near(g.end.panel.left-g.end.text.left,g.end.panel.top-g.end.text.top);
-  near(g.zero.text.left,g.zero.panel.left+g.zero.panel.width/2);
+  near(g.zero.text.height,0);near(g.during.text.height,0);near(g.panelDone.text.height,0);
+  assert(g.textMid.text.height>0 && g.textMid.text.height<g.end.text.height,JSON.stringify(g));
+  near(g.textMid.text.bottom,g.end.text.bottom);
+  assert(g.end.text.top<=g.end.panel.top+.4 && g.end.text.bottom>=g.end.panel.bottom-.4,JSON.stringify(g));
+  assert(g.end.text.left<=g.end.panel.left+.4 && g.end.text.right>=g.end.panel.right-.4,JSON.stringify(g));
+  assert.equal(g.side,edge==='top'?'below':'above');
   assert.equal(g.shadow,'none');
   // Cancel: the field shrinks first, then the controls collapse toward the button.
   await p.evaluate(()=>document.querySelector('#voiceCancel').click());
@@ -53,5 +53,5 @@ try {
   assert(state.top<state.panelTop && state.top+state.height>state.panelTop+state.panelHeight);assert(state.scroll>state.client);assert.equal(state.overflow,'auto');assert.equal(state.animations,0);
   await p.evaluate(()=>document.querySelector('#voiceCancel').click());assert(await p.$eval('#voiceReview',e=>e.hidden));await p.close();
  }
- console.log('Joined text height, sequential reveal, inward sides, cancellation and reduced motion OK');
+ console.log('Joined vertical text reveal, edge fallback, cancellation and reduced motion OK');
 } finally {await browser.close();}

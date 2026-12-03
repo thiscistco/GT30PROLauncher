@@ -44,15 +44,19 @@ keyboard, perubahan ukuran layar, animasi, batasan peluncuran activity dan layar
 terkunci. Android atau aplikasi tertentu dapat membatasi overlay; jangan
 menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 
-## Kemunculan maskot
+## Panel review mendatar
 
-Setelah panel teks terbuka, maskot muncul melalui area terpotong di luar panel:
-dari arah tepi panel lalu melewati posisi akhirnya sedikit dan kembali, tanpa
-kepala bergoyang. Jika ruang di atas tidak cukup dan maskot ditempatkan di
-bawah, arah kemunculan dicerminkan agar tetap berasal dari tepi panel.
-Bayangan tetap di bawahnya dan muncul bertahap. Menutup panel membatalkan
-animasi; pengaturan kurangi animasi menampilkan maskot langsung. Ini masih aset
-2D, bukan model atau animasi 3D sungguhan, dan perlu diuji di Android nyata.
+Kontrol review kini berurutan **centang, gelombang, silang** dari kiri ke kanan.
+Centang bergerak ke kiri dari posisi tombol suara, lalu panel teks membuka dari
+bawah ke atas. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,
+kemudian kontrol kembali ke titik awal. Ketika tombol berada di tepi kiri dan
+tidak cukup ruang, baris digeser masuk ke layar; posisi akhir silang tidak lagi
+konsentris dengan tombol awal. Ketika ruang di atas tidak cukup, isi teks berada
+di bawah kontrol, tetapi animasi panel tetap membuka dari bawah ke atas.
+Pengaturan kurangi animasi menampilkan keadaan akhir secara langsung. Centang
+dinonaktifkan sementara kontrol masih bertumpuk, sehingga sentuhan awal tidak
+mengirim perintah secara tidak sengaja. Kontrol dan teks tetap memerlukan uji
+perangkat nyata, termasuk overlay, keyboard, rotasi, dan TalkBack.
 
-Susunan tombol review masih vertikal: perubahan centang bergeser ke kiri,
-kontrol mendatar, dan panel teks naik dari bawah **belum diimplementasikan**.
+Maskot dihapus dari tampilan dan aset aplikasi, menunggu desain ulang. Konsep
+lama tetap disimpan di direktori `concepts/robot-head/` sebagai arsip.

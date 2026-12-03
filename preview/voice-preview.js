@@ -2,16 +2,16 @@
 (function () {
   'use strict';
   var home=document.getElementById('homeVoice'), fab=document.getElementById('appVoiceFab');
-  var panel=document.getElementById('voiceReview'), box=document.getElementById('voiceTranscript'), robot=document.getElementById('voiceRobot'), robotWrap=document.getElementById('voiceRobotWrap');
+  var panel=document.getElementById('voiceReview'), box=document.getElementById('voiceTranscript');
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
-  var robotEntrance=robotWrap&&robotWrap.querySelector('.voice-robot-entrance'), robotShadow=robotWrap&&robotWrap.querySelector('.voice-robot-shadow');
-  var robotEntranceAnimation=null, robotShadowAnimation=null;
-  if(!home || !fab || !panel || !box || !robot || !robotWrap || !status || !screen) return;
+  if(!home || !fab || !panel || !box || !status || !screen) return;
   var mainScreen=screen, farmScreen=document.getElementById('farmPhoneScreen');
-  var active=false, control=null, textAnimation=null, panelAnimation=null, yesAnimation=null, waveAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
+  var active=false, control=null, textAnimation=null, panelAnimation=null, yesAnimation=null, waveAnimation=null, noAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
   var meterStream=null, meterContext=null, meterFrame=0, meterToken=0;
   var pendingTarget=null, target=null, targetInvalid=false, triggerSession=null;
   var bars=Array.prototype.slice.call(panel.querySelectorAll('.voice-review-wave i'));
+  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), wave=panel.querySelector('.voice-review-wave');
+  var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)','translate(0px, 0px)'];
   function resetWave(){bars.forEach(function(bar){bar.style.transform='';});}
   function stopMeter(){
     meterToken++; if(meterFrame)cancelAnimationFrame(meterFrame);meterFrame=0;
@@ -44,79 +44,35 @@
   }
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
-  function hideMascot(){
-    cancel(robotEntranceAnimation);cancel(robotShadowAnimation);robotEntranceAnimation=robotShadowAnimation=null;
-    robotWrap.classList.remove('entering');robotWrap.hidden=true;
-  }
-  function showMascot(){
-    if(!active)return;
-    cancel(robotEntranceAnimation);cancel(robotShadowAnimation);robotEntranceAnimation=robotShadowAnimation=null;
-    robotWrap.hidden=false;
-    if(!motionAllowed() || !robotEntrance || !robotShadow)return;
-    // The stationary wrapper clips the head to the area outside the text.
-    // For the top-edge fallback the movement is mirrored, away from the panel.
-    var h=robotWrap.offsetHeight,sign=robotWrap.dataset.side==='below'?-1:1,bounce=Math.min(6,h*.05);
-    if(!h)return;
-    robotWrap.classList.add('entering');
-    var anim=robotEntrance.animate([
-      {transform:'translateY('+(sign*h)+'px)',easing:'cubic-bezier(.22,1,.36,1)'},
-      {transform:'translateY('+(-sign*bounce)+'px)',offset:.72,easing:'ease-in-out'},
-      {transform:'translateY(0)'}
-    ],{duration:480,fill:'both'});
-    robotEntranceAnimation=anim;
-    robotShadowAnimation=robotShadow.animate([{opacity:0},{opacity:1}],{duration:350,fill:'both'});
-    anim.onfinish=function(){if(robotEntranceAnimation===anim){robotEntranceAnimation=null;anim.cancel();cancel(robotShadowAnimation);robotShadowAnimation=null;robotWrap.classList.remove('entering');}};
-  }
-  if(window.matchMedia) {
-    var reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    var reduceChanged=function(e){if(e.matches){cancel(robotEntranceAnimation);cancel(robotShadowAnimation);robotEntranceAnimation=robotShadowAnimation=null;robotWrap.classList.remove('entering');}};
-    if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',reduceChanged);
-    else if(reducedMotion.addListener)reducedMotion.addListener(reduceChanged);
-  }
-  // The text field surrounds the panel vertically and its outer side shares
-  // the panel edge. Long results scroll without moving the controls.
-  function updateRobotExpression(){
-    // Temporary keyword-based display only, not an AI understanding of emotion.
-    var text=box.value.toLocaleLowerCase('id'), sad=/(^|[^\p{L}])(sedih|berduka|meninggal|kehilangan|duka|berkabung)(?=$|[^\p{L}])/u;
-    var happy=/(^|[^\p{L}])(senang|gembira|bahagia|selamat|terima kasih|hore)(?=$|[^\p{L}])/u;
-    var expression=sad.test(text)?'sad':happy.test(text)?'happy':text.includes('?')?'thinking':'neutral';
-    if(robot.dataset.expression!==expression){robot.dataset.expression=expression;robot.src='assets/voice-robot'+(expression==='neutral'?'':'-'+expression)+'.png';}
-  }
-  function resizeText(){ box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';updateRobotExpression(); }
+  function resizeText(){box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';}
   function position(){
-    if(!active || !control) return;
+    if(!active || !control)return;
     var s=screen.getBoundingClientRect(),f=control.getBoundingClientRect(),scale=screen.offsetWidth?s.width/screen.offsetWidth:1;if(!scale)scale=1;
-    var x=(f.left-s.left)/scale,y=(f.top-s.top)/scale,size=f.width/scale,w=screen.clientWidth,h=screen.clientHeight;
-    // Use fractional layout bounds, not rounded offset sizes, to keep the
-    // cross and voice button concentric at every size and preview zoom.
-    var panelBounds=panel.getBoundingClientRect(),panelHeight=panelBounds.height/scale,panelWidth=panelBounds.width/scale;
-    var down=y<panelHeight-size && h-y>=panelHeight;
-    panel.dataset.direction=down?'down':'up';panel.style.flexDirection=down?'column-reverse':'column';
-    var left=Math.max(0,Math.min(w-panelWidth,x+(size-panelWidth)/2));
-    var pad=(panelWidth-size)/2;var top=Math.max(0,Math.min(h-panelHeight,down?y-pad:y+size-panelHeight+pad));
+    var x=(f.left-s.left)/scale,y=(f.top-s.top)/scale,anchorSize=f.width/scale,w=screen.clientWidth,h=screen.clientHeight;
+    var desired=parseFloat(getComputedStyle(fab).width)||76,gap=4*desired/76;
+    var size=Math.max(1,Math.min(desired,(w-4*gap)/3));
+    [yes,wave,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
+    panel.style.padding=gap+'px';panel.style.gap=gap+'px';panel.style.width=(3*size+2*gap)+'px';panel.style.flexDirection='row';
+    var panelWidth=3*size+4*gap,panelHeight=size+2*gap;
+    var left=Math.max(0,Math.min(Math.max(0,w-panelWidth),x+anchorSize/2-(panelWidth-gap-size/2)));
+    var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),y+anchorSize/2-(gap+size/2)));
     panel.style.left=left+'px';panel.style.top=top+'px';panel.style.right='auto';panel.style.bottom='auto';
-    var start,end,minWidth=panelWidth+12+48;
-    var textOnRight=x+size/2<w/2, center=left+panelWidth/2;
-    // Equal outer margins unless a screen edge forces both to shrink.
-    var outer=Math.max(0,Math.min(8,textOnRight?left:w-left-panelWidth,down?h-top-panelHeight:top));
-    if(textOnRight){start=left-outer;end=Math.min(w,Math.max(w-(x+size),start+minWidth));}
-    else {end=left+panelWidth+outer;start=Math.max(0,Math.min(w-(x+size),end-minWidth));}
-    var innerPad=(panelWidth+outer+12)+'px';
-    box.style.paddingLeft=textOnRight?innerPad:'12px';box.style.paddingRight=textOnRight?'12px':innerPad;
-    box.style.transformOrigin=(center-start)+'px center';
-    box.dataset.side=textOnRight?'right':'left';
-    var textTop=Math.max(0,top-outer),textBottom=Math.min(h,top+panelHeight+outer);
-    box.style.left=start+'px';box.style.width=Math.max(1,end-start)+'px';box.style.top=textTop+'px';box.style.height=(textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
-    // Larger floating head, always outside the text panel. Prefer above;
-    // use the lower side when the top edge does not have enough room.
-    var wantedWidth=Math.min(180,w), wantedHeight=wantedWidth*391/480, robotGap=8;
-    var spaceAbove=Math.max(0,textTop-robotGap), spaceBelow=Math.max(0,h-textBottom-robotGap);
-    var below=spaceAbove<wantedHeight && spaceBelow>spaceAbove;
-    var robotHeight=Math.min(wantedHeight,below?spaceBelow:spaceAbove);
-    var robotWidth=robotHeight*480/391;
-    var robotLeft=Math.max(0,Math.min(w-robotWidth,(start+end-robotWidth)/2));
-    var robotTop=below?textBottom+robotGap:textTop-robotGap-robotHeight;
-    robotWrap.dataset.side=below?'below':'above';robotWrap.style.left=robotLeft+'px';robotWrap.style.top=robotTop+'px';robotWrap.style.width=robotWidth+'px';robotWrap.style.height=robotHeight+'px';resizeText();
+    var outer=Math.max(0,Math.min(8,left,Math.max(0,w-left-panelWidth)));
+    var textWidth=Math.min(w,Math.max(panelWidth+2*outer,Math.max(0,w-24)));
+    var start=Math.max(0,Math.min(Math.max(0,w-textWidth),left+(panelWidth-textWidth)/2));
+    var above=top,below=Math.max(0,h-top-panelHeight),down=above<120+outer && below>above;
+    var available=down?below:above,content=Math.min(120,Math.max(0,available-outer));
+    var textTop=down?Math.max(0,top-outer):Math.max(0,top-content-outer);
+    var textBottom=down?Math.min(h,top+panelHeight+content+outer):Math.min(h,top+panelHeight+outer);
+    panel.dataset.direction=down?'down':'up';
+    box.style.paddingLeft='12px';box.style.paddingRight='12px';
+    box.style.paddingTop=(down?top-textTop+panelHeight+8:8)+'px';
+    box.style.paddingBottom=(down?8:textBottom-top+8)+'px';
+    box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
+    box.style.left=start+'px';box.style.width=Math.max(1,textWidth)+'px';box.style.top=textTop+'px';box.style.height=Math.max(1,textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
+    var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
+    closedTransforms=[0,1,2].map(function(i){return 'translate('+(ax-(gap+i*(size+gap)+size/2))+'px, '+(ay-(gap+size/2))+'px)';});
+    resizeText();
   }
   function startRecognition(){
     var Recognition=window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -130,41 +86,40 @@
       status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
     } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
   }
-  var yes=document.getElementById('voiceApprove'),wave=panel.querySelector('.voice-review-wave');
-  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);textAnimation=panelAnimation=yesAnimation=waveAnimation=null;}
+  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);textAnimation=panelAnimation=yesAnimation=waveAnimation=noAnimation=null;}
   function animatePanel(show,restore){
-    var down=panel.dataset.direction==='down',step=(control?parseFloat(getComputedStyle(control).height):parseFloat(getComputedStyle(fab).width)||76)+5, sign=down?-1:1;
-    var yesNow=getComputedStyle(yes).transform,waveNow=getComputedStyle(wave).transform,clipNow=getComputedStyle(panel).clipPath;
-    var waveOpacity=getComputedStyle(wave).opacity, textNow=getComputedStyle(box).transform;
-    // Preserve an interrupted opening while the text collapses first.
-    yes.style.transform=yesNow;wave.style.transform=waveNow;wave.style.opacity=waveOpacity;panel.style.clipPath=clipNow;
+    var parts=[yes,wave,no],animations=[yesAnimation,waveAnimation,noAnimation];
+    var current=parts.map(function(el){return getComputedStyle(el).transform;});
+    var waveOpacity=getComputedStyle(wave).opacity,textNow=getComputedStyle(box).transform;
+    parts.forEach(function(el,i){el.style.transform=current[i];});wave.style.opacity=waveOpacity;
     stopAnimations();
-    function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');yes.style.transform='';wave.style.transform='';wave.style.opacity='';panel.style.clipPath='';}}
-    if(!motionAllowed() || !restore){if(show){box.style.pointerEvents='';panel.classList.add('text-surface-open');showMascot();}else done();return;}
-    if(!show && !box.hidden) {
+    function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}
+    if(!motionAllowed() || !restore){if(show){yes.disabled=false;parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
+    if(!show && !box.hidden){
       panel.classList.remove('text-surface-open');
-      textAnimation=box.animate([{transform:textNow==='none'?'scaleX(1)':textNow},{transform:'scaleX(0)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
-      var closing=textAnimation;closing.onfinish=function(){if(textAnimation===closing && !active){box.hidden=true;textAnimation=null;closing.cancel();animatePanel(false,true);}};
-      return;
+      textAnimation=box.animate([{transform:textNow==='none'?'scaleY(1)':textNow},{transform:'scaleY(0)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
+      var closing=textAnimation;closing.onfinish=function(){if(textAnimation===closing && !active){box.hidden=true;textAnimation=null;closing.cancel();animatePanel(false,true);}};return;
     }
-    var fromY=yesNow==='none'?(show?'translateY('+(sign*2*step)+'px)':'translateY(0)'):yesNow;
-    var fromWave=waveNow==='none'?(show?'translateY('+(sign*step)+'px)':'translateY(0)'):waveNow;
-    var closed=down?'inset(0 0 calc(100% - '+(step+3)+'px) 0 round 100px)':'inset(calc(100% - '+(step+3)+'px) 0 0 0 round 100px)';
-    var fromClip=clipNow==='none'?(show?closed:'inset(0 round 100px)'):clipNow;
-    if(show) {
+    if(show){
+      yes.disabled=true;
       panel.classList.remove('text-surface-open');box.style.pointerEvents='none';
-      textAnimation=box.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
-      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){box.style.pointerEvents='';panel.classList.add('text-surface-open');showMascot();}}};
+      textAnimation=box.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
+      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){box.style.pointerEvents='';panel.classList.add('text-surface-open');}}};
     }
     var opt={duration:320,easing:show?'cubic-bezier(.2,0,0,1)':'cubic-bezier(1,0,.8,1)',fill:'forwards'};
-    yesAnimation=yes.animate([{transform:fromY},{transform:show?'translateY(0)':'translateY('+(sign*2*step)+'px)'}],opt);
-    waveAnimation=wave.animate([{transform:fromWave,opacity:show?0:1},{transform:show?'translateY(0)':'translateY('+(sign*step)+'px)',opacity:show?1:0}],opt);
-    panelAnimation=panel.animate([{clipPath:fromClip},{clipPath:show?'inset(0 round 100px)':closed}],opt);
-    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);panelAnimation=yesAnimation=waveAnimation=null;yes.style.transform='';wave.style.transform='';wave.style.opacity='';panel.style.clipPath='';}}};
+    animations=parts.map(function(el,i){
+      var from=current[i]==='none'?(show?closedTransforms[i]:'translate(0px, 0px)'):current[i];
+      var frames=[{transform:from},{transform:show?'translate(0px, 0px)':closedTransforms[i]}];
+      if(i===1){frames[0].opacity=show?0:waveOpacity;frames[1].opacity=show?1:0;}
+      return el.animate(frames,opt);
+    });
+    yesAnimation=animations[0];waveAnimation=animations[1];noAnimation=animations[2];
+    panelAnimation=panel.animate([{opacity:1},{opacity:1}],opt);
+    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);panelAnimation=yesAnimation=waveAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}};
   }
   function show(which){
     if(active)return;
-    stopAnimations();hideMascot();active=true;control=which;sharedOpen=which===fab;finalText=partialText='';
+    stopAnimations();active=true;control=which;sharedOpen=which===fab;finalText=partialText='';
     panel.hidden=false;panel.removeAttribute('aria-hidden');panel.inert=false;box.hidden=false;box.removeAttribute('aria-hidden');box.style.pointerEvents='';
     screen.classList.add('voice-control-open');screen.classList.toggle('shared-voice-open',sharedOpen);box.placeholder=sharedOpen?'Berikan Perintah':'berikan perintah';
     target=pendingTarget;pendingTarget=null;targetInvalid=false;triggerSession=null;
@@ -173,7 +128,7 @@
   }
   function stopRecognition(){session++;stopMeter();listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
-    if(!active)return;hideMascot();var previous=control;active=false;stopRecognition();box.value='';updateRobotExpression();box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
+    if(!active)return;var previous=control;active=false;stopRecognition();box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
     animatePanel(false,restore);
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
     status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null;target=null;targetInvalid=false;
@@ -263,7 +218,7 @@
   function update(){
     cancelHome();cancelFab();if(active)close(false);else if(panelAnimation && sharedOpen){stopAnimations();box.hidden=true;panel.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');sharedOpen=false;}
     var farm=document.getElementById('farmEditor'),next=farmScreen && farm && !farm.hidden ? farmScreen : mainScreen;
-    if(next!==screen){screen.classList.remove('voice-control-open','shared-voice-open');screen=next;[status,robotWrap,box,panel,fab].forEach(function(el){screen.appendChild(el);});}
+    if(next!==screen){screen.classList.remove('voice-control-open','shared-voice-open');screen=next;[status,box,panel,fab].forEach(function(el){screen.appendChild(el);});}
     if(farmScreen)farmScreen.dataset.voiceTheme=document.getElementById('superPage').dataset.theme||'light';
     place(savedPosition);home.hidden=pages.some(function(page){return !page.hidden;});
   }

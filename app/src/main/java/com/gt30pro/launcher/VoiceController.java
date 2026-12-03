@@ -40,16 +40,13 @@ final class VoiceController {
     private static int authorizedMode=VoiceCommands.OFF;
     private static WeakReference<BottomSwipeActivity> heldOwner=new WeakReference<>(null);
     private static final WeakHashMap<TextView,Boolean> transcripts=new WeakHashMap<>();
-    private static final WeakHashMap<TextView,WeakReference<ImageView>> transcriptRobots=new WeakHashMap<>();
     private static final WeakHashMap<ImageButton,Runnable> movementCancels=new WeakHashMap<>();
-    private static final WeakHashMap<View,Boolean> panelGrowsDown=new WeakHashMap<>();
-    private static final WeakHashMap<TextView,Boolean> transcriptOnRight=new WeakHashMap<>();
-    private static final WeakHashMap<TextView,Float> transcriptPivot=new WeakHashMap<>();
     private static final WeakHashMap<View,Float> panelProgress=new WeakHashMap<>();
+    private static final WeakHashMap<View,Integer> panelGenerations=new WeakHashMap<>();
     private static final WeakHashMap<View,android.animation.ValueAnimator> panelAnimations=new WeakHashMap<>();
     private static final WeakHashMap<View,Boolean> reviewPanelStates=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<ImageButton>> reviewPanels=new WeakHashMap<>();
-    private static final WeakHashMap<View,WeakReference<FrameLayout>> reviewDialogFrames=new WeakHashMap<>();
+    private static final WeakHashMap<View,WeakReference<TextView>> reviewTexts=new WeakHashMap<>();
     private static final WeakHashMap<ImageView,Boolean> reviewWaves=new WeakHashMap<>();
     private static WeakReference<BottomSwipeActivity> reviewOwner=new WeakReference<>(null);
     private static WeakReference<Dialog> reviewDialog=new WeakReference<>(null);
@@ -274,7 +271,7 @@ final class VoiceController {
         LinearLayout panel=root.findViewWithTag("voice_review_panel");
         if(panel!=null) {
             AppUi ui=new AppUi(a,true);
-            panel.setBackground(joinedSurface(a,true,false,(size+Math.round(8*density))/2f));
+            panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i); LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 cp.width=size; cp.height=size; child.setLayoutParams(cp); child.setPadding(inset,inset,inset,inset);
@@ -284,7 +281,6 @@ final class VoiceController {
         TextView text=root.findViewWithTag("voice_floating_transcript");
         if(text!=null) {
             text.setTextSize(18*voiceScale(a)); text.setMinHeight(size);
-            transcriptOnRight.remove(text); // Rebuild joined corners at the new size on layout.
         }
     }
     /** Refresh the shared voice palette when the system or launcher theme changes. */
@@ -296,14 +292,13 @@ final class VoiceController {
         setButtonColor(button,ui.ink);
         LinearLayout panel=root.findViewWithTag("voice_review_panel");TextView text=root.findViewWithTag("voice_floating_transcript");
         if(panel!=null) {
-            boolean opened=Boolean.TRUE.equals(reviewPanelStates.get(panel)) && text!=null && text.getScaleX()>=.999f;
-            if(opened)panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);else panel.setBackground(joinedSurface(activity,true,false,diameter/2f));
+            panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             ImageButton yes=panel.findViewWithTag("voice_review_yes"),no=panel.findViewWithTag("voice_review_no");ImageView wave=panel.findViewWithTag("voice_review_wave");
             if(yes!=null) {yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);VoiceButtonStyle.apply(yes,ui);}
             if(no!=null) {no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);VoiceButtonStyle.apply(no,ui);}
             if(wave!=null)wave.setColorFilter(ui.ink);
         }
-        if(text!=null) {text.setTextColor(ui.ink);text.setBackground(joinedSurface(activity,false,Boolean.TRUE.equals(transcriptOnRight.get(text)),size/2f));}
+        if(text!=null) {text.setTextColor(ui.ink);text.setBackground(joinedSurface(activity,false,false,size/2f));}
     }
     static void setButtonColor(ImageButton b,int color) { buttons.put(b,color); updateButton(b,color); }
     static void refreshButtons() {
@@ -437,160 +432,106 @@ final class VoiceController {
         t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); ui.soft(t,ui.control,false,12);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         t.setVisibility(View.GONE); transcripts.put(t,Boolean.FALSE);
-        t.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,oright,ob) -> v.setPivotX(transcriptPivot.containsKey(t)?transcriptPivot.get(t):r-l));
+        t.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,oright,ob) -> v.setPivotY(b-top));
         return t;
-    }
-    /** Window overlay is decorative and never intercepts touches. */
-    private static void installRobot(TextView text) {
-        text.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            ImageView robot; ViewGroup root; android.view.ViewTreeObserver.OnPreDrawListener position;
-            public void onViewAttachedToWindow(View view) {
-                if(!(view.getRootView() instanceof ViewGroup))return;
-                root=(ViewGroup)view.getRootView();
-                robot=new VoiceRobotView(view.getContext());
-                robot.setScaleType(ImageView.ScaleType.FIT_CENTER);robot.setClickable(false);robot.setFocusable(false);
-                robot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);robot.setVisibility(View.GONE);
-                root.getOverlay().add(robot);transcriptRobots.put(text,new WeakReference<>(robot));
-                position=() -> {
-                    if(robot==null || root==null || !view.isAttachedToWindow())return true;
-                    int[] p=new int[2],r=new int[2];view.getLocationOnScreen(p);root.getLocationOnScreen(r);
-                    VoiceRobotLayout g=VoiceRobotLayout.calculate(root.getWidth(),root.getHeight(),p[0]-r[0],p[1]-r[1],view.getWidth(),view.getHeight(),view.getResources().getDisplayMetrics().density);
-                    if(robot.getLeft()!=g.left || robot.getTop()!=g.top || robot.getWidth()!=g.width || robot.getHeight()!=g.height)
-                        robot.layout(g.left,g.top,g.left+g.width,g.top+g.height);
-                    ((VoiceRobotView)robot).syncMotion(g.below);
-                    return true;
-                };
-                root.getViewTreeObserver().addOnPreDrawListener(position);
-            }
-            public void onViewDetachedFromWindow(View view) {
-                if(root!=null && position!=null && root.getViewTreeObserver().isAlive())root.getViewTreeObserver().removeOnPreDrawListener(position);
-                if(robot!=null)((VoiceRobotView)robot).stopMotion();
-                if(root!=null && robot!=null)root.getOverlay().remove(robot);
-                transcriptRobots.remove(text);robot=null;root=null;position=null;
-            }
-        });
-    }
-    private static void updateRobotExpression(TextView text,String value) {
-        WeakReference<ImageView> ref=transcriptRobots.get(text);ImageView robot=ref==null?null:ref.get();
-        if(robot==null)return;
-        String expression=VoiceExpression.fromText(value);
-        int resource=expression.equals("sad")?R.drawable.voice_robot_sad:expression.equals("happy")?R.drawable.voice_robot_happy:expression.equals("thinking")?R.drawable.voice_robot_thinking:R.drawable.voice_robot;
-        if(!expression.equals(robot.getTag())) {robot.setTag(expression);((VoiceRobotView)robot).setExpression(resource);}
-    }
-    private static void setRobotVisible(TextView text,boolean visible) {
-        WeakReference<ImageView> ref=transcriptRobots.get(text); ImageView robot=ref==null?null:ref.get();
-        if(robot!=null) {
-            VoiceRobotView mascot=(VoiceRobotView)robot;
-            if(visible && robot.getVisibility()!=View.VISIBLE) {mascot.prepareEntrance();robot.setVisibility(View.VISIBLE);}
-            else if(!visible) {robot.setVisibility(View.GONE);mascot.stopMotion();}
-        }
     }
     private static LinearLayout reviewPanel(BottomSwipeActivity a,int size,ImageButton anchor) {
         AppUi ui=new AppUi(a,true); float density=a.getResources().getDisplayMetrics().density;
         int pad=ui.dp(a,4), gap=ui.dp(a,4), iconPadding=sharedPage(a)?Math.round((size-40f*voiceScale(a)*density)/2f):ui.dp(a,14);
-        LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(android.view.Gravity.CENTER);
+        LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.HORIZONTAL);panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);panel.setClipChildren(false);panel.setClipToPadding(false); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-        panel.setBackground(new ClockSurfaceDrawable(density,ui.control,ui.dark,false,false,36));
+        panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_save_rounded : R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
         panel.addView(yes,new LinearLayout.LayoutParams(size,size));
         ImageView wave=new ImageView(a); wave.setTag("voice_review_wave"); wave.setBackgroundColor(android.graphics.Color.TRANSPARENT); wave.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a))); wave.setColorFilter(ui.ink);
         wave.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
-        LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.topMargin=gap; panel.addView(wave,mid);
+        LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.leftMargin=gap; panel.addView(wave,mid);
         ImageButton no=new ImageButton(a); no.setTag("voice_review_no"); no.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_cancel_rounded : R.drawable.ic_voice_review_cancel); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
         no.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(no,ui);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
-        LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.topMargin=gap; panel.addView(no,bottom);
+        LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.leftMargin=gap; panel.addView(no,bottom);
         panel.setVisibility(View.GONE); reviewPanels.put(panel,new WeakReference<>(anchor)); return panel;
     }
     private static void updateReviewPanels() {
         BottomSwipeActivity owner=reviewOwner.get();
         for(View panel:reviewPanels.keySet()) {
-            WeakReference<ImageButton> anchorRef=reviewPanels.get(panel); ImageButton anchor=anchorRef==null ? null : anchorRef.get();
-            if(anchor==null) continue;
+            WeakReference<ImageButton> anchorRef=reviewPanels.get(panel); ImageButton anchor=anchorRef==null?null:anchorRef.get();
+            if(anchor==null)continue;
             boolean show=owner!=null && panel.getContext()==owner && VoiceService.mode==VoiceCommands.COMBINED;
             boolean changed=Boolean.TRUE.equals(reviewPanelStates.get(panel))!=show;
-            if(!changed) continue;
+            if(!changed)continue;
             reviewPanelStates.put(panel,show);
-            boolean wasVisible=panel.getVisibility()==View.VISIBLE;
-            float scale=panel.getScaleY(), alpha=panel.getAlpha();
-            panel.animate().cancel();
             boolean restoreFocus=!show && panel.hasFocus() && anchor.isShown();
             panel.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_AUTO:View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             panel.setEnabled(show);
-            if(panel instanceof android.view.ViewGroup) {
-                android.view.ViewGroup group=(android.view.ViewGroup)panel;
-                for(int i=0;i<group.getChildCount();i++) group.getChildAt(i).setEnabled(show);
+            if(panel instanceof ViewGroup) {
+                ViewGroup group=(ViewGroup)panel;
+                for(int i=0;i<group.getChildCount();i++)group.getChildAt(i).setEnabled(show);
             }
             anchor.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_NO:View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-            if(restoreFocus) anchor.requestFocus();
-            WeakReference<FrameLayout> slotRef=reviewDialogFrames.get(panel); FrameLayout slot=slotRef==null ? null : slotRef.get();
-            int size=((FrameLayout.LayoutParams)anchor.getLayoutParams()).width;
-            int full=size*3+Math.round(16*anchor.getResources().getDisplayMetrics().density);
-            if(show && slot!=null) { LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams(); lp.height=full+Math.round(16*anchor.getResources().getDisplayMetrics().density); slot.setLayoutParams(lp);
-                FrameLayout.LayoutParams pp=(FrameLayout.LayoutParams)panel.getLayoutParams();pp.height=full;panel.setLayoutParams(pp); }
+            if(restoreFocus)anchor.requestFocus();
             boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && panel.isAttachedToWindow();
-            boolean sharedFloating=sharedPage(anchor.getContext()) && "voice_fab".equals(anchor.getTag());
-            if(sharedFloating) {
-                animateFloatingReview(panel,anchor,show,animate,size,full);
-                continue;
-            }
-            if(!show && slot!=null)panel.setBackground(joinedSurface(anchor.getContext(),true,false,(size+Math.round(8*anchor.getResources().getDisplayMetrics().density))/2f));
-            if(show) {
-                panel.setVisibility(View.VISIBLE); panel.setPivotY(full);
-                panel.setScaleY(wasVisible?scale:.2f); panel.setAlpha(wasVisible?alpha:0f);
-                if(animate) panel.animate().scaleY(1f).alpha(1f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(null).start();
-                else { panel.setScaleY(1f); panel.setAlpha(1f);if(slot!=null)panel.setBackgroundColor(android.graphics.Color.TRANSPARENT); }
-            } else {
-                Runnable finish=() -> {
-                    if(Boolean.TRUE.equals(reviewPanelStates.get(panel))) return;
-                    panel.setVisibility(View.GONE); panel.setScaleY(1f); panel.setAlpha(1f);
-                    if(slot!=null) { LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)slot.getLayoutParams(); lp.height=size+Math.round(16*anchor.getResources().getDisplayMetrics().density); slot.setLayoutParams(lp); }
-                };
-                if(animate && wasVisible) panel.animate().scaleY(.2f).alpha(0f).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(finish).start();
-                else finish.run();
-            }
+            animateFloatingReview(panel,anchor,show,animate);
         }
     }
-    private static void animateFloatingReview(View panel,ImageButton anchor,boolean show,boolean animate,int size,int full) {
-        android.animation.ValueAnimator old=panelAnimations.remove(panel); if(old!=null)old.cancel();
+    /** Children converge on the anchor and expand horizontally; closing reverses after text. */
+    private static void animateFloatingReview(View panel,ImageButton anchor,boolean show,boolean animate) {
+        android.animation.ValueAnimator old=panelAnimations.remove(panel);if(old!=null)old.cancel();
+        final int generation=panelGenerations.containsKey(panel)?panelGenerations.get(panel)+1:1;panelGenerations.put(panel,generation);
         float from=panelProgress.containsKey(panel)?panelProgress.get(panel):(show?0f:1f);
-        if(show) { anchor.setAlpha(0f);panel.setVisibility(View.VISIBLE); }
-        if(!show) panel.setBackground(joinedSurface(anchor.getContext(),true,false,(size+Math.round(8*anchor.getResources().getDisplayMetrics().density))/2f));
-        final boolean down=Boolean.TRUE.equals(panelGrowsDown.get(panel));
-        final View yes=panel.findViewWithTag("voice_review_yes"),wave=panel.findViewWithTag("voice_review_wave");
-        Runnable finished=() -> {
-            if(show && Boolean.TRUE.equals(reviewPanelStates.get(panel))) {
-                ViewGroup root=(ViewGroup)anchor.getParent();
-                TextView text=root==null?null:root.findViewWithTag("voice_floating_transcript");
-                if(text!=null) revealSharedTranscript(text);
-            }
-            if(!show && !Boolean.TRUE.equals(reviewPanelStates.get(panel))) {
-                panel.setVisibility(View.GONE);panel.setClipBounds(null);anchor.setAlpha(1f);
-            }
+        View yes=panel.findViewWithTag("voice_review_yes"),wave=panel.findViewWithTag("voice_review_wave"),no=panel.findViewWithTag("voice_review_no");
+        if(show) {anchor.setAlpha(0f);panel.setVisibility(View.VISIBLE);panel.setAlpha(0f);
+            if(animate && yes!=null){yes.setEnabled(false);yes.setClickable(false);}
+        }
+        Runnable start=() -> {
+            if(!java.util.Objects.equals(panelGenerations.get(panel),generation) || Boolean.TRUE.equals(reviewPanelStates.get(panel))!=show)return;
+            panel.setAlpha(1f);
+            final float ax=anchor.getLeft()+anchor.getWidth()/2f-panel.getLeft();
+            final float ay=anchor.getTop()+anchor.getHeight()/2f-panel.getTop();
+            Runnable finished=() -> {
+                if(show && Boolean.TRUE.equals(reviewPanelStates.get(panel))) {
+                    if(yes!=null){yes.setEnabled(true);yes.setClickable(true);}
+                    WeakReference<TextView> ref=reviewTexts.get(panel);TextView text=ref==null?null:ref.get();
+                    if(text!=null)revealSharedTranscript(text);
+                } else if(!show && !Boolean.TRUE.equals(reviewPanelStates.get(panel))) {
+                    panel.setVisibility(View.GONE);anchor.setAlpha(1f);
+                }
+            };
+            java.util.function.Consumer<Float> apply=progress -> {
+                panelProgress.put(panel,progress);
+                for(View child:new View[]{yes,wave,no})if(child!=null) {
+                    child.setTranslationX((ax-(child.getLeft()+child.getWidth()/2f))*(1f-progress));
+                    child.setTranslationY((ay-(child.getTop()+child.getHeight()/2f))*(1f-progress));
+                }
+                if(yes!=null)yes.setTranslationZ(2f);
+                if(wave!=null)wave.setAlpha(progress);
+            };
+            if(!animate){apply.accept(show?1f:0f);finished.run();return;}
+            android.animation.ValueAnimator animator=android.animation.ValueAnimator.ofFloat(from,show?1f:0f);
+            panelAnimations.put(panel,animator);animator.setDuration(320);if(!show)animator.setStartDelay(220);
+            animator.setInterpolator(show?new android.view.animation.PathInterpolator(.2f,0f,0f,1f):new android.view.animation.PathInterpolator(1f,0f,.8f,1f));
+            animator.addUpdateListener(v -> apply.accept((Float)v.getAnimatedValue()));
+            animator.addListener(new android.animation.AnimatorListenerAdapter() {
+                boolean canceled;
+                @Override public void onAnimationCancel(android.animation.Animator a){canceled=true;}
+                @Override public void onAnimationEnd(android.animation.Animator a){if(panelAnimations.get(panel)==animator)panelAnimations.remove(panel);if(!canceled)finished.run();}
+            });
+            apply.accept(from);animator.start();
         };
-        java.util.function.Consumer<Float> apply=progress -> {
-            panelProgress.put(panel,progress);
-            float step=size+4f*anchor.getResources().getDisplayMetrics().density;
-            float sign=down?-1f:1f;
-            if(yes!=null) {yes.setTranslationY(sign*2f*step*(1f-progress));yes.setTranslationZ(2f);}
-            if(wave!=null) {wave.setTranslationY(sign*step*(1f-progress));wave.setAlpha(progress);}
-            int h=panel.getHeight()>0?panel.getHeight():full,w=panel.getWidth()>0?panel.getWidth():size+Math.round(8*anchor.getResources().getDisplayMetrics().density);
-            int visible=Math.min(h,Math.round(size+8*anchor.getResources().getDisplayMetrics().density+(h-size-8*anchor.getResources().getDisplayMetrics().density)*progress));
-            panel.setClipBounds(down?new android.graphics.Rect(0,0,w,visible):new android.graphics.Rect(0,h-visible,w,h));
-        };
-        if(!animate) {apply.accept(show?1f:0f);finished.run();return;}
-        android.animation.ValueAnimator animator=android.animation.ValueAnimator.ofFloat(from,show?1f:0f);
-        panelAnimations.put(panel,animator);animator.setDuration(320);if(!show)animator.setStartDelay(220);
-        animator.setInterpolator(show?new android.view.animation.PathInterpolator(.2f,0f,0f,1f):new android.view.animation.PathInterpolator(1f,0f,.8f,1f));
-        animator.addUpdateListener(v -> apply.accept((Float)v.getAnimatedValue()));
-        animator.addListener(new android.animation.AnimatorListenerAdapter() {
-            boolean canceled;
-            @Override public void onAnimationCancel(android.animation.Animator a) { canceled=true; }
-            @Override public void onAnimationEnd(android.animation.Animator a) { if(panelAnimations.get(panel)==animator)panelAnimations.remove(panel);if(!canceled)finished.run(); }
-        });
-        apply.accept(from);animator.start();
+        // Layout must be complete before reading child coordinates, including a
+        // newly visible panel. A generation token rejects interrupted callbacks.
+        if(panel.isAttachedToWindow()) {
+            android.view.ViewTreeObserver observer=panel.getViewTreeObserver();
+            observer.addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+                @Override public boolean onPreDraw() {
+                    if(observer.isAlive())observer.removeOnPreDrawListener(this);
+                    start.run();return true;
+                }
+            });
+            panel.invalidate();
+        } else start.run();
     }
     // The same projected visible edge is used by the dock and clock tabs even
     // while the transcript is GONE. All coordinates are relative to root.
@@ -611,66 +552,81 @@ final class VoiceController {
         shape.setColor(ui.control);shape.setCornerRadius(radius);return shape;
     }
     static void attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
-        TextView text=transcriptView(a); text.setTag("voice_floating_transcript"); text.setElevation(0);text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-        if(sharedPage(a)) { AppUi u=new AppUi(a,true); text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD)); text.setTextSize(18*voiceScale(a)); text.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL); text.setMinHeight(Math.round(76*voiceScale(a)*a.getResources().getDisplayMetrics().density)); text.setPadding(u.dp(a,12),u.dp(a,8),u.dp(a,50),u.dp(a,8)); }
-        installRobot(text);root.addView(text,new FrameLayout.LayoutParams(1,-2));
+        TextView text=transcriptView(a);text.setTag("voice_floating_transcript");text.setElevation(0);text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        AppUi u=new AppUi(a,true);text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
+        text.setTextSize(18*voiceScale(a));text.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
+        text.setBackground(joinedSurface(a,false,false,38f*voiceScale(a)*a.getResources().getDisplayMetrics().density));
+        root.addView(text,new FrameLayout.LayoutParams(1,1));
         int initialSize=((FrameLayout.LayoutParams)button.getLayoutParams()).width;
-        LinearLayout panel=reviewPanel(a,initialSize,button); panel.setElevation(0);
-        panel.setBackground(joinedSurface(a,true,false,(initialSize+Math.round(8*a.getResources().getDisplayMetrics().density))/2f));
-        root.addView(panel,new FrameLayout.LayoutParams(-2,-2));
+        LinearLayout panel=reviewPanel(a,initialSize,button);panel.setElevation(0);panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        root.addView(panel,new FrameLayout.LayoutParams(-2,-2));reviewTexts.put(panel,new WeakReference<>(text));
         Runnable position=() -> {
-            if(button.getWidth()==0 || root.getWidth()==0) return;
-            int size=button.getWidth();
-            int[] bp=new int[2], rp=new int[2]; button.getLocationOnScreen(bp); root.getLocationOnScreen(rp);
+            if(button.getWidth()==0 || root.getWidth()==0 || root.getHeight()==0)return;
             float density=a.getResources().getDisplayMetrics().density;
-            int gap=Math.round(8*density);
-            int panelWidth=size+Math.round(8*a.getResources().getDisplayMetrics().density);
-            int panelHeight=size*3+Math.round(16*a.getResources().getDisplayMetrics().density);
-            int x=bp[0]-rp[0], y=bp[1]-rp[1];
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,size,panelWidth,panelHeight,Math.max(size,text.getHeight()),gap,panelWidth+Math.round(60*density));
-            if(!java.util.Objects.equals(panelGrowsDown.get(panel),layout.down)) {
-                panelGrowsDown.put(panel,layout.down);
-                View yes=panel.findViewWithTag("voice_review_yes"), wave=panel.findViewWithTag("voice_review_wave"), no=panel.findViewWithTag("voice_review_no");
-                if(yes!=null && wave!=null && no!=null) {
-                    panel.removeAllViews();View[] order=layout.down?new View[]{no,wave,yes}:new View[]{yes,wave,no};
-                    for(int i=0;i<order.length;i++) { LinearLayout.LayoutParams c=(LinearLayout.LayoutParams)order[i].getLayoutParams();c.topMargin=i==0?0:Math.round(4*density);panel.addView(order[i],c); }
+            int anchorSize=button.getWidth();
+            int gap=Math.max(1,Math.round(4*density*voiceScale(a)));
+            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-4*gap)/3)));
+            int panelWidth=3*size+4*gap,panelHeight=size+2*gap;
+            if(panel.getPaddingLeft()!=gap || panel.getPaddingTop()!=gap || panel.getPaddingRight()!=gap || panel.getPaddingBottom()!=gap)panel.setPadding(gap,gap,gap,gap);
+            for(int i=0;i<panel.getChildCount();i++) {
+                View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
+                int margin=i==0?0:gap;
+                if(cp.width!=size || cp.height!=size || cp.leftMargin!=margin || cp.topMargin!=0) {
+                    cp.width=size;cp.height=size;cp.leftMargin=margin;cp.topMargin=0;child.setLayoutParams(cp);
                 }
+                int inset=Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f));
+                if(child.getPaddingLeft()!=inset)child.setPadding(inset,inset,inset,inset);
             }
+            int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
+            int x=bp[0]-rp[0],y=bp[1]-rp[1],outer=Math.round(8*density);
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),outer,Math.max(0,root.getWidth()-Math.round(24*density)));
             FrameLayout.LayoutParams pp=(FrameLayout.LayoutParams)panel.getLayoutParams();
             if(pp.width!=panelWidth || pp.height!=panelHeight || pp.leftMargin!=layout.panelLeft || pp.topMargin!=layout.panelTop) {
-                pp.width=panelWidth; pp.height=panelHeight; pp.leftMargin=layout.panelLeft; pp.topMargin=layout.panelTop; panel.setLayoutParams(pp);
+                pp.width=panelWidth;pp.height=panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
             }
-            if(layout.textWidth<=0) { text.setVisibility(View.GONE); return; }
-            boolean textOnRight=layout.textOnRight;
-            int outer=textOnRight?layout.panelLeft-layout.textLeft:layout.textLeft+layout.textWidth-layout.panelLeft-panelWidth;
-            int padSmall=Math.round(12*density),padWide=panelWidth+outer+Math.round(12*density),padY=Math.round(8*density);
-            if(!java.util.Objects.equals(transcriptOnRight.get(text),textOnRight) || text.getBackground()==null) {
-                transcriptOnRight.put(text,textOnRight);
-                text.setBackground(joinedSurface(a,false,textOnRight,size/2f));
+            int small=Math.round(12*density),vpad=Math.round(8*density);
+            int top=layout.down?layout.panelTop-layout.textTop+panelHeight+vpad:vpad;
+            int bottom=layout.down?vpad:layout.textTop+layout.textHeight-layout.panelTop+vpad;
+            if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
+            FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
+            if(tp.width!=layout.textWidth || tp.height!=layout.textHeight || tp.leftMargin!=layout.textLeft || tp.topMargin!=layout.textTop) {
+                tp.width=layout.textWidth;tp.height=layout.textHeight;tp.leftMargin=layout.textLeft;tp.topMargin=layout.textTop;text.setLayoutParams(tp);
             }
-            float pivot=layout.panelLeft+panelWidth/2f-layout.textLeft;transcriptPivot.put(text,pivot);text.setPivotX(pivot);
-            int padLeft=textOnRight?padWide:padSmall,padRight=textOnRight?padSmall:padWide;
-            if(text.getPaddingLeft()!=padLeft || text.getPaddingRight()!=padRight || text.getPaddingBottom()!=padY)text.setPadding(padLeft,padY,padRight,padY);
-            FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)text.getLayoutParams();
-            if(p.width!=layout.textWidth || p.height!=layout.textHeight || p.leftMargin!=layout.textLeft || p.topMargin!=layout.textTop) { p.width=layout.textWidth; p.height=layout.textHeight; p.leftMargin=layout.textLeft; p.topMargin=layout.textTop; text.setLayoutParams(p); }
         };
-        root.getViewTreeObserver().addOnGlobalLayoutListener(position::run); root.post(position);
-        updateTranscripts(); updateReviewPanels();
+        root.getViewTreeObserver().addOnGlobalLayoutListener(position::run);root.post(position);
+        updateTranscripts();updateReviewPanels();
     }
     static void addDialogVoiceRow(BottomSwipeActivity a,LinearLayout form) {
-        LinearLayout row=new LinearLayout(a); row.setGravity(android.view.Gravity.BOTTOM);
-        int size=Math.round(48*a.getResources().getDisplayMetrics().density), pad=Math.round(8*a.getResources().getDisplayMetrics().density);
-        TextView text=transcriptView(a); text.setTag("voice_dialog_transcript");text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-        text.setBackground(joinedSurface(a,false,false,size/2f));text.setPadding(pad,pad,size+3*pad,pad);
-        LinearLayout.LayoutParams textParams=new LinearLayout.LayoutParams(0,-1,1);textParams.rightMargin=-(size+2*pad);installRobot(text);row.addView(text,textParams);
-        FrameLayout slot=new FrameLayout(a); row.addView(slot,new LinearLayout.LayoutParams(size+2*pad,size+2*pad));
+        float density=a.getResources().getDisplayMetrics().density;
+        int desired=Math.round(SHARED_VOICE_SIZE_DP*voiceScale(a)*density),gap=Math.max(1,Math.round(4*voiceScale(a)*density));
+        LinearLayout row=new LinearLayout(a);row.setOrientation(LinearLayout.VERTICAL);
+        TextView text=transcriptView(a);text.setTag("voice_dialog_transcript");text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));text.setTextSize(18*voiceScale(a));
+        text.setBackground(joinedSurface(a,false,false,38f*voiceScale(a)*density));text.setPadding(Math.round(12*density),Math.round(8*density),Math.round(12*density),Math.round(8*density));
+        row.addView(text,new LinearLayout.LayoutParams(-1,Math.round(120*density)));
+        FrameLayout slot=new FrameLayout(a);row.addView(slot,new LinearLayout.LayoutParams(-1,desired+2*gap));
         ImageButton b=button(a,new AppUi(a,true).ink);
-        FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(size,size,android.view.Gravity.BOTTOM|android.view.Gravity.LEFT);bp.leftMargin=pad/2;bp.bottomMargin=pad;slot.addView(b,bp);
-        LinearLayout panel=reviewPanel(a,size,b);panel.setBackground(joinedSurface(a,true,false,(size+pad)/2f));
-        FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(size+pad,size*3+2*pad,android.view.Gravity.BOTTOM);pp.bottomMargin=pad;slot.addView(panel,pp);
+        FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(desired,desired,android.view.Gravity.RIGHT|android.view.Gravity.TOP);bp.rightMargin=gap;bp.topMargin=gap;slot.addView(b,bp);
+        LinearLayout panel=reviewPanel(a,desired,b);panel.setPadding(gap,gap,gap,gap);panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(desired*3+4*gap,desired+2*gap,android.view.Gravity.RIGHT|android.view.Gravity.TOP);slot.addView(panel,pp);
+        slot.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,oright,ob) -> {
+            int available=r-l;if(available<=0)return;
+            int size=Math.max(1,Math.min(desired,Math.max(1,(available-4*gap)/3)));
+            LinearLayout.LayoutParams sl=(LinearLayout.LayoutParams)slot.getLayoutParams();
+            if(sl.height!=size+2*gap){sl.height=size+2*gap;slot.setLayoutParams(sl);}
+            FrameLayout.LayoutParams anchorParams=(FrameLayout.LayoutParams)b.getLayoutParams();
+            if(anchorParams.width!=size || anchorParams.height!=size){anchorParams.width=size;anchorParams.height=size;b.setLayoutParams(anchorParams);}
+            FrameLayout.LayoutParams panelParams=(FrameLayout.LayoutParams)panel.getLayoutParams();
+            if(panelParams.width!=size*3+4*gap || panelParams.height!=size+2*gap){panelParams.width=size*3+4*gap;panelParams.height=size+2*gap;panel.setLayoutParams(panelParams);}
+            for(int i=0;i<panel.getChildCount();i++) {
+                View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();int margin=i==0?0:gap;
+                if(cp.width!=size || cp.height!=size || cp.leftMargin!=margin || cp.topMargin!=0){cp.width=size;cp.height=size;cp.leftMargin=margin;cp.topMargin=0;child.setLayoutParams(cp);}
+                int inset=Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f));
+                if(child.getPaddingLeft()!=inset)child.setPadding(inset,inset,inset,inset);
+            }
+        });
         text.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
-        text.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,oright,ob) -> {float pivot=(r-l)-pad-(size+pad)/2f;transcriptPivot.put(text,pivot);v.setPivotX(pivot);});
-        reviewDialogFrames.put(panel,new WeakReference<>(slot)); form.addView(row); updateTranscripts(); updateReviewPanels();
+        reviewTexts.put(panel,new WeakReference<>(text));form.addView(row);updateTranscripts();updateReviewPanels();
     }
     static void showTranscript(String value) {
         BottomSwipeActivity a=active.get();
@@ -689,79 +645,35 @@ final class VoiceController {
         BottomSwipeActivity owner=active.get();
         for(TextView t:transcripts.keySet()) {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible);
-            boolean sharedFloating=sharedPage(t.getContext()) && "voice_floating_transcript".equals(t.getTag());
-            t.setText(transcript.isEmpty() ? (sharedFloating?"Berikan Perintah":"berikan perintah") : transcript);
-            updateRobotExpression(t,transcript);
-            if(sharedFloating) animateSharedTranscript(t,show); else animateTranscript(t,show);
+            boolean floating="voice_floating_transcript".equals(t.getTag());
+            t.setText(transcript.isEmpty()?(floating?"Berikan Perintah":"berikan perintah"):transcript);
+            animateSharedTranscript(t,show);
         }
     }
-    /** Open after the controls; on close retract text first, then the panel. */
+    /** Panel rises from its bottom after the row opens; it closes before the row. */
     private static void animateSharedTranscript(TextView text,boolean show) {
-        boolean previous=Boolean.TRUE.equals(transcripts.get(text));
-        if(previous==show)return;
-        transcripts.put(text,show);text.animate().cancel();text.setTranslationY(0f);text.setAlpha(1f);
+        boolean previous=Boolean.TRUE.equals(transcripts.get(text));if(previous==show)return;
+        transcripts.put(text,show);text.animate().cancel();text.setTranslationY(0f);text.setAlpha(1f);text.setScaleX(1f);
         text.setImportantForAccessibility(show?View.IMPORTANT_FOR_ACCESSIBILITY_YES:View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
         if(!show) {
-            setRobotVisible(text,false);
-            if(!animate || text.getVisibility()!=View.VISIBLE) {text.setVisibility(View.GONE);text.setScaleX(1f);return;}
-            text.animate().scaleX(0f).setStartDelay(0).setDuration(220)
+            if(!animate || text.getVisibility()!=View.VISIBLE){text.setVisibility(View.GONE);text.setScaleY(1f);return;}
+            text.setPivotY(text.getHeight());
+            text.animate().scaleY(0f).setStartDelay(0).setDuration(220)
                 .setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(() -> {
-                    if(!Boolean.TRUE.equals(transcripts.get(text))) {text.setVisibility(View.GONE);text.setScaleX(1f);}
+                    if(!Boolean.TRUE.equals(transcripts.get(text))){text.setVisibility(View.GONE);text.setScaleY(1f);}
                 }).start();return;
         }
         text.setVisibility(View.VISIBLE);
         boolean waitForPanel=VoiceService.mode==VoiceCommands.COMBINED && animate;
-        text.setScaleX(waitForPanel?0f:1f);
+        text.setPivotY(text.getHeight());text.setScaleY(waitForPanel?0f:1f);
     }
     private static void revealSharedTranscript(TextView text) {
         if(!Boolean.TRUE.equals(transcripts.get(text)) || text.getVisibility()!=View.VISIBLE)return;
-        text.setPivotX(transcriptPivot.containsKey(text)?transcriptPivot.get(text):text.getWidth());
-        Runnable joined=() -> {
-            if(!Boolean.TRUE.equals(transcripts.get(text)))return;
-            setRobotVisible(text,VoiceService.mode==VoiceCommands.COMBINED);
-            ViewGroup root=(ViewGroup)text.getParent();View panel=root==null?null:root.findViewWithTag("voice_review_panel");
-            if(panel!=null && Boolean.TRUE.equals(reviewPanelStates.get(panel)))panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        };
-        if(!android.animation.ValueAnimator.areAnimatorsEnabled() || !text.isAttachedToWindow()) {text.setScaleX(1f);joined.run();return;}
-        text.animate().cancel();text.animate().scaleX(1f).setStartDelay(0).setDuration(320)
-            .setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(joined).start();
-    }
-    /** Reveal toward the left from the button; close back toward the right. */
-    private static void animateTranscript(TextView text,boolean show) {
-        boolean previous=Boolean.TRUE.equals(transcripts.get(text));
-        int hidden="voice_dialog_transcript".equals(text.getTag()) ? View.INVISIBLE : View.GONE;
-        if(previous==show) {
-            if(!show && text.getVisibility()!=View.VISIBLE && text.getVisibility()!=hidden) text.setVisibility(hidden);
-            return;
-        }
-        if(!show)setRobotVisible(text,false);
-        boolean wasVisible=text.getVisibility()==View.VISIBLE;
-        float currentScale=text.getScaleX(), currentAlpha=text.getAlpha();
-        transcripts.put(text,show); text.animate().cancel();
-        boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
-        if(show) {
-            text.setVisibility(View.VISIBLE); text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-            if(!animate) { text.setScaleX(1f); text.setAlpha(1f);setRobotVisible(text,VoiceService.mode==VoiceCommands.COMBINED); return; }
-            text.setPivotX(transcriptPivot.containsKey(text)?transcriptPivot.get(text):text.getWidth()); text.setScaleX(wasVisible ? currentScale : 0f); text.setAlpha(wasVisible ? currentAlpha : 0f);
-            text.post(() -> {
-                if(!Boolean.TRUE.equals(transcripts.get(text))) return;
-                text.setPivotX(transcriptPivot.containsKey(text)?transcriptPivot.get(text):text.getWidth());
-                text.animate().scaleX(1f).alpha(1f).setStartDelay("voice_dialog_transcript".equals(text.getTag()) && VoiceService.mode==VoiceCommands.COMBINED ? 320 : 0).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).withEndAction(() -> {
-                    if(Boolean.TRUE.equals(transcripts.get(text)) && VoiceService.mode==VoiceCommands.COMBINED && text.getParent() instanceof ViewGroup) {
-                        setRobotVisible(text,true);
-                        View panel=((ViewGroup)text.getParent()).findViewWithTag("voice_review_panel");if(panel!=null)panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-                    }
-                }).start();
-            });
-        } else {
-            text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            if(!animate || text.getVisibility()!=View.VISIBLE) { text.setVisibility(hidden); text.setScaleX(1f); text.setAlpha(1f); return; }
-            text.setPivotX(text.getWidth());
-            text.animate().scaleX(0f).alpha(0f).setStartDelay(0).setDuration(320).setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(() -> {
-                if(!Boolean.TRUE.equals(transcripts.get(text))) { text.setVisibility(hidden); text.setScaleX(1f); text.setAlpha(1f); }
-            }).start();
-        }
+        text.setPivotY(text.getHeight());
+        if(!android.animation.ValueAnimator.areAnimatorsEnabled() || !text.isAttachedToWindow()){text.setScaleY(1f);return;}
+        text.animate().cancel();text.animate().scaleY(1f).setStartDelay(0).setDuration(320)
+            .setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).start();
     }
     static boolean foregroundUnlocked(Context c) {
         BottomSwipeActivity a=active.get();
