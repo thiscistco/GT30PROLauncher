@@ -144,7 +144,14 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             String[] keys={VoiceTriggerPreferences.COMMAND,VoiceTriggerPreferences.TYPING,VoiceTriggerPreferences.CHAT};
             String[] defaults={"yo","ketik","robot"},labels={"Perintah", "Dikte", "Chatbot (belum tersedia)"};
             android.widget.EditText[] edits=new android.widget.EditText[3];
-            for(int i=0;i<edits.length;i++) {android.widget.EditText e=new android.widget.EditText(this);edits[i]=e;e.setSingleLine(true);e.setHint(labels[i]);e.setContentDescription(labels[i]);e.setText(p.getString(keys[i],defaults[i]));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});fields.addView(e);}
+            for(int i=0;i<edits.length;i++) {
+                LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                TextView label=new TextView(this);label.setText(labels[i]);label.setTextColor(ui.ink);label.setTypeface(font);label.setTextSize(14);
+                android.widget.EditText e=new android.widget.EditText(this);edits[i]=e;e.setId(View.generateViewId());label.setLabelFor(e.getId());e.setSingleLine(true);e.setContentDescription(labels[i]);e.setText(p.getString(keys[i],defaults[i]));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});
+                row.addView(label,new LinearLayout.LayoutParams(0,android.view.ViewGroup.LayoutParams.WRAP_CONTENT,1));
+                row.addView(e,new LinearLayout.LayoutParams(0,android.view.ViewGroup.LayoutParams.WRAP_CONTENT,1));
+                fields.addView(row,new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT,android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
             android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Gunakan kata berbeda; chatbot belum tersedia.").setView(fields).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
             d.setOnShowListener(ignored -> d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String a=edits[0].getText().toString(),b=edits[1].getText().toString(),c=edits[2].getText().toString();

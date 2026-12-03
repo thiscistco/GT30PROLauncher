@@ -21,7 +21,7 @@ Runtime GGUF tetap belum terpasang. Runtime native memerlukan build Android arm6
 
 ## Eksperimen build native (belum masuk aplikasi)
 
-Ada probe build CPU-only arm64 di `tools/local-ai/`, terpisah dari APK dan UI. Probe memuat model yang disediakan harness, membuat context kecil, lalu mencoba decode input uji tetap; belum ada harness Android atau pengujian decode sebenarnya. Ini **bukan** API chat atau runtime siap pakai dan belum diaudit untuk privasi. Jangan memasukkan probe ini ke APK atau menggunakannya untuk percakapan pengguna.
+Ada probe build CPU-only arm64 di `tools/local-ai/`, terpisah dari APK dan UI. Probe memuat model yang disediakan harness, membuat context kecil, lalu mencoba decode input uji tetap; belum ada harness Android atau pengujian decode di Android. Ini **bukan** API chat atau runtime siap pakai dan belum diaudit untuk privasi. Jangan memasukkan probe ini ke APK atau menggunakannya untuk percakapan pengguna.
 
 Percobaan menggunakan llama.cpp tag b6500 commit `a7a98e0fffed794396b3fbad4dcdbbc184963645` (MIT), dan NDK r23 23.0.7243079, Android API 26, arm64-v8a, C++ statis, tanpa OpenMP/Vulkan/OpenCL. Build berhasil dan inspeksi ELF menunjukkan AArch64, simbol JNI probe dan dependensi `libc.so`, `libm.so`, `libdl.so` saja. Ini tidak membuktikan library dapat dimuat atau mengeksekusi model pada Android, kompatibilitas Qwen, keamanan, ataupun kinerja. Tidak ada model nyata yang diunduh atau diuji.
 
@@ -34,3 +34,10 @@ ANDROID_NDK_HOME=/path/to/android-ndk LLAMA_SOURCE_DIR=/path/to/llama.cpp \
 ```
 
 CMake dan compiler NDK diperlukan; argumen CMake tambahan dapat diberikan setelah nama skrip, misalnya untuk memilih generator. Hasilnya disimpan di `build/local-ai-probe/` dan tidak dimasukkan ke APK. Tes tersebut hanya memeriksa ELF secara statis. Untuk integrasi yang layak masih diperlukan JNI chat yang aman, verifikasi ulang model sebelum pemakaian, pembatasan dan pembatalan kerja serta siklus hidupnya, UI/preview, audit lisensi dan logging, uji inferensi nyata Qwen termasuk perangkat Android dan kondisi RAM rendah. Pertahankan status belum tersedia sampai bagian-bagian itu dilaksanakan.
+
+
+### Uji host dengan model acak sintetis
+
+Probe JNI yang sama juga dikompilasi untuk Linux dan diuji dengan berkas GGUF sintetis berarsitektur Qwen3 (satu layer dan bobot acak), bukan model Qwen terlatih. Tes berhasil memuat model, membuat konteks dan melakukan satu decode input tetap; jalur nama file tidak ada dan path null juga ditolak. Contoh upstream `llama-simple` juga berhasil menghasilkan empat token dari model acak yang sama. Hasil ini memeriksa jalur kode dasar pada host saja, tidak menguji jawaban yang bermakna, model Qwen asli, Android, keamanan, kecepatan atau pembatalan. Probe mencatat informasi model ke stderr sehingga tidak layak digunakan untuk data percakapan.
+
+`tools/local-ai/create-synthetic-qwen3.py` membutuhkan `gguf` dan `numpy`; gunakan file `models/ggml-vocab-qwen2.gguf` dari checkout pinned dan simpan hasil di luar repository. Setelah membangun llama.cpp untuk host (misalnya `LLAMA_CURL=OFF`, CPU), jalankan `tests/test-local-ai-host-probe.sh` dengan `ANDROID_NDK_HOME`, `LLAMA_SOURCE_DIR`, `HOST_LLAMA_BIN` (direktori `bin` build host) dan `SYNTHETIC_GGUF` diisi. Tes JNI host menggunakan toolchain Java lokal proyek; tidak memasukkan model atau library ke APK.

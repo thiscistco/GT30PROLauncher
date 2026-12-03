@@ -7,11 +7,12 @@ import android.graphics.Paint;
 import android.view.View;
 import android.widget.ImageView;
 
-/** 2D artwork with a restrained perspective illusion and optional idle motion. */
+/** 2D mascot artwork with a fixed soft shadow and gentle vertical floating motion. */
 final class VoiceRobotView extends ImageView {
     private ValueAnimator idle;
     private int expression=R.drawable.voice_robot;
     private boolean blinking;
+    private float lift;
     private final Paint shadow=new Paint(Paint.ANTI_ALIAS_FLAG);
     VoiceRobotView(Context context) {
         super(context);
@@ -33,10 +34,7 @@ final class VoiceRobotView extends ImageView {
         idle.setInterpolator(new android.view.animation.LinearInterpolator());
         idle.addUpdateListener(a -> {
             float phase=(Float)a.getAnimatedValue();
-            float sway=VoiceRobotMotion.sway(phase), lift=VoiceRobotMotion.lift(phase);
-            setRotationY(-7*sway);setRotationX(2*sway);setRotation(-3*sway);
-            setScaleX(.90f+.03f*lift);setScaleY(.90f+.03f*lift);
-            setTranslationY(-2*getResources().getDisplayMetrics().density*lift);
+            lift=VoiceRobotMotion.lift(phase);invalidate();
             boolean close=VoiceRobotMotion.blink(phase);
             if(close!=blinking) {blinking=close;setImageResource(close?R.drawable.voice_robot_thinking:expression);}
         });
@@ -45,11 +43,15 @@ final class VoiceRobotView extends ImageView {
     void stopMotion() {
         if(idle!=null) {idle.cancel();idle=null;}
         if(blinking) {blinking=false;setImageResource(expression);}
-        setRotation(0);setRotationX(0);setRotationY(0);setTranslationY(0);setScaleX(.90f);setScaleY(.90f);
+        lift=0f;invalidate();
     }
     @Override protected void onDraw(Canvas canvas) {
         float w=getWidth(),h=getHeight();
-        canvas.drawOval(w*.23f,h*.84f,w*.77f,h*.92f,shadow);
+        canvas.drawOval(w*.23f,h*.91f,w*.77f,h*.96f,shadow);
+        canvas.save();
+        canvas.translate(w*.08f,-2*getResources().getDisplayMetrics().density*lift);
+        canvas.scale(.84f,.84f);
         super.onDraw(canvas);
+        canvas.restore();
     }
 }

@@ -1,11 +1,8 @@
 package com.gt30pro.launcher;
 
-/** Shared idle timing: movement ends before the isolated blink interval. */
+/** Gentle vertical float only, followed by a separate blink. */
 final class VoiceRobotMotion {
     private VoiceRobotMotion() { }
-    static float sway(float phase) {
-        return phase<0f || phase>=.60f?0f:(float)Math.sin(phase/.60f*2*Math.PI);
-    }
     static float lift(float phase) {
         return phase<0f || phase>=.60f?0f:(float)Math.sin(phase/.60f*Math.PI);
     }
