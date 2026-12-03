@@ -11,6 +11,20 @@ try {
   await p.waitForFunction(()=>!document.querySelector('#previewSettings').hidden);
   await p.evaluate(t=>{document.querySelector('#systemPanelPreview').dataset.settingsTheme=t},theme);
   assert.equal(await p.$eval('#settingsButtonSize',el=>getComputedStyle(el).display),'none');
+  for (const selector of ['#systemPanelBack','[data-size="small"]','#settingsTriggerSave']) {
+   const shadow=await p.$eval(selector,el=>getComputedStyle(el).boxShadow);
+   assert(shadow && shadow!=='none' && !shadow.includes('inset'),`${theme} raised shadow missing: ${selector}: ${shadow}`);
+   const alphas=[...shadow.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].map(x=>Number(x[1]));
+   assert(alphas.some(a=>a>=.5),`${theme} raised shadow contrast too low: ${selector}: ${shadow}`);
+  }
+  const cdp=await p.createCDPSession();await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+  const doc=await cdp.send('DOM.getDocument');
+  for(const selector of ['#systemPanelBack','#settingsTriggerSave']) {
+   const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector});
+   await cdp.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:['active']});
+   assert((await p.$eval(selector,el=>getComputedStyle(el).boxShadow)).includes('inset'),`${theme} ${selector} pressed should be inset`);
+   await cdp.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:[]});
+  }
   for (const size of ['small','medium','large']) {
    await p.$eval(`[data-size="${size}"]`,el=>el.click());
    const info=await p.$eval(`[data-size="${size}"]`,el=>({pressed:el.getAttribute('aria-pressed'),label:el.getAttribute('aria-label'),shadow:getComputedStyle(el).boxShadow,color:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor,other:[...el.parentElement.querySelectorAll('button')].filter(x=>x!==el).map(x=>x.getAttribute('aria-pressed'))}));

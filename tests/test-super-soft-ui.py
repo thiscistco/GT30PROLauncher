@@ -10,7 +10,7 @@ for file, values in {
     'SuperAppActivity': ['ui.soft(superSearch,ui.card,true)','ui.soft(button,ui.control,false)','ui.soft(weatherView,ui.control,false)', 'ui.soft(filter,ui.card,true)','button.setImageTintList(null); button.clearColorFilter()', 'sortModules(moduleGrid)', 'InstalledApps.launch(this,key)'],
     'AppGridAdapter': ['ui.soft(plate,ui.control,false)', 'setImageDrawable(info.icon)', 'favorites.contains(info.packageName)'],
     'AppDrawerActivity': ['ui.soft(searchBox,ui.card,true)'],
-    'LauncherSettingsActivity': ['styleSwitch(glow)','ui.soft(choice,ui.control,false,24f)','ui.soft(b,ui.control,false,24f)', 'choice.setSelected(active)', 'new SettingsSizeIcon'],
+    'LauncherSettingsActivity': ['styleSwitch(glow)','SettingsButtonStyle.apply(choice,ui)','SettingsButtonStyle.apply(b,ui)', 'choice.setSelected(active)', 'new SettingsSizeIcon'],
     'NotesActivity': ['ui.soft(card,color,false)','ui.soft(e,ui.card,true)'],
     'TimeTableActivity': ['ui.soft(entry,color,false)','ui.soft(f,ui.card,true)','swatches[i].setText((i==0'],
     'WeatherActivity': ['ui.soft(top,ui.card,false)'],

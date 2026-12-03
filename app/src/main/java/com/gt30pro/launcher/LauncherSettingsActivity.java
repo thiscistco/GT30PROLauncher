@@ -38,7 +38,8 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         ScrollView scroll=new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(20),dp(24),dp(20),dp(24));
         scroll.addView(content); AppUi.setPageContent(this,scroll,content,24);
-        content.addView(ui.header(this,font,"Setelan"));
+        LinearLayout header=ui.header(this,font,"Setelan");
+        SettingsButtonStyle.apply(header.getChildAt(0),ui); content.addView(header);
         section("Launcher");
         button("Pilih launcher bawaan",() -> open(new Intent(Settings.ACTION_HOME_SETTINGS)));
         Switch glow=new Switch(this); glow.setText("Animasi lampu jalur"); glow.setTextColor(ui.ink); glow.setTypeface(font);
@@ -153,7 +154,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         });
     }
     private void styleSwitch(Switch sw) {
-        ui.soft(sw,ui.control,false,24f);
+        SettingsButtonStyle.apply(sw,ui);
         sw.setThumbTintList(android.content.res.ColorStateList.valueOf(ui.ink));
         sw.setTrackTintList(android.content.res.ColorStateList.valueOf(ui.border));
     }
@@ -175,7 +176,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             final String value=values[i]; boolean active=value.equals(ui.choice);
             android.widget.ImageButton choice=new android.widget.ImageButton(this); choice.setImageResource(icons[i]);
             choice.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); choice.setPadding(dp(12),dp(12),dp(12),dp(12));
-            ui.soft(choice,ui.control,false,24f); choice.setColorFilter(ui.ink);
+            SettingsButtonStyle.apply(choice,ui); choice.setColorFilter(ui.ink);
             choice.setContentDescription("Tema "+names[i]+(active?", dipilih":"")); choice.setTooltipText("Tema "+names[i]); choice.setSelected(active);
             LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48)); size.setMargins(0,dp(8),dp(8),dp(8)); row.addView(choice,size);
             choice.setOnClickListener(v->{ if(!value.equals(ui.choice)) { getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",value).apply(); recreate(); } });
@@ -192,7 +193,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             String current=SharedAppearance.choice(this,key);
             for(int i=0;i<values.length;i++) {
                 boolean selected=values[i].equals(current); android.widget.ImageButton b=options[i];
-                b.setSelected(selected);ui.soft(b,ui.control,false,24f);
+                b.setSelected(selected);SettingsButtonStyle.apply(b,ui);
                 b.setContentDescription(label+" "+names[i]+(selected?", dipilih":""));
             }
         };
@@ -206,7 +207,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         content.addView(row); refresh.run();
     }
     private void button(String label,Runnable action) {
-        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font,Typeface.BOLD); ui.soft(b,ui.control,false,24f);
+        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font,Typeface.BOLD); SettingsButtonStyle.apply(b,ui);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,dp(4),0,dp(4)); content.addView(b,p);
         b.setMinHeight(dp(48)); b.setOnClickListener(v -> action.run());
     }
