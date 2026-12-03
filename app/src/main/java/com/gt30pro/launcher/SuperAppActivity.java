@@ -28,6 +28,7 @@ public class SuperAppActivity extends PageSwipeActivity {
     private int loadGeneration;
     private android.webkit.WebView sharedSuper;
     private String iconSize, fontSize;
+    private InstalledDrawerSurface installedDrawer;
     private boolean drawerMode;
     private static final String SHARED_SUPER_URL="https://super.gt30.local/super-app.html";
     @Override protected boolean supportsVoice() { return true; }
@@ -46,6 +47,7 @@ public class SuperAppActivity extends PageSwipeActivity {
         sharedSuper.setWebViewClient(new SharedSuperClient());
         setContentView(sharedSuper);
         drawerMode=savedInstanceState!=null && savedInstanceState.getBoolean("shared_drawer_mode",false);
+        installedDrawer=new InstalledDrawerSurface(this);installedDrawer.setVisible(drawerMode);
         sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false));
     }
     /** Retained while the list is rebuilt; not called and no existing data is reset. */
@@ -110,15 +112,16 @@ public class SuperAppActivity extends PageSwipeActivity {
     }
     void setPage(boolean drawer,boolean animate) {
         if(drawerMode==drawer)return; drawerMode=drawer;
+        if(installedDrawer!=null)installedDrawer.setVisible(drawerMode);
         if(sharedSuper!=null) sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(animate));
     }
     @Override protected boolean isDrawerPage() { return drawerMode; }
     @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); super.onSaveInstanceState(state); }
     @Override public void onBackPressed() { if(drawerMode) setPage(false,true); else super.onBackPressed(); }
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedSuper!=null) sharedSuper.onResume(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedSuper!=null) sharedSuper.onResume(); if(installedDrawer!=null)installedDrawer.onResume(); }
     @Override public void finish() { super.finish(); PageTransition.back(this); }
-    @Override protected void onPause() { if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
-    @Override protected void onDestroy() { if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
+    @Override protected void onPause() { if(installedDrawer!=null)installedDrawer.onPause(); if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
+    @Override protected void onDestroy() { if(installedDrawer!=null){installedDrawer.destroy();installedDrawer=null;} if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
     private void openCurrentSettings() {
         if (!drawerMode) { startActivity(new android.content.Intent(this,LauncherSettingsActivity.class)); return; }
         try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); }

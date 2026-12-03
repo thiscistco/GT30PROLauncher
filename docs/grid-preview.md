@@ -86,3 +86,7 @@ mata dan 5 mm model dari tepi bawah panel teks.
 Ketukan dalam panel teks di bawah batas bawah bingkai luar membatalkan input
 manual maupun teks dikte yang sedang ditinjau; geseran tidak membatalkan.
 Mata sebagai tombol dan area editor tidak menjadi bagian area pembatalan.
+
+Saat panel suara aktif, ketukan di luar panel teks/mata sama dengan tombol
+merah, termasuk pada dialog dan halaman lain. Area luar tidak mengaktifkan
+kontrol di belakang panel; geseran bukan ketukan pembatalan.

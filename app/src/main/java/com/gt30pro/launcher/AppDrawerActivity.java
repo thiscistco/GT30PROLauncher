@@ -25,6 +25,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private android.webkit.WebView sharedDrawer;
     private String iconSize, fontSize;
     private static final String SHARED_DRAWER_URL="https://super.gt30.local/super-app.html";
+    private InstalledDrawerSurface installedDrawer;
     private boolean drawerMode=true;
     @Override protected boolean supportsVoice() { return true; }
 
@@ -40,6 +41,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         sharedDrawer.setWebViewClient(new SharedDrawerClient()); setContentView(sharedDrawer);
         drawerMode=savedInstanceState==null || savedInstanceState.getBoolean("shared_drawer_mode",true);
+        installedDrawer=new InstalledDrawerSurface(this);installedDrawer.setVisible(drawerMode);
         sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(false));
     }
     /** The previous drawer is kept for later rebuilding; no app data is removed. */
@@ -120,15 +122,16 @@ public class AppDrawerActivity extends PageSwipeActivity {
     }
     void setPage(boolean drawer,boolean animate) {
         if(drawerMode==drawer)return; drawerMode=drawer;
+        if(installedDrawer!=null)installedDrawer.setVisible(drawerMode);
         if(sharedDrawer!=null) sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(animate));
     }
     @Override protected boolean isDrawerPage() { return drawerMode; }
     @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); super.onSaveInstanceState(state); }
     @Override public void onBackPressed() { if(!drawerMode) setPage(true,true); else super.onBackPressed(); }
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(apps!=null) applySort(); }
+    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(installedDrawer!=null)installedDrawer.onResume(); if(apps!=null) applySort(); }
 
-    @Override protected void onPause() { if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
-    @Override protected void onDestroy() {
+    @Override protected void onPause() { if(installedDrawer!=null)installedDrawer.onPause(); if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
+    @Override protected void onDestroy() { if(installedDrawer!=null){installedDrawer.destroy();installedDrawer=null;}
         if(sharedDrawer!=null) { sharedDrawer.stopLoading(); android.view.ViewParent parent=sharedDrawer.getParent();
             if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedDrawer);
             sharedDrawer.destroy(); sharedDrawer=null; }

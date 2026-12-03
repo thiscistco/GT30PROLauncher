@@ -9,3 +9,5 @@
 /* Estimated distance from the content top: 9.3/70.66972 of viewport width.
    Actual camera location and OS insets vary; verify on a physical device. */
 .super-header { padding-top:13.159809vw; }
+
+.drawer-preview-notice {display:none !important;}

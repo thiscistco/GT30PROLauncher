@@ -22,6 +22,9 @@ assert 'reviewHadUnsupportedTarget' in controller and 'TYPE_TEXT_VARIATION_PASSW
 assert 'VoiceService.ACTION_EDIT' in controller and 'SOFT_INPUT_ADJUST_RESIZE' in controller
 assert 'VoiceMouthHitGeometry.below' in controller and 'cancelInput(a,editor)' in controller
 assert 'voice_cancel_mouth_edit' in controller and 'KEYCODE_ESCAPE' in controller
+assert 'installOutsideCancel(a,a.getWindow())' in controller and 'installOutsideCancel(activity,value.getWindow())' in controller
+assert 'visibleVoicePanel(owner,window)' in controller and 'panel.getWindowToken()' in controller
+assert 'if(outputOwner.get()==owner)finishOutput(owner);else stop(owner)' in controller
 assert 'review.clear();if(triggerReview!=null)' in svc and 'ACTION_DISCARD_INPUT' in svc
 assert 'manualEditing || discardingInput' in controller
 assert 'ACTION_EDIT.equals(intent.getAction())' in svc and 'generation++;handler.removeCallbacksAndMessages(null)' in svc

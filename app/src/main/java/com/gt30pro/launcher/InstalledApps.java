@@ -17,13 +17,15 @@ final class InstalledApps {
         PackageManager pm=context.getPackageManager(); Intent query=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         List<AppInfo> apps=new ArrayList<>(); java.util.HashSet<String> seen=new java.util.HashSet<>();
         for(ResolveInfo info:pm.queryIntentActivities(query,0)) {
-            if(info.activityInfo==null || context.getPackageName().equals(info.activityInfo.packageName)) continue;
+            if(info==null || info.activityInfo==null || info.activityInfo.packageName==null || info.activityInfo.name==null || context.getPackageName().equals(info.activityInfo.packageName)) continue;
             ComponentName component=new ComponentName(info.activityInfo.packageName,info.activityInfo.name);
             String key=component.flattenToShortString(); if(!seen.add(key)) continue;
-            try {
-                AppInfo app=new AppInfo(); app.label=info.loadLabel(pm).toString(); app.packageName=info.activityInfo.packageName;
-                app.component=key; app.icon=info.loadIcon(pm); apps.add(app);
-            } catch(RuntimeException ignored) { /* An app may disappear while scanning. */ }
+            AppInfo app=new AppInfo(); app.packageName=info.activityInfo.packageName;app.component=key;
+            try {CharSequence label=info.loadLabel(pm);app.label=label==null || label.length()==0?app.packageName:label.toString();}
+            catch(RuntimeException ignored){app.label=app.packageName;}
+            try {app.icon=info.loadIcon(pm);}catch(RuntimeException ignored){app.icon=null;}
+            if(app.icon==null)app.icon=pm.getDefaultActivityIcon();
+            apps.add(app);
         }
         Collator collator=Collator.getInstance(new Locale("id","ID"));
         Collections.sort(apps,(a,b)->{int order=collator.compare(a.label,b.label); return order!=0?order:a.component.compareTo(b.component);});

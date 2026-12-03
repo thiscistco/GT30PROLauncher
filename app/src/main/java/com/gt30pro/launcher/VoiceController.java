@@ -101,6 +101,7 @@ final class VoiceController {
         if (active.get()==activity) { active.clear(); clearTranscript(); resetWave(); }
     }
     static void watchDialog(BottomSwipeActivity activity, Dialog value) {
+        installOutsideCancel(activity,value.getWindow());
         dialogOwner=new WeakReference<>(activity); dialog=new WeakReference<>(value);
         value.setOnKeyListener((d, code, event) -> activity.handleVoiceVolumeKey(event));
     }
@@ -153,6 +154,7 @@ final class VoiceController {
     }
     /** One floating control on each launcher-owned page. */
     static void attachFloatingButton(BottomSwipeActivity a) {
+        installOutsideCancel(a,a.getWindow());
         android.widget.FrameLayout content=a.findViewById(android.R.id.content);
         if (content==null) return;
         boolean largePage=sharedPage(a);
@@ -417,6 +419,60 @@ final class VoiceController {
         else { Toast.makeText(a,"Izin mikrofon dan notifikasi diperlukan. Aktifkan di setelan aplikasi.",Toast.LENGTH_LONG).show(); if(a instanceof VoiceOverlayActivity)a.finish(); }
     }
     static void stop(Context c) { BottomSwipeActivity output=outputOwner.get();if(output!=null)finishOutput(output);closeManualEditor();reviewHadUnsupportedTarget=false; startingCombined=false; heldOwner.clear(); reviewOwner.clear(); reviewDialog.clear(); reviewStartedInDialog=false; reviewHadTextTarget=false; reviewTextTarget.clear(); clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
+    private static final WeakHashMap<android.view.Window,Boolean> outsideWindows=new WeakHashMap<>();
+    /** Consume outside gestures while the voice panel is open; only a tap cancels. */
+    private static void installOutsideCancel(BottomSwipeActivity owner,android.view.Window window){
+        if(window==null || outsideWindows.containsKey(window))return;
+        android.view.Window.Callback original=window.getCallback();if(original==null)return;
+        final class OutsideGesture {
+            final VoiceOutsideTap tap=new VoiceOutsideTap();View panel;int generation;
+            boolean handle(MotionEvent e){
+                int action=e.getActionMasked();
+                if(action==MotionEvent.ACTION_DOWN){
+                    tap.clear();panel=visibleVoicePanel(owner,window);
+                    if(panel==null || insideVoicePanel(panel,e.getRawX(),e.getRawY()))return false;
+                    tap.begin(e.getRawX(),e.getRawY(),e.getPointerId(0),ViewConfiguration.get(owner).getScaledTouchSlop());
+                    generation=panelGenerations.containsKey(panel)?panelGenerations.get(panel):0;return true;
+                }
+                if(!tap.captured())return false;
+                tap.observe(e.getRawX(),e.getRawY(),action==MotionEvent.ACTION_POINTER_DOWN || action==MotionEvent.ACTION_POINTER_UP || e.getPointerCount()!=1);
+                if(action==MotionEvent.ACTION_UP){
+                    View current=visibleVoicePanel(owner,window);
+                    int currentGeneration=panelGenerations.containsKey(panel)?panelGenerations.get(panel):0;
+                    if(tap.finish(e.getRawX(),e.getRawY(),e.getPointerId(0),current==panel && generation==currentGeneration,insideVoicePanel(panel,e.getRawX(),e.getRawY()))) {
+                        if(outputOwner.get()==owner)finishOutput(owner);else stop(owner);
+                    }
+                    panel=null;
+                } else if(action==MotionEvent.ACTION_CANCEL){tap.clear();panel=null;}
+                return true;
+            }
+        }
+        OutsideGesture gestures=new OutsideGesture();
+        android.view.Window.Callback callback=(android.view.Window.Callback)java.lang.reflect.Proxy.newProxyInstance(
+            android.view.Window.Callback.class.getClassLoader(),new Class<?>[]{android.view.Window.Callback.class},(proxy,method,args)->{
+                if("dispatchTouchEvent".equals(method.getName()) && args!=null && args.length==1 && args[0] instanceof MotionEvent && gestures.handle((MotionEvent)args[0]))return true;
+                try {return method.invoke(original,args);}catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
+            });
+        window.setCallback(callback);outsideWindows.put(window,true);
+    }
+    private static View visibleVoicePanel(BottomSwipeActivity owner,android.view.Window window){
+        if(active.get()!=owner || (reviewOwner.get()!=owner && outputOwner.get()!=owner))return null;
+        for(View panel:reviewPanels.keySet()) {
+            if(panel.getContext()!=owner || !panel.isShown() || !Boolean.TRUE.equals(reviewPanelStates.get(panel)))continue;
+            if(panel.getWindowToken()==window.getDecorView().getWindowToken())return panel;
+        }
+        return null;
+    }
+    private static boolean insideView(View view,float x,float y){
+        if(view==null || !view.isShown() || view.getScaleX()<=0 || view.getScaleY()<=0)return false;
+        int[] pos=new int[2];view.getLocationOnScreen(pos);
+        return x>=pos[0] && x<pos[0]+view.getWidth()*view.getScaleX() && y>=pos[1] && y<pos[1]+view.getHeight()*view.getScaleY();
+    }
+    private static boolean insideVoicePanel(View panel,float x,float y){
+        WeakReference<TextView> ref=reviewTexts.get(panel);TextView text=ref==null?null:ref.get();
+        WeakReference<EditText> e=text==null?null:mouthEditors.get(text);EditText editor=e==null?null:e.get();
+        return insideView(text,x,y) || insideView(panel,x,y) || insideView(editor,x,y);
+    }
     static void cancelReviewForDialog(BottomSwipeActivity a,Dialog d) {
         if(reviewOwner.get()==a && reviewStartedInDialog && reviewDialog.get()==d) stop(a);
     }

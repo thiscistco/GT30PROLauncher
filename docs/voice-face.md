@@ -7,7 +7,12 @@ hasil pengenalan parsial yang terlihat menjadi teks yang bisa diperiksa. Input
 dibatasi 1.500 karakter, dapat digulir dan tidak menjalankan tindakan hingga
 centang. Jika kolom asal berubah/hilang atau tidak aman (misalnya kata sandi),
 dikte tidak dialihkan ke kolom lain. Tombol merah membatalkan. Teks, sesi chat,
-dan pertanyaan tidak disimpan atau dicetak ke log oleh fitur ini.
+dan pertanyaan tidak disimpan atau dicetak ke log oleh fitur ini. Ketukan di
+luar panel teks dan kedua tombol mata membatalkan seluruh sesi seperti mata
+merah: input tidak dikirim, pengenalan/TTS berhenti, dan jawaban chat ditutup
+serta generasi yang berjalan dibatalkan. Ketukan tidak diteruskan ke kontrol
+di belakang panel. Geser di luar tidak dianggap ketukan; selama panel aktif,
+gestur di area luar tidak diteruskan ke halaman di belakangnya.
 
 Saat menyunting atau menerima teks dikte, ketuk area panel teks di bawah
 bingkai luar mulut untuk membatalkan input dan mengembalikan mulut ke idle;

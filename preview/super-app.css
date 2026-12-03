@@ -97,3 +97,8 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 .dock-settings:active { box-shadow:var(--inset); }
 .dock-settings:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce) { :is(#dark-super,#light-super,#dark-drawer,#light-drawer):target ~ .super-app-surface .page-switch::before, :is(#dark-super,#light-super,#dark-drawer,#light-drawer):target ~ .super-app-surface .page-switch::after, :is(#dark-super,#light-super,#dark-drawer,#light-drawer):target ~ .super-app-surface .page-switch a .dock-icon { animation:none; } }
+
+/* A browser cannot enumerate installed Android apps. The Android shell uses a
+   native catalog in this area; this message is only for the browser preview. */
+.drawer-preview-notice { display:none; margin:8px 20px; color:var(--muted); font:600 calc(14px * var(--font-scale)) / 1.45 Nunito,sans-serif; }
+:is(#dark-drawer,#dark-drawer-idle,#light-drawer,#light-drawer-idle):target ~ .super-app-surface .drawer-preview-notice {display:block;}
