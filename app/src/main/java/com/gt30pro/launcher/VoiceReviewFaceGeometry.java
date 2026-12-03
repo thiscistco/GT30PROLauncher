@@ -26,10 +26,6 @@ final class VoiceReviewFaceGeometry {
         float width=base.width+(Math.max(base.width,maxWidth)-base.width)*p;
         return new VoiceReviewFaceGeometry(base.left+(base.width-width)/2f,base.top,width,initial+(available-initial)*p);
     }
-    static float inputLeft(VoiceReviewFaceGeometry f){return f.left+f.width*.06f;}
-    static float inputTop(VoiceReviewFaceGeometry f){return f.top+f.height*.12f;}
-    static float inputWidth(VoiceReviewFaceGeometry f){return f.width*.88f;}
-    static float inputHeight(VoiceReviewFaceGeometry f){return f.height*.76f;}
     static float progress(String text) {
         if(text==null)return 0f;
         return Math.min(1f,text.codePointCount(0,text.length())/160f);

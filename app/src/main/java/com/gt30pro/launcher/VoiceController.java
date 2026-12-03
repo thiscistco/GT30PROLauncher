@@ -594,11 +594,13 @@ final class VoiceController {
         VoiceReviewTrackView track=new VoiceReviewTrackView(a,panel,text);track.setVisibility(View.GONE);
         root.addView(track,new FrameLayout.LayoutParams(-1,-1));reviewTracks.put(panel,new WeakReference<>(track));
         EditText editor=new EditText(new android.view.ContextThemeWrapper(a,R.style.VoiceMouthEditorTheme));editor.setTag("voice_mouth_editor");editor.setTextColor(android.graphics.Color.WHITE);
-        editor.setBackgroundColor(android.graphics.Color.TRANSPARENT);editor.setTextSize(13*voiceScale(a));
-        editor.setTypeface(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"));
+        editor.setBackgroundColor(android.graphics.Color.TRANSPARENT);editor.setTextSize(18*voiceScale(a));
+        editor.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
+        editor.setIncludeFontPadding(false);
         editor.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
-        editor.setPadding(Math.round(5*a.getResources().getDisplayMetrics().density),0,Math.round(5*a.getResources().getDisplayMetrics().density),0);
+        editor.setPadding(0,0,0,0);
         editor.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        editor.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         editor.setSingleLine(false);editor.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(VoiceReviewBuffer.LIMIT)});
         editor.setContentDescription("Teks di dalam mulut suara");editor.setVisibility(View.GONE);
         root.addView(editor,new FrameLayout.LayoutParams(1,1));mouthEditors.put(text,new WeakReference<>(editor));
@@ -653,9 +655,13 @@ final class VoiceController {
             float mouthMax=Math.abs(yx-nx)+size-2*frameInset;
             mouth=track.isEditing()?VoiceReviewFaceGeometry.expandInput(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,track.mouthProgress())
                 :VoiceReviewFaceGeometry.expand(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,text.getLineHeight(),vpad,track.mouthProgress());
+            VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(mouth,root.getWidth(),true,.68f,.32f);
             FrameLayout.LayoutParams ep=(FrameLayout.LayoutParams)editor.getLayoutParams();
-            int ew=Math.max(1,Math.round(VoiceReviewFaceGeometry.inputWidth(mouth))),eh=Math.max(1,Math.round(VoiceReviewFaceGeometry.inputHeight(mouth)));
-            int ex=Math.round(VoiceReviewFaceGeometry.inputLeft(mouth)),ey=Math.round(VoiceReviewFaceGeometry.inputTop(mouth));
+            int ew=Math.max(1,Math.round(group.innerWidth())),eh=Math.max(1,Math.round(group.innerHeight()));
+            int ex=Math.round(group.innerLeft()),ey=Math.round(group.innerTop());
+            int textInset=Math.max(0,Math.round(root.getWidth()/70.66972f));
+            if(editor.getPaddingLeft()!=textInset || editor.getPaddingTop()!=textInset || editor.getPaddingRight()!=textInset || editor.getPaddingBottom()!=textInset)
+                editor.setPadding(textInset,textInset,textInset,textInset);
             if(ep.width!=ew || ep.height!=eh || ep.leftMargin!=ex || ep.topMargin!=ey){ep.width=ew;ep.height=eh;ep.leftMargin=ex;ep.topMargin=ey;editor.setLayoutParams(ep);}
             top=Math.max(top,Math.round(mouth.top+mouth.height+vpad-layout.textTop));
             int bottom=vpad;

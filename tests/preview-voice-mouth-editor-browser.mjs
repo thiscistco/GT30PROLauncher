@@ -11,8 +11,8 @@ try {
   await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   await p.click('#voiceTranscript');
   assert(await p.$eval('#voiceMouthEditor',e=>document.activeElement===e && !e.hidden),'cursor goes into inner switch');
-  const geom=()=>p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),editor:r('#voiceMouthEditor'),panel:r('#voiceTranscript'),eye:r('#voiceReviewFrame'),screen:r('.screen')};});
-  let before=await geom();await p.type('#voiceMouthEditor','Halo ndoro');assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'Halo ndoro');
+  const geom=()=>p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();const e=document.querySelector('#voiceMouthEditor'),screen=document.querySelector('.screen'),s=getComputedStyle(e);return {mouth:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),editor:r('#voiceMouthEditor'),panel:r('#voiceTranscript'),eye:r('#voiceReviewFrame'),screen:r('.screen'),padding:[s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft].map(parseFloat),scale:screen.getBoundingClientRect().width/screen.offsetWidth};});
+  let before=await geom();for(const inset of before.padding)assert(Math.abs(inset*before.scale-before.screen.width/70.66972)<1,'1 mm input inset');await p.type('#voiceMouthEditor','Halo ndoro');assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'Halo ndoro');
   await p.type('#voiceMouthEditor',' '+ 'kata '.repeat(40));const after=await geom();
   assert(after.mouth.width>before.mouth.width && after.mouth.height>=before.mouth.height);
   assert(after.editor.left>=after.inner.left-1 && after.editor.right<=after.inner.right+1);

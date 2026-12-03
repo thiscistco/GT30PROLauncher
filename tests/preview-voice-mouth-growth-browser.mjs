@@ -30,10 +30,10 @@ try {
   await p.$eval('#voiceTranscript',e=>{e.value='ketik '+ 'kata '.repeat(40);e.dispatchEvent(new Event('input',{bubbles:true}));});
   const transitions=await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').map(a=>a.transitionProperty));
   assert(transitions.includes('width') && transitions.includes('height'));
-  await p.$eval('#voiceReviewMouth',e=>e.getAnimations().forEach(a=>a.finish()));
+  await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
   assert(await p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width)>before);
   await p.$eval('#voiceTranscript',e=>{e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));});
-  await p.$eval('#voiceReviewMouth',e=>e.getAnimations().forEach(a=>a.finish()));
+  await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
   near(await p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width),before);
   await p.click('#voiceCancel');await p.close();
  }

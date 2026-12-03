@@ -44,14 +44,33 @@ public final class VoiceReviewTrackGeometryTest {
     for(float p:new float[]{0,.35f,.5f,1}) {
       VoiceReviewFaceGeometry input=VoiceReviewFaceGeometry.expandInput(base,214,350,28,p);
       if(input.top+input.height>350-28+.001f || input.width>214+.001f)throw new AssertionError("input bounds");
-      if(VoiceReviewFaceGeometry.inputLeft(input)<input.left || VoiceReviewFaceGeometry.inputTop(input)<input.top
-          || VoiceReviewFaceGeometry.inputLeft(input)+VoiceReviewFaceGeometry.inputWidth(input)>input.left+input.width+.001f
-          || VoiceReviewFaceGeometry.inputTop(input)+VoiceReviewFaceGeometry.inputHeight(input)>input.top+input.height+.001f)throw new AssertionError("editor outside inner mouth");
+      VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(input,400,true,.68f,.32f);
+      if(group.innerLeft()<input.left || group.innerTop()<input.top
+          || group.innerLeft()+group.innerWidth()>input.left+input.width+.001f
+          || group.innerTop()+group.innerHeight()>input.top+input.height+.001f)throw new AssertionError("editor outside inner mouth");
+      near(group.innerLeft()-group.left,group.inset);near(group.innerTop()-group.top,group.inset);
+      near(group.left+group.width-(group.innerLeft()+group.innerWidth()),group.inset);
+      near(group.top+group.height-(group.innerTop()+group.innerHeight()),group.inset);
     }
     VoiceReviewFaceGeometry inputMax=VoiceReviewFaceGeometry.expandInput(base,214,350,28,1);
     near(inputMax.height,350-28-base.top);near(inputMax.width,214);
     VoiceReviewFaceGeometry inputCramped=VoiceReviewFaceGeometry.expandInput(base,214,base.top+20,28,1);
     near(inputCramped.height,0);
+    for(float viewport:new float[]{240,400,720})for(float progress:new float[]{0,.3f,1}) {
+      VoiceReviewFaceGeometry slot=VoiceReviewFaceGeometry.expand(base,214,350,28,25,8,progress);
+      VoiceMouthGroupGeometry resting=VoiceMouthGroupGeometry.calculate(slot,viewport,false,.68f,.32f);
+      VoiceMouthGroupGeometry yawning=VoiceMouthGroupGeometry.calculate(slot,viewport,false,.68f,.80f);
+      near(resting.top,yawning.top);near(resting.left,yawning.left);near(resting.width,yawning.width);
+      if(yawning.height<resting.height || yawning.top+yawning.height>slot.top+slot.height+.001f)throw new AssertionError("yawn must expand downward within bounds");
+      for(char c:new char[]{'a','o','e','l','w','t','u','m','f'}) {
+        VoiceMouthPose pose=VoiceMouthPose.forCharacter(c);
+        VoiceMouthGroupGeometry g=VoiceMouthGroupGeometry.calculate(slot,viewport,false,pose.width,pose.height);
+        if(g.width>slot.width+.001f || g.height>slot.height+.001f || g.innerWidth()<0 || g.innerHeight()<0)throw new AssertionError("viseme bounds");
+        near(g.innerLeft()-g.left,g.inset);near(g.innerTop()-g.top,g.inset);
+        near(g.left+g.width-g.innerLeft()-g.innerWidth(),g.inset);
+        near(g.top+g.height-g.innerTop()-g.innerHeight(),g.inset);
+      }
+    }
     System.out.println("Round starting frame expands with controls and mouth remains inside readable bounds");
   }
 }

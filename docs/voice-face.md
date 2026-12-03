@@ -12,7 +12,11 @@ dan pertanyaan tidak disimpan atau dicetak ke log oleh fitur ini.
 Mulut memanjang sesuai teks dikte, input, dan jawaban chat, dibatasi selebar
 bingkai mata serta 5 mm model dari dasar panel teks. Pada layar kecil atau saat
 keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
-jaminan. Gerak menguap idle dan bentuk A, O, E, L/N, W/R, T/S, U/Q, M/B/P,
+jaminan. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
+tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Bila
+teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis bibir;
+bingkai luar mengikuti bentuknya sebagai satu grup. Keduanya berjangkar di atas
+saat mulut menguap dan membesar ke bawah, tetap dalam batas panel. Gerak menguap idle dan bentuk A, O, E, L/N, W/R, T/S, U/Q, M/B/P,
 F/V dihitung dari karakter dan callback rentang TTS bila tersedia; ini **bukan
 lip-sync fonem sempurna**. Animasi mengikuti pengurangan gerakan Android/browser.
 
@@ -35,3 +39,9 @@ meskipun inferensi chat lokal dan pemilihan suara TTS dibatasi offline. Preview
 menggunakan suara browser yang dilaporkan lokal bila tersedia dan hanya memberi
 contoh jawaban, bukan menjalankan model. Perilaku visual, keyboard, TTS, performa,
 RAM, dan Qwen terlatih masih perlu diuji di perangkat Android nyata.
+
+Di preview, buka **Simulasi gerakan mulut** di dekat zoom untuk melihat menguap,
+bicara, atau masing-masing bentuk bibir tanpa mikrofon, TTS, maupun model AI.
+Tombol Tutup menghentikan simulasi; perpindahan halaman dan penutupan panel juga
+membersihkannya. Jika pengurangan gerakan aktif, bentuk ditampilkan diam.
+Simulasi menggantikan panel suara yang sedang terbuka, bukan sesi model sungguhan.

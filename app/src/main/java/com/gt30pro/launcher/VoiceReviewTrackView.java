@@ -103,16 +103,26 @@ final class VoiceReviewTrackView extends View {
         float maxWidth=Math.abs(finalYesX-finalNoX)+no.getWidth()-2*inset;
         face=editing ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
             : VoiceReviewFaceGeometry.expand(face,maxWidth,bottom,2*margin,text.getLineHeight(),8*density,mouthProgress());
+        boolean full=editing || greeting!=null || (hasTyping && spoken==null);
+        float lipW=spoken==null?.68f:pose.width;
+        float lipH=spoken==null?.32f+idleAmount*.48f:pose.height;
+        VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(face,getWidth(),full,lipW,lipH);
         float scale=Math.max(0f,Math.min(1f,text.getScaleY()));
-        float x=face.left,y=bottom+(face.top-bottom)*scale,w=face.width,h=face.height*scale;
+        float x=group.left,y=bottom+(group.top-bottom)*scale,w=group.width,h=group.height*scale;
+        float lipInset=group.inset, verticalInset=group.inset*scale;
         if(w<=0f || h<=0f)return;
-        // The mouth uses the same recessed switch track and shadows as the eyes.
-        VoiceToggleDrawable.drawTrack(canvas,new RectF(x,y,x+w,y+h),density,dark,null);
-        // Black inner switch is decorative, not a control.
-        float iw=w*(editing?.88f:greeting!=null?.84f:spoken==null?.68f:pose.width),ih=h*(editing?.76f:greeting!=null?.60f:spoken==null?.32f+idleAmount*.48f:pose.height);
-        RectF inner=new RectF(x+(w-iw)/2f,y+(h-ih)/2f,x+(w+iw)/2f,y+(h+ih)/2f);
-        if(editing)VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,Math.min(12*density,ih/2f));
-        else VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
+        RectF outer=new RectF(x,y,x+w,y+h);
+        float iw=Math.max(0,w-2*lipInset),ih=Math.max(0,h-2*verticalInset);
+        RectF inner=new RectF(x+lipInset,y+verticalInset,x+w-lipInset,y+h-verticalInset);
+        // A single group: both switch frames share a shape and grow downwards.
+        if(editing){
+            float radius=Math.min(12*density,ih/2f);
+            VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
+            VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
+        } else {
+            VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null);
+            VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
+        }
         if(greeting!=null && iw>1 && ih>1) {
             Paint label=new Paint(Paint.ANTI_ALIAS_FLAG);label.setColor(0xFFFFFFFF);label.setTextAlign(Paint.Align.CENTER);
             label.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));
