@@ -55,6 +55,7 @@ final class VoiceController {
     private static WeakReference<EditText> reviewTextTarget=new WeakReference<>(null);
     private static boolean reviewHadTextTarget;
     private static String transcript="";
+    private static boolean mouthTyping;
     private static boolean finalVisible;
     private static int transcriptGeneration;
     // Weak keys avoid retaining destroyed pages or calendar headers after re-rendering.
@@ -597,6 +598,12 @@ final class VoiceController {
             int top=panelHeight+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)+vpad;
             if(layout.down)top=layout.panelTop-layout.textTop+panelHeight+vpad;
             top+=Math.round(mouthReserve);
+            float lift=Math.min(0f,layout.textTop+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)-layout.panelTop);
+            float nx=layout.panelLeft+gap+size/2f, yx=nx+size+layout.controlGap;
+            VoiceReviewFaceGeometry mouth=VoiceReviewFaceGeometry.calculate(nx,yx,layout.panelTop+lift+panelHeight,size,screenMargin,gap,frameInset);
+            mouth=VoiceReviewFaceGeometry.expand(mouth,Math.abs(yx-nx)+size-2*frameInset,
+                layout.textTop+layout.textHeight,2*screenMargin,text.getLineHeight(),vpad,track.mouthProgress());
+            top=Math.max(top,Math.round(mouth.top+mouth.height+vpad-layout.textTop));
             int bottom=vpad;
             if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
             FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
@@ -605,6 +612,7 @@ final class VoiceController {
             }
             invalidateReviewTrack(panel);
         };
+        track.setMouthChanged(position);
         root.getViewTreeObserver().addOnGlobalLayoutListener(position::run);root.post(position);
         updateTranscripts();updateReviewPanels();return text;
     }
@@ -672,13 +680,15 @@ final class VoiceController {
         panel.animate().translationY(target).setUpdateListener(animation -> invalidateReviewTrack(panel)).setStartDelay(0).setDuration(open?320:220)
             .setInterpolator(open?new android.view.animation.PathInterpolator(.2f,0f,0f,1f):new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).start();
     }
-    static void showTranscript(String value) {
+    static void showTranscript(String value) { showTranscript(value,false); }
+    static void showTranscript(String value,boolean typing) {
         BottomSwipeActivity a=active.get();
         if(a==null || !foregroundUnlocked(a)) return;
+        mouthTyping=typing;
         transcript=value==null ? "" : value.trim(); if(transcript.length()>VoiceReviewBuffer.LIMIT) transcript=transcript.substring(0,VoiceReviewBuffer.LIMIT)+"…";
         updateTranscripts();
     }
-    static void clearTranscript() { transcriptGeneration++; finalVisible=false; transcript=""; updateTranscripts(); }
+    static void clearTranscript() { transcriptGeneration++; finalVisible=false; transcript=""; mouthTyping=false; updateTranscripts(); }
     static void showFinalTranscript() {
         BottomSwipeActivity a=active.get();
         if(transcript.isEmpty() || a==null || !foregroundUnlocked(a)) { clearTranscript(); return; }
@@ -690,6 +700,8 @@ final class VoiceController {
         for(TextView t:transcripts.keySet()) {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible);
             t.setText(transcript);
+            View panel=panelForText(t);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
+            if(track!=null)track.setMouthText(show && mouthTyping?transcript:"");
             animateSharedTranscript(t,show);
         }
     }

@@ -115,7 +115,7 @@ public final class VoiceService extends Service {
                     if(session!=generation || mode==VoiceCommands.OFF || finishing || b==null) return;
                     ArrayList<String> matches=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if(matches!=null && !matches.isEmpty()) {
-                        if(mode==VoiceCommands.COMBINED) { review.partial(matches.get(0)); VoiceController.showTranscript(review.display()); }
+                        if(mode==VoiceCommands.COMBINED) { review.partial(matches.get(0)); showReviewTranscript(); }
                         else VoiceController.showTranscript(matches.get(0));
                     }
                 }
@@ -126,12 +126,12 @@ public final class VoiceService extends Service {
                     if(mode==VoiceCommands.COMBINED) {
                         handler.removeCallbacks(finishTimeout);
                         if(reviewPaused) {
-                            if(review.hasPartial()) { review.discardPartial(); VoiceController.showTranscript(review.display());
+                            if(review.hasPartial()) { review.discardPartial(); showReviewTranscript();
                                 toastReview("Hasil suara belum selesai dikenali. Coba lagi."); if(reviewApproving) { stopSelf(); return; } }
                             if(reviewApproving) approveReview();
                             return;
                         }
-                        review.discardPartial(); VoiceController.showTranscript(review.display());
+                        review.discardPartial(); showReviewTranscript();
                     }
                     if(finishing) { stopSelf(); return; }
                     if (error==SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS || error==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE || error==SpeechRecognizer.ERROR_CLIENT) {
@@ -157,9 +157,9 @@ public final class VoiceService extends Service {
                                 else if(activated==VoiceTriggerSession.CHAT) toastReview("Chatbot belum tersedia.");
                             }
                         }
-                        else if(review.hasPartial()) { review.discardPartial(); VoiceController.showTranscript(review.display());
+                        else if(review.hasPartial()) { review.discardPartial(); showReviewTranscript();
                             if(reviewPaused) { toastReview("Hasil suara belum selesai dikenali. Coba lagi."); if(reviewApproving) { stopSelf(); return; } } }
-                        VoiceController.showTranscript(review.display());
+                        showReviewTranscript();
                         if(reviewApproving) { approveReview(); return; }
                         if(reviewPaused) return;
                         retry(session,500); return;
@@ -173,6 +173,15 @@ public final class VoiceService extends Service {
             listen();
         } catch (RuntimeException e) { fail("Pengenalan suara tidak dapat dimulai."); }
     }
+    /** Only dictation animates the mouth; commands remain unchanged. */
+    private void showReviewTranscript() {
+        String value=review.display();
+        int focused=VoiceController.implicitTypingState(this,mode);
+        boolean typing=focused==1 || (focused==0 && (triggerReview!=null
+            ? triggerReview.mode()==VoiceTriggerSession.TYPING
+            : VoiceCommands.resolve(VoiceCommands.COMBINED,value)==VoiceCommands.TYPING));
+        VoiceController.showTranscript(value,typing);
+    }
     private void toastReview(String message) {
         if(VoiceController.foregroundUnlocked(this)) android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show();
     }
@@ -180,7 +189,7 @@ public final class VoiceService extends Service {
         listeningNow=false; generation++;
         if(recognizer!=null) { try { recognizer.cancel(); } catch(RuntimeException ignored) {} }
         if(reviewApproving) { toastReview("Hasil akhir suara belum tersedia. Coba lagi."); stopSelf(); }
-        else { review.discardPartial(); VoiceController.showTranscript(review.display()); toastReview("Hasil suara belum selesai dikenali. Coba lagi."); }
+        else { review.discardPartial(); showReviewTranscript(); toastReview("Hasil suara belum selesai dikenali. Coba lagi."); }
     }
     private void approveReview() {
         if(!reviewApproving) return;

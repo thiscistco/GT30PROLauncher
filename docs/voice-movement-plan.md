@@ -54,7 +54,12 @@ merah diganti dengan bingkai switch kecil hitam di dalam bingkai mulut. Mulut me
 pembukaan panel teks dan tidak bisa diklik; bingkainya mengikuti gaya switch
 dan warna aplikasi. Mata berkedip saat diam tanpa mengubah tombol atau area
 sentuh, dan kedipan dinonaktifkan saat animasi sistem dikurangi. Label
-aksesibilitas dan fungsi masing-masing tetap ada.
+aksesibilitas dan fungsi masing-masing tetap ada. Pada dikte, mulut melebar dan
+bertambah tinggi mengikuti panjang teks (maksimum 160 karakter); lebarnya
+dibatasi bingkai mata, dan tepi bawah dibatasi 5 mm model di atas sisi bawah
+bingkai panel serta ruang setidaknya satu baris teks. Perintah belum memakai
+reaksi ini. Geometri bisa dipakai untuk respons chatbot nanti, tetapi runtime
+chat dan respons chatbot belum tersedia.
 Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
 bergerak mendatar ke kiri tanpa naik, sementara bingkai dekoratif melebar
 mengikuti kedua tombol. Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke

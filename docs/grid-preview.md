@@ -53,7 +53,11 @@ bingkai mata. Jarak antarbingkai 2,5 mm model; di dalam mulut ada bingkai
 switch kecil hitam sebagai pengganti garis merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
 kedipan berhenti saat panel ditutup dan mengikuti pengaturan pengurangan animasi.
 Mulut tidak dapat diklik dan ikut muncul bersama panel teks; warnanya mengikuti
-tema aplikasi.
+tema aplikasi. Pada dikte, panjang hasil pengenalan memperbesar mulut hingga
+lebar bingkai mata; sisi atas tetap, sisi bawah bertambah ke bawah dan maksimal
+5 mm model di atas sisi bawah bingkai panel. Agar tulisan tetap terbaca, ukuran
+juga dibatasi ruang untuk sedikitnya satu baris teks; pada ruang sempit mulut
+mungkin tidak mencapai batas 5 mm. Perintah suara tetap netral.
 Keduanya mula-mula bertumpuk di tombol suara; silang bergerak mendatar ke kiri
 tanpa naik sambil bingkai melebar. Setelah sampai di kiri, panel teks dan
 kedua tombol naik bersama. Pada tepi kiri

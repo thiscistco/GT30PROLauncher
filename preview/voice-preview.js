@@ -14,7 +14,30 @@
   var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)'],closedFrame={},openFrame={};
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
-  function resizeText(){box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';}
+  var mouthMetrics=null;
+  function typingText(){
+    if(target)return true;
+    if(triggerSession){
+      if(triggerSession.mode())return triggerSession.mode()==='typing';
+      if(listening)return false; // Configured wake words activate only on final speech.
+      // In preview typed input can preview a configured trigger without arming it.
+      var probe=window.previewVoiceTriggers.session(window.previewVoiceTriggers.load());
+      probe.accept(box.value,performance.now());return probe.mode()==='typing';
+    }
+    return /^(ketik|type|input|masukkan)(?=$|[\s,:])/i.test(box.value.trim());
+  }
+  function resizeText(){
+    if(mouthMetrics){
+      var m=mouthMetrics, p=typingText()?Math.min(1,Array.from(box.value.trim()).length/160):0;
+      var line=parseFloat(getComputedStyle(box).lineHeight)||26;
+      var available=Math.max(0,Math.min(m.bottom-2*m.margin-m.top,m.bottom-8-line-m.top));
+      var initial=Math.min(m.height,available),width=m.width+(Math.max(m.width,m.maxWidth)-m.width)*p;
+      var height=initial+(available-initial)*p;
+      mouth.style.left=(m.center-width/2-m.start)+'px';mouth.style.width=width+'px';mouth.style.height=height+'px';
+      box.style.paddingTop=Math.max(m.padding,m.top+height+8-m.textTop)+'px';
+    }
+    box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';
+  }
   function position(){
     if(!active || !control)return;
     var s=screen.getBoundingClientRect(),f=control.getBoundingClientRect(),scale=screen.offsetWidth?s.width/screen.offsetWidth:1;if(!scale)scale=1;
@@ -52,7 +75,8 @@
     liftY=Math.min(0,textTop+(textBottom-top-panelHeight)-top);
     if(liftAnimation && liftAnimation.effect)liftAnimation.effect.setKeyframes([{transform:'translateY('+stageY+'px)'},{transform:'translateY('+liftY+'px)'}]);
     else if(panel.classList.contains('text-surface-open'))panel.style.transform='translateY('+liftY+'px)';
-    box.style.paddingTop=((down?top-textTop:textBottom-top-panelHeight)+panelHeight+8+mouthReserve)+'px';
+    var basePadding=((down?top-textTop:textBottom-top-panelHeight)+panelHeight+8+mouthReserve);
+    box.style.paddingTop=basePadding+'px';
     box.style.paddingBottom='8px';
     box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
     box.style.left=start+'px';box.style.width=Math.max(1,textWidth)+'px';box.style.top=textTop+'px';box.style.height=Math.max(1,textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
@@ -62,8 +86,9 @@
     face.style.left=start+'px';face.style.top=textTop+'px';face.style.width=Math.max(1,textWidth)+'px';face.style.height=Math.max(1,textBottom-textTop)+'px';
     var mouthWidth=(size+spacing)*.60,mouthHeight=size*.60;
     var mouthCenter=left+gap+size/2+(size+spacing)/2;
-    mouth.style.left=(mouthCenter-mouthWidth/2-start)+'px';mouth.style.top=(top+liftY+panelHeight+mouthOffset-textTop)+'px';
-    mouth.style.width=mouthWidth+'px';mouth.style.height=mouthHeight+'px';
+    var mouthTop=top+liftY+panelHeight+mouthOffset;
+    mouth.style.top=(mouthTop-textTop)+'px';
+    mouthMetrics={center:mouthCenter,start:start,top:mouthTop,bottom:textBottom,textTop:textTop,margin:margin,width:mouthWidth,height:mouthHeight,maxWidth:2*size+spacing-2*frameInset,padding:basePadding};
     closedTransforms=[0,1].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, 0px)';});
     resizeText();
   }

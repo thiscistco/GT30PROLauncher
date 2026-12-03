@@ -13,6 +13,23 @@ final class VoiceReviewTrackView extends View {
     private final View no,yes;
     private final TextView text;
     private boolean dark;
+    private float mouthProgress;
+    private android.animation.ValueAnimator mouthAnimator;
+    private Runnable mouthChanged;
+    void setMouthChanged(Runnable callback){mouthChanged=callback;}
+    float mouthProgress(){return mouthProgress;}
+    void setMouthText(String value) {
+        float target=VoiceReviewFaceGeometry.progress(value);
+        if(mouthAnimator!=null){mouthAnimator.cancel();mouthAnimator=null;}
+        if(Math.abs(target-mouthProgress)<.001f)return;
+        if(!isShown() || !android.animation.ValueAnimator.areAnimatorsEnabled()) {applyMouth(target);return;}
+        mouthAnimator=android.animation.ValueAnimator.ofFloat(mouthProgress,target);
+        mouthAnimator.setDuration(180);
+        mouthAnimator.addUpdateListener(a -> applyMouth((Float)a.getAnimatedValue()));
+        mouthAnimator.start();
+    }
+    private void applyMouth(float value){mouthProgress=value;if(mouthChanged!=null)mouthChanged.run();invalidate();}
+    @Override protected void onDetachedFromWindow(){if(mouthAnimator!=null){mouthAnimator.cancel();mouthAnimator=null;}super.onDetachedFromWindow();}
     VoiceReviewTrackView(Context context,ViewGroup panel,TextView text) {
         super(context);this.panel=panel;this.text=text;
         no=panel.findViewWithTag("voice_review_no");yes=panel.findViewWithTag("voice_review_yes");
@@ -45,6 +62,8 @@ final class VoiceReviewTrackView extends View {
         float margin=Math.round(getWidth()*(2.5f/70.66972f));
         float inset=Math.min(3*density,no.getWidth()*.08f);
         VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(finalNoX,finalYesX,panel.getTop()+lift+panel.getHeight(),no.getWidth(),margin,panel.getPaddingBottom(),inset);
+        face=VoiceReviewFaceGeometry.expand(face,Math.abs(finalYesX-finalNoX)+no.getWidth()-2*inset,
+            bottom,2*margin,text.getLineHeight(),8*density,mouthProgress);
         float scale=Math.max(0f,Math.min(1f,text.getScaleY()));
         float x=face.left,y=bottom+(face.top-bottom)*scale,w=face.width,h=face.height*scale;
         if(w<=0f || h<=0f)return;

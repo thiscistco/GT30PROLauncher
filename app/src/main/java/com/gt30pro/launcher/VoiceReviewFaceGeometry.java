@@ -9,4 +9,17 @@ final class VoiceReviewFaceGeometry {
         float width=Math.abs(yesX-noX)*.60f,height=size*.60f;
         return new VoiceReviewFaceGeometry((noX+yesX-width)/2f,panelBottom+margin-gap-inset,width,height);
     }
+    /** Preserve one readable text line when the viewport cannot accommodate the full mouth. */
+    static VoiceReviewFaceGeometry expand(VoiceReviewFaceGeometry base,float maxWidth,float textBottom,float bottomMargin,float lineHeight,float textGap,float progress) {
+        float p=Math.max(0f,Math.min(1f,progress));
+        float available=Math.max(0f,Math.min(textBottom-bottomMargin-base.top,textBottom-textGap-lineHeight-base.top));
+        float initial=Math.min(base.height,available);
+        float width=base.width+(Math.max(base.width,maxWidth)-base.width)*p;
+        float height=initial+(available-initial)*p;
+        return new VoiceReviewFaceGeometry(base.left+(base.width-width)/2f,base.top,width,height);
+    }
+    static float progress(String text) {
+        if(text==null)return 0f;
+        return Math.min(1f,text.codePointCount(0,text.length())/160f);
+    }
 }

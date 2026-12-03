@@ -29,6 +29,18 @@ public final class VoiceReviewTrackGeometryTest {
         near(mouthUp.left,face.left);near(mouthUp.top,face.top-80*density*p);near(mouthUp.width,face.width);
       }
     }
-    System.out.println("Round starting frame expands with controls and rises in lockstep");
+    VoiceReviewFaceGeometry base=VoiceReviewFaceGeometry.calculate(50,200,100,70,14,4,3);
+    near(VoiceReviewFaceGeometry.progress(""),0f);
+    near(VoiceReviewFaceGeometry.progress("12345678"),.05f);
+    near(VoiceReviewFaceGeometry.progress("😀"),1f/160f);
+    near(VoiceReviewFaceGeometry.progress(new String(new char[200]).replace('\0','x')),1f);
+    VoiceReviewFaceGeometry half=VoiceReviewFaceGeometry.expand(base,214,350,28,25,8,.5f);
+    VoiceReviewFaceGeometry max=VoiceReviewFaceGeometry.expand(base,214,350,28,25,8,1f);
+    if(!(half.width>base.width && half.height>base.height && max.width>half.width && max.height>half.height))throw new AssertionError("growth");
+    near(max.width,214);near(max.left+max.width/2,base.left+base.width/2);near(max.top,base.top);
+    if(max.top+max.height>350-28 || max.top+max.height+8+25>350)throw new AssertionError("bounds");
+    VoiceReviewFaceGeometry cramped=VoiceReviewFaceGeometry.expand(base,214,base.top+20,28,25,8,1);
+    near(cramped.height,0);
+    System.out.println("Round starting frame expands with controls and mouth remains inside readable bounds");
   }
 }
