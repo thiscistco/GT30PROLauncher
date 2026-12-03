@@ -14,7 +14,7 @@ assert controller.count('setImageResource(R.drawable.ic_voice_review_eye)')==2
 assert 'no.setContentDescription("Batalkan dan selesaikan suara")' in controller
 assert 'yes.setContentDescription("Setujui dan selesaikan suara")' in controller
 assert 'no.setOnClickListener(v -> stop(a))' in controller and 'yes.setOnClickListener(v -> approve(a))' in controller
-assert '0xFF9A5151' in controller and '0xFF466D51' in controller
+assert '0xFF803C40' in controller and '0xFF355D40' in controller and '0xFFA85E62' in controller and '0xFF64956D' in controller
 preview=(r/'preview/index.html').read_text()
 assert 'assets/voice-review-eye.svg' in preview and 'aria-label="Batalkan dan selesaikan suara"' in preview and 'aria-label="Setujui dan selesaikan suara"' in preview
 print('Matching centered eye artwork, distinct action colors, labels and original actions OK')
@@ -38,5 +38,5 @@ assert 'removeCallbacks(nextBlink)' in eye and 'canvas.scale(1f,eyeScaleY' in ey
 assert 'setIdleBlinkEnabled(show && animate)' in controller
 assert 'prefers-reduced-motion: no-preference' in preview and 'voice-eye-blink' in preview
 
-assert 'dark?0xFF804549:0xFF713B3E' in track
-assert 'background:#713b3e' in preview and 'background:#804549' in preview
+assert 'density*.4f,dark,null,0xFF000000' in track
+assert preview.count('background:#000000;box-shadow:inset')==2
