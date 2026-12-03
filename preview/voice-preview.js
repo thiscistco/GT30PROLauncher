@@ -97,7 +97,7 @@
     if(!window.isSecureContext || !Recognition){status.textContent='Pengenalan suara tidak tersedia: gunakan browser yang mendukung di koneksi aman (HTTPS). Anda dapat mengetik teks untuk simulasi.';return;}
     var current=++session, r;
     try {r=new Recognition(); recognition=r; r.lang='id-ID'; r.continuous=true; r.interimResults=true; listening=true;
-      r.onresult=function(event){if(!active || current!==session)return; var partial='';for(var i=event.resultIndex;i<event.results.length;i++){var result=event.results[i];if(result.isFinal){var segment=result[0].transcript.trim();finalText+=(finalText?' ':'')+segment;if(triggerSession){var activated=triggerSession.accept(segment,performance.now());if(activated)status.textContent=activated==='chat'?'Chatbot belum tersedia.':(activated==='command'?'Mode perintah':'Mode dikte')+' aktif. Ucapkan isi lalu tekan centang.';}}else partial+=result[0].transcript;}partialText=partial;box.value=[finalText,partialText].filter(Boolean).join(' ');resizeText();};
+      r.onresult=function(event){if(!active || current!==session)return; var partial='';for(var i=event.resultIndex;i<event.results.length;i++){var result=event.results[i];if(result.isFinal){var segment=result[0].transcript.trim();finalText+=(finalText?' ':'')+segment;if(triggerSession){var activated=triggerSession.accept(segment,performance.now());if(activated)status.textContent=activated==='chat'?'Chat lokal belum tersedia di preview.':(activated==='command'?'Mode perintah':'Mode dikte')+' aktif. Ucapkan isi lalu tekan centang.';}}else partial+=result[0].transcript;}partialText=partial;box.value=[finalText,partialText].filter(Boolean).join(' ');resizeText();};
       r.onerror=function(event){if(current!==session)return;listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
       r.onend=function(){if(current!==session)return;listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
       r.start();
@@ -174,7 +174,7 @@
       // Typed preview text is evaluated afresh; recognition results use their actual segments.
       var selected=triggerSession;if(text!==finalText.trim()){selected=window.previewVoiceTriggers.session(window.previewVoiceTriggers.load());selected.accept(text,performance.now());}
       var triggerMode=selected.mode(),triggerContent=selected.content();
-      if(triggerMode==='chat'){status.textContent='Chatbot lokal belum tersedia.';return;}
+      if(triggerMode==='chat'){status.textContent='Chat lokal belum tersedia di preview.';return;}
       if(!triggerMode || !triggerContent){status.textContent='Ucapkan kata pemicu dan isinya, lalu tekan centang.';return;}
       text=(triggerMode==='command'?'yo ':'ketik ')+triggerContent;
     }

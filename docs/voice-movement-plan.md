@@ -58,8 +58,8 @@ aksesibilitas dan fungsi masing-masing tetap ada. Pada dikte, mulut melebar dan
 bertambah tinggi mengikuti panjang teks (maksimum 160 karakter); lebarnya
 dibatasi bingkai mata, dan tepi bawah dibatasi 5 mm model di atas sisi bawah
 bingkai panel serta ruang setidaknya satu baris teks. Perintah belum memakai
-reaksi ini. Geometri bisa dipakai untuk respons chatbot nanti, tetapi runtime
-chat dan respons chatbot belum tersedia.
+reaksi ini. Chatbot lokal percobaan kini membuka layar terpisah; jawaban belum
+tersambung ke animasi mulut panel suara.
 Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
 bergerak mendatar ke kiri tanpa naik, sementara bingkai dekoratif melebar
 mengikuti kedua tombol. Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke

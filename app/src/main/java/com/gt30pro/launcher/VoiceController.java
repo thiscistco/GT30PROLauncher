@@ -407,6 +407,12 @@ final class VoiceController {
         if(reviewStartedInDialog) return d!=null && d==dialog.get() && d.isShowing() && d.getWindow()!=null && d.getWindow().getDecorView().hasWindowFocus();
         return a.getWindow().getDecorView().hasWindowFocus();
     }
+    static boolean openLocalChat(Context c,String prompt) {
+        BottomSwipeActivity owner=reviewOwner.get();
+        if(owner==null || prompt==null || prompt.trim().isEmpty() || !reviewValid(c))return false;
+        try {owner.startActivity(new Intent(owner,LocalChatActivity.class).putExtra(LocalChatActivity.EXTRA_PROMPT,prompt));return true;}
+        catch(RuntimeException e){return false;}
+    }
     private static void approve(BottomSwipeActivity a) {
         if(VoiceService.mode!=VoiceCommands.COMBINED || !reviewValid(a)) { stop(a); return; }
         try { a.startService(new Intent(a,VoiceService.class).setAction(VoiceService.ACTION_APPROVE)); }

@@ -22,6 +22,7 @@
     </queries>
 
     <application
+        android:extractNativeLibs="true"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -52,6 +53,7 @@
             android:exported="false" />
 
         <activity android:name=".LauncherSettingsActivity" android:exported="false" />
+        <activity android:name=".LocalChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".FarmEditorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
         <activity android:name=".NotesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 

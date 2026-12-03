@@ -24,19 +24,19 @@ final class ModelDownload {
     private static volatile String message="";
     private static int valid(int index){return index>=0 && index<MODELS.length?index:0;}
     private static File folder(Context c) {return new File(c.getFilesDir(),"ai");}
-    private static File model(Context c,int index) {return new File(folder(c),MODELS[valid(index)].file);}
+    static File model(Context c,int index) {return new File(folder(c),MODELS[valid(index)].file);}
     static boolean available(Context c,int index) {Model m=MODELS[valid(index)];return model(c,index).isFile() && model(c,index).length()==m.bytes;}
     static boolean active() {return active;}
     static String status(Context c,int index) {
         index=valid(index);
         if(active && activeIndex==index)return "Mengunduh: "+(received*100/MODELS[index].bytes)+"% · biarkan aplikasi terbuka";
         if(messageIndex==index && !message.isEmpty())return message;
-        return available(c,index)?"Model tersimpan. Runtime AI belum tersedia.":"Model belum diunduh. Runtime AI belum tersedia.";
+        return available(c,index)?"Model tersimpan. Akan diverifikasi ulang sebelum dipakai.":"Model belum diunduh.";
     }
     static synchronized boolean start(Context context,int index) {
         Context app=context.getApplicationContext();final int id=valid(index);Model m=MODELS[id];
         if(active) {messageIndex=id;message="Unduhan lain masih berjalan.";return false;}
-        if(available(app,id)) {messageIndex=id;message="Model sudah tersimpan. Runtime AI belum tersedia.";return false;}
+        if(available(app,id)) {messageIndex=id;message="Model sudah tersimpan. Akan diverifikasi ulang sebelum dipakai.";return false;}
         File dir=folder(app),stale=new File(dir,m.file+".part");
         // Remove interrupted partial downloads from the old single-model implementation.
         File legacy=new File(dir,"qwen.part");
@@ -48,7 +48,7 @@ final class ModelDownload {
     }
     static void cancel() {cancel=true;}
     static synchronized boolean delete(Context context,int index) {
-        int id=valid(index);if(active)return false;File file=model(context,id);boolean ok=!file.exists() || file.delete();
+        int id=valid(index);if(active || LocalChatRuntime.isBusy())return false;File file=model(context,id);boolean ok=!file.exists() || file.delete();
         messageIndex=id;message=ok?"Model dihapus.":"Model tidak dapat dihapus.";return ok;
     }
     private static HttpURLConnection connect(URL initial) throws Exception {
@@ -75,7 +75,7 @@ final class ModelDownload {
             if(cancel)throw new InterruptedException();
             if(!ModelIntegrity.matches(m.bytes,received,m.sha,digest.digest()))throw new java.io.IOException("verifikasi SHA-256 gagal");
             if(!temp.renameTo(model(app,index)))throw new java.io.IOException("model tidak dapat disimpan");
-            message="Unduhan terverifikasi. Runtime AI belum tersedia.";
+            message="Unduhan terverifikasi.";
         } catch(Exception e) {message=cancel?"Unduhan dibatalkan.":"Unduhan gagal: "+(e.getMessage()==null?"coba lagi":e.getMessage());}
         finally {if(c!=null)c.disconnect();if(temp.exists())temp.delete();messageIndex=index;activeIndex=-1;active=false;}
     }

@@ -1511,10 +1511,11 @@
                   <label><input type="checkbox" id="settingsVoiceTrigger"> Gunakan kata pemicu</label>
                   <label class="settings-trigger-row" for="settingsTriggerCommand"><span>Pemicu perintah </span><input id="settingsTriggerCommand" maxlength="48" type="text"></label>
                   <label class="settings-trigger-row" for="settingsTriggerTyping"><span>Pemicu dikte </span><input id="settingsTriggerTyping" maxlength="48" type="text"></label>
-                  <label class="settings-trigger-row" for="settingsTriggerChat"><span>Pemicu chatbot (belum tersedia) </span><input id="settingsTriggerChat" maxlength="48" type="text"></label>
+                  <label class="settings-trigger-row" for="settingsTriggerChat"><span>Pemicu chatbot lokal </span><input id="settingsTriggerChat" maxlength="48" type="text"></label>
                   <button type="button" id="settingsTriggerSave">Simpan kata pemicu</button><p id="settingsTriggerInfo" role="status"></p>
-                  <p>Selalu mendengarkan dengan kata pemicu, chatbot lokal, dikte lintas aplikasi, dan personalisasi suara belum tersedia.</p>
-                  <h3>Model AI lokal</h3><p>Runtime AI belum tersedia. Preview tidak mengunduh model.</p>
+                  <p>Selalu mendengarkan, dikte lintas aplikasi, dan personalisasi suara belum tersedia. Chat Android bersifat percobaan; preview tidak menjalankan model.</p>
+                  <h3>Model AI lokal</h3><p>Runtime CPU arm64 tersedia secara percobaan di Android. Preview tidak mengunduh atau menjalankan model.</p>
+                  <button type="button" disabled aria-label="Buka chat lokal: hanya tersedia di Android" title="Chat lokal tidak berjalan di preview">Buka chat lokal</button>
                   <p>Di Android: Qwen3 0.6B Q8 · 639 MB atau Qwen3 4B Q4 · 2,5 GB.</p>
                   <p>Model besar perlu ruang dan RAM lebih banyak; performa di perangkat belum diuji.</p>
                 </div>
@@ -2599,8 +2600,8 @@
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
-<script src="voice-triggers.js?v=1"></script>
-<script src="voice-preview.js?v=29"></script>
+<script src="voice-triggers.js?v=2"></script>
+<script src="voice-preview.js?v=30"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

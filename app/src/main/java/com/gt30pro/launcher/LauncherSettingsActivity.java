@@ -67,7 +67,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         text("Mode mulai langsung tetap memakai yo dan ketik; dikte hanya di kolom launcher.");
         text("Pengenalan khusus suara Anda belum tersedia. Siapa pun dapat memicu suara; audio mungkin dikirim ke layanan Android.");
         triggerControls();
-        text("Selalu mendengarkan dengan kata pemicu dan chatbot lokal belum tersedia.");
+        text("Selalu mendengarkan dengan kata pemicu belum tersedia. Chat lokal tersedia sebagai fitur percobaan.");
         button("Setelan pengenalan suara Android",() -> open(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
         button("Mulai voice command",() -> VoiceController.start(this,VoiceCommands.COMMAND));
         button("Mulai voice typing",() -> VoiceController.start(this,VoiceCommands.TYPING));
@@ -76,11 +76,12 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         text("Jawaban suara terbatas pada ringkasan acara kalender. Suara offline diatur di Android.");
         button("Setelan text-to-speech Android",() -> open(new Intent("com.android.settings.TTS_SETTINGS")));
         section("Model AI lokal");
-        text("Model lokal belum bisa digunakan: runtime chatbot belum tersedia.");
+        text("Chat lokal memakai CPU dan model terverifikasi; memori, kecepatan dan kompatibilitas belum diuji pada perangkat ini.");
         selectedModel=Math.max(0,Math.min(ModelDownload.MODELS.length-1,getPreferences(MODE_PRIVATE).getInt("model_choice",0)));
         modelChoice=new TextView(this);modelChoice.setTypeface(font,Typeface.BOLD);modelChoice.setTextColor(ui.ink);content.addView(modelChoice);
         modelStatus=new TextView(this);modelStatus.setTextColor(ui.muted);modelStatus.setTypeface(font);modelStatus.setTextSize(14);content.addView(modelStatus);
         refreshModelChoice();
+        button("Buka chat lokal",() -> open(new Intent(this,LocalChatActivity.class)));
         button("Pilih model",() -> {
             String[] names=new String[ModelDownload.MODELS.length];for(int i=0;i<names.length;i++)names[i]=ModelDownload.MODELS[i].name;
             ui.dialog(this).setTitle("Pilih model AI").setSingleChoiceItems(names,selectedModel,(d,i) -> {
@@ -89,12 +90,12 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         });
         button("Unduh model AI",() -> {final int index=selectedModel;ModelDownload.Model m=ModelDownload.MODELS[index];
             ui.dialog(this).setTitle("Unduh "+m.name+"?")
-                .setMessage("Perlu internet dan ruang kosong tambahan. Server menerima alamat IP Anda. Biarkan aplikasi terbuka. Model belum dapat dipakai tanpa runtime AI; performa belum diuji pada perangkat ini.")
+                .setMessage("Perlu internet dan ruang kosong tambahan. Server menerima alamat IP Anda. Biarkan aplikasi terbuka. Runtime chat lokal bersifat percobaan; performa belum diuji pada perangkat ini.")
                 .setNegativeButton("Batal",null).setPositiveButton("Unduh",(d,w) -> { ModelDownload.start(this,index);refreshModelChoice(); }).show();
         });
         button("Batalkan unduhan model",() -> { ModelDownload.cancel();refreshModelChoice(); });
         button("Hapus model AI",() -> {final int index=selectedModel;ui.dialog(this).setMessage("Hapus "+ModelDownload.MODELS[index].name+"?")
-            .setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w) -> { if(!ModelDownload.delete(this,index)) Toast.makeText(this,"Batalkan unduhan terlebih dahulu.",Toast.LENGTH_LONG).show();refreshModelChoice(); }).show();});
+            .setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w) -> { if(!ModelDownload.delete(this,index)) Toast.makeText(this,"Tunggu unduhan atau chat lokal selesai.",Toast.LENGTH_LONG).show();refreshModelChoice(); }).show();});
     }
     private void refreshModelChoice() {
         if(modelChoice!=null)modelChoice.setText(ModelDownload.MODELS[selectedModel].name);
@@ -142,7 +143,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             android.content.SharedPreferences p=VoiceTriggerPreferences.get(this);
             LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),0,dp(20),0);
             String[] keys={VoiceTriggerPreferences.COMMAND,VoiceTriggerPreferences.TYPING,VoiceTriggerPreferences.CHAT};
-            String[] defaults={"yo","ketik","robot"},labels={"Perintah", "Dikte", "Chatbot (belum tersedia)"};
+            String[] defaults={"yo","ketik","robot"},labels={"Perintah", "Dikte", "Chatbot lokal"};
             android.widget.EditText[] edits=new android.widget.EditText[3];
             for(int i=0;i<edits.length;i++) {
                 LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -152,7 +153,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
                 row.addView(e,new LinearLayout.LayoutParams(0,android.view.ViewGroup.LayoutParams.WRAP_CONTENT,1));
                 fields.addView(row,new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT,android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
             }
-            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Gunakan kata berbeda; chatbot belum tersedia.").setView(fields).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
+            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Gunakan kata berbeda; chat lokal membutuhkan model terverifikasi.").setView(fields).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
             d.setOnShowListener(ignored -> d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String a=edits[0].getText().toString(),b=edits[1].getText().toString(),c=edits[2].getText().toString();
                 try {new VoiceTriggerSession(a,b,c,30000);} catch(IllegalArgumentException bad) {Toast.makeText(this,bad.getMessage(),Toast.LENGTH_LONG).show();return;}

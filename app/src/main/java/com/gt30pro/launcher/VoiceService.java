@@ -154,7 +154,7 @@ public final class VoiceService extends Service {
                                 int activated=triggerReview.finish(finalSegment,android.os.SystemClock.elapsedRealtime());
                                 if(activated==VoiceTriggerSession.COMMAND) toastReview("Mode perintah aktif. Ucapkan perintah, lalu setujui.");
                                 else if(activated==VoiceTriggerSession.TYPING) toastReview("Mode dikte aktif. Ucapkan teks, lalu setujui.");
-                                else if(activated==VoiceTriggerSession.CHAT) toastReview("Chatbot belum tersedia.");
+                                else if(activated==VoiceTriggerSession.CHAT) toastReview("Mode chat lokal aktif. Ucapkan pertanyaan, lalu setujui.");
                             }
                         }
                         else if(review.hasPartial()) { review.discardPartial(); showReviewTranscript();
@@ -201,7 +201,11 @@ public final class VoiceService extends Service {
         if(VoiceController.implicitTypingState(this,mode)<0) { toastReview("Kolom teks tidak lagi aktif. Coba lagi."); stopSelf(); return; }
         if(VoiceController.implicitTypingState(this,mode)==0 && triggerReview!=null) {
             int selected=triggerReview.mode(); String content=triggerReview.approved();
-            if(selected==VoiceTriggerSession.CHAT) { toastReview("Chatbot lokal belum tersedia.");stopSelf();return; }
+            if(selected==VoiceTriggerSession.CHAT) {
+                if(content==null || content.trim().isEmpty())toastReview("Ucapkan pertanyaan, lalu setujui.");
+                else if(!VoiceController.openLocalChat(this,content))toastReview("Chat lokal tidak dapat dibuka.");
+                stopSelf();return;
+            }
             if(selected==VoiceTriggerSession.NONE) { toastReview("Ucapkan kata pemicu perintah atau dikte terlebih dahulu.");stopSelf();return; }
             if(content==null || content.isEmpty()) { toastReview("Ucapkan isi setelah kata pemicu, lalu setujui.");stopSelf();return; }
             // Reuse the existing allowlisted command/dictation paths after approval.

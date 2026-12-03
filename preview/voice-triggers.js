@@ -20,5 +20,5 @@
  if(!enabled || fields.some(function(x){return !x;}) || !saveButton || !info)return;
  var c=load();enabled.checked=c.enabled;fields[0].value=c.command;fields[1].value=c.typing;fields[2].value=c.chat;
  enabled.addEventListener('change',function(){try{var current=load();current.enabled=enabled.checked;save(current);info.textContent='Pilihan disimpan di browser.';}catch(e){enabled.checked=!enabled.checked;info.textContent='Pilihan tidak dapat disimpan.';}});
- saveButton.addEventListener('click',function(){try{save({enabled:enabled.checked,command:fields[0].value,typing:fields[1].value,chat:fields[2].value});info.textContent='Kata pemicu disimpan di browser. Chatbot belum tersedia.';}catch(e){info.textContent=e.message;}});
+ saveButton.addEventListener('click',function(){try{save({enabled:enabled.checked,command:fields[0].value,typing:fields[1].value,chat:fields[2].value});info.textContent='Kata pemicu disimpan di browser. Chat lokal belum tersedia di preview.';}catch(e){info.textContent=e.message;}});
 })();
