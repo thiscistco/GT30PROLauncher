@@ -344,8 +344,7 @@
   .screen #voiceCancel { color:#9a5151; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) #voiceApprove { color:#9bcda8; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) #voiceCancel { color:#e7a5a5; }
-  .voice-review-save { mask-image:url('assets/voice-review-save.svg'); -webkit-mask-image:url('assets/voice-review-save.svg'); }
-  .voice-review-cancel { mask-image:url('assets/voice-review-cancel.svg'); -webkit-mask-image:url('assets/voice-review-cancel.svg'); }
+  .voice-review-save, .voice-review-cancel { mask-image:url('assets/voice-review-eye.svg'); -webkit-mask-image:url('assets/voice-review-eye.svg'); }
   .voice-preview-note { max-width:70.9mm; color:#c3cad4; font:600 11px/1.4 'Doto',monospace; text-align:center; }
   .super-weather { width: 100%; height: auto; }
   .super-weather svg { width:50%; height:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
@@ -1218,8 +1217,6 @@
   .voice-shared-icon { display:none; }
   .screen .voice-standard-icon { display:none; }
   .screen .voice-shared-icon { display:block; }
-  .screen.shared-voice-open .voice-review-save { mask-image:url('assets/voice-review-save-rounded.svg'); -webkit-mask-image:url('assets/voice-review-save-rounded.svg'); }
-  .screen.shared-voice-open .voice-review-cancel { mask-image:url('assets/voice-review-cancel-rounded.svg'); -webkit-mask-image:url('assets/voice-review-cancel-rounded.svg'); }
   .screen.shared-voice-open .voice-review-text { min-height:0; border-radius:calc(38px * var(--voice-scale,1)); padding:25px 50px 25px 12px; text-align:center; font:700 calc(18px * var(--voice-scale, 1))/1.45 Nunito,sans-serif; }
   /* The raised controls have no separate recessed underlay. */
   .screen.shared-voice-open .voice-review { box-shadow:none; background:transparent; }
@@ -1433,8 +1430,8 @@
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <div id="voiceReviewFrame" class="voice-review-frame" aria-hidden="true"></div>
-                <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
-                <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
+                <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara" title="Batalkan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
+                <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara" title="Setujui suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
               </div>
               <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img class="voice-standard-icon" src="assets/voice-command.svg?v=3" alt=""><img class="voice-shared-icon" src="assets/voice-rounded.svg" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>

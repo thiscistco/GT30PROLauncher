@@ -45,7 +45,9 @@ menyesuaikan posisi tombol suara.
 Tombol suara memakai bingkai bulat bergaya switch Super App / App Drawer sebagai hiasan,
 sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
-Panel review hanya menampilkan silang dan centang. Silang tetap cembung.
+Panel review hanya menampilkan dua tombol berbentuk mata bulat. Tombol kiri
+merah membatalkan, tombol kanan hijau menyetujui; label aksesibilitas tetap
+menjelaskan fungsi masing-masing. Kedua pelat tetap cembung.
 Keduanya mula-mula bertumpuk di tombol suara; silang bergerak mendatar ke kiri
 tanpa naik sambil bingkai melebar. Setelah sampai di kiri, panel teks dan
 kedua tombol naik bersama. Pada tepi kiri

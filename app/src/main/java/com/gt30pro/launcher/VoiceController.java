@@ -437,13 +437,13 @@ final class VoiceController {
         LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.HORIZONTAL);panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);panel.setClipChildren(false);panel.setClipToPadding(false); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        ImageButton no=new ImageButton(a); no.setTag("voice_review_no"); no.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_cancel_rounded : R.drawable.ic_voice_review_cancel); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
+        ImageButton no=new ImageButton(a); no.setTag("voice_review_no"); no.setImageResource(R.drawable.ic_voice_review_eye); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
         no.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(no,ui);
-        no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
+        no.setContentDescription("Batalkan dan selesaikan suara"); no.setTooltipText("Batalkan suara"); no.setOnClickListener(v -> stop(a));
         panel.addView(no,new LinearLayout.LayoutParams(size,size));
-        ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_save_rounded : R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
+        ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(R.drawable.ic_voice_review_eye); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
-        yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
+        yes.setContentDescription("Setujui dan selesaikan suara"); yes.setTooltipText("Setujui suara"); yes.setOnClickListener(v -> approve(a));
         LinearLayout.LayoutParams last=new LinearLayout.LayoutParams(size,size); last.leftMargin=gap; panel.addView(yes,last);
         panel.setVisibility(View.GONE); reviewPanels.put(panel,new WeakReference<>(anchor)); return panel;
     }

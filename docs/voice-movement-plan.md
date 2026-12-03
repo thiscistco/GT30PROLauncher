@@ -46,7 +46,9 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 
 ## Panel review mendatar
 
-Kontrol review kini hanya **silang dan centang** dari kiri ke kanan.
+Kontrol review hanya dua tombol dari kiri ke kanan: **batal dan setuju**.
+Keduanya memakai ikon lingkaran seperti mata robot; merah untuk batal dan
+hijau untuk setuju. Label aksesibilitas dan fungsi masing-masing tetap ada.
 Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
 bergerak mendatar ke kiri tanpa naik, sementara bingkai dekoratif melebar
 mengikuti kedua tombol. Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""All shipped launcher-owned vector artwork uses the same square dot grid."""
+"""Check icon conventions including the explicit round voice-eye exception."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import re
@@ -9,6 +9,9 @@ root=Path(__file__).resolve().parents[1]
 ns='{http://schemas.android.com/apk/res/android}'
 for icon in (root/'app/src/main/res/drawable').glob('ic_*.xml'):
     vector=ET.parse(icon).getroot()
+    if icon.name=='ic_voice_review_eye.xml':
+        assert vector.get(ns+'viewportWidth')=='24' and vector.find('path').get(ns+'pathData')=='M7,12 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z'
+        continue
     if icon.name in ('ic_voice_review_save_rounded.xml','ic_voice_review_cancel_rounded.xml'):
         assert vector.get(ns+'viewportWidth')=='24' and vector.get(ns+'viewportHeight')=='24'
         assert all(p.get(ns+'strokeLineCap')=='round' for p in vector.findall('path'))
@@ -19,6 +22,9 @@ for icon in (root/'app/src/main/res/drawable').glob('ic_*.xml'):
     assert all(p.get(ns+'strokeColor') is None for p in paths),icon
 for icon in (root/'preview/assets').glob('*.svg'):
     svg=ET.parse(icon).getroot()
+    if icon.name=='voice-review-eye.svg':
+        assert svg.get('viewBox')=='0 0 24 24' and len(svg)==1 and svg[0].get('r')=='5'
+        continue
     if icon.name in ('voice-rounded.svg','voice-review-save-rounded.svg','voice-review-cancel-rounded.svg'):
         assert svg.get('stroke-linecap')=='round' and svg.get('fill')=='none'
         continue
@@ -35,4 +41,4 @@ for folder,size in [('mipmap-xxxhdpi',192),('mipmap-xxhdpi',144)]:
         if size!=192: expected=expected.resize((size,size),Image.Resampling.LANCZOS)
         actual=Image.open(root/'app/src/main/res'/folder/(name+'.png')).convert('RGBA')
         assert actual.size==(size,size) and not ImageChops.difference(actual,expected).getbbox(),name
-print('Dot-matrix icons retained outside shared pages; rounded shared voice icons, matching game shortcut, notification icons and launcher identity OK')
+print('Dot-matrix icons retained outside shared pages; round voice eyes and shared icons, game shortcut, notification icons and launcher identity OK')
