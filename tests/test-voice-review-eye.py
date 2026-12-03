@@ -5,10 +5,10 @@ r=Path(__file__).resolve().parents[1]
 ns='{http://schemas.android.com/apk/res/android}'
 v=ET.parse(r/'app/src/main/res/drawable/ic_voice_review_eye.xml').getroot()
 assert v.get(ns+'viewportWidth')=='24' and v.get(ns+'viewportHeight')=='24'
-assert v.find('path').get(ns+'pathData')=='M5,12 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 z'
+assert v.find('path').get(ns+'pathData')=='M3.5,12 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0 z'
 svg=ET.parse(r/'preview/assets/voice-review-eye.svg').getroot()
 assert svg.get('viewBox')=='0 0 24 24' and len(svg)==1
-assert svg[0].tag.endswith('circle') and (svg[0].get('cx'),svg[0].get('cy'),svg[0].get('r'))==('12','12','7')
+assert svg[0].tag.endswith('circle') and (svg[0].get('cx'),svg[0].get('cy'),svg[0].get('r'))==('12','12','8.5')
 controller=(r/'app/src/main/java/com/gt30pro/launcher/VoiceController.java').read_text()
 assert controller.count('setImageResource(R.drawable.ic_voice_review_eye)')==2
 assert 'no.setContentDescription("Batalkan dan selesaikan suara")' in controller
@@ -27,7 +27,13 @@ js=(r/'preview/voice-preview.js').read_text()
 assert 'face.animate(' in js and 'mouthReserve=size*.89' in js
 assert 'VoiceReviewFaceGeometry.reserve(size)' in controller
 
-assert 'voice-mouth-base' in preview and 'voice-mouth-smile' in preview
+assert 'voice-mouth-smile' in preview and 'VoiceToggleDrawable.drawTrack(canvas,new RectF(x,y,x+w,y+h)' in track
 assert 'voice-mouth-tongue' not in preview and 'mouthTongue' not in track
 assert 'M15 15 C24 21 76 21 85 15' in preview
 assert 'smile.moveTo(15,15);smile.cubicTo(24,21,76,21,85,15)' in track
+
+eye=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewEyeButton.java').read_text()
+assert 'ValueAnimator.areAnimatorsEnabled()' in eye and 'onDetachedFromWindow' in eye
+assert 'removeCallbacks(nextBlink)' in eye and 'canvas.scale(1f,eyeScaleY' in eye
+assert 'setIdleBlinkEnabled(show && animate)' in controller
+assert 'prefers-reduced-motion: no-preference' in preview and 'voice-eye-blink' in preview

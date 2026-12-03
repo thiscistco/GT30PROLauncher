@@ -437,11 +437,11 @@ final class VoiceController {
         LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.HORIZONTAL);panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);panel.setClipChildren(false);panel.setClipToPadding(false); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        ImageButton no=new ImageButton(a); no.setTag("voice_review_no"); no.setImageResource(R.drawable.ic_voice_review_eye); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
+        VoiceReviewEyeButton no=new VoiceReviewEyeButton(a); no.setTag("voice_review_no"); no.setImageResource(R.drawable.ic_voice_review_eye); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
         no.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(no,ui);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setTooltipText("Batalkan suara"); no.setOnClickListener(v -> stop(a));
         panel.addView(no,new LinearLayout.LayoutParams(size,size));
-        ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(R.drawable.ic_voice_review_eye); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
+        VoiceReviewEyeButton yes=new VoiceReviewEyeButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(R.drawable.ic_voice_review_eye); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setTooltipText("Setujui suara"); yes.setOnClickListener(v -> approve(a));
         LinearLayout.LayoutParams last=new LinearLayout.LayoutParams(size,size); last.leftMargin=gap; panel.addView(yes,last);
@@ -475,6 +475,8 @@ final class VoiceController {
         final int generation=panelGenerations.containsKey(panel)?panelGenerations.get(panel)+1:1;panelGenerations.put(panel,generation);
         float from=panelProgress.containsKey(panel)?panelProgress.get(panel):(show?0f:1f);
         View yes=panel.findViewWithTag("voice_review_yes"),no=panel.findViewWithTag("voice_review_no");
+        for(View eye:new View[]{no,yes})if(eye instanceof VoiceReviewEyeButton)
+            ((VoiceReviewEyeButton)eye).setIdleBlinkEnabled(show && animate);
         if(show) {anchor.setAlpha(0f);panel.setVisibility(View.VISIBLE);panel.setAlpha(0f);
             VoiceReviewTrackView track=reviewTrack(panel);if(track!=null){track.setVisibility(View.VISIBLE);track.invalidate();}
             if(animate && yes!=null){yes.setEnabled(false);yes.setClickable(false);}

@@ -50,8 +50,10 @@ Kontrol review hanya dua tombol dari kiri ke kanan: **batal dan setuju**.
 Keduanya memakai ikon lingkaran seperti mata robot; merah untuk batal dan
 hijau untuk setuju. Bingkai panel teks menjadi kepala, dan mulut senyum lebar
 dekoratif berada di bawah switch mata, bukan di antara tombol. Mulut mengikuti
-pembukaan panel teks dan tidak bisa diklik; warna mengikuti tema aplikasi.
-Label aksesibilitas dan fungsi masing-masing tetap ada.
+pembukaan panel teks dan tidak bisa diklik; bingkainya mengikuti gaya switch
+dan warna aplikasi. Mata berkedip saat diam tanpa mengubah tombol atau area
+sentuh, dan kedipan dinonaktifkan saat animasi sistem dikurangi. Label
+aksesibilitas dan fungsi masing-masing tetap ada.
 Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
 bergerak mendatar ke kiri tanpa naik, sementara bingkai dekoratif melebar
 mengikuti kedua tombol. Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke
