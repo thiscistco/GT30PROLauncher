@@ -18,9 +18,9 @@ try {
   for(const s of [g.a,g.b,g.c,g.d,g.e]){let inset=Math.min(1.5,s.no.width*.08); // zoom is 50%, so 3 CSS pixels become 1.5
    near(s.frame.left,Math.min(s.no.left,s.yes.left)+inset,1);near(s.frame.right,Math.max(s.no.right,s.yes.right)-inset,1);near(s.frame.top,s.no.top+inset,1);near(s.frame.bottom,s.no.bottom-inset,1);
   }
-  assert(g.c.frame.width>g.a.frame.width+20);
+  assert(g.c.frame.width>g.a.frame.width+1);
   near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.yes.left);
-  near(g.e.no.left-g.e.box.left,g.e.box.right-g.e.yes.right);near(g.a.box.height,0);near(g.c.box.height,0);
+  if(edge!=='left'){near(g.b.yes.left,g.a.fab.left);near(g.c.yes.left,g.a.fab.left);near(g.e.yes.left,g.a.fab.left);}else assert(g.e.yes.left>g.a.fab.left);near(g.a.box.height,0);near(g.c.box.height,0);
   assert(g.d.box.height>0 && g.d.box.height<g.e.box.height);assert(g.d.box.top>g.e.box.top);near(g.d.box.bottom,g.e.box.bottom);
   near(g.e.no.top,g.e.yes.top);
   if(edge!=='top'){assert(g.e.panel.top<g.c.panel.top);near(g.e.yes.top-g.e.box.top,g.c.box.bottom-g.c.yes.bottom);}else near(g.e.panel.top,g.c.panel.top);

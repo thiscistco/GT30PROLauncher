@@ -27,10 +27,11 @@
     var panelWidth=2*size+3*gap,panelHeight=size+2*gap;
     var left=Math.max(0,Math.min(Math.max(0,w-panelWidth),x+anchorSize/2-(panelWidth-gap-size/2)));
     var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),y+anchorSize/2-(gap+size/2)));
-    var center=start+textWidth/2;
     var visualInset=Math.min(7,size*.18),edgeInset=Math.max(0,controlMargin-visualInset);
-    var spacing=Math.max(gap,textWidth-2*edgeInset-2*size);
-    panelWidth=2*size+spacing+2*gap;left=center-panelWidth/2;
+    left=start+edgeInset-gap;
+    var maxSpacing=Math.max(gap,textWidth-edgeInset-2*size-gap);
+    var spacing=Math.max(gap,Math.min(maxSpacing,x+anchorSize/2-(left+gap+size*1.5)));
+    panelWidth=2*size+spacing+2*gap;
     var outer=Math.max(0,edgeInset-gap);
     var bottomMargin=Math.min(margin,Math.max(0,h-panelHeight)),bottomLimit=h-bottomMargin;
     var lastTop=Math.max(0,bottomLimit-panelHeight-outer);

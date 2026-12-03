@@ -34,12 +34,14 @@ tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.
 
 Panel teks suara berjarak 2,5 mm model grid dari sisi kiri dan kanan viewport.
 Jika tombol suara berada dekat tepi bawah, jarak bingkai ke bawah viewport juga
-2,5 mm model; pada tepi lain panel tetap mengikuti tombol. Baris kontrol tetap
-simetris dalam bingkai dan dapat menyusut bila ruang tidak cukup. Di dialog,
+2,5 mm model; pada tepi lain panel tetap mengikuti tombol. Centang sejajar
+mendatar dengan tombol suara selama ruang tersedia; di tepi kiri, ia bergeser
+masuk secukupnya agar silang dan centang tidak bertumpuk. Di dialog,
 viewport yang tersedia adalah area dialog, bukan seluruh layar. Keyboard,
 inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
-Bidang tombol silang dan centang masing-masing berjarak 5 mm model dari
-tepi samping bingkai, serta 5 mm dari tepi atas saat panel terbuka.
+Bidang tombol silang berjarak 5 mm model dari sisi kiri bingkai; kedua bidang
+berjarak 5 mm dari tepi atas saat panel terbuka. Jarak centang ke sisi kanan
+menyesuaikan posisi tombol suara.
 Tombol suara memakai bingkai bulat bergaya switch Super App / App Drawer sebagai hiasan,
 sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.

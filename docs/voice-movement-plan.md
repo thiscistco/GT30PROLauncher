@@ -53,11 +53,12 @@ Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke
 atas dan kedua kontrol beserta bingkai ikut naik ke bagian atas panel; jarak mereka
 ke tepi atas mencerminkan jarak semula ke tepi bawah. Label bawaan dihapus,
 namun hasil pengenalan tetap ditampilkan. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,
-kemudian kontrol kembali ke titik awal. Ketika tombol berada di tepi kiri dan
-tidak cukup ruang, baris digeser masuk ke layar; posisi akhir centang tidak lagi
-konsentris dengan tombol awal. Jarak silang ke sisi kiri bingkai teks sama
-dengan jarak centang ke sisi kanan; ruang di tengah dibiarkan kosong. Bidang silang dan centang berjarak 5 mm model
-dari sisi samping dan sisi atas bingkai. Tombol suara memakai bingkai dekoratif
+kemudian kontrol kembali ke titik awal. Centang sejajar mendatar dengan tombol suara semula, termasuk saat keduanya
+naik. Ketika tombol berada di tepi kiri dan tidak cukup ruang, centang bergeser
+masuk secukupnya agar kedua kontrol tetap terpisah dan bisa digunakan. Jarak
+silang ke sisi kiri bingkai teks 5 mm model, sedangkan jarak centang ke sisi
+kanan menyesuaikan posisi tombol suara. Kedua bidang berjarak 5 mm model dari
+sisi atas bingkai. Tombol suara memakai bingkai dekoratif
 berbentuk bulat mengikuti tombol, sedikit lebih besar dari bidang tombol dan
 tetap di dalam area sentuh, dengan ikon di tengah saat panel
 tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon. Bingkai teks memakai jarak 2,5 mm model grid dari

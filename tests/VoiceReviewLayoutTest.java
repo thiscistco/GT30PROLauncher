@@ -18,11 +18,16 @@ public final class VoiceReviewLayoutTest {
         int visualInset=Math.round(Math.min(7*density,size*.18f));
         int leftInset=r.panelLeft+gap+visualInset-r.textLeft;
         int rightInset=r.textLeft+r.textWidth-(r.panelLeft+r.panelWidth-gap-visualInset);
-        if(Math.abs(leftInset-controlMargin)>1 || Math.abs(rightInset-controlMargin)>1)throw new AssertionError("5mm control sides: "+leftInset+"/"+rightInset+" expected "+controlMargin);
+        if(Math.abs(leftInset-controlMargin)>1 || rightInset<0)throw new AssertionError("control inset");
         int topInset=r.panelTop+gap+visualInset-r.textTop;
         int bottomInset=r.textTop+r.textHeight-(r.panelTop+ph-gap-visualInset);
         if(r.down && Math.abs(topInset-controlMargin)>1 || !r.down && Math.abs(bottomInset-controlMargin)>1)throw new AssertionError("5mm control vertical gap");
-        if(Math.abs(leftInset-rightInset)>1 || leftInset<0 || rightInset<0)throw new AssertionError("frame margins differ: "+leftInset+" / "+rightInset);
+        float desiredCenter=x+anchor/2f;
+        float minCenter=r.panelLeft+gap+size*1.5f+gap;
+        float maxCenter=r.textLeft+r.textWidth-gap-size/2f;
+        float expected=Math.max(minCenter,Math.min(maxCenter,desiredCenter));
+        float actual=r.panelLeft+gap+size+r.controlGap+size/2f;
+        if(Math.abs(actual-expected)>1.1f)throw new AssertionError("approval must follow voice center or fit safely: "+actual+" vs "+expected);
         if(r.controlGap<gap || r.panelWidth!=2*size+r.controlGap+2*gap)throw new AssertionError("unequal spacing");
         if(y==ys[0] && !r.down || y==ys[2] && r.down)throw new AssertionError("not adapted to vertical edge");
         int space=r.down?r.textTop+r.textHeight-r.panelTop-ph:r.panelTop-r.textTop;

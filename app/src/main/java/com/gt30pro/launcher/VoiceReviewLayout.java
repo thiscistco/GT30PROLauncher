@@ -12,10 +12,13 @@ final class VoiceReviewLayout {
         int margin=Math.max(0,Math.min(screenMargin,Math.max(0,(width-panelWidth)/2)));
         int desiredWidth=Math.max(0,width-2*margin),tl=margin;
         int edgeInset=Math.max(0,controlMargin-visualInset);
-        int usable=Math.max(0,desiredWidth-2*edgeInset);
-        int controlGap=Math.max(pad,usable-2*controlSize);
+        // Keep the check centered over the original voice button wherever there
+        // is room. At the far left, move it inward just enough to fit both controls.
+        int pl=tl+edgeInset-pad;
+        int maxGap=Math.max(pad,desiredWidth-edgeInset-2*controlSize-pad);
+        int desiredGap=Math.round(x+anchorSize/2f-(pl+pad+controlSize*1.5f));
+        int controlGap=Math.max(pad,Math.min(maxGap,desiredGap));
         int rowWidth=2*controlSize+controlGap+2*pad;
-        int pl=tl+(desiredWidth-rowWidth)/2;
         int pt=Math.max(0,Math.min(Math.max(0,height-panelHeight),Math.round(y+anchorSize/2f-(pad+controlSize/2f))));
         int outer=Math.max(0,edgeInset-pad);
         // Keep the frame at least the same margin above the bottom. If the
