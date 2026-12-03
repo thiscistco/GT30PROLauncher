@@ -576,7 +576,9 @@ final class VoiceController {
             int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
             int x=bp[0]-rp[0],y=bp[1]-rp[1];
             int visualInset=Math.round(Math.min(7*density,size*.18f));
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density+VoiceReviewFaceGeometry.reserve(size)),visualInset,screenMargin,controlMargin);
+            float frameInset=Math.min(3*density,size*.08f);
+            float mouthReserve=VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset);
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density+mouthReserve),visualInset,screenMargin,controlMargin);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;
@@ -594,7 +596,7 @@ final class VoiceController {
             // The controls end at the top of the revealed frame; reserve text below.
             int top=panelHeight+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)+vpad;
             if(layout.down)top=layout.panelTop-layout.textTop+panelHeight+vpad;
-            top+=Math.round(VoiceReviewFaceGeometry.reserve(size));
+            top+=Math.round(mouthReserve);
             int bottom=vpad;
             if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
             FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
@@ -630,8 +632,12 @@ final class VoiceController {
         if(slot==null || slot.getChildCount()==0)return;
         View anchor=slot.getChildAt(0);FrameLayout.LayoutParams bp=(FrameLayout.LayoutParams)anchor.getLayoutParams();
         View panel=panelForText(text);
+        float density=slot.getResources().getDisplayMetrics().density;
+        int gap=Math.max(1,Math.round(4*density*voiceScale(slot.getContext())));
+        int margin=Math.round(slot.getWidth()*(2.5f/70.66972f));
+        float inset=Math.min(3*density,bp.width*.08f);
         int content=Boolean.TRUE.equals(transcripts.get(text)) || text.getVisibility()==View.VISIBLE || (panel!=null && panel.getVisibility()==View.VISIBLE)
-            ? Math.round(120*slot.getResources().getDisplayMetrics().density+VoiceReviewFaceGeometry.reserve(bp.width)) : 0;
+            ? Math.round(120*density+VoiceReviewFaceGeometry.reserve(bp.width,margin,gap,inset)) : 0;
         ViewGroup.LayoutParams p=slot.getLayoutParams();int height=bp.height+2*bp.bottomMargin+content;
         if(p!=null && p.height!=height){p.height=height;slot.setLayoutParams(p);}
     }

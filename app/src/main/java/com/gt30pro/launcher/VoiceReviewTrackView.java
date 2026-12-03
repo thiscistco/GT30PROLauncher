@@ -3,8 +3,6 @@ package com.gt30pro.launcher;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.RectF;
-import android.graphics.Paint;
-import android.graphics.Path;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -15,7 +13,6 @@ final class VoiceReviewTrackView extends View {
     private final View no,yes;
     private final TextView text;
     private boolean dark;
-    private int mouthSmile;
     VoiceReviewTrackView(Context context,ViewGroup panel,TextView text) {
         super(context);this.panel=panel;this.text=text;
         no=panel.findViewWithTag("voice_review_no");yes=panel.findViewWithTag("voice_review_yes");
@@ -25,7 +22,7 @@ final class VoiceReviewTrackView extends View {
     }
     void refreshTheme(){
         AppUi ui=new AppUi(getContext(),true);dark=ui.dark;
-        mouthSmile=dark?0xFFE7A5A5:0xFF9A5151;invalidate();
+        invalidate();
     }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -45,17 +42,16 @@ final class VoiceReviewTrackView extends View {
         float lift=Math.min(0f,text.getTop()+(bottom-panel.getTop()-panel.getHeight())-panel.getTop());
         float finalNoX=panel.getLeft()+no.getLeft()+no.getWidth()/2f;
         float finalYesX=panel.getLeft()+yes.getLeft()+yes.getWidth()/2f;
-        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(finalNoX,finalYesX,panel.getTop()+lift+panel.getHeight(),no.getWidth());
+        float margin=Math.round(getWidth()*(2.5f/70.66972f));
+        float inset=Math.min(3*density,no.getWidth()*.08f);
+        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(finalNoX,finalYesX,panel.getTop()+lift+panel.getHeight(),no.getWidth(),margin,panel.getPaddingBottom(),inset);
         float scale=Math.max(0f,Math.min(1f,text.getScaleY()));
         float x=face.left,y=bottom+(face.top-bottom)*scale,w=face.width,h=face.height*scale;
         if(w<=0f || h<=0f)return;
         // The mouth uses the same recessed switch track and shadows as the eyes.
         VoiceToggleDrawable.drawTrack(canvas,new RectF(x,y,x+w,y+h),density,dark,null);
-        canvas.save();canvas.translate(x,y);canvas.scale(w/100f,h/32f);
-        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(mouthSmile);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3.7f);
-        p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
-        Path smile=new Path();smile.moveTo(15,15);smile.cubicTo(24,21,76,21,85,15);
-        canvas.drawPath(smile,p);canvas.restore();
+        // The former red stroke is another non-interactive switch inside it.
+        float iw=w*.68f,ih=h*.32f;
+        VoiceToggleDrawable.drawTrack(canvas,new RectF(x+(w-iw)/2f,y+(h-ih)/2f,x+(w+iw)/2f,y+(h+ih)/2f),density*.4f,dark,null);
     }
 }

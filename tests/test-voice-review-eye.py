@@ -20,17 +20,17 @@ assert 'assets/voice-review-eye.svg' in preview and 'aria-label="Batalkan dan se
 print('Matching centered eye artwork, distinct action colors, labels and original actions OK')
 
 track=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewTrackView.java').read_text()
-assert 'VoiceReviewFaceGeometry.calculate' in track and 'smile.cubicTo' in track and 'text.getScaleY()' in track
+assert 'VoiceReviewFaceGeometry.calculate' in track and 'float iw=w*.68f,ih=h*.32f' in track and 'text.getScaleY()' in track
 assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in track
-assert 'id="voiceReviewMouth"' in preview and 'aria-hidden="true" focusable="false"' in preview
+assert 'id="voiceReviewMouth"' in preview and 'class="voice-review-mouth" aria-hidden="true"' in preview
 js=(r/'preview/voice-preview.js').read_text()
-assert 'face.animate(' in js and 'mouthReserve=size*.89' in js
-assert 'VoiceReviewFaceGeometry.reserve(size)' in controller
+assert 'face.animate(' in js and 'mouthOffset=margin-gap-frameInset' in js
+assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in controller
 
-assert 'voice-mouth-smile' in preview and 'VoiceToggleDrawable.drawTrack(canvas,new RectF(x,y,x+w,y+h)' in track
+assert 'voice-mouth-inner' in preview and 'VoiceToggleDrawable.drawTrack(canvas,new RectF(x,y,x+w,y+h)' in track
 assert 'voice-mouth-tongue' not in preview and 'mouthTongue' not in track
-assert 'M15 15 C24 21 76 21 85 15' in preview
-assert 'smile.moveTo(15,15);smile.cubicTo(24,21,76,21,85,15)' in track
+assert 'voice-mouth-smile' not in preview and 'mouthSmile' not in track
+assert track.count('VoiceToggleDrawable.drawTrack(canvas,new RectF(x')==2
 
 eye=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewEyeButton.java').read_text()
 assert 'ValueAnimator.areAnimatorsEnabled()' in eye and 'onDetachedFromWindow' in eye

@@ -39,7 +39,8 @@
     top=Math.min(lastTop,Math.max(outer,top));
     panel.style.gap=spacing+'px';panel.style.width=(panelWidth-2*gap)+'px';
     panel.style.left=left+'px';panel.style.top=top+'px';panel.style.right='auto';panel.style.bottom='auto';
-    var mouthReserve=size*.89,contentHeight=120+mouthReserve;
+    var frameInset=Math.min(3,size*.08),mouthOffset=margin-gap-frameInset;
+    var mouthReserve=Math.max(0,mouthOffset+size*.60),contentHeight=120+mouthReserve;
     var above=top,below=Math.max(0,bottomLimit-top-panelHeight),down=above<contentHeight+outer && below>above;
     var available=down?below:above,content=Math.min(contentHeight,Math.max(0,available-outer));
     var textTop=down?Math.max(0,top-outer):Math.max(0,top-content-outer);
@@ -55,14 +56,13 @@
     box.style.paddingBottom='8px';
     box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
     box.style.left=start+'px';box.style.width=Math.max(1,textWidth)+'px';box.style.top=textTop+'px';box.style.height=Math.max(1,textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
-    var frameInset=Math.min(3,size*.08);
     closedFrame={left:(ax-size/2+frameInset)+'px',top:(gap+frameInset)+'px',width:(size-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
     openFrame={left:(gap+frameInset)+'px',top:(gap+frameInset)+'px',width:(2*size+spacing-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
     Object.assign(frame.style,openFrame);
     face.style.left=start+'px';face.style.top=textTop+'px';face.style.width=Math.max(1,textWidth)+'px';face.style.height=Math.max(1,textBottom-textTop)+'px';
-    var mouthWidth=(size+spacing)*.78,mouthHeight=size*.85;
+    var mouthWidth=(size+spacing)*.60,mouthHeight=size*.60;
     var mouthCenter=left+gap+size/2+(size+spacing)/2;
-    mouth.style.left=(mouthCenter-mouthWidth/2-start)+'px';mouth.style.top=(top+liftY+panelHeight+size*.04-textTop)+'px';
+    mouth.style.left=(mouthCenter-mouthWidth/2-start)+'px';mouth.style.top=(top+liftY+panelHeight+mouthOffset-textTop)+'px';
     mouth.style.width=mouthWidth+'px';mouth.style.height=mouthHeight+'px';
     closedTransforms=[0,1].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, 0px)';});
     resizeText();
