@@ -597,7 +597,9 @@ final class VoiceController {
         editor.setBackgroundColor(android.graphics.Color.TRANSPARENT);editor.setTextSize(18*voiceScale(a));
         editor.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         editor.setIncludeFontPadding(false);
-        editor.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
+        editor.setGravity(android.view.Gravity.TOP|android.view.Gravity.START);
+        editor.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);
+        editor.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
         editor.setPadding(0,0,0,0);
         editor.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         editor.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));

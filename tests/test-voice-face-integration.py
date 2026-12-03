@@ -14,6 +14,9 @@ assert 'onPause(){speechGeneration++;if(replies!=null)replies.cancel()' in chat
 assert 'speechHandler.removeCallbacksAndMessages(null)' in chat and 'if(job!=null)job.cancel();if(replies!=null)replies.close()' in chat
 assert 'manualChatEditing && outputOwner.get()==a)approveChatEditor(a)' in controller
 assert 'manualEditor.get()' in controller and 'VoiceReviewBuffer.LIMIT' in controller
+assert 'editor.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD)' in controller
+assert 'editor.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY)' in controller
+assert 'editor.setGravity(android.view.Gravity.TOP|android.view.Gravity.START)' in controller
 assert 'targetSnapshot.contentEquals(target.getText())' in controller
 assert 'reviewHadUnsupportedTarget' in controller and 'TYPE_TEXT_VARIATION_PASSWORD' in controller
 assert 'VoiceService.ACTION_EDIT' in controller and 'SOFT_INPUT_ADJUST_RESIZE' in controller

@@ -13,8 +13,9 @@ Mulut memanjang sesuai teks dikte, input, dan jawaban chat, dibatasi selebar
 bingkai mata serta 5 mm model dari dasar panel teks. Pada layar kecil atau saat
 keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
 jaminan. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
-tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Bila
-teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis bibir;
+tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Teks
+yang diketik diratakan kiri-kanan (justify); baris terakhir paragraf tetap rata
+awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis bibir;
 bingkai luar mengikuti bentuknya sebagai satu grup. Keduanya berjangkar di atas
 saat mulut menguap dan membesar ke bawah, tetap dalam batas panel. Gerak menguap idle dan bentuk A, O, E, L/N, W/R, T/S, U/Q, M/B/P,
 F/V dihitung dari karakter dan callback rentang TTS bila tersedia; ini **bukan
