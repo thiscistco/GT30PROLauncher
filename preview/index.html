@@ -1271,6 +1271,17 @@
   .system-panel-preview[data-settings-theme] .preview-settings label { display:block; padding:2mm; border-radius:2mm; background:var(--app-control); }
   .system-panel-preview[data-settings-theme] .settings-theme-row button { background:var(--app-control); color:var(--app-text); }
   .system-panel-preview[data-settings-theme] .settings-theme-row button[aria-pressed="true"] { background:var(--app-selected); color:var(--app-selected-text); }
+  /* Settings buttons share the Super App raised/inset language, without red selection. */
+  .system-panel-preview[data-settings-theme] :is(> button,.settings-theme-row button) { border:0; background:var(--app-control);color:var(--app-text);box-shadow:-5px -5px 10px #ffffffb3,5px 6px 10px #00000040; }
+  .system-panel-preview[data-settings-theme="dark"] :is(> button,.settings-theme-row button) { box-shadow:-5px -5px 10px #ffffff35,5px 6px 10px #000000b3; }
+  .system-panel-preview[data-settings-theme] .settings-theme-row button:is(:active,[aria-pressed="true"]) {background:var(--app-control);color:var(--app-text);box-shadow:inset 4px 4px 9px #0d275029,inset -4px -4px 9px #ffffffb3;}
+  .system-panel-preview[data-settings-theme="dark"] .settings-theme-row button:is(:active,[aria-pressed="true"]) {box-shadow:inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466;}
+  .system-panel-preview[data-settings-theme] > button:active {box-shadow:inset 4px 4px 9px #0d275029,inset -4px -4px 9px #ffffffb3;}
+  .system-panel-preview[data-settings-theme="dark"] > button:active {box-shadow:inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466;}
+  .system-panel-preview input[type="checkbox"] {accent-color:var(--app-text);}
+  .system-panel-preview #settingsButtonSize[hidden] {display:none!important;}
+  .settings-size-row .size-icon {display:block;background:currentColor;border-radius:50%;}
+  .settings-size-row .size-icon.small {width:9px;height:9px}.settings-size-row .size-icon.medium {width:14px;height:14px}.settings-size-row .size-icon.large {width:19px;height:19px}
   /* ===== Punch-hole kamera depan 13 MP (posisi dan diameter perkiraan) ===== */
   .punch-hole {
     position: absolute;
@@ -1460,11 +1471,17 @@
                   <label><input type="checkbox" id="settingsGlow" checked> Animasi lampu jalur</label>
                   <div class="settings-theme-row" role="group" aria-label="Tema aplikasi"><button type="button" id="settingsThemeSystem" aria-label="Tema ikuti perangkat" title="Ikuti perangkat" aria-pressed="true"><span class="calendar-theme-icon calendar-theme-system" aria-hidden="true"></span></button><button type="button" id="settingsThemeLight" aria-label="Tema terang" title="Terang" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-light" aria-hidden="true"></span></button><button type="button" id="settingsThemeDark" aria-label="Tema gelap" title="Gelap" aria-pressed="false"><span class="calendar-theme-icon calendar-theme-dark" aria-hidden="true"></span></button></div>
                   <h3>Ukuran tampilan Super App &amp; App Drawer</h3>
-                  <label for="settingsButtonSize">Ukuran tombol <select id="settingsButtonSize"><option value="small">Kecil</option><option value="medium" selected>Sedang</option><option value="large">Besar</option></select></label>
-                  <p>Ukuran tombol, ikon dan font berubah bersama. Tombol suara mengikuti ukuran yang sama di semua halaman.</p>
+                  <select id="settingsButtonSize" hidden aria-hidden="true" tabindex="-1"><option value="small">Kecil</option><option value="medium" selected>Sedang</option><option value="large">Besar</option></select>
+                  <div class="settings-theme-row settings-size-row" role="group" aria-label="Ukuran tombol">
+                    <button type="button" data-size="small" aria-label="Ukuran kecil" title="Kecil" aria-pressed="false"><span class="size-icon small" aria-hidden="true"></span></button>
+                    <button type="button" data-size="medium" aria-label="Ukuran sedang" title="Sedang" aria-pressed="true"><span class="size-icon medium" aria-hidden="true"></span></button>
+                    <button type="button" data-size="large" aria-label="Ukuran besar" title="Besar" aria-pressed="false"><span class="size-icon large" aria-hidden="true"></span></button>
+                  </div><p>Ukuran tombol, ikon, dan teks berubah bersama.</p>
                   <h3>Izin dan penguncian</h3><p>Hanya APK Android dapat mengelola izin dan mengunci layar; double tap memerlukan persetujuan admin perangkat.</p>
-                  <h3>Voice command dan typing</h3><p>Di Android, Setelan menyediakan sakelar tombol suara di atas aplikasi lain dengan izin khusus dan notifikasi. Browser ini tidak dapat menampilkan overlay di aplikasi lain. Dikte lintas aplikasi dan pengenalan khusus suara pemilik belum tersedia.</p>
-                  <h3>Model AI lokal</h3><p>Di Android tersedia pengunduhan model resmi Qwen 639 MB dengan verifikasi. Runtime AI belum tersedia, jadi model belum dapat dipakai. Preview tidak mengunduh model.</p>
+                  <h3>Voice command dan typing</h3><p>Kata pemicu yang dapat diubah dan mode selalu mendengarkan belum tersedia. Dikte lintas aplikasi dan personalisasi suara belum tersedia. Pengaturan input suara bergantung pada Android.</p>
+                  <h3>Model AI lokal</h3><p>Runtime AI belum tersedia. Preview tidak mengunduh model.</p>
+                  <p>Di Android: Qwen3 0.6B Q8 · 639 MB atau Qwen3 4B Q4 · 2,5 GB.</p>
+                  <p>Model besar perlu ruang dan RAM lebih banyak; performa di perangkat belum diuji.</p>
                 </div>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>
@@ -1777,8 +1794,12 @@
     try { sharedSize=validSharedSize(localStorage.getItem('gt30-shared-button-size') || localStorage.getItem('gt30-shared-icon-size')); } catch (ignored) {}
     var sizeSelect=document.getElementById('settingsButtonSize');
     sizeSelect.value=sharedSize;
+    var sizeButtons=Array.from(document.querySelectorAll('.settings-size-row button'));
+    function syncSizeButtons(){sizeButtons.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.size===sharedSize));});}
+    sizeButtons.forEach(function(b){b.addEventListener('click',function(){sizeSelect.value=b.dataset.size;sizeSelect.dispatchEvent(new Event('change',{bubbles:true}));});});
+    syncSizeButtons();
     sizeSelect.addEventListener('change',function(){
-      sharedSize=validSharedSize(sizeSelect.value);
+      sharedSize=validSharedSize(sizeSelect.value);syncSizeButtons();
       try { localStorage.setItem('gt30-shared-button-size',sharedSize); } catch (ignored) {}
       applySharedAppearance();
     });

@@ -21,18 +21,20 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
     private Typeface font;
     private LinearLayout content;
     private TextView modelStatus;
+    private int selectedModel;
+    private TextView modelChoice;
     private Switch overlaySwitch;
     private boolean changingOverlaySwitch;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable updateModel=new Runnable() { public void run() {
-        if(modelStatus!=null) modelStatus.setText(ModelDownload.status(LauncherSettingsActivity.this));
+        if(modelStatus!=null) modelStatus.setText(ModelDownload.status(LauncherSettingsActivity.this,selectedModel));
         handler.postDelayed(this,1000);
     }};
     @Override protected boolean supportsBottomSwipe() { return true; }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         ui=new AppUi(this); ui.window(this);
-        font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf");
+        font=Typeface.createFromAsset(getAssets(),"fonts/Nunito.ttf");
         ScrollView scroll=new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(20),dp(24),dp(20),dp(24));
         scroll.addView(content); AppUi.setPageContent(this,scroll,content,24);
@@ -40,11 +42,11 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         section("Launcher");
         button("Pilih launcher bawaan",() -> open(new Intent(Settings.ACTION_HOME_SETTINGS)));
         Switch glow=new Switch(this); glow.setText("Animasi lampu jalur"); glow.setTextColor(ui.ink); glow.setTypeface(font);
-        ui.soft(glow,ui.control,true); glow.setPadding(dp(12),0,dp(12),0); glow.setMinHeight(dp(48)); glow.setChecked(getSharedPreferences("launcher_effects",MODE_PRIVATE).getBoolean("amber_glow",true));
-        glow.setOnCheckedChangeListener((v,checked) -> getSharedPreferences("launcher_effects",MODE_PRIVATE).edit().putBoolean("amber_glow",checked).apply());
+        styleSwitch(glow); glow.setPadding(dp(12),0,dp(12),0); glow.setMinHeight(dp(48)); glow.setChecked(getSharedPreferences("launcher_effects",MODE_PRIVATE).getBoolean("amber_glow",true)); glow.setSelected(glow.isChecked());
+        glow.setOnCheckedChangeListener((v,checked) -> { glow.setSelected(checked); getSharedPreferences("launcher_effects",MODE_PRIVATE).edit().putBoolean("amber_glow",checked).apply(); });
         content.addView(glow);
         themeChoices();
-        text("Ukuran tombol, ikon dan font Super App dan App Drawer berubah bersama. Tombol suara mengikuti ukuran yang sama di semua halaman dan overlay.");
+        text("Ukuran tombol, ikon, dan teks berubah bersama.");
         sizeChoices("Ukuran tombol",SharedAppearance.BUTTON);
         button("Izin kunci layar double tap",() -> {
             android.content.ComponentName admin=new android.content.ComponentName(this,ScreenLockAdmin.class);
@@ -57,39 +59,57 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
                     .putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,"Opsional: mengunci layar dengan double tap di homescreen."));
         });
         section("Perizinan");
-        text("Kelola izin mikrofon, notifikasi dan lokasi di info aplikasi Android. Beberapa izin hanya diminta saat fitur digunakan.");
+        text("Kelola izin mikrofon, notifikasi, dan lokasi.");
         button("Buka izin aplikasi",() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));
         section("Voice command dan voice typing");
         overlayControls();
-        text("Perintah: ucapkan yo buka super app atau yo selesai untuk menghentikan mikrofon. Mengetik: awali dengan ketik, hanya di kolom launcher dan aplikasi bawaannya.");
-        text("Pengenalan khusus suara Anda belum tersedia. Siapa pun yang terdengar dapat memicu perintah atau dikte. Jangan gunakan sebagai perlindungan akses; layanan pengenalan Android dapat mengirim audio ke penyedianya.");
+        text("Perintah: awali dengan yo. Dikte: awali dengan ketik; hanya di kolom launcher.");
+        text("Pengenalan khusus suara Anda belum tersedia. Siapa pun dapat memicu suara; audio mungkin dikirim ke layanan Android.");
+        text("Kata pemicu yang dapat diubah dan mode selalu mendengarkan belum tersedia.");
+        button("Setelan pengenalan suara Android",() -> open(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
         button("Mulai voice command",() -> VoiceController.start(this,VoiceCommands.COMMAND));
         button("Mulai voice typing",() -> VoiceController.start(this,VoiceCommands.TYPING));
         button("Hentikan suara",() -> VoiceController.stop(this));
         section("Output suara");
-        text("Jawaban suara tersedia untuk pertanyaan kalender ada acara minggu ini, saat launcher terbuka dan perangkat tidak terkunci. Pasang suara Indonesia offline di mesin text-to-speech Android. Tidak semua perintah memiliki jawaban suara.");
+        text("Jawaban suara terbatas pada ringkasan acara kalender. Suara offline diatur di Android.");
         button("Setelan text-to-speech Android",() -> open(new Intent("com.android.settings.TTS_SETTINGS")));
         section("Model AI lokal");
-        text("Qwen3 0.6B Q8 dari Qwen · 639 MB. Model diverifikasi SHA-256 sebelum disimpan. Runtime AI belum terintegrasi, sehingga model belum dapat digunakan untuk voice command.");
-        modelStatus=new TextView(this); modelStatus.setTextColor(ui.muted); modelStatus.setTypeface(font); modelStatus.setTextSize(14); content.addView(modelStatus);
-        button("Unduh model AI",() -> ui.dialog(this).setTitle("Unduh model 639 MB?")
-            .setMessage("Mengunduh model resmi dari Hugging Face memakai internet dan ruang penyimpanan (sekitar 740 MB kosong). Server menerima alamat IP Anda. Biarkan aplikasi terbuka; jika proses terhenti ulangi unduhan. Model belum dapat dipakai sampai runtime AI tersedia.")
-            .setNegativeButton("Batal",null).setPositiveButton("Unduh",(d,w) -> { ModelDownload.start(this); modelStatus.setText(ModelDownload.status(this)); }).show());
-        button("Batalkan unduhan model",() -> { ModelDownload.cancel(); modelStatus.setText(ModelDownload.status(this)); });
-        button("Hapus model AI",() -> ui.dialog(this).setMessage("Hapus model yang diunduh?")
-            .setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w) -> { if(!ModelDownload.delete(this)) Toast.makeText(this,"Batalkan unduhan terlebih dahulu.",Toast.LENGTH_LONG).show(); modelStatus.setText(ModelDownload.status(this)); }).show());
+        text("Model lokal belum bisa digunakan: runtime chatbot belum tersedia.");
+        selectedModel=Math.max(0,Math.min(ModelDownload.MODELS.length-1,getPreferences(MODE_PRIVATE).getInt("model_choice",0)));
+        modelChoice=new TextView(this);modelChoice.setTypeface(font,Typeface.BOLD);modelChoice.setTextColor(ui.ink);content.addView(modelChoice);
+        modelStatus=new TextView(this);modelStatus.setTextColor(ui.muted);modelStatus.setTypeface(font);modelStatus.setTextSize(14);content.addView(modelStatus);
+        refreshModelChoice();
+        button("Pilih model",() -> {
+            String[] names=new String[ModelDownload.MODELS.length];for(int i=0;i<names.length;i++)names[i]=ModelDownload.MODELS[i].name;
+            ui.dialog(this).setTitle("Pilih model AI").setSingleChoiceItems(names,selectedModel,(d,i) -> {
+                selectedModel=i;getPreferences(MODE_PRIVATE).edit().putInt("model_choice",i).apply();refreshModelChoice();d.dismiss();
+            }).setNegativeButton("Batal",null).show();
+        });
+        button("Unduh model AI",() -> {final int index=selectedModel;ModelDownload.Model m=ModelDownload.MODELS[index];
+            ui.dialog(this).setTitle("Unduh "+m.name+"?")
+                .setMessage("Perlu internet dan ruang kosong tambahan. Server menerima alamat IP Anda. Biarkan aplikasi terbuka. Model belum dapat dipakai tanpa runtime AI; performa belum diuji pada perangkat ini.")
+                .setNegativeButton("Batal",null).setPositiveButton("Unduh",(d,w) -> { ModelDownload.start(this,index);refreshModelChoice(); }).show();
+        });
+        button("Batalkan unduhan model",() -> { ModelDownload.cancel();refreshModelChoice(); });
+        button("Hapus model AI",() -> {final int index=selectedModel;ui.dialog(this).setMessage("Hapus "+ModelDownload.MODELS[index].name+"?")
+            .setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w) -> { if(!ModelDownload.delete(this,index)) Toast.makeText(this,"Batalkan unduhan terlebih dahulu.",Toast.LENGTH_LONG).show();refreshModelChoice(); }).show();});
+    }
+    private void refreshModelChoice() {
+        if(modelChoice!=null)modelChoice.setText(ModelDownload.MODELS[selectedModel].name);
+        if(modelStatus!=null)modelStatus.setText(ModelDownload.status(this,selectedModel));
     }
     @Override protected void onResume() { super.onResume(); AppUi current=new AppUi(this); if(ui!=null && (ui.dark!=current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } handler.removeCallbacks(updateModel); handler.post(updateModel); syncOverlaySwitch(); }
     @Override protected void onPause() { handler.removeCallbacks(updateModel); super.onPause(); }
     private void syncOverlaySwitch() {
         if(overlaySwitch==null)return;
-        changingOverlaySwitch=true;overlaySwitch.setChecked(VoiceOverlayService.running() && Settings.canDrawOverlays(this));changingOverlaySwitch=false;
+        changingOverlaySwitch=true;overlaySwitch.setChecked(VoiceOverlayService.running() && Settings.canDrawOverlays(this));overlaySwitch.setSelected(overlaySwitch.isChecked());changingOverlaySwitch=false;
     }
     private void overlayControls() {
-        text("Tombol dapat tampil di atas aplikasi lain dengan izin Android. Mikrofon tidak aktif hanya karena tombol tampil. Panel suara sementara menutupi aplikasi; dikte ke kolom aplikasi lain tidak tersedia.");
+        text("Tombol di atas aplikasi lain memerlukan izin. Dikte lintas aplikasi belum tersedia.");
         overlaySwitch=new Switch(this);overlaySwitch.setText("Tombol suara di atas aplikasi lain");overlaySwitch.setTextColor(ui.ink);overlaySwitch.setTypeface(font);
-        ui.soft(overlaySwitch,ui.control,true);overlaySwitch.setPadding(dp(12),0,dp(12),0);overlaySwitch.setMinHeight(dp(48));content.addView(overlaySwitch);syncOverlaySwitch();
+        styleSwitch(overlaySwitch);overlaySwitch.setPadding(dp(12),0,dp(12),0);overlaySwitch.setMinHeight(dp(48));content.addView(overlaySwitch);syncOverlaySwitch();
         overlaySwitch.setOnCheckedChangeListener((v,enabled) -> {
+            overlaySwitch.setSelected(enabled);
             if(changingOverlaySwitch)return;
             if(!enabled) {stopService(new Intent(this,VoiceOverlayService.class));return;}
             if(!Settings.canDrawOverlays(this)) {
@@ -110,6 +130,11 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             catch(RuntimeException ex) {syncOverlaySwitch();Toast.makeText(this,"Tombol mengambang tidak dapat dimulai.",Toast.LENGTH_LONG).show();}
         });
     }
+    private void styleSwitch(Switch sw) {
+        ui.soft(sw,ui.control,false,24f);
+        sw.setThumbTintList(android.content.res.ColorStateList.valueOf(ui.ink));
+        sw.setTrackTintList(android.content.res.ColorStateList.valueOf(ui.border));
+    }
     private int dp(int v) { return Math.round(v*getResources().getDisplayMetrics().density); }
     private void section(String title) {
         TextView t=new TextView(this); t.setText(title); t.setTypeface(font,Typeface.BOLD); t.setTextColor(ui.ink); t.setTextSize(18);
@@ -128,7 +153,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             final String value=values[i]; boolean active=value.equals(ui.choice);
             android.widget.ImageButton choice=new android.widget.ImageButton(this); choice.setImageResource(icons[i]);
             choice.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); choice.setPadding(dp(12),dp(12),dp(12),dp(12));
-            ui.soft(choice,active?ui.selected:ui.control,false); choice.setColorFilter(active?ui.selectedText:ui.ink);
+            ui.soft(choice,ui.control,false,24f); choice.setColorFilter(ui.ink);
             choice.setContentDescription("Tema "+names[i]+(active?", dipilih":"")); choice.setTooltipText("Tema "+names[i]); choice.setSelected(active);
             LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48)); size.setMargins(0,dp(8),dp(8),dp(8)); row.addView(choice,size);
             choice.setOnClickListener(v->{ if(!value.equals(ui.choice)) { getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",value).apply(); recreate(); } });
@@ -140,25 +165,26 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         heading.setTextColor(ui.ink); heading.setTextSize(16); heading.setPadding(0,dp(10),0,dp(4)); content.addView(heading);
         LinearLayout row=new LinearLayout(this); row.setContentDescription(label);
         String[] values={"small","medium","large"}, names={"Kecil","Sedang","Besar"};
-        Button[] options=new Button[values.length];
+        android.widget.ImageButton[] options=new android.widget.ImageButton[values.length];
         Runnable refresh=() -> {
             String current=SharedAppearance.choice(this,key);
             for(int i=0;i<values.length;i++) {
-                boolean selected=values[i].equals(current); Button b=options[i]; b.setSelected(selected);
-                b.setTextColor(selected?ui.selectedText:ui.ink); ui.soft(b,selected?ui.selected:ui.control,false);
+                boolean selected=values[i].equals(current); android.widget.ImageButton b=options[i];
+                b.setSelected(selected);ui.soft(b,ui.control,false,24f);
                 b.setContentDescription(label+" "+names[i]+(selected?", dipilih":""));
             }
         };
         for(int i=0;i<values.length;i++) {
-            final String value=values[i]; Button b=new Button(this); options[i]=b;
-            b.setText(names[i]); b.setAllCaps(false); b.setTextSize(14); b.setTypeface(font); b.setMinWidth(0); b.setMinHeight(dp(48));
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(48),1); if(i>0) lp.leftMargin=dp(4); row.addView(b,lp);
+            final String value=values[i];android.widget.ImageButton b=new android.widget.ImageButton(this);options[i]=b;
+            b.setImageDrawable(new SettingsSizeIcon(ui.ink,i));b.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);b.setPadding(dp(10),dp(10),dp(10),dp(10));
+            b.setTooltipText(names[i]);b.setMinimumWidth(dp(48));b.setMinimumHeight(dp(48));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(48),dp(48));if(i>0)lp.leftMargin=dp(8);row.addView(b,lp);
             b.setOnClickListener(v -> { getSharedPreferences(SharedAppearance.PREFS,MODE_PRIVATE).edit().putString(key,value).apply(); refresh.run(); });
         }
         content.addView(row); refresh.run();
     }
     private void button(String label,Runnable action) {
-        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font); ui.soft(b,ui.control,false);
+        Button b=new Button(this); b.setText(label); b.setAllCaps(false); b.setTextColor(ui.ink); b.setTypeface(font,Typeface.BOLD); ui.soft(b,ui.control,false,24f);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,dp(4),0,dp(4)); content.addView(b,p);
         b.setMinHeight(dp(48)); b.setOnClickListener(v -> action.run());
     }
