@@ -25,6 +25,12 @@ public class VoiceTriggerSessionTest {
         invalid("yo","YO","robot"); invalid("halo robot","ketik","halo");
         invalid("","ketik","robot");invalid("yo!","ketik","robot");
         invalid("yo","ketik","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-        System.out.println("Trigger activation, separate content, cancellation, boundaries and expiry OK");
+        VoiceTriggerReview review=new VoiceTriggerReview(new VoiceTriggerSession("yo","ketik","robot",1000));
+        eq(VoiceTriggerSession.COMMAND,review.finish("yo",1));eq(VoiceTriggerSession.COMMAND,review.mode());eq("",review.approved());
+        review.finish("buka kalender",2);eq("buka kalender",review.approved());
+        review.finish("unrelated after timeout",1003);eq(VoiceTriggerSession.NONE,review.mode());eq("",review.approved());
+        eq(VoiceTriggerSession.TYPING,review.finish("ketik rapat",1004));review.finish("kelas",1005);eq("rapat kelas",review.approved());
+        StringBuilder longText=new StringBuilder();for(int i=0;i<1600;i++)longText.append('a');review.finish(longText.toString(),1006);eq(null,review.approved());review.close();eq(VoiceTriggerSession.NONE,review.mode());
+        System.out.println("Trigger activation, separate content, cancellation, boundaries, expiry and review overflow OK");
     }
 }

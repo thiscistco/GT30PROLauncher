@@ -5,7 +5,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pure state machine for future wake-word routing; it does not access a microphone
+ * Pure state machine for button-initiated trigger routing; it does not access a microphone
  * or execute an action. The caller must provide final recognition results only,
  * use a monotonic clock and enforce consent, focus, approval and service lifecycle.
  */
@@ -58,6 +58,7 @@ final class VoiceTriggerSession {
     void disarm() { armed=false; mode=NONE; lastActivity=0; }
     /** Return to waiting for a trigger after a mode has completed or been cancelled. */
     void finishMode() { mode=NONE; lastActivity=0; }
+    int currentMode() { return mode; }
     Result acceptFinal(String speech,long nowMillis) {
         if(!armed || speech==null || speech.trim().isEmpty()) return IGNORE;
         if(mode!=NONE && (nowMillis<lastActivity || nowMillis-lastActivity>timeoutMillis)) finishMode();

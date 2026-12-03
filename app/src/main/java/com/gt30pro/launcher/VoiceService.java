@@ -29,6 +29,7 @@ public final class VoiceService extends Service {
     private Runnable watchdog;
     private final Runnable finishTimeout=this::reviewTimeout;
     private final VoiceReviewBuffer review=new VoiceReviewBuffer();
+    private VoiceTriggerReview triggerReview;
     private boolean reviewPaused, reviewApproving;
     private long lastRmsAt;
     private boolean listeningNow, finishing;
@@ -80,6 +81,9 @@ public final class VoiceService extends Service {
         // the review activity lost focus or the initiating hold was released.
         if(requested==VoiceCommands.COMBINED && !VoiceController.reviewValid(this)) { stopSelf(); return START_NOT_STICKY; }
         VoiceController.clearTranscript(); review.clear(); reviewPaused=false; reviewApproving=false; mode=requested; finishing=false;
+        if(triggerReview!=null) triggerReview.close();
+        triggerReview=requested==VoiceCommands.COMBINED && VoiceTriggerPreferences.get(this).getBoolean(VoiceTriggerPreferences.ENABLED,false)
+                ? new VoiceTriggerReview(VoiceTriggerPreferences.session(this)) : null;
         try {
             if (Build.VERSION.SDK_INT>=29) startForeground(ID,listening(),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
             else startForeground(ID,listening());
@@ -144,7 +148,15 @@ public final class VoiceService extends Service {
                     ArrayList<String> matches=result==null ? null : result.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if(mode==VoiceCommands.COMBINED) {
                         handler.removeCallbacks(finishTimeout);
-                        if(matches!=null && !matches.isEmpty()) review.finish(matches.get(0));
+                        if(matches!=null && !matches.isEmpty()) {
+                            String finalSegment=matches.get(0); review.finish(finalSegment);
+                            if(triggerReview!=null && VoiceController.implicitTypingState(VoiceService.this,mode)==0) {
+                                int activated=triggerReview.finish(finalSegment,android.os.SystemClock.elapsedRealtime());
+                                if(activated==VoiceTriggerSession.COMMAND) toastReview("Mode perintah aktif. Ucapkan perintah, lalu setujui.");
+                                else if(activated==VoiceTriggerSession.TYPING) toastReview("Mode dikte aktif. Ucapkan teks, lalu setujui.");
+                                else if(activated==VoiceTriggerSession.CHAT) toastReview("Chatbot belum tersedia.");
+                            }
+                        }
                         else if(review.hasPartial()) { review.discardPartial(); VoiceController.showTranscript(review.display());
                             if(reviewPaused) { toastReview("Hasil suara belum selesai dikenali. Coba lagi."); if(reviewApproving) { stopSelf(); return; } } }
                         VoiceController.showTranscript(review.display());
@@ -178,6 +190,14 @@ public final class VoiceService extends Service {
         if(phrase==null) { toastReview("Hasil akhir suara belum tersedia. Coba lagi."); stopSelf(); return; }
         if(phrase.isEmpty()) { toastReview("Belum ada ucapan yang dikenali."); stopSelf(); return; }
         if(VoiceController.implicitTypingState(this,mode)<0) { toastReview("Kolom teks tidak lagi aktif. Coba lagi."); stopSelf(); return; }
+        if(VoiceController.implicitTypingState(this,mode)==0 && triggerReview!=null) {
+            int selected=triggerReview.mode(); String content=triggerReview.approved();
+            if(selected==VoiceTriggerSession.CHAT) { toastReview("Chatbot lokal belum tersedia.");stopSelf();return; }
+            if(selected==VoiceTriggerSession.NONE) { toastReview("Ucapkan kata pemicu perintah atau dikte terlebih dahulu.");stopSelf();return; }
+            if(content==null || content.isEmpty()) { toastReview("Ucapkan isi setelah kata pemicu, lalu setujui.");stopSelf();return; }
+            // Reuse the existing allowlisted command/dictation paths after approval.
+            phrase=(selected==VoiceTriggerSession.COMMAND?"yo ":"ketik ")+content;
+        }
         if(VoiceController.implicitTypingState(this,mode)==0 && VoiceCommands.resolve(VoiceCommands.COMBINED,phrase)==VoiceCommands.OFF) { toastReview("Awali perintah dengan yo, atau dikte dengan ketik, type, input, atau masukkan."); stopSelf(); return; }
         finishing=true;
         if(handle(phrase)) return;
@@ -253,6 +273,7 @@ public final class VoiceService extends Service {
         stopSelf();
     }
     @Override public void onDestroy() {
+        if(triggerReview!=null) { triggerReview.close();triggerReview=null; }
         boolean showFinal=finishing && mode!=VoiceCommands.COMBINED; review.clear(); reviewPaused=false; reviewApproving=false; mode=VoiceCommands.OFF; listeningNow=false; finishing=false;
         if(showFinal) VoiceController.showFinalTranscript(); else VoiceController.clearTranscript();
         VoiceController.resetWave(); VoiceController.refreshButtons(); generation++; replies.close(); handler.removeCallbacksAndMessages(null);

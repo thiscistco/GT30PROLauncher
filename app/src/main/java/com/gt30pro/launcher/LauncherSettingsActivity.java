@@ -63,9 +63,10 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         button("Buka izin aplikasi",() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));
         section("Voice command dan voice typing");
         overlayControls();
-        text("Perintah: awali dengan yo. Dikte: awali dengan ketik; hanya di kolom launcher.");
+        text("Mode mulai langsung tetap memakai yo dan ketik; dikte hanya di kolom launcher.");
         text("Pengenalan khusus suara Anda belum tersedia. Siapa pun dapat memicu suara; audio mungkin dikirim ke layanan Android.");
-        text("Kata pemicu yang dapat diubah dan mode selalu mendengarkan belum tersedia.");
+        triggerControls();
+        text("Selalu mendengarkan dengan kata pemicu dan chatbot lokal belum tersedia.");
         button("Setelan pengenalan suara Android",() -> open(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
         button("Mulai voice command",() -> VoiceController.start(this,VoiceCommands.COMMAND));
         button("Mulai voice typing",() -> VoiceController.start(this,VoiceCommands.TYPING));
@@ -128,6 +129,27 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             }
             try {startForegroundService(new Intent(this,VoiceOverlayService.class).setAction(VoiceOverlayService.START));handler.postDelayed(this::syncOverlaySwitch,500);}
             catch(RuntimeException ex) {syncOverlaySwitch();Toast.makeText(this,"Tombol mengambang tidak dapat dimulai.",Toast.LENGTH_LONG).show();}
+        });
+    }
+    private void triggerControls() {
+        text("Opsional untuk panel tombol suara: kata pemicu memilih mode; centang tetap diperlukan. Mode mulai langsung dan dikte di kolom aktif tidak memakai pengaturan ini.");
+        Switch toggle=new Switch(this);toggle.setText("Gunakan kata pemicu");toggle.setTextColor(ui.ink);toggle.setTypeface(font);styleSwitch(toggle);toggle.setPadding(dp(12),0,dp(12),0);toggle.setMinHeight(dp(48));
+        toggle.setChecked(VoiceTriggerPreferences.get(this).getBoolean(VoiceTriggerPreferences.ENABLED,false));toggle.setSelected(toggle.isChecked());
+        toggle.setOnCheckedChangeListener((v,checked) -> {toggle.setSelected(checked);VoiceTriggerPreferences.get(this).edit().putBoolean(VoiceTriggerPreferences.ENABLED,checked).apply();});
+        content.addView(toggle);
+        button("Atur kata pemicu",() -> {
+            android.content.SharedPreferences p=VoiceTriggerPreferences.get(this);
+            LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),0,dp(20),0);
+            String[] keys={VoiceTriggerPreferences.COMMAND,VoiceTriggerPreferences.TYPING,VoiceTriggerPreferences.CHAT};
+            String[] defaults={"yo","ketik","robot"},labels={"Perintah", "Dikte", "Chatbot (belum tersedia)"};
+            android.widget.EditText[] edits=new android.widget.EditText[3];
+            for(int i=0;i<edits.length;i++) {android.widget.EditText e=new android.widget.EditText(this);edits[i]=e;e.setSingleLine(true);e.setHint(labels[i]);e.setContentDescription(labels[i]);e.setText(p.getString(keys[i],defaults[i]));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});fields.addView(e);}
+            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Gunakan kata berbeda; chatbot belum tersedia.").setView(fields).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
+            d.setOnShowListener(ignored -> d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String a=edits[0].getText().toString(),b=edits[1].getText().toString(),c=edits[2].getText().toString();
+                try {new VoiceTriggerSession(a,b,c,30000);} catch(IllegalArgumentException bad) {Toast.makeText(this,bad.getMessage(),Toast.LENGTH_LONG).show();return;}
+                p.edit().putString(keys[0],a.trim()).putString(keys[1],b.trim()).putString(keys[2],c.trim()).apply();d.dismiss();
+            }));d.show();
         });
     }
     private void styleSwitch(Switch sw) {
