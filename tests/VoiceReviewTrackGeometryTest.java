@@ -15,10 +15,17 @@ public final class VoiceReviewTrackGeometryTest {
       for(float p:new float[]{0f,.25f,.5f,.75f,1f}) {
         float left=x-120*density*p;
         VoiceReviewTrackGeometry a=VoiceReviewTrackGeometry.calculate(left,y,x,y,size,density);
+        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(left,y,x,y,size,120*density);
+        near(face.left+face.width/2,(left+x)/2);near(face.top,y+size*.16f);
+        near(face.width,size*.29f);near(face.height,face.width*.5f);near(face.opacity,p);
+        VoiceReviewFaceGeometry reversed=VoiceReviewFaceGeometry.calculate(x,y,left,y,size,120*density);
+        near(reversed.left,face.left);near(reversed.opacity,face.opacity);
         near(a.left,left-r);near(a.right,x+r);near(a.top,y-r);near(a.bottom,y+r);
         near(a.right-a.left,2*r+120*density*p);
         VoiceReviewTrackGeometry up=VoiceReviewTrackGeometry.calculate(left,y-80*density*p,x,y-80*density*p,size,density);
         near(up.left,a.left);near(up.right,a.right);near(up.top,a.top-80*density*p);near(up.bottom,a.bottom-80*density*p);
+        VoiceReviewFaceGeometry mouthUp=VoiceReviewFaceGeometry.calculate(left,y-80*density*p,x,y-80*density*p,size,120*density);
+        near(mouthUp.left,face.left);near(mouthUp.top,face.top-80*density*p);near(mouthUp.opacity,face.opacity);
       }
     }
     System.out.println("Round starting frame expands with controls and rises in lockstep");

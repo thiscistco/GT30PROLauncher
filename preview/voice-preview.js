@@ -6,12 +6,12 @@
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
   if(!home || !fab || !panel || !box || !status || !screen) return;
   var mainScreen=screen, farmScreen=document.getElementById('farmPhoneScreen');
-  var active=false, control=null, textAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, noAnimation=null, frameAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
+  var active=false, control=null, textAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, noAnimation=null, frameAnimation=null, mouthAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
   var pendingTarget=null, target=null, targetInvalid=false, triggerSession=null;
-  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), frame=document.getElementById('voiceReviewFrame');
-  if(!frame)return;
+  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), frame=document.getElementById('voiceReviewFrame'), mouth=document.getElementById('voiceReviewMouth');
+  if(!frame || !mouth)return;
   var liftY=0,stageY=0;
-  var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)'],closedFrame={},openFrame={};
+  var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)'],closedFrame={},openFrame={},closedMouth={},openMouth={};
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
   function resizeText(){box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';}
@@ -58,6 +58,11 @@
     closedFrame={left:(ax-size/2+frameInset)+'px',top:(gap+frameInset)+'px',width:(size-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
     openFrame={left:(gap+frameInset)+'px',top:(gap+frameInset)+'px',width:(2*size+spacing-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
     Object.assign(frame.style,openFrame);
+    var mouthWidth=size*.29,mouthHeight=mouthWidth*.5;
+    mouth.style.width=mouthWidth+'px';mouth.style.height=mouthHeight+'px';mouth.style.top=(gap+size*.66)+'px';
+    closedMouth={left:(ax-mouthWidth/2)+'px',opacity:0};
+    openMouth={left:(gap+size/2+(size+spacing)/2-mouthWidth/2)+'px',opacity:1};
+    Object.assign(mouth.style,openMouth);
     closedTransforms=[0,1].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, 0px)';});
     resizeText();
   }
@@ -73,17 +78,18 @@
       status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
     } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
   }
-  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(liftAnimation);cancel(yesAnimation);cancel(noAnimation);cancel(frameAnimation);textAnimation=panelAnimation=liftAnimation=yesAnimation=noAnimation=frameAnimation=null;}
+  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(liftAnimation);cancel(yesAnimation);cancel(noAnimation);cancel(frameAnimation);cancel(mouthAnimation);textAnimation=panelAnimation=liftAnimation=yesAnimation=noAnimation=frameAnimation=mouthAnimation=null;}
   function animatePanel(show,restore){
     var parts=[no,yes],animations=[noAnimation,yesAnimation];
     var current=parts.map(function(el){return getComputedStyle(el).transform;});
     var textNow=getComputedStyle(box).transform,panelNow=getComputedStyle(panel).transform;
     var frameWasAnimating=!!frameAnimation,fs=getComputedStyle(frame),frameNow={left:fs.left,top:fs.top,width:fs.width,height:fs.height};
-    Object.assign(frame.style,frameNow);
+    var mouthWasAnimating=!!mouthAnimation,ms=getComputedStyle(mouth),mouthNow={left:ms.left,opacity:ms.opacity};
+    Object.assign(frame.style,frameNow);Object.assign(mouth.style,mouthNow);
     parts.forEach(function(el,i){el.style.transform=current[i];});panel.style.transform=panelNow==='none'?'':panelNow;
     stopAnimations();
     function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');panel.style.transform='';parts.forEach(function(el){el.style.transform='';});}}
-    if(!motionAllowed() || !restore){if(show){Object.assign(frame.style,openFrame);yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
+    if(!motionAllowed() || !restore){if(show){Object.assign(frame.style,openFrame);Object.assign(mouth.style,openMouth);yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
     if(!show && !box.hidden){
       panel.classList.remove('text-surface-open');
       liftAnimation=panel.animate([{transform:panelNow==='none'?'translateY(0px)':panelNow},{transform:'translateY('+stageY+'px)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
@@ -106,10 +112,12 @@
     var frameFrom=show&&!frameWasAnimating?closedFrame:frameNow;
     var frameTo=show?openFrame:closedFrame;
     frameAnimation=frame.animate([frameFrom,frameTo],opt);
+    var mouthFrom=show&&!mouthWasAnimating?closedMouth:mouthNow;
+    mouthAnimation=mouth.animate([mouthFrom,show?openMouth:closedMouth],opt);
     panelAnimation=panel.animate([{opacity:1},{opacity:1}],opt);
     if(show){liftAnimation=panel.animate([{transform:'translateY('+stageY+'px)'},{transform:'translateY('+liftY+'px)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
       var lift=liftAnimation;lift.onfinish=function(){if(liftAnimation===lift && active){panel.style.transform='translateY('+liftY+'px)';liftAnimation=null;lift.cancel();}};}
-    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;Object.assign(frame.style,openFrame);cancel(frameAnimation);frameAnimation=null;cancel(panelAnimation);cancel(yesAnimation);cancel(noAnimation);panelAnimation=yesAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});}}};
+    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;Object.assign(frame.style,openFrame);Object.assign(mouth.style,openMouth);cancel(frameAnimation);frameAnimation=null;cancel(mouthAnimation);mouthAnimation=null;cancel(panelAnimation);cancel(yesAnimation);cancel(noAnimation);panelAnimation=yesAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});}}};
   }
   function show(which){
     if(active)return;

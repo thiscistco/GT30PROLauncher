@@ -1243,6 +1243,8 @@
     background:#d3d7df; box-shadow:inset 0 0 0 .5px #f2f3f5,inset 4px 4px 9px #0d275029,inset -4px -4px 9px #ffffffb3,-5px -5px 10px #ffffffb3,5px 6px 10px #00000040; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-review-frame {
     background:#22262b;box-shadow:inset 0 0 0 .5px #424a54,inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466,-5px -5px 10px #ffffff35,5px 6px 10px #000000b3; }
+  .screen .voice-review-mouth { position:absolute; z-index:0; display:block; overflow:visible; pointer-events:none; color:var(--theme-light-ink); }
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-review-mouth { color:var(--theme-dark-ink); }
   .screen #voiceApprove { z-index:1; }
   /* Round switch-style decorative frame, just larger than the voice plate. */
   .screen #appVoiceFab { isolation:isolate; background:transparent !important; box-shadow:none !important; }
@@ -1430,6 +1432,7 @@
               <textarea class="voice-review-text" id="voiceTranscript" rows="1" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <div id="voiceReviewFrame" class="voice-review-frame" aria-hidden="true"></div>
+                <svg id="voiceReviewMouth" class="voice-review-mouth" viewBox="0 0 24 12" aria-hidden="true" focusable="false"><path d="M2 3 Q12 12 22 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara" title="Batalkan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara" title="Setujui suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
               </div>
@@ -2581,7 +2584,7 @@
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
 <script src="voice-triggers.js?v=1"></script>
-<script src="voice-preview.js?v=23"></script>
+<script src="voice-preview.js?v=24"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>
