@@ -50,7 +50,7 @@ merah membatalkan, tombol kanan hijau menyetujui; label aksesibilitas tetap
 menjelaskan fungsi masing-masing. Kedua pelat tetap cembung. Bingkai panel
 teks menjadi kepala, dengan bingkai mulut switch yang lebih kecil di bawah
 bingkai mata. Jarak antarbingkai 2,5 mm model; di dalam mulut ada bingkai
-switch kecil sebagai pengganti garis merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
+switch kecil merah gelap sebagai pengganti garis merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
 kedipan berhenti saat panel ditutup dan mengikuti pengaturan pengurangan animasi.
 Mulut tidak dapat diklik dan ikut muncul bersama panel teks; warnanya mengikuti
 tema aplikasi.

@@ -50,8 +50,8 @@ final class VoiceReviewTrackView extends View {
         if(w<=0f || h<=0f)return;
         // The mouth uses the same recessed switch track and shadows as the eyes.
         VoiceToggleDrawable.drawTrack(canvas,new RectF(x,y,x+w,y+h),density,dark,null);
-        // The former red stroke is another non-interactive switch inside it.
+        // Dark red inner switch is decorative and shares the launcher's muted red palette.
         float iw=w*.68f,ih=h*.32f;
-        VoiceToggleDrawable.drawTrack(canvas,new RectF(x+(w-iw)/2f,y+(h-ih)/2f,x+(w+iw)/2f,y+(h+ih)/2f),density*.4f,dark,null);
+        VoiceToggleDrawable.drawTrack(canvas,new RectF(x+(w-iw)/2f,y+(h-ih)/2f,x+(w+iw)/2f,y+(h+ih)/2f),density*.4f,dark,null,dark?0xFF804549:0xFF713B3E);
     }
 }

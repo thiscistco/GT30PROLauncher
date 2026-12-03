@@ -50,7 +50,7 @@ Kontrol review hanya dua tombol dari kiri ke kanan: **batal dan setuju**.
 Keduanya memakai ikon lingkaran seperti mata robot; merah untuk batal dan
 hijau untuk setuju. Bingkai panel teks menjadi kepala, dan bingkai mulut dekoratif
 berada 2,5 mm model di bawah switch mata, bukan di antara tombol. Garis
-merah diganti dengan bingkai switch kecil di dalam bingkai mulut. Mulut mengikuti
+merah diganti dengan bingkai switch kecil merah gelap di dalam bingkai mulut. Mulut mengikuti
 pembukaan panel teks dan tidak bisa diklik; bingkainya mengikuti gaya switch
 dan warna aplikasi. Mata berkedip saat diam tanpa mengubah tombol atau area
 sentuh, dan kedipan dinonaktifkan saat animasi sistem dikurangi. Label

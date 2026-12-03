@@ -37,3 +37,6 @@ assert 'ValueAnimator.areAnimatorsEnabled()' in eye and 'onDetachedFromWindow' i
 assert 'removeCallbacks(nextBlink)' in eye and 'canvas.scale(1f,eyeScaleY' in eye
 assert 'setIdleBlinkEnabled(show && animate)' in controller
 assert 'prefers-reduced-motion: no-preference' in preview and 'voice-eye-blink' in preview
+
+assert 'dark?0xFF804549:0xFF713B3E' in track
+assert 'background:#713b3e' in preview and 'background:#804549' in preview
