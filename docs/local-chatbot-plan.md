@@ -17,3 +17,20 @@ Opsional di Setelan: pemicu perintah dan dikte dapat dipakai pada panel suara se
 Untuk pilihan selalu mendengarkan masih dibutuhkan aktivasi eksplisit dari layar terlihat, notifikasi foreground dengan tombol berhenti, penghentian yang aman, penanganan kebijakan mikrofon dan batas layanan Android. Tidak boleh memulai ulang mikrofon diam-diam setelah proses mati, reboot, izin dicabut, atau saat platform melarangnya. Voice typing lintas aplikasi belum tersedia. Kata pemicu chatbot tidak boleh mengaku aktif sebelum runtime dan alur chat tersedia.
 
 Runtime GGUF tetap belum terpasang. Runtime native memerlukan build Android arm64 yang ditinjau dan dapat direproduksi, perizinan lisensi, integrasi chat, penanganan pembatalan/memori dan uji pada perangkat. Kandidat `llama-cpp-capacitor` 0.1.5 yang diperiksa tidak dipakai: kode JNI-nya menulis prompt dan respons ke log perangkat. Tidak ada klaim bahwa inferensi, kinerja, atau fitur trigger sudah berjalan pada APK saat ini.
+
+
+## Eksperimen build native (belum masuk aplikasi)
+
+Ada probe build CPU-only arm64 di `tools/local-ai/`, terpisah dari APK dan UI. Probe memuat model yang disediakan harness, membuat context kecil, lalu mencoba decode input uji tetap; belum ada harness Android atau pengujian decode sebenarnya. Ini **bukan** API chat atau runtime siap pakai dan belum diaudit untuk privasi. Jangan memasukkan probe ini ke APK atau menggunakannya untuk percakapan pengguna.
+
+Percobaan menggunakan llama.cpp tag b6500 commit `a7a98e0fffed794396b3fbad4dcdbbc184963645` (MIT), dan NDK r23 23.0.7243079, Android API 26, arm64-v8a, C++ statis, tanpa OpenMP/Vulkan/OpenCL. Build berhasil dan inspeksi ELF menunjukkan AArch64, simbol JNI probe dan dependensi `libc.so`, `libm.so`, `libdl.so` saja. Ini tidak membuktikan library dapat dimuat atau mengeksekusi model pada Android, kompatibilitas Qwen, keamanan, ataupun kinerja. Tidak ada model nyata yang diunduh atau diuji.
+
+Dengan NDK dan checkout llama.cpp yang bersih pada commit tersebut, reproduksi eksperimen:
+
+```sh
+ANDROID_NDK_HOME=/path/to/android-ndk LLAMA_SOURCE_DIR=/path/to/llama.cpp \
+  tools/local-ai/build-probe.sh
+./tests/test-local-ai-probe.sh
+```
+
+CMake dan compiler NDK diperlukan; argumen CMake tambahan dapat diberikan setelah nama skrip, misalnya untuk memilih generator. Hasilnya disimpan di `build/local-ai-probe/` dan tidak dimasukkan ke APK. Tes tersebut hanya memeriksa ELF secara statis. Untuk integrasi yang layak masih diperlukan JNI chat yang aman, verifikasi ulang model sebelum pemakaian, pembatasan dan pembatalan kerja serta siklus hidupnya, UI/preview, audit lisensi dan logging, uji inferensi nyata Qwen termasuk perangkat Android dan kondisi RAM rendah. Pertahankan status belum tersedia sampai bagian-bagian itu dilaksanakan.
