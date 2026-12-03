@@ -92,11 +92,11 @@ final class VoiceController {
         b.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a)));
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
         boolean largePage=sharedPage(a);
-        int padding=Math.round((largePage?(SHARED_VOICE_SIZE_DP-40f)*voiceScale(a)/2f:12f)*a.getResources().getDisplayMetrics().density);
+        int padding=VoiceButtonStyle.voiceIconInset(Math.round((largePage?SHARED_VOICE_SIZE_DP*voiceScale(a):56f)*a.getResources().getDisplayMetrics().density));
         b.setPadding(padding,padding,padding,padding);
         if(largePage) b.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,oright,ob) -> {
             int side=Math.min(r-l,bottom-t);
-            int inset=Math.max(0,Math.round((side-side*(40f/SHARED_VOICE_SIZE_DP))/2f));
+            int inset=VoiceButtonStyle.voiceIconInset(side);
             if(v.getPaddingLeft()!=inset) v.setPadding(inset,inset,inset,inset);
         });
         {
@@ -277,6 +277,7 @@ final class VoiceController {
                 View child=panel.getChildAt(i); LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 cp.width=size; cp.height=size; child.setLayoutParams(cp); child.setPadding(inset,inset,inset,inset);
                 if(child instanceof ImageButton) VoiceButtonStyle.apply(child,ui);
+                else {VoiceButtonStyle.applyVoice(child,ui);int vi=VoiceButtonStyle.voiceIconInset(size);child.setPadding(vi,vi,vi,vi);}
             }
         }
         TextView text=root.findViewWithTag("voice_floating_transcript");
@@ -297,7 +298,7 @@ final class VoiceController {
             ImageButton yes=panel.findViewWithTag("voice_review_yes"),no=panel.findViewWithTag("voice_review_no");ImageView wave=panel.findViewWithTag("voice_review_wave");
             if(yes!=null) {yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);VoiceButtonStyle.apply(yes,ui);}
             if(no!=null) {no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);VoiceButtonStyle.apply(no,ui);}
-            if(wave!=null)wave.setColorFilter(ui.ink);
+            if(wave!=null){wave.setColorFilter(ui.ink);VoiceButtonStyle.applyVoice(wave,ui);}
         }
         if(text!=null) {text.setTextColor(ui.ink);text.setBackground(joinedSurface(activity,false,false,size/2f));}
     }
@@ -331,7 +332,7 @@ final class VoiceController {
                 : mode==VoiceCommands.TYPING ? (lightInk ? 0xFFFF625A : 0xFFA92A1D) : color;
         b.setColorFilter(tint);
         AppUi ui=new AppUi(b.getContext(),true);
-        VoiceButtonStyle.apply(b,ui);
+        VoiceButtonStyle.applyVoice(b,ui);
         b.setSelected(mode!=VoiceCommands.OFF);
         String label=mode!=VoiceCommands.OFF ? "Hentikan suara" : "Aktifkan suara";
         String state=mode==VoiceCommands.TYPING ? ". Mode mengetik aktif" : "";
@@ -446,8 +447,8 @@ final class VoiceController {
         no.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(no,ui);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
         panel.addView(no,new LinearLayout.LayoutParams(size,size));
-        ImageView wave=new ImageView(a); wave.setTag("voice_review_wave"); wave.setBackgroundColor(android.graphics.Color.TRANSPARENT); wave.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a))); wave.setColorFilter(ui.ink);
-        wave.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
+        ImageView wave=new ImageView(a); wave.setTag("voice_review_wave"); VoiceButtonStyle.applyVoice(wave,ui); wave.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a))); wave.setColorFilter(ui.ink);
+        int voiceInset=VoiceButtonStyle.voiceIconInset(size);wave.setPadding(voiceInset,voiceInset,voiceInset,voiceInset); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
         LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.leftMargin=gap; panel.addView(wave,mid);
         ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_save_rounded : R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
@@ -570,19 +571,20 @@ final class VoiceController {
             int gap=Math.max(1,Math.round(4*density*voiceScale(a)));
             // Match the approved preview grid: 5 of 70.66972 model mm.
             int screenMargin=Math.round(root.getWidth()*(5f/70.66972f));
-            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-2*screenMargin-4*gap)/3)));
+            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-4*screenMargin-2*gap)/3)));
             int panelWidth=3*size+4*gap,panelHeight=size+2*gap;
             if(panel.getPaddingLeft()!=gap || panel.getPaddingTop()!=gap || panel.getPaddingRight()!=gap || panel.getPaddingBottom()!=gap)panel.setPadding(gap,gap,gap,gap);
             int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
-            int x=bp[0]-rp[0],y=bp[1]-rp[1],outer=Math.round(8*density);
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),outer,screenMargin);
+            int x=bp[0]-rp[0],y=bp[1]-rp[1];
+            int visualInset=Math.round(Math.min(7*density,size*.18f));
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),visualInset,screenMargin);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;
                 if(cp.width!=size || cp.height!=size || cp.leftMargin!=margin || cp.topMargin!=0) {
                     cp.width=size;cp.height=size;cp.leftMargin=margin;cp.topMargin=0;child.setLayoutParams(cp);
                 }
-                int inset=Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f));
+                int inset=child instanceof ImageButton ? Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f)) : VoiceButtonStyle.voiceIconInset(size);
                 if(child.getPaddingLeft()!=inset)child.setPadding(inset,inset,inset,inset);
             }
             FrameLayout.LayoutParams pp=(FrameLayout.LayoutParams)panel.getLayoutParams();

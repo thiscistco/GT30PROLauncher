@@ -20,12 +20,12 @@ try {
   }
   for (const theme of ['light','dark']) {
    await p.$eval('#superPage',(e,t)=>e.dataset.theme=t,theme);
-   const themed=await p.$eval('#appVoiceFab',e=>({bg:getComputedStyle(e,'::after').backgroundColor,ring:getComputedStyle(e,'::before').boxShadow}));
-   assert.equal(themed.bg,theme==='dark'?'rgb(30, 27, 22)':'rgb(229, 229, 229)',pageName+' '+theme);
-   assert.equal(themed.ring,'none',pageName+' no underlay');
+   const themed=await p.$eval('#appVoiceFab',e=>({plate:getComputedStyle(e,'::after').backgroundImage,track:getComputedStyle(e,'::before').boxShadow}));
+   assert.match(themed.plate,/linear-gradient/,pageName+' '+theme);
+   assert.match(themed.track,/inset/,pageName+' toggle track');
   }
   let s=await p.$eval('#appVoiceFab',e=>{let cs=getComputedStyle(e),p=getComputedStyle(e,'::before');return {display:cs.display,size:parseFloat(cs.width),frame:p.content,icon:getComputedStyle(e.querySelector('.voice-shared-icon')).display};});
-  assert.equal(s.display,'flex',pageName);assert.equal(s.icon,'block',pageName);assert.equal(s.frame,'none',pageName);assert(Math.abs(s.size-76)<.1,pageName);
+  assert.equal(s.display,'flex',pageName);assert.equal(s.icon,'block',pageName);assert.notEqual(s.frame,'none',pageName);assert(Math.abs(s.size-76)<.1,pageName);
   await p.$eval('#appVoiceFab',e=>e.scrollIntoView({block:'center'}));await p.click('#appVoiceFab');await p.waitForFunction(()=>!document.querySelector('#voiceReview').hidden);
   assert.equal(await p.$eval('#voiceReview',e=>e.hidden),false,pageName);assert.equal(await p.$('#voiceRobotWrap'),null,pageName+' no mascot');assert.match(await p.$eval('#voiceTranscript',e=>getComputedStyle(e).fontFamily),/Nunito/);assert.match(await p.$eval('.voice-review-save',e=>getComputedStyle(e).maskImage),/rounded/);await p.click('#voiceCancel');await p.close();
  }

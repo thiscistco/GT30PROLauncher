@@ -11,7 +11,7 @@ Pengujian browser dan logika murni tersedia, tetapi gestur, lifecycle, perizinan
 dan tampilan Android belum diuji pada perangkat atau emulator. Overlay lintas aplikasi dan alur izinnya telah diimplementasikan, tetapi belum diuji di perangkat.
 
 Acuan pengguna: semua halaman launcher dan aplikasi perangkat memakai tampilan,
-animasi, dan aturan suara seperti Super App (tombol cembung tanpa underlay cekung). Tombol dapat
+animasi, dan aturan suara seperti Super App (tombol suara dengan bingkai kapsul dekoratif, silang cembung). Tombol dapat
 menempel pada keempat tepi dengan margin seperti acuan saat ini; posisi dipilih
 dengan ketuk, ketuk lagi dan tahan, lalu seret. Ketuk dan tahan biasa tetap
 berfungsi. Ketuk tunggal harus menunggu batas waktu ketuk kedua sebelum
@@ -55,7 +55,10 @@ kemudian kontrol kembali ke titik awal. Ketika tombol berada di tepi kiri dan
 tidak cukup ruang, baris digeser masuk ke layar; posisi akhir centang tidak lagi
 konsentris dengan tombol awal. Jarak silang ke sisi kiri bingkai teks sama
 dengan jarak centang ke sisi kanan; gelombang tetap di tengah dengan jarak
-antarkontrol yang sama. Bingkai teks memakai jarak 5 mm model grid dari
+antarkontrol yang sama. Bidang silang dan centang berjarak 5 mm model
+dari sisi samping dan sisi atas bingkai. Tombol suara memakai bingkai dekoratif
+berbentuk kapsul cekung bergaya toggle OFF dengan ikon di tengah, baik saat
+tertutup maupun di panel; ini tidak menunjukkan status mikrofon. Bingkai teks memakai jarak 5 mm model grid dari
 sisi kiri dan kanan viewport serta sisi bawah saat tombol dekat bawah; pada
 posisi lain panel mengikuti tombol, dengan batas bawah minimal yang sama. Ketika ruang di atas tidak cukup, isi teks berada
 di bawah kontrol dan kontrol tetap di bagian atas agar tidak keluar layar. Animasi

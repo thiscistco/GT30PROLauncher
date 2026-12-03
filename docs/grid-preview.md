@@ -38,4 +38,7 @@ Jika tombol suara berada dekat tepi bawah, jarak bingkai ke bawah viewport juga
 simetris dalam bingkai dan dapat menyusut bila ruang tidak cukup. Di dialog,
 viewport yang tersedia adalah area dialog, bukan seluruh layar. Keyboard,
 inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
-Tombol suara dan silang tetap cembung tanpa underlay cekung.
+Bidang tombol silang dan centang masing-masing berjarak 5 mm model dari
+tepi samping bingkai, serta 5 mm dari tepi atas saat panel terbuka.
+Tombol suara memakai bingkai kapsul cekung bergaya toggle OFF sebagai hiasan,
+dengan ikon di tengah; ini bukan indikator status mikrofon. Silang tetap cembung.

@@ -21,8 +21,8 @@ assert 'justify-content:center; border-radius:50%' in css
 assert 'width:calc(76px * var(--voice-scale,1)); height:calc(76px * var(--voice-scale,1)); border:0; border-radius:50%' in outer and 'width:calc(40px * var(--voice-scale, 1))' in outer
 assert 'c instanceof BottomSwipeActivity' in voice
 assert 'SHARED_SCREEN_CORNER_RATIO' not in voice
-assert 'VoiceButtonStyle.apply(b,ui)' in voice
-assert 'wave.setBackgroundColor(android.graphics.Color.TRANSPARENT)' in voice
+assert 'VoiceButtonStyle.applyVoice(b,ui)' in voice
+assert 'VoiceButtonStyle.applyVoice(wave,ui)' in voice
 assert 'new VoiceWaveDrawable(a,sharedPage(a))' in voice
 assert "box.placeholder=''" in preview
 assert 'VoiceButtonStyle.apply(yes,ui)' in voice and 'VoiceButtonStyle.apply(no,ui)' in voice

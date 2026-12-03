@@ -1247,6 +1247,27 @@
   }
   .screen :is(#appVoiceFab,#voiceCancel):active::after { box-shadow:inset 4px 4px 9px #0d275029, inset -4px -4px 9px #ffffffb3; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(#appVoiceFab,#voiceCancel):active::after { box-shadow:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466; }
+  /* Decorative toggle-OFF-inspired track with the voice plate centered. */
+  .screen :is(#appVoiceFab,.voice-review-wave) { isolation:isolate; background:transparent !important; box-shadow:none !important; }
+  .screen .voice-review-wave { overflow:visible; }
+  .screen :is(#appVoiceFab,.voice-review-wave)::before {
+    content:""; position:absolute; pointer-events:none; z-index:0; inset:20% 2%; border-radius:999px;
+    background:linear-gradient(#cbd0d6,#e4e7ea); box-shadow:inset 3px 3px 6px #81868b80,inset -3px -3px 6px #ffffffa8;
+  }
+  .screen :is(#appVoiceFab,.voice-review-wave)::after {
+    content:""; position:absolute; pointer-events:none; z-index:1; inset:24.5%; border-radius:50%;
+    background:linear-gradient(#f5f6f8,#dce0e4); box-shadow:-3px -3px 6px #ffffffc0,3px 3px 6px #686c716b;
+  }
+  .screen :is(#appVoiceFab,.voice-review-wave) > :is(img,i) { z-index:2; width:32%; height:32%; }
+  .screen #appVoiceFab > img { position:relative; }
+  .screen .voice-review-wave > i { position:absolute; }
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) :is(#appVoiceFab,.voice-review-wave)::before {
+    background:linear-gradient(#151515,#303030);box-shadow:inset 3px 3px 6px #000b,inset -3px -3px 6px #ffffff25;
+  }
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(#appVoiceFab,.voice-review-wave)::after {
+    background:linear-gradient(#383838,#242424);box-shadow:-3px -3px 6px #ffffff35,3px 3px 6px #000a;
+  }
+  .screen #appVoiceFab:active::after { background:linear-gradient(#dedfe2,#c6c9cd); }
   .screen.shared-voice-open .voice-review.text-surface-open,
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review.text-surface-open { background:transparent; }
   /* Preview settings follow the originating shared page, not the system panel palette. */
@@ -2565,7 +2586,7 @@
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
 <script src="voice-triggers.js?v=1"></script>
-<script src="voice-preview.js?v=18"></script>
+<script src="voice-preview.js?v=19"></script>
 <script src="home-date.js?v=2"></script>
 <script src="weather-page.js?v=2"></script>
 <script src="weather.js?v=6"></script>

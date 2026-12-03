@@ -12,9 +12,10 @@ try {for(const theme of ['light','dark']) for(const size of ['small','medium','l
  let margin=g.screen.width*5/70.66972;
  near(g.text.left-g.screen.left,margin,.8);near(g.screen.right-g.text.right,margin,.8);
  assert(g.screen.bottom-g.text.bottom>=margin-.8);if(edge==='bottom')near(g.screen.bottom-g.text.bottom,margin,.8);
- near(g.cross.r.left-g.text.left,g.text.right-g.yes.r.right,.8);
+ near(g.cross.r.left-g.text.left,margin,.8);near(g.text.right-g.yes.r.right,margin,.8);
+ near(g.cross.r.top-g.text.top,margin,.8);
  near(g.wave.r.left-g.cross.r.right,g.yes.r.left-g.wave.r.right,.8);
- for(const c of [g.fab,g.cross]){assert.equal(c.under,'none');assert(!c.plate.includes('inset'));}assert(!g.yes.shadow.includes('inset'));
+ assert.notEqual(g.fab.under,'none');assert.notEqual(g.wave.under,'none');assert.equal(g.cross.under,'none');assert(!g.cross.plate.includes('inset'));assert(!g.yes.shadow.includes('inset'));
  assert(g.cross.r.left<g.yes.r.left);assert(g.text.left<=g.panel.left+.8 && g.text.right>=g.panel.right-.8);
  assert(g.text.top<=g.panel.top+.8 && g.text.bottom>=g.panel.bottom-.8);
  if(edge==='top')assert(g.down);if(edge==='bottom')assert(!g.down);
@@ -27,4 +28,4 @@ try {for(const theme of ['light','dark']) for(const size of ['small','medium','l
  const g=await p.evaluate(()=>{let s=document.querySelector('.screen').getBoundingClientRect(),t=document.querySelector('#voiceTranscript').getBoundingClientRect();return {left:t.left-s.left,right:s.right-t.right,bottom:s.bottom-t.bottom,margin:s.width*5/70.66972}});
  near(g.left,g.margin,.8);near(g.right,g.margin,.8);near(g.bottom,g.margin,.8);await p.close();
 }
-console.log('5mm grid margins, adaptive row and no recessed underlay across edges, sizes, zoom, widths and themes');}finally{await browser.close();}
+console.log('5mm grid and control margins, toggle track and adaptive row across edges, sizes, zoom, widths and themes');}finally{await browser.close();}
