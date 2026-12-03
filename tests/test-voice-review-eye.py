@@ -20,8 +20,9 @@ assert 'assets/voice-review-eye.svg' in preview and 'aria-label="Batalkan dan se
 print('Matching centered eye artwork, distinct action colors, labels and original actions OK')
 
 track=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewTrackView.java').read_text()
-assert 'VoiceReviewFaceGeometry.calculate' in track and 'smile.quadTo' in track
+assert 'VoiceReviewFaceGeometry.calculate' in track and 'tongue.cubicTo' in track and 'text.getScaleY()' in track
 assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in track
 assert 'id="voiceReviewMouth"' in preview and 'aria-hidden="true" focusable="false"' in preview
 js=(r/'preview/voice-preview.js').read_text()
-assert 'mouth.animate([mouthFrom,show?openMouth:closedMouth],opt)' in js
+assert 'face.animate(' in js and 'mouthReserve=size*.36' in js
+assert 'VoiceReviewFaceGeometry.reserve(size)' in controller

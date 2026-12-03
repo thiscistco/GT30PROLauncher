@@ -557,7 +557,7 @@ final class VoiceController {
         root.addView(text,new FrameLayout.LayoutParams(1,1));
         int initialSize=((FrameLayout.LayoutParams)button.getLayoutParams()).width;
         LinearLayout panel=reviewPanel(a,initialSize,button);panel.setElevation(0);panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        VoiceReviewTrackView track=new VoiceReviewTrackView(a,panel);track.setVisibility(View.GONE);
+        VoiceReviewTrackView track=new VoiceReviewTrackView(a,panel,text);track.setVisibility(View.GONE);
         root.addView(track,new FrameLayout.LayoutParams(-1,-1));reviewTracks.put(panel,new WeakReference<>(track));
         root.addView(panel,new FrameLayout.LayoutParams(-2,-2));reviewTexts.put(panel,new WeakReference<>(text));
         Runnable position=() -> {
@@ -574,7 +574,7 @@ final class VoiceController {
             int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
             int x=bp[0]-rp[0],y=bp[1]-rp[1];
             int visualInset=Math.round(Math.min(7*density,size*.18f));
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),visualInset,screenMargin,controlMargin);
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density+VoiceReviewFaceGeometry.reserve(size)),visualInset,screenMargin,controlMargin);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;
@@ -592,6 +592,7 @@ final class VoiceController {
             // The controls end at the top of the revealed frame; reserve text below.
             int top=panelHeight+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)+vpad;
             if(layout.down)top=layout.panelTop-layout.textTop+panelHeight+vpad;
+            top+=Math.round(VoiceReviewFaceGeometry.reserve(size));
             int bottom=vpad;
             if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
             FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
@@ -628,7 +629,7 @@ final class VoiceController {
         View anchor=slot.getChildAt(0);FrameLayout.LayoutParams bp=(FrameLayout.LayoutParams)anchor.getLayoutParams();
         View panel=panelForText(text);
         int content=Boolean.TRUE.equals(transcripts.get(text)) || text.getVisibility()==View.VISIBLE || (panel!=null && panel.getVisibility()==View.VISIBLE)
-            ? Math.round(120*slot.getResources().getDisplayMetrics().density) : 0;
+            ? Math.round(120*slot.getResources().getDisplayMetrics().density+VoiceReviewFaceGeometry.reserve(bp.width)) : 0;
         ViewGroup.LayoutParams p=slot.getLayoutParams();int height=bp.height+2*bp.bottomMargin+content;
         if(p!=null && p.height!=height){p.height=height;slot.setLayoutParams(p);}
     }
@@ -641,6 +642,7 @@ final class VoiceController {
         WeakReference<VoiceReviewTrackView> ref=reviewTracks.get(panel);return ref==null?null:ref.get();
     }
     private static void invalidateReviewTrack(View panel) {VoiceReviewTrackView track=reviewTrack(panel);if(track!=null)track.invalidate();}
+    private static void invalidateTextTrack(TextView text) {View panel=panelForText(text);if(panel!=null)invalidateReviewTrack(panel);}
     private static float reviewStartY(View panel,ImageButton anchor) {
         View child=panel.findViewWithTag("voice_review_no");
         if(anchor==null || child==null)return 0f;
@@ -693,7 +695,7 @@ final class VoiceController {
             moveReviewWithText(text,false,animate);
             if(!animate || text.getVisibility()!=View.VISIBLE){text.setVisibility(View.GONE);text.setScaleY(1f);adjustDialogVoiceSlot(text);return;}
             text.setPivotY(text.getHeight());
-            text.animate().scaleY(0f).setStartDelay(0).setDuration(220)
+            text.animate().scaleY(0f).setUpdateListener(animation -> invalidateTextTrack(text)).setStartDelay(0).setDuration(220)
                 .setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(() -> {
                     if(!Boolean.TRUE.equals(transcripts.get(text))){text.setVisibility(View.GONE);text.setScaleY(1f);adjustDialogVoiceSlot(text);}
                 }).start();return;
@@ -708,7 +710,7 @@ final class VoiceController {
         boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
         moveReviewWithText(text,true,animate);
         if(!animate){text.setScaleY(1f);return;}
-        text.animate().cancel();text.animate().scaleY(1f).setStartDelay(0).setDuration(320)
+        text.animate().cancel();text.animate().scaleY(1f).setUpdateListener(animation -> invalidateTextTrack(text)).setStartDelay(0).setDuration(320)
             .setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).start();
     }
     static boolean foregroundUnlocked(Context c) {

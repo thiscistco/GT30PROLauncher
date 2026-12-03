@@ -8,9 +8,9 @@ try {
   await p.evaluate(({size,zoom})=>{document.querySelector('.screen').dataset.buttonSize=size;document.documentElement.style.setProperty('--preview-zoom',zoom);},{size,zoom});
   if(edge!=='default'){await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');}
   const g=await p.evaluate(()=>{
-   let fab=document.querySelector('#appVoiceFab'),panel=document.querySelector('#voiceReview'),yes=document.querySelector('#voiceApprove'),no=document.querySelector('#voiceCancel'),box=document.querySelector('#voiceTranscript'),frame=document.querySelector('#voiceReviewFrame'),mouth=document.querySelector('#voiceReviewMouth');
-   fab.click();let a=[panel,yes,no,box].map(e=>e.getAnimations()[0]),lift=panel.getAnimations()[1];a.forEach(x=>x.pause());lift.pause();let fa=frame.getAnimations()[0],ma=mouth.getAnimations()[0];fa.pause();ma.pause();
-   const sample=t=>{a.forEach((x,i)=>x.currentTime=i===3?t:Math.min(320,t));lift.currentTime=t;fa.currentTime=ma.currentTime=Math.min(320,t);let r=e=>e.getBoundingClientRect().toJSON();return {fab:r(fab),panel:r(panel),yes:r(yes),no:r(no),box:r(box),frame:r(frame),mouth:r(mouth),mouthOpacity:parseFloat(getComputedStyle(mouth).opacity),disabled:yes.disabled};};
+   let fab=document.querySelector('#appVoiceFab'),panel=document.querySelector('#voiceReview'),yes=document.querySelector('#voiceApprove'),no=document.querySelector('#voiceCancel'),box=document.querySelector('#voiceTranscript'),frame=document.querySelector('#voiceReviewFrame'),face=document.querySelector('#voiceReviewFace'),mouth=document.querySelector('#voiceReviewMouth');
+   fab.click();let a=[panel,yes,no,box].map(e=>e.getAnimations()[0]),lift=panel.getAnimations()[1];a.forEach(x=>x.pause());lift.pause();let fa=frame.getAnimations()[0],ma=face.getAnimations()[0];fa.pause();ma.pause();
+   const sample=t=>{a.forEach((x,i)=>x.currentTime=i===3?t:Math.min(320,t));lift.currentTime=t;fa.currentTime=Math.min(320,t);ma.currentTime=t;let r=e=>e.getBoundingClientRect().toJSON();return {fab:r(fab),panel:r(panel),yes:r(yes),no:r(no),box:r(box),frame:r(frame),mouth:r(mouth),face:r(face),textPadding:parseFloat(getComputedStyle(box).paddingTop),disabled:yes.disabled};};
    return {a:sample(0),b:sample(160),c:sample(320),d:sample(480),e:sample(640),side:box.dataset.side,scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};
   });
   near(g.a.yes.left,g.a.fab.left);near(g.a.no.left,g.a.fab.left);near(g.a.no.top,g.a.fab.top);assert(g.a.disabled);
@@ -19,10 +19,12 @@ try {
   const moving=edge==='left'?'yes':'no';assert(Math.abs(g.a[moving].left-g.b[moving].left)>.1 && Math.abs(g.b[moving].left-g.c[moving].left)>.1,JSON.stringify(g));
   for(const s of [g.a,g.b,g.c,g.d,g.e]){let inset=Math.min(3*g.scale,s.no.width*.08);
    near(s.frame.left,Math.min(s.no.left,s.yes.left)+inset,1);near(s.frame.right,Math.max(s.no.right,s.yes.right)-inset,1);near(s.frame.top,s.no.top+inset,1);near(s.frame.bottom,s.no.bottom-inset,1);
-   near(s.mouth.left+s.mouth.width/2,(s.no.left+s.no.width/2+s.yes.left+s.yes.width/2)/2,1);
-   near(s.mouth.top,s.no.top+s.no.height*.66,1);near(s.mouth.width,s.no.width*.29,1);
+   near(s.face.height,s.box.height,1);near(s.face.bottom,s.box.bottom,1);
   }
-  near(g.a.mouthOpacity,0,.01);assert(g.b.mouthOpacity>0 && g.b.mouthOpacity<1);near(g.c.mouthOpacity,1,.01);
+  near(g.a.mouth.height,0,.1);near(g.c.mouth.height,0,.1);assert(g.d.mouth.height>0 && g.d.mouth.height<g.e.mouth.height);
+  near(g.e.mouth.left+g.e.mouth.width/2,(g.e.no.left+g.e.no.width/2+g.e.yes.left+g.e.yes.width/2)/2,1);
+  near(g.e.mouth.width,(g.e.yes.left-g.e.no.left)*.78,1);assert(g.e.mouth.top>=g.e.panel.bottom-.2);
+  assert(g.e.mouth.bottom<=g.e.box.top+g.e.textPadding*g.scale+1);
   assert(g.c.frame.width>g.a.frame.width+1);
   near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.yes.left);
   if(edge!=='left'){near(g.b.yes.left,g.a.fab.left);near(g.c.yes.left,g.a.fab.left);near(g.e.yes.left,g.a.fab.left);}else assert(g.e.yes.left>g.a.fab.left);near(g.a.box.height,0);near(g.c.box.height,0);

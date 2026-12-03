@@ -47,9 +47,10 @@ sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
 Panel review hanya menampilkan dua tombol berbentuk mata bulat. Tombol kiri
 merah membatalkan, tombol kanan hijau menyetujui; label aksesibilitas tetap
-menjelaskan fungsi masing-masing. Kedua pelat tetap cembung. Mulut senyum
-dekoratif berada di antara mata dan ikut bergerak bersama bingkai; bentuk
-mulut terpisah dari mata untuk memudahkan ekspresi berikutnya.
+menjelaskan fungsi masing-masing. Kedua pelat tetap cembung. Bingkai panel
+teks menjadi kepala, dengan mulut kapsul dekoratif di bawah switch mata;
+mulut tidak dapat diklik dan ikut muncul bersama panel teks. Warnanya mengikuti
+tema aplikasi, dengan aksen lidah merah.
 Keduanya mula-mula bertumpuk di tombol suara; silang bergerak mendatar ke kiri
 tanpa naik sambil bingkai melebar. Setelah sampai di kiri, panel teks dan
 kedua tombol naik bersama. Pada tepi kiri
