@@ -11,7 +11,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
-/** Decorative recessed OFF-style track with a centered raised voice plate.
+/** Decorative page-switch-style track with a centered raised voice plate.
  * It does not represent a toggle state or change the control's touch bounds. */
 final class VoiceToggleDrawable extends Drawable {
     private final float density;
@@ -29,20 +29,27 @@ final class VoiceToggleDrawable extends Drawable {
         RectF bounds=new RectF(getBounds());float w=bounds.width(),h=bounds.height(),side=Math.min(w,h);
         if(side<=0)return;
         float cx=bounds.centerX(),cy=bounds.centerY();
-        RectF track=new RectF(cx-side*.48f,cy-side*.44f,cx+side*.48f,cy+side*.44f);
+        RectF track=new RectF(cx-side*.48f,cy-side*.24f,cx+side*.48f,cy+side*.24f);
         float radius=track.height()/2f;
         int save=alpha<255?canvas.saveLayerAlpha(bounds,alpha):canvas.save();
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
-        p.setShader(new LinearGradient(0,track.top,0,track.bottom,blend(color,Color.BLACK,dark?.30f:.14f),blend(color,Color.WHITE,dark?.04f:.05f),Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(track,radius,radius,p);p.setShader(null);
+        // Match the page switch: neutral track, fine rim, raised outside and inset inside.
+        p.setColor(dark?0xFF424A54:0xFFF2F3F5);
+        p.setShadowLayer(Math.max(.5f,4*density),-2*density,-2*density,dark?0x35FFFFFF:0xB3FFFFFF);
+        canvas.drawRoundRect(track,radius,radius,p);
+        p.setShadowLayer(Math.max(.5f,4*density),2*density,3*density,dark?0xB3000000:0x40000000);
+        canvas.drawRoundRect(track,radius,radius,p);p.clearShadowLayer();
+        RectF inner=new RectF(track);inner.inset(.5f*density,.5f*density);
+        p.setColor(dark?0xFF22262B:0xFFD3D7DF);
+        canvas.drawRoundRect(inner,Math.max(0,radius-.5f*density),Math.max(0,radius-.5f*density),p);
         Path shape=new Path();shape.addRoundRect(track,radius,radius,Path.Direction.CW);
         int c=canvas.save();canvas.clipPath(shape);
         Path hole=new Path();hole.setFillType(Path.FillType.EVEN_ODD);
-        float blur=Math.max(.5f,3*density),offset=1.6f*density;
+        float blur=Math.max(.5f,4*density),offset=4f*density;
         RectF outside=new RectF(track);outside.inset(-blur*6,-blur*6);
         hole.addRect(outside,Path.Direction.CW);hole.addRoundRect(track,radius,radius,Path.Direction.CW);
-        p.setColor(dark?0xFF000000:0xFF777C84);p.setShadowLayer(blur,offset,offset,dark?0xDD000000:0x95000000);canvas.drawPath(hole,p);
-        p.setColor(Color.WHITE);p.setShadowLayer(blur,-offset,-offset,dark?0x55FFFFFF:0xBBFFFFFF);canvas.drawPath(hole,p);p.clearShadowLayer();canvas.restoreToCount(c);
+        p.setColor(dark?0xFF000000:0xFF777C84);p.setShadowLayer(blur,offset,offset,dark?0xAA000000:0x290D2750);canvas.drawPath(hole,p);
+        p.setColor(Color.WHITE);p.setShadowLayer(blur,-offset,-offset,dark?0x66697584:0xB3FFFFFF);canvas.drawPath(hole,p);p.clearShadowLayer();canvas.restoreToCount(c);
         float knob=Math.max(0,side/2f-Math.min(7f*density,side*.18f));
         p.setColor(color);p.setShadowLayer(Math.max(.5f,3*density),-offset,-offset,dark?0x66FFFFFF:0xDDFFFFFF);canvas.drawCircle(cx,cy,knob,p);
         p.setShadowLayer(Math.max(.5f,3*density),offset,offset,dark?0xDD000000:0x88000000);canvas.drawCircle(cx,cy,knob,p);p.clearShadowLayer();

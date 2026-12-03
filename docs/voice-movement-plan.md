@@ -56,7 +56,8 @@ tidak cukup ruang, baris digeser masuk ke layar; posisi akhir centang tidak lagi
 konsentris dengan tombol awal. Jarak silang ke sisi kiri bingkai teks sama
 dengan jarak centang ke sisi kanan; ruang di tengah dibiarkan kosong. Bidang silang dan centang berjarak 5 mm model
 dari sisi samping dan sisi atas bingkai. Tombol suara memakai bingkai dekoratif
-berbentuk kapsul cekung bergaya toggle OFF dengan ikon di tengah saat panel
+berbentuk kapsul bergaya switch halaman (rasio lebar 2:1 di dalam area
+tombol) dengan ikon di tengah saat panel
 tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon. Bingkai teks memakai jarak 5 mm model grid dari
 sisi kiri dan kanan viewport serta sisi bawah saat tombol dekat bawah; pada
 posisi lain panel mengikuti tombol, dengan batas bawah minimal yang sama. Ketika ruang di atas tidak cukup, isi teks berada
