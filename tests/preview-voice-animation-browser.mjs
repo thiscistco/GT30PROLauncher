@@ -13,9 +13,9 @@ try {
    return {a:sample(0),b:sample(160),c:sample(320),d:sample(480),e:sample(640),side:box.dataset.side};
   });
   near(g.a.yes.left,g.a.fab.left);near(g.a.no.left,g.a.fab.left);assert(g.a.disabled);
-  assert(g.a.no.left>g.b.no.left && g.b.no.left>g.c.no.left,JSON.stringify(g));
+  assert(Math.abs(g.a.no.left-g.b.no.left)>0.1 && Math.abs(g.b.no.left-g.c.no.left)>0.1,JSON.stringify(g));
   near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.wave.left && g.c.wave.right<g.c.yes.left);
-  near(g.c.wave.left,(g.c.yes.left+g.c.no.left)/2);near(g.a.box.height,0);near(g.c.box.height,0);
+  near(g.c.wave.left,(g.c.yes.left+g.c.no.left)/2);near(g.e.no.left-g.e.box.left,g.e.box.right-g.e.yes.right);near(g.a.box.height,0);near(g.c.box.height,0);
   assert(g.d.box.height>0 && g.d.box.height<g.e.box.height);assert(g.d.box.top>g.e.box.top);near(g.d.box.bottom,g.e.box.bottom);
   assert.equal(g.side,edge==='top'?'below':'above');await p.close();
  }

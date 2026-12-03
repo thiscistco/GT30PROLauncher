@@ -52,14 +52,19 @@
     var desired=parseFloat(getComputedStyle(fab).width)||76,gap=4*desired/76;
     var size=Math.max(1,Math.min(desired,(w-4*gap)/3));
     [yes,wave,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
-    panel.style.padding=gap+'px';panel.style.gap=gap+'px';panel.style.width=(3*size+2*gap)+'px';panel.style.flexDirection='row';
+    panel.style.padding=gap+'px';panel.style.flexDirection='row';
     var panelWidth=3*size+4*gap,panelHeight=size+2*gap;
     var left=Math.max(0,Math.min(Math.max(0,w-panelWidth),x+anchorSize/2-(panelWidth-gap-size/2)));
     var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),y+anchorSize/2-(gap+size/2)));
-    panel.style.left=left+'px';panel.style.top=top+'px';panel.style.right='auto';panel.style.bottom='auto';
     var outer=Math.max(0,Math.min(8,left,Math.max(0,w-left-panelWidth)));
     var textWidth=Math.min(w,Math.max(panelWidth+2*outer,Math.max(0,w-24)));
     var start=Math.max(0,Math.min(Math.max(0,w-textWidth),left+(panelWidth-textWidth)/2));
+    var center=start+textWidth/2,desiredRight=left+panelWidth-gap;
+    var right=Math.max(center+(3*size+2*gap)/2,Math.min(start+textWidth-gap,desiredRight));
+    var spacing=Math.max(gap,right-center-1.5*size);
+    panelWidth=3*size+2*spacing+2*gap;left=center-panelWidth/2;
+    panel.style.gap=spacing+'px';panel.style.width=(panelWidth-2*gap)+'px';
+    panel.style.left=left+'px';panel.style.top=top+'px';panel.style.right='auto';panel.style.bottom='auto';
     var above=top,below=Math.max(0,h-top-panelHeight),down=above<120+outer && below>above;
     var available=down?below:above,content=Math.min(120,Math.max(0,available-outer));
     var textTop=down?Math.max(0,top-outer):Math.max(0,top-content-outer);
@@ -71,7 +76,7 @@
     box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
     box.style.left=start+'px';box.style.width=Math.max(1,textWidth)+'px';box.style.top=textTop+'px';box.style.height=Math.max(1,textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
     var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
-    closedTransforms=[0,1,2].map(function(i){return 'translate('+(ax-(gap+i*(size+gap)+size/2))+'px, '+(ay-(gap+size/2))+'px)';});
+    closedTransforms=[0,1,2].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, '+(ay-(gap+size/2))+'px)';});
     resizeText();
   }
   function startRecognition(){

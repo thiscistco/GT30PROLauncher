@@ -568,21 +568,21 @@ final class VoiceController {
             int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-4*gap)/3)));
             int panelWidth=3*size+4*gap,panelHeight=size+2*gap;
             if(panel.getPaddingLeft()!=gap || panel.getPaddingTop()!=gap || panel.getPaddingRight()!=gap || panel.getPaddingBottom()!=gap)panel.setPadding(gap,gap,gap,gap);
+            int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
+            int x=bp[0]-rp[0],y=bp[1]-rp[1],outer=Math.round(8*density);
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),outer,Math.max(0,root.getWidth()-Math.round(24*density)));
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
-                int margin=i==0?0:gap;
+                int margin=i==0?0:layout.controlGap;
                 if(cp.width!=size || cp.height!=size || cp.leftMargin!=margin || cp.topMargin!=0) {
                     cp.width=size;cp.height=size;cp.leftMargin=margin;cp.topMargin=0;child.setLayoutParams(cp);
                 }
                 int inset=Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f));
                 if(child.getPaddingLeft()!=inset)child.setPadding(inset,inset,inset,inset);
             }
-            int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
-            int x=bp[0]-rp[0],y=bp[1]-rp[1],outer=Math.round(8*density);
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density),outer,Math.max(0,root.getWidth()-Math.round(24*density)));
             FrameLayout.LayoutParams pp=(FrameLayout.LayoutParams)panel.getLayoutParams();
-            if(pp.width!=panelWidth || pp.height!=panelHeight || pp.leftMargin!=layout.panelLeft || pp.topMargin!=layout.panelTop) {
-                pp.width=panelWidth;pp.height=panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
+            if(pp.width!=layout.panelWidth || pp.height!=panelHeight || pp.leftMargin!=layout.panelLeft || pp.topMargin!=layout.panelTop) {
+                pp.width=layout.panelWidth;pp.height=panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
             }
             int small=Math.round(12*density),vpad=Math.round(8*density);
             int top=layout.down?layout.panelTop-layout.textTop+panelHeight+vpad:vpad;
@@ -616,10 +616,12 @@ final class VoiceController {
             if(sl.height!=size+2*gap){sl.height=size+2*gap;slot.setLayoutParams(sl);}
             FrameLayout.LayoutParams anchorParams=(FrameLayout.LayoutParams)b.getLayoutParams();
             if(anchorParams.width!=size || anchorParams.height!=size){anchorParams.width=size;anchorParams.height=size;b.setLayoutParams(anchorParams);}
+            int spacing=Math.max(gap,(available-3*size-2*gap)/2);
+            int rowWidth=size*3+2*spacing+2*gap;
             FrameLayout.LayoutParams panelParams=(FrameLayout.LayoutParams)panel.getLayoutParams();
-            if(panelParams.width!=size*3+4*gap || panelParams.height!=size+2*gap){panelParams.width=size*3+4*gap;panelParams.height=size+2*gap;panel.setLayoutParams(panelParams);}
+            if(panelParams.width!=rowWidth || panelParams.height!=size+2*gap){panelParams.width=rowWidth;panelParams.height=size+2*gap;panel.setLayoutParams(panelParams);}
             for(int i=0;i<panel.getChildCount();i++) {
-                View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();int margin=i==0?0:gap;
+                View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();int margin=i==0?0:spacing;
                 if(cp.width!=size || cp.height!=size || cp.leftMargin!=margin || cp.topMargin!=0){cp.width=size;cp.height=size;cp.leftMargin=margin;cp.topMargin=0;child.setLayoutParams(cp);}
                 int inset=Math.max(0,Math.round((size-size*(40f/SHARED_VOICE_SIZE_DP))/2f));
                 if(child.getPaddingLeft()!=inset)child.setPadding(inset,inset,inset,inset);

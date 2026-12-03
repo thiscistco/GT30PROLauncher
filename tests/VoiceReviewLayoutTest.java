@@ -8,11 +8,13 @@ public final class VoiceReviewLayoutTest {
       int[] ys={Math.round(12*density),(h-anchor)/2,h-anchor-Math.round(12*density)};
       for(int x:xs)for(int y:ys) {
         VoiceReviewLayout r=VoiceReviewLayout.calculate(w,h,x,y,anchor,pw,ph,size,gap,Math.round(120*density),Math.round(8*density),w-Math.round(24*density));
-        if(r.panelLeft<0 || r.panelTop<0 || r.panelLeft+pw>w || r.panelTop+ph>h)throw new AssertionError("row out of bounds");
+        if(r.panelLeft<0 || r.panelTop<0 || r.panelLeft+r.panelWidth>w || r.panelTop+ph>h)throw new AssertionError("row out of bounds");
         if(r.textLeft<0 || r.textTop<0 || r.textLeft+r.textWidth>w || r.textTop+r.textHeight>h)throw new AssertionError("text out of bounds");
-        if(r.textLeft>r.panelLeft || r.textLeft+r.textWidth<r.panelLeft+pw || r.textTop>r.panelTop || r.textTop+r.textHeight<r.panelTop+ph)throw new AssertionError("text does not enclose row");
-        int approvalCenter=r.panelLeft+pw-gap-size/2,anchorCenter=x+anchor/2;
-        if(r.panelLeft>0 && Math.abs(approvalCenter-anchorCenter)>2)throw new AssertionError("check should retain voice position when space permits");
+        if(r.textLeft>r.panelLeft || r.textLeft+r.textWidth<r.panelLeft+r.panelWidth || r.textTop>r.panelTop || r.textTop+r.textHeight<r.panelTop+ph)throw new AssertionError("text does not enclose row");
+        int leftInset=r.panelLeft+gap-r.textLeft;
+        int rightInset=r.textLeft+r.textWidth-(r.panelLeft+r.panelWidth-gap);
+        if(Math.abs(leftInset-rightInset)>1 || leftInset<0 || rightInset<0)throw new AssertionError("frame margins differ: "+leftInset+" / "+rightInset);
+        if(r.controlGap<gap || r.panelWidth!=3*size+2*r.controlGap+2*gap)throw new AssertionError("unequal spacing");
         if(y==ys[0] && !r.down || y==ys[2] && r.down)throw new AssertionError("not adapted to vertical edge");
         int space=r.down?r.textTop+r.textHeight-r.panelTop-ph:r.panelTop-r.textTop;
         if(space<Math.round(90*density))throw new AssertionError("not enough room for text");

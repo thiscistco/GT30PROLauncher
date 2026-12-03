@@ -11,6 +11,6 @@ try {for(const edge of ['left','right','top','bottom']) {
  assert(text.start>text.mid && text.mid>text.end && text.end<.1,JSON.stringify(text));assert(!text.panelHidden && text.inert);
  await p.waitForFunction(()=>document.querySelector('#voiceTranscript').hidden);
  const voice=await p.evaluate(()=>{let panel=document.querySelector('#voiceReview'),yes=document.querySelector('#voiceApprove'),no=document.querySelector('#voiceCancel'),a=panel.getAnimations()[0],ya=yes.getAnimations()[0],na=no.getAnimations()[0];a.pause();ya.pause();na.pause();const sample=n=>{a.currentTime=ya.currentTime=na.currentTime=n;return {yes:yes.getBoundingClientRect().left,no:no.getBoundingClientRect().left}};let r={a:sample(0),b:sample(160),c:sample(320)};a.finish();ya.finish();na.finish();return r;});
- assert(voice.a.no<voice.b.no && voice.b.no<voice.c.no,JSON.stringify(voice));assert(Math.abs(voice.c.yes-voice.c.no)<1,JSON.stringify(voice));
+ assert(Math.abs(voice.a.no-voice.b.no)>.1 && Math.abs(voice.b.no-voice.c.no)>.1,JSON.stringify(voice));assert(Math.abs(voice.c.yes-voice.c.no)<1,JSON.stringify(voice));
  await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);assert(await p.$eval('#voiceTranscript',e=>e.hidden));await p.close();
 }console.log('Cross stops recognition immediately; text retracts vertically before controls converge');}finally{await browser.close();}

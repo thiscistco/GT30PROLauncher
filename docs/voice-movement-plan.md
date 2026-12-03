@@ -47,11 +47,13 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 ## Panel review mendatar
 
 Kontrol review kini berurutan **silang, gelombang, centang** dari kiri ke kanan.
-Silang bergerak ke kiri dari posisi tombol suara, lalu panel teks membuka dari
+Silang bergerak ke posisi kiri dari tombol suara, lalu panel teks membuka dari
 bawah ke atas. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,
 kemudian kontrol kembali ke titik awal. Ketika tombol berada di tepi kiri dan
 tidak cukup ruang, baris digeser masuk ke layar; posisi akhir centang tidak lagi
-konsentris dengan tombol awal. Ketika ruang di atas tidak cukup, isi teks berada
+konsentris dengan tombol awal. Jarak silang ke sisi kiri bingkai teks sama
+dengan jarak centang ke sisi kanan; gelombang tetap di tengah dengan jarak
+antarkontrol yang sama. Ketika ruang di atas tidak cukup, isi teks berada
 di bawah kontrol, tetapi animasi panel tetap membuka dari bawah ke atas.
 Pengaturan kurangi animasi menampilkan keadaan akhir secara langsung. Centang
 dinonaktifkan sementara kontrol masih bertumpuk, sehingga sentuhan awal tidak
