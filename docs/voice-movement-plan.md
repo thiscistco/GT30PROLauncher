@@ -47,8 +47,10 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 ## Panel review mendatar
 
 Kontrol review kini hanya **silang dan centang** dari kiri ke kanan.
-Silang bergerak ke posisi kiri dari tombol suara. Saat panel teks membuka dari
-bawah ke atas, kedua kontrol naik bersama ke bagian atas bingkai; jarak mereka
+Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
+bergerak ke kiri sementara bingkai dekoratif melebar mengikuti kedua tombol.
+Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke
+atas dan kedua kontrol beserta bingkai ikut naik ke bagian atas panel; jarak mereka
 ke tepi atas mencerminkan jarak semula ke tepi bawah. Label bawaan dihapus,
 namun hasil pengenalan tetap ditampilkan. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,
 kemudian kontrol kembali ke titik awal. Ketika tombol berada di tepi kiri dan
@@ -58,7 +60,7 @@ dengan jarak centang ke sisi kanan; ruang di tengah dibiarkan kosong. Bidang sil
 dari sisi samping dan sisi atas bingkai. Tombol suara memakai bingkai dekoratif
 berbentuk bulat mengikuti tombol, sedikit lebih besar dari bidang tombol dan
 tetap di dalam area sentuh, dengan ikon di tengah saat panel
-tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon. Bingkai teks memakai jarak 5 mm model grid dari
+tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon. Bingkai teks memakai jarak 2,5 mm model grid dari
 sisi kiri dan kanan viewport serta sisi bawah saat tombol dekat bawah; pada
 posisi lain panel mengikuti tombol, dengan batas bawah minimal yang sama. Ketika ruang di atas tidak cukup, isi teks berada
 di bawah kontrol dan kontrol tetap di bagian atas agar tidak keluar layar. Animasi

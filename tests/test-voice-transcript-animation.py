@@ -24,3 +24,10 @@ assert 'target=Math.min(0f,textTop+bottomGap-baseTop)' in s
 assert 't.setText(transcript)' in s and 'Berikan Perintah' not in s
 assert 'attachTranscript(a,slot,button)' in s and 'adjustDialogVoiceSlot(text)' in s
 assert "box.placeholder=''" in js and 'Berikan Perintah' not in js
+
+track=Path('app/src/main/java/com/gt30pro/launcher/VoiceReviewTrackView.java').read_text()
+assert 'VoiceReviewTrackGeometry.calculate' in track and 'VoiceToggleDrawable.drawTrack' in track
+assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in track
+assert 'root.addView(track,new FrameLayout.LayoutParams(-1,-1))' in s
+assert 'setUpdateListener(animation -> invalidateReviewTrack(panel))' in s
+assert 'id="voiceReviewFrame"' in preview and 'frame.animate([frameFrom,frameTo],opt)' in js

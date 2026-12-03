@@ -1,0 +1,18 @@
+package com.gt30pro.launcher;
+public final class VoiceReviewTrackGeometryTest {
+  private static void near(float a,float b) {if(Math.abs(a-b)>.001f)throw new AssertionError(a+" != "+b);}
+  public static void main(String[] args) {
+    for(float density:new float[]{.75f,1f,2f,3f})for(float scale:new float[]{.8f,1f,1.1f}) {
+      float size=76*density*scale,r=size/2-Math.min(3*density,size*.08f),x=200*density,y=500*density;
+      for(float p:new float[]{0f,.25f,.5f,.75f,1f}) {
+        float left=x-120*density*p;
+        VoiceReviewTrackGeometry a=VoiceReviewTrackGeometry.calculate(left,y,x,y,size,density);
+        near(a.left,left-r);near(a.right,x+r);near(a.top,y-r);near(a.bottom,y+r);
+        near(a.right-a.left,2*r+120*density*p);
+        VoiceReviewTrackGeometry up=VoiceReviewTrackGeometry.calculate(left,y-80*density*p,x,y-80*density*p,size,density);
+        near(up.left,a.left);near(up.right,a.right);near(up.top,a.top-80*density*p);near(up.bottom,a.bottom-80*density*p);
+      }
+    }
+    System.out.println("Round starting frame expands with controls and rises in lockstep");
+  }
+}

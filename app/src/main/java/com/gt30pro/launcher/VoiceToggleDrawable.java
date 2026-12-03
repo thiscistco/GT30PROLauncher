@@ -33,8 +33,18 @@ final class VoiceToggleDrawable extends Drawable {
         float frameInset=Math.min(3f*density,side*.08f);
         float frameRadius=side/2f-frameInset;
         RectF track=new RectF(cx-frameRadius,cy-frameRadius,cx+frameRadius,cy+frameRadius);
-        float radius=track.height()/2f;
         int save=alpha<255?canvas.saveLayerAlpha(bounds,alpha):canvas.save();
+        drawTrack(canvas,track,density,dark,filter);
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
+        float offset=4f*density;
+        float knob=Math.max(0,side/2f-Math.min(7f*density,side*.18f));
+        p.setColor(color);p.setShadowLayer(Math.max(.5f,3*density),-offset,-offset,dark?0x66FFFFFF:0xDDFFFFFF);canvas.drawCircle(cx,cy,knob,p);
+        p.setShadowLayer(Math.max(.5f,3*density),offset,offset,dark?0xDD000000:0x88000000);canvas.drawCircle(cx,cy,knob,p);p.clearShadowLayer();
+        p.setShader(new LinearGradient(0,cy-knob,0,cy+knob,blend(color,Color.WHITE,dark?.06f:.13f),blend(color,Color.BLACK,pressed?.12f:.04f),Shader.TileMode.CLAMP));
+        canvas.drawCircle(cx,cy,knob,p);p.setShader(null);canvas.restoreToCount(save);
+    }
+    static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter) {
+        float radius=track.height()/2f;
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
         // Match the page switch: neutral track, fine rim, raised outside and inset inside.
         p.setColor(dark?0xFF424A54:0xFFF2F3F5);
@@ -53,11 +63,6 @@ final class VoiceToggleDrawable extends Drawable {
         hole.addRect(outside,Path.Direction.CW);hole.addRoundRect(track,radius,radius,Path.Direction.CW);
         p.setColor(dark?0xFF000000:0xFF777C84);p.setShadowLayer(blur,offset,offset,dark?0xAA000000:0x290D2750);canvas.drawPath(hole,p);
         p.setColor(Color.WHITE);p.setShadowLayer(blur,-offset,-offset,dark?0x66697584:0xB3FFFFFF);canvas.drawPath(hole,p);p.clearShadowLayer();canvas.restoreToCount(c);
-        float knob=Math.max(0,side/2f-Math.min(7f*density,side*.18f));
-        p.setColor(color);p.setShadowLayer(Math.max(.5f,3*density),-offset,-offset,dark?0x66FFFFFF:0xDDFFFFFF);canvas.drawCircle(cx,cy,knob,p);
-        p.setShadowLayer(Math.max(.5f,3*density),offset,offset,dark?0xDD000000:0x88000000);canvas.drawCircle(cx,cy,knob,p);p.clearShadowLayer();
-        p.setShader(new LinearGradient(0,cy-knob,0,cy+knob,blend(color,Color.WHITE,dark?.06f:.13f),blend(color,Color.BLACK,pressed?.12f:.04f),Shader.TileMode.CLAMP));
-        canvas.drawCircle(cx,cy,knob,p);p.setShader(null);canvas.restoreToCount(save);
     }
     @Override public void setAlpha(int value){alpha=value;invalidateSelf();}
     @Override public void setColorFilter(ColorFilter value){filter=value;invalidateSelf();}

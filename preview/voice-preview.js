@@ -6,11 +6,12 @@
   var status=document.getElementById('voicePreviewStatus'), screen=document.querySelector('.screen');
   if(!home || !fab || !panel || !box || !status || !screen) return;
   var mainScreen=screen, farmScreen=document.getElementById('farmPhoneScreen');
-  var active=false, control=null, textAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, noAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
+  var active=false, control=null, textAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, noAnimation=null, frameAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
   var pendingTarget=null, target=null, targetInvalid=false, triggerSession=null;
-  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel');
+  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), frame=document.getElementById('voiceReviewFrame');
+  if(!frame)return;
   var liftY=0;
-  var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)'];
+  var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)'],closedFrame={},openFrame={};
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
   function resizeText(){box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';}
@@ -19,15 +20,15 @@
     var s=screen.getBoundingClientRect(),f=control.getBoundingClientRect(),scale=screen.offsetWidth?s.width/screen.offsetWidth:1;if(!scale)scale=1;
     var x=(f.left-s.left)/scale,y=(f.top-s.top)/scale,anchorSize=f.width/scale,w=screen.clientWidth,h=screen.clientHeight;
     var desired=parseFloat(getComputedStyle(fab).width)||76,gap=4*desired/76;
-    var margin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
-    var size=Math.max(1,Math.min(desired,(textWidth-2*margin-gap)/2));
+    var margin=w*(2.5/70.66972),controlMargin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
+    var size=Math.max(1,Math.min(desired,(textWidth-2*controlMargin-gap)/2));
     [yes,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
     panel.style.padding=gap+'px';panel.style.flexDirection='row';
     var panelWidth=2*size+3*gap,panelHeight=size+2*gap;
     var left=Math.max(0,Math.min(Math.max(0,w-panelWidth),x+anchorSize/2-(panelWidth-gap-size/2)));
     var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),y+anchorSize/2-(gap+size/2)));
     var center=start+textWidth/2;
-    var visualInset=Math.min(7,size*.18),edgeInset=Math.max(0,margin-visualInset);
+    var visualInset=Math.min(7,size*.18),edgeInset=Math.max(0,controlMargin-visualInset);
     var spacing=Math.max(gap,textWidth-2*edgeInset-2*size);
     panelWidth=2*size+spacing+2*gap;left=center-panelWidth/2;
     var outer=Math.max(0,edgeInset-gap);
@@ -51,6 +52,10 @@
     box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
     box.style.left=start+'px';box.style.width=Math.max(1,textWidth)+'px';box.style.top=textTop+'px';box.style.height=Math.max(1,textBottom-textTop)+'px';box.style.right='auto';box.style.bottom='auto';
     var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
+    var frameInset=Math.min(3,size*.08);
+    closedFrame={left:(ax-size/2+frameInset)+'px',top:(ay-size/2+frameInset)+'px',width:(size-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
+    openFrame={left:(gap+frameInset)+'px',top:(gap+frameInset)+'px',width:(2*size+spacing-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
+    Object.assign(frame.style,openFrame);
     closedTransforms=[0,1].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, '+(ay-(gap+size/2))+'px)';});
     resizeText();
   }
@@ -66,15 +71,17 @@
       status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
     } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
   }
-  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(liftAnimation);cancel(yesAnimation);cancel(noAnimation);textAnimation=panelAnimation=liftAnimation=yesAnimation=noAnimation=null;}
+  function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(liftAnimation);cancel(yesAnimation);cancel(noAnimation);cancel(frameAnimation);textAnimation=panelAnimation=liftAnimation=yesAnimation=noAnimation=frameAnimation=null;}
   function animatePanel(show,restore){
     var parts=[no,yes],animations=[noAnimation,yesAnimation];
     var current=parts.map(function(el){return getComputedStyle(el).transform;});
     var textNow=getComputedStyle(box).transform,panelNow=getComputedStyle(panel).transform;
+    var frameWasAnimating=!!frameAnimation,fs=getComputedStyle(frame),frameNow={left:fs.left,top:fs.top,width:fs.width,height:fs.height};
+    Object.assign(frame.style,frameNow);
     parts.forEach(function(el,i){el.style.transform=current[i];});panel.style.transform=panelNow==='none'?'':panelNow;
     stopAnimations();
     function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');panel.style.transform='';parts.forEach(function(el){el.style.transform='';});}}
-    if(!motionAllowed() || !restore){if(show){yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
+    if(!motionAllowed() || !restore){if(show){Object.assign(frame.style,openFrame);yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
     if(!show && !box.hidden){
       panel.classList.remove('text-surface-open');
       liftAnimation=panel.animate([{transform:panelNow==='none'?'translateY(0px)':panelNow},{transform:'translateY(0px)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
@@ -94,10 +101,13 @@
       return el.animate(frames,opt);
     });
     noAnimation=animations[0];yesAnimation=animations[1];
+    var frameFrom=show&&!frameWasAnimating?closedFrame:frameNow;
+    var frameTo=show?openFrame:closedFrame;
+    frameAnimation=frame.animate([frameFrom,frameTo],opt);
     panelAnimation=panel.animate([{opacity:1},{opacity:1}],opt);
     if(show){liftAnimation=panel.animate([{transform:'translateY(0px)'},{transform:'translateY('+liftY+'px)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
       var lift=liftAnimation;lift.onfinish=function(){if(liftAnimation===lift && active){panel.style.transform='translateY('+liftY+'px)';liftAnimation=null;lift.cancel();}};}
-    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;cancel(panelAnimation);cancel(yesAnimation);cancel(noAnimation);panelAnimation=yesAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});}}};
+    var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;Object.assign(frame.style,openFrame);cancel(frameAnimation);frameAnimation=null;cancel(panelAnimation);cancel(yesAnimation);cancel(noAnimation);panelAnimation=yesAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});}}};
   }
   function show(which){
     if(active)return;

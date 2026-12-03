@@ -7,12 +7,11 @@ final class VoiceReviewLayout {
     private VoiceReviewLayout(int pl,int pt,int pw,int cg,int tl,int tw,int tt,int th,boolean d) {
         panelLeft=pl;panelTop=pt;panelWidth=pw;controlGap=cg;textLeft=tl;textWidth=tw;textTop=tt;textHeight=th;down=d;
     }
-    static VoiceReviewLayout calculate(int width,int height,int x,int y,int anchorSize,int panelWidth,int panelHeight,int controlSize,int pad,int contentHeight,int visualInset,int screenMargin) {
-        // Frame edges are inset by 5 mm model from the viewport; the visible
-        // outer plates are another 5 mm from the frame on both sides.
+    static VoiceReviewLayout calculate(int width,int height,int x,int y,int anchorSize,int panelWidth,int panelHeight,int controlSize,int pad,int contentHeight,int visualInset,int screenMargin,int controlMargin) {
+        // The viewport margin and the control-to-frame margin are independent.
         int margin=Math.max(0,Math.min(screenMargin,Math.max(0,(width-panelWidth)/2)));
         int desiredWidth=Math.max(0,width-2*margin),tl=margin;
-        int edgeInset=Math.max(0,margin-visualInset);
+        int edgeInset=Math.max(0,controlMargin-visualInset);
         int usable=Math.max(0,desiredWidth-2*edgeInset);
         int controlGap=Math.max(pad,usable-2*controlSize);
         int rowWidth=2*controlSize+controlGap+2*pad;

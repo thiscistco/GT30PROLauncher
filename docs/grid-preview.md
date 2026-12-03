@@ -32,9 +32,9 @@ preview. Sebagai perkiraan, search diberi jarak `9.3 / 70.66972` kali lebar
 viewport dari atas konten WebView. Ini bukan jaminan jarak dari kamera atau
 tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.
 
-Panel teks suara berjarak 5 mm model grid dari sisi kiri dan kanan viewport.
+Panel teks suara berjarak 2,5 mm model grid dari sisi kiri dan kanan viewport.
 Jika tombol suara berada dekat tepi bawah, jarak bingkai ke bawah viewport juga
-5 mm model; pada tepi lain panel tetap mengikuti tombol. Baris kontrol tetap
+2,5 mm model; pada tepi lain panel tetap mengikuti tombol. Baris kontrol tetap
 simetris dalam bingkai dan dapat menyusut bila ruang tidak cukup. Di dialog,
 viewport yang tersedia adalah area dialog, bukan seluruh layar. Keyboard,
 inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
@@ -44,3 +44,6 @@ Tombol suara memakai bingkai bulat bergaya switch Super App / App Drawer sebagai
 sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
 Panel review hanya menampilkan silang dan centang. Silang tetap cembung.
+Keduanya mula-mula bertumpuk di tombol suara; silang bergerak ke kiri sambil
+bingkai melebar, lalu panel teks dan kedua tombol naik bersama. Pada tepi kiri
+atau atas baris bergeser masuk atau isi diletakkan di bawah agar tetap terlihat.
