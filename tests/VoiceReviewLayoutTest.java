@@ -11,8 +11,8 @@ public final class VoiceReviewLayoutTest {
         if(r.panelLeft<0 || r.panelTop<0 || r.panelLeft+pw>w || r.panelTop+ph>h)throw new AssertionError("row out of bounds");
         if(r.textLeft<0 || r.textTop<0 || r.textLeft+r.textWidth>w || r.textTop+r.textHeight>h)throw new AssertionError("text out of bounds");
         if(r.textLeft>r.panelLeft || r.textLeft+r.textWidth<r.panelLeft+pw || r.textTop>r.panelTop || r.textTop+r.textHeight<r.panelTop+ph)throw new AssertionError("text does not enclose row");
-        int cancelCenter=r.panelLeft+pw-gap-size/2,anchorCenter=x+anchor/2;
-        if(r.panelLeft>0 && Math.abs(cancelCenter-anchorCenter)>2)throw new AssertionError("cross should retain voice position when space permits");
+        int approvalCenter=r.panelLeft+pw-gap-size/2,anchorCenter=x+anchor/2;
+        if(r.panelLeft>0 && Math.abs(approvalCenter-anchorCenter)>2)throw new AssertionError("check should retain voice position when space permits");
         if(y==ys[0] && !r.down || y==ys[2] && r.down)throw new AssertionError("not adapted to vertical edge");
         int space=r.down?r.textTop+r.textHeight-r.panelTop-ph:r.panelTop-r.textTop;
         if(space<Math.round(90*density))throw new AssertionError("not enough room for text");

@@ -441,17 +441,17 @@ final class VoiceController {
         LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.HORIZONTAL);panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);panel.setClipChildren(false);panel.setClipToPadding(false); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_save_rounded : R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
-        yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
-        yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
-        panel.addView(yes,new LinearLayout.LayoutParams(size,size));
-        ImageView wave=new ImageView(a); wave.setTag("voice_review_wave"); wave.setBackgroundColor(android.graphics.Color.TRANSPARENT); wave.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a))); wave.setColorFilter(ui.ink);
-        wave.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
-        LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.leftMargin=gap; panel.addView(wave,mid);
         ImageButton no=new ImageButton(a); no.setTag("voice_review_no"); no.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_cancel_rounded : R.drawable.ic_voice_review_cancel); no.setColorFilter(ui.dark?0xFFE7A5A5:0xFF9A5151);
         no.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(no,ui);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setOnClickListener(v -> stop(a));
-        LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size); bottom.leftMargin=gap; panel.addView(no,bottom);
+        panel.addView(no,new LinearLayout.LayoutParams(size,size));
+        ImageView wave=new ImageView(a); wave.setTag("voice_review_wave"); wave.setBackgroundColor(android.graphics.Color.TRANSPARENT); wave.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a))); wave.setColorFilter(ui.ink);
+        wave.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); wave.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); reviewWaves.put(wave,Boolean.TRUE);
+        LinearLayout.LayoutParams mid=new LinearLayout.LayoutParams(size,size); mid.leftMargin=gap; panel.addView(wave,mid);
+        ImageButton yes=new ImageButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(sharedPage(a) ? R.drawable.ic_voice_review_save_rounded : R.drawable.ic_voice_review_save); yes.setColorFilter(ui.dark?0xFF9BCDA8:0xFF466D51);
+        yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
+        yes.setContentDescription("Setujui dan selesaikan suara"); yes.setOnClickListener(v -> approve(a));
+        LinearLayout.LayoutParams last=new LinearLayout.LayoutParams(size,size); last.leftMargin=gap; panel.addView(yes,last);
         panel.setVisibility(View.GONE); reviewPanels.put(panel,new WeakReference<>(anchor)); return panel;
     }
     private static void updateReviewPanels() {
@@ -505,7 +505,7 @@ final class VoiceController {
                     child.setTranslationX((ax-(child.getLeft()+child.getWidth()/2f))*(1f-progress));
                     child.setTranslationY((ay-(child.getTop()+child.getHeight()/2f))*(1f-progress));
                 }
-                if(yes!=null)yes.setTranslationZ(2f);
+                if(no!=null)no.setTranslationZ(2f);
                 if(wave!=null)wave.setAlpha(progress);
             };
             if(!animate){apply.accept(show?1f:0f);finished.run();return;}

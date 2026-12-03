@@ -88,7 +88,7 @@
   }
   function stopAnimations(){cancel(textAnimation);cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);textAnimation=panelAnimation=yesAnimation=waveAnimation=noAnimation=null;}
   function animatePanel(show,restore){
-    var parts=[yes,wave,no],animations=[yesAnimation,waveAnimation,noAnimation];
+    var parts=[no,wave,yes],animations=[noAnimation,waveAnimation,yesAnimation];
     var current=parts.map(function(el){return getComputedStyle(el).transform;});
     var waveOpacity=getComputedStyle(wave).opacity,textNow=getComputedStyle(box).transform;
     parts.forEach(function(el,i){el.style.transform=current[i];});wave.style.opacity=waveOpacity;
@@ -113,7 +113,7 @@
       if(i===1){frames[0].opacity=show?0:waveOpacity;frames[1].opacity=show?1:0;}
       return el.animate(frames,opt);
     });
-    yesAnimation=animations[0];waveAnimation=animations[1];noAnimation=animations[2];
+    noAnimation=animations[0];waveAnimation=animations[1];yesAnimation=animations[2];
     panelAnimation=panel.animate([{opacity:1},{opacity:1}],opt);
     var pa=panelAnimation;pa.onfinish=function(){if(panelAnimation===pa){if(!show)done();else {yes.disabled=false;cancel(panelAnimation);cancel(yesAnimation);cancel(waveAnimation);cancel(noAnimation);panelAnimation=yesAnimation=waveAnimation=noAnimation=null;parts.forEach(function(el){el.style.transform='';});wave.style.opacity='';}}};
   }

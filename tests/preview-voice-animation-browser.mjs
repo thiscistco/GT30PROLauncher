@@ -13,8 +13,8 @@ try {
    return {a:sample(0),b:sample(160),c:sample(320),d:sample(480),e:sample(640),side:box.dataset.side};
   });
   near(g.a.yes.left,g.a.fab.left);near(g.a.no.left,g.a.fab.left);assert(g.a.disabled);
-  assert(g.a.yes.left>g.b.yes.left && g.b.yes.left>g.c.yes.left,JSON.stringify(g));
-  near(g.c.yes.top,g.c.no.top);assert(g.c.yes.right<g.c.wave.left && g.c.wave.right<g.c.no.left);
+  assert(g.a.no.left>g.b.no.left && g.b.no.left>g.c.no.left,JSON.stringify(g));
+  near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.wave.left && g.c.wave.right<g.c.yes.left);
   near(g.c.wave.left,(g.c.yes.left+g.c.no.left)/2);near(g.a.box.height,0);near(g.c.box.height,0);
   assert(g.d.box.height>0 && g.d.box.height<g.e.box.height);assert(g.d.box.top>g.e.box.top);near(g.d.box.bottom,g.e.box.bottom);
   assert.equal(g.side,edge==='top'?'below':'above');await p.close();
@@ -25,5 +25,5 @@ try {
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');
  const at=await p.evaluate(()=>{let fab=document.querySelector('#appVoiceFab'),r=fab.getBoundingClientRect();fab.click();for(let e of [document.querySelector('#voiceApprove'),document.querySelector('#voiceCancel')])e.getAnimations()[0].pause();return {x:r.left+r.width/2,y:r.top+r.height/2}});
  await p.mouse.click(at.x,at.y);assert(await p.evaluate(()=>instances[0].aborted));await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);await p.close();
- console.log('Check slides left, field rises, controls adapt at all edges, and early tap cancels');
+ console.log('Cross slides left, field rises, controls adapt at all edges, and early tap cancels');
 }finally{await browser.close();}

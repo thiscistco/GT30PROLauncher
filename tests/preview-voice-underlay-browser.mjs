@@ -9,9 +9,9 @@ try {for(const theme of ['light','dark']) for(const size of ['small','medium','l
  await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
  const g=await p.evaluate(()=>{let fab=document.querySelector('#appVoiceFab');fab.click();const read=s=>{let e=document.querySelector(s),r=e.getBoundingClientRect();return {r:r.toJSON(),under:getComputedStyle(e,'::before').content,plate:getComputedStyle(e,'::after').boxShadow,shadow:getComputedStyle(e).boxShadow};};let text=document.querySelector('#voiceTranscript'),panel=document.querySelector('#voiceReview');return {fab:read('#appVoiceFab'),cross:read('#voiceCancel'),yes:read('#voiceApprove'),panel:panel.getBoundingClientRect().toJSON(),screen:document.querySelector('.screen').getBoundingClientRect().toJSON(),text:text.getBoundingClientRect().toJSON(),side:text.dataset.side,down:panel.dataset.direction==='down'};});
  near(g.fab.r.width,g.cross.r.width);near(g.fab.r.width,g.yes.r.width);near(g.fab.r.top,g.cross.r.top);
- if(Math.abs(g.fab.r.left-g.cross.r.left)>.8)near(g.panel.left,g.screen.left,.8);
+ if(Math.abs(g.fab.r.left-g.yes.r.left)>.8)near(g.panel.left,g.screen.left,.8);
  for(const c of [g.fab,g.cross]){assert.equal(c.under,'none');assert(!c.plate.includes('inset'));}assert(!g.yes.shadow.includes('inset'));
- assert(g.yes.r.left<g.cross.r.left);assert(g.text.left<=g.panel.left+.8 && g.text.right>=g.panel.right-.8);
+ assert(g.cross.r.left<g.yes.r.left);assert(g.text.left<=g.panel.left+.8 && g.text.right>=g.panel.right-.8);
  assert(g.text.top<=g.panel.top+.8 && g.text.bottom>=g.panel.bottom-.8);
  if(edge==='top')assert(g.down);if(edge==='bottom')assert(!g.down);
  await p.close();

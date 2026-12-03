@@ -8,7 +8,7 @@ final class VoiceReviewLayout {
         panelLeft=pl;panelTop=pt;textLeft=tl;textWidth=tw;textTop=tt;textHeight=th;down=d;
     }
     static VoiceReviewLayout calculate(int width,int height,int x,int y,int anchorSize,int panelWidth,int panelHeight,int controlSize,int pad,int contentHeight,int gap,int minText) {
-        // The cancel button stays on the anchor when there is room to the left.
+        // The approval button stays on the anchor when there is room to the left.
         // At the left edge the whole row is clamped inside the window.
         int pl=Math.max(0,Math.min(Math.max(0,width-panelWidth),Math.round(x+anchorSize/2f-(panelWidth-pad-controlSize/2f))));
         int pt=Math.max(0,Math.min(Math.max(0,height-panelHeight),Math.round(y+anchorSize/2f-(pad+controlSize/2f))));

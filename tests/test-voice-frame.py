@@ -6,7 +6,7 @@ assert 'voice_underlay' not in voice and 'VoiceReviewPanel' not in voice
 assert 'underlay' not in overlay and 'windows.addView(button,buttonParams)' in overlay
 assert 'VoiceButtonStyle.apply(b,ui)' in voice and 'VoiceButtonStyle.apply(no,ui)' in voice and 'VoiceButtonStyle.apply(yes,ui)' in voice
 assert 'VoiceButtonStyle.apply(button,ui)' in overlay
-assert 'panel.addView(yes,new LinearLayout.LayoutParams(size,size))' in voice
-assert 'LinearLayout.LayoutParams bottom=new LinearLayout.LayoutParams(size,size)' in voice
+assert 'panel.addView(no,new LinearLayout.LayoutParams(size,size))' in voice
+assert 'LinearLayout.LayoutParams last=new LinearLayout.LayoutParams(size,size)' in voice
 assert '.screen :is(#appVoiceFab,#voiceCancel)::before { content:none; }' in css
 print('Raised voice and cross without recessed underlay in launcher and overlay')
