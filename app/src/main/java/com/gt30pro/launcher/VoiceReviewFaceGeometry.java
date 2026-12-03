@@ -18,6 +18,18 @@ final class VoiceReviewFaceGeometry {
         float height=initial+(available-initial)*p;
         return new VoiceReviewFaceGeometry(base.left+(base.width-width)/2f,base.top,width,height);
     }
+    /** Input occupies the inner switch, so it no longer needs a separate text line below. */
+    static VoiceReviewFaceGeometry expandInput(VoiceReviewFaceGeometry base,float maxWidth,float textBottom,float bottomMargin,float progress) {
+        float p=Math.max(0f,Math.min(1f,progress));
+        float available=Math.max(0f,textBottom-bottomMargin-base.top);
+        float initial=Math.min(base.height,available);
+        float width=base.width+(Math.max(base.width,maxWidth)-base.width)*p;
+        return new VoiceReviewFaceGeometry(base.left+(base.width-width)/2f,base.top,width,initial+(available-initial)*p);
+    }
+    static float inputLeft(VoiceReviewFaceGeometry f){return f.left+f.width*.06f;}
+    static float inputTop(VoiceReviewFaceGeometry f){return f.top+f.height*.12f;}
+    static float inputWidth(VoiceReviewFaceGeometry f){return f.width*.88f;}
+    static float inputHeight(VoiceReviewFaceGeometry f){return f.height*.76f;}
     static float progress(String text) {
         if(text==null)return 0f;
         return Math.min(1f,text.codePointCount(0,text.length())/160f);

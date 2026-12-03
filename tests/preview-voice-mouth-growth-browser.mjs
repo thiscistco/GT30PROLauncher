@@ -9,6 +9,7 @@ try {
   await p.evaluate(({size,theme})=>{document.querySelector('.screen').dataset.buttonSize=size;document.querySelector('#superPage').dataset.theme=theme;},{size,theme});
   await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
   await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
+  await p.waitForFunction(()=>document.querySelector('#voiceMouthGreeting').hidden);
   const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),text:r('#voiceTranscript'),screen:r('.screen'),padding:parseFloat(getComputedStyle(box).paddingTop),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};},text);
   const initial=await measure(''),command=await measure('yo '+ 'perintah '.repeat(40)),small=await measure('ketik abc'),half=await measure('ketik '+ 'a'.repeat(75)),full=await measure('ketik '+ 'a'.repeat(250)),reset=await measure('');
   near(command.mouth.width,initial.mouth.width);near(command.mouth.height,initial.mouth.height);
@@ -24,7 +25,7 @@ try {
  // Growth animates after the reveal, and rapid reversal settles at neutral.
  {
   const p=await b.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
-  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.waitForSelector('#voiceReview.text-surface-open');
+  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.waitForSelector('#voiceReview.text-surface-open');await p.waitForFunction(()=>document.querySelector('#voiceMouthGreeting').hidden);await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
   const before=await p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width);
   await p.$eval('#voiceTranscript',e=>{e.value='ketik '+ 'kata '.repeat(40);e.dispatchEvent(new Event('input',{bubbles:true}));});
   const transitions=await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').map(a=>a.transitionProperty));
@@ -41,6 +42,7 @@ try {
   const p=await b.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   await p.evaluateOnNewDocument(()=>{window.recognizers=[];window.SpeechRecognition=class {constructor(){recognizers.push(this)}start(){}abort(){} result(text,final){this.onresult({resultIndex:0,results:[Object.assign([{transcript:text}],{isFinal:final})]});}};});
   await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
+  await p.waitForFunction(()=>document.querySelector('#voiceMouthGreeting').hidden);
   const width=()=>p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width);let base=await width();
   await p.evaluate(()=>recognizers[0].result('ketik '+ 'kata '.repeat(30),false));assert(await width()>base);
   await p.evaluate(()=>recognizers[0].result('ketik '+ 'kata '.repeat(40),true));assert(await width()>base);

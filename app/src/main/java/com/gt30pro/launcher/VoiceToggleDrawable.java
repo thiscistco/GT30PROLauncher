@@ -47,7 +47,10 @@ final class VoiceToggleDrawable extends Drawable {
         drawTrack(canvas,track,density,dark,filter,dark?0xFF22262B:0xFFD3D7DF);
     }
     static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill) {
-        float radius=track.height()/2f;
+        drawTrack(canvas,track,density,dark,filter,fill,track.height()/2f);
+    }
+    static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,float radius) {
+        radius=Math.max(0,Math.min(radius,Math.min(track.width(),track.height())/2f));
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
         // Match the page switch: neutral track, fine rim, raised outside and inset inside.
         p.setColor(dark?0xFF424A54:0xFFF2F3F5);

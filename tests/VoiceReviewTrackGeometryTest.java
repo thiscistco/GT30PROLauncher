@@ -41,6 +41,17 @@ public final class VoiceReviewTrackGeometryTest {
     if(max.top+max.height>350-28 || max.top+max.height+8+25>350)throw new AssertionError("bounds");
     VoiceReviewFaceGeometry cramped=VoiceReviewFaceGeometry.expand(base,214,base.top+20,28,25,8,1);
     near(cramped.height,0);
+    for(float p:new float[]{0,.35f,.5f,1}) {
+      VoiceReviewFaceGeometry input=VoiceReviewFaceGeometry.expandInput(base,214,350,28,p);
+      if(input.top+input.height>350-28+.001f || input.width>214+.001f)throw new AssertionError("input bounds");
+      if(VoiceReviewFaceGeometry.inputLeft(input)<input.left || VoiceReviewFaceGeometry.inputTop(input)<input.top
+          || VoiceReviewFaceGeometry.inputLeft(input)+VoiceReviewFaceGeometry.inputWidth(input)>input.left+input.width+.001f
+          || VoiceReviewFaceGeometry.inputTop(input)+VoiceReviewFaceGeometry.inputHeight(input)>input.top+input.height+.001f)throw new AssertionError("editor outside inner mouth");
+    }
+    VoiceReviewFaceGeometry inputMax=VoiceReviewFaceGeometry.expandInput(base,214,350,28,1);
+    near(inputMax.height,350-28-base.top);near(inputMax.width,214);
+    VoiceReviewFaceGeometry inputCramped=VoiceReviewFaceGeometry.expandInput(base,214,base.top+20,28,1);
+    near(inputCramped.height,0);
     System.out.println("Round starting frame expands with controls and mouth remains inside readable bounds");
   }
 }

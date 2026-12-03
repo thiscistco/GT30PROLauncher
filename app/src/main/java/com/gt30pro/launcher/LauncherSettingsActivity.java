@@ -73,7 +73,11 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         button("Mulai voice typing",() -> VoiceController.start(this,VoiceCommands.TYPING));
         button("Hentikan suara",() -> VoiceController.stop(this));
         section("Output suara");
-        text("Jawaban suara terbatas pada ringkasan acara kalender. Suara offline diatur di Android.");
+        Switch voiceOutput=new Switch(this);voiceOutput.setText("Aktifkan output suara");voiceOutput.setTextColor(ui.ink);voiceOutput.setTypeface(font);
+        styleSwitch(voiceOutput);voiceOutput.setPadding(dp(12),0,dp(12),0);voiceOutput.setMinHeight(dp(48));
+        voiceOutput.setChecked(VoiceOutputPreferences.enabled(this));voiceOutput.setSelected(voiceOutput.isChecked());
+        voiceOutput.setOnCheckedChangeListener((v,checked) -> {voiceOutput.setSelected(checked);VoiceOutputPreferences.set(this,checked);});content.addView(voiceOutput);
+        text("Salam dan jawaban memakai suara Indonesia offline jika tersedia; mulut bergerak secara perkiraan.");
         button("Setelan text-to-speech Android",() -> open(new Intent("com.android.settings.TTS_SETTINGS")));
         section("Model AI lokal");
         text("Chat lokal memakai CPU dan model terverifikasi; memori, kecepatan dan kompatibilitas belum diuji pada perangkat ini.");

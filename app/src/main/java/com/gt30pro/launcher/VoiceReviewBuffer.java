@@ -6,6 +6,10 @@ final class VoiceReviewBuffer {
     private String confirmed="", partial="";
     private boolean overflow, approval;
     void clear() { confirmed=""; partial=""; overflow=false; approval=false; }
+    void replaceManual(String value) {
+        clear();String input=value==null?"":value;
+        if(input.length()>LIMIT){overflow=true;confirmed=input.substring(0,LIMIT);}else confirmed=input;
+    }
     void partial(String value) { partial=clean(value); }
     void finish(String value) {
         String segment=clean(value); partial="";

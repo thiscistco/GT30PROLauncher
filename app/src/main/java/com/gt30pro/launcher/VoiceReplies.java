@@ -19,10 +19,13 @@ final class VoiceReplies {
     private String text;
     private Runnable done;
     private Runnable timeout, privacyCheck;
+    interface Observer { void onStart(); void onRange(int start,int end); void onFinish(boolean failed); }
+    private Observer observer;
     VoiceReplies(Context context,Handler handler) { this.context=context; this.handler=handler; }
     boolean isBusy() { return busy; }
-    void speak(String answer,Runnable finished) {
-        cancel(); busy=true; text=answer; done=finished;
+    void speak(String answer,Runnable finished) { speak(answer,finished,null); }
+    void speak(String answer,Runnable finished,Observer listener) {
+        cancel(); busy=true; text=answer; done=finished; observer=listener;
         final int current=++token;
         timeout=() -> { if(busy && token==current) { stopOutput(); complete(current,true); } };
         handler.postDelayed(timeout,60000);
@@ -46,7 +49,8 @@ final class VoiceReplies {
                 }
                 ready=true;
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                    @Override public void onStart(String id) { }
+                    @Override public void onStart(String id) { handler.post(() -> notifyStart(id)); }
+                    @Override public void onRangeStart(String id,int start,int end,int frame) { handler.post(() -> notifyRange(id,start,end)); }
                     @Override public void onDone(String id) { handler.post(() -> finishId(id,false)); }
                     @Override public void onError(String id) { handler.post(() -> finishId(id,true)); }
                     @Override public void onStop(String id,boolean interrupted) { handler.post(() -> finishId(id,interrupted)); }
@@ -71,6 +75,9 @@ final class VoiceReplies {
             if(result!=TextToSpeech.SUCCESS) complete(current,true);
         } catch(RuntimeException e) { complete(current,true); }
     }
+    private boolean currentId(String id) { try{return busy && Integer.parseInt(id)==token;}catch(RuntimeException ignored){return false;} }
+    private void notifyStart(String id){if(currentId(id) && observer!=null)observer.onStart();}
+    private void notifyRange(String id,int start,int end){if(currentId(id) && observer!=null)observer.onRange(start,end);}
     private void finishId(String id,boolean failed) {
         try { complete(Integer.parseInt(id),failed); } catch (RuntimeException ignored) { }
     }
@@ -78,14 +85,16 @@ final class VoiceReplies {
         if(!busy || current!=token) return;
         if(timeout!=null) handler.removeCallbacks(timeout);
         if(privacyCheck!=null) handler.removeCallbacks(privacyCheck);
-        busy=false; text=null; Runnable callback=done; done=null;
+        busy=false; text=null; Runnable callback=done; done=null; Observer listener=observer;observer=null;
+        if(listener!=null)listener.onFinish(failed);
         if(failed && VoiceController.foregroundUnlocked(context))
             Toast.makeText(context,"Suara Indonesia offline tidak tersedia. Periksa mesin dan data suara di setelan Android.",Toast.LENGTH_LONG).show();
         if(callback!=null) callback.run();
     }
     private void stopOutput() { if(tts!=null) try { tts.stop(); } catch(RuntimeException ignored) { } }
     void cancel() {
-        token++; busy=false; text=null; done=null;
+        token++; busy=false; text=null; done=null; Observer listener=observer;observer=null;
+        if(listener!=null)listener.onFinish(false);
         if(timeout!=null) handler.removeCallbacks(timeout);
         if(privacyCheck!=null) handler.removeCallbacks(privacyCheck);
         stopOutput();

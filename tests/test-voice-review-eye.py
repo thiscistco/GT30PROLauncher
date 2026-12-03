@@ -13,16 +13,16 @@ controller=(r/'app/src/main/java/com/gt30pro/launcher/VoiceController.java').rea
 assert controller.count('setImageResource(R.drawable.ic_voice_review_eye)')==2
 assert 'no.setContentDescription("Batalkan dan selesaikan suara")' in controller
 assert 'yes.setContentDescription("Setujui dan selesaikan suara")' in controller
-assert 'no.setOnClickListener(v -> stop(a))' in controller and 'yes.setOnClickListener(v -> approve(a))' in controller
+assert 'else stop(a)' in controller and 'else approve(a)' in controller and 'finishOutput(a)' in controller
 assert '0xFF803C40' in controller and '0xFF355D40' in controller and '0xFFA85E62' in controller and '0xFF64956D' in controller
 preview=(r/'preview/index.html').read_text()
 assert 'assets/voice-review-eye.svg' in preview and 'aria-label="Batalkan dan selesaikan suara"' in preview and 'aria-label="Setujui dan selesaikan suara"' in preview
 print('Matching centered eye artwork, distinct action colors, labels and original actions OK')
 
 track=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewTrackView.java').read_text()
-assert 'VoiceReviewFaceGeometry.calculate' in track and 'float iw=w*.68f,ih=h*.32f' in track and 'text.getScaleY()' in track
+assert 'VoiceReviewFaceGeometry.calculate' in track and 'editing?.88f' in track and 'editing?.76f' in track and 'text.getScaleY()' in track
 assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in track
-assert 'id="voiceReviewMouth"' in preview and 'class="voice-review-mouth" aria-hidden="true"' in preview
+assert 'id="voiceReviewMouth"' in preview and 'id="voiceMouthEditor"' in preview
 js=(r/'preview/voice-preview.js').read_text()
 assert 'face.animate(' in js and 'mouthOffset=margin-gap-frameInset' in js
 assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in controller
@@ -30,7 +30,7 @@ assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in co
 assert 'voice-mouth-inner' in preview and 'VoiceToggleDrawable.drawTrack(canvas,new RectF(x,y,x+w,y+h)' in track
 assert 'voice-mouth-tongue' not in preview and 'mouthTongue' not in track
 assert 'voice-mouth-smile' not in preview and 'mouthSmile' not in track
-assert track.count('VoiceToggleDrawable.drawTrack(canvas,new RectF(x')==2
+assert 'VoiceToggleDrawable.drawTrack(canvas,inner' in track
 
 eye=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewEyeButton.java').read_text()
 assert 'ValueAnimator.areAnimatorsEnabled()' in eye and 'onDetachedFromWindow' in eye

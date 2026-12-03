@@ -19,8 +19,11 @@ public final class LocalChatActivity extends SwipeBackActivity {
     private LocalChatRuntime.Job job;
     private EditText input;private TextView transcript,status;private Button send,cancel;
     private ScrollView scroll;private String pending;
+    private VoiceReplies replies;private int speechGeneration;
+    private final android.os.Handler speechHandler=new android.os.Handler(android.os.Looper.getMainLooper());
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);AppUi ui=new AppUi(this,true);ui.window(this);
+        replies=new VoiceReplies(this,new android.os.Handler(android.os.Looper.getMainLooper()));
         Typeface font=Typeface.createFromAsset(getAssets(),"fonts/Nunito.ttf");
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(16),dp(16),dp(16),dp(16));root.setBackgroundColor(ui.canvas);
         AppUi.setPageContent(this,root,root,24);
@@ -43,7 +46,8 @@ public final class LocalChatActivity extends SwipeBackActivity {
     }
     private void setWorking(boolean busy){send.setEnabled(!busy);cancel.setEnabled(busy);input.setEnabled(!busy);}
     private void submit(String value){
-        if(job!=null)return;String message=value==null?"":value.trim();
+        if(job!=null)return;VoiceController.finishOutput(this);replies.cancel();speechGeneration++;
+        String message=value==null?"":value.trim();
         if(message.isEmpty()){status.setText("Tulis pertanyaan terlebih dahulu.");return;}
         if(message.length()>1200){status.setText("Pertanyaan terlalu panjang (maksimum 1200 karakter).");return;}
         while(history.size()>6){history.remove(0);history.remove(0);}
@@ -51,13 +55,41 @@ public final class LocalChatActivity extends SwipeBackActivity {
         int index=getSharedPreferences("LauncherSettingsActivity",MODE_PRIVATE).getInt("model_choice",0);
         pending=message;render("");status.setText("Memverifikasi model dan menyiapkan jawaban lokal…");setWorking(true);
         job=LocalChatRuntime.start(this,index,turns,new LocalChatRuntime.Listener(){
-            public void onUpdate(String text){render(text);status.setText("Menyusun jawaban di perangkat…");}
-            public void onComplete(String text){history.add(pending);history.add(text);pending=null;job=null;input.setText("");setWorking(false);status.setText("Selesai. Riwayat hanya di memori.");render(null);}
-            public void onError(String message){pending=null;job=null;setWorking(false);status.setText(message==null?"Chat lokal gagal.":message);render(null);}
+            public void onUpdate(String text){render(text);status.setText("Menyusun jawaban di perangkat…");showFace(text);}
+            public void onComplete(String text){history.add(pending);history.add(text);pending=null;job=null;input.setText("");setWorking(false);status.setText("Selesai. Riwayat hanya di memori.");render(null);
+                if(showFace(text) && VoiceOutputPreferences.enabled(LocalChatActivity.this))scheduleAnswer(text);
+            }
+            public void onError(String message){pending=null;job=null;setWorking(false);VoiceController.finishOutput(LocalChatActivity.this);status.setText(message==null?"Chat lokal gagal.":message);render(null);}
         });
         if(job==null){pending=null;setWorking(false);status.setText("Chat lain masih berjalan atau input tidak valid.");render(null);}
     }
-    private void cancelJob(String message){if(job!=null){job.cancel();job=null;}pending=null;setWorking(false);status.setText(message);render(null);}
+    void prepareFaceInput(){
+        speechGeneration++;replies.cancel();VoiceController.endMouthSpeech();
+        if(job!=null){job.cancel();job=null;pending=null;setWorking(false);render(null);}
+        status.setText("Tulis pertanyaan di mulut, lalu tekan centang.");
+    }
+    void submitFromFace(String text){submit(text);}
+    private boolean showFace(String text){
+        return VoiceController.showOutput(this,text,() -> {
+            speechGeneration++;replies.cancel();
+            if(job!=null)cancelJob("Jawaban dibatalkan.");
+        });
+    }
+    private void scheduleAnswer(String text){
+        final int session=++speechGeneration;
+        speechHandler.postDelayed(() -> {
+            if(session==speechGeneration && VoiceController.hasOutput(this) && VoiceOutputPreferences.enabled(this))speakAnswer(text,session);
+        },650);
+    }
+    private void speakAnswer(String text,int session){
+        replies.speak(text,() -> {},new VoiceReplies.Observer(){
+            public void onStart(){if(session==speechGeneration)VoiceController.beginMouthSpeech(text);}
+            public void onRange(int start,int end){if(session==speechGeneration)VoiceController.mouthSpeechRange(start);}
+            public void onFinish(boolean failed){if(session==speechGeneration)VoiceController.endMouthSpeech();}
+        });
+    }
+    private void cancelJob(String message){if(job!=null){job.cancel();job=null;}pending=null;setWorking(false);status.setText(message);render(null);VoiceController.finishOutput(this);}
+    @Override protected void onPause(){speechGeneration++;if(replies!=null)replies.cancel();super.onPause();}
     @Override protected void onStop(){if(job!=null)cancelJob("Jawaban dibatalkan saat layar tidak terlihat.");super.onStop();}
-    @Override protected void onDestroy(){if(job!=null)job.cancel();history.clear();pending=null;super.onDestroy();}
+    @Override protected void onDestroy(){speechHandler.removeCallbacksAndMessages(null);if(job!=null)job.cancel();if(replies!=null)replies.close();history.clear();pending=null;super.onDestroy();}
 }

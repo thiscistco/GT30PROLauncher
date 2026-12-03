@@ -52,12 +52,24 @@ teks menjadi kepala, dengan bingkai mulut switch yang lebih kecil di bawah
 bingkai mata. Jarak antarbingkai 2,5 mm model; di dalam mulut ada bingkai
 switch kecil hitam sebagai pengganti garis merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
 kedipan berhenti saat panel ditutup dan mengikuti pengaturan pengurangan animasi.
-Mulut tidak dapat diklik dan ikut muncul bersama panel teks; warnanya mengikuti
-tema aplikasi. Pada dikte, panjang hasil pengenalan memperbesar mulut hingga
-lebar bingkai mata; sisi atas tetap, sisi bawah bertambah ke bawah dan maksimal
-5 mm model di atas sisi bawah bingkai panel. Agar tulisan tetap terbaca, ukuran
-juga dibatasi ruang untuk sedikitnya satu baris teks; pada ruang sempit mulut
-mungkin tidak mencapai batas 5 mm. Perintah suara tetap netral.
+Bingkai mulut ikut muncul bersama panel teks dan mengikuti tema. Ketuk panel
+untuk menyunting teks di switch hitam dalam mulut: mikrofon dihentikan saat
+mengetik, kursor dan teks menggunakan bidang input yang sebenarnya, dan centang
+tetap diperlukan untuk menyetujui. Pada dikte, penyuntingan, dan jawaban chat,
+panjang teks memperbesar mulut hingga lebar bingkai mata; sisi atas tetap,
+sisi bawah bertambah ke bawah dan maksimal 5 mm model di atas sisi bawah bingkai
+panel. Saat teks berada di bawah mulut, satu baris disisakan; saat menyunting,
+teks dapat digulir dalam switch. Pada ruang sangat sempit tinggi dapat terbatas.
+Perintah suara tetap netral. Keyboard/inset serta rendering perlu diuji pada
+perangkat; simulasi preview bukan aplikasi Android.
+
+Mulut menguap saat diam dan bergerak berdasarkan perkiraan karakter dan callback
+TTS, bukan pelacakan fonem. Animasi mengikuti pengurangan gerakan. Output suara
+default aktif; saat panel dibuka salam “pripun ndoro” diucapkan dengan suara
+Indonesia yang dilaporkan offline, lalu pengenalan dimulai. Jika dinonaktifkan
+atau suara offline tidak tersedia, salam muncul di switch. Jawaban chat pada
+halaman chat menggunakan panel wajah yang sama dan tetap terlihat bila output
+suara mati. Detail keamanan dan batas uji: [voice-face.md](voice-face.md).
 Keduanya mula-mula bertumpuk di tombol suara; silang bergerak mendatar ke kiri
 tanpa naik sambil bingkai melebar. Setelah sampai di kiri, panel teks dan
 kedua tombol naik bersama. Pada tepi kiri

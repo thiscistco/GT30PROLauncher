@@ -1,0 +1,25 @@
+"""Integration invariants that do not require an Android device."""
+from pathlib import Path
+r=Path(__file__).resolve().parents[1]
+j=r/'app/src/main/java/com/gt30pro/launcher'
+controller=(j/'VoiceController.java').read_text()
+chat=(j/'LocalChatActivity.java').read_text()
+svc=(j/'VoiceService.java').read_text()
+track=(j/'VoiceReviewTrackView.java').read_text()
+assert 'showFace(text)' in chat and 'VoiceController.showOutput(this,text' in chat
+assert 'VoiceOutputPreferences.enabled(LocalChatActivity.this)' in chat
+assert 'prepareFaceInput()' in chat and 'submitFromFace(String text)' in chat
+assert 'if(job!=null){job.cancel();job=null;pending=null;' in chat
+assert 'onPause(){speechGeneration++;if(replies!=null)replies.cancel()' in chat
+assert 'speechHandler.removeCallbacksAndMessages(null)' in chat and 'if(job!=null)job.cancel();if(replies!=null)replies.close()' in chat
+assert 'manualChatEditing && outputOwner.get()==a)approveChatEditor(a)' in controller
+assert 'manualEditor.get()' in controller and 'VoiceReviewBuffer.LIMIT' in controller
+assert 'targetSnapshot.contentEquals(target.getText())' in controller
+assert 'reviewHadUnsupportedTarget' in controller and 'TYPE_TEXT_VARIATION_PASSWORD' in controller
+assert 'VoiceService.ACTION_EDIT' in controller and 'SOFT_INPUT_ADJUST_RESIZE' in controller
+assert 'ACTION_EDIT.equals(intent.getAction())' in svc and 'generation++;handler.removeCallbacksAndMessages(null)' in svc
+assert 'review.replaceManual(edited)' in svc and 'VoiceController.reviewValid(this)' in svc
+assert 'VoiceReviewFaceGeometry.expandInput' in track and 'ValueAnimator.areAnimatorsEnabled()' in track
+assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in track
+assert 'showCommandOutput' in svc and 'VoiceOutputPreferences.enabled(this)' in svc
+print('Face/chat routing, input approval, privacy and lifecycle integration invariants OK (device not exercised)')

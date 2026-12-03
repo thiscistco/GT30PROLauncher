@@ -17,5 +17,6 @@ public final class LambdaMetafactory {
 STUB
 JAVAC=("$JAVA" -Dsun.boot.class.path="$DIR/stub:$ANDROID" -cp "$TOOLS" com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$DIR/stub:$ANDROID")
 "${JAVAC[@]}" -d "$DIR/stub" "$DIR/stub-src/java/lang/invoke/LambdaMetafactory.java"
-"${JAVAC[@]}" -d "$DIR/classes" $(find tests/voice-stubs -name '*.java') app/src/main/java/com/gt30pro/launcher/VoiceReplies.java tests/VoiceRepliesTest.java
+"${JAVAC[@]}" -d "$DIR/classes" $(find tests/voice-stubs -name '*.java') app/src/main/java/com/gt30pro/launcher/VoiceReplies.java app/src/main/java/com/gt30pro/launcher/VoiceOutputPreferences.java tests/VoiceRepliesTest.java tests/VoiceOutputPreferencesTest.java
 "$JAVA" -cp "$DIR/classes" com.gt30pro.launcher.VoiceRepliesTest
+"$JAVA" -cp "$DIR/classes" com.gt30pro.launcher.VoiceOutputPreferencesTest

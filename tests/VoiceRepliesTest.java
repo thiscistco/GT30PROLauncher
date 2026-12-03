@@ -20,11 +20,22 @@ public class VoiceRepliesTest {
         check(engine.text.equals("Acara pribadi"),"speaks reply"); String old=engine.id;
         engine.listener.onDone(old); check(!r.isBusy() && done[0]==1,"complete once");
         engine.listener.onDone(old); check(done[0]==1,"duplicate callback ignored");
-        r.speak("Kedua",()->done[0]++); String current=engine.id;
+        int[] events={0,0,0}; boolean[] observerFailure={false};
+        VoiceReplies.Observer observer=new VoiceReplies.Observer(){
+            public void onStart(){events[0]++;}
+            public void onRange(int start,int end){check(start==1 && end==3,"range indices forwarded");events[1]++;}
+            public void onFinish(boolean failed){events[2]++;observerFailure[0]=failed;}
+        };
+        r.speak("Kedua",()->done[0]++,observer); String current=engine.id;
+        engine.listener.onStart(old);engine.listener.onRangeStart(old,1,3,0);
+        check(events[0]==0 && events[1]==0,"stale progress ignored");
+        engine.listener.onStart(current);engine.listener.onRangeStart(current,1,3,0);
+        check(events[0]==1 && events[1]==1,"current progress forwarded");
         engine.listener.onDone(old); check(r.isBusy() && done[0]==1,"old callback cannot finish new reply");
         VoiceController.unlocked=false; h.runDelay(250);
         check(!r.isBusy() && done[0]==2 && engine.stops>0,"pause speech when no foreground or locked");
-        engine.listener.onDone(current); check(done[0]==2,"privacy stop completes once");
+        check(events[2]==1 && !observerFailure[0],"privacy stop notifies observer exactly once");
+        engine.listener.onDone(current);engine.listener.onRangeStart(current,1,3,0); check(done[0]==2 && events[1]==1 && events[2]==1,"privacy stop completes once and ignores late progress");
         VoiceController.unlocked=true; r.speak("Ketiga",()->done[0]++); String cancelled=engine.id; r.cancel();
         engine.listener.onDone(cancelled); check(done[0]==2 && !r.isBusy(),"cancel does not restart");
         r.speak("Keempat",()->done[0]++); h.runDelay(60000); check(done[0]==3 && !r.isBusy(),"timeout resumes");

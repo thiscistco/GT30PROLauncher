@@ -19,7 +19,7 @@ import java.util.ArrayList;
 
 /** Best effort recognition: Android and the selected speech provider may suspend it. */
 public final class VoiceService extends Service {
-    static final String ACTION_START="com.gt30pro.launcher.VOICE_START", ACTION_STOP="com.gt30pro.launcher.VOICE_STOP", ACTION_FINISH="com.gt30pro.launcher.VOICE_FINISH", ACTION_APPROVE="com.gt30pro.launcher.VOICE_APPROVE";
+    static final String ACTION_START="com.gt30pro.launcher.VOICE_START", ACTION_STOP="com.gt30pro.launcher.VOICE_STOP", ACTION_FINISH="com.gt30pro.launcher.VOICE_FINISH", ACTION_APPROVE="com.gt30pro.launcher.VOICE_APPROVE", ACTION_EDIT="com.gt30pro.launcher.VOICE_EDIT";
     static volatile int mode=VoiceCommands.OFF;
     private static final String CHANNEL="voice_listening", ALERTS="voice_alerts";
     private static final int ID=731, ALERT_ID=732, OPEN_ID=733;
@@ -58,14 +58,27 @@ public final class VoiceService extends Service {
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if (intent==null || ACTION_STOP.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
+        if(ACTION_EDIT.equals(intent.getAction())) {
+            if(mode!=VoiceCommands.COMBINED || !VoiceController.reviewValid(this) || !VoiceController.manualEditing()){stopSelf();return START_NOT_STICKY;}
+            reviewPaused=true;reviewApproving=false;generation++;handler.removeCallbacksAndMessages(null);replies.cancel();
+            VoiceController.endMouthSpeech();VoiceController.resetWave();review.discardPartial();listeningNow=false;
+            if(recognizer!=null){try{recognizer.cancel();}catch(RuntimeException ignored){}try{recognizer.destroy();}catch(RuntimeException ignored){}recognizer=null;}
+            notifications.notify(ID,listening());return START_NOT_STICKY;
+        }
         if (ACTION_FINISH.equals(intent.getAction()) || ACTION_APPROVE.equals(intent.getAction())) {
             if(mode!=VoiceCommands.COMBINED) { stopSelf(); return START_NOT_STICKY; }
             if(ACTION_APPROVE.equals(intent.getAction())) {
                 if(reviewApproving) return START_NOT_STICKY;
+                if(VoiceController.manualEditing()) {
+                    String edited=VoiceController.manualText(this);
+                    if(edited==null){toastReview("Teks atau panel tidak lagi aktif. Coba lagi.");stopSelf();return START_NOT_STICKY;}
+                    review.replaceManual(edited);
+                    if(triggerReview!=null){triggerReview.close();triggerReview=new VoiceTriggerReview(VoiceTriggerPreferences.session(this));triggerReview.finish(edited,android.os.SystemClock.elapsedRealtime());}
+                }
                 reviewApproving=true; review.requestApproval();
                 if(reviewPaused && listeningNow) return START_NOT_STICKY;
             } else if(reviewPaused) return START_NOT_STICKY;
-            reviewPaused=true; VoiceController.resetWave();
+            reviewPaused=true; replies.cancel(); VoiceController.endMouthSpeech(); VoiceController.resetWave();
             notifications.notify(ID,listening());
             handler.removeCallbacksAndMessages(null);
             if (listeningNow && recognizer!=null) {
@@ -89,10 +102,31 @@ public final class VoiceService extends Service {
             else startForeground(ID,listening());
         } catch (RuntimeException e) { fail("Mikrofon tidak dapat dimulai. Buka launcher dan periksa izin."); return START_NOT_STICKY; }
         VoiceController.refreshButtons();
-        failures=0; restartRecognizer();
+        failures=0;
+        if(requested==VoiceCommands.COMBINED && VoiceOutputPreferences.enabled(this)) {
+            final int greetingSession=++generation;
+            handler.postDelayed(() -> {
+                if(greetingSession!=generation || mode!=VoiceCommands.COMBINED || reviewPaused)return;
+                final String greeting="pripun ndoro";
+                replies.speak(greeting,() -> {
+                    if(greetingSession==generation && mode==VoiceCommands.COMBINED && !reviewPaused) {
+                        if(VoiceController.reviewValid(this))restartRecognizer();else stopSelf();
+                    }
+                },new VoiceReplies.Observer(){
+                    public void onStart(){VoiceController.beginMouthSpeech(greeting);}
+                    public void onRange(int start,int end){VoiceController.mouthSpeechRange(start);}
+                    public void onFinish(boolean failed){VoiceController.endMouthSpeech();if(failed && greetingSession==generation && !reviewPaused)VoiceController.showGreeting();}
+                });
+                handler.postDelayed(() -> {
+                    if(greetingSession!=generation || mode!=VoiceCommands.COMBINED || reviewPaused || !replies.isBusy())return;
+                    replies.cancel();if(VoiceController.reviewValid(this)){VoiceController.showGreeting();restartRecognizer();}else stopSelf();
+                },7000);
+            },650);
+        } else {if(requested==VoiceCommands.COMBINED)VoiceController.showGreeting();restartRecognizer();}
         return START_NOT_STICKY;
     }
     private void restartRecognizer() {
+        if(mode==VoiceCommands.COMBINED && !VoiceController.reviewValid(this)){stopSelf();return;}
         replies.cancel(); handler.removeCallbacksAndMessages(null); VoiceController.resetWave(); lastRmsAt=0; generation++;
         if(recognizer!=null) { recognizer.destroy(); recognizer=null; }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { fail("Pengenalan suara tidak tersedia di perangkat."); return; }
@@ -260,10 +294,10 @@ public final class VoiceService extends Service {
                 String json=getSharedPreferences("launcher_calendar",MODE_PRIVATE).getString("events_v1","[]");
                 String answer=CalendarVoiceSummary.summarize(new org.json.JSONArray(json),java.time.LocalDate.now());
                 final int session=generation;
-                replies.speak(answer,() -> { if(session==generation && mode!=VoiceCommands.OFF) { if(finishing) stopSelf(); else retry(session,500); } });
+                speakReply(answer,() -> { if(session==generation && mode!=VoiceCommands.OFF) { if(finishing) stopSelf(); else retry(session,500); } });
             } catch(Exception e) {
                 final int session=generation;
-                replies.speak("Data kalender tidak dapat dibaca. Silakan buka kalender dan periksa data.",
+                speakReply("Data kalender tidak dapat dibaca. Silakan buka kalender dan periksa data.",
                         () -> { if(session==generation && mode!=VoiceCommands.OFF) { if(finishing) stopSelf(); else retry(session,500); } });
             }
             return true;
@@ -280,12 +314,32 @@ public final class VoiceService extends Service {
         }
         return false;
     }
+    private void speakReply(String answer,Runnable finished) {
+        VoiceController.endManualEditing();VoiceController.showTranscript(answer,false);
+        boolean separate=mode!=VoiceCommands.COMBINED && VoiceController.showCommandOutput(answer,() -> {
+            generation++;handler.removeCallbacksAndMessages(null);replies.cancel();stopSelf();
+        });
+        Runnable completed=() -> {if(separate)VoiceController.clearCommandOutput();if(!VoiceController.foregroundUnlocked(this)){stopSelf();return;}finished.run();};
+        if(!VoiceOutputPreferences.enabled(this)){handler.postDelayed(completed,2500);return;}
+        final int speechSession=generation;
+        Runnable startSpeech=() -> {
+            if(speechSession!=generation || mode==VoiceCommands.OFF)return;
+            if(!VoiceController.foregroundUnlocked(this)){stopSelf();return;}
+            replies.speak(answer,completed,new VoiceReplies.Observer(){
+                public void onStart(){VoiceController.beginMouthSpeech(answer);}
+                public void onRange(int start,int end){VoiceController.mouthSpeechRange(start);}
+                public void onFinish(boolean failed){VoiceController.endMouthSpeech();}
+            });
+        };
+        if(separate)handler.postDelayed(startSpeech,650);else startSpeech.run();
+    }
     private void fail(String message) {
         notifications.notify(ALERT_ID,new Notification.Builder(this,ALERTS).setSmallIcon(R.drawable.ic_voice_mic)
                 .setContentTitle("Suara berhenti").setContentText(message).setContentIntent(homeIntent()).setAutoCancel(true).build());
         stopSelf();
     }
     @Override public void onDestroy() {
+        VoiceController.endMouthSpeech();VoiceController.clearGreeting();VoiceController.clearCommandOutput();
         if(triggerReview!=null) { triggerReview.close();triggerReview=null; }
         boolean showFinal=finishing && mode!=VoiceCommands.COMBINED; review.clear(); reviewPaused=false; reviewApproving=false; mode=VoiceCommands.OFF; listeningNow=false; finishing=false;
         if(showFinal) VoiceController.showFinalTranscript(); else VoiceController.clearTranscript();
