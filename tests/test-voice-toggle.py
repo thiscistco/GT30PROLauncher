@@ -5,10 +5,10 @@ style=(j/'VoiceButtonStyle.java').read_text(); drawable=(j/'VoiceToggleDrawable.
 controller=(j/'VoiceController.java').read_text();overlay=(j/'VoiceOverlayService.java').read_text()
 for key in ('VoiceToggleDrawable','voiceIconInset','state_pressed','state_focused'):
     assert key in style,key
-for key in ('drawRoundRect(track','drawCircle(cx,cy,knob','setShadowLayer','canvas.clipPath(shape)','centered raised voice plate'):
+for key in ('drawRoundRect(track','drawCircle(cx,cy,knob','setShadowLayer','canvas.clipPath(shape)','centered raised voice plate','float frameInset=Math.min(3f*density,side*.08f)'):
     assert key in drawable,key
 assert 'applyVoice(b,ui)' in controller and 'voice_review_wave' not in controller
 assert 'applyVoice(button,ui)' in overlay
 assert 'voiceIconInset(side)' in controller and 'voiceIconInset(size)' in overlay
 assert 'setOnClickListener(v -> launch(false))' in overlay
-print('Decorative centered voice toggle track, overlay and action wiring OK')
+print('Decorative circular switch-style voice frame, overlay and action wiring OK')

@@ -11,7 +11,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
-/** Decorative page-switch-style track with a centered raised voice plate.
+/** Decorative circular switch-style frame around a centered raised voice plate.
  * It does not represent a toggle state or change the control's touch bounds. */
 final class VoiceToggleDrawable extends Drawable {
     private final float density;
@@ -29,7 +29,10 @@ final class VoiceToggleDrawable extends Drawable {
         RectF bounds=new RectF(getBounds());float w=bounds.width(),h=bounds.height(),side=Math.min(w,h);
         if(side<=0)return;
         float cx=bounds.centerX(),cy=bounds.centerY();
-        RectF track=new RectF(cx-side*.48f,cy-side*.24f,cx+side*.48f,cy+side*.24f);
+        // Keep the frame just outside the plate, but within the touch bounds.
+        float frameInset=Math.min(3f*density,side*.08f);
+        float frameRadius=side/2f-frameInset;
+        RectF track=new RectF(cx-frameRadius,cy-frameRadius,cx+frameRadius,cy+frameRadius);
         float radius=track.height()/2f;
         int save=alpha<255?canvas.saveLayerAlpha(bounds,alpha):canvas.save();
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
