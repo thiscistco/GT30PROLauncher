@@ -483,7 +483,8 @@ final class VoiceController {
             if(!java.util.Objects.equals(panelGenerations.get(panel),generation) || Boolean.TRUE.equals(reviewPanelStates.get(panel))!=show)return;
             panel.setAlpha(1f);
             final float ax=anchor.getLeft()+anchor.getWidth()/2f-panel.getLeft();
-            final float ay=anchor.getTop()+anchor.getHeight()/2f-panel.getTop();
+            // Keep both controls at the anchor's height throughout the slide.
+            if(show){panel.setTranslationY(reviewStartY(panel,anchor));invalidateReviewTrack(panel);}
             Runnable finished=() -> {
                 if(show && Boolean.TRUE.equals(reviewPanelStates.get(panel))) {
                     if(yes!=null){yes.setEnabled(true);yes.setClickable(true);}
@@ -500,7 +501,7 @@ final class VoiceController {
                 panelProgress.put(panel,progress);
                 for(View child:new View[]{yes,no})if(child!=null) {
                     child.setTranslationX((ax-(child.getLeft()+child.getWidth()/2f))*(1f-progress));
-                    child.setTranslationY((ay-(child.getTop()+child.getHeight()/2f))*(1f-progress));
+                    child.setTranslationY(0f);
                 }
                 if(no!=null)no.setTranslationZ(2f);
                 invalidateReviewTrack(panel);
@@ -640,9 +641,15 @@ final class VoiceController {
         WeakReference<VoiceReviewTrackView> ref=reviewTracks.get(panel);return ref==null?null:ref.get();
     }
     private static void invalidateReviewTrack(View panel) {VoiceReviewTrackView track=reviewTrack(panel);if(track!=null)track.invalidate();}
+    private static float reviewStartY(View panel,ImageButton anchor) {
+        View child=panel.findViewWithTag("voice_review_no");
+        if(anchor==null || child==null)return 0f;
+        return VoiceReviewTrackGeometry.stageTranslationY(anchor.getTop(),anchor.getHeight(),panel.getTop(),child.getTop(),child.getHeight());
+    }
     private static void moveReviewWithText(TextView text,boolean open,boolean animate) {
         View panel=panelForText(text);if(panel==null)return;
-        panel.animate().cancel();float target=0f;
+        WeakReference<ImageButton> ref=reviewPanels.get(panel);ImageButton anchor=ref==null?null:ref.get();
+        panel.animate().cancel();float target=reviewStartY(panel,anchor);
         if(open) {
             int[] parentLocation=new int[2];
             if(!(text.getParent() instanceof View) || text.getParent()!=panel.getParent())return;

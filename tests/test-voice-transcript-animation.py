@@ -31,3 +31,8 @@ assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in tr
 assert 'root.addView(track,new FrameLayout.LayoutParams(-1,-1))' in s
 assert 'setUpdateListener(animation -> invalidateReviewTrack(panel))' in s
 assert 'id="voiceReviewFrame"' in preview and 'frame.animate([frameFrom,frameTo],opt)' in js
+
+assert 'panel.setTranslationY(reviewStartY(panel,anchor))' in s
+assert 'child.setTranslationY(0f)' in s
+assert 'float target=reviewStartY(panel,anchor)' in s
+assert "stageY=ay-(gap+size/2)" in js

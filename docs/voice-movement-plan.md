@@ -48,8 +48,8 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 
 Kontrol review kini hanya **silang dan centang** dari kiri ke kanan.
 Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
-bergerak ke kiri sementara bingkai dekoratif melebar mengikuti kedua tombol.
-Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke
+bergerak mendatar ke kiri tanpa naik, sementara bingkai dekoratif melebar
+mengikuti kedua tombol. Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke
 atas dan kedua kontrol beserta bingkai ikut naik ke bagian atas panel; jarak mereka
 ke tepi atas mencerminkan jarak semula ke tepi bawah. Label bawaan dihapus,
 namun hasil pengenalan tetap ditampilkan. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,

@@ -4,6 +4,14 @@ public final class VoiceReviewTrackGeometryTest {
   public static void main(String[] args) {
     for(float density:new float[]{.75f,1f,2f,3f})for(float scale:new float[]{.8f,1f,1.1f}) {
       float size=76*density*scale,r=size/2-Math.min(3*density,size*.08f),x=200*density,y=500*density;
+      for(float anchorTop:new float[]{0,12*density,400*density,680*density})for(float panelTop:new float[]{6*density,380*density,640*density}) {
+        float childTop=4*density,anchorHeight=size;
+        float stage=VoiceReviewTrackGeometry.stageTranslationY(anchorTop,anchorHeight,panelTop,childTop,size);
+        for(float progress:new float[]{0f,.25f,.5f,.75f,1f}) {
+          // During the horizontal phase, only X changes, not this Y center.
+          near(panelTop+stage+childTop+size/2,anchorTop+anchorHeight/2);
+        }
+      }
       for(float p:new float[]{0f,.25f,.5f,.75f,1f}) {
         float left=x-120*density*p;
         VoiceReviewTrackGeometry a=VoiceReviewTrackGeometry.calculate(left,y,x,y,size,density);

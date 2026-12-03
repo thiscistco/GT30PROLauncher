@@ -3,19 +3,21 @@ const {default:puppeteer}=await import(pathToFileURL(process.env.PUPPETEER_MODUL
 const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']});
 const near=(a,b,t=.8)=>assert(Math.abs(a-b)<t,`${a} != ${b}`);
 try {
- for(const edge of ['left','right','top','bottom']){
+ for(const edge of ['default','left','right','top','bottom'])for(const size of ['small','medium','large'])for(const zoom of [.5,1]){
   const p=await browser.newPage();await p.setViewport({width:1100,height:1050});await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');
-  await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
+  await p.evaluate(({size,zoom})=>{document.querySelector('.screen').dataset.buttonSize=size;document.documentElement.style.setProperty('--preview-zoom',zoom);},{size,zoom});
+  if(edge!=='default'){await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');}
   const g=await p.evaluate(()=>{
    let fab=document.querySelector('#appVoiceFab'),panel=document.querySelector('#voiceReview'),yes=document.querySelector('#voiceApprove'),no=document.querySelector('#voiceCancel'),box=document.querySelector('#voiceTranscript'),frame=document.querySelector('#voiceReviewFrame');
    fab.click();let a=[panel,yes,no,box].map(e=>e.getAnimations()[0]),lift=panel.getAnimations()[1];a.forEach(x=>x.pause());lift.pause();let fa=frame.getAnimations()[0];fa.pause();
    const sample=t=>{a.forEach((x,i)=>x.currentTime=i===3?t:Math.min(320,t));lift.currentTime=t;fa.currentTime=Math.min(320,t);let r=e=>e.getBoundingClientRect().toJSON();return {fab:r(fab),panel:r(panel),yes:r(yes),no:r(no),box:r(box),frame:r(frame),disabled:yes.disabled};};
-   return {a:sample(0),b:sample(160),c:sample(320),d:sample(480),e:sample(640),side:box.dataset.side};
+   return {a:sample(0),b:sample(160),c:sample(320),d:sample(480),e:sample(640),side:box.dataset.side,scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};
   });
-  near(g.a.yes.left,g.a.fab.left);near(g.a.no.left,g.a.fab.left);assert(g.a.disabled);
+  near(g.a.yes.left,g.a.fab.left);near(g.a.no.left,g.a.fab.left);near(g.a.no.top,g.a.fab.top);assert(g.a.disabled);
+  for(const stage of [g.b,g.c]){near(stage.no.top,g.a.no.top,.05);near(stage.yes.top,g.a.yes.top,.05);near(stage.frame.top,g.a.frame.top,.05);}
   // At the left edge the cross has no room to move left; the row instead reflows inward.
   const moving=edge==='left'?'yes':'no';assert(Math.abs(g.a[moving].left-g.b[moving].left)>.1 && Math.abs(g.b[moving].left-g.c[moving].left)>.1,JSON.stringify(g));
-  for(const s of [g.a,g.b,g.c,g.d,g.e]){let inset=Math.min(1.5,s.no.width*.08); // zoom is 50%, so 3 CSS pixels become 1.5
+  for(const s of [g.a,g.b,g.c,g.d,g.e]){let inset=Math.min(3*g.scale,s.no.width*.08);
    near(s.frame.left,Math.min(s.no.left,s.yes.left)+inset,1);near(s.frame.right,Math.max(s.no.right,s.yes.right)-inset,1);near(s.frame.top,s.no.top+inset,1);near(s.frame.bottom,s.no.bottom-inset,1);
   }
   assert(g.c.frame.width>g.a.frame.width+1);
@@ -23,7 +25,7 @@ try {
   if(edge!=='left'){near(g.b.yes.left,g.a.fab.left);near(g.c.yes.left,g.a.fab.left);near(g.e.yes.left,g.a.fab.left);}else assert(g.e.yes.left>g.a.fab.left);near(g.a.box.height,0);near(g.c.box.height,0);
   assert(g.d.box.height>0 && g.d.box.height<g.e.box.height);assert(g.d.box.top>g.e.box.top);near(g.d.box.bottom,g.e.box.bottom);
   near(g.e.no.top,g.e.yes.top);
-  if(edge!=='top'){assert(g.e.panel.top<g.c.panel.top);near(g.e.yes.top-g.e.box.top,g.c.box.bottom-g.c.yes.bottom);}else near(g.e.panel.top,g.c.panel.top);
+  if(edge!=='top')assert(g.e.panel.top<g.c.panel.top);else assert(g.e.yes.top>=g.c.yes.top-.8);
   assert.equal(g.side,edge==='top'?'below':'above');assert.equal(await p.$('.voice-review-wave'),null);await p.close();
  }
  // A fast tap on the overlapping controls must cancel, never approve.

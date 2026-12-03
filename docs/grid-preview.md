@@ -46,6 +46,7 @@ Tombol suara memakai bingkai bulat bergaya switch Super App / App Drawer sebagai
 sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
 Panel review hanya menampilkan silang dan centang. Silang tetap cembung.
-Keduanya mula-mula bertumpuk di tombol suara; silang bergerak ke kiri sambil
-bingkai melebar, lalu panel teks dan kedua tombol naik bersama. Pada tepi kiri
+Keduanya mula-mula bertumpuk di tombol suara; silang bergerak mendatar ke kiri
+tanpa naik sambil bingkai melebar. Setelah sampai di kiri, panel teks dan
+kedua tombol naik bersama. Pada tepi kiri
 atau atas baris bergeser masuk atau isi diletakkan di bawah agar tetap terlihat.
