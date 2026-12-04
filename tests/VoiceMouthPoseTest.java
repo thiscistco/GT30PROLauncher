@@ -10,10 +10,8 @@ public final class VoiceMouthPoseTest {
         if(VoiceMouthPose.forCharacter('m').height>=VoiceMouthPose.forCharacter('a').height)throw new AssertionError("closed lips");
         if(VoiceMouthPose.forCharacter('o').width==VoiceMouthPose.forCharacter('u').width)throw new AssertionError("distinct rounded shapes");
         if(VoiceMouthPose.forCharacter('o').aspect!=1f || VoiceMouthPose.forCharacter('u').aspect>=1f)throw new AssertionError("O circle and U oval");
-        if(VoiceMouthPose.rest().width!=VoiceMouthPose.forCharacter('m').width || VoiceMouthPose.rest().height!=VoiceMouthPose.forCharacter('m').height)throw new AssertionError("idle = closed lips");
+        if(VoiceMouthPose.rest().width!=VoiceMouthPose.forCharacter('m').width || VoiceMouthPose.rest().height!=VoiceMouthPose.forCharacter('m').height)throw new AssertionError("M = closed lips");
         if(VoiceMouthPose.forCharacter(' ').height!=VoiceMouthPose.forCharacter('m').height)throw new AssertionError("pause closes lips");
-        VoiceMouthPose r=VoiceMouthPose.yawn(0),down=VoiceMouthPose.yawn(.25f),wide=VoiceMouthPose.yawn(.55f),deep=VoiceMouthPose.yawn(.8f),end=VoiceMouthPose.yawn(1);
-        if(Math.abs(down.width-r.width)>.0001f || down.height<=r.height || wide.width<=down.width || Math.abs(wide.height-down.height)>.0001f || Math.abs(deep.width-wide.width)>.0001f || deep.height<=wide.height || Math.abs(end.width-r.width)>.0001f || Math.abs(end.height-r.height)>.0001f)throw new AssertionError("yawn phases");
         System.out.println("Approximate viseme groups and dimensions OK");
     }
 }

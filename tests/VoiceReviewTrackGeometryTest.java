@@ -75,17 +75,27 @@ public final class VoiceReviewTrackGeometryTest {
     }
     for(float viewport:new float[]{240,400,720})for(float progress:new float[]{0,.3f,1}) {
       VoiceReviewFaceGeometry slot=VoiceReviewFaceGeometry.expand(base,214,350,28,25,8,progress);
-      VoiceMouthGroupGeometry[] phases=new VoiceMouthGroupGeometry[5];
-      float[] times={0,.25f,.55f,.8f,1};
+      VoiceMouthGroupGeometry[] phases=new VoiceMouthGroupGeometry[7];
+      float[] times={0,.10f,.26f,.48f,.70f,.90f,1};
       for(int i=0;i<times.length;i++){
-        phases[i]=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.yawn(times[i]));
+        phases[i]=VoiceMouthGroupGeometry.yawn(slot,viewport,times[i]);
         near(phases[i].top,slot.top);near(phases[i].left+phases[i].width/2,slot.left+slot.width/2);
         if(phases[i].top+phases[i].height>slot.top+slot.height+.001f)throw new AssertionError("yawn panel bound");
       }
-      near(phases[0].width,phases[1].width);if(phases[1].height<phases[0].height)throw new AssertionError("first down");
-      near(phases[1].height,phases[2].height);if(phases[2].width<phases[1].width)throw new AssertionError("sideways");
-      near(phases[2].width,phases[3].width);if(phases[3].height<phases[2].height)throw new AssertionError("second down");
-      near(phases[0].width,phases[4].width);near(phases[0].height,phases[4].height);
+      float gap=phases[0].inset;
+      near(phases[0].width,Math.min(slot.width,slot.width*.68f+2*gap));near(phases[0].height,Math.min(slot.height,slot.height*.32f+2*gap));
+      VoiceMouthGroupGeometry h=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('h'));
+      VoiceMouthGroupGeometry oShape=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('o'));
+      VoiceMouthGroupGeometry aShape=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('a'));
+      VoiceMouthGroupGeometry mShape=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('m'));
+      near(phases[1].width,h.width);near(phases[1].height,h.height);
+      near(phases[2].width,oShape.width);near(phases[2].height,oShape.height);near(phases[2].innerWidth(),phases[2].innerHeight());
+      near(phases[3].width,aShape.width);near(phases[4].height,aShape.height);
+      near(phases[5].width,mShape.width);near(phases[5].height,mShape.height);
+      near(phases[0].width,phases[6].width);near(phases[0].height,phases[6].height);
+      VoiceMouthGroupGeometry fullStart=VoiceMouthGroupGeometry.yawn(slot,viewport,0,true),fullEnd=VoiceMouthGroupGeometry.yawn(slot,viewport,1,true);
+      near(fullStart.width,slot.width);near(fullStart.height,slot.height);near(fullEnd.width,slot.width);near(fullEnd.height,slot.height);
+      VoiceMouthGroupGeometry fullO=VoiceMouthGroupGeometry.yawn(slot,viewport,.26f,true);near(fullO.innerWidth(),fullO.innerHeight());
       VoiceMouthGroupGeometry o=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('o'));
       near(o.innerWidth(),o.innerHeight());near(o.innerTop(),slot.top+o.inset);
       VoiceMouthGroupGeometry a=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('a'));

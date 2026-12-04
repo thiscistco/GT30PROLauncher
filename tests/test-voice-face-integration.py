@@ -30,6 +30,11 @@ assert 'manualEditing || discardingInput' in controller
 assert 'ACTION_EDIT.equals(intent.getAction())' in svc and 'generation++;handler.removeCallbacksAndMessages(null)' in svc
 assert 'review.replaceManual(edited)' in svc and 'VoiceController.reviewValid(this)' in svc
 assert 'VoiceReviewFaceGeometry.expandInput' in track and 'ValueAnimator.areAnimatorsEnabled()' in track
+assert 'postDelayed(idleTick,10000)' in track and 'postDelayed(idleTick,8200)' in track
+assert 'idleAnimator==null && (expression==' in track and 'blinkAfterYawn()' in track
+assert 'track.setTouchActive(true)' in controller and 'track.setTouchActive(false)' in controller
+assert 'VoiceController.userSpeaking(true)' in svc and 'VoiceController.noteVoiceInteraction()' in svc
+assert 'track.visualMouth(mouth,root.getWidth())' in controller
 assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in track
 assert 'showCommandOutput' in svc and 'VoiceOutputPreferences.enabled(this)' in svc
 print('Face/chat routing, input approval, privacy and lifecycle integration invariants OK (device not exercised)')

@@ -14,13 +14,18 @@ try{
    const sample=await p.evaluate(()=>{
     const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('.voice-mouth-inner');const anim=mouth.getAnimations().find(a=>a.constructor.name==='Animation');anim.pause();
     function at(t){anim.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner),panel:r(document.querySelector('#voiceTranscript')),screen:r(document.querySelector('.screen'))};}
-    return [at(0),at(450),at(990),at(1440),at(1800)];
+    return [at(0),at(180),at(468),at(864),at(1260),at(1620),at(1799)];
    });
    for(const g of sample){near(sample[0].outer.top,g.outer.top);near(sample[0].inner.top,g.inner.top);near(sample[0].outer.left+sample[0].outer.width/2,g.outer.left+g.outer.width/2);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);}
-   near(sample[0].outer.width,sample[1].outer.width);assert(sample[1].inner.height>sample[0].inner.height,'first down');
-   near(sample[1].outer.height,sample[2].outer.height);assert(sample[2].inner.width>sample[1].inner.width,'then sideways');
-   near(sample[2].outer.width,sample[3].outer.width);assert(sample[3].inner.height>sample[2].inner.height,'then further down');
-   near(sample[0].outer.width,sample[4].outer.width);near(sample[0].outer.height,sample[4].outer.height);
+   near(sample[2].inner.width,sample[2].inner.height,.1); // O
+   assert(sample[3].inner.width>sample[2].inner.width && sample[3].inner.height>sample[5].inner.height,'A opens after O, M closes');
+   near(sample[3].outer.width,sample[4].outer.width);near(sample[3].outer.height,sample[4].outer.height);
+   near(sample[0].outer.width,sample[6].outer.width);near(sample[0].outer.height,sample[6].outer.height);
+   await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().find(a=>a.constructor.name==='Animation').finish());
+   await p.waitForFunction(()=>document.querySelector('#voiceReview').classList.contains('yawn-eyes') && document.querySelector('#voiceCancel span').getAnimations().some(a=>a.constructor.name==='Animation'));
+   const frames=await p.$eval('#voiceCancel span',e=>e.getAnimations().find(a=>a.constructor.name==='Animation').effect.getKeyframes().map(k=>k.transform));
+   assert.deepEqual(frames,['scaleY(1)','scaleY(0.12)','scaleY(1)','scaleY(0.12)','scaleY(1)','scaleY(0.12)','scaleY(1)']);
+
 
   }
   let widths=[], dimensions={};

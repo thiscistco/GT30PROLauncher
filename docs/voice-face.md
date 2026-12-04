@@ -29,13 +29,16 @@ keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
 jaminan. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
 tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Teks
 yang diketik diratakan kiri-kanan (justify); baris terakhir paragraf tetap rata
-awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis pemisah bibir atas dan bawah; saat idle berbentuk
-garis tipis seperti M, dan ketika mulut terbuka daerah hitam membesar ke bawah;
+awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis pemisah bibir atas dan bawah; saat idle kembali ke bentuk sebelum v0.1.373, dan ketika mulut terbuka daerah hitam membesar ke bawah;
 bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 2,5 mm model dari
 bingkai dalam pada setiap sisi (bila ruang tidak cukup, jarak dibatasi agar tetap
 di panel). Keduanya berjangkar di atas
-saat menguap: membuka ke bawah, melebar ke samping, membuka lebih jauh ke bawah,
-lalu kembali menutup; tetap dalam batas panel. Gerak menguap idle dan bentuk mulut untuk seluruh huruf A–Z memakai kelompok
+saat menguap seperti “hoaaaaam”: H, O bulat, A ditahan, M tertutup,
+lalu kembali ke idle; tetap dalam batas panel. Setelahnya kedua mata berkedip
+tiga kali; lengkungan ekspresi sementara kembali setelahnya. Saat panel aktif tanpa interaksi, awal menguap berulang setiap 10
+detik. Sentuhan, tombol, suara yang terdeteksi, input, atau output suara
+membatalkan animasi dan mengulang jeda; saat penyuntingan aktif animasi idle
+ditunda. Pengurangan gerakan menonaktifkan animasi menguap dan kedipan. Gerak menguap idle dan bentuk mulut untuk seluruh huruf A–Z memakai kelompok
 perkiraan (misalnya M/B/P menutup, A membuka, O lingkaran dan U oval tegak); jeda menutup
 bibir. Saat berbicara bentuk huruf menggantikan lengkung ekspresi, lalu ekspresi
 kembali setelah suara selesai. Posisi dihitung dari karakter dan callback rentang

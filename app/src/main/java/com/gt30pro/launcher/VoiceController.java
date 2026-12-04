@@ -450,7 +450,17 @@ final class VoiceController {
         OutsideGesture gestures=new OutsideGesture();
         android.view.Window.Callback callback=(android.view.Window.Callback)java.lang.reflect.Proxy.newProxyInstance(
             android.view.Window.Callback.class.getClassLoader(),new Class<?>[]{android.view.Window.Callback.class},(proxy,method,args)->{
-                if("dispatchTouchEvent".equals(method.getName()) && args!=null && args.length==1 && args[0] instanceof MotionEvent && gestures.handle((MotionEvent)args[0]))return true;
+                if("dispatchTouchEvent".equals(method.getName()) && args!=null && args.length==1 && args[0] instanceof MotionEvent){
+                    MotionEvent event=(MotionEvent)args[0];View current=visibleVoicePanel(owner,window);
+                    VoiceReviewTrackView track=current==null?null:reviewTrack(current);
+                    if(track!=null){int action=event.getActionMasked();if(action==MotionEvent.ACTION_DOWN)track.setTouchActive(true);
+                        else if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL)track.setTouchActive(false);}
+                    if(gestures.handle(event))return true;
+                }
+                if("dispatchKeyEvent".equals(method.getName()) && args!=null && args.length==1 && args[0] instanceof android.view.KeyEvent
+                    && ((android.view.KeyEvent)args[0]).getAction()==android.view.KeyEvent.ACTION_DOWN){
+                    View current=visibleVoicePanel(owner,window);VoiceReviewTrackView track=current==null?null:reviewTrack(current);if(track!=null)track.noteInteraction();
+                }
                 try {return method.invoke(original,args);}catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
             });
         window.setCallback(callback);outsideWindows.put(window,true);
@@ -755,7 +765,7 @@ final class VoiceController {
             float mouthMax=Math.abs(yx-nx)+size-2*frameInset;
             mouth=track.isEditing()?VoiceReviewFaceGeometry.expandInput(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,track.mouthProgress())
                 :VoiceReviewFaceGeometry.expand(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,text.getLineHeight(),vpad,track.mouthProgress());
-            VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(mouth,root.getWidth(),true,.68f,.32f);
+            VoiceMouthGroupGeometry group=track.visualMouth(mouth,root.getWidth());
             mouthBottom[0]=group.top+group.height;
             FrameLayout.LayoutParams ep=(FrameLayout.LayoutParams)editor.getLayoutParams();
             int ew=Math.max(1,Math.round(group.innerWidth())),eh=Math.max(1,Math.round(group.innerHeight()));
@@ -853,6 +863,8 @@ final class VoiceController {
         final int generation=++greetingGeneration;forActiveTracks(t -> t.setGreeting(true));
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {if(generation==greetingGeneration)clearGreeting();},2500);
     }
+    static void userSpeaking(boolean value){forActiveTracks(t -> t.setUserSpeaking(value));}
+    static void noteVoiceInteraction(){forActiveTracks(VoiceReviewTrackView::noteInteraction);}
     static void beginMouthSpeech(String value){clearGreeting();forActiveTracks(t -> t.beginSpeech(value));}
     static void mouthSpeechRange(int index){forActiveTracks(t -> t.speechRange(index));}
     static void endMouthSpeech(){forActiveTracks(VoiceReviewTrackView::endSpeech);}

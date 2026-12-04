@@ -21,13 +21,44 @@
   var speechPose=null,simulation=false,simPose=null,simTimer=null,simAnimation=null;
   // Stylized letter groups, mirrored in VoiceMouthPose; spelling is not phonetic alignment.
   function poseFor(c){c=(c||' ').toLowerCase();return c==='o'?[.34,.80,1]:/[uq]/.test(c)?[.26,.60,.75]:/[mbp]/.test(c)?[.58,.10]:/[wr]/.test(c)?[.34,.64,.90]:c==='a'?[.70,.85]:/[ei]/.test(c)?[.78,.32]:/[fv]/.test(c)?[.68,.20]:/[ln]/.test(c)?[.68,.52]:/[tsdz]/.test(c)?[.70,.28]:/[cjx]/.test(c)?[.66,.38]:/[gkh]/.test(c)?[.62,.56]:c==='y'?[.72,.36]:/[\s.,!?]/.test(c)?[.58,.10]:[.68,.30];}
-  var yawnPoses=[[.58,.10],[.58,.45],[.92,.45],[.92,.90],[.58,.10]];
+  var yawnPoses=[null,poseFor('h'),poseFor('o'),poseFor('a'),poseFor('a'),poseFor('m'),null];
+  var yawnOffsets=[0,.10,.26,.48,.70,.90,1];
   function mouthGroup(width,height,gap,shape,full,center,start){
     var aw=Math.max(0,width-2*gap),ah=Math.max(0,height-2*gap),iw=aw*shape[0],ih=ah*shape[1];
     if(shape[2]){ih=Math.min(ih,aw/shape[2]);iw=ih*shape[2];}
     var w=full?width:iw+2*gap,h=full?height:ih+2*gap;
     return {left:center-w/2-start,width:w,height:h};
   }
+  function idleGroup(width,height,gap,center,start){
+    var w=Math.min(width,width*.68+2*gap),h=Math.min(height,height*.32+2*gap);
+    return {left:center-w/2-start,width:w,height:h};
+  }
+  var idleTimer=null,idleAnimation=null,eyeAnimations=[],idleAllowed=false,userSpeaking=false,pointers=new Set();
+  function canIdle(){return active && panel.classList.contains('text-surface-open') && !editing && !speaking && !greetingShown && !simulation && !userSpeaking && !pointers.size && motionAllowed() && !document.hidden;}
+  function stopEyeAnimations(){eyeAnimations.forEach(function(a){a.cancel();});eyeAnimations=[];panel.classList.remove('yawn-eyes');}
+  function cancelIdleCycle(){clearTimeout(idleTimer);idleTimer=null;if(idleAnimation){idleAnimation.cancel();idleAnimation=null;}mouth.classList.remove('is-idle-yawning');stopEyeAnimations();}
+  function blinkThree(){
+    if(!motionAllowed())return;stopEyeAnimations();panel.classList.add('yawn-eyes');
+    var frames=[1,.12,1,.12,1,.12,1].map(function(v){return {transform:'scaleY('+v+')'};});
+    eyeAnimations=[no,yes].map(function(e){return e.querySelector('span').animate(frames,{duration:720,easing:'linear'});});
+    var last=eyeAnimations[eyeAnimations.length-1];last.onfinish=function(){if(eyeAnimations.includes(last))stopEyeAnimations();};
+  }
+  function yawnFrames(){return yawnOffsets.map(function(offset,i){return {offset:offset,left:mouth.style.getPropertyValue('--voice-yawn-'+i+'-left'),width:mouth.style.getPropertyValue('--voice-yawn-'+i+'-width'),height:mouth.style.getPropertyValue('--voice-yawn-'+i+'-height')};});}
+  function armIdle(delay){
+    if(!canIdle())return;
+    idleTimer=setTimeout(function(){
+      idleTimer=null;if(!canIdle())return;stopEyeAnimations();panel.classList.add('yawn-eyes');mouth.classList.add('is-idle-yawning');
+      var current=mouth.animate(yawnFrames(),{duration:1800,easing:'linear'});idleAnimation=current;
+      current.onfinish=function(){if(idleAnimation!==current)return;idleAnimation=null;mouth.classList.remove('is-idle-yawning');current.cancel();
+        if(canIdle()){blinkThree();armIdle(8200);}else stopEyeAnimations();};
+    },delay);
+  }
+  function syncIdle(){var allowed=canIdle();if(allowed===idleAllowed)return;idleAllowed=allowed;cancelIdleCycle();if(allowed)armIdle(10000);}
+  function resetIdle(){cancelIdleCycle();idleAllowed=canIdle();if(idleAllowed)armIdle(10000);}
+  document.addEventListener('pointerdown',function(e){if(!active)return;pointers.add(e.pointerId);resetIdle();},true);
+  function releasePointer(e){if(!pointers.delete(e.pointerId))return;resetIdle();}
+  document.addEventListener('pointerup',releasePointer,true);document.addEventListener('pointercancel',releasePointer,true);
+  document.addEventListener('keydown',function(){if(active)resetIdle();},true);
   var expression='neutral';
   function expressionForReply(value){
     var text=(value||'').toLowerCase();
@@ -41,7 +72,7 @@
     return matches.length===1?matches[0]:'neutral';
   }
   function setExpression(value){expression=value;var shown=editing||greetingShown?'neutral':expression;panel.dataset.expression=shown;mouth.dataset.expression=shown;}
-  function stopSimulation(){clearInterval(simTimer);simTimer=null;if(simAnimation){simAnimation.cancel();simAnimation=null;}simPose=null;simulation=false;mouth.classList.remove('is-simulating');document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed','false');});document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed','false');});}
+  function stopSimulation(){stopEyeAnimations();clearInterval(simTimer);simTimer=null;if(simAnimation){simAnimation.cancel();simAnimation=null;}simPose=null;simulation=false;mouth.classList.remove('is-simulating');document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed','false');});document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed','false');});}
   try {outputSetting.checked=localStorage.getItem(outputKey)!=='off';}catch(ignored){}
   outputSetting.addEventListener('change',function(){try{localStorage.setItem(outputKey,outputSetting.checked?'on':'off');}catch(ignored){}});
   function clearGreeting(){greetingShown=false;setExpression(expression);clearTimeout(greetingTimer);greeting.hidden=true;mouth.classList.remove('is-greeting');resizeText();}
@@ -53,7 +84,7 @@
     if(!outputSetting.checked || !voice || !window.SpeechSynthesisUtterance){done(false);return;}
     var id=++speechGeneration,i=0,completed=false;utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;utterance.lang=voice.lang;
     function finish(success){if(completed || id!==speechGeneration)return;completed=true;stopSpeech();done(success);}
-    utterance.onstart=function(){if(id!==speechGeneration)return;speaking=true;mouth.classList.add('is-speaking');
+    utterance.onstart=function(){if(id!==speechGeneration)return;speaking=true;mouth.classList.add('is-speaking');syncIdle();
       if(motionAllowed())poseTimer=setInterval(function(){if(id!==speechGeneration)return;speechPose=poseFor(text[i++]);resizeText();},110);
     };
     utterance.onboundary=function(e){if(Number.isFinite(e.charIndex))i=e.charIndex;};utterance.onend=function(){finish(true);};utterance.onerror=function(){finish(false);};
@@ -81,8 +112,8 @@
       var height=initial+(available-initial)*p;
       var gap=Math.max(0,Math.min(screen.clientWidth*2.5/70.66972,Math.min(width,height)/2));
       var full=editing || greetingShown || (!!box.value.trim() && typingText() && !speaking && !simulation);
-      var shape=simPose || speechPose || (expression==='surprised' && !editing && !greetingShown?poseFor('o'):[.58,.10]);
-      var group=mouthGroup(width,height,gap,shape,full,m.center,m.start);
+      var shape=simPose || speechPose || (expression==='surprised' && !editing && !greetingShown?poseFor('o'):null);
+      var group=shape||full?mouthGroup(width,height,gap,shape||poseFor('m'),full,m.center,m.start):idleGroup(width,height,gap,m.center,m.start);
       gap=Math.min(gap,group.width/2,group.height/2);
       mouth.style.left=group.left+'px';mouth.style.width=group.width+'px';mouth.style.height=group.height+'px';
       mouth.style.setProperty('--mouth-inset',gap+'px');
@@ -92,7 +123,7 @@
       if(simulation && !speaking && expression!=='neutral' && expression!=='surprised' && !editing && !greetingShown)curved=true;
       mouth.dataset.curve=curved?(expression==='sad'||expression==='angry'?'frown':'smile'):'none';
       yawnPoses.forEach(function(pose,i){
-        var g=mouthGroup(width,height,gap,pose,false,m.center,m.start);
+        var g=pose?mouthGroup(width,height,gap,pose,false,m.center,m.start):(full?mouthGroup(width,height,gap,poseFor('m'),true,m.center,m.start):idleGroup(width,height,gap,m.center,m.start));
         mouth.style.setProperty('--voice-yawn-'+i+'-left',g.left+'px');
         mouth.style.setProperty('--voice-yawn-'+i+'-width',g.width+'px');
         mouth.style.setProperty('--voice-yawn-'+i+'-height',g.height+'px');
@@ -100,7 +131,7 @@
       editor.style.setProperty('--voice-input-inset',(screen.clientWidth/70.66972)+'px');
       box.style.paddingTop=Math.max(m.padding,m.top+height+8-m.textTop)+'px';
     }
-    box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';
+    box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';syncIdle();
   }
   function position(){
     if(!active || !control)return;
@@ -161,9 +192,11 @@
     if(!window.isSecureContext || !Recognition){status.textContent='Pengenalan suara tidak tersedia: gunakan browser yang mendukung di koneksi aman (HTTPS). Anda dapat mengetik teks untuk simulasi.';return;}
     var current=++session, r;
     try {r=new Recognition(); recognition=r; r.lang='id-ID'; r.continuous=true; r.interimResults=true; listening=true;
-      r.onresult=function(event){if(!active || current!==session)return; var partial='';for(var i=event.resultIndex;i<event.results.length;i++){var result=event.results[i];if(result.isFinal){var segment=result[0].transcript.trim();finalText+=(finalText?' ':'')+segment;if(triggerSession){var activated=triggerSession.accept(segment,performance.now());if(activated)status.textContent=activated==='chat'?'Chat lokal belum tersedia di preview.':(activated==='command'?'Mode perintah':'Mode dikte')+' aktif. Ucapkan isi lalu tekan centang.';}}else partial+=result[0].transcript;}partialText=partial;box.value=[finalText,partialText].filter(Boolean).join(' ');if(box.value)clearGreeting();resizeText();};
-      r.onerror=function(event){if(current!==session)return;listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
-      r.onend=function(){if(current!==session)return;listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
+      r.onspeechstart=function(){if(active && current===session){userSpeaking=true;syncIdle();}};
+      r.onspeechend=function(){if(active && current===session){userSpeaking=false;resetIdle();}};
+      r.onresult=function(event){if(!active || current!==session)return;resetIdle(); var partial='';for(var i=event.resultIndex;i<event.results.length;i++){var result=event.results[i];if(result.isFinal){var segment=result[0].transcript.trim();finalText+=(finalText?' ':'')+segment;if(triggerSession){var activated=triggerSession.accept(segment,performance.now());if(activated)status.textContent=activated==='chat'?'Chat lokal belum tersedia di preview.':(activated==='command'?'Mode perintah':'Mode dikte')+' aktif. Ucapkan isi lalu tekan centang.';}}else partial+=result[0].transcript;}partialText=partial;box.value=[finalText,partialText].filter(Boolean).join(' ');if(box.value)clearGreeting();resizeText();};
+      r.onerror=function(event){if(current!==session)return;userSpeaking=false;syncIdle();listening=false;partialText='';box.value=finalText;resizeText();recognition=null;session++;status.textContent='Mikrofon/pengenalan gagal ('+(event.error || 'tidak diketahui')+'). Anda dapat mengetik untuk simulasi.';};
+      r.onend=function(){if(current!==session)return;userSpeaking=false;syncIdle();listening=false;if(partialText){partialText='';box.value=finalText;resizeText();}recognition=null; if(active)status.textContent='Pengenalan berhenti. Periksa teks lalu tekan centang; X membatalkan.';};
       r.start();
       status.textContent='Browser meminta izin mikrofon. Suara dapat dikirim ke layanan pengenalan browser. Periksa teks dan tekan centang; hanya simulasi preview.';
     } catch(e){recognition=null;listening=false;status.textContent='Mikrofon tidak dapat dimulai. Anda dapat mengetik untuk simulasi.';}
@@ -178,7 +211,7 @@
     parts.forEach(function(el,i){el.style.transform=current[i];});panel.style.transform=panelNow==='none'?'':panelNow;
     stopAnimations();
     function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;face.hidden=true;face.style.transform='';screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');panel.style.transform='';parts.forEach(function(el){el.style.transform='';});}}
-    if(!motionAllowed() || !restore){if(show){Object.assign(frame.style,openFrame);face.style.transform='';yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');}else done();return;}
+    if(!motionAllowed() || !restore){if(show){Object.assign(frame.style,openFrame);face.style.transform='';yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');syncIdle();}else done();return;}
     if(!show && !box.hidden){
       panel.classList.remove('text-surface-open');
       liftAnimation=panel.animate([{transform:panelNow==='none'?'translateY(0px)':panelNow},{transform:'translateY('+stageY+'px)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
@@ -191,7 +224,7 @@
       panel.classList.remove('text-surface-open');box.style.pointerEvents='none';
       textAnimation=box.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
       faceAnimation=face.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
-      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){face.style.transform='';cancel(faceAnimation);faceAnimation=null;box.style.pointerEvents='';panel.classList.add('text-surface-open');}}};
+      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){face.style.transform='';cancel(faceAnimation);faceAnimation=null;box.style.pointerEvents='';panel.classList.add('text-surface-open');syncIdle();}}};
     }
     var opt={duration:320,easing:show?'cubic-bezier(.2,0,0,1)':'cubic-bezier(1,0,.8,1)',fill:'forwards'};
     animations=parts.map(function(el,i){
@@ -227,9 +260,9 @@
   outside.addEventListener('pointermove',function(e){if(outsideGesture && e.pointerId===outsideGesture.id && Math.hypot(e.clientX-outsideGesture.x,e.clientY-outsideGesture.y)>10)outsideGesture.moved=true;});
   outside.addEventListener('pointercancel',function(){outsideGesture=null;});
   outside.addEventListener('pointerup',function(e){if(!outsideGesture || e.pointerId!==outsideGesture.id)return;var g=outsideGesture;outsideGesture=null;if(!g.moved && active && !insideVoicePanel(e.clientX,e.clientY))close(true,'Panel suara dibatalkan; tidak ada perintah dijalankan.');});
-  function stopRecognition(){session++;listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
+  function stopRecognition(){session++;userSpeaking=false;listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
-    if(!active)return;var previous=control;active=false;outsideGesture=null;outside.hidden=true;panel.classList.remove('text-surface-open');stopRecognition();stopSpeech();stopSimulation();clearGreeting();replyMode=false;box.readOnly=false;editing=false;setExpression('neutral');editor.hidden=true;editor.value='';mouth.classList.remove('is-editing');box.classList.remove('is-editing');box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
+    if(!active)return;var previous=control;active=false;pointers.clear();userSpeaking=false;idleAllowed=false;cancelIdleCycle();outsideGesture=null;outside.hidden=true;panel.classList.remove('text-surface-open');stopRecognition();stopSpeech();stopSimulation();clearGreeting();replyMode=false;box.readOnly=false;editing=false;setExpression('neutral');editor.hidden=true;editor.value='';mouth.classList.remove('is-editing');box.classList.remove('is-editing');box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
     animatePanel(false,restore);
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
     status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null;target=null;targetInvalid=false;
@@ -321,13 +354,14 @@
     if(!active)show(fab,'',true);
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    setExpression('neutral');simPose=selected==='yawn'||selected==='talk'?poseFor('m'):poseFor(selected);resizeText();
+    setExpression('neutral');simPose=selected==='yawn'?null:selected==='talk'?poseFor('m'):poseFor(selected);resizeText();
     if(selected==='yawn'){
       if(motionAllowed()){
-        var offsets=[0,.25,.55,.8,1];
-        simAnimation=mouth.animate(offsets.map(function(offset,i){return {offset:offset,left:mouth.style.getPropertyValue('--voice-yawn-'+i+'-left'),width:mouth.style.getPropertyValue('--voice-yawn-'+i+'-width'),height:mouth.style.getPropertyValue('--voice-yawn-'+i+'-height')};}),{duration:1800,easing:'linear'});
-      } else {simPose=yawnPoses[3];resizeText();}
-      simulationStatus.textContent='Menguap: bawah, samping, bawah, lalu kembali.';
+        stopEyeAnimations();panel.classList.add('yawn-eyes');
+        simAnimation=mouth.animate(yawnFrames(),{duration:1800,easing:'linear'});
+        var simulatedYawn=simAnimation;simulatedYawn.onfinish=function(){if(simAnimation===simulatedYawn && simulation){simAnimation=null;simulatedYawn.cancel();blinkThree();}};
+      } else {simPose=poseFor('a');resizeText();}
+      simulationStatus.textContent='Menguap seperti hoaaaaam, lalu berkedip tiga kali.';
     } else if(selected==='talk'){
       simulationStatus.textContent='Bicara simulasi tanpa audio; bentuk mulut mengikuti contoh teks.';
       if(motionAllowed()){var sample=document.getElementById('mouthTalkExample').value.trim()||'pripun ndoro apa kabar',index=0;simTimer=setInterval(function(){simPose=poseFor(sample[index++ % sample.length]);resizeText();},260);}
@@ -388,8 +422,8 @@
   box.addEventListener('click',function(e){if(suppressDiscardClick){suppressDiscardClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
   editor.addEventListener('keydown',function(e){if(e.key==='Escape' && editing){e.preventDefault();cancelManualInput();}});
   box.addEventListener('focus',enterEditing);
-  editor.addEventListener('input',function(){clearGreeting();box.value=editor.value;finalText=box.value;partialText='';resizeText();});
-  box.addEventListener('input',function(){if(box.value)clearGreeting();finalText=box.value;partialText='';resizeText();});window.addEventListener('resize',position);
+  editor.addEventListener('input',function(){resetIdle();clearGreeting();box.value=editor.value;finalText=box.value;partialText='';resizeText();});
+  box.addEventListener('input',function(){resetIdle();if(box.value)clearGreeting();finalText=box.value;partialText='';resizeText();});window.addEventListener('resize',position);
   var pages=['drawerPage','superPage','clockPage','calendarPage','weatherPage','timetablePage','notesPage','pathDraw','systemPanelPreview','previewSettings','farmEditor'].map(function(id){return document.getElementById(id);}).filter(Boolean);
   function update(){
     cancelHome();cancelFab();if(active)close(false);else if(panelAnimation && sharedOpen){stopAnimations();box.hidden=true;face.hidden=true;panel.hidden=true;screen.classList.remove('voice-control-open','shared-voice-open');sharedOpen=false;}

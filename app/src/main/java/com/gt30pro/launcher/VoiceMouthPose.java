@@ -24,14 +24,4 @@ final class VoiceMouthPose {
             default: return new VoiceMouthPose(.68f,.30f);
         }
     }
-    /** Down, sideways, further down, then close. Keeps the top fixed. */
-    static VoiceMouthPose yawn(float progress){
-        float p=Math.max(0f,Math.min(1f,progress));
-        float[] times={0f,.25f,.55f,.80f,1f};
-        float[] widths={.58f,.58f,.92f,.92f,.58f};
-        float[] heights={.10f,.45f,.45f,.90f,.10f};
-        int i=0;while(i<times.length-2 && p>times[i+1])i++;
-        float t=(p-times[i])/(times[i+1]-times[i]);
-        return new VoiceMouthPose(widths[i]+(widths[i+1]-widths[i])*t,heights[i]+(heights[i+1]-heights[i])*t);
-    }
 }

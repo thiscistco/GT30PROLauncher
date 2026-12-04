@@ -14,7 +14,7 @@ final class VoiceReviewTrackView extends View {
     private final View no,yes;
     private final TextView text;
     private boolean dark;
-    private boolean idleEnabled,hasTyping,editing;
+    private boolean idleEnabled,hasTyping,editing,touchActive,userSpeaking;
     private String spoken,greeting;
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
     void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
@@ -26,6 +26,7 @@ final class VoiceReviewTrackView extends View {
     }
     private int speechIndex;
     private float idleAmount;
+    private Runnable mouthChanged;
     private VoiceMouthPose pose=VoiceMouthPose.forCharacter(' ');
     private android.animation.ValueAnimator idleAnimator;
     private final Runnable speechTick=new Runnable(){public void run(){
@@ -36,28 +37,33 @@ final class VoiceReviewTrackView extends View {
     }};
     private final Runnable idleTick=() -> {
         if(!canIdle())return;
+        pauseEyesForYawn();
         idleAnimator=android.animation.ValueAnimator.ofFloat(0f,1f);idleAnimator.setDuration(1800);
         idleAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
-        idleAnimator.addUpdateListener(a -> {idleAmount=(Float)a.getAnimatedValue();invalidate();});
+        idleAnimator.addUpdateListener(a -> {idleAmount=(Float)a.getAnimatedValue();if(mouthChanged!=null)mouthChanged.run();invalidate();});
         idleAnimator.addListener(new android.animation.AnimatorListenerAdapter(){
             boolean cancelled;
             @Override public void onAnimationCancel(android.animation.Animator a){cancelled=true;}
-            @Override public void onAnimationEnd(android.animation.Animator a){idleAnimator=null;idleAmount=0;invalidate();if(!cancelled && canIdle())postDelayed(idleTick,8000);}
+            @Override public void onAnimationEnd(android.animation.Animator a){idleAnimator=null;idleAmount=0;if(mouthChanged!=null)mouthChanged.run();invalidate();if(!cancelled && canIdle()){for(View eye:new View[]{no,yes})if(eye instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)eye).blinkAfterYawn();postDelayed(idleTick,8200);}}
         });idleAnimator.start();
     };
-    private boolean canIdle(){return idleEnabled && !hasTyping && spoken==null && greeting==null && !editing && isShown() && getWindowVisibility()==View.VISIBLE && android.animation.ValueAnimator.areAnimatorsEnabled();}
+    private void pauseEyesForYawn(){for(View eye:new View[]{no,yes})if(eye instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)eye).pauseForYawn();}
+    private boolean canIdle(){return idleEnabled && !touchActive && !userSpeaking && spoken==null && greeting==null && !editing && isShown() && getWindowVisibility()==View.VISIBLE && android.animation.ValueAnimator.areAnimatorsEnabled();}
     private void scheduleIdle(){
         removeCallbacks(idleTick);if(idleAnimator!=null){android.animation.ValueAnimator a=idleAnimator;idleAnimator=null;a.cancel();}
-        idleAmount=0;invalidate();if(canIdle())postDelayed(idleTick,8000);
+        for(View eye:new View[]{no,yes})if(eye instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)eye).cancelYawnBlink();
+        idleAmount=0;if(mouthChanged!=null)mouthChanged.run();invalidate();if(canIdle())postDelayed(idleTick,10000);
     }
-    void setIdleEnabled(boolean enabled){idleEnabled=enabled;scheduleIdle();}
-    void setGreeting(boolean show){greeting=show?"pripun ndoro":null;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
+    void setTouchActive(boolean value){if(touchActive!=value){touchActive=value;scheduleIdle();}}
+    void setUserSpeaking(boolean value){if(userSpeaking!=value){userSpeaking=value;scheduleIdle();}}
+    void noteInteraction(){scheduleIdle();}
+    void setIdleEnabled(boolean enabled){idleEnabled=enabled;if(!enabled)touchActive=false;scheduleIdle();}
+    void setGreeting(boolean show){if((greeting!=null)==show)return;greeting=show?"pripun ndoro":null;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
     void beginSpeech(String value){spoken=value;speechIndex=0;removeCallbacks(speechTick);scheduleIdle();if(spoken!=null && android.animation.ValueAnimator.areAnimatorsEnabled())post(speechTick);}
     void speechRange(int start){if(spoken!=null)speechIndex=Math.max(0,Math.min(start,spoken.length()));}
     void endSpeech(){spoken=null;removeCallbacks(speechTick);pose=VoiceMouthPose.forCharacter(' ');scheduleIdle();invalidate();}
     private float mouthProgress;
     private android.animation.ValueAnimator mouthAnimator;
-    private Runnable mouthChanged;
     void setMouthChanged(Runnable callback){mouthChanged=callback;}
     float mouthProgress(){return editing?.35f+.65f*mouthProgress:Math.max(mouthProgress,greeting!=null?.35f:0f);}
     boolean isEditing(){return editing;}
@@ -88,6 +94,15 @@ final class VoiceReviewTrackView extends View {
         AppUi ui=new AppUi(getContext(),true);dark=ui.dark;
         invalidate();
     }
+    VoiceMouthGroupGeometry visualMouth(VoiceReviewFaceGeometry face,float viewportWidth){
+        boolean full=editing || greeting!=null || (hasTyping && spoken==null);
+        if(idleAnimator!=null && !editing && greeting==null && spoken==null)
+            return VoiceMouthGroupGeometry.yawn(face,viewportWidth,idleAmount,hasTyping);
+        if(full)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,true,.68f,.32f);
+        if(spoken!=null)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,false,pose);
+        if(expression==VoiceExpression.Kind.SURPRISED)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,false,VoiceMouthPose.forCharacter('o'));
+        return VoiceMouthGroupGeometry.idle(face,viewportWidth);
+    }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if(panel.getVisibility()!=View.VISIBLE || no.getWidth()<=0 || yes.getWidth()<=0)return;
@@ -112,11 +127,7 @@ final class VoiceReviewTrackView extends View {
         float maxWidth=Math.abs(finalYesX-finalNoX)+no.getWidth()-2*inset;
         face=editing ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
             : VoiceReviewFaceGeometry.expand(face,maxWidth,bottom,2*margin,text.getLineHeight(),8*density,mouthProgress());
-        boolean full=editing || greeting!=null || (hasTyping && spoken==null);
-        VoiceMouthPose visiblePose=spoken!=null?pose:
-            expression==VoiceExpression.Kind.SURPRISED && !editing && greeting==null?VoiceMouthPose.forCharacter('o'):
-            VoiceMouthPose.yawn(idleAmount);
-        VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(face,getWidth(),full,visiblePose);
+        VoiceMouthGroupGeometry group=visualMouth(face,getWidth());
         float scale=Math.max(0f,Math.min(1f,text.getScaleY()));
         float x=group.left,y=bottom+(group.top-bottom)*scale,w=group.width,h=group.height*scale;
         float lipInset=group.inset, verticalInset=group.inset*scale;
@@ -129,7 +140,7 @@ final class VoiceReviewTrackView extends View {
             float radius=Math.min(12*density,ih/2f);
             VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
-        } else if(greeting==null && spoken==null && (expression==VoiceExpression.Kind.HAPPY || expression==VoiceExpression.Kind.LOVE || expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY) && iw>0 && ih>0) {
+        } else if(greeting==null && spoken==null && idleAnimator==null && (expression==VoiceExpression.Kind.HAPPY || expression==VoiceExpression.Kind.LOVE || expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY) && iw>0 && ih>0) {
             // The lips themselves curve, rather than an extra mark inside them.
             boolean frown=expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY;
             VoiceToggleDrawable.drawCurvedTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,frown);

@@ -22,29 +22,5 @@ try {
   }
   await page.close();
  }
- // Idle CSS animation uses the same staged downward/sideways sequence as Android.
- const page=await browser.newPage();await page.setViewport({width:1100,height:1050});
- await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
- await page.evaluateOnNewDocument(()=>{Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return []},cancel(){}}});});
- await page.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');
- await page.evaluate(()=>document.querySelector('#appVoiceFab').click());
- await page.waitForFunction(()=>document.querySelector('#voiceMouthGreeting').hidden);
- await page.waitForSelector('#voiceReview.text-surface-open');
- const stages=await page.evaluate(()=>{
-  const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('.voice-mouth-inner');
-  const a=mouth.getAnimations().find(x=>x.constructor.name==='CSSAnimation');a.pause();
-  return [8000,8450,8990,9440,9799].map(t=>{a.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner)};});
- });
- for(const g of stages){near(g.outer.top,stages[0].outer.top);near(g.inner.top,stages[0].inner.top);}
- near(stages[0].outer.width,stages[1].outer.width);assert(stages[1].inner.height>stages[0].inner.height);
- near(stages[1].outer.height,stages[2].outer.height);assert(stages[2].inner.width>stages[1].inner.width);
- near(stages[2].outer.width,stages[3].outer.width);assert(stages[3].inner.height>stages[2].inner.height);
- near(stages[4].outer.width,stages[0].outer.width);near(stages[4].outer.height,stages[0].outer.height);
- const rest=stages[0].inner;
- await page.click('#voiceCancel');await page.click('#mouthSimulator summary');await page.click('[data-mouth-pose="m"]');
- await page.evaluate(()=>{for(const a of document.querySelector('#voiceReviewFace').getAnimations())if(a.constructor.name==='Animation')a.finish();});
- const m=await page.$eval('.voice-mouth-inner',e=>e.getBoundingClientRect().toJSON());
- near(rest.width,m.width);near(rest.height,m.height);
- await page.close();
- console.log('O remains circular across sizes, themes, zoom and text growth; idle matches M and staged yawn');
+ console.log('O remains circular across sizes, themes, zoom and text growth');
 } finally {await browser.close();}
