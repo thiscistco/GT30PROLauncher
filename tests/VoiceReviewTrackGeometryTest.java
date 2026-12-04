@@ -17,10 +17,11 @@ public final class VoiceReviewTrackGeometryTest {
         VoiceReviewTrackGeometry a=VoiceReviewTrackGeometry.calculate(left,y,x,y,size,density);
         VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(left,x,y,size,14*density,4*density,Math.min(3*density,size*.08f));
         near(face.left+face.width/2,(left+x)/2);near(face.width,VoiceReviewFaceGeometry.mouthWidth(size));near(face.height,VoiceReviewFaceGeometry.mouthHeight(size));
-        float eyeFrameBottom=y-4*density-Math.min(3*density,size*.08f);
-        near(face.top,eyeFrameBottom+VoiceReviewFaceGeometry.mouthGap(size));
-        near(face.top+face.height+VoiceReviewFaceGeometry.mouthGap(size),VoiceReviewFaceGeometry.frameBottom(y,size,4*density,Math.min(3*density,size*.08f)));
-        near(face.top+face.height+VoiceReviewFaceGeometry.mouthGap(size),y+VoiceReviewFaceGeometry.reserve(size,14*density,4*density,Math.min(3*density,size*.08f)));
+        float eyeFrameBottom=VoiceReviewFaceGeometry.eyeFrameBottom(y,4*density,Math.min(3*density,size*.08f));
+        near(face.top+face.height,eyeFrameBottom-14*density);
+        near(face.top,eyeFrameBottom-14*density-VoiceReviewFaceGeometry.mouthHeight(size));
+        near(VoiceReviewFaceGeometry.mouthBottom(y,size,14*density,4*density,Math.min(3*density,size*.08f)),eyeFrameBottom-14*density);
+        near(VoiceReviewFaceGeometry.reserve(size,14*density,4*density,Math.min(3*density,size*.08f)),VoiceReviewFaceGeometry.mouthHeight(size)+28*density);
         VoiceReviewFaceGeometry reversed=VoiceReviewFaceGeometry.calculate(x,left,y,size,14*density,4*density,Math.min(3*density,size*.08f));
         near(reversed.left,face.left);near(reversed.width,face.width);
         near(a.left,left-r);near(a.right,x+r);near(a.top,y-r);near(a.bottom,y+r);
@@ -33,7 +34,7 @@ public final class VoiceReviewTrackGeometryTest {
     }
     VoiceReviewFaceGeometry base=VoiceReviewFaceGeometry.calculate(50,200,100,70,14,4,3);
     near(base.width,32.2f);near(base.height,16.8f);
-    near(base.top+base.height+VoiceReviewFaceGeometry.mouthGap(70),VoiceReviewFaceGeometry.frameBottom(100,70,4,3));
+    near(base.top+base.height,VoiceReviewFaceGeometry.eyeFrameBottom(100,4,3)-14);
     for(float viewport:new float[]{240,400,720})for(float progress:new float[]{0,.3f,1}) {
       VoiceMouthGroupGeometry resting=VoiceMouthGroupGeometry.calculate(base,viewport,false,.68f,.32f);
       VoiceMouthGroupGeometry yawning=VoiceMouthGroupGeometry.calculate(base,viewport,false,.68f,.80f);
@@ -80,6 +81,6 @@ public final class VoiceReviewTrackGeometryTest {
       VoiceMouthGroupGeometry u=VoiceMouthGroupGeometry.calculate(base,viewport,false,VoiceMouthPose.forCharacter('u'));
       if(u.innerWidth()>u.innerHeight()+.001f)throw new AssertionError("U oval");
     }
-    System.out.println("Compact mouth sits inside the extended face frame; controls and visemes stay within bounds");
+    System.out.println("Compact mouth sits 2.5 model mm above the restored eye-frame bottom; controls and visemes stay within bounds");
   }
 }

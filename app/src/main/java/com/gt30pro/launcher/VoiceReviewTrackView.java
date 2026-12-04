@@ -14,6 +14,8 @@ final class VoiceReviewTrackView extends View {
     private final TextView text;
     private boolean dark;
     private boolean idleEnabled,hasText,touchActive,userSpeaking;
+    private float mouthProgress;
+    private android.animation.ValueAnimator mouthAnimator;
     private String spoken,greeting;
     private float inputLevel,inputPhase,inputPitch;
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
@@ -72,12 +74,24 @@ final class VoiceReviewTrackView extends View {
     void setMouthChanged(Runnable callback){mouthChanged=callback;}
     void syncMouthPosition(){if(mouthChanged!=null)mouthChanged.run();}
     void setMouthText(String value) {
-        boolean present=value!=null && !value.isEmpty();
+        boolean present=value!=null && !value.trim().isEmpty();
         if(hasText!=present){hasText=present;scheduleIdle();}
+        float target=present?1f:0f;
+        if(mouthAnimator!=null){mouthAnimator.cancel();mouthAnimator=null;}
+        if(!android.animation.ValueAnimator.areAnimatorsEnabled() || Math.abs(target-mouthProgress)<.001f){
+            mouthProgress=target;if(mouthChanged!=null)mouthChanged.run();invalidate();return;
+        }
+        mouthAnimator=android.animation.ValueAnimator.ofFloat(mouthProgress,target);
+        mouthAnimator.setDuration(180);
+        mouthAnimator.addUpdateListener(a -> {mouthProgress=(Float)a.getAnimatedValue();if(mouthChanged!=null)mouthChanged.run();invalidate();});
+        mouthAnimator.addListener(new android.animation.AnimatorListenerAdapter(){
+            @Override public void onAnimationEnd(android.animation.Animator a){if(mouthAnimator==a)mouthAnimator=null;}
+        });
+        mouthAnimator.start();
     }
     @Override public void onVisibilityAggregated(boolean visible){super.onVisibilityAggregated(visible);scheduleIdle();}
     @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);scheduleIdle();}
-    @Override protected void onDetachedFromWindow(){idleEnabled=false;endSpeech();scheduleIdle();super.onDetachedFromWindow();}
+    @Override protected void onDetachedFromWindow(){idleEnabled=false;endSpeech();scheduleIdle();if(mouthAnimator!=null){mouthAnimator.cancel();mouthAnimator=null;}super.onDetachedFromWindow();}
     VoiceReviewTrackView(Context context,ViewGroup panel,TextView text) {
         super(context);this.panel=panel;this.text=text;
         no=panel.findViewWithTag("voice_review_no");yes=panel.findViewWithTag("voice_review_yes");
@@ -97,17 +111,52 @@ final class VoiceReviewTrackView extends View {
         if(spoken!=null)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,false,pose);
         return VoiceMouthGroupGeometry.idle(face,viewportWidth);
     }
-    /** One source of truth for both the painted black frame and its native text views. */
-    VoiceMouthPlacement currentMouth(){
-        if(panel.getVisibility()!=View.VISIBLE || no.getWidth()<=0 || yes.getWidth()<=0 || text.getVisibility()!=View.VISIBLE || text.getScaleY()<=0f)return null;
+    private VoiceReviewFaceGeometry baseFace(){
         float density=getResources().getDisplayMetrics().density;
-        float bottom=text.getTop()+text.getHeight();
         float nx=panel.getLeft()+no.getLeft()+no.getWidth()/2f, yx=panel.getLeft()+yes.getLeft()+yes.getWidth()/2f;
-        float margin=Math.round(getWidth()*(2.5f/70.66972f));
+        float margin=getWidth()*(2.5f/70.66972f);
         float inset=Math.min(3*density,no.getWidth()*.08f);
         float panelBottom=panel.getTop()+panel.getTranslationY()+panel.getHeight();
-        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(nx,yx,panelBottom,no.getWidth(),margin,panel.getPaddingBottom(),inset);
-        return new VoiceMouthPlacement(visualMouth(face,getWidth()),bottom,text.getScaleY());
+        return VoiceReviewFaceGeometry.calculate(nx,yx,panelBottom,no.getWidth(),margin,panel.getPaddingBottom(),inset);
+    }
+    /** Small animated mouth inside the restored eye frame. */
+    VoiceMouthPlacement currentMouth(){
+        if(panel.getVisibility()!=View.VISIBLE || no.getWidth()<=0 || yes.getWidth()<=0 || text.getVisibility()!=View.VISIBLE || text.getScaleY()<=0f)return null;
+        float bottom=text.getTop()+text.getHeight();
+        return new VoiceMouthPlacement(visualMouth(baseFace(),getWidth()),bottom,text.getScaleY());
+    }
+    /** Expanded black mouth that carries recognized text and replies. */
+    private VoiceMouthPlacement currentTextMouth(){
+        if(!hasText || mouthProgress<=0f || text.getWidth()<=0 || text.getHeight()<=0)return null;
+        VoiceReviewFaceGeometry face=baseFace().expandTo(text.getLeft(),text.getTop(),text.getWidth(),text.getHeight(),mouthProgress);
+        float bottom=text.getTop()+text.getHeight();
+        return new VoiceMouthPlacement(VoiceMouthGroupGeometry.calculate(face,getWidth(),true,.68f,.32f),bottom,text.getScaleY());
+    }
+    private void drawFrame(android.graphics.Canvas canvas,VoiceMouthPlacement placement,float density,boolean animated){
+        float x=placement.left,y=placement.top,w=placement.width,h=placement.height;
+        float lipInset=placement.insetX,verticalInset=placement.insetY;
+        RectF outer=new RectF(x,y,x+w,y+h);
+        float iw=Math.max(0,w-2*lipInset),ih=Math.max(0,h-2*verticalInset);
+        RectF inner=new RectF(x+lipInset,y+verticalInset,x+w-lipInset,y+h-verticalInset);
+        if(!animated){
+            VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null);
+            VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
+            return;
+        }
+        if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled()){
+            VoiceToggleDrawable.drawWaveTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,inputLevel,inputPhase,inputPitch);
+            VoiceToggleDrawable.drawWaveTrack(canvas,inner,density*.4f,dark,0xFF000000,inputLevel,inputPhase,inputPitch);
+        } else if(greeting==null && spoken==null && idleAnimator==null && expression==VoiceExpression.Kind.CONFUSED && iw>0 && ih>0){
+            VoiceToggleDrawable.drawZigzagTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF);
+            VoiceToggleDrawable.drawZigzagTrack(canvas,inner,density*.4f,dark,0xFF000000);
+        } else if(greeting==null && spoken==null && idleAnimator==null && (expression==VoiceExpression.Kind.HAPPY || expression==VoiceExpression.Kind.LOVE || expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.FEAR || expression==VoiceExpression.Kind.LAUGH || expression==VoiceExpression.Kind.GUILT) && iw>0 && ih>0) {
+            boolean frown=expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.FEAR || expression==VoiceExpression.Kind.GUILT;
+            VoiceToggleDrawable.drawCurvedTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,frown);
+            VoiceToggleDrawable.drawCurvedTrack(canvas,inner,density*.4f,dark,0xFF000000,frown);
+        } else {
+            VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null);
+            VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
+        }
     }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
@@ -119,32 +168,23 @@ final class VoiceReviewTrackView extends View {
         float yy=py+yes.getTop()+yes.getTranslationY()+yes.getHeight()/2f;
         float density=getResources().getDisplayMetrics().density;
         VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density);
-        float mouthZone=VoiceReviewFaceGeometry.mouthHeight(no.getWidth())+2*VoiceReviewFaceGeometry.mouthGap(no.getWidth());
-        RectF faceFrame=new RectF(r.left,r.top,r.right,r.bottom+mouthZone);
-        VoiceToggleDrawable.drawTrack(canvas,faceFrame,density,dark,null,dark?0xFF22262B:0xFFD3D7DF);
+        VoiceMouthPlacement textMouth=currentTextMouth();
+        // The expanded black text mouth sits behind the restored eye frame.
+        if(textMouth!=null && textMouth.width>0f && textMouth.height>0f)drawFrame(canvas,textMouth,density,false);
+        VoiceToggleDrawable.drawTrack(canvas,new RectF(r.left,r.top,r.right,r.bottom),density,dark,null,dark?0xFF22262B:0xFFD3D7DF);
         VoiceMouthPlacement placement=currentMouth();
         if(placement==null || placement.width<=0f || placement.height<=0f)return;
-        float x=placement.left,y=placement.top,w=placement.width,h=placement.height;
-        float lipInset=placement.insetX,verticalInset=placement.insetY;
-        RectF outer=new RectF(x,y,x+w,y+h);
-        float iw=Math.max(0,w-2*lipInset),ih=Math.max(0,h-2*verticalInset);
-        RectF inner=new RectF(x+lipInset,y+verticalInset,x+w-lipInset,y+h-verticalInset);
-        // A single compact group inside the face frame.
-        if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled()){
-            VoiceToggleDrawable.drawWaveTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,inputLevel,inputPhase,inputPitch);
-            VoiceToggleDrawable.drawWaveTrack(canvas,inner,density*.4f,dark,0xFF000000,inputLevel,inputPhase,inputPitch);
-        } else if(greeting==null && spoken==null && idleAnimator==null && expression==VoiceExpression.Kind.CONFUSED && iw>0 && ih>0){
-            VoiceToggleDrawable.drawZigzagTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF);
-            VoiceToggleDrawable.drawZigzagTrack(canvas,inner,density*.4f,dark,0xFF000000);
-        } else if(greeting==null && spoken==null && idleAnimator==null && (expression==VoiceExpression.Kind.HAPPY || expression==VoiceExpression.Kind.LOVE || expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.FEAR || expression==VoiceExpression.Kind.LAUGH || expression==VoiceExpression.Kind.GUILT) && iw>0 && ih>0) {
-            // The lips themselves curve, rather than an extra mark inside them.
-            boolean frown=expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.FEAR || expression==VoiceExpression.Kind.GUILT;
-            VoiceToggleDrawable.drawCurvedTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,frown);
-            VoiceToggleDrawable.drawCurvedTrack(canvas,inner,density*.4f,dark,0xFF000000,frown);
-        } else {
-            VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null);
-            VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
+        if(textMouth!=null && mouthProgress>0f){
+            // A narrow neck joins the raised face mouth to its black text body.
+            float eyeBottom=VoiceReviewFaceGeometry.eyeFrameBottom(panel.getTop()+panel.getTranslationY()+panel.getHeight(),panel.getPaddingBottom(),Math.min(3*density,no.getWidth()*.08f));
+            float neckTop=placement.top+placement.height;
+            if(eyeBottom>neckTop){
+                RectF neck=new RectF(placement.left,neckTop,placement.left+placement.width,eyeBottom);
+                VoiceToggleDrawable.drawTrack(canvas,neck,density,dark,null);
+                float inset=Math.min(placement.insetX,neck.width()/3f);
+                VoiceToggleDrawable.drawTrack(canvas,new RectF(neck.left+inset,neck.top,neck.right-inset,neck.bottom),density*.4f,dark,null,0xFF000000);
+            }
         }
-
+        drawFrame(canvas,placement,density,true);
     }
 }

@@ -21,6 +21,7 @@ public final class VoiceRequestedChangesTest {
         }
         ok(VoiceFaceColors.inputText()==0xFFFFFFFF,"white input");
         ok(VoiceFaceColors.reply(false)==0xFF803C40 && VoiceFaceColors.reply(true)==0xFFA85E62,"red replies");
+        ok(VoiceFaceColors.replyText(false)==0xFFE08084 && VoiceFaceColors.replyText(true)==0xFFF0A0A4,"readable replies on black");
         System.out.println("Keyboard visible viewport, adaptive five-column grid, bounded RMS and text colors OK");
     }
 }

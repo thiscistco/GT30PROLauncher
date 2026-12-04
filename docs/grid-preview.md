@@ -47,18 +47,17 @@ sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
 Panel review hanya menampilkan dua tombol berbentuk mata bulat. Tombol kiri
 merah gelap membatalkan, tombol kanan hijau gelap menyetujui; label aksesibilitas tetap
-menjelaskan fungsi masing-masing. Kedua pelat tetap cembung. Bingkai panel
-teks menjadi kepala. Bingkai mata diperluas sedikit ke bawah menjadi bingkai
-wajah; mulut switch yang lebih kecil berada di bagian bawah di dalam bingkai
-tersebut. Di dalam mulut ada bingkai switch kecil hitam sebagai pengganti garis
-merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
+menjelaskan fungsi masing-masing. Kedua pelat tetap cembung. Tinggi bingkai mata
+dipulihkan seperti semula. Mulut switch kecil berada di bagian bawah bingkai
+mata dengan sisi bawah tepat 2,5 mm model di atas sisi bawah bingkai mata. Di
+dalam mulut ada bingkai switch kecil hitam sebagai pengganti garis merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
 kedipan berhenti saat panel ditutup dan mengikuti pengaturan pengurangan animasi.
-Bingkai mulut ikut muncul bersama panel teks dan mengikuti tema. Untuk sementara
+Bingkai mulut ikut muncul bersama teks dan mengikuti tema. Untuk sementara
 tombol suara hanya menjalankan voice command; tidak ada editor manual, voice
-typing, atau chatbot. Teks perintah dan jawaban tampil di panel teks di bawah
-bingkai wajah dan menambah tinggi panel, bukan memperbesar mulut mengikuti
-panjang teks. Mulut tetap berada di dalam slot kecil pada bingkai wajah. Pada
-ruang sangat sempit tinggi panel dapat terbatas. Perintah suara tetap netral.
+typing, atau chatbot. Bingkai panel teks dihapus; teks perintah dan jawaban
+tampil di dalam bingkai hitam mulut di bawah bingkai mata. Bingkai hitam ini
+bertambah tinggi mengikuti panjang teks, sedangkan mulut kecil tetap berada di
+dalam bingkai mata. Pada ruang sangat sempit tinggi bingkai hitam dapat terbatas. Perintah suara tetap netral.
 Rendering perlu diuji pada perangkat; simulasi preview bukan aplikasi Android.
 
 Mulut menguap saat diam dan bergerak berdasarkan perkiraan karakter dan callback
@@ -76,7 +75,7 @@ Bingkai luar dan bibir hitam adalah satu grup dengan celah 2,5 mm model
 (dibatasi jika ruang tidak cukup), dan menguap berjangkar di atas serta terbuka
 ke bawah. Kontrol simulasi preview di dekat zoom menampilkan pose dan animasi
 tanpa mikrofon atau suara; seluruh bentuk tetap dibatasi slot mulut di dalam
-bingkai wajah.
+bingkai mata.
 
 Saat panel suara aktif, ketukan di luar panel teks/mata sama dengan tombol
 merah, termasuk pada dialog dan halaman lain. Area luar tidak mengaktifkan

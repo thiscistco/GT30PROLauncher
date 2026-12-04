@@ -40,6 +40,7 @@ final class VoiceController {
     private static final WeakHashMap<TextView,Boolean> transcripts=new WeakHashMap<>();
     private static final WeakHashMap<ImageButton,Runnable> movementCancels=new WeakHashMap<>();
     private static final WeakHashMap<View,Float> panelProgress=new WeakHashMap<>();
+    private static final WeakHashMap<View,Float> reviewLifts=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<VoiceReviewTrackView>> reviewTracks=new WeakHashMap<>();
     private static final WeakHashMap<View,Integer> panelGenerations=new WeakHashMap<>();
     private static final WeakHashMap<View,android.animation.ValueAnimator> panelAnimations=new WeakHashMap<>();
@@ -292,7 +293,7 @@ final class VoiceController {
     private static void applyTranscriptColor(TextView text){
         boolean answer=(outputOwner.get()!=null && outputOwner.get()==active.get() || transcriptReply) && text.getContext()==active.get();
         boolean dark=new AppUi(text.getContext(),true).dark;
-        text.setTextColor(answer?VoiceFaceColors.reply(dark):VoiceFaceColors.inputText());
+        text.setTextColor(answer?VoiceFaceColors.replyText(dark):VoiceFaceColors.inputText());
         if(!answer)text.setShadowLayer(1.5f*text.getResources().getDisplayMetrics().density,0,0,android.graphics.Color.BLACK);
         else text.setShadowLayer(0,0,0,android.graphics.Color.TRANSPARENT);
     }
@@ -311,7 +312,7 @@ final class VoiceController {
             if(yes!=null) {yes.setColorFilter(VoiceFaceColors.input(ui.dark));VoiceButtonStyle.apply(yes,ui);}
             if(no!=null) {no.setColorFilter(VoiceFaceColors.reply(ui.dark));VoiceButtonStyle.apply(no,ui);}
         }
-        if(text!=null) {applyTranscriptColor(text);text.setBackground(joinedSurface(activity,false,false,size/2f));}
+        if(text!=null) {applyTranscriptColor(text);text.setBackground(null);}
     }
     static void setButtonColor(ImageButton b,int color) { buttons.put(b,color); updateButton(b,color); }
     static void refreshButtons() {
@@ -501,7 +502,7 @@ final class VoiceController {
         TextView t=new TextView(context); AppUi ui=new AppUi(context,true);
         t.setTypeface(android.graphics.Typeface.createFromAsset(context.getAssets(),"fonts/Doto.ttf"));
         t.setTextColor(ui.ink); t.setTextSize(13); t.setPadding(ui.dp(context,12),ui.dp(context,8),ui.dp(context,12),ui.dp(context,8));
-        t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); ui.soft(t,ui.control,false,12);
+        t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); t.setBackground(null);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         t.setVisibility(View.GONE); transcripts.put(t,Boolean.FALSE);
         t.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,oright,ob) -> v.setPivotY(b-top));
@@ -626,23 +627,17 @@ final class VoiceController {
         float textInset=ClockShadowGeometry.inset(density,Math.max(1,right),Math.max(1,size));
         return VoicePanelGeometry.left(root.getWidth(),bp[0]-rp[0],size,buttonInset,textInset,right,Math.round(48*density))+Math.round(textInset);
     }
-    /** The recessed field encloses the controls once it has opened. */
-    private static android.graphics.drawable.Drawable joinedSurface(Context context,boolean panel,boolean textOnRight,float radius) {
-        AppUi ui=new AppUi(context,true);
-        if(!panel) return new VoiceInsetSurfaceDrawable(context.getResources().getDisplayMetrics().density,ui.control,ui.dark,textOnRight,radius,true);
-        android.graphics.drawable.GradientDrawable shape=new android.graphics.drawable.GradientDrawable();
-        shape.setColor(ui.control);shape.setCornerRadius(radius);return shape;
-    }
     static TextView attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
         TextView text=transcriptView(a);text.setTag("voice_floating_transcript");text.setElevation(0);text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         AppUi u=new AppUi(a,true);text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         text.setTextSize(18*voiceScale(a));text.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
-        text.setBackground(joinedSurface(a,false,false,38f*voiceScale(a)*a.getResources().getDisplayMetrics().density));
-        root.addView(text,new FrameLayout.LayoutParams(1,1));
+        // The text is painted inside the expanded black mouth, without a second panel frame.
+        text.setBackground(null);
         int initialSize=((FrameLayout.LayoutParams)button.getLayoutParams()).width;
         LinearLayout panel=reviewPanel(a,initialSize,button);panel.setElevation(0);panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         VoiceReviewTrackView track=new VoiceReviewTrackView(a,panel,text);track.setVisibility(View.GONE);
         root.addView(track,new FrameLayout.LayoutParams(-1,-1));reviewTracks.put(panel,new WeakReference<>(track));
+        root.addView(text,new FrameLayout.LayoutParams(1,1));
         root.addView(panel,new FrameLayout.LayoutParams(-2,-2));reviewTexts.put(panel,new WeakReference<>(text));
         Runnable position=() -> {
             if(button.getWidth()==0 || root.getWidth()==0 || root.getHeight()==0)return;
@@ -680,16 +675,33 @@ final class VoiceController {
                 pp.width=layout.panelWidth;pp.height=panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
             }
             int small=Math.round(12*density),vpad=Math.round(8*density);
-            // The compact mouth lives inside the face frame; keep all recognized
-            // text below that frame in the separate text panel.
             float lift=Math.min(0f,layout.textTop+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)-layout.panelTop);
-            float faceBottom=VoiceReviewFaceGeometry.frameBottom(layout.panelTop+lift+panelHeight,size,gap,frameInset);
-            int top=Math.max(vpad,Math.round(faceBottom+vpad-layout.textTop));
-            int bottom=vpad;
-            if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
+            Float previousLift=reviewLifts.put(panel,lift);
+            if(previousLift!=null && Math.abs(previousLift-lift)>.5f && Boolean.TRUE.equals(reviewPanelStates.get(panel)) && !panelAnimations.containsKey(panel)) {
+                // Keep the restored eye frame attached to the black text mouth.
+                panel.animate().cancel();panel.setTranslationY(lift);
+            }
+            float panelBottom=layout.panelTop+lift+panelHeight;
+            float nx=layout.panelLeft+gap+size/2f, yx=nx+size+layout.controlGap;
+            float mouthRise=root.getWidth()*(2.5f/70.66972f);
+            int eyeBottom=Math.round(VoiceReviewFaceGeometry.eyeFrameBottom(panelBottom,gap,frameInset));
+            VoiceReviewFaceGeometry base=VoiceReviewFaceGeometry.calculate(nx,yx,panelBottom,size,mouthRise,gap,frameInset);
+            int bodyLeft=layout.textLeft;
+            int bodyTop=eyeBottom;
+            int bodyRight=layout.textLeft+layout.textWidth;
+            int bodyBottom=Math.max(layout.textTop+layout.textHeight,Math.round(bodyTop+base.height+mouthRise));
+            bodyBottom=Math.max(bodyTop+1,Math.min(root.getHeight()-screenMargin,bodyBottom));
+            int bodyWidth=Math.max(1,bodyRight-bodyLeft),bodyHeight=Math.max(1,bodyBottom-bodyTop);
+            VoiceReviewFaceGeometry bodyFace=base.expandTo(bodyLeft,bodyTop,bodyWidth,bodyHeight,1f);
+            VoiceMouthGroupGeometry bodyGroup=VoiceMouthGroupGeometry.calculate(bodyFace,root.getWidth(),true,.68f,.32f);
+            int lip=Math.max(0,Math.round(bodyGroup.inset));
+            int side=Math.max(small,lip+small);
+            int top=lip+vpad;
+            int bottom=lip+vpad;
+            if(text.getPaddingLeft()!=side || text.getPaddingTop()!=top || text.getPaddingRight()!=side || text.getPaddingBottom()!=bottom)text.setPadding(side,top,side,bottom);
             FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
-            if(tp.width!=layout.textWidth || tp.height!=layout.textHeight || tp.leftMargin!=layout.textLeft || tp.topMargin!=layout.textTop) {
-                tp.width=layout.textWidth;tp.height=layout.textHeight;tp.leftMargin=layout.textLeft;tp.topMargin=layout.textTop;text.setLayoutParams(tp);
+            if(tp.width!=bodyWidth || tp.height!=bodyHeight || tp.leftMargin!=bodyLeft || tp.topMargin!=bodyTop) {
+                tp.width=bodyWidth;tp.height=bodyHeight;tp.leftMargin=bodyLeft;tp.topMargin=bodyTop;text.setLayoutParams(tp);
             }
             invalidateReviewTrack(panel);
         };
@@ -750,12 +762,16 @@ final class VoiceController {
         WeakReference<ImageButton> ref=reviewPanels.get(panel);ImageButton anchor=ref==null?null:ref.get();
         panel.animate().cancel();float target=reviewStartY(panel,anchor);
         if(open) {
-            int[] parentLocation=new int[2];
-            if(!(text.getParent() instanceof View) || text.getParent()!=panel.getParent())return;
-            ((View)text.getParent()).getLocationOnScreen(parentLocation);
-            float textTop=parentLocation[1]+text.getTop(),baseTop=parentLocation[1]+panel.getTop();
-            float bottomGap=textTop+text.getHeight()-(baseTop+panel.getHeight());
-            target=Math.min(0f,textTop+bottomGap-baseTop);
+            Float lift=reviewLifts.get(panel);
+            if(lift!=null)target=lift;
+            else {
+                int[] parentLocation=new int[2];
+                if(!(text.getParent() instanceof View) || text.getParent()!=panel.getParent())return;
+                ((View)text.getParent()).getLocationOnScreen(parentLocation);
+                float textTop=parentLocation[1]+text.getTop(),baseTop=parentLocation[1]+panel.getTop();
+                float bottomGap=textTop+text.getHeight()-(baseTop+panel.getHeight());
+                target=Math.min(0f,textTop+bottomGap-baseTop);
+            }
         }
         if(!animate){panel.setTranslationY(target);invalidateReviewTrack(panel);return;}
         panel.animate().translationY(target).setUpdateListener(animation -> invalidateReviewTrack(panel)).setStartDelay(0).setDuration(open?320:220)

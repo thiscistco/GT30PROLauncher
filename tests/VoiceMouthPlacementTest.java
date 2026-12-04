@@ -1,6 +1,6 @@
 package com.gt30pro.launcher;
 
-/** The painted mouth and its hit geometry share the compact face-frame slot. */
+/** The painted mouth and its hit geometry share the compact eye-frame slot. */
 public final class VoiceMouthPlacementTest {
     private static void ok(boolean condition,String message){if(!condition)throw new AssertionError(message);}
     public static void main(String[] args){
@@ -19,6 +19,7 @@ public final class VoiceMouthPlacementTest {
         }
         ok(VoiceFaceColors.input(false)==0xFF355D40 && VoiceFaceColors.input(true)==0xFF64956D,"green eye colors");
         ok(VoiceFaceColors.reply(false)==0xFF803C40 && VoiceFaceColors.reply(true)==0xFFA85E62,"red eye colors");
-        System.out.println("Compact mouth placement and inward rounding stay within the face frame under transforms; eye colors OK");
+        ok(VoiceFaceColors.replyText(false)==0xFFE08084 && VoiceFaceColors.replyText(true)==0xFFF0A0A4,"readable red answers on black");
+        System.out.println("Compact mouth placement and inward rounding stay within the eye frame under transforms; eye and text colors OK");
     }
 }

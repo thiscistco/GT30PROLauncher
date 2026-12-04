@@ -29,7 +29,7 @@ try{
  const runTimer=()=>p.evaluate(()=>{const [id,task]=idleTasks.entries().next().value;idleTasks.delete(id);task.fn(...task.args);});
  await runTimer();
  const stages=await p.evaluate(()=>{
-  const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('.voice-mouth-inner'),a=mouth.getAnimations().find(x=>x.constructor.name==='Animation');a.pause();
+  const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('#voiceReviewMouth .voice-mouth-inner'),a=mouth.getAnimations().find(x=>x.constructor.name==='Animation');a.pause();
   return [0,180,450,756,1080,1350,1620,1799].map(t=>{a.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner)};});
  });
  for(const g of stages){near(g.outer.top,stages[0].outer.top);near(g.inner.top,stages[0].inner.top);near(g.outer.left+g.outer.width/2,stages[0].outer.left+stages[0].outer.width/2);}
@@ -38,7 +38,7 @@ try{
  near(stages[2].outer.width,stages[5].outer.width);near(stages[2].outer.height,stages[5].outer.height);
  near(stages[1].outer.width,stages[6].outer.width);near(stages[1].outer.height,stages[6].outer.height);
  near(stages[0].outer.width,stages[7].outer.width,.5);near(stages[0].outer.height,stages[7].outer.height,.5);
- // Compact mouth slot inside the extended face frame, with the idle lip shape.
+ // Compact mouth slot inside the restored eye frame, with the idle lip shape.
  const dims=await p.evaluate(()=>{const no=document.querySelector('#voiceCancel').getBoundingClientRect(),screen=document.querySelector('.screen').getBoundingClientRect(),slotW=no.width*.46,slotH=no.width*.24;return {slotW,slotH,gap:Math.min(screen.width*2.5/70.66972,Math.min(slotW,slotH)/3)};});
  near(stages[0].outer.width,Math.min(dims.slotW,dims.slotW*.68+2*dims.gap),1);
  near(stages[0].outer.height,Math.min(dims.slotH,dims.slotH*.32+2*dims.gap),1);

@@ -14,7 +14,7 @@ try {
    const g=await page.evaluate(text=>{
     const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));
     const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();
-    return {inner:r('.voice-mouth-inner'),outer:r('#voiceReviewMouth'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};
+    return {inner:r('#voiceReviewMouth .voice-mouth-inner'),outer:r('#voiceReviewMouth'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};
    },text);
    near(g.inner.width,g.inner.height,.12);assert(g.inner.width>0,'O visible');
    assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);

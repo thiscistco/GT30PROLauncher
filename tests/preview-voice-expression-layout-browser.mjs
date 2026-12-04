@@ -7,15 +7,15 @@ try {
   await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');
   await p.evaluate(({theme,size})=>{document.querySelector('#superPage').dataset.theme=theme;document.querySelector('.screen').dataset.buttonSize=size;},{theme,size});
   await p.click('#mouthSimulator summary');await p.click('[data-face-expression="neutral"]');
-  const idle=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),screen:r('.screen')};});
+  const idle=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('#voiceReviewMouth .voice-mouth-inner'),screen:r('.screen')};});
   for(const expression of ['happy','laugh','sad','guilt','surprised','love','angry','confused','wonder','fear']){
     await p.click(`[data-face-expression="${expression}"]`);
-    const frames=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),screen:r('.screen'),fill:getComputedStyle(document.querySelector('.voice-mouth-inner')).backgroundColor};});
+    const frames=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('#voiceReviewMouth .voice-mouth-inner'),screen:r('.screen'),fill:getComputedStyle(document.querySelector('#voiceReviewMouth .voice-mouth-inner')).backgroundColor};});
     for(const frame of ['outer','inner'])for(const dimension of ['left','top','width','height']){const origin=dimension==='left'||dimension==='top'?dimension:null;const actual=frames[frame][dimension]-(origin?frames.screen[origin]:0),expected=idle[frame][dimension]-(origin?idle.screen[origin]:0);assert(Math.abs(actual-expected)<.15,expression+' '+frame+' '+dimension+' stays idle size: '+actual+' vs '+expected);}
     assert.equal(frames.fill,'rgb(0, 0, 0)','black inner switch');
   }
   await p.click('[data-face-expression="happy"]');
-  const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen'),colors:[...document.querySelectorAll('#voiceReview button')].map(e=>getComputedStyle(e).color),curve:getComputedStyle(document.querySelector('#voiceReviewMouth')).clipPath};});
+  const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('#voiceReviewMouth .voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen'),colors:[...document.querySelectorAll('#voiceReview button')].map(e=>getComputedStyle(e).color),curve:getComputedStyle(document.querySelector('#voiceReviewMouth')).clipPath};});
   const lipGap=g.inner.left-g.outer.left;assert(lipGap>0 && lipGap<=g.screen.width*2.5/70.66972+1,'compact lip keeps a bounded frame gap');assert(Math.abs(lipGap-(g.inner.top-g.outer.top))<1,'uniform lip gap');
   assert(g.outer.width<=g.eye.width+1 && g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);
   assert.notEqual(g.colors[0],g.colors[1]);assert(g.curve.includes('voice-mouth-smile'));

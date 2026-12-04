@@ -5,6 +5,8 @@ j=r/'app/src/main/java/com/gt30pro/launcher'
 controller=(j/'VoiceController.java').read_text()
 svc=(j/'VoiceService.java').read_text()
 track=(j/'VoiceReviewTrackView.java').read_text()
+preview=(r/'preview/index.html').read_text()
+js=(r/'preview/voice-preview.js').read_text()
 assert not (j/'LocalChatActivity.java').exists()
 assert not (j/'LocalChatRuntime.java').exists()
 assert not (j/'ModelDownload.java').exists()
@@ -23,11 +25,17 @@ assert 'VoiceController.userSpeaking(true)' in svc and 'VoiceController.noteVoic
 assert 'track.syncMouthPosition()' in controller and 'VoiceMouthPlacement placement=currentMouth()' in track
 assert 'mouthPreview' not in controller and 'mouthPreviews' not in controller
 assert 'voice_mouth_input_preview' not in controller and 'track.setInputPreview' not in track
-assert 'VoiceReviewFaceGeometry.frameBottom' in controller
+face=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewFaceGeometry.java').read_text()
+assert 'VoiceReviewFaceGeometry.eyeFrameBottom' in controller and 'static float mouthBottom' in face
+assert 'mouthZone' not in track and 'frameBottom' not in track and 'new RectF(r.left,r.top,r.right,r.bottom)' in track
+assert 'text.setBackground(null)' in controller and 'ui.soft(t,ui.control,false,12)' not in controller
+assert 'int bodyTop=eyeBottom' in controller and 'float margin=getWidth()*(2.5f/70.66972f)' in track
+assert 'id="voiceReviewTextMouth"' in preview and 'id="voiceReviewNeck"' in preview
+assert 'mouthRise=2.5*unit' in js and 'var mouthBottom=eyeFrameBottom-mouthRise' in js and 'bodyTop=eyeFrameBottom' in js
 assert 'VoiceController.showReplyTranscript(answer)' in svc and 'transcriptReply=reply' in controller
 assert not (j/'VoiceTriggerSession.java').exists() and not (j/'VoiceTriggerReview.java').exists() and not (j/'VoiceTriggerPreferences.java').exists()
 assert 'VoiceTrigger' not in controller and 'VoiceTrigger' not in svc
-assert 'VoiceFaceColors.inputText()' in controller and 'VoiceFaceColors.reply' in controller
+assert 'VoiceFaceColors.inputText()' in controller and 'VoiceFaceColors.reply' in controller and 'VoiceFaceColors.replyText(dark)' in controller
 assert 'VoiceReviewLayout.calculate(root.getWidth(),usableHeight' in controller
 assert 'drawWaveTrack' in track and 'forActiveTracks(t -> t.setInputPitch(pitch))' in controller
 assert 'capturePitch(b,session)' in svc and 'pitchTracker.accept(pcm,analyze)' in svc
@@ -37,4 +45,4 @@ assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in
 assert 'installOutsideCancel(a,a.getWindow())' in controller and 'installOutsideCancel(activity,value.getWindow())' in controller
 assert 'visibleVoicePanel(owner,window)' in controller and 'panel.getWindowToken()' in controller
 assert 'if(outputOwner.get()==owner)finishOutput(owner);else stop(owner)' in controller
-print('Trigger-free command-only face, text-panel review, approval, privacy and lifecycle invariants OK (device not exercised)')
+print('Trigger-free command-only face, black-mouth review, approval, privacy and lifecycle invariants OK (device not exercised)')

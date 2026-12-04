@@ -17,9 +17,9 @@ try {
   assert.equal(await p.$('#voiceMouthEditor'),null,'manual editor stays removed');
   await p.click('#voiceCancel');await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);
   await p.evaluate(()=>document.querySelector('#simulateFaceReply').click());
-  assert.equal(await p.$eval('#voiceTranscript',e=>getComputedStyle(e).color),theme==='dark'?'rgb(168, 94, 98)':'rgb(128, 60, 64)','reply uses red in the text panel');assert.equal(await p.$eval('#voiceTranscript',e=>getComputedStyle(e).fontWeight),'700');
+  assert.equal(await p.$eval('#voiceTranscript',e=>getComputedStyle(e).color),theme==='dark'?'rgb(240, 160, 164)':'rgb(224, 128, 132)','reply uses red inside the black mouth');assert.equal(await p.$eval('#voiceTranscript',e=>getComputedStyle(e).fontWeight),'700');
   assert.match(await p.$eval('#voiceTranscript',e=>e.value),/contoh jawaban/);
   await p.evaluate(()=>document.querySelector('#voiceCancel').click());await p.close();
  }
- console.log('Recognized commands and replies stay readable in the text panel; greeting is not shown');
+ console.log('Recognized commands and replies stay readable inside the black mouth; greeting is not shown');
 }finally{await browser.close();}

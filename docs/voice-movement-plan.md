@@ -48,17 +48,19 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 
 Kontrol review hanya dua tombol dari kiri ke kanan: **batal dan setuju**.
 Keduanya memakai ikon lingkaran seperti mata robot; merah gelap untuk batal dan
-hijau gelap untuk setuju. Bingkai panel teks menjadi kepala, dan bingkai mulut dekoratif
-berada 2,5 mm model di bawah switch mata, bukan di antara tombol. Garis
-merah diganti dengan bingkai switch kecil hitam di dalam bingkai mulut. Mulut mengikuti
-pembukaan panel teks dan tidak bisa diklik; bingkainya mengikuti gaya switch
-dan warna aplikasi. Mata berkedip saat diam tanpa mengubah tombol atau area
+hijau gelap untuk setuju. Tinggi bingkai mata dipulihkan seperti semula. Bingkai
+mulut dekoratif berada di bagian bawah bingkai mata dengan sisi bawah 2,5 mm
+model di atas sisi bawah bingkai mata, bukan di antara tombol. Garis merah
+diganti dengan bingkai switch kecil hitam di dalam bingkai mulut. Mulut mengikuti
+pembukaan teks dan tidak bisa diklik; bingkainya mengikuti gaya switch dan warna
+aplikasi. Mata berkedip saat diam tanpa mengubah tombol atau area
 sentuh, dan kedipan dinonaktifkan saat animasi sistem dikurangi. Label
-aksesibilitas dan fungsi masing-masing tetap ada. Mulut melebar dan bertambah
-tinggi mengikuti panjang teks perintah atau jawaban; lebarnya dibatasi bingkai
-mata, dan tepi bawah dibatasi 5 mm model di atas sisi bawah bingkai panel serta
-ruang setidaknya satu baris teks. Voice typing, editor manual, dan chatbot telah
-dihapus; tombol untuk sementara hanya menjalankan voice command.
+aksesibilitas dan fungsi masing-masing tetap ada. Bingkai hitam penampung teks
+bertambah tinggi mengikuti panjang perintah atau jawaban; mulut
+kecil tetap berada di dalam bingkai mata. Voice typing, editor manual, dan chatbot telah
+dihapus; tombol untuk sementara hanya menjalankan voice command. Bingkai panel
+teks dihapus; teks tampil di dalam bingkai hitam mulut yang berada di bawah
+bingkai mata dan bertambah tinggi mengikuti isi.
 Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
 bergerak mendatar ke kiri tanpa naik, sementara bingkai dekoratif melebar
 mengikuti kedua tombol. Setelah keduanya berada pada posisi akhir, panel teks membuka dari bawah ke

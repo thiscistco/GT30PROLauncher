@@ -10,20 +10,20 @@ try {
   await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
   await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   await p.waitForFunction(()=>!document.querySelector('#voiceReviewMouth').classList.contains('is-greeting'));
-  const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),eye:r('#voiceCancel'),text:r('#voiceTranscript'),screen:r('.screen'),value:box.value,color:getComputedStyle(box).color,padding:parseFloat(getComputedStyle(box).paddingTop),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth,scrollHeight:box.scrollHeight,clientHeight:box.clientHeight,overflow:getComputedStyle(box).overflowY};},text);
+  const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),eye:r('#voiceCancel'),text:r('#voiceTranscript'),black:r('#voiceReviewTextMouth'),blackInner:r('#voiceReviewTextMouth .voice-mouth-inner'),screen:r('.screen'),value:box.value,color:getComputedStyle(box).color,padding:parseFloat(getComputedStyle(box).paddingTop),sidePadding:parseFloat(getComputedStyle(box).paddingLeft),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth,panelBackground:getComputedStyle(box).backgroundColor,panelShadow:getComputedStyle(box).boxShadow,panelBorder:getComputedStyle(box).borderTopWidth,bottomPadding:parseFloat(getComputedStyle(box).paddingBottom),scrollHeight:box.scrollHeight,clientHeight:box.clientHeight,overflow:getComputedStyle(box).overflowY};},text);
   const initial=await measure(''),command=await measure('buka '+'perintah '.repeat(40)),small=await measure('buka kalender'),long=await measure('buka kalender\n'.repeat(80)),reset=await measure('');
   for(const m of [command,small,long]){
    near(m.mouth.width,initial.mouth.width);near(m.mouth.height,initial.mouth.height);near(m.mouth.left-m.frame.left,initial.mouth.left-initial.frame.left);near(m.mouth.top-m.frame.top,initial.mouth.top-initial.frame.top);
-   assert(m.mouth.left>=m.frame.left-1 && m.mouth.right<=m.frame.right+1 && m.mouth.top>=m.frame.top-1 && m.mouth.bottom<=m.frame.bottom+1,'mouth stays inside the face frame');
-   near(m.frame.bottom-m.mouth.bottom,m.eye.width*.08,1);
-   assert(m.text.top+m.padding*m.scale>=m.frame.bottom-1,'recognized text starts below the face frame');
-   assert.notEqual(m.color,'rgba(0, 0, 0, 0)','text remains visible in the text panel');
+   assert(m.mouth.left>=m.frame.left-1 && m.mouth.right<=m.frame.right+1 && m.mouth.top>=m.frame.top-1 && m.mouth.bottom<=m.frame.bottom+1,'mouth stays inside the eye frame');
+   near(m.frame.bottom-m.mouth.bottom,m.screen.width*2.5/70.66972,1);
+   near(m.text.top,m.frame.bottom,1);near(m.black.top,m.frame.bottom,1);assert(m.text.top+m.padding*m.scale>=m.blackInner.top-1 && m.text.left+m.sidePadding*m.scale>=m.blackInner.left-1,'recognized text starts inside the black mouth below the eye frame');
+   assert.notEqual(m.color,'rgba(0, 0, 0, 0)','text remains visible inside the black mouth');
   }
-  assert(command.text.height>initial.text.height,'the text panel grows for a long command');
-  assert(command.text.top<=initial.text.top+1 && command.text.bottom>=initial.text.bottom-1,'the text panel expands from the face');
+  assert(command.text.height>initial.text.height,'the black text mouth grows for a long command');
+  assert(command.text.top<=initial.text.top+1 && command.text.bottom>=initial.text.bottom-1,'the black text mouth expands from the eye frame');
   assert(command.text.top>=command.screen.top-1 && command.text.bottom<=command.screen.bottom+1,'grown panel stays in viewport');
   assert.equal(small.value,'buka kalender');
-  assert(long.scrollHeight>long.clientHeight && long.overflow==='auto','long text scrolls in the text panel');
+  assert(long.scrollHeight>long.clientHeight && long.overflow==='auto','long text scrolls inside the black mouth');
   near(reset.mouth.width,initial.mouth.width);near(reset.mouth.height,initial.mouth.height);
   await p.click('#voiceCancel');await p.close();
  }
@@ -40,5 +40,5 @@ try {
   await p.evaluate(()=>recognizers[0].result('buka kalender',true));const fin=await state();assert.equal(fin.width,base.width);assert.equal(fin.height,base.height);assert(fin.value.endsWith('buka kalender'));
   await p.click('#voiceCancel');await p.close();
  }
- console.log('Compact mouth stays inside the extended face frame while text grows and scrolls in its own panel');
+ console.log('Compact mouth stays 2.5mm above the restored eye-frame bottom while text grows inside the black mouth');
 }finally{await b.close();}

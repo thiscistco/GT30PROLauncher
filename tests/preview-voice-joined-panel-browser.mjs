@@ -19,7 +19,7 @@ try {
   assert(g.textMid.text.height>0 && g.textMid.text.height<g.end.text.height,JSON.stringify(g));
   near(g.textMid.text.bottom,g.end.text.bottom);
   if(edge!=='top')assert(g.end.panel.top<g.panelDone.panel.top);
-  assert(g.end.text.top<=g.end.panel.top+.4 && g.end.text.bottom>=g.end.panel.bottom-.4,JSON.stringify(g));
+  assert(g.end.text.top>=g.end.panel.top-.4 && g.end.text.bottom>=g.end.panel.bottom-.4,JSON.stringify(g));
   assert(g.end.text.left<=g.end.panel.left+.4 && g.end.text.right>=g.end.panel.right-.4,JSON.stringify(g));
   assert.equal(g.side,edge==='top'?'below':'above');
   assert.equal(g.shadow,'none');
@@ -42,7 +42,7 @@ try {
   await p.$eval('#superPage',(e,t)=>e.dataset.theme=t,theme);await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   const colors=await p.evaluate(()=>['#voiceReview','#voiceTranscript'].map(s=>{let cs=getComputedStyle(document.querySelector(s));return [cs.backgroundColor,cs.boxShadow,getComputedStyle(document.querySelector(s),'::placeholder').color]}));
   assert.equal(colors[0][0],'rgba(0, 0, 0, 0)');assert.equal(colors[0][1],'none');
-  assert.equal((colors[1][1].match(/inset/g)||[]).length,2,theme+' transcript must have two inset shadows');
+  assert.equal(colors[1][0],'rgba(0, 0, 0, 0)');assert.equal(colors[1][1],'none',theme+' transcript panel frame must be removed');
   assert.equal(colors[1][2],theme==='dark'?'rgb(198, 190, 176)':'rgb(104, 104, 104)');await p.close();
  }
  // Reduced motion: both halves appear immediately; long text remains scrollable.
@@ -51,8 +51,8 @@ try {
   await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});
   await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   const state=await p.evaluate(()=>{let t=document.querySelector('#voiceTranscript'),v=document.querySelector('#voiceReview');t.value='Perintah panjang '.repeat(250);t.dispatchEvent(new Event('input',{bubbles:true}));let a=t.getBoundingClientRect(),b=v.getBoundingClientRect();return {top:a.top,height:a.height,panelTop:b.top,panelHeight:b.height,scroll:t.scrollHeight,client:t.clientHeight,overflow:getComputedStyle(t).overflowY,animations:t.getAnimations().length};});
-  assert(state.top<state.panelTop && state.top+state.height>state.panelTop+state.panelHeight);assert(state.scroll>state.client);assert.equal(state.overflow,'auto');assert.equal(state.animations,0);
+  assert(state.top>=state.panelTop-.4 && state.top+state.height>state.panelTop+state.panelHeight);assert(state.scroll>state.client);assert.equal(state.overflow,'auto');assert.equal(state.animations,0);
   await p.evaluate(()=>document.querySelector('#voiceCancel').click());assert(await p.$eval('#voiceReview',e=>e.hidden));await p.close();
  }
- console.log('Joined vertical text reveal, edge fallback, cancellation and reduced motion OK');
+ console.log('Joined black-mouth text reveal, edge fallback, cancellation and reduced motion OK');
 } finally {await browser.close();}

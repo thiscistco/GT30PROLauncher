@@ -18,7 +18,7 @@ try {
  await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
  await p.evaluate(()=>{document.querySelector('#settingsVoiceOutput').checked=false;document.querySelector('#settingsVoiceOutput').dispatchEvent(new Event('change'));document.querySelector('#appVoiceFab').click()});
  assert(await p.$eval('#voiceMouthGreeting',e=>e.hidden && !e.textContent));assert.equal(await p.evaluate(()=>recognizers.length),2);
- const sizes=await p.evaluate(()=>{let r=e=>e.getBoundingClientRect().toJSON();return {m:r(document.querySelector('#voiceReviewMouth')),i:r(document.querySelector('.voice-mouth-inner')),eye:r(document.querySelector('#voiceReviewFrame'))}});
+ const sizes=await p.evaluate(()=>{let r=e=>e.getBoundingClientRect().toJSON();return {m:r(document.querySelector('#voiceReviewMouth')),i:r(document.querySelector('#voiceReviewMouth .voice-mouth-inner')),eye:r(document.querySelector('#voiceReviewFrame'))}});
  assert(sizes.i.width<=sizes.m.width && sizes.m.width<=sizes.eye.width+1);
  await p.evaluate(()=>document.querySelector('#voiceCancel').click());assert(await p.$eval('#voiceMouthGreeting',e=>e.hidden));
  await p.reload();assert.equal(await p.$eval('#settingsVoiceOutput',e=>e.checked),false);

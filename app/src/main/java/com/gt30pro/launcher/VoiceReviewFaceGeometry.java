@@ -1,8 +1,9 @@
 package com.gt30pro.launcher;
 
 /**
- * Compact mouth slot inside the eye frame. The eye frame grows downward into a
- * small face frame; recognized text belongs to the separate text panel.
+ * Compact mouth inside the original eye frame. The bottom of the mouth rests
+ * 2.5 model millimetres above the bottom edge of the eye frame; recognized text
+ * is displayed by the expanded black mouth below it, not by a separate panel.
  */
 final class VoiceReviewFaceGeometry {
     final float left,top,width,height;
@@ -10,20 +11,30 @@ final class VoiceReviewFaceGeometry {
     static float mouthWidth(float size) { return size*.46f; }
     static float mouthHeight(float size) { return size*.24f; }
     static float mouthGap(float size) { return size*.08f; }
-    /** Distance from the eye-row panel bottom to the bottom of the face frame. */
-    static float frameExtra(float size,float gap,float inset) {
-        return Math.max(0f,mouthHeight(size)+2*mouthGap(size)-gap-inset);
+    /** Bottom edge of the restored eye-only frame. */
+    static float eyeFrameBottom(float panelBottom,float gap,float inset) {
+        return panelBottom-gap-inset;
     }
-    static float frameBottom(float panelBottom,float size,float gap,float inset) {
-        return panelBottom+frameExtra(size,gap,inset);
-    }
-    /** Space the text layout must leave below the eye-row panel for the face frame. */
-    static float reserve(float size,float margin,float gap,float inset) {
-        return frameExtra(size,gap,inset);
+    /** The mouth is raised 2.5 model mm from the bottom edge of the eye frame. */
+    static float mouthBottom(float panelBottom,float size,float margin,float gap,float inset) {
+        return eyeFrameBottom(panelBottom,gap,inset)-margin;
     }
     static VoiceReviewFaceGeometry calculate(float noX,float yesX,float panelBottom,float size,float margin,float gap,float inset) {
         float width=mouthWidth(size),height=mouthHeight(size);
-        float eyeFrameBottom=panelBottom-gap-inset;
-        return new VoiceReviewFaceGeometry((noX+yesX-width)/2f,eyeFrameBottom+mouthGap(size),width,height);
+        float bottom=mouthBottom(panelBottom,size,margin,gap,inset);
+        return new VoiceReviewFaceGeometry((noX+yesX-width)/2f,bottom-height,width,height);
+    }
+    /** Space reserved for the black text mouth and its readable lower area. */
+    static float reserve(float size,float margin,float gap,float inset) {
+        return mouthHeight(size)+2*margin;
+    }
+    /** Interpolate from the small face mouth to the black text mouth bounds. */
+    VoiceReviewFaceGeometry expandTo(float targetLeft,float targetTop,float targetWidth,float targetHeight,float progress) {
+        float p=Math.max(0f,Math.min(1f,progress));
+        return new VoiceReviewFaceGeometry(
+                left+(targetLeft-left)*p,
+                top+(targetTop-top)*p,
+                width+(Math.max(0f,targetWidth)-width)*p,
+                height+(Math.max(0f,targetHeight)-height)*p);
     }
 }

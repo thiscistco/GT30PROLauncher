@@ -1,16 +1,19 @@
 # Panel wajah, perintah dan output suara
 
-Panel teks adalah kepala; tombol silang merah dan centang hijau tetap menjadi
-mata. Bingkai mata diperluas sedikit ke bawah menjadi bingkai wajah, dan mulut
-yang lebih kecil ditempatkan di bagian bawah di dalam bingkai tersebut. Untuk
-sementara tombol suara hanya menjalankan **voice command**. Voice typing akan
-dibuat sebagai aplikasi keyboard di Super App; aplikasi keyboard, penyuntingan
-manual di mulut, dan chatbot tidak tersedia di launcher ini.
+Tombol silang merah dan centang hijau tetap menjadi mata di dalam bingkai mata
+yang tingginya dipulihkan seperti semula. Mulut kecil berada di bagian bawah
+bingkai mata: sisi bawah bingkai mulut tepat 2,5 mm model di atas sisi bawah
+bingkai mata. Di bawahnya, bingkai hitam mulut melebar menjadi tempat teks;
+bibir dan lubang hitamnya tetap mengikuti tema. Untuk sementara tombol suara
+hanya menjalankan **voice command**. Voice typing akan dibuat sebagai aplikasi
+keyboard di Super App; aplikasi keyboard, penyuntingan manual di mulut, dan
+chatbot tidak tersedia di launcher ini.
 
-Hasil pengenalan perintah dan jawaban tampil di panel teks, di bawah bingkai
-wajah. Panel ini bersifat hanya baca; mulut hanya menampilkan gerakan dan
-ekspresi, bukan teks. Input dibatasi 1.500 karakter dan dapat digulir; tidak ada
-editor teks manual. Hasil final diproses otomatis setelah 5 detik tanpa
+Hasil pengenalan perintah dan jawaban tampil di dalam bingkai hitam mulut,
+bukan di panel berbingkai terpisah. Bingkai panel teks dihapus; teks tetap
+hanya baca dan berada di dalam lubang hitam mulut. Mulut kecil tetap menampilkan
+gerakan dan ekspresi, sementara bingkai hitam di bawahnya menampung teks. Input
+dibatasi 1.500 karakter dan dapat digulir; tidak ada editor teks manual. Hasil final diproses otomatis setelah 5 detik tanpa
 pembatalan. Centang atau ucapan terpisah “setuju” mempercepat persetujuan,
 sedangkan “batal” atau tombol merah membatalkan. Jika pengenalan masih parsial
 atau fokus tidak valid, perintah tidak dijalankan. Ucapan yang tidak cocok
@@ -22,11 +25,11 @@ tertutup. Ketukan tidak diteruskan ke kontrol di belakang panel. Geser di luar
 tidak dianggap ketukan; selama panel aktif, gestur di area luar tidak diteruskan
 ke halaman di belakangnya.
 
-Panel teks bertambah tinggi saat teks bertambah; teks yang melampaui viewport
-dapat digulir. Mulut tidak lagi membesar mengikuti panjang teks dan tetap berada
-di dalam slot kecil pada bingkai wajah. Pada layar kecil, tinggi panel dan ruang
-baca mengikuti viewport. Teks masukan berwarna putih tebal; jawaban berwarna
-merah tebal sesuai tema. Bidang di antara bingkai luar dan bingkai dalam adalah
+Bingkai hitam penampung teks bertambah tinggi saat teks bertambah; teks yang
+melampaui viewport dapat digulir. Mulut kecil tidak membesar mengikuti panjang
+teks dan tetap berada di dalam bingkai mata. Pada layar kecil, tinggi bingkai
+hitam dan ruang baca mengikuti viewport. Teks masukan berwarna putih tebal; jawaban berwarna
+merah terang tebal yang tetap terbaca di atas hitam, dengan warna mata merah yang tidak berubah. Bidang di antara bingkai luar dan bingkai dalam adalah
 bibir, sedangkan bagian dalam bingkai hitam adalah lubang mulut. Bingkai luar
 mengikuti bentuk bibir sebagai satu grup, berjarak 2,5 mm model dari bingkai
 dalam bila ruang cukup.

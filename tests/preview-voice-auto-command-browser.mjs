@@ -25,6 +25,6 @@ try {
  await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden,{timeout:8000});
  await p.evaluate(()=>document.querySelector('#simulateFaceReply').click());
  let m=await p.evaluate(()=>{let text=document.querySelector('#voiceTranscript');return {text:text.value,color:getComputedStyle(text).color};});
- assert(m.text.includes('contoh jawaban'));assert.equal(m.color,'rgb(128, 60, 64)');
- await p.close();console.log('Trigger-free voice command auto-approval, spoken approval/cancellation, unknown-speech fallback and reply in text panel OK');
+ assert(m.text.includes('contoh jawaban'));assert.equal(m.color,'rgb(224, 128, 132)');
+ await p.close();console.log('Trigger-free voice command auto-approval, spoken approval/cancellation, unknown-speech fallback and reply inside the black mouth OK');
 } finally {await b.close();}
