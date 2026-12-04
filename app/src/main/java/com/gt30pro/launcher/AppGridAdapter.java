@@ -78,7 +78,8 @@ public class AppGridAdapter extends BaseAdapter {
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
         View view = convertView != null ? convertView : inflater.inflate(R.layout.item_app, parent, false);
-        AppInfo info = shown.get(position);
+        // Render the same page-relative item used for click and long-click.
+        AppInfo info = getItem(position);
         View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true);
         if(shared)ui.soft(plate,ui.control,false,12f*scale);else ui.soft(plate,ui.control,false);
         ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);

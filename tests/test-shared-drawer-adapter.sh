@@ -28,12 +28,39 @@ files={
 'com/gt30pro/launcher/AppUi.java':'package com.gt30pro.launcher;public class AppUi {public int control=1;public AppUi(android.content.Context c){}public void soft(android.view.View v,int c,boolean r){}public void soft(android.view.View v,int c,boolean r,float radius){}}',
 'com/gt30pro/launcher/SharedAppearance.java':'package com.gt30pro.launcher;public class SharedAppearance {public static float iconScale(android.content.Context c){return c.scale;}}',
 'com/gt30pro/launcher/AdapterTest.java':'''package com.gt30pro.launcher;import android.view.*;import android.widget.*;import java.util.*;public class AdapterTest {
- static void ok(boolean b,String m){if(!b)throw new AssertionError(m);}public static void main(String[] a){
+ static void ok(boolean b,String m){if(!b)throw new AssertionError(m);}
+ static View verifyPage(AppGridAdapter adapter,View recycled,Set<String> favorites){
+   for(int i=0;i<adapter.getCount();i++){
+     AppInfo expected=adapter.getItem(i);recycled=adapter.getView(i,recycled,new ViewGroup());
+     TextView label=recycled.findViewById(R.id.label);ImageView icon=recycled.findViewById(R.id.icon),badge=recycled.findViewById(R.id.favorite_badge);
+     boolean favorite=favorites.contains(expected.packageName);
+     ok(label.text.equals(expected.label),"rendered label matches clicked app "+expected.label+" got "+label.text);
+     ok(icon.image==expected.icon,"rendered icon matches clicked app "+expected.label);
+     ok(recycled.description.toString().equals(expected.label+(favorite?", favorit":"")+". Tekan lama untuk mengubah favorit"),"accessible label matches clicked app");
+     ok(badge.visibility==(favorite?View.VISIBLE:View.GONE),"favorite matches displayed app");
+   }return recycled;
+ }
+ public static void main(String[] a){
  for(float scale:new float[]{.8f,1f,1.1f}){AppGridAdapter adapter=new AppGridAdapter(new android.content.Context(scale),true);AppInfo one=new AppInfo(),two=new AppInfo();one.label="Alpha";one.packageName="a";one.icon=new android.graphics.drawable.Drawable();two.label="Beta";two.packageName="b";two.icon=new android.graphics.drawable.Drawable();adapter.setApps(Arrays.asList(one,two));adapter.setFavorites(Collections.singleton("a"));
  View row=adapter.getView(0,null,new ViewGroup());View plate=row.findViewById(R.id.icon_plate);ImageView icon=row.findViewById(R.id.icon),badge=row.findViewById(R.id.favorite_badge);TextView label=row.findViewById(R.id.label);
  ok(plate.params.width==Math.round(96*scale)&&plate.params.height==plate.params.width,"plate scale");ok(icon.params.width==plate.params.width&&icon.params.height==plate.params.height&&icon.padding==Math.round(24*scale),"square icon");ok(icon.image==one.icon,"original icon");ok(label.font.name.equals("fonts/Nunito.ttf")&&Math.abs(label.size-11*scale)<.01,"shared font");ok(badge.visibility==View.VISIBLE&&badge.imageResource==R.drawable.ic_shared_favorite&&row.description.toString().contains("favorit"),"rounded favorite");
  adapter.setQuery("bEt");ok(adapter.getCount()==1&&adapter.getItem(0)==two,"filter");View recycled=adapter.getView(0,row,new ViewGroup());ok(recycled==row&&icon.image==two.icon&&badge.visibility==View.GONE&&label.text.equals("Beta"),"recycled row");adapter.setQuery("missing");ok(adapter.getCount()==0,"empty filter");}
- AppGridAdapter pages=new AppGridAdapter(new android.content.Context(1),true);List<AppInfo> many=new ArrayList<>();for(int i=0;i<63;i++){AppInfo item=new AppInfo();item.label=String.format("app%02d",i);item.packageName="p"+i;many.add(item);}pages.setApps(many);pages.setPageSize(25);ok(pages.pageCount()==3&&pages.getCount()==25,"25 per page");ok(pages.setPage(1)&&pages.getItem(0)==many.get(25),"page 2");ok(pages.setPage(2)&&pages.getCount()==13&&pages.getItem(12)==many.get(62),"last page");ok(!pages.setPage(3),"direct set remains clamped");ok(pages.movePage(1)&&pages.pageIndex()==0&&pages.getItem(0)==many.get(0),"last page wraps to first");ok(!pages.movePage(-1)&&pages.pageIndex()==0,"previous at first does not wrap");pages.setPage(2);pages.setPageSize(12);ok(pages.pageIndex()==4&&pages.getItem(0)==many.get(48),"resize retains first visible range");pages.setQuery("app60");ok(pages.pageIndex()==0&&pages.pageCount()==1&&pages.getItem(0)==many.get(60),"search resets page");ok(!pages.movePage(1)&&pages.pageIndex()==0,"single page stays");pages.setQuery("");pages.setPage(5);pages.setApps(many.subList(0,4));ok(pages.pageIndex()==0&&pages.getCount()==4,"catalog shrink clamps page");
+ AppGridAdapter pages=new AppGridAdapter(new android.content.Context(1),true);List<AppInfo> many=new ArrayList<>();for(int i=0;i<63;i++){AppInfo item=new AppInfo();item.label=String.format("app%02d",i)+(i%2==0?" group":"");item.packageName="p"+i;item.icon=new android.graphics.drawable.Drawable();many.add(item);}pages.setApps(many);pages.setPageSize(25);ok(pages.pageCount()==3&&pages.getCount()==25,"25 per page");ok(pages.setPage(1)&&pages.getItem(0)==many.get(25),"page 2");ok(pages.setPage(2)&&pages.getCount()==13&&pages.getItem(12)==many.get(62),"last page");ok(!pages.setPage(3),"direct set remains clamped");ok(pages.movePage(1)&&pages.pageIndex()==0&&pages.getItem(0)==many.get(0),"last page wraps to first");ok(!pages.movePage(-1)&&pages.pageIndex()==0,"previous at first does not wrap");pages.setPage(2);pages.setPageSize(12);ok(pages.pageIndex()==4&&pages.getItem(0)==many.get(48),"resize retains first visible range");pages.setQuery("app60");ok(pages.pageIndex()==0&&pages.pageCount()==1&&pages.getItem(0)==many.get(60),"search resets page");ok(!pages.movePage(1)&&pages.pageIndex()==0,"single page stays");pages.setQuery("");pages.setPage(5);pages.setApps(many.subList(0,4));ok(pages.pageIndex()==0&&pages.getCount()==4,"catalog shrink clamps page");
+ // Test the actual views for every item, not just adapter indices. Click and
+ // long-press use getItem, so the visible label, icon, badge and accessibility
+ // description must all describe that same item even when views are recycled.
+ pages.setApps(many);pages.setQuery("");Set<String> marked=new HashSet<>(Arrays.asList("p0","p25","p51","p62"));pages.setFavorites(marked);
+ for(int size:new int[]{25,12,5}){
+   pages.setPageSize(size);pages.setPage(0);View recycled=null;Set<AppInfo> seen=new HashSet<>();
+   for(int page=0;page<pages.pageCount();page++){
+     pages.setPage(page);recycled=verifyPage(pages,recycled,marked);
+     for(int pos=0;pos<pages.getCount();pos++)ok(seen.add(pages.getItem(pos)),"duplicate in catalog pages");
+   }
+   ok(seen.size()==63,"every installed app shown exactly once");
+   ok(pages.movePage(1)&&pages.pageIndex()==0,"wrap to first");verifyPage(pages,recycled,marked);
+ }
+ pages.setPageSize(25);pages.setQuery("group");ok(pages.pageCount()==2,"filtered results span pages");View recycled=verifyPage(pages,null,marked);pages.movePage(1);verifyPage(pages,recycled,marked);
+ pages.setQuery("app60");verifyPage(pages,recycled,marked);
  for(int cols=1;cols<=5;cols++)for(int rows=1;rows<=5;rows++){ok(DrawerGridGeometry.columns(cols*100,100,0)==cols,"columns");ok(DrawerGridGeometry.rows(rows*100,100,0)==rows,"rows");}ok(DrawerGridGeometry.rows(1000,100,0)==5,"five rows cap");
  System.out.println("Shared drawer adapter: scaled icons, filtering, favorites, paging, resize and five-row geometry OK");}}
 '''
