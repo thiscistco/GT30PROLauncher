@@ -29,11 +29,11 @@ keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
 jaminan. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
 tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Teks
 yang diketik diratakan kiri-kanan (justify); baris terakhir paragraf tetap rata
-awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Switch hitam adalah garis pemisah bibir atas dan bawah; saat idle kembali ke bentuk sebelum v0.1.373, dan ketika mulut terbuka daerah hitam membesar ke bawah;
+awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Bidang di antara bingkai luar dan bingkai dalam adalah bibir, sedangkan bagian dalam bingkai hitam adalah lubang mulut; saat idle kembali ke bentuk sebelum v0.1.373, dan ketika mulut terbuka daerah hitam membesar ke bawah;
 bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 2,5 mm model dari
 bingkai dalam pada setiap sisi (bila ruang tidak cukup, jarak dibatasi agar tetap
 di panel). Keduanya berjangkar di atas
-saat menguap mengikuti U–O–A–O–U,
+saat menguap mengikuti U–O–A–O–U, dengan A dibuka penuh dan ditahan sebentar,
 lalu kembali ke idle; tetap dalam batas panel. Setelahnya kedua mata berkedip
 tiga kali; lengkungan ekspresi sementara kembali setelahnya. Saat panel aktif tanpa interaksi, awal menguap berulang setiap 10
 detik. Sentuhan, tombol, suara yang terdeteksi, input, atau output suara
@@ -66,7 +66,7 @@ contoh jawaban, bukan menjalankan model. Perilaku visual, keyboard, TTS, perform
 RAM, dan Qwen terlatih masih perlu diuji di perangkat Android nyata.
 
 Di preview, buka **Simulasi gerakan mulut** di dekat zoom untuk melihat menguap,
-bicara dengan contoh kata yang dapat diubah, atau contoh bentuk suku kata
+bicara dengan contoh kata yang dapat diubah, contoh bentuk suku kata, atau tombol bentuk acuan A/O/E/L-N/W-R/T-S/U-Q/M-B-P/F-V
 tanpa mikrofon, TTS, maupun model AI.
 Tombol Tutup menghentikan simulasi; perpindahan halaman dan penutupan panel juga
 membersihkannya. Jika pengurangan gerakan aktif, bentuk ditampilkan diam.
@@ -74,10 +74,10 @@ Simulasi menggantikan panel suara yang sedang terbuka, bukan sesi model sungguha
 
 Ekspresi lengkung dibuat dari bentuk kedua bingkai mulut, tanpa garis atau
 elemen pink di dalam switch hitam; senang/sayang melengkung naik di ujung,
-sedih/kesal melengkung turun di ujung, terkejut membulat.
+sedih/kesal/bingung/takut melengkung turun di ujung, terkejut/heran membulat. Kedua bingkai membentuk bibir, bukan garis bebas di dalam mulut. Bentuk M memakai ukuran idle semula; bentuk lain merupakan penyederhanaan referensi tanpa gigi/lidah pink.
 
 Ekspresi mata dan mulut terinspirasi gambar referensi, bukan salinan persis:
-netral, senang, sedih, terkejut, sayang dan kesal. Warna mata merah dan hijau,
+netral, senang, sedih, terkejut, sayang, kesal, bingung, heran dan takut. Ketiga ekspresi baru memberi gerakan mata singkat saat berubah, dihentikan saat panel ditutup atau pengurangan gerakan aktif. Warna mata merah dan hijau,
 area sentuh, fungsi serta label tombol tetap sama. Jawaban chat/suara memakai
 pencocokan kata sederhana lokal pada teks jawaban; tanpa petunjuk, atau bila
 terdapat negasi/emosi campuran, tampil netral. Ini bukan pemahaman suasana atau

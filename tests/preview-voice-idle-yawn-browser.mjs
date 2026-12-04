@@ -30,13 +30,14 @@ try{
  await runTimer();
  const stages=await p.evaluate(()=>{
   const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('.voice-mouth-inner'),a=mouth.getAnimations().find(x=>x.constructor.name==='Animation');a.pause();
-  return [0,180,468,864,1260,1620,1799].map(t=>{a.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner)};});
+  return [0,180,450,756,1080,1350,1620,1799].map(t=>{a.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner)};});
  });
  for(const g of stages){near(g.outer.top,stages[0].outer.top);near(g.inner.top,stages[0].inner.top);near(g.outer.left+g.outer.width/2,stages[0].outer.left+stages[0].outer.width/2);}
  near(stages[2].inner.width,stages[2].inner.height,.1);assert(stages[3].inner.width>stages[2].inner.width);assert(stages[3].inner.height>stages[5].inner.height);
- near(stages[2].outer.width,stages[4].outer.width);near(stages[2].outer.height,stages[4].outer.height);
- near(stages[1].outer.width,stages[5].outer.width);near(stages[1].outer.height,stages[5].outer.height);
- near(stages[0].outer.width,stages[6].outer.width,.5);near(stages[0].outer.height,stages[6].outer.height,.5);
+ near(stages[3].outer.width,stages[4].outer.width);near(stages[3].outer.height,stages[4].outer.height);
+ near(stages[2].outer.width,stages[5].outer.width);near(stages[2].outer.height,stages[5].outer.height);
+ near(stages[1].outer.width,stages[6].outer.width);near(stages[1].outer.height,stages[6].outer.height);
+ near(stages[0].outer.width,stages[7].outer.width,.5);near(stages[0].outer.height,stages[7].outer.height,.5);
  // Restored original (v372) dimensions, not the closed M pose.
  const dims=await p.evaluate(()=>{const no=document.querySelector('#voiceCancel').getBoundingClientRect(),yes=document.querySelector('#voiceApprove').getBoundingClientRect(),screen=document.querySelector('.screen').getBoundingClientRect();return {slotW:(yes.left-no.left)*.60,slotH:no.width*.60,gap:screen.width*2.5/70.66972};});
  near(stages[0].outer.width,Math.min(dims.slotW,dims.slotW*.68+2*dims.gap),1);

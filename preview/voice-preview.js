@@ -20,14 +20,15 @@
   var outputSetting=document.getElementById('settingsVoiceOutput'),outputKey='gt30-voice-output', speaking=false,greetingShown=false,replyMode=false,utterance=null,speechTimer=null,poseTimer=null,greetingTimer=null,speechGeneration=0;
   var speechPose=null,simulation=false,simPose=null,simTimer=null,simAnimation=null;
   // Stylized letter groups, mirrored in VoiceMouthPose; spelling is not phonetic alignment.
-  function poseFor(c){c=(c||' ').toLowerCase();return c==='o'?[.34,.80,1]:/[uq]/.test(c)?[.26,.60,.75]:/[mbp]/.test(c)?[.58,.10]:/[wr]/.test(c)?[.34,.64,.90]:c==='a'?[.70,.85]:/[ei]/.test(c)?[.78,.32]:/[fv]/.test(c)?[.68,.20]:/[ln]/.test(c)?[.68,.52]:/[tsdz]/.test(c)?[.70,.28]:/[cjx]/.test(c)?[.66,.38]:/[gkh]/.test(c)?[.62,.56]:c==='y'?[.72,.36]:/[\s.,!?]/.test(c)?[.58,.10]:[.68,.30];}
+  function poseFor(c){c=(c||' ').toLowerCase();return c==='o'?[.34,.80,1]:/[uq]/.test(c)?[.26,.60,.75]:/[mbp]/.test(c)?[.68,.32,-1]:/[wr]/.test(c)?[.34,.64,.90]:c==='a'?[.70,1]:/[ei]/.test(c)?[.78,.32]:/[fv]/.test(c)?[.68,.20]:/[ln]/.test(c)?[.68,.52]:/[tsdz]/.test(c)?[.70,.28]:/[cjx]/.test(c)?[.66,.38]:/[gkh]/.test(c)?[.62,.56]:c==='y'?[.72,.36]:/[\s.,!?]/.test(c)?[.68,.32,-1]:[.68,.30];}
   function syllablePose(step){
     if(!step)return poseFor(' ');var shape=poseFor(step.vowel);
     return step.partial && step.vowel!==' '?[shape[0],shape[1]*.65,shape[2]]:shape;
   }
-  var yawnPoses=[null,poseFor('u'),poseFor('o'),poseFor('a'),poseFor('o'),poseFor('u'),null];
-  var yawnOffsets=[0,.10,.26,.48,.70,.90,1];
+  var yawnPoses=[null,poseFor('u'),poseFor('o'),[1,1],[1,1],poseFor('o'),poseFor('u'),null];
+  var yawnOffsets=[0,.10,.25,.42,.60,.75,.90,1];
   function mouthGroup(width,height,gap,shape,full,center,start){
+    if(!full && shape[2]===-1)return idleGroup(width,height,gap,center,start);
     var aw=Math.max(0,width-2*gap),ah=Math.max(0,height-2*gap),iw=aw*shape[0],ih=ah*shape[1];
     if(shape[2]){ih=Math.min(ih,aw/shape[2]);iw=ih*shape[2];}
     var w=full?width:iw+2*gap,h=full?height:ih+2*gap;
@@ -51,7 +52,7 @@
   function armIdle(delay){
     if(!canIdle())return;
     idleTimer=setTimeout(function(){
-      idleTimer=null;if(!canIdle())return;stopEyeAnimations();panel.classList.add('yawn-eyes');mouth.classList.add('is-idle-yawning');
+      idleTimer=null;if(!canIdle())return;stopEyeAnimations();stopExpressionMotion();panel.classList.add('yawn-eyes');mouth.classList.add('is-idle-yawning');
       var current=mouth.animate(yawnFrames(),{duration:1800,easing:'linear'});idleAnimation=current;
       current.onfinish=function(){if(idleAnimation!==current)return;idleAnimation=null;mouth.classList.remove('is-idle-yawning');current.cancel();
         if(canIdle()){blinkThree();armIdle(8200);}else stopEyeAnimations();};
@@ -73,9 +74,33 @@
     if(/(?:^|[^\p{L}\p{N}])(?:sayang|cinta|kasih sayang|love)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('love');
     if(/(?:^|[^\p{L}\p{N}])(?:terkejut|kaget|mengejutkan|wow|surprised)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('surprised');
     if(/(?:^|[^\p{L}\p{N}])(?:senang|gembira|bahagia|selamat|hore|asyik|happy)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('happy');
+    if(/(?:^|[^\p{L}\p{N}])(?:bingung|kebingungan|confused)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('confused');
+    if(/(?:^|[^\p{L}\p{N}])(?:heran|penasaran|wonder)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('wonder');
+    if(/(?:^|[^\p{L}\p{N}])(?:takut|ketakutan|khawatir|fear|afraid)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('fear');
     return matches.length===1?matches[0]:'neutral';
   }
-  function setExpression(value){expression=value;var shown=editing||greetingShown?'neutral':expression;panel.dataset.expression=shown;mouth.dataset.expression=shown;}
+  var expressionAnimations=[],pendingExpression=null;
+  function stopExpressionMotion(){expressionAnimations.forEach(function(a){a.cancel();});expressionAnimations=[];pendingExpression=null;}
+  function playExpressionMotion(){
+    if(!pendingExpression || !active || !panel.classList.contains('text-surface-open') || !motionAllowed())return;
+    var kind=pendingExpression;pendingExpression=null;
+    expressionAnimations=[no,yes].map(function(eye,index){
+      function transform(p){
+        if(kind==='confused')return 'rotate('+((index?10:-10)*p)+'deg) scaleX('+(1-.15*p)+')';
+        if(kind==='wonder')return 'scale('+(1+.12*p)+')';
+        return 'scale('+(1+.08*p)+','+(1-.18*p)+')';
+      }
+      return eye.querySelector('span').animate([0,1,0,1,0].map(function(p){return {transform:transform(p)};}),{duration:1200,easing:'linear'});
+    });
+    var last=expressionAnimations[1];last.onfinish=function(){if(expressionAnimations.includes(last))stopExpressionMotion();};
+  }
+  var expressionMotionPreference=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(expressionMotionPreference && expressionMotionPreference.addEventListener)expressionMotionPreference.addEventListener('change',function(e){if(e.matches)stopExpressionMotion();});
+  function setExpression(value){
+    expression=value;var shown=editing||greetingShown?'neutral':expression;
+    if(panel.dataset.expression!==shown){stopExpressionMotion();if(['confused','wonder','fear'].includes(shown))pendingExpression=shown;}
+    panel.dataset.expression=shown;mouth.dataset.expression=shown;playExpressionMotion();
+  }
   function stopSimulation(){stopEyeAnimations();clearInterval(simTimer);simTimer=null;if(simAnimation){simAnimation.cancel();simAnimation=null;}simPose=null;simulation=false;mouth.classList.remove('is-simulating');document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed','false');});document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed','false');});}
   try {outputSetting.checked=localStorage.getItem(outputKey)!=='off';}catch(ignored){}
   outputSetting.addEventListener('change',function(){try{localStorage.setItem(outputKey,outputSetting.checked?'on':'off');}catch(ignored){}});
@@ -116,16 +141,16 @@
       var height=initial+(available-initial)*p;
       var gap=Math.max(0,Math.min(screen.clientWidth*2.5/70.66972,Math.min(width,height)/2));
       var full=editing || greetingShown || (!!box.value.trim() && typingText() && !speaking && !simulation);
-      var shape=simPose || speechPose || (expression==='surprised' && !editing && !greetingShown?poseFor('o'):null);
+      var shape=simPose || speechPose || (['surprised','wonder'].includes(expression) && !editing && !greetingShown?poseFor('o'):null);
       var group=shape||full?mouthGroup(width,height,gap,shape||poseFor('m'),full,m.center,m.start):idleGroup(width,height,gap,m.center,m.start);
       gap=Math.min(gap,group.width/2,group.height/2);
       mouth.style.left=group.left+'px';mouth.style.width=group.width+'px';mouth.style.height=group.height+'px';
       mouth.style.setProperty('--mouth-inset',gap+'px');
       // Expression curves are suppressed while the letter pose is speaking.
-      var curved=!editing && !greetingShown && !speaking && !simPose && ['happy','love','sad','angry'].includes(expression);
+      var curved=!editing && !greetingShown && !speaking && !simPose && ['happy','love','sad','angry','confused','fear'].includes(expression);
       // Expression simulation uses a fixed sizing pose but still displays the curve.
-      if(simulation && !speaking && expression!=='neutral' && expression!=='surprised' && !editing && !greetingShown)curved=true;
-      mouth.dataset.curve=curved?(expression==='sad'||expression==='angry'?'frown':'smile'):'none';
+      if(simulation && !speaking && !['neutral','surprised','wonder'].includes(expression) && !editing && !greetingShown)curved=true;
+      mouth.dataset.curve=curved?(['sad','angry','confused','fear'].includes(expression)?'frown':'smile'):'none';
       yawnPoses.forEach(function(pose,i){
         var g=pose?mouthGroup(width,height,gap,pose,false,m.center,m.start):(full?mouthGroup(width,height,gap,poseFor('m'),true,m.center,m.start):idleGroup(width,height,gap,m.center,m.start));
         mouth.style.setProperty('--voice-yawn-'+i+'-left',g.left+'px');
@@ -215,7 +240,7 @@
     parts.forEach(function(el,i){el.style.transform=current[i];});panel.style.transform=panelNow==='none'?'':panelNow;
     stopAnimations();
     function done(){if(!active){stopAnimations();panel.hidden=true;box.hidden=true;face.hidden=true;face.style.transform='';screen.classList.remove('voice-control-open','shared-voice-open');panel.classList.remove('text-surface-open');panel.style.transform='';parts.forEach(function(el){el.style.transform='';});}}
-    if(!motionAllowed() || !restore){if(show){Object.assign(frame.style,openFrame);face.style.transform='';yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');syncIdle();}else done();return;}
+    if(!motionAllowed() || !restore){if(show){Object.assign(frame.style,openFrame);face.style.transform='';yes.disabled=false;parts.forEach(function(el){el.style.transform='';});panel.style.transform='translateY('+liftY+'px)';box.style.pointerEvents='';panel.classList.add('text-surface-open');syncIdle();playExpressionMotion();}else done();return;}
     if(!show && !box.hidden){
       panel.classList.remove('text-surface-open');
       liftAnimation=panel.animate([{transform:panelNow==='none'?'translateY(0px)':panelNow},{transform:'translateY('+stageY+'px)'}],{duration:220,easing:'cubic-bezier(1,0,.8,1)',fill:'forwards'});
@@ -228,7 +253,7 @@
       panel.classList.remove('text-surface-open');box.style.pointerEvents='none';
       textAnimation=box.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
       faceAnimation=face.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{delay:320,duration:320,easing:'cubic-bezier(.2,0,0,1)',fill:'both'});
-      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){face.style.transform='';cancel(faceAnimation);faceAnimation=null;box.style.pointerEvents='';panel.classList.add('text-surface-open');syncIdle();}}};
+      var ta=textAnimation;ta.onfinish=function(){if(textAnimation===ta){textAnimation=null;ta.cancel();if(active){face.style.transform='';cancel(faceAnimation);faceAnimation=null;box.style.pointerEvents='';panel.classList.add('text-surface-open');syncIdle();playExpressionMotion();}}};
     }
     var opt={duration:320,easing:show?'cubic-bezier(.2,0,0,1)':'cubic-bezier(1,0,.8,1)',fill:'forwards'};
     animations=parts.map(function(el,i){
@@ -266,7 +291,7 @@
   outside.addEventListener('pointerup',function(e){if(!outsideGesture || e.pointerId!==outsideGesture.id)return;var g=outsideGesture;outsideGesture=null;if(!g.moved && active && !insideVoicePanel(e.clientX,e.clientY))close(true,'Panel suara dibatalkan; tidak ada perintah dijalankan.');});
   function stopRecognition(){session++;userSpeaking=false;listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
-    if(!active)return;var previous=control;active=false;pointers.clear();userSpeaking=false;idleAllowed=false;cancelIdleCycle();outsideGesture=null;outside.hidden=true;panel.classList.remove('text-surface-open');stopRecognition();stopSpeech();stopSimulation();clearGreeting();replyMode=false;box.readOnly=false;editing=false;setExpression('neutral');editor.hidden=true;editor.value='';mouth.classList.remove('is-editing');box.classList.remove('is-editing');box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
+    if(!active)return;var previous=control;active=false;pointers.clear();userSpeaking=false;idleAllowed=false;cancelIdleCycle();stopExpressionMotion();outsideGesture=null;outside.hidden=true;panel.classList.remove('text-surface-open');stopRecognition();stopSpeech();stopSimulation();clearGreeting();replyMode=false;box.readOnly=false;editing=false;setExpression('neutral');editor.hidden=true;editor.value='';mouth.classList.remove('is-editing');box.classList.remove('is-editing');box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
     animatePanel(false,restore);
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
     status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null;target=null;targetInvalid=false;
@@ -358,13 +383,13 @@
     if(!active)show(fab,'',true);
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    setExpression('neutral');simPose=selected==='yawn'?null:selected==='talk'?poseFor('m'):syllablePose(new window.voiceSpeechSyllables.Cursor(selected).next());resizeText();
+    setExpression('neutral');simPose=selected==='yawn'?null:selected==='talk'?poseFor('m'):selected.startsWith('shape-')?poseFor(selected.slice(6)):syllablePose(new window.voiceSpeechSyllables.Cursor(selected).next());resizeText();
     if(selected==='yawn'){
       if(motionAllowed()){
         stopEyeAnimations();panel.classList.add('yawn-eyes');
         simAnimation=mouth.animate(yawnFrames(),{duration:1800,easing:'linear'});
         var simulatedYawn=simAnimation;simulatedYawn.onfinish=function(){if(simAnimation===simulatedYawn && simulation){simAnimation=null;simulatedYawn.cancel();blinkThree();}};
-      } else {simPose=poseFor('a');resizeText();}
+      } else {simPose=[1,1];resizeText();}
       simulationStatus.textContent='Menguap U-O-A-O-U, lalu berkedip tiga kali.';
     } else if(selected==='talk'){
       simulationStatus.textContent='Bicara simulasi tanpa audio; bentuk mulut mengikuti perkiraan suku kata.';
@@ -378,7 +403,7 @@
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     setExpression(button.dataset.faceExpression);
     document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    simPose=expression==='surprised'?poseFor('o'):expression==='sad'?[.68,.35]:[.74,.48];resizeText();
+    simPose=['surprised','wonder'].includes(expression)?poseFor('o'):null;resizeText();
     simulationStatus.textContent='Ekspresi '+button.textContent+'; simulasi tanpa mikrofon dan tanpa suara.';
   });});
   document.getElementById('simulateExpressionReply').addEventListener('click',function(){
@@ -387,7 +412,7 @@
     if(active)close(false);
     show(fab,value,true);stopSpeech();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     setExpression(expressionForReply(value));resizeText();
-    var names={neutral:'netral',happy:'senang',sad:'sedih',surprised:'terkejut',love:'sayang',angry:'kesal'};
+    var names={neutral:'netral',happy:'senang',sad:'sedih',surprised:'terkejut',love:'sayang',angry:'kesal',confused:'bingung',wonder:'heran',fear:'takut'};
     simulationStatus.textContent='Ekspresi dari kata pada contoh: '+names[expression]+'. Hanya perkiraan, tanpa audio atau model AI.';
   });
   document.getElementById('simulateFaceReply').addEventListener('click',function(){if(active)close(false);show(fab,'Ini adalah contoh jawaban untuk melihat gerakan mulut. Preview tidak menjalankan model AI.');});

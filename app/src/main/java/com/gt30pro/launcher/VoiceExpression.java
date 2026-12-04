@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 /** Simple, deterministic cues in the assistant's reply, not user emotion detection. */
 final class VoiceExpression {
-    enum Kind { NEUTRAL, HAPPY, SAD, SURPRISED, LOVE, ANGRY }
+    enum Kind { NEUTRAL, HAPPY, SAD, SURPRISED, LOVE, ANGRY, CONFUSED, WONDER, FEAR }
     private static Pattern pattern(String alternatives){
         return Pattern.compile("(?:^|[^\\p{L}\\p{N}])(?:"+alternatives+")(?:$|[^\\p{L}\\p{N}])");
     }
@@ -13,8 +13,9 @@ final class VoiceExpression {
     private static final Pattern[] CUES={
         pattern("sedih|berduka|duka|kehilangan|meninggal|sorrow|sad"),pattern("marah|kesal|geram|angry"),
         pattern("sayang|cinta|kasih sayang|love"),pattern("terkejut|kaget|mengejutkan|wow|surprised"),
-        pattern("senang|gembira|bahagia|selamat|hore|asyik|happy")};
-    private static final Kind[] KINDS={Kind.SAD,Kind.ANGRY,Kind.LOVE,Kind.SURPRISED,Kind.HAPPY};
+        pattern("senang|gembira|bahagia|selamat|hore|asyik|happy"),
+        pattern("bingung|kebingungan|confused"),pattern("heran|penasaran|wonder"),pattern("takut|ketakutan|khawatir|fear|afraid")};
+    private static final Kind[] KINDS={Kind.SAD,Kind.ANGRY,Kind.LOVE,Kind.SURPRISED,Kind.HAPPY,Kind.CONFUSED,Kind.WONDER,Kind.FEAR};
     static Kind fromReply(String value){
         if(value==null || value.isEmpty())return Kind.NEUTRAL;
         String text=value.toLowerCase(Locale.ROOT);

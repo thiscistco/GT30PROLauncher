@@ -36,7 +36,7 @@ assert 'VoiceToggleDrawable.drawTrack(canvas,inner' in track
 
 eye=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewEyeButton.java').read_text()
 assert 'ValueAnimator.areAnimatorsEnabled()' in eye and 'onDetachedFromWindow' in eye
-assert 'removeCallbacks(nextBlink)' in eye and 'canvas.scale(mirrorExpression?-1f:1f,eyeScaleY' in eye
+assert 'removeCallbacks(nextBlink)' in eye and 'canvas.scale(mirrorExpression?-x:x,eyeScaleY*y' in eye
 assert 'setExpression(visible,false)' in track and 'setExpression(visible,true)' in track
 assert 'scale:-1 1' in preview
 assert 'setIdleBlinkEnabled(show && animate)' in controller
@@ -50,3 +50,8 @@ for name,curve in [('happy','C5,7 19,7 21,16'),('sad','C5,18 19,18 21,9')]:
     android=ET.parse(r/('app/src/main/res/drawable/ic_voice_eye_'+name+'.xml')).getroot().find('path').get(ns+'pathData')
     browser=ET.parse(r/('preview/assets/voice-eye-'+name+'.svg')).getroot()[0].get('d')
     assert android==browser and curve in browser
+
+for name in ('confused','wonder','fear'):
+    android=ET.parse(r/('app/src/main/res/drawable/ic_voice_eye_'+name+'.xml')).getroot().find('path').get(ns+'pathData')
+    browser=ET.parse(r/('preview/assets/voice-eye-'+name+'.svg')).getroot()[0].get('d')
+    assert android==browser

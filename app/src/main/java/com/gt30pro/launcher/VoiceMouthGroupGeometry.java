@@ -16,7 +16,8 @@ final class VoiceMouthGroupGeometry {
         return new VoiceMouthGroupGeometry(slot.left+(slot.width-w)/2f,slot.top,w,h,gap);
     }
     static VoiceMouthGroupGeometry calculate(VoiceReviewFaceGeometry slot,float viewportWidth,boolean full,VoiceMouthPose pose){
-        if(full || pose.aspect<=0f)return calculate(slot,viewportWidth,full,pose.width,pose.height);
+        if(!full && pose.aspect<0f)return idle(slot,viewportWidth);
+        if(full || pose.aspect==0f)return calculate(slot,viewportWidth,full,pose.width,pose.height);
         float gap=Math.max(0f,Math.min(viewportWidth*2.5f/70.66972f,Math.min(slot.width,slot.height)/2f));
         float availableW=Math.max(0f,slot.width-2*gap),availableH=Math.max(0f,slot.height-2*gap);
         float innerH=Math.min(availableH*pose.height,availableW/pose.aspect);
@@ -32,10 +33,10 @@ final class VoiceMouthGroupGeometry {
     /** Silent U-O-A-O-U yawn, all frames remain top-anchored. */
     static VoiceMouthGroupGeometry yawn(VoiceReviewFaceGeometry slot,float viewportWidth,float progress){return yawn(slot,viewportWidth,progress,false);}
     static VoiceMouthGroupGeometry yawn(VoiceReviewFaceGeometry slot,float viewportWidth,float progress,boolean fullRest){
-        float[] times={0f,.10f,.26f,.48f,.70f,.90f,1f};
+        float[] times={0f,.10f,.25f,.42f,.60f,.75f,.90f,1f};
         VoiceMouthGroupGeometry rest=fullRest?calculate(slot,viewportWidth,true,.68f,.32f):idle(slot,viewportWidth), u=calculate(slot,viewportWidth,false,VoiceMouthPose.forCharacter('u')),
-            o=calculate(slot,viewportWidth,false,VoiceMouthPose.forCharacter('o')), a=calculate(slot,viewportWidth,false,VoiceMouthPose.forCharacter('a'));
-        VoiceMouthGroupGeometry[] frames={rest,u,o,a,o,u,rest};
+            o=calculate(slot,viewportWidth,false,VoiceMouthPose.forCharacter('o')), wide=calculate(slot,viewportWidth,false,1f,1f);
+        VoiceMouthGroupGeometry[] frames={rest,u,o,wide,wide,o,u,rest};
         float p=Math.max(0f,Math.min(1f,progress));int i=0;
         while(i<times.length-2 && p>times[i+1])i++;
         float t=(p-times[i])/(times[i+1]-times[i]);

@@ -350,6 +350,9 @@
   .voice-review[data-expression="surprised"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-surprised.svg"); -webkit-mask-image:url("assets/voice-eye-surprised.svg"); }
   .voice-review[data-expression="love"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-love.svg"); -webkit-mask-image:url("assets/voice-eye-love.svg"); }
   .voice-review[data-expression="angry"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-angry.svg"); -webkit-mask-image:url("assets/voice-eye-angry.svg"); }
+  .voice-review[data-expression="confused"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-confused.svg"); -webkit-mask-image:url("assets/voice-eye-confused.svg"); }
+  .voice-review[data-expression="wonder"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-wonder.svg"); -webkit-mask-image:url("assets/voice-eye-wonder.svg"); }
+  .voice-review[data-expression="fear"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-fear.svg"); -webkit-mask-image:url("assets/voice-eye-fear.svg"); }
   .voice-review[data-expression="angry"] #voiceApprove .voice-review-save { scale:-1 1; }
   @media (prefers-reduced-motion: no-preference) {
     .voice-review.text-surface-open:not(.yawn-eyes) :is(.voice-review-save,.voice-review-cancel) { animation:voice-eye-blink 4.24s linear infinite; }
@@ -1462,8 +1465,11 @@
             <button type="button" data-mouth-pose="yawn">Menguap</button><button type="button" data-mouth-pose="talk">Bicara</button>
 <button type="button" data-mouth-pose="ma">MA</button><button type="button" data-mouth-pose="mi">MI</button><button type="button" data-mouth-pose="mu">MU</button><button type="button" data-mouth-pose="me">ME</button><button type="button" data-mouth-pose="mo">MO</button><button type="button" data-mouth-pose="na">NA</button><button type="button" data-mouth-pose="ni">NI</button><button type="button" data-mouth-pose="nu">NU</button><button type="button" data-mouth-pose="ne">NE</button><button type="button" data-mouth-pose="no">NO</button><button type="button" data-mouth-pose="stop">Tutup</button>
           </div>
+          <div class="mouth-sim-buttons" role="group" aria-label="Bentuk mulut acuan">
+            <button type="button" data-mouth-pose="shape-a">A</button><button type="button" data-mouth-pose="shape-o">O</button><button type="button" data-mouth-pose="shape-e">E</button><button type="button" data-mouth-pose="shape-l">L/N</button><button type="button" data-mouth-pose="shape-w">W/R</button><button type="button" data-mouth-pose="shape-t">T/S</button><button type="button" data-mouth-pose="shape-u">U/Q</button><button type="button" data-mouth-pose="shape-m">M/B/P</button><button type="button" data-mouth-pose="shape-f">F/V</button>
+          </div>
           <div class="mouth-sim-buttons" role="group" aria-label="Simulasi ekspresi">
-            <button type="button" data-face-expression="neutral">Netral</button><button type="button" data-face-expression="happy">Senang</button><button type="button" data-face-expression="sad">Sedih</button><button type="button" data-face-expression="surprised">Terkejut</button><button type="button" data-face-expression="love">Sayang</button><button type="button" data-face-expression="angry">Kesal</button>
+            <button type="button" data-face-expression="neutral">Netral</button><button type="button" data-face-expression="happy">Senang</button><button type="button" data-face-expression="sad">Sedih</button><button type="button" data-face-expression="surprised">Terkejut</button><button type="button" data-face-expression="love">Sayang</button><button type="button" data-face-expression="angry">Kesal</button><button type="button" data-face-expression="confused">Bingung</button><button type="button" data-face-expression="wonder">Heran</button><button type="button" data-face-expression="fear">Takut</button>
           </div><div class="mouth-sim-buttons"><label for="faceReplyExample">Contoh teks jawaban:</label><input id="faceReplyExample" maxlength="500" placeholder="Contoh: Saya senang membantu"><button type="button" id="simulateExpressionReply">Coba teks</button></div><p id="mouthSimulationStatus" role="status">Pilih gerakan atau ekspresi untuk melihatnya.</p>
         </details>
         <div class="phone-viewport" tabindex="0" aria-label="Area ponsel; geser mendatar jika tidak muat">

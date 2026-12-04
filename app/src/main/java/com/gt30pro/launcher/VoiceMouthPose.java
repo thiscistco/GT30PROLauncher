@@ -5,10 +5,10 @@ final class VoiceMouthPose {
     private VoiceMouthPose(float w,float h){this(w,h,0f);}
     private VoiceMouthPose(float w,float h,float aspect){width=w;height=h;this.aspect=aspect;}
     VoiceMouthPose partial(){return new VoiceMouthPose(width,height*.65f,aspect);}
-    static VoiceMouthPose rest(){return new VoiceMouthPose(.58f,.10f);}
+    static VoiceMouthPose rest(){return new VoiceMouthPose(.68f,.32f,-1f);}
     static VoiceMouthPose forCharacter(char value){
         switch(Character.toLowerCase(value)) {
-            case 'a': return new VoiceMouthPose(.70f,.85f);
+            case 'a': return new VoiceMouthPose(.70f,1f);
             // A circle in actual pixels, not equal fractions of differently-sized slots.
             case 'o': return new VoiceMouthPose(.34f,.80f,1f);
             case 'u': case 'q': return new VoiceMouthPose(.26f,.60f,.75f);

@@ -14,14 +14,15 @@ try{
    const sample=await p.evaluate(()=>{
     const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('.voice-mouth-inner');const anim=mouth.getAnimations().find(a=>a.constructor.name==='Animation');anim.pause();
     function at(t){anim.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner),panel:r(document.querySelector('#voiceTranscript')),screen:r(document.querySelector('.screen'))};}
-    return [at(0),at(180),at(468),at(864),at(1260),at(1620),at(1799)];
+    return [at(0),at(180),at(450),at(756),at(1080),at(1350),at(1620),at(1799)];
    });
    for(const g of sample){near(sample[0].outer.top,g.outer.top);near(sample[0].inner.top,g.inner.top);near(sample[0].outer.left+sample[0].outer.width/2,g.outer.left+g.outer.width/2);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);}
    near(sample[2].inner.width,sample[2].inner.height,.1); // O
    assert(sample[3].inner.width>sample[2].inner.width && sample[3].inner.height>sample[5].inner.height,'A opens wider after O and returns to U');
-   near(sample[2].outer.width,sample[4].outer.width);near(sample[2].outer.height,sample[4].outer.height);
-   near(sample[1].outer.width,sample[5].outer.width);near(sample[1].outer.height,sample[5].outer.height);
-   near(sample[0].outer.width,sample[6].outer.width);near(sample[0].outer.height,sample[6].outer.height);
+   near(sample[3].outer.width,sample[4].outer.width);near(sample[3].outer.height,sample[4].outer.height);
+   near(sample[2].outer.width,sample[5].outer.width);near(sample[2].outer.height,sample[5].outer.height);
+   near(sample[1].outer.width,sample[6].outer.width);near(sample[1].outer.height,sample[6].outer.height);
+   near(sample[0].outer.width,sample[7].outer.width);near(sample[0].outer.height,sample[7].outer.height);
    await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().find(a=>a.constructor.name==='Animation').finish());
    await p.waitForFunction(()=>document.querySelector('#voiceReview').classList.contains('yawn-eyes') && document.querySelector('#voiceCancel span').getAnimations().some(a=>a.constructor.name==='Animation'));
    const frames=await p.$eval('#voiceCancel span',e=>e.getAnimations().find(a=>a.constructor.name==='Animation').effect.getKeyframes().map(k=>k.transform));
@@ -41,18 +42,33 @@ try{
   assert(new Set(widths.map(x=>Math.round(x))).size>=3,'visemes need visibly distinct widths');
   for(const vowel of ['a','i','u','e','o']){near(dimensions['m'+vowel][0],dimensions['n'+vowel][0]);near(dimensions['m'+vowel][1],dimensions['n'+vowel][1]);}
   assert(dimensions.ma[1]>dimensions.mi[1]);assert(dimensions.mo[0]<dimensions.me[0]);
-  for(const expression of ['happy','sad','surprised','love','angry','neutral']){
+  let shapes={};
+  for(const shape of ['a','o','e','l','w','t','u','m','f']){
+   await p.click(`[data-mouth-pose="shape-${shape}"]`);
+   await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
+   shapes[shape]=await p.evaluate(()=>{let outer=document.querySelector('#voiceReviewMouth').getBoundingClientRect(),inner=document.querySelector('.voice-mouth-inner').getBoundingClientRect();return {width:outer.width,height:outer.height,iw:inner.width,ih:inner.height};});
+  }
+  near(shapes.o.iw,shapes.o.ih,.1);assert(shapes.u.iw<shapes.u.ih);assert(shapes.a.height>=shapes.m.height);
+  assert(shapes.e.width>shapes.o.width && shapes.f.width>shapes.o.width);
+  await p.click('[data-face-expression="neutral"]');
+  await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
+  const idle=await p.$eval('#voiceReviewMouth',e=>{let r=e.getBoundingClientRect();return [r.width,r.height]});near(idle[0],shapes.m.width);near(idle[1],shapes.m.height);
+  for(const expression of ['happy','sad','surprised','love','angry','confused','wonder','fear','neutral']){
    await p.click(`[data-face-expression="${expression}"]`);
    const state=await p.evaluate(()=>({face:document.querySelector('#voiceReview').dataset.expression,mouth:document.querySelector('#voiceReviewMouth').dataset.expression,mask:getComputedStyle(document.querySelector('#voiceCancel span')).maskImage,curve:getComputedStyle(document.querySelector('#voiceReviewMouth')).clipPath,innerCurve:getComputedStyle(document.querySelector('.voice-mouth-inner')).clipPath,mark:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').content,buttons:[...document.querySelectorAll('#voiceReview button')].map(e=>e.getAttribute('aria-label')),scales:[...document.querySelectorAll('#voiceReview button span')].map(e=>getComputedStyle(e).scale)}));
    assert.equal(state.face,expression);assert.equal(state.mouth,expression);
+   if(['confused','wonder','fear'].includes(expression)){
+    const motions=await p.$$eval('#voiceReview button span',eyes=>eyes.map(e=>e.getAnimations().filter(a=>a.constructor.name==='Animation').map(a=>({duration:a.effect.getTiming().duration,frames:a.effect.getKeyframes().length}))));
+    if(reduced)assert.deepEqual(motions,[[],[]]);else for(const animations of motions)assert(animations.some(a=>a.duration===1200 && a.frames===5),'expression moves both eyes');
+   }
    if(expression!=='neutral')assert(state.mask.includes('voice-eye-'+expression));
-   const expectedCurve=expression==='happy'||expression==='love'?'smile':expression==='sad'||expression==='angry'?'frown':null;
+   const expectedCurve=expression==='happy'||expression==='love'?'smile':['sad','angry','confused','fear'].includes(expression)?'frown':null;
    if(expectedCurve){assert(state.curve.includes('voice-mouth-'+expectedCurve));assert(state.innerCurve.includes('voice-mouth-'+expectedCurve));}else assert.equal(state.curve,'none');
    assert(['none','normal'].includes(state.mark),'no mark inside lips');
    assert.deepEqual(state.buttons,['Batalkan dan selesaikan suara','Setujui dan selesaikan suara']);
    assert.equal(state.scales[0],'none');if(expression==='angry')assert.equal(state.scales[1],'-1 1');else assert.equal(state.scales[1],'none');
   }
-  for(const [text,expected] of [['Saya senang membantu','happy'],['Turut berduka cita','sad'],['Wah kaget!','surprised'],['Kasih sayang','love'],['Saya kesal','angry'],['Tidak senang','neutral'],['Sedih dan senang','neutral'],['Keselamatan jalan','neutral']]){
+  for(const [text,expected] of [['Saya senang membantu','happy'],['Turut berduka cita','sad'],['Wah kaget!','surprised'],['Kasih sayang','love'],['Saya kesal','angry'],['Saya bingung','confused'],['Saya heran','wonder'],['Saya takut','fear'],['Tidak takut','neutral'],['Bingung dan takut','neutral'],['Tidak senang','neutral'],['Sedih dan senang','neutral'],['Keselamatan jalan','neutral']]){
    await p.$eval('#faceReplyExample',(e,value)=>{e.value=value},text);await p.click('#simulateExpressionReply');
    assert.equal(await p.$eval('#voiceReview',e=>e.dataset.expression),expected,text);
    assert.equal(await p.$eval('#voiceTranscript',e=>e.value),text,'example text not changed');
