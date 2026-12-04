@@ -18,6 +18,9 @@ final class VoiceReviewTrackView extends View {
     private android.animation.ValueAnimator mouthAnimator;
     private String spoken,greeting;
     private float inputLevel,inputPhase,inputPitch;
+    private float revealAnchorX,revealProgress=1f;
+    void setRevealAnchor(float value){revealAnchorX=value;invalidate();}
+    void setRevealProgress(float value){revealProgress=Math.max(0f,Math.min(1f,value));invalidate();}
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
     void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
     private void updateEyes(){
@@ -167,24 +170,14 @@ final class VoiceReviewTrackView extends View {
         float yx=px+yes.getLeft()+yes.getTranslationX()+yes.getWidth()/2f;
         float yy=py+yes.getTop()+yes.getTranslationY()+yes.getHeight()/2f;
         float density=getResources().getDisplayMetrics().density;
-        VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density);
+        float screenMargin=getWidth()*(2.5f/70.66972f);
+        VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density,getWidth(),screenMargin,revealAnchorX,revealProgress);
         VoiceMouthPlacement textMouth=currentTextMouth();
         // The expanded black text mouth sits behind the restored eye frame.
         if(textMouth!=null && textMouth.width>0f && textMouth.height>0f)drawFrame(canvas,textMouth,density,false);
         VoiceToggleDrawable.drawTrack(canvas,new RectF(r.left,r.top,r.right,r.bottom),density,dark,null,dark?0xFF22262B:0xFFD3D7DF);
         VoiceMouthPlacement placement=currentMouth();
         if(placement==null || placement.width<=0f || placement.height<=0f)return;
-        if(textMouth!=null && mouthProgress>0f){
-            // A narrow neck joins the raised face mouth to its black text body.
-            float eyeBottom=VoiceReviewFaceGeometry.eyeFrameBottom(panel.getTop()+panel.getTranslationY()+panel.getHeight(),panel.getPaddingBottom(),Math.min(3*density,no.getWidth()*.08f));
-            float neckTop=placement.top+placement.height;
-            if(eyeBottom>neckTop){
-                RectF neck=new RectF(placement.left,neckTop,placement.left+placement.width,eyeBottom);
-                VoiceToggleDrawable.drawTrack(canvas,neck,density,dark,null);
-                float inset=Math.min(placement.insetX,neck.width()/3f);
-                VoiceToggleDrawable.drawTrack(canvas,new RectF(neck.left+inset,neck.top,neck.right-inset,neck.bottom),density*.4f,dark,null,0xFF000000);
-            }
-        }
         drawFrame(canvas,placement,density,true);
     }
 }

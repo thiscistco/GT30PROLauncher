@@ -7,8 +7,8 @@
   if(!home || !fab || !panel || !box || !status || !screen) return;
   var mainScreen=screen, farmScreen=document.getElementById('farmPhoneScreen');
   var active=false, control=null, textAnimation=null, bodyAnimation=null, panelAnimation=null, liftAnimation=null, yesAnimation=null, noAnimation=null, frameAnimation=null, faceAnimation=null, recognition=null, listening=false, finalText='', partialText='', session=0, sharedOpen=false;
-  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), frame=document.getElementById('voiceReviewFrame'), face=document.getElementById('voiceReviewFace'), mouth=document.getElementById('voiceReviewMouth'), textMouth=document.getElementById('voiceReviewTextMouth'), neck=document.getElementById('voiceReviewNeck');
-  if(!frame || !face || !mouth || !textMouth || !neck)return;
+  var yes=document.getElementById('voiceApprove'), no=document.getElementById('voiceCancel'), frame=document.getElementById('voiceReviewFrame'), face=document.getElementById('voiceReviewFace'), mouth=document.getElementById('voiceReviewMouth'), textMouth=document.getElementById('voiceReviewTextMouth');
+  if(!frame || !face || !mouth || !textMouth)return;
   var outside=document.getElementById('voiceOutsideCancel');
   var liftY=0,stageY=0;
   var closedTransforms=['translate(0px, 0px)','translate(0px, 0px)'],closedFrame={},openFrame={};
@@ -151,16 +151,12 @@
         mouth.style.setProperty('--voice-yawn-'+i+'-height',g.height+'px');
       });
       textMouth.hidden=!hasText;
-      neck.hidden=!hasText;
       if(hasText){
         textMouth.style.left=m.bodyLeft+'px';textMouth.style.top=m.bodyTop+'px';textMouth.style.width=m.bodyWidth+'px';textMouth.style.height=m.bodyHeight+'px';
         textMouth.style.setProperty('--mouth-inset',m.lip+'px');
-        var groupBottom=m.baseTop+group.height;
-        neck.style.left=group.left+'px';neck.style.top=(groupBottom-m.bodyTop)+'px';neck.style.width=group.width+'px';neck.style.height=Math.max(0,m.bodyTop-groupBottom)+'px';
-        neck.style.setProperty('--mouth-inset',gap+'px');
       }
-      box.style.paddingTop=m.topPadding+'px';box.style.paddingBottom=m.bottomPadding+'px';
-      box.style.paddingLeft=m.sidePadding+'px';box.style.paddingRight=m.sidePadding+'px';
+      box.style.paddingTop=hasText?m.topPadding+'px':'0px';box.style.paddingBottom=hasText?m.bottomPadding+'px':'0px';
+      box.style.paddingLeft=hasText?m.sidePadding+'px':'0px';box.style.paddingRight=hasText?m.sidePadding+'px':'0px';
     }
     box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';syncIdle();
   }
@@ -171,53 +167,58 @@
     var desired=parseFloat(getComputedStyle(fab).width)||76,gap=4*desired/76;
     var margin=w*(2.5/70.66972),controlMargin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
     var size=Math.max(1,Math.min(desired,(textWidth-2*controlMargin-gap)/2));
+    var visualInset=Math.min(7,size*.18),frameInset=Math.min(3,size*.08),frameRound=Math.round(frameInset);
     [yes,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
     panel.style.padding=gap+'px';panel.style.flexDirection='row';
     var panelWidth=2*size+3*gap,panelHeight=size+2*gap;
-    var left=Math.max(0,Math.min(Math.max(0,w-panelWidth),x+anchorSize/2-(panelWidth-gap-size/2)));
-    var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),y+anchorSize/2-(gap+size/2)));
-    var visualInset=Math.min(7,size*.18),edgeInset=Math.max(0,controlMargin-visualInset);
-    left=start+edgeInset-gap;
+    // Keep the established 5 mm control inset and align the check with the
+    // voice button. The decorative frame spans the 2.5 mm side margins.
+    var edgeInset=Math.max(0,controlMargin-visualInset),outer=Math.max(0,edgeInset-gap);
+    var left=start+edgeInset-gap;
     var maxSpacing=Math.max(gap,textWidth-edgeInset-2*size-gap);
-    var spacing=Math.max(gap,Math.min(maxSpacing,x+anchorSize/2-(left+gap+size*1.5)));
+    var desiredSpacing=Math.round(x+anchorSize/2-(left+gap+size*1.5));
+    var spacing=Math.max(gap,Math.min(maxSpacing,desiredSpacing));
     panelWidth=2*size+spacing+2*gap;
-    var outer=Math.max(0,edgeInset-gap);
+    var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),Math.round(y+anchorSize/2-(gap+size/2))));
     var bottomMargin=Math.min(margin,Math.max(0,h-panelHeight)),bottomLimit=h-bottomMargin;
-    var lastTop=Math.max(0,bottomLimit-panelHeight-outer);
+    var lastTop=Math.max(0,Math.min(h-panelHeight,bottomLimit-panelHeight+gap+frameRound));
     top=h-(y+anchorSize)<=margin+anchorSize/2?lastTop:Math.min(top,lastTop);
     top=Math.min(lastTop,Math.max(outer,top));
     panel.style.gap=spacing+'px';panel.style.width=(panelWidth-2*gap)+'px';
     panel.style.left=left+'px';panel.style.top=top+'px';panel.style.right='auto';panel.style.bottom='auto';
-    var unit=screen.clientWidth/70.66972,frameInset=Math.min(3,size*.08),mouthGap=size*.08,mouthWidth=size*.46,mouthHeight=size*.24,mouthRise=2.5*unit;
+    var unit=screen.clientWidth/70.66972,mouthGap=size*.08,mouthWidth=size*.46,mouthHeight=size*.24,mouthRise=2.5*unit;
     var mouthReserve=mouthHeight+2*margin,lineHeight=parseFloat(getComputedStyle(box).lineHeight)||26, charsPerLine=Math.max(4,Math.floor((textWidth-2*controlMargin)/(lineHeight*.5))), lineCount=String(box.value||'').split('\n').reduce(function(n,line){return n+Math.max(1,Math.ceil(line.length/charsPerLine));},0),contentHeight=Math.max(120+mouthReserve,lineCount*lineHeight+5*margin+mouthReserve);
+    var hasText=!!String(box.value||'').trim();
     var above=top,below=Math.max(0,bottomLimit-top-panelHeight),down=above<contentHeight+outer && below>above;
-    var available=down?below:above,content=Math.min(contentHeight,Math.max(0,available-outer));
-    var layoutTextTop=down?Math.max(0,top-outer):Math.max(0,top-content-outer);
-    var layoutTextBottom=down?Math.min(bottomLimit,top+panelHeight+content+outer):Math.min(bottomLimit,top+panelHeight+outer);
     panel.dataset.direction=down?'down':'up';
     var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
     stageY=ay-(gap+size/2);
-    liftY=Math.min(0,layoutTextTop+(layoutTextBottom-top-panelHeight)-top);
-    if(liftAnimation && liftAnimation.effect)liftAnimation.effect.setKeyframes([{transform:'translateY('+stageY+'px)'},{transform:'translateY('+liftY+'px)'}]);
-    else if(panel.classList.contains('text-surface-open'))panel.style.transform='translateY('+liftY+'px)';
-    var eyeFrameBottom=top+liftY+gap+size-frameInset;
+    // The eye frame stays at the 2.5 mm margin. The black text mouth opens
+    // inward (above a bottom frame, below a top frame) instead of lifting it.
+    liftY=0;
+    if(liftAnimation && liftAnimation.effect)liftAnimation.effect.setKeyframes([{transform:'translateY('+stageY+'px)'},{transform:'translateY(0px)'}]);
+    else if(panel.classList.contains('text-surface-open'))panel.style.transform='translateY(0px)';
+    var eyeTop=top+gap+frameInset,eyeFrameBottom=top+gap+size-frameInset;
     var mouthBottom=eyeFrameBottom-mouthRise;
     var mouthTop=mouthBottom-mouthHeight;
-    // The black text mouth starts immediately below the restored eye frame.
-    // The small animated mouth remains 2.5 model mm above the eye-frame bottom.
-    var bodyLeft=start,bodyTop=eyeFrameBottom,bodyWidth=textWidth;
-    var bodyBottom=Math.max(layoutTextBottom,bodyTop+mouthHeight+margin);
-    bodyBottom=Math.max(bodyTop+1,Math.min(bottomLimit,bodyBottom));
+    var bodyLeft=start,bodyWidth=textWidth,bodyTop,bodyBottom;
+    if(down){bodyTop=eyeFrameBottom;bodyBottom=bodyTop+Math.min(contentHeight,Math.max(0,bottomLimit-eyeFrameBottom));}
+    else{bodyBottom=eyeTop;bodyTop=bodyBottom-Math.min(contentHeight,Math.max(0,eyeTop-margin));}
+    bodyTop=Math.max(margin,Math.min(bottomLimit,bodyTop));
+    bodyBottom=Math.max(bodyTop,Math.min(bottomLimit,bodyBottom));
     var bodyHeight=Math.max(1,bodyBottom-bodyTop);
     var textTop=bodyTop,textBottom=bodyBottom;
     var lip=Math.max(0,Math.min(margin,Math.min(bodyWidth,bodyHeight)/3));
     var sidePadding=lip+12,topPadding=lip+8,bottomPadding=lip+8;
     box.style.paddingLeft=sidePadding+'px';box.style.paddingRight=sidePadding+'px';
     box.style.paddingTop=topPadding+'px';box.style.paddingBottom=bottomPadding+'px';
-    box.style.transformOrigin='center bottom';box.dataset.side=down?'below':'above';
-    box.style.left=bodyLeft+'px';box.style.width=Math.max(1,bodyWidth)+'px';box.style.top=bodyTop+'px';box.style.height=bodyHeight+'px';box.style.right='auto';box.style.bottom='auto';
+    box.style.transformOrigin=down?'center top':'center bottom';box.dataset.side=down?'below':'above';
+    face.style.transformOrigin=box.style.transformOrigin;textMouth.style.transformOrigin=box.style.transformOrigin;
+    box.style.minHeight='0px';box.style.left=bodyLeft+'px';box.style.width=Math.max(1,bodyWidth)+'px';box.style.top=bodyTop+'px';box.style.height=bodyHeight+'px';box.style.right='auto';box.style.bottom='auto';
     closedFrame={left:(ax-size/2+frameInset)+'px',top:(gap+frameInset)+'px',width:(size-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
-    openFrame={left:(gap+frameInset)+'px',top:(gap+frameInset)+'px',width:(2*size+spacing-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
+    // The open decorative frame spans the 2.5 mm side margins independently
+    // of the eye controls; vertically it follows the restored eye row.
+    openFrame={left:(start-left)+'px',top:(gap+frameInset)+'px',width:textWidth+'px',height:(size-2*frameInset)+'px'};
     Object.assign(frame.style,openFrame);
     face.style.left=bodyLeft+'px';face.style.top=bodyTop+'px';face.style.width=Math.max(1,bodyWidth)+'px';face.style.height=bodyHeight+'px';
     var mouthCenter=left+gap+size/2+(size+spacing)/2;

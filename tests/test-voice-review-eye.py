@@ -30,7 +30,7 @@ assert 'face.animate(' in js and 'mouthGap=size*.08' in js and 'mouthRise=2.5*un
 assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in controller
 face=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewFaceGeometry.java').read_text()
 assert 'VoiceReviewFaceGeometry.eyeFrameBottom' in controller and 'static float mouthBottom' in face
-assert 'text.setBackground(null)' in controller and 'int bodyTop=eyeBottom' in controller
+assert 'text.setBackground(null)' in controller and 'bodyTop=eyeBottom' in controller
 assert 'voiceMouthInputPreview' not in preview and 'voiceMouthInputPreview' not in js
 
 assert 'voice-mouth-inner' in preview and 'VoiceToggleDrawable.drawTrack(canvas,outer' in track

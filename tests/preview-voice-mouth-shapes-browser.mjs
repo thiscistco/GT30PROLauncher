@@ -17,7 +17,7 @@ try {
     return {inner:r('#voiceReviewMouth .voice-mouth-inner'),outer:r('#voiceReviewMouth'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};
    },text);
    near(g.inner.width,g.inner.height,.12);assert(g.inner.width>0,'O visible');
-   assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);
+   assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.eye.bottom+1);
    near(g.inner.top-g.outer.top,g.inner.left-g.outer.left,.15);
   }
   await page.close();

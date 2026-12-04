@@ -40,7 +40,6 @@ final class VoiceController {
     private static final WeakHashMap<TextView,Boolean> transcripts=new WeakHashMap<>();
     private static final WeakHashMap<ImageButton,Runnable> movementCancels=new WeakHashMap<>();
     private static final WeakHashMap<View,Float> panelProgress=new WeakHashMap<>();
-    private static final WeakHashMap<View,Float> reviewLifts=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<VoiceReviewTrackView>> reviewTracks=new WeakHashMap<>();
     private static final WeakHashMap<View,Integer> panelGenerations=new WeakHashMap<>();
     private static final WeakHashMap<View,android.animation.ValueAnimator> panelAnimations=new WeakHashMap<>();
@@ -505,7 +504,7 @@ final class VoiceController {
         t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); t.setBackground(null);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         t.setVisibility(View.GONE); transcripts.put(t,Boolean.FALSE);
-        t.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,oright,ob) -> v.setPivotY(b-top));
+        t.addOnLayoutChangeListener((v,l,top,r,b,ol,ot,oright,ob) -> updateTextPivot(t));
         return t;
     }
     private static LinearLayout reviewPanel(BottomSwipeActivity a,int size,ImageButton anchor) {
@@ -589,6 +588,11 @@ final class VoiceController {
                     child.setTranslationY(0f);
                 }
                 if(no!=null)no.setTranslationZ(2f);
+                VoiceReviewTrackView progressTrack=reviewTrack(panel);
+                if(progressTrack!=null){
+                    progressTrack.setRevealAnchor(panel.getLeft()+ax);
+                    progressTrack.setRevealProgress(progress);
+                }
                 invalidateReviewTrack(panel);
             };
             if(!animate){apply.accept(show?1f:0f);finished.run();return;}
@@ -660,7 +664,7 @@ final class VoiceController {
             int measureWidth=Math.max(1,root.getWidth()-2*screenMargin-2*controlMargin);
             android.text.StaticLayout measured=android.text.StaticLayout.Builder.obtain(displayed,0,displayed.length(),text.getPaint(),measureWidth).build();
             int requestedContent=Math.max(Math.round(120*density+mouthReserve),measured.getHeight()+Math.round(5*screenMargin+mouthReserve));
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,requestedContent,visualInset,screenMargin,controlMargin);
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,requestedContent,visualInset,screenMargin,controlMargin,frameInset);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;
@@ -675,22 +679,24 @@ final class VoiceController {
                 pp.width=layout.panelWidth;pp.height=panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
             }
             int small=Math.round(12*density),vpad=Math.round(8*density);
-            float lift=Math.min(0f,layout.textTop+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)-layout.panelTop);
-            Float previousLift=reviewLifts.put(panel,lift);
-            if(previousLift!=null && Math.abs(previousLift-lift)>.5f && Boolean.TRUE.equals(reviewPanelStates.get(panel)) && !panelAnimations.containsKey(panel)) {
-                // Keep the restored eye frame attached to the black text mouth.
-                panel.animate().cancel();panel.setTranslationY(lift);
-            }
-            float panelBottom=layout.panelTop+lift+panelHeight;
+            float panelBottom=layout.panelTop+panelHeight;
             float nx=layout.panelLeft+gap+size/2f, yx=nx+size+layout.controlGap;
             float mouthRise=root.getWidth()*(2.5f/70.66972f);
+            int eyeTop=Math.round(panelBottom-panelHeight+gap+frameInset);
             int eyeBottom=Math.round(VoiceReviewFaceGeometry.eyeFrameBottom(panelBottom,gap,frameInset));
             VoiceReviewFaceGeometry base=VoiceReviewFaceGeometry.calculate(nx,yx,panelBottom,size,mouthRise,gap,frameInset);
             int bodyLeft=layout.textLeft;
-            int bodyTop=eyeBottom;
             int bodyRight=layout.textLeft+layout.textWidth;
-            int bodyBottom=Math.max(layout.textTop+layout.textHeight,Math.round(bodyTop+base.height+mouthRise));
-            bodyBottom=Math.max(bodyTop+1,Math.min(root.getHeight()-screenMargin,bodyBottom));
+            int bodyTop,bodyBottom;
+            if(layout.down) {
+                bodyTop=eyeBottom;
+                bodyBottom=bodyTop+Math.min(requestedContent,Math.max(0,root.getHeight()-screenMargin-eyeBottom));
+            } else {
+                bodyBottom=eyeTop;
+                bodyTop=bodyBottom-Math.min(requestedContent,Math.max(0,eyeTop-screenMargin));
+            }
+            bodyTop=Math.max(screenMargin,Math.min(root.getHeight()-screenMargin,bodyTop));
+            bodyBottom=Math.max(bodyTop,Math.min(root.getHeight()-screenMargin,bodyBottom));
             int bodyWidth=Math.max(1,bodyRight-bodyLeft),bodyHeight=Math.max(1,bodyBottom-bodyTop);
             VoiceReviewFaceGeometry bodyFace=base.expandTo(bodyLeft,bodyTop,bodyWidth,bodyHeight,1f);
             VoiceMouthGroupGeometry bodyGroup=VoiceMouthGroupGeometry.calculate(bodyFace,root.getWidth(),true,.68f,.32f);
@@ -760,19 +766,7 @@ final class VoiceController {
     private static void moveReviewWithText(TextView text,boolean open,boolean animate) {
         View panel=panelForText(text);if(panel==null)return;
         WeakReference<ImageButton> ref=reviewPanels.get(panel);ImageButton anchor=ref==null?null:ref.get();
-        panel.animate().cancel();float target=reviewStartY(panel,anchor);
-        if(open) {
-            Float lift=reviewLifts.get(panel);
-            if(lift!=null)target=lift;
-            else {
-                int[] parentLocation=new int[2];
-                if(!(text.getParent() instanceof View) || text.getParent()!=panel.getParent())return;
-                ((View)text.getParent()).getLocationOnScreen(parentLocation);
-                float textTop=parentLocation[1]+text.getTop(),baseTop=parentLocation[1]+panel.getTop();
-                float bottomGap=textTop+text.getHeight()-(baseTop+panel.getHeight());
-                target=Math.min(0f,textTop+bottomGap-baseTop);
-            }
-        }
+        panel.animate().cancel();float target=open?0f:reviewStartY(panel,anchor);
         if(!animate){panel.setTranslationY(target);invalidateReviewTrack(panel);return;}
         panel.animate().translationY(target).setUpdateListener(animation -> invalidateReviewTrack(panel)).setStartDelay(0).setDuration(open?320:220)
             .setInterpolator(open?new android.view.animation.PathInterpolator(.2f,0f,0f,1f):new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).start();
@@ -836,6 +830,11 @@ final class VoiceController {
             applyTranscriptColor(t);animateSharedTranscript(t,show);invalidateTextTrack(t);
         }
     }
+    private static void updateTextPivot(TextView text) {
+        View panel=panelForText(text);
+        boolean below=panel!=null && text.getTop()>panel.getTop()+panel.getHeight()/2;
+        if(below)text.setPivotY(0f);else text.setPivotY(text.getHeight());
+    }
     /** Panel rises from its bottom after the row opens; it closes before the row. */
     private static void animateSharedTranscript(TextView text,boolean show) {
         boolean previous=Boolean.TRUE.equals(transcripts.get(text));if(previous==show)return;
@@ -845,7 +844,7 @@ final class VoiceController {
         if(!show) {
             moveReviewWithText(text,false,animate);
             if(!animate || text.getVisibility()!=View.VISIBLE){text.setVisibility(View.GONE);text.setScaleY(1f);adjustDialogVoiceSlot(text);return;}
-            text.setPivotY(text.getHeight());
+            updateTextPivot(text);
             text.animate().scaleY(0f).setUpdateListener(animation -> invalidateTextTrack(text)).setStartDelay(0).setDuration(220)
                 .setInterpolator(new android.view.animation.PathInterpolator(1f,0f,.8f,1f)).withEndAction(() -> {
                     if(!Boolean.TRUE.equals(transcripts.get(text))){text.setVisibility(View.GONE);text.setScaleY(1f);adjustDialogVoiceSlot(text);}
@@ -853,11 +852,11 @@ final class VoiceController {
         }
         text.setVisibility(View.VISIBLE);adjustDialogVoiceSlot(text);
         boolean waitForPanel=(VoiceService.mode==VoiceCommands.COMBINED || outputOwner.get()!=null) && animate;
-        text.setPivotY(text.getHeight());text.setScaleY(waitForPanel?0f:1f);
+        updateTextPivot(text);text.setScaleY(waitForPanel?0f:1f);
     }
     private static void revealSharedTranscript(TextView text) {
         if(!Boolean.TRUE.equals(transcripts.get(text)) || text.getVisibility()!=View.VISIBLE)return;
-        text.setPivotY(text.getHeight());
+        updateTextPivot(text);
         boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
         moveReviewWithText(text,true,animate);
         if(!animate){text.setScaleY(1f);invalidateTextTrack(text);return;}

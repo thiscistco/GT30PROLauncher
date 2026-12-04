@@ -13,10 +13,10 @@ try{
    await p.evaluate(()=>{const e=document.querySelector('#voiceReviewMouth');for(const a of e.getAnimations())if(a.constructor.name==='CSSTransition')a.finish();});
    const sample=await p.evaluate(()=>{
     const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('#voiceReviewMouth .voice-mouth-inner');const anim=mouth.getAnimations().find(a=>a.constructor.name==='Animation');anim.pause();
-    function at(t){anim.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner),panel:r(document.querySelector('#voiceTranscript')),screen:r(document.querySelector('.screen'))};}
+    function at(t){anim.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner),panel:r(document.querySelector('#voiceTranscript')),eye:r(document.querySelector('#voiceReviewFrame')),screen:r(document.querySelector('.screen'))};}
     return [at(0),at(180),at(450),at(756),at(1080),at(1350),at(1620),at(1799)];
    });
-   for(const g of sample){near(sample[0].outer.top,g.outer.top);near(sample[0].inner.top,g.inner.top);near(sample[0].outer.left+sample[0].outer.width/2,g.outer.left+g.outer.width/2);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);}
+   for(const g of sample){near(sample[0].outer.top,g.outer.top);near(sample[0].inner.top,g.inner.top);near(sample[0].outer.left+sample[0].outer.width/2,g.outer.left+g.outer.width/2);assert(g.outer.bottom<=g.eye.bottom+1);}
    near(sample[2].inner.width,sample[2].inner.height,.1); // O
    assert(sample[3].inner.width>sample[2].inner.width && sample[3].inner.height>sample[5].inner.height,'A opens wider after O and returns to U');
    near(sample[3].outer.width,sample[4].outer.width);near(sample[3].outer.height,sample[4].outer.height);
@@ -36,7 +36,7 @@ try{
    await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
    const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('#voiceReviewMouth .voice-mouth-inner'),eye:r('#voiceReviewFrame'),eyeButton:r('#voiceCancel'),panel:r('#voiceTranscript'),screen:r('.screen')};});
    near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,Math.min(g.screen.width*2.5/70.66972,g.eyeButton.width*.24/3,g.outer.width/2,g.outer.height/2));
-   assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);widths.push(g.outer.width);dimensions[pose]=[g.outer.width,g.outer.height];
+   assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.eye.bottom+1);widths.push(g.outer.width);dimensions[pose]=[g.outer.width,g.outer.height];
    if(pose==='mo'){near(g.inner.width,g.inner.height,.1);assert(g.inner.width>1,'O is a visible circle');assert.equal(await p.$eval('#voiceReviewMouth .voice-mouth-inner',e=>getComputedStyle(e).borderRadius),'999px');}
   }
   assert(new Set(widths.map(x=>Math.round(x))).size>=3,'visemes need visibly distinct widths');

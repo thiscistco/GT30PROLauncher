@@ -10,7 +10,7 @@ try {
  let initial=await p.$eval('#voiceTranscript',e=>e.getBoundingClientRect().toJSON());
  await p.evaluate(()=>recognizers.at(-1).result('buka kalender '+'rapat sekolah '.repeat(250)));
  let grow=await p.evaluate(()=>{let box=document.querySelector('#voiceTranscript'),mouth=document.querySelector('#voiceReviewMouth'),screen=document.querySelector('.screen');return {box:box.getBoundingClientRect().toJSON(),mouth:mouth.getBoundingClientRect().toJSON(),screen:screen.getBoundingClientRect().toJSON(),height:box.clientHeight,scrollHeight:box.scrollHeight,overflow:getComputedStyle(box).overflowY};});
- assert(grow.box.height>initial.height && grow.box.top<initial.top);assert(grow.box.top>=grow.screen.top-1 && grow.box.bottom<=grow.screen.bottom+1);assert(grow.mouth.bottom<=grow.box.bottom+1);assert(grow.scrollHeight>grow.height && grow.overflow==='auto');
+ assert(grow.box.height>initial.height && grow.box.top<initial.top);assert(grow.box.top>=grow.screen.top-1 && grow.box.bottom<=grow.screen.bottom+1);assert(grow.mouth.bottom<=grow.screen.bottom+1);assert(grow.scrollHeight>grow.height && grow.overflow==='auto');
  await p.evaluate(()=>document.querySelector('#voiceCancel').click());await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
  await p.evaluate(()=>recognizers.at(-1).result('buka kalender'));
  assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'buka kalender');

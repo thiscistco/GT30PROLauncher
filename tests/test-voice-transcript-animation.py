@@ -20,7 +20,9 @@ assert '#voiceCancel { position:relative; z-index:2; }' in preview
 # Text and the full control row move together; spoken text replaces an empty label.
 assert 'moveReviewWithText(text,true,animate)' in s
 assert 'moveReviewWithText(text,false,animate)' in s
-assert 'target=Math.min(0f,textTop+bottomGap-baseTop)' in s
+assert 'float target=open?0f:reviewStartY(panel,anchor)' in s
+assert 'reviewLifts' not in s
+assert 'setRevealAnchor' in s and 'setRevealProgress' in s
 assert 't.setText(output?outputText:transcript)' in s and 'Berikan Perintah' not in s
 assert 'attachTranscript(a,slot,button)' in s and 'adjustDialogVoiceSlot(text)' in s
 assert "box.placeholder=''" in js and 'Berikan Perintah' not in js
@@ -34,5 +36,5 @@ assert 'id="voiceReviewFrame"' in preview and 'frame.animate([frameFrom,frameTo]
 
 assert 'panel.setTranslationY(reviewStartY(panel,anchor))' in s
 assert 'child.setTranslationY(0f)' in s
-assert 'float target=reviewStartY(panel,anchor)' in s
+assert 'float target=open?0f:reviewStartY(panel,anchor)' in s
 assert "stageY=ay-(gap+size/2)" in js

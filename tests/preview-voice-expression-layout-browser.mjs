@@ -17,7 +17,7 @@ try {
   await p.click('[data-face-expression="happy"]');
   const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('#voiceReviewMouth .voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen'),colors:[...document.querySelectorAll('#voiceReview button')].map(e=>getComputedStyle(e).color),curve:getComputedStyle(document.querySelector('#voiceReviewMouth')).clipPath};});
   const lipGap=g.inner.left-g.outer.left;assert(lipGap>0 && lipGap<=g.screen.width*2.5/70.66972+1,'compact lip keeps a bounded frame gap');assert(Math.abs(lipGap-(g.inner.top-g.outer.top))<1,'uniform lip gap');
-  assert(g.outer.width<=g.eye.width+1 && g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);
+  assert(g.outer.width<=g.eye.width+1 && g.outer.bottom<=g.eye.bottom+1);
   assert.notEqual(g.colors[0],g.colors[1]);assert(g.curve.includes('voice-mouth-smile'));
   // Measure the actual clip silhouette, not just the element's unchanged CSS box:
   // the black switch must remain a broad filled frame rather than a thin line.

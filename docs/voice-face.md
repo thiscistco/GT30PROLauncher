@@ -3,18 +3,24 @@
 Tombol silang merah dan centang hijau tetap menjadi mata di dalam bingkai mata
 yang tingginya dipulihkan seperti semula. Mulut kecil berada di bagian bawah
 bingkai mata: sisi bawah bingkai mulut tepat 2,5 mm model di atas sisi bawah
-bingkai mata. Di bawahnya, bingkai hitam mulut melebar menjadi tempat teks;
-bibir dan lubang hitamnya tetap mengikuti tema. Untuk sementara tombol suara
-hanya menjalankan **voice command**. Voice typing akan dibuat sebagai aplikasi
-keyboard di Super App; aplikasi keyboard, penyuntingan manual di mulut, dan
-chatbot tidak tersedia di launcher ini.
+bingkai mata. Bingkai mata dekoratif berjarak 2,5 mm model dari sisi kiri dan
+kanan layar; saat tombol suara berada dekat tepi bawah, sisi bawah bingkai mata
+juga berjarak 2,5 mm model dari layar bawah. Pada sisi dalam bingkai mata,
+bingkai hitam mulut melebar menjadi tempat teks; bibir dan lubang hitamnya
+tetap mengikuti tema. Untuk sementara tombol suara hanya menjalankan **voice
+command**. Voice typing akan dibuat sebagai aplikasi keyboard di Super App;
+aplikasi keyboard, penyuntingan manual di mulut, dan chatbot tidak tersedia di
+launcher ini.
 
 Hasil pengenalan perintah dan jawaban tampil di dalam bingkai hitam mulut,
 bukan di panel berbingkai terpisah. Bingkai panel teks dihapus; teks tetap
 hanya baca dan berada di dalam lubang hitam mulut. Mulut kecil tetap menampilkan
-gerakan dan ekspresi, sementara bingkai hitam di bawahnya menampung teks. Input
-dibatasi 1.500 karakter dan dapat digulir; tidak ada editor teks manual. Hasil final diproses otomatis setelah 5 detik tanpa
-pembatalan. Centang atau ucapan terpisah “setuju” mempercepat persetujuan,
+gerakan dan ekspresi, sementara bingkai hitam pada sisi dalam bingkai mata
+menampung teks. Bingkai mata tidak bergeser ketika teks muncul: mulut hitam
+membuka ke atas bila bingkai mata berada di tepi bawah, dan ke bawah bila
+bingkai mata berada di tepi atas. Input dibatasi 1.500 karakter dan dapat
+digulir; tidak ada editor teks manual. Hasil final diproses otomatis setelah 5
+detik tanpa pembatalan. Centang atau ucapan terpisah “setuju” mempercepat persetujuan,
 sedangkan “batal” atau tombol merah membatalkan. Jika pengenalan masih parsial
 atau fokus tidak valid, perintah tidak dijalankan. Ucapan yang tidak cocok
 dengan perintah ditolak dengan pesan, bukan dialihkan ke mode lain.

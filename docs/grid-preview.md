@@ -32,16 +32,17 @@ preview. Sebagai perkiraan, search diberi jarak `9.3 / 70.66972` kali lebar
 viewport dari atas konten WebView. Ini bukan jaminan jarak dari kamera atau
 tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.
 
-Panel teks suara berjarak 2,5 mm model grid dari sisi kiri dan kanan viewport.
-Jika tombol suara berada dekat tepi bawah, jarak bingkai ke bawah viewport juga
-2,5 mm model; pada tepi lain panel tetap mengikuti tombol. Centang sejajar
-mendatar dengan tombol suara selama ruang tersedia; di tepi kiri, ia bergeser
-masuk secukupnya agar silang dan centang tidak bertumpuk. Di dialog,
-viewport yang tersedia adalah area dialog, bukan seluruh layar. Keyboard,
-inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
-Bidang tombol silang berjarak 5 mm model dari sisi kiri bingkai; kedua bidang
-berjarak 5 mm dari tepi atas saat panel terbuka. Jarak centang ke sisi kanan
-menyesuaikan posisi tombol suara.
+Bingkai mata dekoratif berjarak 2,5 mm model grid dari sisi kiri dan kanan
+viewport. Jika tombol suara berada dekat tepi bawah, jarak sisi bawah bingkai
+mata ke viewport juga 2,5 mm model; pada tepi lain bingkai tetap mengikuti
+tombol. Panel teks suara memakai jarak 2,5 mm model dari sisi kiri dan kanan.
+Centang sejajar mendatar dengan tombol suara selama ruang tersedia; di tepi
+kiri, ia bergeser masuk secukupnya agar silang dan centang tidak bertumpuk. Di
+dialog, viewport yang tersedia adalah area dialog, bukan seluruh layar.
+Keyboard, inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji
+perangkat. Bidang tombol silang berjarak 5 mm model dari sisi kiri bingkai;
+kedua bidang berjarak 5 mm dari tepi atas saat panel terbuka. Jarak centang ke
+sisi kanan menyesuaikan posisi tombol suara.
 Tombol suara memakai bingkai bulat bergaya switch Super App / App Drawer sebagai hiasan,
 sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
@@ -54,10 +55,13 @@ dalam mulut ada bingkai switch kecil hitam sebagai pengganti garis merah. Mata y
 kedipan berhenti saat panel ditutup dan mengikuti pengaturan pengurangan animasi.
 Bingkai mulut ikut muncul bersama teks dan mengikuti tema. Untuk sementara
 tombol suara hanya menjalankan voice command; tidak ada editor manual, voice
-typing, atau chatbot. Bingkai panel teks dihapus; teks perintah dan jawaban
-tampil di dalam bingkai hitam mulut di bawah bingkai mata. Bingkai hitam ini
-bertambah tinggi mengikuti panjang teks, sedangkan mulut kecil tetap berada di
-dalam bingkai mata. Pada ruang sangat sempit tinggi bingkai hitam dapat terbatas. Perintah suara tetap netral.
+typing, atau chatbot. Bingkai panel teks dihapus; teks perintah dan jawaban tampil di dalam bingkai
+hitam mulut pada sisi dalam bingkai mata: di atasnya saat bingkai mata berada
+di tepi bawah, dan di bawahnya saat bingkai mata berada di tepi atas. Bingkai
+mata tidak diangkat ketika teks muncul. Bingkai hitam bertambah tinggi mengikuti
+panjang teks, sedangkan mulut kecil tetap berada di dalam bingkai mata. Pada
+ruang sangat sempit tinggi bingkai hitam dapat terbatas. Perintah suara tetap
+netral.
 Rendering perlu diuji pada perangkat; simulasi preview bukan aplikasi Android.
 
 Mulut menguap saat diam dan bergerak berdasarkan perkiraan karakter dan callback
