@@ -10,7 +10,7 @@ try {
   Object.defineProperty(window,'speechSynthesis',{value:window.fakeSynth});
  });
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');await p.evaluate(()=>{localStorage.removeItem('gt30-voice-output');document.querySelector('#appVoiceFab').click()});
- assert(await p.$eval('#settingsVoiceOutput',e=>e.checked));assert.equal(await p.evaluate(()=>fakeSynth.utterance.text),'pripun ndoro');assert.equal(await p.evaluate(()=>recognizers.length),0,'recognition must wait for greeting');
+ assert(await p.$eval('#settingsVoiceOutput',e=>e.checked));assert.equal(await p.evaluate(()=>fakeSynth.utterance.text),'Halo bos, ada siap mengobrol');assert.equal(await p.evaluate(()=>recognizers.length),0,'recognition must wait for greeting');
  await p.evaluate(()=>fakeSynth.utterance.onstart());assert(await p.$eval('#voiceReviewMouth',e=>e.classList.contains('is-speaking')));
  await p.evaluate(()=>fakeSynth.utterance.onboundary({charIndex:3}));await new Promise(r=>setTimeout(r,150));assert(await p.$eval('#voiceReviewMouth',e=>!!e.style.width && !!e.style.getPropertyValue('--mouth-inset')));
  await p.evaluate(()=>fakeSynth.utterance.onend());assert.equal(await p.evaluate(()=>recognizers.length),1);assert(!(await p.$eval('#voiceReviewMouth',e=>e.classList.contains('is-speaking'))));

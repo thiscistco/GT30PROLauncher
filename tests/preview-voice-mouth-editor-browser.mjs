@@ -30,12 +30,12 @@ try {
   await p.evaluateOnNewDocument(()=>{window.mics=[];window.SpeechRecognition=class {constructor(){mics.push(this)} start(){} abort(){this.aborted=true} result(t){this.onresult({resultIndex:0,results:[Object.assign([{transcript:t}],{isFinal:true})]});}};});
   await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   await p.evaluate(()=>mics[0].result('ketik awal'));await p.focus('#voiceTranscript');
-  assert(await p.evaluate(()=>mics[0].aborted));assert.equal(await p.$eval('#voiceMouthEditor',e=>e.value),'ketik awal');
+  assert(await p.evaluate(()=>mics[0].aborted));assert.equal(await p.$eval('#voiceMouthEditor',e=>e.value),'awal');
   await p.keyboard.type(' akhir');await p.evaluate(()=>mics[0].result('hasil terlambat'));
-  assert.equal(await p.$eval('#voiceMouthEditor',e=>e.value),'ketik awal akhir');
-  assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'ketik awal akhir');
+  assert.equal(await p.$eval('#voiceMouthEditor',e=>e.value),'awal akhir');
+  assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'awal akhir');
   await p.evaluate(()=>document.querySelector('#voiceApprove').click());
-  assert.match(await p.$eval('#voicePreviewStatus',e=>e.textContent),/disetujui/);await p.close();
+  assert.match(await p.$eval('#voicePreviewStatus',e=>e.textContent),/Chat lokal belum tersedia/);await p.close();
  }
  // A focused destination keeps the original selection and requires explicit approval.
  {

@@ -4,8 +4,10 @@ Panel teks adalah kepala; tombol silang merah dan centang hijau tetap mata dan
 bingkai switch di bawahnya adalah mulut. Ketuk panel untuk mengetik atau
 menyunting dalam switch hitam. Teks dikte tampil di switch hitam yang sama; ketuk panel untuk mengeditnya. Pengenalan dan salam dihentikan saat penyuntingan;
 hasil pengenalan parsial yang terlihat menjadi teks yang bisa diperiksa. Input
-dibatasi 1.500 karakter, dapat digulir dan tidak menjalankan tindakan hingga
-centang. Jika kolom asal berubah/hilang atau tidak aman (misalnya kata sandi),
+dibatasi 1.500 karakter dan dapat digulir. Hasil pengenalan final diproses
+otomatis setelah 5 detik hening; centang atau ucapan terpisah “setuju” mempercepat,
+“batal” atau tombol merah membatalkan. Saat menyunting manual, centang tetap
+diperlukan. Jika pengenalan masih parsial atau fokus tidak valid, tidak diproses. Jika kolom asal berubah/hilang atau tidak aman (misalnya kata sandi),
 dikte tidak dialihkan ke kolom lain. Tombol merah membatalkan. Teks, sesi chat,
 dan pertanyaan tidak disimpan atau dicetak ke log oleh fitur ini. Ketukan di
 luar panel teks dan kedua tombol mata membatalkan seluruh sesi seperti mata
@@ -23,7 +25,9 @@ Aksi aksesibilitas “Batalkan input teks” dan tombol Escape juga tersedia saa
 menyunting. Jawaban yang hanya sedang ditampilkan tidak dibatalkan oleh gestur
 ini.
 
-Mulut memanjang sesuai teks dikte, input, dan jawaban chat, dibatasi selebar
+Semua teks pengenalan, input, dan jawaban berada di dalam bingkai hitam mulut.
+Panel bertambah tinggi ke atas saat teks bertambah; teks yang melampaui viewport
+dapat digulir. Mulut memanjang sesuai teks dikte, input, dan jawaban chat, dibatasi selebar
 bingkai mata serta 5 mm model dari dasar panel teks. Pada layar kecil atau saat
 keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
 jaminan. Teks masukan dan kursor berwarna putih tebal; jawaban berwarna merah tebal sesuai tema. Warna merah mengikuti mata dan dapat berkontras rendah pada sebagian latar. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
@@ -45,14 +49,13 @@ Saat berbicara bentuk suku kata menggantikan lengkung ekspresi, lalu ekspresi
 kembali setelah suara selesai. Rentang callback TTS digunakan jika tersedia,
 dengan tempo perkiraan sebagai fallback; ini **bukan lip-sync fonem sempurna**. Animasi mengikuti pengurangan gerakan Android/browser.
 
-Output suara dapat dimatikan di Setelan; default aktif. Salam “pripun ndoro”
-dimulai setelah panel terbuka, dan pengenalan baru dimulai setelah salam selesai
+Output suara dapat dimatikan di Setelan; default aktif. Salam “Halo bos, siap menjalankan perintah” untuk mode perintah, “Halo hos, siap mengetik” untuk mode dikte atau kolom terfokus, dan “Halo bos, ada siap mengobrol” untuk chat/campuran tanpa kolom terfokus dimulai setelah panel terbuka, dan pengenalan baru dimulai setelah salam selesai
 atau fallback/timeout. Suara yang dipilih harus dilaporkan sebagai Indonesia,
 offline, dan terpasang oleh mesin TTS. Mesin TTS adalah komponen Android yang
 harus dipercaya; jika suara tidak tersedia, salam dilewati. Label salam tidak ditampilkan di panel, tetapi suara salam tetap ada jika tersedia. Output dihentikan saat layar tak aktif/terkunci;
 ringkasan kalender dan jawaban chat tetap berupa teks saat output dimatikan.
 
-Di halaman Chat lokal pilih “Tulis di panel” atau “Input suara”. Untuk mengetik, ketuk panel lalu tekan centang; untuk suara, ucapkan pertanyaan lalu tekan centang. Pengenalan berhenti sebelum pertanyaan dikirim ke model. Jawaban chat lokal mengisi panel wajah yang sudah ada di halaman chat dan dapat
+Di halaman Chat lokal pilih “Tulis di panel” atau “Input suara”. Untuk mengetik, ketuk panel lalu tekan centang; untuk suara, ucapkan pertanyaan lalu tekan centang, ucapkan setuju, atau tunggu 5 detik; ucapkan batal untuk membatalkan. Pengenalan berhenti sebelum pertanyaan dikirim ke model. Jawaban chat lokal mengisi panel wajah yang sudah ada di halaman chat dan dapat
 ditutup dengan salah satu mata; menutup saat generasi berjalan membatalkannya.
 Ketuk panel jawaban untuk mengetik pertanyaan berikutnya dalam mulut. Ucapan
 dihentikan dan generasi yang masih berjalan dibatalkan; centang mengirim
@@ -98,3 +101,9 @@ Browser SpeechRecognition tidak menyediakan buffer audio; preview tidak menebak
 nada saat mendengar. Gunakan **Simulasi gerakan mulut → Nada masuk** dan penggeser
 nada untuk melihat simulasi tanpa mikrofon. Dukungan buffer, pitch, privasi dan
 performa harus diverifikasi pada penyedia suara dan perangkat Android nyata.
+
+Ucapan tanpa kata pemicu dialihkan ke chat lokal bila tidak ada kolom dikte
+yang terfokus; kata pemicu dikte tidak dimasukkan ke teks. Periksa hasil sebelum
+5 detik: kesalahan pengenalan dapat menyebabkan perintah yang tidak dimaksud
+dijalankan. Preview hanya menyimulasikan chat, sedangkan pengenalan browser atau
+Android dapat menggunakan layanan jaringan; audio tidak otomatis offline.

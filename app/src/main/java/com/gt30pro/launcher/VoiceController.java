@@ -704,6 +704,7 @@ final class VoiceController {
         mouthPreview.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         mouthPreview.setIncludeFontPadding(false);mouthPreview.setGravity(android.view.Gravity.TOP|android.view.Gravity.START);
         mouthPreview.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);mouthPreview.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
+        mouthPreview.setMovementMethod(new android.text.method.ScrollingMovementMethod());mouthPreview.setVerticalScrollBarEnabled(true);
         mouthPreview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);mouthPreview.setVisibility(View.GONE);clipMouthText(mouthPreview);
         root.addView(mouthPreview,new FrameLayout.LayoutParams(0,0));mouthPreviews.put(text,new WeakReference<>(mouthPreview));
         EditText editor=new EditText(new android.view.ContextThemeWrapper(a,u.dark?R.style.VoiceMouthEditorDarkTheme:R.style.VoiceMouthEditorTheme));editor.setTag("voice_mouth_editor");applyMouthInputColor(editor,u.dark);clipMouthText(editor);
@@ -792,7 +793,11 @@ final class VoiceController {
                 android.graphics.Rect visible=new android.graphics.Rect();root.getWindowVisibleDisplayFrame(visible);
                 usableHeight=VoiceReviewViewport.height(usableHeight,rp[1],visible.bottom);
             }
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density+mouthReserve),visualInset,screenMargin,controlMargin);
+            String displayed=manualEditing && manualSurface.get()==text?editor.getText().toString():text.getText().toString();
+            int measureWidth=Math.max(1,root.getWidth()-2*screenMargin-2*controlMargin);
+            android.text.StaticLayout measured=android.text.StaticLayout.Builder.obtain(displayed,0,displayed.length(),mouthPreview.getPaint(),measureWidth).build();
+            int requestedContent=Math.max(Math.round(120*density+mouthReserve),measured.getHeight()+Math.round(5*screenMargin+mouthReserve));
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,requestedContent,visualInset,screenMargin,controlMargin);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;
@@ -1027,12 +1032,13 @@ final class VoiceController {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible || output);
             t.setText(output?outputText:transcript);
             View panel=panelForText(t);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
-            boolean inputInMouth=show && !output && mouthTyping && !transcript.isEmpty() && !(manualEditing && manualSurface.get()==t);
-            WeakReference<TextView> pr=mouthPreviews.get(t);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setText(inputInMouth?transcript:"");
+            String shown=output?outputText:transcript;
+            boolean inputInMouth=show && shown!=null && !shown.isEmpty() && !(manualEditing && manualSurface.get()==t);
+            WeakReference<TextView> pr=mouthPreviews.get(t);TextView preview=pr==null?null:pr.get();if(preview!=null){preview.setText(inputInMouth?shown:"");preview.setTextColor(output || transcriptReply?VoiceFaceColors.reply(new AppUi(t.getContext(),true).dark):VoiceFaceColors.inputText());}
             if(track!=null){
                 track.setInputPreview(inputInMouth);
                 track.setExpression(show && output?VoiceExpression.fromReply(outputText):VoiceExpression.Kind.NEUTRAL);
-                track.setMouthText(show && (mouthTyping || (output && outputGrowth))?(output?outputText:transcript):"");
+                track.setMouthText(show?shown:"");
             }
             applyTranscriptColor(t);animateSharedTranscript(t,show);invalidateTextTrack(t);
         }

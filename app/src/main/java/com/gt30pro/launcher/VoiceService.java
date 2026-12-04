@@ -35,7 +35,24 @@ public final class VoiceService extends Service {
     private final Runnable finishTimeout=this::reviewTimeout;
     private final VoiceReviewBuffer review=new VoiceReviewBuffer();
     private VoiceTriggerReview triggerReview;
-    private boolean reviewPaused, reviewApproving;
+    private boolean reviewPaused, reviewApproving, manualApproval;
+    private String pendingOpenChat;
+    private static final long AUTO_APPROVE_MS=5000;
+    private final Runnable autoApprove=() -> {
+        if(mode!=VoiceCommands.COMBINED || reviewApproving || VoiceController.manualEditing() || review.hasPartial() || review.finalText().trim().isEmpty())return;
+        if(!VoiceController.reviewValid(this)){stopSelf();return;}
+        onStartCommand(new Intent().setAction(ACTION_APPROVE),0,0);
+    };
+    private void scheduleAutoApproval(){
+        handler.removeCallbacks(autoApprove);
+        if(mode==VoiceCommands.COMBINED && !reviewApproving && !VoiceController.manualEditing() && !review.hasPartial() && !review.finalText().trim().isEmpty()){
+            toastReview("Otomatis dalam 5 detik. Ucapkan setuju atau batal, atau tekan tombol.");handler.postDelayed(autoApprove,AUTO_APPROVE_MS);
+        }
+    }
+    private static int approvalWord(String value){
+        String s=value==null?"":value.trim().toLowerCase(new java.util.Locale("id","ID")).replaceAll("[.!?,]+$","").trim();
+        return s.equals("setuju")?1:s.equals("batal")?-1:0;
+    }
     private long lastRmsAt;
     private boolean listeningNow, finishing;
     private String pendingLocalChat;
@@ -97,10 +114,10 @@ public final class VoiceService extends Service {
                 .addAction(new Notification.Action.Builder(null,"Hentikan",stopIntent()).build()).build();
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
-        if (intent==null || ACTION_STOP.equals(intent.getAction())) { pendingLocalChat=null;stopPitch();VoiceController.userSpeaking(false);generation++;stopSelf(); return START_NOT_STICKY; }
+        if (intent==null || ACTION_STOP.equals(intent.getAction())) { handler.removeCallbacks(autoApprove);pendingLocalChat=null;pendingOpenChat=null;stopPitch();VoiceController.userSpeaking(false);generation++;stopSelf(); return START_NOT_STICKY; }
         if(ACTION_EDIT.equals(intent.getAction()) || ACTION_DISCARD_INPUT.equals(intent.getAction())) {
             if(mode!=VoiceCommands.COMBINED || !VoiceController.reviewValid(this)){stopSelf();return START_NOT_STICKY;}
-            reviewPaused=true;reviewApproving=false;generation++;handler.removeCallbacksAndMessages(null);replies.cancel();
+            reviewPaused=true;reviewApproving=false;manualApproval=false;handler.removeCallbacks(autoApprove);generation++;handler.removeCallbacksAndMessages(null);replies.cancel();
             // Manual approval supplies a fresh buffer; no earlier recognized command may survive cancellation.
             review.clear();if(triggerReview!=null){triggerReview.close();triggerReview=new VoiceTriggerReview(VoiceTriggerPreferences.session(this));}
             stopPitch();VoiceController.userSpeaking(false);VoiceController.endMouthSpeech();VoiceController.resetWave();listeningNow=false;
@@ -110,8 +127,10 @@ public final class VoiceService extends Service {
         if (ACTION_FINISH.equals(intent.getAction()) || ACTION_APPROVE.equals(intent.getAction())) {
             if(mode!=VoiceCommands.COMBINED) { stopSelf(); return START_NOT_STICKY; }
             if(ACTION_APPROVE.equals(intent.getAction())) {
+                handler.removeCallbacks(autoApprove);
                 if(reviewApproving) return START_NOT_STICKY;
-                if(VoiceController.manualEditing()) {
+                manualApproval=VoiceController.manualEditing();
+                if(manualApproval) {
                     String edited=VoiceController.manualText(this);
                     if(edited==null){toastReview("Teks atau panel tidak lagi aktif. Coba lagi.");stopSelf();return START_NOT_STICKY;}
                     review.replaceManual(edited);
@@ -126,7 +145,7 @@ public final class VoiceService extends Service {
             if (listeningNow && recognizer!=null) {
                 try { recognizer.stopListening(); handler.postDelayed(finishTimeout,3000); }
                 catch(RuntimeException ex) { reviewTimeout(); }
-            } else if(reviewApproving) approveReview();
+            } else if(reviewApproving) approveReview();else scheduleAutoApproval();
             return START_NOT_STICKY;
         }
         if (!ACTION_START.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
@@ -135,7 +154,7 @@ public final class VoiceService extends Service {
         // A queued foreground-service start must not turn on the microphone if
         // the review activity lost focus or the initiating hold was released.
         if(requested==VoiceCommands.COMBINED && !VoiceController.reviewValid(this)) { stopSelf(); return START_NOT_STICKY; }
-        pendingLocalChat=null;VoiceController.clearTranscript(); review.clear(); reviewPaused=false; reviewApproving=false; mode=requested; finishing=false;
+        pendingLocalChat=null;pendingOpenChat=null;VoiceController.clearTranscript(); review.clear(); reviewPaused=false; reviewApproving=false; manualApproval=false; mode=requested; finishing=false;
         if(triggerReview!=null) triggerReview.close();
         triggerReview=requested==VoiceCommands.COMBINED && !VoiceController.localChatVoiceReview(this) && VoiceTriggerPreferences.get(this).getBoolean(VoiceTriggerPreferences.ENABLED,false)
                 ? new VoiceTriggerReview(VoiceTriggerPreferences.session(this)) : null;
@@ -145,14 +164,14 @@ public final class VoiceService extends Service {
         } catch (RuntimeException e) { fail("Mikrofon tidak dapat dimulai. Buka launcher dan periksa izin."); return START_NOT_STICKY; }
         VoiceController.refreshButtons();
         failures=0;
-        if(requested==VoiceCommands.COMBINED && VoiceOutputPreferences.enabled(this)) {
+        if(VoiceOutputPreferences.enabled(this)) {
             final int greetingSession=++generation;
             handler.postDelayed(() -> {
-                if(greetingSession!=generation || mode!=VoiceCommands.COMBINED || reviewPaused)return;
-                final String greeting="pripun ndoro";
+                if(greetingSession!=generation || mode!=requested || reviewPaused)return;
+                final String greeting=requested==VoiceCommands.COMMAND?"Halo bos, siap menjalankan perintah":requested==VoiceCommands.TYPING || VoiceController.implicitTypingState(this,requested)>0?"Halo hos, siap mengetik":"Halo bos, ada siap mengobrol";
                 replies.speak(greeting,() -> {
-                    if(greetingSession==generation && mode==VoiceCommands.COMBINED && !reviewPaused) {
-                        if(VoiceController.reviewValid(this))restartRecognizer();else stopSelf();
+                    if(greetingSession==generation && mode==requested && !reviewPaused) {
+                        if(requested==VoiceCommands.COMBINED?VoiceController.reviewValid(this):VoiceController.foregroundUnlocked(this))restartRecognizer();else stopSelf();
                     }
                 },new VoiceReplies.Observer(){
                     public void onStart(){VoiceController.beginMouthSpeech(greeting);}
@@ -160,8 +179,8 @@ public final class VoiceService extends Service {
                     public void onFinish(boolean failed){VoiceController.endMouthSpeech();if(failed && greetingSession==generation && !reviewPaused)VoiceController.showGreeting();}
                 });
                 handler.postDelayed(() -> {
-                    if(greetingSession!=generation || mode!=VoiceCommands.COMBINED || reviewPaused || !replies.isBusy())return;
-                    replies.cancel();if(VoiceController.reviewValid(this)){VoiceController.showGreeting();restartRecognizer();}else stopSelf();
+                    if(greetingSession!=generation || mode!=requested || reviewPaused || !replies.isBusy())return;
+                    replies.cancel();if(requested==VoiceCommands.COMBINED?VoiceController.reviewValid(this):VoiceController.foregroundUnlocked(this)){VoiceController.showGreeting();restartRecognizer();}else stopSelf();
                 },7000);
             },650);
         } else {if(requested==VoiceCommands.COMBINED)VoiceController.showGreeting();restartRecognizer();}
@@ -177,7 +196,7 @@ public final class VoiceService extends Service {
             final int session=generation;
             recognizer.setRecognitionListener(new RecognitionListener() {
                 public void onReadyForSpeech(Bundle b) { }
-                public void onBeginningOfSpeech() { if(session==generation && mode!=VoiceCommands.OFF && !reviewPaused){startPitch();VoiceController.userSpeaking(true);} }
+                public void onBeginningOfSpeech() { if(session==generation && mode!=VoiceCommands.OFF && !reviewPaused){handler.removeCallbacks(autoApprove);startPitch();VoiceController.userSpeaking(true);} }
                 public void onRmsChanged(float rms) {
                     if (session!=generation || mode==VoiceCommands.OFF || reviewPaused) return;
                     long now=android.os.SystemClock.elapsedRealtime();
@@ -192,7 +211,7 @@ public final class VoiceService extends Service {
                     ArrayList<String> matches=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if(matches!=null && !matches.isEmpty()) {
                         VoiceController.noteVoiceInteraction();
-                        if(mode==VoiceCommands.COMBINED) { review.partial(matches.get(0)); showReviewTranscript(); }
+                        if(mode==VoiceCommands.COMBINED) { handler.removeCallbacks(autoApprove);review.partial(matches.get(0)); showReviewTranscript(); }
                         else VoiceController.showTranscript(matches.get(0));
                     }
                 }
@@ -205,10 +224,10 @@ public final class VoiceService extends Service {
                         if(reviewPaused) {
                             if(review.hasPartial()) { review.discardPartial(); showReviewTranscript();
                                 toastReview("Hasil suara belum selesai dikenali. Coba lagi."); if(reviewApproving) { stopSelf(); return; } }
-                            if(reviewApproving) approveReview();
+                            if(reviewApproving) approveReview(); else scheduleAutoApproval();
                             return;
                         }
-                        review.discardPartial(); showReviewTranscript();
+                        review.discardPartial(); showReviewTranscript(); scheduleAutoApproval();
                     }
                     if(finishing) { stopSelf(); return; }
                     if (error==SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS || error==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE || error==SpeechRecognizer.ERROR_CLIENT) {
@@ -227,7 +246,10 @@ public final class VoiceService extends Service {
                     if(mode==VoiceCommands.COMBINED) {
                         handler.removeCallbacks(finishTimeout);
                         if(matches!=null && !matches.isEmpty()) {
-                            String finalSegment=matches.get(0); review.finish(finalSegment);
+                            String finalSegment=matches.get(0);
+                            int vote=approvalWord(finalSegment);if(vote>0 && review.finalText().trim().isEmpty())vote=0;
+                            if(vote!=0){review.discardPartial();if(vote<0){handler.removeCallbacksAndMessages(null);pendingLocalChat=null;pendingOpenChat=null;review.clear();reviewPaused=true;generation++;stopSelf();}else if(reviewApproving)approveReview();else onStartCommand(new Intent().setAction(ACTION_APPROVE),0,0);return;}
+                            review.finish(finalSegment);
                             if(triggerReview!=null && VoiceController.implicitTypingState(VoiceService.this,mode)==0) {
                                 int activated=triggerReview.finish(finalSegment,android.os.SystemClock.elapsedRealtime());
                                 if(activated==VoiceTriggerSession.COMMAND) toastReview("Mode perintah aktif. Ucapkan perintah, lalu setujui.");
@@ -239,8 +261,8 @@ public final class VoiceService extends Service {
                             if(reviewPaused) { toastReview("Hasil suara belum selesai dikenali. Coba lagi."); if(reviewApproving) { stopSelf(); return; } } }
                         showReviewTranscript();
                         if(reviewApproving) { approveReview(); return; }
-                        if(reviewPaused) return;
-                        retry(session,500); return;
+                        if(reviewPaused) {scheduleAutoApproval();return;}
+                        scheduleAutoApproval();retry(session,500); return;
                     }
                     if(matches!=null && !matches.isEmpty()) VoiceController.showTranscript(matches.get(0));
                     if(matches!=null && !matches.isEmpty() && handle(matches.get(0))) return;
@@ -258,6 +280,11 @@ public final class VoiceService extends Service {
         boolean typing=VoiceController.localChatVoiceReview(this) || focused==1 || (focused==0 && (triggerReview!=null
             ? triggerReview.mode()==VoiceTriggerSession.TYPING
             : VoiceCommands.resolve(VoiceCommands.COMBINED,value)==VoiceCommands.TYPING));
+        if(typing && !VoiceController.localChatVoiceReview(this)){
+            String stripped=VoiceCommands.body(VoiceCommands.TYPING,value);
+            if(stripped!=null)value=stripped;
+            else if(triggerReview!=null && triggerReview.mode()==VoiceTriggerSession.TYPING && !review.hasPartial() && triggerReview.approved()!=null)value=triggerReview.approved();
+        }
         VoiceController.showTranscript(value,typing);
     }
     private void toastReview(String message) {
@@ -267,7 +294,7 @@ public final class VoiceService extends Service {
         stopPitch();VoiceController.userSpeaking(false);listeningNow=false; generation++;
         if(recognizer!=null) { try { recognizer.cancel(); } catch(RuntimeException ignored) {} }
         if(reviewApproving) { toastReview("Hasil akhir suara belum tersedia. Coba lagi."); stopSelf(); }
-        else { review.discardPartial(); showReviewTranscript(); toastReview("Hasil suara belum selesai dikenali. Coba lagi."); }
+        else { review.discardPartial(); showReviewTranscript(); toastReview("Hasil suara belum selesai dikenali. Coba lagi."); scheduleAutoApproval(); }
     }
     private void approveReview() {
         if(!reviewApproving) return;
@@ -286,17 +313,22 @@ public final class VoiceService extends Service {
             int selected=triggerReview.mode(); String content=triggerReview.approved();
             if(selected==VoiceTriggerSession.CHAT) {
                 if(content==null || content.trim().isEmpty())toastReview("Ucapkan pertanyaan, lalu setujui.");
-                else if(!VoiceController.openLocalChat(this,content))toastReview("Chat lokal tidak dapat dibuka.");
+                else if(content.length()>1200)toastReview("Pertanyaan terlalu panjang (maksimum 1200 karakter).");else pendingOpenChat=content;
                 stopSelf();return;
             }
-            if(selected==VoiceTriggerSession.NONE) { toastReview("Ucapkan kata pemicu perintah atau dikte terlebih dahulu.");stopSelf();return; }
+            if(selected==VoiceTriggerSession.NONE) { openDefaultChat(phrase);return; }
             if(content==null || content.isEmpty()) { toastReview("Ucapkan isi setelah kata pemicu, lalu setujui.");stopSelf();return; }
             // Reuse the existing allowlisted command/dictation paths after approval.
             phrase=(selected==VoiceTriggerSession.COMMAND?"yo ":"ketik ")+content;
         }
-        if(VoiceController.implicitTypingState(this,mode)==0 && VoiceCommands.resolve(VoiceCommands.COMBINED,phrase)==VoiceCommands.OFF) { toastReview("Awali perintah dengan yo, atau dikte dengan ketik, type, input, atau masukkan."); stopSelf(); return; }
+        if(VoiceController.implicitTypingState(this,mode)==0 && VoiceCommands.resolve(VoiceCommands.COMBINED,phrase)==VoiceCommands.OFF) { openDefaultChat(phrase);return; }
         finishing=true;
         if(handle(phrase)) return;
+        stopSelf();
+    }
+    private void openDefaultChat(String phrase){
+        if(phrase.length()>1200)toastReview("Pertanyaan terlalu panjang (maksimum 1200 karakter).");
+        else pendingOpenChat=phrase;
         stopSelf();
     }
     private void clearWatchdog() { if(watchdog!=null) { handler.removeCallbacks(watchdog); watchdog=null; } }
@@ -323,7 +355,7 @@ public final class VoiceService extends Service {
     /** Returns true when a spoken reply owns the next recognizer restart. */
     private boolean handle(String spoken) {
         int implicit=VoiceController.implicitTypingState(this,mode);
-        if(implicit!=0) { if(implicit>0) VoiceController.deliverLiteral(this,mode,spoken); return false; }
+        if(implicit!=0) { if(implicit>0) {String content=manualApproval?null:VoiceCommands.body(VoiceCommands.TYPING,spoken);VoiceController.deliverLiteral(this,mode,content==null?spoken:content);} return false; }
         int spokenMode=VoiceCommands.resolve(mode,spoken);
         String body=VoiceCommands.body(spokenMode,spoken);
         if(body==null) return false;
@@ -396,6 +428,7 @@ public final class VoiceService extends Service {
         if(recognizer!=null) { recognizer.destroy(); recognizer=null; }
         notifications.cancel(OPEN_ID);
         String chat=pendingLocalChat;pendingLocalChat=null;VoiceController.finishLocalChatVoice(this,chat);
+        String open=pendingOpenChat;pendingOpenChat=null;if(open!=null && VoiceController.reviewValid(this) && !VoiceController.openLocalChat(this,open))toastReview("Chat lokal tidak dapat dibuka.");
         pitchWorker.shutdown();super.onDestroy();
     }
     @Override public IBinder onBind(Intent i) { return null; }

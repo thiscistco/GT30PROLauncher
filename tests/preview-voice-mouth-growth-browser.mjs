@@ -12,10 +12,10 @@ try {
   await p.waitForFunction(()=>!document.querySelector('#voiceReviewMouth').classList.contains('is-greeting'));
   const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),text:r('#voiceTranscript'),screen:r('.screen'),inputVisible:!document.querySelector('#voiceMouthInputPreview').hidden,padding:parseFloat(getComputedStyle(box).paddingTop),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};},text);
   const initial=await measure(''),command=await measure('yo '+ 'perintah '.repeat(40)),small=await measure('ketik abc'),half=await measure('ketik '+ 'a'.repeat(75)),full=await measure('ketik '+ 'a'.repeat(250)),reset=await measure('');
-  near(command.mouth.width,initial.mouth.width);near(command.mouth.height,initial.mouth.height);
-  assert(small.mouth.width>initial.mouth.width && half.mouth.width>small.mouth.width && full.mouth.width>half.mouth.width);
+  assert(command.mouth.width>initial.mouth.width,'command text also grows mouth');
+  assert(small.mouth.width>initial.mouth.width,'any text opens mouth to full width');assert(Math.abs(full.mouth.width-small.mouth.width)<1,'full-width mouth does not grow further');
   assert(half.mouth.height>=small.mouth.height && full.mouth.height>=half.mouth.height);
-  near(full.mouth.width,full.frame.width);near(full.mouth.top,initial.mouth.top);
+  near(full.mouth.width,full.frame.width);assert(full.mouth.top>=full.screen.top-1 && full.mouth.bottom<=full.screen.bottom+1,'grown mouth stays in viewport');
   assert(full.mouth.bottom<=full.text.bottom-full.screen.width*5/70.66972+1);
   assert(full.text.top+full.padding*full.scale>=full.mouth.bottom-1);
   assert(full.inputVisible,'dictated input is displayed inside the mouth');
@@ -48,5 +48,5 @@ try {
   await p.evaluate(()=>recognizers[0].result('ketik '+ 'kata '.repeat(40),true));assert(await width()>base);
   await p.click('#voiceCancel');await p.close();
  }
- console.log('Voice-typing text grows mouth within frame and keeps text readable; commands and reset stay neutral');
+ console.log('All text grows mouth within frame and keeps text readable; reset returns to idle');
 }finally{await b.close();}

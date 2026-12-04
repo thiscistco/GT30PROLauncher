@@ -28,7 +28,7 @@ public class VoiceCommandsTest {
             eq(null,VoiceCommands.body(VoiceCommands.TYPING,prefix+"lah rapat"));
         }
         eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"yo hari ini"));
-        eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"kalender ada acara minggu ini"));
+        eq(VoiceCommands.OFF,VoiceCommands.resolve(VoiceCommands.COMBINED,"kalender ada acara minggu ini"));
         eq(VoiceCommands.OFF,VoiceCommands.resolve(VoiceCommands.COMBINED,"rapat kelas"));
         eq(VoiceCommands.TYPING,VoiceCommands.resolve(VoiceCommands.COMBINED,"ketik yo hari ini"));
         eq("Halo dunia",VoiceCommands.body(VoiceCommands.TYPING,"Ketik: Halo dunia"));

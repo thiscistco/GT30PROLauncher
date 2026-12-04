@@ -40,7 +40,7 @@ public final class LocalChatActivity extends SwipeBackActivity {
         for(Button button:new Button[]{panelInput,voiceInput}){button.setTypeface(font,Typeface.BOLD);button.setTextColor(ui.ink);ui.soft(button,ui.control,false);faceActions.addView(button);}
         root.addView(faceActions);
         panelInput.setOnClickListener(v -> {voiceChatRequested=false;prepareFaceInput();if(!showFace(""))status.setText("Panel belum siap. Hentikan suara lalu coba lagi.");});
-        voiceInput.setOnClickListener(v -> {prepareFaceInput();VoiceController.finishOutput(this);input.clearFocus();voiceChatRequested=true;status.setText("Ucapkan pertanyaan dan tekan centang pada panel.");VoiceController.start(this,VoiceCommands.COMBINED);});
+        voiceInput.setOnClickListener(v -> {prepareFaceInput();VoiceController.finishOutput(this);input.clearFocus();voiceChatRequested=true;status.setText("Ucapkan pertanyaan. Tekan centang atau ucapkan setuju; otomatis setelah 5 detik. Ucapkan batal untuk membatalkan.");VoiceController.start(this,VoiceCommands.COMBINED);});
         String prompt=getIntent().getStringExtra(EXTRA_PROMPT);getIntent().removeExtra(EXTRA_PROMPT);
         if(state==null && prompt!=null && !prompt.trim().isEmpty())root.post(() -> submit(prompt));
     }

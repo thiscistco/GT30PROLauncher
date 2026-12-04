@@ -65,7 +65,7 @@ perangkat; simulasi preview bukan aplikasi Android.
 
 Mulut menguap saat diam dan bergerak berdasarkan perkiraan karakter dan callback
 TTS, bukan pelacakan fonem. Animasi mengikuti pengurangan gerakan. Output suara
-default aktif; saat panel dibuka salam “pripun ndoro” diucapkan dengan suara
+default aktif; saat panel dibuka salam “Halo bos, siap menjalankan perintah”, “Halo hos, siap mengetik”, atau “Halo bos, ada siap mengobrol” sesuai mode diucapkan dengan suara
 Indonesia yang dilaporkan offline, lalu pengenalan dimulai. Jika dinonaktifkan
 atau suara offline tidak tersedia, salam muncul di switch. Jawaban chat pada
 halaman chat menggunakan panel wajah yang sama dan tetap terlihat bila output

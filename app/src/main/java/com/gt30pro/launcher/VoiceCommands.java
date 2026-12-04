@@ -23,7 +23,7 @@ final class VoiceCommands {
     static int resolve(int mode,String speech) {
         if (mode!=COMBINED) return mode;
         if (body(TYPING,speech)!=null) return TYPING;
-        if (body(COMMAND,speech)!=null) return COMMAND;
+        if (speech!=null && hasWord(speech.trim().toLowerCase(new Locale("id", "ID")),"yo")) return COMMAND;
         return OFF;
     }
     private static boolean hasWord(String value,String word) {

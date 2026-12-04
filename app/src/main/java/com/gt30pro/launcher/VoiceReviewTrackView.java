@@ -72,11 +72,11 @@ final class VoiceReviewTrackView extends View {
     private float mouthProgress;
     private android.animation.ValueAnimator mouthAnimator;
     void setMouthChanged(Runnable callback){mouthChanged=callback;}
-    float mouthProgress(){return (editing || inputPreview)?.35f+.65f*mouthProgress:Math.max(mouthProgress,greeting!=null?.35f:0f);}
+    float mouthProgress(){return inputPreview?1f:editing?.35f+.65f*mouthProgress:Math.max(mouthProgress,greeting!=null?.35f:0f);}
     boolean isEditing(){return editing;}
     void setInputPreview(boolean value){if(inputPreview==value)return;inputPreview=value;scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
     boolean hasInputPreview(){return inputPreview && !editing;}
-    boolean showsInputPreview(){return inputPreview && !editing && idleAnimator==null && greeting==null && spoken==null;}
+    boolean showsInputPreview(){return inputPreview && !editing && idleAnimator==null && greeting==null;}
     void syncMouthPosition(){if(mouthChanged!=null)mouthChanged.run();}
     void setEditing(boolean value){editing=value;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
     void setMouthText(String value) {
@@ -106,7 +106,7 @@ final class VoiceReviewTrackView extends View {
         invalidate();
     }
     VoiceMouthGroupGeometry visualMouth(VoiceReviewFaceGeometry face,float viewportWidth){
-        boolean full=editing || greeting!=null || (hasTyping && spoken==null);
+        boolean full=editing || inputPreview || greeting!=null || (hasTyping && spoken==null);
         if(idleAnimator!=null && !editing && greeting==null && spoken==null)
             return VoiceMouthGroupGeometry.yawn(face,viewportWidth,idleAmount,hasTyping);
         if(full)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,true,.68f,.32f);
