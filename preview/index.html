@@ -1279,19 +1279,18 @@
   .screen .voice-review-mouth.is-idle-yawning, .screen .voice-review-mouth.is-idle-yawning .voice-mouth-inner {clip-path:none !important;}
   .screen .voice-mouth-greeting { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#803c40;font:700 11px/1 Nunito,sans-serif;white-space:nowrap;overflow:hidden; }
   .screen .voice-mouth-greeting[hidden] { display:none; }
-  .screen .voice-review-mouth:is(.is-editing,.is-input-preview) { border-radius:calc(12px + var(--mouth-inset, 2px)); }
-  .screen .voice-review-mouth:is(.is-editing,.is-input-preview) .voice-mouth-inner { border-radius:12px; }
-  .screen .voice-mouth-editor { position:absolute; inset:0; box-sizing:border-box; width:100%; height:100%; resize:none; border:0; outline:0; padding:var(--voice-input-inset, 1px); border-radius:inherit; background:transparent; color:#fff; caret-color:#fff; font:700 calc(18px * var(--voice-scale,1))/1.45 Nunito,sans-serif; text-align:justify; overflow:auto; pointer-events:auto; }
+  .screen .voice-review-mouth:is(.is-input-preview) { border-radius:calc(12px + var(--mouth-inset, 2px)); }
+  .screen .voice-review-mouth:is(.is-input-preview) .voice-mouth-inner { border-radius:12px; }
   .screen .voice-mouth-input-preview { position:absolute;inset:0;box-sizing:border-box;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:auto;border-radius:inherit;padding:var(--voice-input-inset,1px);color:#fff;font:700 calc(18px * var(--voice-scale,1))/1.45 Nunito,sans-serif;text-align:justify; }
   .screen .voice-mouth-input-preview[hidden], .screen .voice-review-mouth.is-idle-yawning .voice-mouth-input-preview {display:none;}
   .screen.shared-voice-open .voice-review-text[data-content="input"] {color:#fff;font-weight:700;text-shadow:0 0 2px #000,0 1px 1px #000;}
   .screen.shared-voice-open .voice-review-text[data-content="reply"] {color:#803c40;font-weight:700;}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review-text[data-content="input"] {color:#fff;font-weight:700;text-shadow:0 0 2px #000,0 1px 1px #000;}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review-text[data-content="reply"] {color:#a85e62;font-weight:700;}
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) :is(.voice-mouth-editor,.voice-mouth-input-preview) {color:#fff;caret-color:#fff;}
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-input-preview {color:#fff;caret-color:#fff;}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-greeting {color:#a85e62;}
   .screen .voice-mouth-input-preview[data-content="reply"], :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-input-preview[data-content="reply"] {color:#e76b72;}
-  .screen .voice-review-text:is(.is-editing,.is-input-preview) { color:transparent !important; caret-color:transparent; text-shadow:none !important; }
+  .screen .voice-review-text:is(.is-input-preview) { color:transparent !important; caret-color:transparent; text-shadow:none !important; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-review-mouth { background:#22262b;box-shadow:inset 0 0 0 .5px #424a54,inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466,-5px -5px 10px #ffffff35,5px 6px 10px #000000b3; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-inner { background:#000000;box-shadow:inset 0 0 0 .5px #424a54,inset 2px 2px 4px #000000aa,inset -2px -2px 4px #69758466,-2px -2px 4px #ffffff35,2px 2px 4px #000000b3; }
   .screen #voiceApprove { z-index:1; }
@@ -1505,14 +1504,14 @@
               <nav class="super-dock" id="superDock" aria-label="Dock Super App"><div class="super-dock-row"><button id="dockSuper" type="button" aria-label="Super App" aria-pressed="true" title="Super App">Super App</button><button id="dockDrawer" type="button" aria-label="Semua aplikasi di perangkat" title="Semua aplikasi">App Drawer</button></div><button id="dockDeviceSettings" type="button" aria-label="Setelan Super App" title="Setelan Super App"><span class="super-dock-settings" aria-hidden="true"></span></button></nav>
               <iframe id="superSharedFrame" src="super-app.html" title="Super App dan App Drawer"></iframe>
               <div class="voice-outside-cancel" id="voiceOutsideCancel" aria-hidden="true" hidden></div>
-              <textarea class="voice-review-text" id="voiceTranscript" rows="1" aria-label="Teks perintah suara untuk diperiksa" hidden></textarea>
+              <textarea class="voice-review-text" id="voiceTranscript" rows="1" aria-label="Teks perintah suara untuk diperiksa" readonly aria-readonly="true" hidden></textarea>
               <div id="voiceReviewFace" class="voice-review-face" hidden>
                 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
                   <clipPath id="voice-mouth-smile" clipPathUnits="objectBoundingBox"><path d="M0 .25 C.04 .08 .08 0 .14 0 C.37 .18 .63 .18 .86 0 C.92 0 .96 .08 1 .25 C1 .58 .96 .70 .90 .75 C.65 1 .35 1 .10 .75 C.04 .70 0 .58 0 .25 Z"/></clipPath>
                   <clipPath id="voice-mouth-zigzag" clipPathUnits="objectBoundingBox"><path d="M0 .30 L.125 .10 .25 .18 .375 .05 .5 .18 .625 .05 .75 .18 .875 .10 1 .30 L1 .70 .875 .90 .75 .82 .625 .95 .5 .82 .375 .95 .25 .82 .125 .90 0 .70 Z"/></clipPath>
                   <clipPath id="voice-mouth-frown" clipPathUnits="objectBoundingBox"><path d="M0 .75 C.04 .92 .08 1 .14 1 C.37 .82 .63 .82 .86 1 C.92 1 .96 .92 1 .75 C1 .42 .96 .30 .90 .25 C.65 0 .35 0 .10 .25 C.04 .30 0 .42 0 .75 Z"/></clipPath>
                 </defs></svg>
-                <div id="voiceReviewMouth" class="voice-review-mouth"><div class="voice-mouth-inner"><div id="voiceMouthInputPreview" class="voice-mouth-input-preview" aria-hidden="true" hidden></div><span id="voiceMouthGreeting" aria-hidden="true" hidden></span><textarea id="voiceMouthEditor" class="voice-mouth-editor" aria-label="Teks di dalam mulut suara" aria-description="Ketuk area di bawah mulut atau tekan Escape untuk membatalkan input." maxlength="1500" hidden></textarea></div></div>
+                <div id="voiceReviewMouth" class="voice-review-mouth"><div class="voice-mouth-inner"><div id="voiceMouthInputPreview" class="voice-mouth-input-preview" aria-hidden="true" hidden></div><span id="voiceMouthGreeting" aria-hidden="true" hidden></span></div></div>
               </div>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <div id="voiceReviewFrame" class="voice-review-frame" aria-hidden="true"></div>
@@ -1574,24 +1573,18 @@
                     <button type="button" data-size="large" aria-label="Ukuran besar" title="Besar" aria-pressed="false"><span class="size-icon large" aria-hidden="true"></span></button>
                   </div><p>Ukuran tombol, ikon, dan teks berubah bersama.</p>
                   <h3>Izin dan penguncian</h3><p>Hanya APK Android dapat mengelola izin dan mengunci layar; double tap memerlukan persetujuan admin perangkat.</p>
-                  <h3>Voice command dan typing</h3><p>Opsional untuk panel tombol suara: kata pemicu memilih mode; centang tetap diperlukan. Mode mulai langsung dan dikte di kolom aktif tidak memakai pengaturan ini.</p>
+                  <h3>Voice command</h3><p>Tombol suara hanya menjalankan perintah yang dikenali. Voice typing akan dibuat sebagai aplikasi keyboard di Super App.</p>
                   <label><input type="checkbox" id="settingsVoiceTrigger"> Gunakan kata pemicu</label>
                   <button type="button" id="settingsTriggerOpen">Atur kata pemicu</button>
                   <dialog id="settingsTriggerDialog" class="super-dialog settings-trigger-dialog" aria-labelledby="settingsTriggerTitle">
-                    <h3 id="settingsTriggerTitle">Kata pemicu</h3><p>Gunakan kata berbeda; chat lokal membutuhkan model terverifikasi.</p>
+                    <h3 id="settingsTriggerTitle">Kata pemicu perintah</h3><p>Kata pemicu memulai mode perintah pada panel tombol suara.</p>
                     <label class="settings-trigger-row" for="settingsTriggerCommand"><span>Perintah</span><input id="settingsTriggerCommand" maxlength="48" type="text"></label>
-                    <label class="settings-trigger-row" for="settingsTriggerTyping"><span>Dikte</span><input id="settingsTriggerTyping" maxlength="48" type="text"></label>
-                    <label class="settings-trigger-row" for="settingsTriggerChat"><span>Chatbot lokal</span><input id="settingsTriggerChat" maxlength="48" type="text"></label>
                     <p id="settingsTriggerInfo" role="status"></p><button type="button" id="settingsTriggerSave">Simpan</button><button type="button" id="settingsTriggerCancel">Batal</button>
                   </dialog>
-                  <p>Selalu mendengarkan, dikte lintas aplikasi, dan personalisasi suara belum tersedia. Chat Android bersifat percobaan; preview tidak menjalankan model.</p>
+                  <p>Selalu mendengarkan dan personalisasi suara belum tersedia. Voice typing akan dibuat sebagai aplikasi keyboard Super App.</p>
                   <h3>Output suara</h3><label><input type="checkbox" id="settingsVoiceOutput" checked> Aktifkan output suara</label>
-                  <p>Preview memakai suara Indonesia yang dilaporkan lokal oleh browser jika tersedia; jika tidak tersedia, salam dilewati. Model chat tidak berjalan di preview.</p>
+                  <p>Preview memakai suara Indonesia yang dilaporkan lokal oleh browser jika tersedia; jika tidak tersedia, salam dilewati.</p>
                   <button type="button" id="simulateFaceReply">Simulasi wajah menjawab</button>
-                  <h3>Model AI lokal</h3><p>Runtime CPU arm64 tersedia secara percobaan di Android. Preview tidak mengunduh atau menjalankan model.</p>
-                  <button type="button" disabled aria-label="Buka chat lokal: hanya tersedia di Android" title="Chat lokal tidak berjalan di preview">Buka chat lokal</button>
-                  <p>Di Android: Qwen3 0.6B Q8 · 639 MB atau Qwen3 4B Q4 · 2,5 GB.</p>
-                  <p>Model besar perlu ruang dan RAM lebih banyak; performa di perangkat belum diuji.</p>
                 </div>
               </section>
               <section class="drawer-page" id="drawerPage" aria-label="Semua Aplikasi" hidden>

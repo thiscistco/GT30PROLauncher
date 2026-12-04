@@ -10,7 +10,7 @@ try {
   Object.defineProperty(window,'speechSynthesis',{value:window.fakeSynth});
  });
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');await p.evaluate(()=>{localStorage.removeItem('gt30-voice-output');document.querySelector('#appVoiceFab').click()});
- assert(await p.$eval('#settingsVoiceOutput',e=>e.checked));assert.equal(await p.evaluate(()=>fakeSynth.utterance.text),'Halo bos, ada siap mengobrol');assert.equal(await p.evaluate(()=>recognizers.length),0,'recognition must wait for greeting');
+ assert(await p.$eval('#settingsVoiceOutput',e=>e.checked));assert.equal(await p.evaluate(()=>fakeSynth.utterance.text),'Halo bos, siap menjalankan perintah');assert.equal(await p.evaluate(()=>recognizers.length),0,'recognition must wait for greeting');
  await p.evaluate(()=>fakeSynth.utterance.onstart());assert(await p.$eval('#voiceReviewMouth',e=>e.classList.contains('is-speaking')));
  await p.evaluate(()=>fakeSynth.utterance.onboundary({charIndex:3}));await new Promise(r=>setTimeout(r,150));assert(await p.$eval('#voiceReviewMouth',e=>!!e.style.width && !!e.style.getPropertyValue('--mouth-inset')));
  await p.evaluate(()=>fakeSynth.utterance.onend());assert.equal(await p.evaluate(()=>recognizers.length),1);assert(!(await p.$eval('#voiceReviewMouth',e=>e.classList.contains('is-speaking'))));
@@ -23,6 +23,6 @@ try {
  await p.evaluate(()=>document.querySelector('#voiceCancel').click());assert(await p.$eval('#voiceMouthGreeting',e=>e.hidden));
  await p.reload();assert.equal(await p.$eval('#settingsVoiceOutput',e=>e.checked),false);
  await p.evaluate(()=>document.querySelector('#simulateFaceReply').click());assert.match(await p.$eval('#voiceTranscript',e=>e.value),/contoh jawaban/);assert.match(await p.$eval('#voicePreviewStatus',e=>e.textContent),/bukan hasil model/);assert.equal(await p.evaluate(()=>recognizers.length),0);
- await p.focus('#voiceTranscript');assert(await p.$eval('#voiceMouthEditor',e=>!e.hidden && document.activeElement===e));await p.type('#voiceMouthEditor','Apa kabar?');await p.evaluate(()=>document.querySelector('#voiceApprove').click());assert.match(await p.$eval('#voicePreviewStatus',e=>e.textContent),/tidak diproses/);await p.close();
- console.log('Greeting preference, offline-voice gating, speech animation, cancellation and simulated chat face OK');
+ assert.equal(await p.$('#voiceMouthEditor'),null);assert.equal(await p.$eval('#voiceTranscript',e=>e.readOnly),true);await p.evaluate(()=>document.querySelector('#voiceApprove').click());assert(await p.$eval('#voiceReview',e=>e.hidden));await p.close();
+ console.log('Greeting preference, offline-voice gating, speech animation, cancellation and simulated reply face OK');
 }finally{await b.close();}

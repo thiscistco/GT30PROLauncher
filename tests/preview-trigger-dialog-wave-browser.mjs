@@ -10,11 +10,12 @@ try {
  for(const theme of ['light','dark']){
   await p.$eval('#systemPanelPreview',(e,t)=>e.dataset.settingsTheme=t,theme);
   await p.$eval('#settingsTriggerOpen',e=>e.click());assert(await p.$eval('#settingsTriggerDialog',e=>e.open));
+  const saved=await p.$eval('#settingsTriggerCommand',e=>e.value);
   const appearance=await p.$eval('#settingsTriggerCommand',e=>({color:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor,font:getComputedStyle(e).fontFamily,weight:getComputedStyle(e).fontWeight}));
   assert.notEqual(appearance.color,appearance.background);assert.match(appearance.font,/Nunito/);assert.equal(appearance.weight,'700');
-  await p.$eval('#settingsTriggerTyping',e=>e.value=document.querySelector('#settingsTriggerCommand').value);await p.$eval('#settingsTriggerSave',e=>e.click());assert(await p.$eval('#settingsTriggerDialog',e=>e.open));assert.match(await p.$eval('#settingsTriggerInfo',e=>e.textContent),/tidak boleh/);
+  await p.$eval('#settingsTriggerCommand',e=>e.value='');await p.$eval('#settingsTriggerSave',e=>e.click());assert(await p.$eval('#settingsTriggerDialog',e=>e.open));assert.match(await p.$eval('#settingsTriggerInfo',e=>e.textContent),/Gunakan/);
   await p.$eval('#settingsTriggerCancel',e=>e.click());assert(!(await p.$eval('#settingsTriggerDialog',e=>e.open)));
-  await p.$eval('#settingsTriggerOpen',e=>e.click());assert.equal(await p.$eval('#settingsTriggerTyping',e=>e.value),'ketik','cancel restores saved values');
+  await p.$eval('#settingsTriggerOpen',e=>e.click());assert.equal(await p.$eval('#settingsTriggerCommand',e=>e.value),saved,'cancel restores saved value');
   await p.$eval('#settingsTriggerCommand',e=>e.value='halo launcher');await p.$eval('#settingsTriggerSave',e=>e.click());assert(!(await p.$eval('#settingsTriggerDialog',e=>e.open)));
  }
  await p.$eval('#systemPanelBack',e=>e.click());await p.evaluate(()=>{document.querySelector('#settingsVoiceOutput').checked=false;document.querySelector('#appVoiceFab').click()});

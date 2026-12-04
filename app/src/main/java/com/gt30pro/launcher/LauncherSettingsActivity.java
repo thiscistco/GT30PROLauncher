@@ -20,16 +20,9 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
     private AppUi ui;
     private Typeface font;
     private LinearLayout content;
-    private TextView modelStatus;
-    private int selectedModel;
-    private TextView modelChoice;
     private Switch overlaySwitch;
     private boolean changingOverlaySwitch;
     private final Handler handler=new Handler(Looper.getMainLooper());
-    private final Runnable updateModel=new Runnable() { public void run() {
-        if(modelStatus!=null) modelStatus.setText(ModelDownload.status(LauncherSettingsActivity.this,selectedModel));
-        handler.postDelayed(this,1000);
-    }};
     @Override protected boolean supportsBottomSwipe() { return true; }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -62,15 +55,14 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         section("Perizinan");
         text("Kelola izin mikrofon, notifikasi, dan lokasi.");
         button("Buka izin aplikasi",() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));
-        section("Voice command dan voice typing");
+        section("Voice command");
         overlayControls();
-        text("Mode mulai langsung tetap memakai yo dan ketik; dikte hanya di kolom launcher.");
+        text("Tombol suara hanya menjalankan perintah yang dikenali. Voice typing akan dibuat sebagai aplikasi keyboard di Super App.");
         text("Pengenalan khusus suara Anda belum tersedia. Siapa pun dapat memicu suara; audio mungkin dikirim ke layanan Android.");
         triggerControls();
-        text("Selalu mendengarkan dengan kata pemicu belum tersedia. Chat lokal tersedia sebagai fitur percobaan.");
+        text("Selalu mendengarkan dengan kata pemicu belum tersedia.");
         button("Setelan pengenalan suara Android",() -> open(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
         button("Mulai voice command",() -> VoiceController.start(this,VoiceCommands.COMMAND));
-        button("Mulai voice typing",() -> VoiceController.start(this,VoiceCommands.TYPING));
         button("Hentikan suara",() -> VoiceController.stop(this));
         section("Output suara");
         Switch voiceOutput=new Switch(this);voiceOutput.setText("Aktifkan output suara");voiceOutput.setTextColor(ui.ink);voiceOutput.setTypeface(font);
@@ -79,40 +71,14 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         voiceOutput.setOnCheckedChangeListener((v,checked) -> {voiceOutput.setSelected(checked);VoiceOutputPreferences.set(this,checked);});content.addView(voiceOutput);
         text("Salam dan jawaban memakai suara Indonesia offline jika tersedia; mulut bergerak secara perkiraan.");
         button("Setelan text-to-speech Android",() -> open(new Intent("com.android.settings.TTS_SETTINGS")));
-        section("Model AI lokal");
-        text("Chat lokal memakai CPU dan model terverifikasi; memori, kecepatan dan kompatibilitas belum diuji pada perangkat ini.");
-        selectedModel=Math.max(0,Math.min(ModelDownload.MODELS.length-1,getPreferences(MODE_PRIVATE).getInt("model_choice",0)));
-        modelChoice=new TextView(this);modelChoice.setTypeface(font,Typeface.BOLD);modelChoice.setTextColor(ui.ink);content.addView(modelChoice);
-        modelStatus=new TextView(this);modelStatus.setTextColor(ui.muted);modelStatus.setTypeface(font);modelStatus.setTextSize(14);content.addView(modelStatus);
-        refreshModelChoice();
-        button("Buka chat lokal",() -> open(new Intent(this,LocalChatActivity.class)));
-        button("Pilih model",() -> {
-            String[] names=new String[ModelDownload.MODELS.length];for(int i=0;i<names.length;i++)names[i]=ModelDownload.MODELS[i].name;
-            ui.dialog(this).setTitle("Pilih model AI").setSingleChoiceItems(names,selectedModel,(d,i) -> {
-                selectedModel=i;getPreferences(MODE_PRIVATE).edit().putInt("model_choice",i).apply();refreshModelChoice();d.dismiss();
-            }).setNegativeButton("Batal",null).show();
-        });
-        button("Unduh model AI",() -> {final int index=selectedModel;ModelDownload.Model m=ModelDownload.MODELS[index];
-            ui.dialog(this).setTitle("Unduh "+m.name+"?")
-                .setMessage("Perlu internet dan ruang kosong tambahan. Server menerima alamat IP Anda. Biarkan aplikasi terbuka. Runtime chat lokal bersifat percobaan; performa belum diuji pada perangkat ini.")
-                .setNegativeButton("Batal",null).setPositiveButton("Unduh",(d,w) -> { ModelDownload.start(this,index);refreshModelChoice(); }).show();
-        });
-        button("Batalkan unduhan model",() -> { ModelDownload.cancel();refreshModelChoice(); });
-        button("Hapus model AI",() -> {final int index=selectedModel;ui.dialog(this).setMessage("Hapus "+ModelDownload.MODELS[index].name+"?")
-            .setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w) -> { if(!ModelDownload.delete(this,index)) Toast.makeText(this,"Tunggu unduhan atau chat lokal selesai.",Toast.LENGTH_LONG).show();refreshModelChoice(); }).show();});
     }
-    private void refreshModelChoice() {
-        if(modelChoice!=null)modelChoice.setText(ModelDownload.MODELS[selectedModel].name);
-        if(modelStatus!=null)modelStatus.setText(ModelDownload.status(this,selectedModel));
-    }
-    @Override protected void onResume() { super.onResume(); AppUi current=new AppUi(this); if(ui!=null && (ui.dark!=current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } handler.removeCallbacks(updateModel); handler.post(updateModel); syncOverlaySwitch(); }
-    @Override protected void onPause() { handler.removeCallbacks(updateModel); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); AppUi current=new AppUi(this); if(ui!=null && (ui.dark!=current.dark || !ui.choice.equals(current.choice))) { recreate(); return; } syncOverlaySwitch(); }
     private void syncOverlaySwitch() {
         if(overlaySwitch==null)return;
         changingOverlaySwitch=true;overlaySwitch.setChecked(VoiceOverlayService.running() && Settings.canDrawOverlays(this));overlaySwitch.setSelected(overlaySwitch.isChecked());changingOverlaySwitch=false;
     }
     private void overlayControls() {
-        text("Tombol di atas aplikasi lain memerlukan izin. Dikte lintas aplikasi belum tersedia.");
+        text("Tombol di atas aplikasi lain memerlukan izin. Tombol hanya menjalankan perintah suara.");
         overlaySwitch=new Switch(this);overlaySwitch.setText("Tombol suara di atas aplikasi lain");overlaySwitch.setTextColor(ui.ink);overlaySwitch.setTypeface(font);
         styleSwitch(overlaySwitch);overlaySwitch.setPadding(dp(12),0,dp(12),0);overlaySwitch.setMinHeight(dp(48));content.addView(overlaySwitch);syncOverlaySwitch();
         overlaySwitch.setOnCheckedChangeListener((v,enabled) -> {
@@ -138,30 +104,23 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         });
     }
     private void triggerControls() {
-        text("Opsional untuk panel tombol suara: kata pemicu memilih mode; centang tetap diperlukan. Mode mulai langsung dan dikte di kolom aktif tidak memakai pengaturan ini.");
-        Switch toggle=new Switch(this);toggle.setText("Gunakan kata pemicu");toggle.setTextColor(ui.ink);toggle.setTypeface(font);styleSwitch(toggle);toggle.setPadding(dp(12),0,dp(12),0);toggle.setMinHeight(dp(48));
+        text("Opsional untuk panel tombol suara: kata pemicu memulai perintah; centang tetap diperlukan.");
+        Switch toggle=new Switch(this);toggle.setText("Gunakan kata pemicu perintah");toggle.setTextColor(ui.ink);toggle.setTypeface(font);styleSwitch(toggle);toggle.setPadding(dp(12),0,dp(12),0);toggle.setMinHeight(dp(48));
         toggle.setChecked(VoiceTriggerPreferences.get(this).getBoolean(VoiceTriggerPreferences.ENABLED,false));toggle.setSelected(toggle.isChecked());
         toggle.setOnCheckedChangeListener((v,checked) -> {toggle.setSelected(checked);VoiceTriggerPreferences.get(this).edit().putBoolean(VoiceTriggerPreferences.ENABLED,checked).apply();});
         content.addView(toggle);
         button("Atur kata pemicu",() -> {
             android.content.SharedPreferences p=VoiceTriggerPreferences.get(this);
             LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),0,dp(20),0);
-            String[] keys={VoiceTriggerPreferences.COMMAND,VoiceTriggerPreferences.TYPING,VoiceTriggerPreferences.CHAT};
-            String[] defaults={"yo","ketik","robot"},labels={"Perintah", "Dikte", "Chatbot lokal"};
-            android.widget.EditText[] edits=new android.widget.EditText[3];
-            for(int i=0;i<edits.length;i++) {
-                LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.VERTICAL);
-                TextView label=new TextView(this);label.setText(labels[i]);label.setTextColor(ui.ink);label.setTypeface(font,Typeface.BOLD);label.setTextSize(14);
-                android.widget.EditText e=new android.widget.EditText(this);edits[i]=e;e.setId(View.generateViewId());label.setLabelFor(e.getId());e.setSingleLine(true);e.setContentDescription(labels[i]);
-                e.setTypeface(font,Typeface.BOLD);e.setTextColor(ui.ink);e.setHintTextColor(ui.muted);e.setTextSize(16);
-                e.setText(p.getString(keys[i],defaults[i]));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});
-                ui.soft(e,ui.control,true,12f);e.setPadding(dp(14),dp(8),dp(14),dp(8));e.setMinHeight(dp(48));
-                row.addView(label,new LinearLayout.LayoutParams(-1,-2));
-                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(6);row.addView(e,ep);
-                LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.bottomMargin=dp(12);fields.addView(row,rp);
-            }
+            TextView label=new TextView(this);label.setText("Perintah");label.setTextColor(ui.ink);label.setTypeface(font,Typeface.BOLD);label.setTextSize(14);
+            android.widget.EditText e=new android.widget.EditText(this);e.setId(View.generateViewId());label.setLabelFor(e.getId());e.setSingleLine(true);e.setContentDescription("Perintah");
+            e.setTypeface(font,Typeface.BOLD);e.setTextColor(ui.ink);e.setHintTextColor(ui.muted);e.setTextSize(16);
+            e.setText(p.getString(VoiceTriggerPreferences.COMMAND,"yo"));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});
+            ui.soft(e,ui.control,true,12f);e.setPadding(dp(14),dp(8),dp(14),dp(8));e.setMinHeight(dp(48));
+            fields.addView(label,new LinearLayout.LayoutParams(-1,-2));
+            LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(6);fields.addView(e,ep);
             ScrollView fieldScroll=new ScrollView(this);fieldScroll.setFillViewport(false);fieldScroll.addView(fields);
-            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Gunakan kata berbeda; chat lokal membutuhkan model terverifikasi.").setView(fieldScroll).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
+            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Kata pemicu memulai mode perintah pada panel tombol suara.").setView(fieldScroll).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
             d.setOnShowListener(ignored -> {
                 for(int which:new int[]{android.app.AlertDialog.BUTTON_POSITIVE,android.app.AlertDialog.BUTTON_NEGATIVE}){
                     Button action=d.getButton(which);action.setTypeface(font,Typeface.BOLD);action.setTextColor(ui.ink);ui.soft(action,ui.control,false,12f);
@@ -169,9 +128,9 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
                 TextView message=d.findViewById(android.R.id.message);if(message!=null){message.setTypeface(font);message.setTextColor(ui.muted);}
                 int titleId=getResources().getIdentifier("alertTitle","id","android");View title=d.findViewById(titleId);if(title instanceof TextView){((TextView)title).setTypeface(font,Typeface.BOLD);((TextView)title).setTextColor(ui.ink);}
                 d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String a=edits[0].getText().toString(),b=edits[1].getText().toString(),c=edits[2].getText().toString();
-                try {new VoiceTriggerSession(a,b,c,30000);} catch(IllegalArgumentException bad) {Toast.makeText(this,bad.getMessage(),Toast.LENGTH_LONG).show();return;}
-                p.edit().putString(keys[0],a.trim()).putString(keys[1],b.trim()).putString(keys[2],c.trim()).apply();d.dismiss();
+                String a=e.getText().toString();
+                try {new VoiceTriggerSession(a,30000);} catch(IllegalArgumentException bad) {Toast.makeText(this,bad.getMessage(),Toast.LENGTH_LONG).show();return;}
+                p.edit().putString(VoiceTriggerPreferences.COMMAND,a.trim()).apply();d.dismiss();
             });});d.show();
             if(d.getWindow()!=null)d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             VoiceController.watchDialog(this,d);

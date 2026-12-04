@@ -1,6 +1,6 @@
 package com.gt30pro.launcher;
 
-/** Collects final results in the activated mode; never performs an action. */
+/** Collects final results in the activated command mode; never performs an action. */
 final class VoiceTriggerReview {
     private final VoiceTriggerSession session;
     private final StringBuilder content=new StringBuilder();

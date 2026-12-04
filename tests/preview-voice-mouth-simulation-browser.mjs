@@ -74,7 +74,7 @@ try{
    assert.equal(await p.$eval('#voiceTranscript',e=>e.value),text,'example text not changed');
   }
   await p.$eval('#faceReplyExample',e=>e.value='Saya senang membantu');await p.click('#simulateExpressionReply');
-  await p.focus('#voiceTranscript');assert.equal(await p.$eval('#voiceReview',e=>e.dataset.expression),'neutral','editing never analyzes user input');
+  assert.equal(await p.$eval('#voiceTranscript',e=>e.readOnly),true,'simulation text is not manually editable');assert.equal(await p.$('#voiceMouthEditor'),null,'manual mouth editor stays removed');
   if(!reduced){
    // Run a custom word one tick at a time without microphone, audio or timing races.
    await p.$eval('#mouthTalkExample',e=>e.value='moa');

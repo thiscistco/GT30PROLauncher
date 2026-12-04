@@ -13,13 +13,13 @@ final class VoiceReviewTrackView extends View {
     private final View no,yes;
     private final TextView text;
     private boolean dark;
-    private boolean idleEnabled,hasTyping,editing,inputPreview,touchActive,userSpeaking;
+    private boolean idleEnabled,hasText,inputPreview,touchActive,userSpeaking;
     private String spoken,greeting;
     private float inputLevel,inputPhase,inputPitch;
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
     void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
     private void updateEyes(){
-        VoiceExpression.Kind visible=editing || greeting!=null?VoiceExpression.Kind.NEUTRAL:expression;
+        VoiceExpression.Kind visible=greeting!=null?VoiceExpression.Kind.NEUTRAL:expression;
         if(visible==shownExpression)return;shownExpression=visible;
         if(no instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)no).setExpression(visible,false);
         if(yes instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)yes).setExpression(visible,true);
@@ -49,7 +49,7 @@ final class VoiceReviewTrackView extends View {
         });idleAnimator.start();
     };
     private void pauseEyesForYawn(){for(View eye:new View[]{no,yes})if(eye instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)eye).pauseForYawn();}
-    private boolean canIdle(){return idleEnabled && !touchActive && !userSpeaking && spoken==null && greeting==null && !editing && isShown() && getWindowVisibility()==View.VISIBLE && android.animation.ValueAnimator.areAnimatorsEnabled();}
+    private boolean canIdle(){return idleEnabled && !touchActive && !userSpeaking && spoken==null && greeting==null && isShown() && getWindowVisibility()==View.VISIBLE && android.animation.ValueAnimator.areAnimatorsEnabled();}
     private void scheduleIdle(){
         removeCallbacks(idleTick);if(idleAnimator!=null){android.animation.ValueAnimator a=idleAnimator;idleAnimator=null;a.cancel();}
         for(View eye:new View[]{no,yes})if(eye instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)eye).cancelYawnBlink();
@@ -72,15 +72,13 @@ final class VoiceReviewTrackView extends View {
     private float mouthProgress;
     private android.animation.ValueAnimator mouthAnimator;
     void setMouthChanged(Runnable callback){mouthChanged=callback;}
-    float mouthProgress(){return inputPreview?1f:editing?.35f+.65f*mouthProgress:Math.max(mouthProgress,greeting!=null?.35f:0f);}
-    boolean isEditing(){return editing;}
+    float mouthProgress(){return inputPreview?1f:Math.max(mouthProgress,greeting!=null?.35f:0f);}
     void setInputPreview(boolean value){if(inputPreview==value)return;inputPreview=value;scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
-    boolean hasInputPreview(){return inputPreview && !editing;}
-    boolean showsInputPreview(){return inputPreview && !editing && idleAnimator==null && greeting==null;}
+    boolean hasInputPreview(){return inputPreview;}
+    boolean showsInputPreview(){return inputPreview && idleAnimator==null && greeting==null;}
     void syncMouthPosition(){if(mouthChanged!=null)mouthChanged.run();}
-    void setEditing(boolean value){editing=value;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
     void setMouthText(String value) {
-        boolean typing=value!=null && !value.isEmpty();if(hasTyping!=typing){hasTyping=typing;scheduleIdle();}
+        boolean present=value!=null && !value.isEmpty();if(hasText!=present){hasText=present;scheduleIdle();}
         float target=VoiceReviewFaceGeometry.progress(value);
         if(mouthAnimator!=null){mouthAnimator.cancel();mouthAnimator=null;}
         if(Math.abs(target-mouthProgress)<.001f)return;
@@ -106,9 +104,9 @@ final class VoiceReviewTrackView extends View {
         invalidate();
     }
     VoiceMouthGroupGeometry visualMouth(VoiceReviewFaceGeometry face,float viewportWidth){
-        boolean full=editing || inputPreview || greeting!=null || (hasTyping && spoken==null);
-        if(idleAnimator!=null && !editing && greeting==null && spoken==null)
-            return VoiceMouthGroupGeometry.yawn(face,viewportWidth,idleAmount,hasTyping);
+        boolean full=inputPreview || greeting!=null || (hasText && spoken==null);
+        if(idleAnimator!=null && greeting==null && spoken==null)
+            return VoiceMouthGroupGeometry.yawn(face,viewportWidth,idleAmount,hasText);
         if(full)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,true,.68f,.32f);
         if(spoken!=null)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,false,pose);
         return VoiceMouthGroupGeometry.idle(face,viewportWidth);
@@ -124,7 +122,7 @@ final class VoiceReviewTrackView extends View {
         float inset=Math.min(3*density,no.getWidth()*.08f);
         VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(nx,yx,panel.getTop()+lift+panel.getHeight(),no.getWidth(),margin,panel.getPaddingBottom(),inset);
         float maxWidth=Math.abs(yx-nx)+no.getWidth()-2*inset;
-        face=(editing || inputPreview) ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
+        face=inputPreview ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
             : VoiceReviewFaceGeometry.expand(face,maxWidth,bottom,2*margin,text.getLineHeight(),8*density,mouthProgress());
         return new VoiceMouthPlacement(visualMouth(face,getWidth()),bottom,text.getScaleY());
     }
@@ -147,9 +145,9 @@ final class VoiceReviewTrackView extends View {
         float iw=Math.max(0,w-2*lipInset),ih=Math.max(0,h-2*verticalInset);
         RectF inner=new RectF(x+lipInset,y+verticalInset,x+w-lipInset,y+h-verticalInset);
         // A single group: both switch frames share a shape and grow downwards.
-        if(editing || showsInputPreview()){
+        if(showsInputPreview()){
             float radius=Math.min(12*density,ih/2f);
-            if(!editing && userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled())
+            if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled())
                 VoiceToggleDrawable.drawWaveFrame(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,verticalInset,inputPhase,inputPitch);
             else VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);

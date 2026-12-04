@@ -15,8 +15,8 @@ ANDROID_JAR="${ANDROID_JAR:-$TC/android-platforms/android-35/android.jar}"
 APKSIGN_LIB="${APKSIGN_LIB:-$TC/npm/apk_sign_ts-1.0.1}"
 
 PKG="com.gt30pro.launcher"
-VERSION_NAME="0.1.387"
-VERSION_CODE=388
+VERSION_NAME="0.1.388"
+VERSION_CODE=389
 MIN_SDK=26
 TARGET_SDK=35
 
@@ -97,12 +97,6 @@ echo "==> [4/7] d8 (dex)"
 
 echo "==> [5/7] Inject classes.dex ke APK"
 (cd "$BUILD/dex" && zip -q -j "$BUILD/base.apk" classes.dex)
-# The runtime is a pinned CPU-only arm64 library; no model is bundled.
-NATIVE="$ROOT/app/src/main/jniLibs/arm64-v8a/libgt30_local_chat.so"
-[ -f "$NATIVE" ] || { echo "ERROR: build the local chat runtime first (tools/local-ai/runtime/build.sh)" >&2; exit 1; }
-mkdir -p "$BUILD/lib/arm64-v8a"; cp "$NATIVE" "$BUILD/lib/arm64-v8a/"
-(cd "$BUILD" && zip -q "$BUILD/base.apk" lib/arm64-v8a/libgt30_local_chat.so)
-
 echo "==> [6/7] Signing (v1+v2+v3)"
 bash "$ROOT/tools/gen_keystores.sh"
 KEYSTORE_DEBUG="${KEYSTORE_DEBUG:-$HOME/.android/debug.keystore}"
@@ -122,7 +116,7 @@ data = open(apk, 'rb').read()
 print("  APK Sig Block 42 (v2/v3):", "OK" if b'APK Sig Block 42' in data else "TIDAK ADA")
 with zipfile.ZipFile(apk) as z:
     names = z.namelist()
-    checks = ['lib/arm64-v8a/libgt30_local_chat.so', 'assets/licenses/llama-cpp-MIT.txt', 'classes.dex', 'AndroidManifest.xml', 'resources.arsc', 'META-INF/MANIFEST.MF', 'assets/wallpaper_gt30pro.png', 'assets/wallpaper_amber_glow.png', 'assets/circuit_paths.json', 'assets/farm/index.html', 'assets/farm/farm-reset.js']
+    checks = ['classes.dex', 'AndroidManifest.xml', 'resources.arsc', 'META-INF/MANIFEST.MF', 'assets/wallpaper_gt30pro.png', 'assets/wallpaper_amber_glow.png', 'assets/circuit_paths.json', 'assets/farm/index.html', 'assets/farm/farm-reset.js']
     for f in checks:
         print("  %-32s %s" % (f + ":", "OK" if f in names else "HILANG"))
     sigs = [n for n in names if n.startswith('META-INF/') and n.rsplit('.', 1)[-1] in ('RSA', 'DSA', 'EC')]

@@ -52,40 +52,31 @@ teks menjadi kepala, dengan bingkai mulut switch yang lebih kecil di bawah
 bingkai mata. Jarak antarbingkai 2,5 mm model; di dalam mulut ada bingkai
 switch kecil hitam sebagai pengganti garis merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
 kedipan berhenti saat panel ditutup dan mengikuti pengaturan pengurangan animasi.
-Bingkai mulut ikut muncul bersama panel teks dan mengikuti tema. Ketuk panel
-untuk menyunting teks di switch hitam dalam mulut: mikrofon dihentikan saat
-mengetik, kursor dan teks menggunakan bidang input yang sebenarnya, dan centang
-tetap diperlukan untuk menyetujui. Pada dikte, penyuntingan, dan jawaban chat,
-panjang teks memperbesar mulut hingga lebar bingkai mata; sisi atas tetap,
-sisi bawah bertambah ke bawah dan maksimal 5 mm model di atas sisi bawah bingkai
-panel. Saat teks berada di bawah mulut, satu baris disisakan; saat menyunting,
-teks dapat digulir dalam switch. Pada ruang sangat sempit tinggi dapat terbatas.
-Perintah suara tetap netral. Keyboard/inset serta rendering perlu diuji pada
-perangkat; simulasi preview bukan aplikasi Android.
+Bingkai mulut ikut muncul bersama panel teks dan mengikuti tema. Untuk sementara
+tombol suara hanya menjalankan voice command; tidak ada editor manual, voice
+typing, atau chatbot. Teks perintah dan jawaban memperbesar mulut hingga lebar
+bingkai mata; sisi atas tetap, sisi bawah bertambah ke bawah dan maksimal 5 mm
+model di atas sisi bawah bingkai panel. Satu baris disisakan untuk teks di bawah
+mulut. Pada ruang sangat sempit tinggi dapat terbatas. Perintah suara tetap
+netral. Rendering perlu diuji pada perangkat; simulasi preview bukan aplikasi
+Android.
 
 Mulut menguap saat diam dan bergerak berdasarkan perkiraan karakter dan callback
 TTS, bukan pelacakan fonem. Animasi mengikuti pengurangan gerakan. Output suara
-default aktif; saat panel dibuka salam “Halo bos, siap menjalankan perintah”, “Halo hos, siap mengetik”, atau “Halo bos, ada siap mengobrol” sesuai mode diucapkan dengan suara
-Indonesia yang dilaporkan offline, lalu pengenalan dimulai. Jika dinonaktifkan
-atau suara offline tidak tersedia, salam muncul di switch. Jawaban chat pada
-halaman chat menggunakan panel wajah yang sama dan tetap terlihat bila output
-suara mati. Detail keamanan dan batas uji: [voice-face.md](voice-face.md).
+default aktif; saat panel dibuka salam “Halo bos, siap menjalankan perintah”
+diucapkan dengan suara Indonesia yang dilaporkan offline, lalu pengenalan dimulai.
+Jika dinonaktifkan atau suara offline tidak tersedia, salam dilewati. Detail
+keamanan dan batas uji: [voice-face.md](voice-face.md).
 Keduanya mula-mula bertumpuk di tombol suara; silang bergerak mendatar ke kiri
 tanpa naik sambil bingkai melebar. Setelah sampai di kiri, panel teks dan
 kedua tombol naik bersama. Pada tepi kiri
 atau atas baris bergeser masuk atau isi diletakkan di bawah agar tetap terlihat.
 
-Input mulut memakai padding 1 mm model pada keempat sisi switch hitam, dihitung
-dari lebar viewport / 70,66972; ukuran fisik tidak dijamin. Bingkai luar dan
-bibir hitam adalah satu grup dengan celah 2,5 mm model (dibatasi jika ruang tidak
-cukup), dan menguap berjangkar di
-atas serta terbuka ke bawah. Kontrol simulasi preview di dekat zoom menampilkan
-pose dan animasi tanpa mikrofon atau suara; tetap gunakan batas lebar bingkai
-mata dan 5 mm model dari tepi bawah panel teks.
-
-Ketukan dalam panel teks di bawah batas bawah bingkai luar membatalkan input
-manual maupun teks dikte yang sedang ditinjau; geseran tidak membatalkan.
-Mata sebagai tombol dan area editor tidak menjadi bagian area pembatalan.
+Bingkai luar dan bibir hitam adalah satu grup dengan celah 2,5 mm model
+(dibatasi jika ruang tidak cukup), dan menguap berjangkar di atas serta terbuka
+ke bawah. Kontrol simulasi preview di dekat zoom menampilkan pose dan animasi
+tanpa mikrofon atau suara; tetap gunakan batas lebar bingkai mata dan 5 mm model
+dari tepi bawah panel teks.
 
 Saat panel suara aktif, ketukan di luar panel teks/mata sama dengan tombol
 merah, termasuk pada dialog dan halaman lain. Area luar tidak mengaktifkan

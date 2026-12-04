@@ -5,12 +5,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pure state machine for button-initiated trigger routing; it does not access a microphone
+ * Pure state machine for button-initiated command routing; it does not access a microphone
  * or execute an action. The caller must provide final recognition results only,
  * use a monotonic clock and enforce consent, focus, approval and service lifecycle.
  */
 final class VoiceTriggerSession {
-    static final int NONE=0, COMMAND=1, TYPING=2, CHAT=3;
+    static final int NONE=0, COMMAND=1;
     static final int IGNORED=0, ACTIVATED=1, CONTENT=2;
     static final class Result {
         final int kind, mode;
@@ -18,19 +18,15 @@ final class VoiceTriggerSession {
         Result(int kind,int mode,String text) { this.kind=kind; this.mode=mode; this.text=text; }
     }
     private static final Result IGNORE=new Result(IGNORED,NONE,"");
-    private final Pattern[] triggers=new Pattern[4];
+    private final Pattern trigger;
     private final long timeoutMillis;
     private boolean armed;
     private int mode=NONE;
     private long lastActivity;
 
-    VoiceTriggerSession(String command, String typing, String chat, long timeoutMillis) {
+    VoiceTriggerSession(String command, long timeoutMillis) {
         if(timeoutMillis<=0) throw new IllegalArgumentException("Timeout harus positif");
-        String[] words={null,clean(command),clean(typing),clean(chat)};
-        for(int i=1;i<words.length;i++) for(int j=i+1;j<words.length;j++) {
-            if(overlaps(words[i],words[j])) throw new IllegalArgumentException("Kata pemicu tidak boleh sama atau saling mengawali");
-        }
-        for(int i=1;i<words.length;i++) triggers[i]=pattern(words[i]);
+        trigger=pattern(clean(command));
         this.timeoutMillis=timeoutMillis;
     }
     private static String clean(String value) {
@@ -43,9 +39,6 @@ final class VoiceTriggerSession {
         }
         return s.toLowerCase(new Locale("id","ID"));
     }
-    private static boolean overlaps(String a,String b) {
-        return a.equals(b) || a.startsWith(b+" ") || b.startsWith(a+" ");
-    }
     private static Pattern pattern(String word) {
         String[] parts=word.split(" "); StringBuilder regex=new StringBuilder("^\\s*");
         for(int i=0;i<parts.length;i++) { if(i>0) regex.append("\\s+"); regex.append(Pattern.quote(parts[i])); }
@@ -56,7 +49,7 @@ final class VoiceTriggerSession {
     /** Caller explicitly starts listening; this alone never starts a microphone. */
     void arm() { armed=true; mode=NONE; lastActivity=0; }
     void disarm() { armed=false; mode=NONE; lastActivity=0; }
-    /** Return to waiting for a trigger after a mode has completed or been cancelled. */
+    /** Return to waiting for a trigger after a command has completed or been cancelled. */
     void finishMode() { mode=NONE; lastActivity=0; }
     int currentMode() { return mode; }
     Result acceptFinal(String speech,long nowMillis) {
@@ -66,12 +59,10 @@ final class VoiceTriggerSession {
             lastActivity=nowMillis;
             return new Result(CONTENT,mode,speech.trim());
         }
-        for(int i=1;i<triggers.length;i++) {
-            Matcher match=triggers[i].matcher(speech);
-            if(match.find()) {
-                mode=i; lastActivity=nowMillis;
-                return new Result(ACTIVATED,mode,speech.substring(match.end()).trim());
-            }
+        Matcher match=trigger.matcher(speech);
+        if(match.find()) {
+            mode=COMMAND; lastActivity=nowMillis;
+            return new Result(ACTIVATED,mode,speech.substring(match.end()).trim());
         }
         return IGNORE;
     }

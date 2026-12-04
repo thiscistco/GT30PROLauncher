@@ -12,7 +12,7 @@ try{
   window.clearInterval=id=>{if(id===-44){window.syllableTick=null;return;}ci(id);};
  });
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');await p.evaluate(()=>{localStorage.removeItem('gt30-voice-output');document.querySelector('#appVoiceFab').click();});
- await p.waitForSelector('#voiceReview.text-surface-open');assert.equal(await p.evaluate(()=>fakeSynth.utterance.text),'Halo bos, ada siap mengobrol');
+ await p.waitForSelector('#voiceReview.text-surface-open');assert.equal(await p.evaluate(()=>fakeSynth.utterance.text),'Halo bos, siap menjalankan perintah');
  await p.evaluate(()=>{fakeSynth.utterance.onstart();fakeSynth.utterance.onboundary({charIndex:0,charLength:4});});
  const shape=()=>p.$eval('.voice-mouth-inner',e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,top:r.top};});
  let haFull=await shape();await p.evaluate(()=>syllableTick());let haPartial=await shape();

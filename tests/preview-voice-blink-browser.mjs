@@ -19,7 +19,7 @@ try {
   });
   for(let i=0;i<2;i++) {assert(state.closed[i].eye<state.open[i].eye*.14);assert.equal(state.closed[i].button.height,state.open[i].button.height);}
   assert.deepEqual(state.labels,['Batalkan dan selesaikan suara','Setujui dan selesaikan suara']);
-  if(action==='voiceApprove')await page.$eval('#voiceTranscript',e=>{e.value='ketik halo';e.dispatchEvent(new Event('input',{bubbles:true}));});
+  if(action==='voiceApprove')await page.$eval('#voiceTranscript',e=>{e.value='yo buka kalender';e.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.click('#'+action);await page.waitForFunction(()=>document.querySelector('#voiceReview').hidden);
   assert.equal(await page.$eval('#voiceReview',e=>e.getAnimations({subtree:true}).some(a=>a.animationName==='voice-eye-blink')),false);
   await page.close();

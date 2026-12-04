@@ -21,7 +21,7 @@ assert '#voiceCancel { position:relative; z-index:2; }' in preview
 assert 'moveReviewWithText(text,true,animate)' in s
 assert 'moveReviewWithText(text,false,animate)' in s
 assert 'target=Math.min(0f,textTop+bottomGap-baseTop)' in s
-assert 't.setText(transcript)' in s and 'Berikan Perintah' not in s
+assert 't.setText(output?outputText:transcript)' in s and 'Berikan Perintah' not in s
 assert 'attachTranscript(a,slot,button)' in s and 'adjustDialogVoiceSlot(text)' in s
 assert "box.placeholder=''" in js and 'Berikan Perintah' not in js
 

@@ -24,7 +24,7 @@ print('Matching centered eye artwork, distinct action colors, labels and origina
 track=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewTrackView.java').read_text()
 assert 'VoiceReviewFaceGeometry.calculate' in track and 'VoiceMouthGroupGeometry.calculate' in track and 'text.getScaleY()' in track
 assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in track
-assert 'id="voiceReviewMouth"' in preview and 'id="voiceMouthEditor"' in preview
+assert 'id="voiceReviewMouth"' in preview and 'id="voiceMouthEditor"' not in preview
 js=(r/'preview/voice-preview.js').read_text()
 assert 'face.animate(' in js and 'mouthOffset=margin-gap-frameInset' in js
 assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in controller

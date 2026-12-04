@@ -35,9 +35,9 @@ public abstract class BottomSwipeActivity extends Activity {
     boolean handleVoiceVolumeKey(KeyEvent event) {
         if(!supportsVoice()) return false;
         int key=event.getKeyCode();
-        if ((key!=KeyEvent.KEYCODE_VOLUME_UP && key!=KeyEvent.KEYCODE_VOLUME_DOWN) || event.getAction()!=KeyEvent.ACTION_DOWN || event.getRepeatCount()!=0) return false;
+        if (key!=KeyEvent.KEYCODE_VOLUME_UP || event.getAction()!=KeyEvent.ACTION_DOWN || event.getRepeatCount()!=0) return false;
         if (volumeShortcut.press(key,event.getEventTime())) {
-            VoiceController.toggle(this,key==KeyEvent.KEYCODE_VOLUME_UP ? VoiceCommands.COMMAND : VoiceCommands.TYPING); return true;
+            VoiceController.toggle(this,VoiceCommands.COMMAND); return true;
         }
         return false;
     }

@@ -38,7 +38,7 @@ assert 'handler.postDelayed(resetRms,350)' in service
 assert 'VoiceController.resetWave()' in service and 'resetWave();' in ctl
 assert 'c instanceof BottomSwipeActivity' in ctl
 assert 'b.setOnClickListener(v -> { if(VoiceService.mode' in ctl
-assert 'mode==VoiceCommands.COMMAND' in ctl and 'mode==VoiceCommands.TYPING' in ctl
+assert 'mode==VoiceCommands.COMMAND' in ctl and 'VoiceCommands.TYPING' not in ctl
 assert 'setContentDescription(label+state+' in ctl and 'WeakHashMap<ImageButton,Integer>' in ctl
 assert service.count('VoiceController.refreshButtons()')>=2
 assert 'R.drawable.ic_voice_mic' in service

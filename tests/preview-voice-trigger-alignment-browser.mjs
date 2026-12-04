@@ -10,7 +10,7 @@ try {
   const frame=await(await p.$('#superSharedFrame')).contentFrame();await frame.evaluate(()=>document.querySelector('#openSettings').click());
   await p.waitForFunction(()=>!document.querySelector('#previewSettings').hidden);await p.$eval('#settingsTriggerOpen',e=>e.click());
   const rows=await p.evaluate(()=>[...document.querySelectorAll('.settings-trigger-row')].map(row=>{const label=row.querySelector('span').getBoundingClientRect(),input=row.querySelector('input').getBoundingClientRect();return {label:label.toJSON(),input:input.toJSON(),target:row.htmlFor};}));
-  assert.equal(rows.length,3);assert.deepEqual(rows.map(x=>x.target),['settingsTriggerCommand','settingsTriggerTyping','settingsTriggerChat']);
+  assert.equal(rows.length,1);assert.deepEqual(rows.map(x=>x.target),['settingsTriggerCommand']);
   for(const r of rows) {assert(Math.abs(r.input.left-rows[0].input.left)<.2,JSON.stringify(rows));assert(Math.abs(r.input.width-rows[0].input.width)<.2,JSON.stringify(rows));assert(r.input.width>40);assert(r.label.bottom<=r.input.top+.2);}
   await p.close();
  }
