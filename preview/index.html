@@ -1933,10 +1933,10 @@
       var start=null, suppressSwitchClick=false;
       doc.addEventListener('click',function(e){if(suppressSwitchClick && e.target.closest && e.target.closest('.page-switch')) { e.preventDefault();e.stopImmediatePropagation();suppressSwitchClick=false; }},true);
       doc.addEventListener('pointerdown',function(e){
-        if(e.isPrimary===false){start=null;return;}
+        if(e.isPrimary===false || doc.querySelector('dialog[open]')){start=null;return;}
         var isSwitch=!!(e.target.closest && e.target.closest('.page-switch'));
         var edge=!isSwitch && e.clientX>=doc.documentElement.clientWidth-32;
-        var excluded=e.target.closest && e.target.closest('.super-header,.shared-dock,.drawer-preview-pagination');
+        var excluded=e.target.closest && e.target.closest('.super-header,.shared-dock,.drawer-hidden-folder,.drawer-preview-dialog');
         if(isSwitch || edge || (!excluded && e.clientY>=88 && e.clientY<doc.documentElement.clientHeight-68)) {
           start={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,edge:edge,isSwitch:isSwitch};
           if(isSwitch && e.target.setPointerCapture) {try{e.target.setPointerCapture(e.pointerId);}catch(ignored){}}
@@ -1974,7 +1974,7 @@
         drawerLink.addEventListener('click',function(event){event.preventDefault();openDrawer(true);});
         superLink.addEventListener('click',function(event){event.preventDefault();openSuperFromDrawer();});
         settings.addEventListener('click',function(event){event.preventDefault();openSharedSettings();});
-        doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();goBack();}});
+        doc.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();var dialog=doc.querySelector('dialog[open]');if(dialog)dialog.close();else goBack();}});
         installSharedSwipe(doc);syncSharedSuperTheme();applySharedAppearance();
       } catch (ignored) { }
     }

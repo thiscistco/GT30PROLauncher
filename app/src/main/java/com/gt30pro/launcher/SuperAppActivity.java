@@ -47,7 +47,7 @@ public class SuperAppActivity extends PageSwipeActivity {
         sharedSuper.setWebViewClient(new SharedSuperClient());
         setContentView(sharedSuper);
         drawerMode=savedInstanceState!=null && savedInstanceState.getBoolean("shared_drawer_mode",false);
-        installedDrawer=new InstalledDrawerSurface(this);installedDrawer.setVisible(drawerMode);
+        installedDrawer=new InstalledDrawerSurface(this);installedDrawer.restoreState(savedInstanceState);installedDrawer.setVisible(drawerMode);
         sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false));
     }
     /** Retained while the list is rebuilt; not called and no existing data is reset. */
@@ -116,7 +116,8 @@ public class SuperAppActivity extends PageSwipeActivity {
         if(sharedSuper!=null) sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(animate));
     }
     @Override protected boolean isDrawerPage() { return drawerMode; }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); super.onSaveInstanceState(state); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); if(installedDrawer!=null)installedDrawer.saveState(state); super.onSaveInstanceState(state); }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(installedDrawer!=null)installedDrawer.activityResult(request,result,data);}
     @Override public void onBackPressed() { if(drawerMode) setPage(false,true); else super.onBackPressed(); }
     @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedSuper!=null) sharedSuper.onResume(); if(installedDrawer!=null)installedDrawer.onResume(); }
     @Override public void finish() { super.finish(); PageTransition.back(this); }

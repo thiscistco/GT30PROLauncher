@@ -41,42 +41,68 @@
     if(!main||!notice||!search||main.querySelector('.drawer-preview-area'))return;
     notice.textContent='Aplikasi contoh · hanya preview, bukan aplikasi perangkat';
     const area=doc.createElement('section');area.className='drawer-preview-area';area.setAttribute('aria-label','Contoh tata letak App Drawer');
-    const grid=doc.createElement('div');grid.className='drawer-preview-grid';grid.setAttribute('role','list');area.appendChild(grid);
-    const empty=doc.createElement('p');empty.className='drawer-preview-empty';empty.hidden=true;empty.textContent='Tidak ada aplikasi contoh yang cocok.';area.appendChild(empty);
-    const nav=doc.createElement('nav');nav.className='drawer-preview-pagination';nav.setAttribute('aria-label','Halaman aplikasi contoh');
-    const prev=doc.createElement('button'),next=doc.createElement('button'),label=doc.createElement('output');prev.type=next.type='button';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','Halaman aplikasi sebelumnya');next.setAttribute('aria-label','Halaman aplikasi berikutnya');label.setAttribute('aria-live','polite');nav.append(prev,label,next);
+    const folder=doc.createElement('button');folder.className='drawer-hidden-folder';folder.type='button';folder.textContent='Folder tersembunyi';area.appendChild(folder);
+    const viewport=doc.createElement('div');viewport.className='drawer-preview-list';area.appendChild(viewport);
+    const grid=doc.createElement('div');grid.className='drawer-preview-grid';grid.setAttribute('role','list');grid.setAttribute('tabindex','0');viewport.appendChild(grid);
+    const empty=doc.createElement('p');empty.className='drawer-preview-empty';empty.hidden=true;empty.textContent='Tidak ada aplikasi contoh yang cocok.';viewport.appendChild(empty);
+    const status=doc.createElement('span');status.className='drawer-preview-sr';status.setAttribute('role','status');area.appendChild(status);
+    const dialog=doc.createElement('dialog');dialog.className='drawer-preview-dialog';main.appendChild(dialog);
+    let page=0,capacity=25,matched=[],entries=[];
+    function button(label,action){const b=doc.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);dialog.appendChild(b);return b;}
+    function title(text){dialog.replaceChildren();const h=doc.createElement('h2');h.textContent=text;dialog.appendChild(h);}
+    function close(){dialog.close();}
+    function showDialog(){if(!dialog.open)dialog.showModal();}
+    function setLabel(entry){entry.label.textContent=entry.name;entry.item.setAttribute('aria-label',entry.name+' · contoh; tekan lama untuk mengelola');entry.badge.hidden=!entry.favorite;}
+    function actions(entry){
+      title(entry.name+' · contoh');
+      button('Ganti ikon dari gambar',()=>{const input=doc.createElement('input');input.type='file';input.accept='image/*';input.addEventListener('change',()=>{const f=input.files&&input.files[0];if(f){if(entry.url)URL.revokeObjectURL(entry.url);entry.url=URL.createObjectURL(f);const img=doc.createElement('img');img.className='drawer-preview-icon';img.src=entry.url;img.alt='';entry.visual.replaceWith(img);entry.visual=img;}close();});input.click();});
+      button('Kembalikan ikon asli',()=>{if(entry.url){URL.revokeObjectURL(entry.url);entry.url=null;entry.visual.replaceWith(entry.svg);entry.visual=entry.svg;}close();});
+      button('Ganti nama',()=>{title('Ganti nama contoh');const input=doc.createElement('input');input.maxLength=60;input.value=entry.name;input.setAttribute('aria-label','Nama contoh');dialog.appendChild(input);button('Simpan',()=>{entry.name=input.value.trim()||entry.original;setLabel(entry);close();filter();});button('Batal',close);input.focus();});
+      button(entry.favorite?'Hapus dari favorit':'Tambahkan ke favorit',()=>{entry.favorite=!entry.favorite;setLabel(entry);close();});
+      button('Sembunyikan ke folder tersembunyi',()=>{entry.hidden=true;close();filter();});
+      button('Uninstall aplikasi · simulasi',()=>{title('Uninstall hanya simulasi');const p=doc.createElement('p');p.textContent='Preview tidak dapat menghapus aplikasi perangkat.';dialog.appendChild(p);button('Tutup',close);});
+      button('Batal',close);showDialog();
+    }
+    function showHidden(){
+      title('Folder tersembunyi · contoh, tidak dikunci');const hidden=entries.filter(e=>e.hidden);
+      if(!hidden.length){const p=doc.createElement('p');p.textContent='Belum ada aplikasi tersembunyi.';dialog.appendChild(p);}
+      hidden.forEach(entry=>button(entry.name,()=>{title(entry.name+' · contoh');button('Tampilkan kembali di App Drawer',()=>{entry.hidden=false;close();filter();});button('Batal',close);}));
+      button('Tutup',close);showDialog();
+    }
     samples.forEach(([name,shape],index)=>{
-      const item=doc.createElement('div');item.className='drawer-preview-item';item.setAttribute('role','listitem');item.setAttribute('aria-label',name+' · contoh, tidak dapat dibuka');
+      const item=doc.createElement('div');item.className='drawer-preview-item';item.setAttribute('role','listitem');item.setAttribute('tabindex','0');
       const plate=doc.createElement('span');plate.className='drawer-preview-plate';
-      const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('drawer-preview-icon','sample-color-'+(index%6));
-      // All markup comes from the fixed local shapes table, never from input.
-      svg.innerHTML=shapes[shape];plate.appendChild(svg);
-      const label=doc.createElement('span');label.className='drawer-preview-label';label.textContent=name;
-      item.append(plate,label);grid.appendChild(item);
+      const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('drawer-preview-icon','sample-color-'+(index%6));svg.innerHTML=shapes[shape];plate.appendChild(svg);
+      const badge=doc.createElement('span');badge.className='drawer-preview-favorite';badge.setAttribute('aria-hidden','true');plate.appendChild(badge);
+      const label=doc.createElement('span');label.className='drawer-preview-label';item.append(plate,label);grid.appendChild(item);
+      const entry={name,original:name,item,svg,visual:svg,label,badge,hidden:false,favorite:false,url:null};entries.push(entry);setLabel(entry);
+      let hold=null,start=null;item.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;start={x:e.clientX,y:e.clientY};hold=setTimeout(()=>{hold=null;actions(entry);},500);});
+      item.addEventListener('pointermove',e=>{if(start && Math.hypot(e.clientX-start.x,e.clientY-start.y)>10){clearTimeout(hold);hold=null;start=null;}});
+      for(const type of ['pointerup','pointercancel'])item.addEventListener(type,()=>{clearTimeout(hold);hold=null;start=null;});
+      item.addEventListener('contextmenu',e=>{e.preventDefault();actions(entry);});item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ContextMenu'){e.preventDefault();actions(entry);}});
     });
-    main.insertBefore(area,main.querySelector('.shared-dock'));main.insertBefore(nav,main.querySelector('.shared-dock'));
-    let page=0,capacity=25,matched=[];
+    main.insertBefore(area,main.querySelector('.shared-dock'));folder.addEventListener('click',showHidden);
     function render(){
       const total=Math.max(1,Math.ceil(matched.length/capacity));page=Math.max(0,Math.min(page,total-1));
-      for(const item of grid.children)item.hidden=true;
-      matched.slice(page*capacity,(page+1)*capacity).forEach(item=>item.hidden=false);
-      empty.hidden=matched.length!==0;prev.disabled=page===0;next.disabled=total<=1;next.setAttribute('aria-label',page===total-1 && total>1?'Kembali ke halaman aplikasi pertama':'Halaman aplikasi berikutnya');label.textContent='Halaman '+(page+1)+' / '+total;
+      for(const entry of entries)entry.item.hidden=true;
+      matched.slice(page*capacity,(page+1)*capacity).forEach(entry=>entry.item.hidden=false);
+      empty.hidden=matched.length!==0;status.textContent='Halaman '+(page+1)+' dari '+total;
       area.dataset.page=String(page+1);area.dataset.pages=String(total);area.dataset.capacity=String(capacity);
     }
     function layout(){
-      if(!area.clientWidth || !area.clientHeight)return;
+      if(!viewport.clientWidth || !viewport.clientHeight)return;
       const style=doc.defaultView.getComputedStyle(grid),columns=style.gridTemplateColumns.split(' ').filter(Boolean).length;
       const first=grid.children[0],itemStyle=doc.defaultView.getComputedStyle(first),scale=parseFloat(doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--icon-scale'))||1;
       const labelStyle=doc.defaultView.getComputedStyle(first.querySelector('.drawer-preview-label'));
-      const itemHeight=48*scale+parseFloat(itemStyle.paddingTop)+parseFloat(itemStyle.paddingBottom)+parseFloat(labelStyle.marginTop)+parseFloat(labelStyle.lineHeight);
-      const gap=parseFloat(style.rowGap)||0,rows=Math.max(1,Math.min(5,Math.floor((area.clientHeight+gap)/(itemHeight+gap))));
+      const itemHeight=(10*96/25.4)*scale+parseFloat(itemStyle.paddingTop)+parseFloat(itemStyle.paddingBottom)+parseFloat(labelStyle.marginTop)+parseFloat(labelStyle.lineHeight);
+      const gap=parseFloat(style.rowGap)||0,rows=Math.max(1,Math.min(5,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
       const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();
     }
-    function filter(){const query=search.value.toLocaleLowerCase('id');matched=Array.from(grid.children).filter(item=>item.textContent.toLocaleLowerCase('id').includes(query));page=0;render();layout();}
+    function filter(){const query=search.value.toLocaleLowerCase('id');matched=entries.filter(entry=>!entry.hidden && entry.name.toLocaleLowerCase('id').includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'id'));page=0;render();layout();}
     function move(delta){const old=page,total=Math.max(1,Math.ceil(matched.length/capacity));page=delta>0 && page+1>=total?0:Math.max(0,Math.min(page+delta,total-1));render();return page!==old;}
-    prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+    grid.addEventListener('keydown',e=>{if(e.target!==grid)return;if(e.key==='ArrowLeft'){move(1);e.preventDefault();}else if(e.key==='ArrowRight'){move(-1);e.preventDefault();}});
     search.addEventListener('input',filter);
-    new doc.defaultView.ResizeObserver(layout).observe(area);
+    new doc.defaultView.ResizeObserver(layout).observe(viewport);
     doc.defaultView.addEventListener('hashchange',()=>doc.defaultView.requestAnimationFrame(layout));
     new doc.defaultView.MutationObserver(()=>doc.defaultView.requestAnimationFrame(layout)).observe(doc.documentElement,{attributes:true,attributeFilter:['data-button-size']});
     doc.drawerPreviewMove=move;doc.drawerPreviewReset=()=>{page=0;render();doc.defaultView.requestAnimationFrame(layout);};filter();

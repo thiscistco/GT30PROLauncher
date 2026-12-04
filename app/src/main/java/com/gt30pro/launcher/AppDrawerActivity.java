@@ -41,7 +41,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         settings.setGeolocationEnabled(false); settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         sharedDrawer.setWebViewClient(new SharedDrawerClient()); setContentView(sharedDrawer);
         drawerMode=savedInstanceState==null || savedInstanceState.getBoolean("shared_drawer_mode",true);
-        installedDrawer=new InstalledDrawerSurface(this);installedDrawer.setVisible(drawerMode);
+        installedDrawer=new InstalledDrawerSurface(this);installedDrawer.restoreState(savedInstanceState);installedDrawer.setVisible(drawerMode);
         sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(false));
     }
     /** The previous drawer is kept for later rebuilding; no app data is removed. */
@@ -126,7 +126,8 @@ public class AppDrawerActivity extends PageSwipeActivity {
         if(sharedDrawer!=null) sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(animate));
     }
     @Override protected boolean isDrawerPage() { return drawerMode; }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); super.onSaveInstanceState(state); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); if(installedDrawer!=null)installedDrawer.saveState(state); super.onSaveInstanceState(state); }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(installedDrawer!=null)installedDrawer.activityResult(request,result,data);}
     @Override public void onBackPressed() { if(!drawerMode) setPage(true,true); else super.onBackPressed(); }
     @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(installedDrawer!=null)installedDrawer.onResume(); if(apps!=null) applySort(); }
 
