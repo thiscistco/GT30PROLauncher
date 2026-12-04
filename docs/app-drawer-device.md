@@ -13,8 +13,12 @@ Jika aplikasi hilang ketika diketuk, launcher menampilkan pesan dan memuat ulang
 Penggunaan launcher dan favorit tetap lokal; daftar ini tidak dikirim ke jaringan.
 Halaman bersama tetap di WebView offline tanpa JavaScript atau jembatan native.
 
-Browser preview tidak mempunyai akses ke daftar aplikasi Android dan menampilkan
-pemberitahuan, bukan daftar palsu. Pembacaan aplikasi, izin/visibilitas paket,
+Browser preview tidak mempunyai akses ke daftar aplikasi Android. Untuk mengedit
+tata letak, preview menampilkan daftar aplikasi contoh dengan ikon generik dan
+label khusus yang menyatakan bahwa aplikasi tersebut bukan aplikasi perangkat.
+Pencarian menyaring contoh; item contoh tidak membuka aplikasi. Data contoh hanya
+dimasukkan oleh skrip preview browser, tidak disertakan dalam aset Android dan
+tidak menggantikan pencarian maupun katalog perangkat. Pembacaan aplikasi, izin/visibilitas paket,
 ikon, keyboard, profil kerja, rotasi, dan pembaruan saat instal/hapus masih perlu
 diuji pada perangkat Android nyata.
 
@@ -24,6 +28,6 @@ atas bidang bersama agar pencarian dan keyboard tetap benar-benar berfungsi;
 input WebView duplikat disembunyikan khusus di mode drawer. Label daftar memakai
 Nunito, penanda favorit memakai ikon garis membulat, dan ukuran ikon/teks mengikuti pengaturan bersama; jumlah kolom
 menyesuaikan lebar agar ikon tidak terpotong. Daftar tetap aplikasi perangkat,
-bukan salinan isi Super App. Preview tetap memberi keterangan keterbatasan.
+bukan salinan isi Super App. Preview tetap memberi keterangan bahwa data adalah contoh.
 Tampilan keyboard, skala font sistem dan penyelarasan WebView/native masih
 perlu diverifikasi pada perangkat Android nyata.

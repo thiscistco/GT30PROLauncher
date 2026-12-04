@@ -1844,6 +1844,7 @@
   </div>
 
 <script src="phone-calibration.js"></script>
+<script src="drawer-preview.js?v=1"></script>
 <script>
   // ===== Jam HH:mm live + animasi label saat charge (pratinjau) =====
   (function () {
@@ -1960,6 +1961,7 @@
         var drawerLink=doc.getElementById('openAppDrawer'),superLink=doc.getElementById('openSuperApp'),settings=doc.getElementById('openSettings');
         if(!drawerLink || !superLink || !settings)return;
         configuredSuperDocument=doc;
+        if(window.configureDrawerPreview)window.configureDrawerPreview(doc);
         drawerLink.addEventListener('click',function(event){event.preventDefault();openDrawer(true);});
         superLink.addEventListener('click',function(event){event.preventDefault();openSuperFromDrawer();});
         settings.addEventListener('click',function(event){event.preventDefault();openSharedSettings();});

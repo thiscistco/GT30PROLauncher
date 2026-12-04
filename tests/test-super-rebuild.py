@@ -9,7 +9,8 @@ for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowF
  assert x in java,x
 assert 'SharedSuperClient' in java and 'onDestroy()' in java and 'sharedSuper.destroy()' in java
 assert "default-src 'none'" in html and '<main class="super-app-surface"' in html and '<script' not in html
-assert 'preview-grid' not in html and 'preview-grid' not in css
+assert 'drawer-preview-grid' not in html and 'drawer-preview.js' not in html
+assert 'drawer-preview-grid' in css and 'configureDrawerPreview' in outer
 assert 'var(--theme-light-canvas)' in css and 'var(--theme-dark-canvas)' in css and ':target' in css
 assert 'src="super-app.html"' in outer and 'setSharedMode' in outer
 # Shared pages use a rounded search glyph and Nunito; the legacy drawer remains unchanged.
@@ -51,4 +52,6 @@ with tempfile.TemporaryDirectory() as d:
  subprocess.run([sys.executable,str(r/'tools/prepare_super_assets.py'),d],check=True)
  for name in ('super-app.html','drawer.html','super-app.css','super-app-android.css','theme-tokens.css','assets/fonts/Doto.ttf','assets/fonts/Nunito.ttf'):
   assert (Path(d)/'super-app'/name).read_bytes()==(r/'preview'/name).read_bytes(),name
+ assert not (Path(d)/'super-app/drawer-preview.js').exists()
+ assert 'drawer-preview-grid' not in (Path(d)/'super-app/super-app.html').read_text()
 print('Identical shared Super App assets, offline allowlist, lifecycle and non-destructive rebuild wired')
