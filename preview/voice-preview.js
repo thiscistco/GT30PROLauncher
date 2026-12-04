@@ -165,35 +165,36 @@
     var s=screen.getBoundingClientRect(),f=control.getBoundingClientRect(),scale=screen.offsetWidth?s.width/screen.offsetWidth:1;if(!scale)scale=1;
     var x=(f.left-s.left)/scale,y=(f.top-s.top)/scale,anchorSize=f.width/scale,w=screen.clientWidth,h=screen.clientHeight;
     var desired=parseFloat(getComputedStyle(fab).width)||76,gap=4*desired/76;
-    var margin=w*(2.5/70.66972),controlMargin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
-    var size=Math.max(1,Math.min(desired,(textWidth-2*controlMargin-gap)/2));
+    var margin=w*(2.5/70.66972),frameMargin=w*(5/70.66972),controlMargin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
+    var size=Math.max(1,Math.min(desired,(w-2*frameMargin-2*controlMargin-gap)/2));
     var visualInset=Math.min(7,size*.18),frameInset=Math.min(3,size*.08),frameRound=Math.round(frameInset);
     [yes,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
     panel.style.padding=gap+'px';panel.style.flexDirection='row';
     var panelWidth=2*size+3*gap,panelHeight=size+2*gap;
-    // Keep the established 5 mm control inset and align the check with the
-    // voice button. The decorative frame spans the 2.5 mm side margins.
+    // Keep the established 5 mm control inset from the decorative frame and
+    // align the check with the voice button. The frame spans 5 mm margins.
     var edgeInset=Math.max(0,controlMargin-visualInset),outer=Math.max(0,edgeInset-gap);
-    var left=start+edgeInset-gap;
-    var maxSpacing=Math.max(gap,textWidth-edgeInset-2*size-gap);
+    var left=frameMargin+edgeInset-gap;
+    var maxSpacing=Math.max(gap,w-2*frameMargin-edgeInset-2*size-gap);
     var desiredSpacing=Math.round(x+anchorSize/2-(left+gap+size*1.5));
     var spacing=Math.max(gap,Math.min(maxSpacing,desiredSpacing));
     panelWidth=2*size+spacing+2*gap;
     var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),Math.round(y+anchorSize/2-(gap+size/2))));
-    var bottomMargin=Math.min(margin,Math.max(0,h-panelHeight)),bottomLimit=h-bottomMargin;
+    var bottomMargin=Math.min(frameMargin,Math.max(0,h-panelHeight)),bottomLimit=h-bottomMargin;
     var lastTop=Math.max(0,Math.min(h-panelHeight,bottomLimit-panelHeight+gap+frameRound));
-    top=h-(y+anchorSize)<=margin+anchorSize/2?lastTop:Math.min(top,lastTop);
+    top=h-(y+anchorSize)<=frameMargin+anchorSize/2?lastTop:Math.min(top,lastTop);
     top=Math.min(lastTop,Math.max(outer,top));
+    var textBottomMargin=Math.min(margin,Math.max(0,h-panelHeight)),textBottomLimit=h-textBottomMargin;
     panel.style.gap=spacing+'px';panel.style.width=(panelWidth-2*gap)+'px';
     panel.style.left=left+'px';panel.style.top=top+'px';panel.style.right='auto';panel.style.bottom='auto';
     var unit=screen.clientWidth/70.66972,mouthGap=size*.08,mouthWidth=size*.46,mouthHeight=size*.24,mouthRise=2.5*unit;
     var mouthReserve=mouthHeight+2*margin,lineHeight=parseFloat(getComputedStyle(box).lineHeight)||26, charsPerLine=Math.max(4,Math.floor((textWidth-2*controlMargin)/(lineHeight*.5))), lineCount=String(box.value||'').split('\n').reduce(function(n,line){return n+Math.max(1,Math.ceil(line.length/charsPerLine));},0),contentHeight=Math.max(120+mouthReserve,lineCount*lineHeight+5*margin+mouthReserve);
     var hasText=!!String(box.value||'').trim();
-    var above=top,below=Math.max(0,bottomLimit-top-panelHeight),down=above<contentHeight+outer && below>above;
+    var above=top,below=Math.max(0,textBottomLimit-top-panelHeight),down=above<contentHeight+outer && below>above;
     panel.dataset.direction=down?'down':'up';
     var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
     stageY=ay-(gap+size/2);
-    // The eye frame stays at the 2.5 mm margin. The black text mouth opens
+    // The eye frame stays at the 5 mm margin. The black text mouth opens
     // inward (above a bottom frame, below a top frame) instead of lifting it.
     liftY=0;
     if(liftAnimation && liftAnimation.effect)liftAnimation.effect.setKeyframes([{transform:'translateY('+stageY+'px)'},{transform:'translateY(0px)'}]);
@@ -202,10 +203,10 @@
     var mouthBottom=eyeFrameBottom-mouthRise;
     var mouthTop=mouthBottom-mouthHeight;
     var bodyLeft=start,bodyWidth=textWidth,bodyTop,bodyBottom;
-    if(down){bodyTop=eyeFrameBottom;bodyBottom=bodyTop+Math.min(contentHeight,Math.max(0,bottomLimit-eyeFrameBottom));}
+    if(down){bodyTop=eyeFrameBottom;bodyBottom=bodyTop+Math.min(contentHeight,Math.max(0,textBottomLimit-eyeFrameBottom));}
     else{bodyBottom=eyeTop;bodyTop=bodyBottom-Math.min(contentHeight,Math.max(0,eyeTop-margin));}
-    bodyTop=Math.max(margin,Math.min(bottomLimit,bodyTop));
-    bodyBottom=Math.max(bodyTop,Math.min(bottomLimit,bodyBottom));
+    bodyTop=Math.max(margin,Math.min(textBottomLimit,bodyTop));
+    bodyBottom=Math.max(bodyTop,Math.min(textBottomLimit,bodyBottom));
     var bodyHeight=Math.max(1,bodyBottom-bodyTop);
     var textTop=bodyTop,textBottom=bodyBottom;
     var lip=Math.max(0,Math.min(margin,Math.min(bodyWidth,bodyHeight)/3));
@@ -216,9 +217,9 @@
     face.style.transformOrigin=box.style.transformOrigin;textMouth.style.transformOrigin=box.style.transformOrigin;
     box.style.minHeight='0px';box.style.left=bodyLeft+'px';box.style.width=Math.max(1,bodyWidth)+'px';box.style.top=bodyTop+'px';box.style.height=bodyHeight+'px';box.style.right='auto';box.style.bottom='auto';
     closedFrame={left:(ax-size/2+frameInset)+'px',top:(gap+frameInset)+'px',width:(size-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
-    // The open decorative frame spans the 2.5 mm side margins independently
+    // The open decorative frame spans the 5 mm side margins independently
     // of the eye controls; vertically it follows the restored eye row.
-    openFrame={left:(start-left)+'px',top:(gap+frameInset)+'px',width:textWidth+'px',height:(size-2*frameInset)+'px'};
+    openFrame={left:(frameMargin-left)+'px',top:(gap+frameInset)+'px',width:(w-2*frameMargin)+'px',height:(size-2*frameInset)+'px'};
     Object.assign(frame.style,openFrame);
     face.style.left=bodyLeft+'px';face.style.top=bodyTop+'px';face.style.width=Math.max(1,bodyWidth)+'px';face.style.height=bodyHeight+'px';
     var mouthCenter=left+gap+size/2+(size+spacing)/2;

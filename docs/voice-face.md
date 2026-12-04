@@ -3,9 +3,10 @@
 Tombol silang merah dan centang hijau tetap menjadi mata di dalam bingkai mata
 yang tingginya dipulihkan seperti semula. Mulut kecil berada di bagian bawah
 bingkai mata: sisi bawah bingkai mulut tepat 2,5 mm model di atas sisi bawah
-bingkai mata. Bingkai mata dekoratif berjarak 2,5 mm model dari sisi kiri dan
+bingkai mata. Bingkai mata dekoratif berjarak 5 mm model dari sisi kiri dan
 kanan layar; saat tombol suara berada dekat tepi bawah, sisi bawah bingkai mata
-juga berjarak 2,5 mm model dari layar bawah. Pada sisi dalam bingkai mata,
+juga berjarak 5 mm model dari layar bawah. Mulut hitam dan teks di dalamnya
+memakai jarak 2,5 mm model dari sisi kiri dan kanan layar. Pada sisi dalam bingkai mata,
 bingkai hitam mulut melebar menjadi tempat teks; bibir dan lubang hitamnya
 tetap mengikuti tema. Untuk sementara tombol suara hanya menjalankan **voice
 command**. Voice typing akan dibuat sebagai aplikasi keyboard di Super App;

@@ -648,10 +648,11 @@ final class VoiceController {
             float density=a.getResources().getDisplayMetrics().density;
             int anchorSize=button.getWidth();
             int gap=Math.max(1,Math.round(4*density*voiceScale(a)));
-            // Outer margin is 2.5 mm; the established control inset remains 5 mm.
+            // Text keeps its 2.5 mm margin; the decorative eye frame uses 5 mm.
             int screenMargin=Math.round(root.getWidth()*(2.5f/70.66972f));
+            int frameMargin=Math.round(root.getWidth()*(5f/70.66972f));
             int controlMargin=Math.round(root.getWidth()*(5f/70.66972f));
-            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-2*screenMargin-2*controlMargin-gap)/2)));
+            int size=Math.max(1,Math.min(anchorSize,Math.max(1,(root.getWidth()-2*frameMargin-2*controlMargin-gap)/2)));
             int panelWidth=2*size+3*gap,panelHeight=size+2*gap;
             if(panel.getPaddingLeft()!=gap || panel.getPaddingTop()!=gap || panel.getPaddingRight()!=gap || panel.getPaddingBottom()!=gap)panel.setPadding(gap,gap,gap,gap);
             int[] bp=new int[2],rp=new int[2];button.getLocationOnScreen(bp);root.getLocationOnScreen(rp);
@@ -664,7 +665,7 @@ final class VoiceController {
             int measureWidth=Math.max(1,root.getWidth()-2*screenMargin-2*controlMargin);
             android.text.StaticLayout measured=android.text.StaticLayout.Builder.obtain(displayed,0,displayed.length(),text.getPaint(),measureWidth).build();
             int requestedContent=Math.max(Math.round(120*density+mouthReserve),measured.getHeight()+Math.round(5*screenMargin+mouthReserve));
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,requestedContent,visualInset,screenMargin,controlMargin,frameInset);
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,requestedContent,visualInset,screenMargin,controlMargin,frameInset,frameMargin);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;
@@ -687,16 +688,17 @@ final class VoiceController {
             VoiceReviewFaceGeometry base=VoiceReviewFaceGeometry.calculate(nx,yx,panelBottom,size,mouthRise,gap,frameInset);
             int bodyLeft=layout.textLeft;
             int bodyRight=layout.textLeft+layout.textWidth;
+            int textBottom=root.getHeight()-Math.min(screenMargin,Math.max(0,root.getHeight()-panelHeight));
             int bodyTop,bodyBottom;
             if(layout.down) {
                 bodyTop=eyeBottom;
-                bodyBottom=bodyTop+Math.min(requestedContent,Math.max(0,root.getHeight()-screenMargin-eyeBottom));
+                bodyBottom=bodyTop+Math.min(requestedContent,Math.max(0,textBottom-eyeBottom));
             } else {
                 bodyBottom=eyeTop;
                 bodyTop=bodyBottom-Math.min(requestedContent,Math.max(0,eyeTop-screenMargin));
             }
-            bodyTop=Math.max(screenMargin,Math.min(root.getHeight()-screenMargin,bodyTop));
-            bodyBottom=Math.max(bodyTop,Math.min(root.getHeight()-screenMargin,bodyBottom));
+            bodyTop=Math.max(screenMargin,Math.min(textBottom,bodyTop));
+            bodyBottom=Math.max(bodyTop,Math.min(textBottom,bodyBottom));
             int bodyWidth=Math.max(1,bodyRight-bodyLeft),bodyHeight=Math.max(1,bodyBottom-bodyTop);
             VoiceReviewFaceGeometry bodyFace=base.expandTo(bodyLeft,bodyTop,bodyWidth,bodyHeight,1f);
             VoiceMouthGroupGeometry bodyGroup=VoiceMouthGroupGeometry.calculate(bodyFace,root.getWidth(),true,.68f,.32f);

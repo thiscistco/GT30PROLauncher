@@ -32,10 +32,11 @@ preview. Sebagai perkiraan, search diberi jarak `9.3 / 70.66972` kali lebar
 viewport dari atas konten WebView. Ini bukan jaminan jarak dari kamera atau
 tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.
 
-Bingkai mata dekoratif berjarak 2,5 mm model grid dari sisi kiri dan kanan
+Bingkai mata dekoratif berjarak 5 mm model grid dari sisi kiri dan kanan
 viewport. Jika tombol suara berada dekat tepi bawah, jarak sisi bawah bingkai
-mata ke viewport juga 2,5 mm model; pada tepi lain bingkai tetap mengikuti
-tombol. Panel teks suara memakai jarak 2,5 mm model dari sisi kiri dan kanan.
+mata ke viewport juga 5 mm model; pada tepi lain bingkai tetap mengikuti
+tombol. Mulut hitam dan teks di dalamnya memakai jarak 2,5 mm model dari sisi
+kiri dan kanan.
 Centang sejajar mendatar dengan tombol suara selama ruang tersedia; di tepi
 kiri, ia bergeser masuk secukupnya agar silang dan centang tidak bertumpuk. Di
 dialog, viewport yang tersedia adalah area dialog, bukan seluruh layar.

@@ -81,14 +81,15 @@ public final class VoiceReviewTrackGeometryTest {
       VoiceMouthGroupGeometry u=VoiceMouthGroupGeometry.calculate(base,viewport,false,VoiceMouthPose.forCharacter('u'));
       if(u.innerWidth()>u.innerHeight()+.001f)throw new AssertionError("U oval");
     }
-    VoiceReviewTrackGeometry wide=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,14);
-    near(wide.left,14);near(wide.right,386);near(wide.top,200-35+Math.min(6,70*.08f));near(wide.bottom,200+35-Math.min(6,70*.08f));
-    VoiceReviewTrackGeometry halfway=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,14,200,0.5f);
-    near(halfway.left,(200-35+Math.min(6,70*.08f)+14)/2f);
-    near(halfway.right,(200+35-Math.min(6,70*.08f)+386)/2f);
-    VoiceReviewTrackGeometry start=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,14,200,0f);
+    float frameMargin=400*5f/70.66972f;
+    VoiceReviewTrackGeometry wide=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,frameMargin);
+    near(wide.left,frameMargin);near(wide.right,400-frameMargin);near(wide.top,200-35+Math.min(6,70*.08f));near(wide.bottom,200+35-Math.min(6,70*.08f));
+    VoiceReviewTrackGeometry halfway=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,frameMargin,200,0.5f);
+    near(halfway.left,(200-35+Math.min(6,70*.08f)+frameMargin)/2f);
+    near(halfway.right,(200+35-Math.min(6,70*.08f)+400-frameMargin)/2f);
+    VoiceReviewTrackGeometry start=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,frameMargin,200,0f);
     near(start.left,200-35+Math.min(6,70*.08f));near(start.right,200+35-Math.min(6,70*.08f));
-    VoiceReviewTrackGeometry end=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,14,200,1f);
+    VoiceReviewTrackGeometry end=VoiceReviewTrackGeometry.calculate(100,200,260,200,70,2,400,frameMargin,200,1f);
     near(end.left,wide.left);near(end.right,wide.right);
     System.out.println("Compact mouth sits 2.5 model mm above the restored eye-frame bottom; controls and visemes stay within bounds");
   }

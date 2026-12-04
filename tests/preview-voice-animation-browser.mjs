@@ -20,7 +20,7 @@ try {
   for(const s of [g.a,g.b,g.c,g.d,g.e]){let inset=Math.min(3*g.scale,s.no.width*.08);
    near(s.frame.top,s.no.top+inset,1);near(s.face.height,s.box.height,1);near(s.face.bottom,s.box.bottom,1);
   }
-  {let margin=g.e.screen.width*2.5/70.66972;near(g.e.frame.left,g.e.screen.left+margin,1);near(g.e.screen.right-g.e.frame.right,margin,1);}
+  {let margin=g.e.screen.width*5/70.66972;near(g.e.frame.left,g.e.screen.left+margin,1);near(g.e.screen.right-g.e.frame.right,margin,1);}
   for(const s of [g.c,g.d,g.e]){let inset=Math.min(3*g.scale,s.no.width*.08);near(s.frame.bottom,s.no.bottom-inset,1);}
   near(g.a.mouth.height,0,.1);near(g.c.mouth.height,0,.1);assert(g.d.mouth.height>0 && g.d.mouth.height<g.e.mouth.height);
   near(g.e.mouth.left+g.e.mouth.width/2,(g.e.no.left+g.e.no.width/2+g.e.yes.left+g.e.yes.width/2)/2,1);
@@ -29,7 +29,14 @@ try {
   if(g.side==='above'){near(g.e.box.bottom,g.e.frame.top,1);assert(g.e.mouth.top>=g.e.frame.top-1);}else{near(g.e.box.top,g.e.frame.bottom,1);assert(g.e.mouth.bottom<=g.e.frame.bottom+1);}
   assert(g.c.frame.width>g.a.frame.width+1);
   near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.yes.left);
-  if(edge!=='left'){near(g.b.yes.left,g.a.fab.left);near(g.c.yes.left,g.a.fab.left);near(g.e.yes.left,g.a.fab.left);}else assert(g.e.yes.left>g.a.fab.left);near(g.a.box.height,0);near(g.c.box.height,0);
+  if(edge!=='left'){
+   const desired=g.a.fab.left+g.a.fab.width/2,gap=4*g.a.fab.width/76;
+   for(const s of [g.b,g.c,g.e]){
+    const maximum=s.frame.right-gap-s.yes.width/2;
+    near(s.yes.left+s.yes.width/2,Math.min(desired,maximum),1);
+   }
+  }else assert(g.e.yes.left>g.a.fab.left);
+  near(g.a.box.height,0);near(g.c.box.height,0);
   assert(g.d.box.height>0 && g.d.box.height<g.e.box.height);
   if(g.side==='above'){assert(g.d.box.top>g.e.box.top);near(g.d.box.bottom,g.e.box.bottom);}else{near(g.d.box.top,g.e.box.top);assert(g.d.box.bottom<g.e.box.bottom);}
   near(g.e.no.top,g.e.yes.top);

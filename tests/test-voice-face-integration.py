@@ -29,7 +29,7 @@ face=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewFaceGeometry.java').r
 assert 'VoiceReviewFaceGeometry.eyeFrameBottom' in controller and 'static float mouthBottom' in face
 assert 'mouthZone' not in track and 'frameBottom' not in track and 'new RectF(r.left,r.top,r.right,r.bottom)' in track
 assert 'text.setBackground(null)' in controller and 'ui.soft(t,ui.control,false,12)' not in controller
-assert 'bodyTop=eyeBottom' in controller and 'float screenMargin=getWidth()*(2.5f/70.66972f)' in track
+assert 'bodyTop=eyeBottom' in controller and 'float frameMargin=getWidth()*(5f/70.66972f)' in track
 assert 'id="voiceReviewTextMouth"' in preview and 'id="voiceReviewNeck"' in preview
 assert 'mouthRise=2.5*unit' in js and 'var mouthBottom=eyeFrameBottom-mouthRise' in js and 'bodyTop=eyeFrameBottom' in js
 assert 'VoiceController.showReplyTranscript(answer)' in svc and 'transcriptReply=reply' in controller

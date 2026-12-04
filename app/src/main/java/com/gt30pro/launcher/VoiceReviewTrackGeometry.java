@@ -13,12 +13,12 @@ final class VoiceReviewTrackGeometry {
             Math.max(noX,yesX)+radius,Math.max(noY,yesY)+radius);
     }
     /**
-     * The decorative eye frame expands from the voice anchor to the 2.5
+     * The decorative eye frame expands from the voice anchor to the 5
      * model-mm side margins. Its vertical bounds follow the eye controls.
      */
-    static VoiceReviewTrackGeometry calculate(float noX,float noY,float yesX,float yesY,float size,float density,float viewportWidth,float screenMargin,float anchorX,float progress) {
+    static VoiceReviewTrackGeometry calculate(float noX,float noY,float yesX,float yesY,float size,float density,float viewportWidth,float frameMargin,float anchorX,float progress) {
         VoiceReviewTrackGeometry eyes=calculate(noX,noY,yesX,yesY,size,density);
-        float openLeft=Math.max(0f,Math.min(screenMargin,viewportWidth/2f));
+        float openLeft=Math.max(0f,Math.min(frameMargin,viewportWidth/2f));
         float openRight=Math.max(openLeft,viewportWidth-openLeft);
         float p=Math.max(0f,Math.min(1f,progress));
         float inset=Math.min(3f*density,size*.08f);
@@ -27,7 +27,7 @@ final class VoiceReviewTrackGeometry {
             closedRight+(openRight-closedRight)*p,eyes.bottom);
     }
     /** Final open-frame bounds. */
-    static VoiceReviewTrackGeometry calculate(float noX,float noY,float yesX,float yesY,float size,float density,float viewportWidth,float screenMargin) {
-        return calculate(noX,noY,yesX,yesY,size,density,viewportWidth,screenMargin,0f,1f);
+    static VoiceReviewTrackGeometry calculate(float noX,float noY,float yesX,float yesY,float size,float density,float viewportWidth,float frameMargin) {
+        return calculate(noX,noY,yesX,yesY,size,density,viewportWidth,frameMargin,0f,1f);
     }
 }

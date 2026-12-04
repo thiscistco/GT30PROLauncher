@@ -170,8 +170,8 @@ final class VoiceReviewTrackView extends View {
         float yx=px+yes.getLeft()+yes.getTranslationX()+yes.getWidth()/2f;
         float yy=py+yes.getTop()+yes.getTranslationY()+yes.getHeight()/2f;
         float density=getResources().getDisplayMetrics().density;
-        float screenMargin=getWidth()*(2.5f/70.66972f);
-        VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density,getWidth(),screenMargin,revealAnchorX,revealProgress);
+        float frameMargin=getWidth()*(5f/70.66972f);
+        VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density,getWidth(),frameMargin,revealAnchorX,revealProgress);
         VoiceMouthPlacement textMouth=currentTextMouth();
         // The expanded black text mouth sits behind the restored eye frame.
         if(textMouth!=null && textMouth.width>0f && textMouth.height>0f)drawFrame(canvas,textMouth,density,false);
