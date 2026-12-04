@@ -92,6 +92,16 @@ final class VoiceToggleDrawable extends Drawable {
         shape.close();
         drawShapedTrack(canvas,shape,density,dark,fill);
     }
+    /** Wave is the frame itself, not a line drawn inside the black mouth. */
+    static void drawWaveTrack(Canvas canvas,RectF bounds,float density,boolean dark,int fill,float level,float phase){
+        if(bounds.width()<=0 || bounds.height()<=0)return;
+        Path shape=new Path();float x=bounds.left,y=bounds.top,w=bounds.width(),h=bounds.height();
+        shape.moveTo(x,y+h*.25f);
+        for(int i=1;i<=32;i++){float t=i/32f,dy=VoiceInputWave.displacement(t,phase,level)*h*.16f;shape.lineTo(x+w*t,y+h*.25f+dy);}
+        shape.lineTo(x+w,y+h*.75f);
+        for(int i=31;i>=0;i--){float t=i/32f,dy=VoiceInputWave.displacement(t,phase,level)*h*.16f;shape.lineTo(x+w*t,y+h*.75f+dy);}
+        shape.close();drawShapedTrack(canvas,shape,density,dark,fill);
+    }
     /** Both edges zigzag as one filled frame, using the same idle bounds. */
     static void drawZigzagTrack(Canvas canvas,RectF bounds,float density,boolean dark,int fill){
         if(bounds.width()<=0 || bounds.height()<=0)return;

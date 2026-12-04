@@ -27,7 +27,7 @@ yang sama dengan Super App. Di Android, input native transparan ditempatkan di
 atas bidang bersama agar pencarian dan keyboard tetap benar-benar berfungsi;
 input WebView duplikat disembunyikan khusus di mode drawer. Label daftar memakai
 Nunito, penanda favorit memakai ikon garis membulat, dan ukuran ikon/teks mengikuti pengaturan bersama; jumlah kolom
-menyesuaikan lebar agar ikon tidak terpotong. Daftar tetap aplikasi perangkat,
+dibatasi maksimal lima seperti preview dan berkurang bila layar sempit agar ikon tidak terpotong. Sebelumnya AUTO_FIT bisa menghasilkan tujuh kolom pada perangkat yang cukup lebar. Daftar tetap aplikasi perangkat,
 bukan salinan isi Super App. Preview tetap memberi keterangan bahwa data adalah contoh.
 Tampilan keyboard, skala font sistem dan penyelarasan WebView/native masih
 perlu diverifikasi pada perangkat Android nyata.

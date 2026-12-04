@@ -150,19 +150,31 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             String[] defaults={"yo","ketik","robot"},labels={"Perintah", "Dikte", "Chatbot lokal"};
             android.widget.EditText[] edits=new android.widget.EditText[3];
             for(int i=0;i<edits.length;i++) {
-                LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-                TextView label=new TextView(this);label.setText(labels[i]);label.setTextColor(ui.ink);label.setTypeface(font);label.setTextSize(14);
-                android.widget.EditText e=new android.widget.EditText(this);edits[i]=e;e.setId(View.generateViewId());label.setLabelFor(e.getId());e.setSingleLine(true);e.setContentDescription(labels[i]);e.setText(p.getString(keys[i],defaults[i]));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});
-                row.addView(label,new LinearLayout.LayoutParams(0,android.view.ViewGroup.LayoutParams.WRAP_CONTENT,1));
-                row.addView(e,new LinearLayout.LayoutParams(0,android.view.ViewGroup.LayoutParams.WRAP_CONTENT,1));
-                fields.addView(row,new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT,android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+                LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.VERTICAL);
+                TextView label=new TextView(this);label.setText(labels[i]);label.setTextColor(ui.ink);label.setTypeface(font,Typeface.BOLD);label.setTextSize(14);
+                android.widget.EditText e=new android.widget.EditText(this);edits[i]=e;e.setId(View.generateViewId());label.setLabelFor(e.getId());e.setSingleLine(true);e.setContentDescription(labels[i]);
+                e.setTypeface(font,Typeface.BOLD);e.setTextColor(ui.ink);e.setHintTextColor(ui.muted);e.setTextSize(16);
+                e.setText(p.getString(keys[i],defaults[i]));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});
+                ui.soft(e,ui.control,true,12f);e.setPadding(dp(14),dp(8),dp(14),dp(8));e.setMinHeight(dp(48));
+                row.addView(label,new LinearLayout.LayoutParams(-1,-2));
+                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(6);row.addView(e,ep);
+                LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2);rp.bottomMargin=dp(12);fields.addView(row,rp);
             }
-            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Gunakan kata berbeda; chat lokal membutuhkan model terverifikasi.").setView(fields).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
-            d.setOnShowListener(ignored -> d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            ScrollView fieldScroll=new ScrollView(this);fieldScroll.setFillViewport(false);fieldScroll.addView(fields);
+            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Gunakan kata berbeda; chat lokal membutuhkan model terverifikasi.").setView(fieldScroll).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
+            d.setOnShowListener(ignored -> {
+                for(int which:new int[]{android.app.AlertDialog.BUTTON_POSITIVE,android.app.AlertDialog.BUTTON_NEGATIVE}){
+                    Button action=d.getButton(which);action.setTypeface(font,Typeface.BOLD);action.setTextColor(ui.ink);ui.soft(action,ui.control,false,12f);
+                }
+                TextView message=d.findViewById(android.R.id.message);if(message!=null){message.setTypeface(font);message.setTextColor(ui.muted);}
+                int titleId=getResources().getIdentifier("alertTitle","id","android");View title=d.findViewById(titleId);if(title instanceof TextView){((TextView)title).setTypeface(font,Typeface.BOLD);((TextView)title).setTextColor(ui.ink);}
+                d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String a=edits[0].getText().toString(),b=edits[1].getText().toString(),c=edits[2].getText().toString();
                 try {new VoiceTriggerSession(a,b,c,30000);} catch(IllegalArgumentException bad) {Toast.makeText(this,bad.getMessage(),Toast.LENGTH_LONG).show();return;}
                 p.edit().putString(keys[0],a.trim()).putString(keys[1],b.trim()).putString(keys[2],c.trim()).apply();d.dismiss();
-            }));d.show();
+            });});d.show();
+            if(d.getWindow()!=null)d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            VoiceController.watchDialog(this,d);
         });
     }
     private void styleSwitch(Switch sw) {

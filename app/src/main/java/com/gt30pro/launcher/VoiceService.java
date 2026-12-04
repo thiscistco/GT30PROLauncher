@@ -33,6 +33,7 @@ public final class VoiceService extends Service {
     private boolean reviewPaused, reviewApproving;
     private long lastRmsAt;
     private boolean listeningNow, finishing;
+    private String pendingLocalChat;
     private final Runnable resetRms=VoiceController::resetWave;
     private NotificationManager notifications;
     private VoiceReplies replies;
@@ -57,7 +58,7 @@ public final class VoiceService extends Service {
                 .addAction(new Notification.Action.Builder(null,"Hentikan",stopIntent()).build()).build();
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
-        if (intent==null || ACTION_STOP.equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
+        if (intent==null || ACTION_STOP.equals(intent.getAction())) { pendingLocalChat=null;stopSelf(); return START_NOT_STICKY; }
         if(ACTION_EDIT.equals(intent.getAction()) || ACTION_DISCARD_INPUT.equals(intent.getAction())) {
             if(mode!=VoiceCommands.COMBINED || !VoiceController.reviewValid(this)){stopSelf();return START_NOT_STICKY;}
             reviewPaused=true;reviewApproving=false;generation++;handler.removeCallbacksAndMessages(null);replies.cancel();
@@ -95,9 +96,9 @@ public final class VoiceService extends Service {
         // A queued foreground-service start must not turn on the microphone if
         // the review activity lost focus or the initiating hold was released.
         if(requested==VoiceCommands.COMBINED && !VoiceController.reviewValid(this)) { stopSelf(); return START_NOT_STICKY; }
-        VoiceController.clearTranscript(); review.clear(); reviewPaused=false; reviewApproving=false; mode=requested; finishing=false;
+        pendingLocalChat=null;VoiceController.clearTranscript(); review.clear(); reviewPaused=false; reviewApproving=false; mode=requested; finishing=false;
         if(triggerReview!=null) triggerReview.close();
-        triggerReview=requested==VoiceCommands.COMBINED && VoiceTriggerPreferences.get(this).getBoolean(VoiceTriggerPreferences.ENABLED,false)
+        triggerReview=requested==VoiceCommands.COMBINED && !VoiceController.localChatVoiceReview(this) && VoiceTriggerPreferences.get(this).getBoolean(VoiceTriggerPreferences.ENABLED,false)
                 ? new VoiceTriggerReview(VoiceTriggerPreferences.session(this)) : null;
         try {
             if (Build.VERSION.SDK_INT>=29) startForeground(ID,listening(),ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
@@ -215,7 +216,7 @@ public final class VoiceService extends Service {
     private void showReviewTranscript() {
         String value=review.display();
         int focused=VoiceController.implicitTypingState(this,mode);
-        boolean typing=focused==1 || (focused==0 && (triggerReview!=null
+        boolean typing=VoiceController.localChatVoiceReview(this) || focused==1 || (focused==0 && (triggerReview!=null
             ? triggerReview.mode()==VoiceTriggerSession.TYPING
             : VoiceCommands.resolve(VoiceCommands.COMBINED,value)==VoiceCommands.TYPING));
         VoiceController.showTranscript(value,typing);
@@ -236,6 +237,11 @@ public final class VoiceService extends Service {
         String phrase=review.approvedText();
         if(phrase==null) { toastReview("Hasil akhir suara belum tersedia. Coba lagi."); stopSelf(); return; }
         if(phrase.isEmpty()) { toastReview("Belum ada ucapan yang dikenali."); stopSelf(); return; }
+        if(VoiceController.localChatVoiceReview(this)) {
+            if(phrase.length()>1200)toastReview("Pertanyaan terlalu panjang (maksimum 1200 karakter).");
+            else pendingLocalChat=phrase;
+            stopSelf();return;
+        }
         if(VoiceController.implicitTypingState(this,mode)<0) { toastReview("Kolom teks tidak lagi aktif. Coba lagi."); stopSelf(); return; }
         if(VoiceController.implicitTypingState(this,mode)==0 && triggerReview!=null) {
             int selected=triggerReview.mode(); String content=triggerReview.approved();
@@ -349,7 +355,9 @@ public final class VoiceService extends Service {
         if(showFinal) VoiceController.showFinalTranscript(); else VoiceController.clearTranscript();
         VoiceController.resetWave(); VoiceController.refreshButtons(); generation++; replies.close(); handler.removeCallbacksAndMessages(null);
         if(recognizer!=null) { recognizer.destroy(); recognizer=null; }
-        notifications.cancel(OPEN_ID); super.onDestroy();
+        notifications.cancel(OPEN_ID);
+        String chat=pendingLocalChat;pendingLocalChat=null;VoiceController.finishLocalChatVoice(this,chat);
+        super.onDestroy();
     }
     @Override public IBinder onBind(Intent i) { return null; }
 }

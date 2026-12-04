@@ -26,7 +26,7 @@ ini.
 Mulut memanjang sesuai teks dikte, input, dan jawaban chat, dibatasi selebar
 bingkai mata serta 5 mm model dari dasar panel teks. Pada layar kecil atau saat
 keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
-jaminan. Teks masukan dan kursor memakai warna hijau mata, sedangkan jawaban dan salam memakai merah mata sesuai tema. Warna identik dengan mata dapat berkontras rendah pada latar hitam. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
+jaminan. Teks masukan dan kursor berwarna putih tebal; jawaban berwarna merah tebal sesuai tema. Warna merah mengikuti mata dan dapat berkontras rendah pada sebagian latar. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
 tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Teks
 yang diketik diratakan kiri-kanan (justify); baris terakhir paragraf tetap rata
 awal. Perataan ini tidak mengubah isi maupun perataan teks jawaban. Editor Android dan bingkai hitam memakai geometri gambar yang sama dan teks dipotong pada sudut bingkai; penyelarasan keyboard dan ukuran font sistem perlu diuji pada perangkat nyata. Bila teks melebihi ruang, area input dapat digulir. Bidang di antara bingkai luar dan bingkai dalam adalah bibir, sedangkan bagian dalam bingkai hitam adalah lubang mulut; saat idle kembali ke bentuk sebelum v0.1.373, dan ketika mulut terbuka daerah hitam membesar ke bawah;
@@ -49,11 +49,10 @@ Output suara dapat dimatikan di Setelan; default aktif. Salam “pripun ndoro”
 dimulai setelah panel terbuka, dan pengenalan baru dimulai setelah salam selesai
 atau fallback/timeout. Suara yang dipilih harus dilaporkan sebagai Indonesia,
 offline, dan terpasang oleh mesin TTS. Mesin TTS adalah komponen Android yang
-harus dipercaya; perangkat yang tidak memiliki suara tersebut menampilkan teks
-salam dan pesan informasi. Output dihentikan saat layar tak aktif/terkunci;
+harus dipercaya; jika suara tidak tersedia, salam dilewati. Label salam tidak ditampilkan di panel, tetapi suara salam tetap ada jika tersedia. Output dihentikan saat layar tak aktif/terkunci;
 ringkasan kalender dan jawaban chat tetap berupa teks saat output dimatikan.
 
-Jawaban chat lokal mengisi panel wajah yang sudah ada di halaman chat dan dapat
+Di halaman Chat lokal pilih “Tulis di panel” atau “Input suara”. Untuk mengetik, ketuk panel lalu tekan centang; untuk suara, ucapkan pertanyaan lalu tekan centang. Pengenalan berhenti sebelum pertanyaan dikirim ke model. Jawaban chat lokal mengisi panel wajah yang sudah ada di halaman chat dan dapat
 ditutup dengan salah satu mata; menutup saat generasi berjalan membatalkannya.
 Ketuk panel jawaban untuk mengetik pertanyaan berikutnya dalam mulut. Ucapan
 dihentikan dan generasi yang masih berjalan dibatalkan; centang mengirim
@@ -85,3 +84,5 @@ deteksi emosi pengguna dan bisa salah; teks input pengguna tidak dipakai untuk
 menyimpulkan emosi. Tidak ada pemanggilan jaringan tambahan atau penyimpanan
 untuk fitur ini. Di simulasi preview pilih ekspresi atau masukkan contoh jawaban
 untuk melihat kecocokan tanpa menjalankan model, mikrofon, atau audio.
+
+Saat pengguna berbicara, bingkai mulut dapat bergelombang mengikuti tingkat RMS dari SpeechRecognizer; ini menunjukkan keras-lemahnya suara, **bukan tinggi nada atau analisis frekuensi**. Bentuk berhenti saat pengurangan gerakan aktif atau saat teks perlu tetap terbaca di mulut. Preview hanya mensimulasikan gelombang saat browser menandai ucapan; ia tidak mendapatkan RMS atau nada dari SpeechRecognition. Tidak ada perekaman mikrofon tambahan.

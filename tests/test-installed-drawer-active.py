@@ -25,7 +25,7 @@ assert 'drawer-preview.js' not in html and 'drawer-preview.js' not in (r/'tools/
 assert '<script' not in html and 'form-action \'none\'' in html
 assert '#superSearchInput { visibility:hidden; }' in css
 assert 'new SharedSearchGeometry(w,density,scale)' in surface
-assert 'new AppGridAdapter(activity,true)' in surface and 'GridView.AUTO_FIT' in surface
+assert 'new AppGridAdapter(activity,true)' in surface and 'DrawerGridGeometry.columns' in surface
 assert 'new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)' in surface
 assert 'ic_notes_search' not in surface and 'ui.soft(search' not in surface
 adapter=(j/'AppGridAdapter.java').read_text()

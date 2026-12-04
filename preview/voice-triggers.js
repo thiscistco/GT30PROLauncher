@@ -18,7 +18,10 @@
  window.previewVoiceTriggers={load:load,save:save,session:session};
  var enabled=document.getElementById('settingsVoiceTrigger'), fields=['Command','Typing','Chat'].map(function(n){return document.getElementById('settingsTrigger'+n);}), saveButton=document.getElementById('settingsTriggerSave'),info=document.getElementById('settingsTriggerInfo');
  if(!enabled || fields.some(function(x){return !x;}) || !saveButton || !info)return;
+ var dialog=document.getElementById('settingsTriggerDialog'),open=document.getElementById('settingsTriggerOpen'),cancel=document.getElementById('settingsTriggerCancel');
+ if(open && dialog)open.addEventListener('click',function(){var config=load();fields[0].value=config.command;fields[1].value=config.typing;fields[2].value=config.chat;info.textContent='';dialog.showModal();});
+ if(cancel && dialog)cancel.addEventListener('click',function(){dialog.close();});
  var c=load();enabled.checked=c.enabled;fields[0].value=c.command;fields[1].value=c.typing;fields[2].value=c.chat;
  enabled.addEventListener('change',function(){try{var current=load();current.enabled=enabled.checked;save(current);info.textContent='Pilihan disimpan di browser.';}catch(e){enabled.checked=!enabled.checked;info.textContent='Pilihan tidak dapat disimpan.';}});
- saveButton.addEventListener('click',function(){try{save({enabled:enabled.checked,command:fields[0].value,typing:fields[1].value,chat:fields[2].value});info.textContent='Kata pemicu disimpan di browser. Chat lokal belum tersedia di preview.';}catch(e){info.textContent=e.message;}});
+ saveButton.addEventListener('click',function(){try{save({enabled:enabled.checked,command:fields[0].value,typing:fields[1].value,chat:fields[2].value});info.textContent='Kata pemicu disimpan di browser. Chat lokal belum tersedia di preview.';if(dialog && dialog.open)dialog.close();}catch(e){info.textContent=e.message;}});
 })();

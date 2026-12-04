@@ -39,7 +39,12 @@ assert 'field.setPadding(textInset,textInset,textInset,textInset)' in controller
 assert 'track.setInputPreview(inputInMouth)' in controller and 'mouthPreview.setText(inputInMouth?transcript:' not in controller # preview is kept separate from editor
 assert 'preview.setText(inputInMouth?transcript:' in controller
 assert 'VoiceController.showReplyTranscript(answer)' in svc and 'transcriptReply=reply' in controller
-assert 'VoiceFaceColors.input' in controller and 'VoiceFaceColors.reply' in controller
+assert 'VoiceFaceColors.inputText()' in controller and 'VoiceFaceColors.reply' in controller
+assert 'VoiceReviewViewport.height(usableHeight,rp[1],visible.bottom)' in controller
+assert 'localChatVoiceReview' in svc and 'finishLocalChatVoice(this,chat)' in svc
+assert 'submitFromVoice' in chat and 'Input suara' in chat and 'Tulis di panel' in chat
+assert 'drawWaveTrack' in track and 'setInputLevel(rms,phase)' in controller
+assert 'canvas.drawText(greeting' not in track and 'replies.speak(greeting' in svc
 assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in track
 assert 'showCommandOutput' in svc and 'VoiceOutputPreferences.enabled(this)' in svc
 print('Face/chat routing, input approval, privacy and lifecycle integration invariants OK (device not exercised)')

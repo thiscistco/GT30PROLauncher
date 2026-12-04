@@ -13,7 +13,7 @@ try{
   Object.defineProperty(window,'speechSynthesis',{value:{getVoices(){return []},cancel(){}}});
  });
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
- await p.waitForSelector('#voiceReview.text-surface-open');await p.waitForFunction(()=>document.querySelector('#voiceMouthGreeting').hidden);
+ await p.waitForSelector('#voiceReview.text-surface-open');await p.waitForFunction(()=>!document.querySelector('#voiceReviewMouth').classList.contains('is-greeting'));
  const timers=()=>p.evaluate(()=>[...idleTasks.entries()].map(([id,t])=>({id,ms:t.ms})));
  let initial=await timers();assert.equal(initial.length,1);assert.equal(initial[0].ms,10000);
  // Keyboard activity restarts the full idle delay rather than stacking timers.

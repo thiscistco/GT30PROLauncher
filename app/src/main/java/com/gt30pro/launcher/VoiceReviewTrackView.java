@@ -3,7 +3,6 @@ package com.gt30pro.launcher;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.RectF;
-import android.graphics.Paint;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -16,6 +15,7 @@ final class VoiceReviewTrackView extends View {
     private boolean dark;
     private boolean idleEnabled,hasTyping,editing,inputPreview,touchActive,userSpeaking;
     private String spoken,greeting;
+    private float inputLevel,inputPhase;
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
     void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
     private void updateEyes(){
@@ -57,6 +57,8 @@ final class VoiceReviewTrackView extends View {
     }
     void setTouchActive(boolean value){if(touchActive!=value){touchActive=value;scheduleIdle();}}
     void setUserSpeaking(boolean value){if(userSpeaking!=value){userSpeaking=value;scheduleIdle();}}
+    void setInputLevel(float rms,int phase){inputLevel=VoiceInputWave.strength(rms);inputPhase=phase*.45f;invalidate();}
+    void resetInputLevel(){inputLevel=0;invalidate();}
     void noteInteraction(){scheduleIdle();}
     void setIdleEnabled(boolean enabled){idleEnabled=enabled;if(!enabled)touchActive=false;scheduleIdle();}
     void setGreeting(boolean show){if((greeting!=null)==show)return;greeting=show?"pripun ndoro":null;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
@@ -145,6 +147,9 @@ final class VoiceReviewTrackView extends View {
             float radius=Math.min(12*density,ih/2f);
             VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
+        } else if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled()){
+            VoiceToggleDrawable.drawWaveTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,inputLevel,inputPhase);
+            VoiceToggleDrawable.drawWaveTrack(canvas,inner,density*.4f,dark,0xFF000000,inputLevel,inputPhase);
         } else if(greeting==null && spoken==null && idleAnimator==null && expression==VoiceExpression.Kind.CONFUSED && iw>0 && ih>0){
             VoiceToggleDrawable.drawZigzagTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF);
             VoiceToggleDrawable.drawZigzagTrack(canvas,inner,density*.4f,dark,0xFF000000);
@@ -157,12 +162,6 @@ final class VoiceReviewTrackView extends View {
             VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
         }
-        if(greeting!=null && iw>1 && ih>1) {
-            Paint label=new Paint(Paint.ANTI_ALIAS_FLAG);label.setColor(VoiceFaceColors.reply(dark));label.setTextAlign(Paint.Align.CENTER);
-            label.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));
-            label.setTextSize(Math.min(ih*.65f,12*density));float measured=label.measureText(greeting);
-            if(measured>iw*.88f)label.setTextSize(label.getTextSize()*iw*.88f/measured);
-            canvas.drawText(greeting,x+w/2f,y+h/2f-(label.ascent()+label.descent())/2f,label);
-        }
+
     }
 }

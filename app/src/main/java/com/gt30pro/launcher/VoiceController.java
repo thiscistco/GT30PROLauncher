@@ -315,7 +315,7 @@ final class VoiceController {
         });view.setClipToOutline(true);
     }
     private static void applyMouthInputColor(EditText editor,boolean dark){
-        int color=VoiceFaceColors.input(dark);editor.setTextColor(color);
+        int color=VoiceFaceColors.inputText();editor.setTextColor(color);
         if(android.os.Build.VERSION.SDK_INT>=29){android.graphics.drawable.GradientDrawable cursor=new android.graphics.drawable.GradientDrawable();
             cursor.setColor(color);cursor.setSize(Math.max(1,Math.round(editor.getResources().getDisplayMetrics().density*2)),1);editor.setTextCursorDrawable(cursor);}
     }
@@ -325,7 +325,9 @@ final class VoiceController {
         boolean preview=track!=null && track.hasInputPreview();
         boolean answer=(outputOwner.get()!=null && outputOwner.get()==active.get() || transcriptReply) && text.getContext()==active.get();
         boolean dark=new AppUi(text.getContext(),true).dark;
-        text.setTextColor(hidden || preview?android.graphics.Color.TRANSPARENT:(answer?VoiceFaceColors.reply(dark):VoiceFaceColors.input(dark)));
+        text.setTextColor(hidden || preview?android.graphics.Color.TRANSPARENT:(answer?VoiceFaceColors.reply(dark):VoiceFaceColors.inputText()));
+        if(!hidden && !preview && !answer)text.setShadowLayer(1.5f*text.getResources().getDisplayMetrics().density,0,0,android.graphics.Color.BLACK);
+        else text.setShadowLayer(0,0,0,android.graphics.Color.TRANSPARENT);
     }
     /** Refresh the shared voice palette when the system or launcher theme changes. */
     static void refreshFloatingPalette(BottomSwipeActivity activity) {
@@ -344,7 +346,7 @@ final class VoiceController {
         }
         if(text!=null) {applyTranscriptColor(text);text.setBackground(joinedSurface(activity,false,false,size/2f));
             WeakReference<EditText> er=mouthEditors.get(text);EditText editor=er==null?null:er.get();if(editor!=null)applyMouthInputColor(editor,ui.dark);
-            WeakReference<TextView> pr=mouthPreviews.get(text);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setTextColor(VoiceFaceColors.input(ui.dark));}
+            WeakReference<TextView> pr=mouthPreviews.get(text);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setTextColor(VoiceFaceColors.inputText());}
     }
     static void setButtonColor(ImageButton b,int color) { buttons.put(b,color); updateButton(b,color); }
     static void refreshButtons() {
@@ -356,12 +358,14 @@ final class VoiceController {
         BottomSwipeActivity foreground=active.get();
         if (foreground==null || VoiceService.mode==VoiceCommands.OFF) return;
         int phase=wavePhase++ & 1023;
+        forActiveTracks(t -> t.setInputLevel(rms,phase));
         for (ImageButton b : buttons.keySet()) {
             if (b.getContext()==foreground && b.isShown() && b.getWindowVisibility()==View.VISIBLE && b.getDrawable() instanceof VoiceWaveDrawable)
                 ((VoiceWaveDrawable)b.getDrawable()).setLevel(rms,phase);
         }
     }
     static void resetWave() {
+        forActiveTracks(VoiceReviewTrackView::resetInputLevel);
         for (ImageButton b : buttons.keySet()) if (b.getDrawable() instanceof VoiceWaveDrawable) ((VoiceWaveDrawable)b.getDrawable()).reset();
     }
     private static void updateButton(ImageButton b,int color) {
@@ -402,7 +406,7 @@ final class VoiceController {
             startingCombined=false;
             voiceDialog(a).setTitle("Aktifkan mikrofon?")
                 .setMessage("Mikrofon akan mendengarkan berulang kali, termasuk di latar belakang, sampai dihentikan atau Android menghentikannya. Suara dapat dikirim ke penyedia pengenalan suara perangkat. Notifikasi berisi tombol Hentikan. Dikte hanya di kolom launcher dan aplikasi bawaannya. Pengenalan pemilik belum tersedia: suara orang lain juga dapat menjalankan perintah.")
-                .setNegativeButton("Batal",(d,w) -> { if(a instanceof VoiceOverlayActivity)a.finish(); }).setOnCancelListener(d -> { if(a instanceof VoiceOverlayActivity)a.finish(); }).setPositiveButton("Lanjutkan",(d,w) -> {
+                .setNegativeButton("Batal",(d,w) -> { if(a instanceof LocalChatActivity)((LocalChatActivity)a).cancelVoiceChat();if(a instanceof VoiceOverlayActivity)a.finish(); }).setOnCancelListener(d -> { if(a instanceof LocalChatActivity)((LocalChatActivity)a).cancelVoiceChat();if(a instanceof VoiceOverlayActivity)a.finish(); }).setPositiveButton("Lanjutkan",(d,w) -> {
                     a.getSharedPreferences("voice_consent",Context.MODE_PRIVATE).edit().putBoolean("accepted",true).apply();
                     if(a instanceof VoiceOverlayActivity) ((VoiceOverlayActivity)a).resumeAuthorizedStart(); else startWhenFocused(a,mode);
                 }).show();
@@ -419,7 +423,7 @@ final class VoiceController {
         android.app.NotificationManager nm=(android.app.NotificationManager)a.getSystemService(Context.NOTIFICATION_SERVICE);
         android.app.NotificationChannel channel=nm.getNotificationChannel("voice_listening");
         if (!nm.areNotificationsEnabled() || (channel!=null && channel.getImportance()==android.app.NotificationManager.IMPORTANCE_NONE)) {
-            startingCombined=false; Toast.makeText(a,"Aktifkan notifikasi launcher di setelan agar tombol Hentikan tersedia.",Toast.LENGTH_LONG).show(); if(a instanceof VoiceOverlayActivity)a.finish(); return;
+            startingCombined=false; if(a instanceof LocalChatActivity)((LocalChatActivity)a).cancelVoiceChat();Toast.makeText(a,"Aktifkan notifikasi launcher di setelan agar tombol Hentikan tersedia.",Toast.LENGTH_LONG).show(); if(a instanceof VoiceOverlayActivity)a.finish(); return;
         }
         if(mode==VoiceCommands.COMBINED) {
             reviewOwner=new WeakReference<>(a); Dialog visible=dialog.get();
@@ -432,7 +436,7 @@ final class VoiceController {
         try {
             Intent i=new Intent(a,VoiceService.class).setAction(VoiceService.ACTION_START).putExtra("mode",mode);
             a.startForegroundService(i);
-        } catch (RuntimeException e) { startingCombined=false; Toast.makeText(a,"Suara tidak dapat dimulai. Coba saat launcher terbuka.",Toast.LENGTH_LONG).show(); if(a instanceof VoiceOverlayActivity)a.finish(); }
+        } catch (RuntimeException e) { startingCombined=false; if(a instanceof LocalChatActivity)((LocalChatActivity)a).cancelVoiceChat();Toast.makeText(a,"Suara tidak dapat dimulai. Coba saat launcher terbuka.",Toast.LENGTH_LONG).show(); if(a instanceof VoiceOverlayActivity)a.finish(); }
     }
     static void permissionResult(BottomSwipeActivity a, int requestCode) {
         if (requestCode!=AUDIO_PERMISSION) return;
@@ -442,9 +446,9 @@ final class VoiceController {
         if (requested!=VoiceCommands.OFF && audio && notification) {
             if(a instanceof VoiceOverlayActivity) ((VoiceOverlayActivity)a).resumeAuthorizedStart(); else startWhenFocused(a,requested);
         }
-        else { Toast.makeText(a,"Izin mikrofon dan notifikasi diperlukan. Aktifkan di setelan aplikasi.",Toast.LENGTH_LONG).show(); if(a instanceof VoiceOverlayActivity)a.finish(); }
+        else { if(a instanceof LocalChatActivity)((LocalChatActivity)a).cancelVoiceChat();Toast.makeText(a,"Izin mikrofon dan notifikasi diperlukan. Aktifkan di setelan aplikasi.",Toast.LENGTH_LONG).show(); if(a instanceof VoiceOverlayActivity)a.finish(); }
     }
-    static void stop(Context c) { BottomSwipeActivity output=outputOwner.get();if(output!=null)finishOutput(output);closeManualEditor();reviewHadUnsupportedTarget=false; startingCombined=false; heldOwner.clear(); reviewOwner.clear(); reviewDialog.clear(); reviewStartedInDialog=false; reviewHadTextTarget=false; reviewTextTarget.clear(); clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
+    static void stop(Context c) { if(active.get() instanceof LocalChatActivity)((LocalChatActivity)active.get()).cancelVoiceChat();BottomSwipeActivity output=outputOwner.get();if(output!=null)finishOutput(output);closeManualEditor();reviewHadUnsupportedTarget=false; startingCombined=false; heldOwner.clear(); reviewOwner.clear(); reviewDialog.clear(); reviewStartedInDialog=false; reviewHadTextTarget=false; reviewTextTarget.clear(); clearTranscript(); c.stopService(new Intent(c,VoiceService.class)); }
     private static final WeakHashMap<android.view.Window,Boolean> outsideWindows=new WeakHashMap<>();
     /** Consume outside gestures while the voice panel is open; only a tap cancels. */
     private static void installOutsideCancel(BottomSwipeActivity owner,android.view.Window window){
@@ -517,6 +521,16 @@ final class VoiceController {
         Dialog d=reviewDialog.get();
         if(reviewStartedInDialog) return d!=null && d==dialog.get() && d.isShowing() && d.getWindow()!=null && d.getWindow().getDecorView().hasWindowFocus();
         return a.getWindow().getDecorView().hasWindowFocus();
+    }
+    static boolean localChatVoiceReview(Context c){
+        BottomSwipeActivity owner=reviewOwner.get();return owner instanceof LocalChatActivity && ((LocalChatActivity)owner).voiceChatRequested() && reviewValid(c);
+    }
+    static void finishLocalChatVoice(Context c,String prompt){
+        BottomSwipeActivity owner=reviewOwner.get();
+        if(!(owner instanceof LocalChatActivity))return;
+        LocalChatActivity chat=(LocalChatActivity)owner;
+        if(prompt!=null && active.get()==owner && chat.voiceChatRequested() && foregroundUnlocked(c))chat.submitFromVoice(prompt);
+        else chat.cancelVoiceChat();
     }
     static boolean openLocalChat(Context c,String prompt) {
         BottomSwipeActivity owner=reviewOwner.get();
@@ -686,7 +700,7 @@ final class VoiceController {
         VoiceReviewTrackView track=new VoiceReviewTrackView(a,panel,text);track.setVisibility(View.GONE);
         root.addView(track,new FrameLayout.LayoutParams(-1,-1));reviewTracks.put(panel,new WeakReference<>(track));
         TextView mouthPreview=new TextView(a);mouthPreview.setTag("voice_mouth_input_preview");
-        mouthPreview.setTextColor(VoiceFaceColors.input(u.dark));mouthPreview.setTextSize(18*voiceScale(a));
+        mouthPreview.setTextColor(VoiceFaceColors.inputText());mouthPreview.setTextSize(18*voiceScale(a));
         mouthPreview.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         mouthPreview.setIncludeFontPadding(false);mouthPreview.setGravity(android.view.Gravity.TOP|android.view.Gravity.START);
         mouthPreview.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);mouthPreview.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
@@ -773,7 +787,12 @@ final class VoiceController {
             int visualInset=Math.round(Math.min(7*density,size*.18f));
             float frameInset=Math.min(3*density,size*.08f);
             float mouthReserve=VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset);
-            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),root.getHeight(),x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density+mouthReserve),visualInset,screenMargin,controlMargin);
+            int usableHeight=root.getHeight();
+            if(manualEditing && manualSurface.get()==text){
+                android.graphics.Rect visible=new android.graphics.Rect();root.getWindowVisibleDisplayFrame(visible);
+                usableHeight=VoiceReviewViewport.height(usableHeight,rp[1],visible.bottom);
+            }
+            VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,Math.round(120*density+mouthReserve),visualInset,screenMargin,controlMargin);
             for(int i=0;i<panel.getChildCount();i++) {
                 View child=panel.getChildAt(i);LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
                 int margin=i==0?0:layout.controlGap;

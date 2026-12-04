@@ -55,7 +55,7 @@ final class InstalledDrawerSurface {
         search.setBackgroundTintList(null);search.setBackground(focusState);search.setIncludeFontPadding(false);
         search.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
         layer.addView(search,new FrameLayout.LayoutParams(1,1));
-        grid=new GridView(activity);grid.setTag("installed_drawer_grid");grid.setNumColumns(GridView.AUTO_FIT);grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        grid=new GridView(activity);grid.setTag("installed_drawer_grid");grid.setNumColumns(1);grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         float scale=SharedAppearance.iconScale(activity);
         grid.setColumnWidth(dp(56*scale));grid.setHorizontalSpacing(dp(6*scale));grid.setVerticalSpacing(dp(8*scale));grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
         adapter=new AppGridAdapter(activity,true);adapter.setTextColor(ui.ink);adapter.setFavoriteColor(ui.red);grid.setAdapter(adapter);
@@ -87,6 +87,8 @@ final class InstalledDrawerSurface {
         if(sp.width!=geometry.width || sp.height!=geometry.height || sp.leftMargin!=geometry.left || sp.topMargin!=geometry.top){sp.width=geometry.width;sp.height=geometry.height;sp.leftMargin=geometry.left;sp.topMargin=geometry.top;search.setLayoutParams(sp);}
         int searchWidth=geometry.width,margin=geometry.left,gridTop=geometry.gridTop;
         int gridHeight=Math.max(1,h-gridTop-dp(100));
+        int columns=DrawerGridGeometry.columns(searchWidth,dp(56*scale),dp(6*scale));
+        if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
         for(View v:new View[]{grid,empty}){FrameLayout.LayoutParams gp=(FrameLayout.LayoutParams)v.getLayoutParams();
             if(gp.width!=searchWidth || gp.height!=gridHeight || gp.leftMargin!=margin || gp.topMargin!=gridTop){gp.width=searchWidth;gp.height=gridHeight;gp.leftMargin=margin;gp.topMargin=gridTop;v.setLayoutParams(gp);}}
     }

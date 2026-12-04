@@ -29,5 +29,5 @@ for name,content in files.items():
  p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
 PY
 mkdir -p "$DIR/classes"
-"$JAVA" -Dsun.boot.class.path="$ANDROID" -cp "$TOOLS" com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$ANDROID" -d "$DIR/classes" $(find "$DIR/src" -name '*.java') app/src/main/java/com/gt30pro/launcher/VoiceToggleDrawable.java
+"$JAVA" -Dsun.boot.class.path="$ANDROID" -cp "$TOOLS" com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$ANDROID" -d "$DIR/classes" $(find "$DIR/src" -name '*.java') app/src/main/java/com/gt30pro/launcher/VoiceInputWave.java app/src/main/java/com/gt30pro/launcher/VoiceToggleDrawable.java
 "$JAVA" -cp "$DIR/classes" com.gt30pro.launcher.VoiceToggleDrawableTest
