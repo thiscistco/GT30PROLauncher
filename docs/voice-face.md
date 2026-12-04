@@ -74,7 +74,7 @@ Simulasi menggantikan panel suara yang sedang terbuka, bukan sesi model sungguha
 
 Ekspresi lengkung dibuat dari bentuk kedua bingkai mulut, tanpa garis atau
 elemen pink di dalam switch hitam; senang/sayang melengkung naik di ujung,
-sedih/kesal/bingung/takut melengkung turun di ujung, terkejut/heran membulat. Kedua bingkai membentuk bibir, bukan garis bebas di dalam mulut. Bentuk M memakai ukuran idle semula; bentuk lain merupakan penyederhanaan referensi tanpa gigi/lidah pink.
+sedih/kesal/bingung/takut melengkung turun di ujung. Pada ekspresi diam ukuran kedua bingkai mengikuti idle, termasuk terkejut/heran; mata membedakan ekspresinya. Bingkai hitam tetap bidang switch yang lebar dan membulat, bukan garis tipis atau elemen bebas; bingkai luar mengikuti bentuknya. Bentuk M memakai ukuran idle semula; bentuk lain merupakan penyederhanaan referensi tanpa gigi/lidah pink.
 
 Ekspresi mata dan mulut terinspirasi gambar referensi, bukan salinan persis:
 netral, senang, sedih, terkejut, sayang, kesal, bingung, heran dan takut. Ketiga ekspresi baru memberi gerakan mata singkat saat berubah, dihentikan saat panel ditutup atau pengurangan gerakan aktif. Warna mata merah dan hijau,

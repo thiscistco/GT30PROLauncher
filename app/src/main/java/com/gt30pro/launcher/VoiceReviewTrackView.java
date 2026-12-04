@@ -101,7 +101,6 @@ final class VoiceReviewTrackView extends View {
             return VoiceMouthGroupGeometry.yawn(face,viewportWidth,idleAmount,hasTyping);
         if(full)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,true,.68f,.32f);
         if(spoken!=null)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,false,pose);
-        if((expression==VoiceExpression.Kind.SURPRISED || expression==VoiceExpression.Kind.WONDER))return VoiceMouthGroupGeometry.calculate(face,viewportWidth,false,VoiceMouthPose.forCharacter('o'));
         return VoiceMouthGroupGeometry.idle(face,viewportWidth);
     }
     @Override protected void onDraw(Canvas canvas) {

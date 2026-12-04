@@ -55,3 +55,12 @@ for name in ('confused','wonder','fear'):
     android=ET.parse(r/('app/src/main/res/drawable/ic_voice_eye_'+name+'.xml')).getroot().find('path').get(ns+'pathData')
     browser=ET.parse(r/('preview/assets/voice-eye-'+name+'.svg')).getroot()[0].get('d')
     assert android==browser
+
+# Broad, rounded curved frames, with identical normalized Android and browser geometry.
+drawable=(r/'app/src/main/java/com/gt30pro/launcher/VoiceToggleDrawable.java').read_text()
+assert 'origin+direction*h*.18f' in drawable and 'origin+direction*h*.75f' in drawable
+smile=preview.split('id="voice-mouth-smile"')[1].split('</clipPath>')[0]
+frown=preview.split('id="voice-mouth-frown"')[1].split('</clipPath>')[0]
+assert 'C.37 .18 .63 .18 .86 0' in smile and 'C.65 1 .35 1 .10 .75' in smile
+assert 'C.37 .82 .63 .82 .86 1' in frown and 'C.65 0 .35 0 .10 .25' in frown
+assert "VoiceMouthPose.forCharacter('o')" not in track # expression frames use idle dimensions

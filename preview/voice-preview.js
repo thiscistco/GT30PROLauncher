@@ -141,7 +141,7 @@
       var height=initial+(available-initial)*p;
       var gap=Math.max(0,Math.min(screen.clientWidth*2.5/70.66972,Math.min(width,height)/2));
       var full=editing || greetingShown || (!!box.value.trim() && typingText() && !speaking && !simulation);
-      var shape=simPose || speechPose || (['surprised','wonder'].includes(expression) && !editing && !greetingShown?poseFor('o'):null);
+      var shape=simPose || speechPose;
       var group=shape||full?mouthGroup(width,height,gap,shape||poseFor('m'),full,m.center,m.start):idleGroup(width,height,gap,m.center,m.start);
       gap=Math.min(gap,group.width/2,group.height/2);
       mouth.style.left=group.left+'px';mouth.style.width=group.width+'px';mouth.style.height=group.height+'px';
@@ -403,7 +403,7 @@
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     setExpression(button.dataset.faceExpression);
     document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    simPose=['surprised','wonder'].includes(expression)?poseFor('o'):null;resizeText();
+    simPose=null;resizeText();
     simulationStatus.textContent='Ekspresi '+button.textContent+'; simulasi tanpa mikrofon dan tanpa suara.';
   });});
   document.getElementById('simulateExpressionReply').addEventListener('click',function(){

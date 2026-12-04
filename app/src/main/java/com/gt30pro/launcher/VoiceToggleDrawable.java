@@ -79,18 +79,16 @@ final class VoiceToggleDrawable extends Drawable {
         if(bounds.width()<=0 || bounds.height()<=0)return;
         Path shape=new Path();
         float x=bounds.left,y=bounds.top,w=bounds.width(),h=bounds.height();
-        // Same normalized cubic outline as the preview's objectBoundingBox clips.
-        if(!frown){
-            shape.moveTo(x,y+h*.12f);
-            shape.cubicTo(x+w*.30f,y+h*.58f,x+w*.70f,y+h*.58f,x+w,y+h*.12f);
-            shape.lineTo(x+w,y+h*.35f);
-            shape.cubicTo(x+w*.70f,y+h, x+w*.30f,y+h,x,y+h*.35f);
-        } else {
-            shape.moveTo(x,y+h*.88f);
-            shape.cubicTo(x+w*.30f,y+h*.42f,x+w*.70f,y+h*.42f,x+w,y+h*.88f);
-            shape.lineTo(x+w,y+h*.65f);
-            shape.cubicTo(x+w*.70f,y,x+w*.30f,y,x,y+h*.65f);
-        }
+        // A broad, rounded switch surface, not a thin line. Coordinates are
+        // shared with the preview clips; mirror vertically for a frown.
+        float direction=frown?-1f:1f, origin=frown?y+h:y;
+        shape.moveTo(x,origin+direction*h*.25f);
+        shape.cubicTo(x+w*.04f,origin+direction*h*.08f,x+w*.08f,origin,x+w*.14f,origin);
+        shape.cubicTo(x+w*.37f,origin+direction*h*.18f,x+w*.63f,origin+direction*h*.18f,x+w*.86f,origin);
+        shape.cubicTo(x+w*.92f,origin,x+w*.96f,origin+direction*h*.08f,x+w,origin+direction*h*.25f);
+        shape.cubicTo(x+w,origin+direction*h*.58f,x+w*.96f,origin+direction*h*.70f,x+w*.90f,origin+direction*h*.75f);
+        shape.cubicTo(x+w*.65f,origin+direction*h,x+w*.35f,origin+direction*h,x+w*.10f,origin+direction*h*.75f);
+        shape.cubicTo(x+w*.04f,origin+direction*h*.70f,x,origin+direction*h*.58f,x,origin+direction*h*.25f);
         shape.close();
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(fill);
         p.setShadowLayer(Math.max(.5f,4*density),-2*density,-2*density,dark?0x35FFFFFF:0xB3FFFFFF);canvas.drawPath(shape,p);
