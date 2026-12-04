@@ -14,11 +14,14 @@ try{
    const sample=await p.evaluate(()=>{
     const mouth=document.querySelector('#voiceReviewMouth'),inner=document.querySelector('.voice-mouth-inner');const anim=mouth.getAnimations().find(a=>a.constructor.name==='Animation');anim.pause();
     function at(t){anim.currentTime=t;const r=e=>e.getBoundingClientRect().toJSON();return {outer:r(mouth),inner:r(inner),panel:r(document.querySelector('#voiceTranscript')),screen:r(document.querySelector('.screen'))};}
-    return [at(0),at(750)];
+    return [at(0),at(450),at(990),at(1440),at(1800)];
    });
-   near(sample[0].outer.top,sample[1].outer.top);near(sample[0].inner.top,sample[1].inner.top,2);
-   assert(sample[1].outer.height>sample[0].outer.height && sample[1].inner.height>sample[0].inner.height,'both frames open down');
-   assert(sample[1].outer.bottom<=sample[1].panel.bottom-sample[1].screen.width*5/70.66972+1);
+   for(const g of sample){near(sample[0].outer.top,g.outer.top);near(sample[0].inner.top,g.inner.top);near(sample[0].outer.left+sample[0].outer.width/2,g.outer.left+g.outer.width/2);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);}
+   near(sample[0].outer.width,sample[1].outer.width);assert(sample[1].inner.height>sample[0].inner.height,'first down');
+   near(sample[1].outer.height,sample[2].outer.height);assert(sample[2].inner.width>sample[1].inner.width,'then sideways');
+   near(sample[2].outer.width,sample[3].outer.width);assert(sample[3].inner.height>sample[2].inner.height,'then further down');
+   near(sample[0].outer.width,sample[4].outer.width);near(sample[0].outer.height,sample[4].outer.height);
+
   }
   let widths=[], dimensions={};
   for(const pose of 'abcdefghijklmnopqrstuvwxyz'.split('')){
@@ -27,6 +30,7 @@ try{
    const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};});
    near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,Math.min(g.screen.width*2.5/70.66972,g.outer.width/2,g.outer.height/2));
    assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);widths.push(g.outer.width);dimensions[pose]=[g.outer.width,g.outer.height];
+   if(pose==='o'){near(g.inner.width,g.inner.height,.1);assert(g.inner.width>1,'O is a visible circle');assert.equal(await p.$eval('.voice-mouth-inner',e=>getComputedStyle(e).borderRadius),'999px');}
   }
   assert(new Set(widths.map(x=>Math.round(x))).size>=3,'visemes need visibly distinct widths');
   for(const group of ['ei','mbp','wr','uq','fv','ln','tsdz','cjx','gkh'])for(const c of group.slice(1)){near(dimensions[c][0],dimensions[group[0]][0]);near(dimensions[c][1],dimensions[group[0]][1]);}
@@ -49,6 +53,18 @@ try{
   }
   await p.$eval('#faceReplyExample',e=>e.value='Saya senang membantu');await p.click('#simulateExpressionReply');
   await p.focus('#voiceTranscript');assert.equal(await p.$eval('#voiceReview',e=>e.dataset.expression),'neutral','editing never analyzes user input');
+  if(!reduced){
+   // Run a custom word one tick at a time without microphone, audio or timing races.
+   await p.$eval('#mouthTalkExample',e=>e.value='moa');
+   await p.evaluate(()=>{window.savedInterval=window.setInterval;window.setInterval=(fn,ms)=>{if(ms===260){window.wordTick=fn;return 0;}return window.savedInterval(fn,ms);};});
+   await p.click('[data-mouth-pose="talk"]');
+   await p.evaluate(()=>{for(const el of [document.querySelector('#voiceReviewFace'),document.querySelector('#voiceReviewMouth')])for(const a of el.getAnimations())if(a.constructor.name==='Animation')a.finish();});
+   const word=[];
+   for(let i=0;i<3;i++){await p.evaluate(()=>wordTick());word.push(await p.$eval('.voice-mouth-inner',e=>{let r=e.getBoundingClientRect();return [r.width,r.height,r.top];}));}
+   near(word[0][2],word[1][2]);near(word[1][2],word[2][2]);near(word[1][0],word[1][1],.1);
+   assert(word[0][1]<word[2][1],'M closes while A opens downward');
+   await p.evaluate(()=>window.setInterval=window.savedInterval);
+  }
   await p.click('[data-mouth-pose="talk"]');assert.match(await p.$eval('#mouthSimulationStatus',e=>e.textContent),/tanpa audio/);
   assert.equal(await p.evaluate(()=>micCount),0);assert.equal(await p.evaluate(()=>ttsCount),0);
   await p.click('[data-mouth-pose="stop"]');await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);

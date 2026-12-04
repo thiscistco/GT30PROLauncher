@@ -73,6 +73,27 @@ public final class VoiceReviewTrackGeometryTest {
         near(g.top+g.height-g.innerTop()-g.innerHeight(),g.inset);
       }
     }
+    for(float viewport:new float[]{240,400,720})for(float progress:new float[]{0,.3f,1}) {
+      VoiceReviewFaceGeometry slot=VoiceReviewFaceGeometry.expand(base,214,350,28,25,8,progress);
+      VoiceMouthGroupGeometry[] phases=new VoiceMouthGroupGeometry[5];
+      float[] times={0,.25f,.55f,.8f,1};
+      for(int i=0;i<times.length;i++){
+        phases[i]=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.yawn(times[i]));
+        near(phases[i].top,slot.top);near(phases[i].left+phases[i].width/2,slot.left+slot.width/2);
+        if(phases[i].top+phases[i].height>slot.top+slot.height+.001f)throw new AssertionError("yawn panel bound");
+      }
+      near(phases[0].width,phases[1].width);if(phases[1].height<phases[0].height)throw new AssertionError("first down");
+      near(phases[1].height,phases[2].height);if(phases[2].width<phases[1].width)throw new AssertionError("sideways");
+      near(phases[2].width,phases[3].width);if(phases[3].height<phases[2].height)throw new AssertionError("second down");
+      near(phases[0].width,phases[4].width);near(phases[0].height,phases[4].height);
+      VoiceMouthGroupGeometry o=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('o'));
+      near(o.innerWidth(),o.innerHeight());near(o.innerTop(),slot.top+o.inset);
+      VoiceMouthGroupGeometry a=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('a'));
+      VoiceMouthGroupGeometry m=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('m'));
+      near(a.innerTop(),m.innerTop());if(a.innerHeight()<m.innerHeight())throw new AssertionError("open down");
+      VoiceMouthGroupGeometry u=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('u'));
+      if(u.innerWidth()>u.innerHeight()+.001f)throw new AssertionError("U oval");
+    }
     System.out.println("Round starting frame expands with controls and mouth remains inside readable bounds");
   }
 }

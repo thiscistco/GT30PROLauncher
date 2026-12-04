@@ -36,7 +36,8 @@ final class VoiceReviewTrackView extends View {
     }};
     private final Runnable idleTick=() -> {
         if(!canIdle())return;
-        idleAnimator=android.animation.ValueAnimator.ofFloat(0f,1f,1f,0f);idleAnimator.setDuration(1800);
+        idleAnimator=android.animation.ValueAnimator.ofFloat(0f,1f);idleAnimator.setDuration(1800);
+        idleAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
         idleAnimator.addUpdateListener(a -> {idleAmount=(Float)a.getAnimatedValue();invalidate();});
         idleAnimator.addListener(new android.animation.AnimatorListenerAdapter(){
             boolean cancelled;
@@ -112,9 +113,10 @@ final class VoiceReviewTrackView extends View {
         face=editing ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
             : VoiceReviewFaceGeometry.expand(face,maxWidth,bottom,2*margin,text.getLineHeight(),8*density,mouthProgress());
         boolean full=editing || greeting!=null || (hasTyping && spoken==null);
-        float lipW=spoken==null?(expression==VoiceExpression.Kind.SURPRISED && !editing && greeting==null?.34f:.68f):pose.width;
-        float lipH=spoken==null?(expression==VoiceExpression.Kind.SURPRISED && !editing && greeting==null?.82f:.32f+idleAmount*.48f):pose.height;
-        VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(face,getWidth(),full,lipW,lipH);
+        VoiceMouthPose visiblePose=spoken!=null?pose:
+            expression==VoiceExpression.Kind.SURPRISED && !editing && greeting==null?VoiceMouthPose.forCharacter('o'):
+            VoiceMouthPose.yawn(idleAmount);
+        VoiceMouthGroupGeometry group=VoiceMouthGroupGeometry.calculate(face,getWidth(),full,visiblePose);
         float scale=Math.max(0f,Math.min(1f,text.getScaleY()));
         float x=group.left,y=bottom+(group.top-bottom)*scale,w=group.width,h=group.height*scale;
         float lipInset=group.inset, verticalInset=group.inset*scale;

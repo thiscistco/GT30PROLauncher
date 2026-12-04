@@ -20,7 +20,14 @@
   var outputSetting=document.getElementById('settingsVoiceOutput'),outputKey='gt30-voice-output', speaking=false,greetingShown=false,replyMode=false,utterance=null,speechTimer=null,poseTimer=null,greetingTimer=null,speechGeneration=0;
   var speechPose=null,simulation=false,simPose=null,simTimer=null,simAnimation=null;
   // Stylized letter groups, mirrored in VoiceMouthPose; spelling is not phonetic alignment.
-  function poseFor(c){c=(c||' ').toLowerCase();return c==='o'?[.34,.82]:/[uq]/.test(c)?[.26,.68]:/[mbp]/.test(c)?[.58,.12]:/[wr]/.test(c)?[.34,.72]:c==='a'?[.70,.82]:/[ei]/.test(c)?[.74,.48]:/[fv]/.test(c)?[.68,.24]:/[ln]/.test(c)?[.68,.60]:/[tsdz]/.test(c)?[.70,.36]:/[cjx]/.test(c)?[.66,.46]:/[gkh]/.test(c)?[.62,.54]:c==='y'?[.72,.43]:/[\s.,!?]/.test(c)?[.58,.12]:[.68,.32];}
+  function poseFor(c){c=(c||' ').toLowerCase();return c==='o'?[.34,.80,1]:/[uq]/.test(c)?[.26,.60,.75]:/[mbp]/.test(c)?[.58,.10]:/[wr]/.test(c)?[.34,.64,.90]:c==='a'?[.70,.85]:/[ei]/.test(c)?[.78,.32]:/[fv]/.test(c)?[.68,.20]:/[ln]/.test(c)?[.68,.52]:/[tsdz]/.test(c)?[.70,.28]:/[cjx]/.test(c)?[.66,.38]:/[gkh]/.test(c)?[.62,.56]:c==='y'?[.72,.36]:/[\s.,!?]/.test(c)?[.58,.10]:[.68,.30];}
+  var yawnPoses=[[.58,.10],[.58,.45],[.92,.45],[.92,.90],[.58,.10]];
+  function mouthGroup(width,height,gap,shape,full,center,start){
+    var aw=Math.max(0,width-2*gap),ah=Math.max(0,height-2*gap),iw=aw*shape[0],ih=ah*shape[1];
+    if(shape[2]){ih=Math.min(ih,aw/shape[2]);iw=ih*shape[2];}
+    var w=full?width:iw+2*gap,h=full?height:ih+2*gap;
+    return {left:center-w/2-start,width:w,height:h};
+  }
   var expression='neutral';
   function expressionForReply(value){
     var text=(value||'').toLowerCase();
@@ -74,19 +81,22 @@
       var height=initial+(available-initial)*p;
       var gap=Math.max(0,Math.min(screen.clientWidth*2.5/70.66972,Math.min(width,height)/2));
       var full=editing || greetingShown || (!!box.value.trim() && typingText() && !speaking && !simulation);
-      var shape=simPose || speechPose || (expression==='surprised' && !editing && !greetingShown?[.34,.82]:[.68,.32]);
-      var groupWidth=full?width:Math.min(width,width*shape[0]+2*gap);
-      var groupHeight=full?height:Math.min(height,height*shape[1]+2*gap);
-      gap=Math.min(gap,groupWidth/2,groupHeight/2);
-      mouth.style.left=(m.center-groupWidth/2-m.start)+'px';mouth.style.width=groupWidth+'px';mouth.style.height=groupHeight+'px';
+      var shape=simPose || speechPose || (expression==='surprised' && !editing && !greetingShown?poseFor('o'):[.58,.10]);
+      var group=mouthGroup(width,height,gap,shape,full,m.center,m.start);
+      gap=Math.min(gap,group.width/2,group.height/2);
+      mouth.style.left=group.left+'px';mouth.style.width=group.width+'px';mouth.style.height=group.height+'px';
       mouth.style.setProperty('--mouth-inset',gap+'px');
       // Expression curves are suppressed while the letter pose is speaking.
       var curved=!editing && !greetingShown && !speaking && !simPose && ['happy','love','sad','angry'].includes(expression);
       // Expression simulation uses a fixed sizing pose but still displays the curve.
       if(simulation && !speaking && expression!=='neutral' && expression!=='surprised' && !editing && !greetingShown)curved=true;
       mouth.dataset.curve=curved?(expression==='sad'||expression==='angry'?'frown':'smile'):'none';
-      mouth.style.setProperty('--voice-yawn-rest',groupHeight+'px');
-      mouth.style.setProperty('--voice-yawn-open',Math.min(height,height*.80+2*gap)+'px');
+      yawnPoses.forEach(function(pose,i){
+        var g=mouthGroup(width,height,gap,pose,false,m.center,m.start);
+        mouth.style.setProperty('--voice-yawn-'+i+'-left',g.left+'px');
+        mouth.style.setProperty('--voice-yawn-'+i+'-width',g.width+'px');
+        mouth.style.setProperty('--voice-yawn-'+i+'-height',g.height+'px');
+      });
       editor.style.setProperty('--voice-input-inset',(screen.clientWidth/70.66972)+'px');
       box.style.paddingTop=Math.max(m.padding,m.top+height+8-m.textTop)+'px';
     }
@@ -311,16 +321,16 @@
     if(!active)show(fab,'',true);
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    setExpression('neutral');simPose=selected==='yawn'||selected==='talk'?[.68,.32]:poseFor(selected);resizeText();
+    setExpression('neutral');simPose=selected==='yawn'||selected==='talk'?poseFor('m'):poseFor(selected);resizeText();
     if(selected==='yawn'){
       if(motionAllowed()){
-        var rest=mouth.style.getPropertyValue('--voice-yawn-rest'),open=mouth.style.getPropertyValue('--voice-yawn-open');
-        simAnimation=mouth.animate([{height:rest},{height:open},{height:open},{height:rest}],{duration:1800,easing:'ease-in-out'});
-      } else {simPose=[.68,.80];resizeText();}
-      simulationStatus.textContent='Menguap: bingkai luar dan dalam membuka ke bawah.';
+        var offsets=[0,.25,.55,.8,1];
+        simAnimation=mouth.animate(offsets.map(function(offset,i){return {offset:offset,left:mouth.style.getPropertyValue('--voice-yawn-'+i+'-left'),width:mouth.style.getPropertyValue('--voice-yawn-'+i+'-width'),height:mouth.style.getPropertyValue('--voice-yawn-'+i+'-height')};}),{duration:1800,easing:'linear'});
+      } else {simPose=yawnPoses[3];resizeText();}
+      simulationStatus.textContent='Menguap: bawah, samping, bawah, lalu kembali.';
     } else if(selected==='talk'){
       simulationStatus.textContent='Bicara simulasi tanpa audio; bentuk mulut mengikuti contoh teks.';
-      if(motionAllowed()){var sample='pripun ndoro apa kabar',index=0;simTimer=setInterval(function(){simPose=poseFor(sample[index++ % sample.length]);resizeText();},260);}
+      if(motionAllowed()){var sample=document.getElementById('mouthTalkExample').value.trim()||'pripun ndoro apa kabar',index=0;simTimer=setInterval(function(){simPose=poseFor(sample[index++ % sample.length]);resizeText();},260);}
       else {simPose=poseFor('a');resizeText();simulationStatus.textContent+=' Animasi dikurangi: satu bentuk ditampilkan.';}
     } else simulationStatus.textContent='Bentuk '+button.textContent+'; bibir hitam dan bingkai luar bergerak bersama.';
   });});
@@ -330,7 +340,7 @@
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     setExpression(button.dataset.faceExpression);
     document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    simPose=expression==='surprised'?[.34,.82]:expression==='sad'?[.68,.35]:[.74,.48];resizeText();
+    simPose=expression==='surprised'?poseFor('o'):expression==='sad'?[.68,.35]:[.74,.48];resizeText();
     simulationStatus.textContent='Ekspresi '+button.textContent+'; simulasi tanpa mikrofon dan tanpa suara.';
   });});
   document.getElementById('simulateExpressionReply').addEventListener('click',function(){
