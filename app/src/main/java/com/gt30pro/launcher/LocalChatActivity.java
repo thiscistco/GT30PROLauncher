@@ -84,7 +84,7 @@ public final class LocalChatActivity extends SwipeBackActivity {
     private void speakAnswer(String text,int session){
         replies.speak(text,() -> {},new VoiceReplies.Observer(){
             public void onStart(){if(session==speechGeneration)VoiceController.beginMouthSpeech(text);}
-            public void onRange(int start,int end){if(session==speechGeneration)VoiceController.mouthSpeechRange(start);}
+            public void onRange(int start,int end){if(session==speechGeneration)VoiceController.mouthSpeechRange(start,end);}
             public void onFinish(boolean failed){if(session==speechGeneration)VoiceController.endMouthSpeech();}
         });
     }

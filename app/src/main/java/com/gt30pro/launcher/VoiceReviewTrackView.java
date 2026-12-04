@@ -24,16 +24,17 @@ final class VoiceReviewTrackView extends View {
         if(no instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)no).setExpression(visible,false);
         if(yes instanceof VoiceReviewEyeButton)((VoiceReviewEyeButton)yes).setExpression(visible,true);
     }
-    private int speechIndex;
+    private VoiceSpeechSyllables.Cursor speechCursor;
     private float idleAmount;
     private Runnable mouthChanged;
     private VoiceMouthPose pose=VoiceMouthPose.forCharacter(' ');
     private android.animation.ValueAnimator idleAnimator;
     private final Runnable speechTick=new Runnable(){public void run(){
         if(spoken==null || !isShown() || !android.animation.ValueAnimator.areAnimatorsEnabled())return;
-        if(speechIndex<spoken.length())pose=VoiceMouthPose.forCharacter(spoken.charAt(speechIndex++));
-        else pose=VoiceMouthPose.forCharacter(' ');
-        invalidate();postDelayed(this,110);
+        VoiceSpeechSyllables.Step step=speechCursor==null?null:speechCursor.next();
+        pose=VoiceMouthPose.forCharacter(step==null?' ':step.vowel);
+        if(step!=null && step.partial && step.vowel!=' ')pose=pose.partial();
+        invalidate();postDelayed(this,100);
     }};
     private final Runnable idleTick=() -> {
         if(!canIdle())return;
@@ -59,9 +60,9 @@ final class VoiceReviewTrackView extends View {
     void noteInteraction(){scheduleIdle();}
     void setIdleEnabled(boolean enabled){idleEnabled=enabled;if(!enabled)touchActive=false;scheduleIdle();}
     void setGreeting(boolean show){if((greeting!=null)==show)return;greeting=show?"pripun ndoro":null;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
-    void beginSpeech(String value){spoken=value;speechIndex=0;removeCallbacks(speechTick);scheduleIdle();if(spoken!=null && android.animation.ValueAnimator.areAnimatorsEnabled())post(speechTick);}
-    void speechRange(int start){if(spoken!=null)speechIndex=Math.max(0,Math.min(start,spoken.length()));}
-    void endSpeech(){spoken=null;removeCallbacks(speechTick);pose=VoiceMouthPose.forCharacter(' ');scheduleIdle();invalidate();}
+    void beginSpeech(String value){spoken=value;speechCursor=new VoiceSpeechSyllables.Cursor(value);removeCallbacks(speechTick);scheduleIdle();if(spoken!=null && android.animation.ValueAnimator.areAnimatorsEnabled())post(speechTick);}
+    void speechRange(int start,int end){if(spoken!=null && speechCursor!=null){speechCursor.seek(start,end);removeCallbacks(speechTick);if(android.animation.ValueAnimator.areAnimatorsEnabled())post(speechTick);}}
+    void endSpeech(){spoken=null;speechCursor=null;removeCallbacks(speechTick);pose=VoiceMouthPose.forCharacter(' ');scheduleIdle();invalidate();}
     private float mouthProgress;
     private android.animation.ValueAnimator mouthAnimator;
     void setMouthChanged(Runnable callback){mouthChanged=callback;}

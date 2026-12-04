@@ -18,8 +18,9 @@ try{
    });
    for(const g of sample){near(sample[0].outer.top,g.outer.top);near(sample[0].inner.top,g.inner.top);near(sample[0].outer.left+sample[0].outer.width/2,g.outer.left+g.outer.width/2);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);}
    near(sample[2].inner.width,sample[2].inner.height,.1); // O
-   assert(sample[3].inner.width>sample[2].inner.width && sample[3].inner.height>sample[5].inner.height,'A opens after O, M closes');
-   near(sample[3].outer.width,sample[4].outer.width);near(sample[3].outer.height,sample[4].outer.height);
+   assert(sample[3].inner.width>sample[2].inner.width && sample[3].inner.height>sample[5].inner.height,'A opens wider after O and returns to U');
+   near(sample[2].outer.width,sample[4].outer.width);near(sample[2].outer.height,sample[4].outer.height);
+   near(sample[1].outer.width,sample[5].outer.width);near(sample[1].outer.height,sample[5].outer.height);
    near(sample[0].outer.width,sample[6].outer.width);near(sample[0].outer.height,sample[6].outer.height);
    await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().find(a=>a.constructor.name==='Animation').finish());
    await p.waitForFunction(()=>document.querySelector('#voiceReview').classList.contains('yawn-eyes') && document.querySelector('#voiceCancel span').getAnimations().some(a=>a.constructor.name==='Animation'));
@@ -29,17 +30,17 @@ try{
 
   }
   let widths=[], dimensions={};
-  for(const pose of 'abcdefghijklmnopqrstuvwxyz'.split('')){
+  for(const pose of ['ma','mi','mu','me','mo','na','ni','nu','ne','no']){
    await p.click(`[data-mouth-pose="${pose}"]`);
    await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
    const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};});
    near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,Math.min(g.screen.width*2.5/70.66972,g.outer.width/2,g.outer.height/2));
    assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);widths.push(g.outer.width);dimensions[pose]=[g.outer.width,g.outer.height];
-   if(pose==='o'){near(g.inner.width,g.inner.height,.1);assert(g.inner.width>1,'O is a visible circle');assert.equal(await p.$eval('.voice-mouth-inner',e=>getComputedStyle(e).borderRadius),'999px');}
+   if(pose==='mo'){near(g.inner.width,g.inner.height,.1);assert(g.inner.width>1,'O is a visible circle');assert.equal(await p.$eval('.voice-mouth-inner',e=>getComputedStyle(e).borderRadius),'999px');}
   }
   assert(new Set(widths.map(x=>Math.round(x))).size>=3,'visemes need visibly distinct widths');
-  for(const group of ['ei','mbp','wr','uq','fv','ln','tsdz','cjx','gkh'])for(const c of group.slice(1)){near(dimensions[c][0],dimensions[group[0]][0]);near(dimensions[c][1],dimensions[group[0]][1]);}
-  assert(dimensions.a[1]>dimensions.m[1]);assert(dimensions.o[0]<dimensions.e[0]);
+  for(const vowel of ['a','i','u','e','o']){near(dimensions['m'+vowel][0],dimensions['n'+vowel][0]);near(dimensions['m'+vowel][1],dimensions['n'+vowel][1]);}
+  assert(dimensions.ma[1]>dimensions.mi[1]);assert(dimensions.mo[0]<dimensions.me[0]);
   for(const expression of ['happy','sad','surprised','love','angry','neutral']){
    await p.click(`[data-face-expression="${expression}"]`);
    const state=await p.evaluate(()=>({face:document.querySelector('#voiceReview').dataset.expression,mouth:document.querySelector('#voiceReviewMouth').dataset.expression,mask:getComputedStyle(document.querySelector('#voiceCancel span')).maskImage,curve:getComputedStyle(document.querySelector('#voiceReviewMouth')).clipPath,innerCurve:getComputedStyle(document.querySelector('.voice-mouth-inner')).clipPath,mark:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').content,buttons:[...document.querySelectorAll('#voiceReview button')].map(e=>e.getAttribute('aria-label')),scales:[...document.querySelectorAll('#voiceReview button span')].map(e=>getComputedStyle(e).scale)}));
@@ -61,13 +62,13 @@ try{
   if(!reduced){
    // Run a custom word one tick at a time without microphone, audio or timing races.
    await p.$eval('#mouthTalkExample',e=>e.value='moa');
-   await p.evaluate(()=>{window.savedInterval=window.setInterval;window.setInterval=(fn,ms)=>{if(ms===260){window.wordTick=fn;return 0;}return window.savedInterval(fn,ms);};});
+   await p.evaluate(()=>{window.savedInterval=window.setInterval;window.setInterval=(fn,ms)=>{if(ms===100){window.wordTick=fn;return 0;}return window.savedInterval(fn,ms);};});
    await p.click('[data-mouth-pose="talk"]');
    await p.evaluate(()=>{for(const el of [document.querySelector('#voiceReviewFace'),document.querySelector('#voiceReviewMouth')])for(const a of el.getAnimations())if(a.constructor.name==='Animation')a.finish();});
    const word=[];
    for(let i=0;i<3;i++){await p.evaluate(()=>wordTick());word.push(await p.$eval('.voice-mouth-inner',e=>{let r=e.getBoundingClientRect();return [r.width,r.height,r.top];}));}
-   near(word[0][2],word[1][2]);near(word[1][2],word[2][2]);near(word[1][0],word[1][1],.1);
-   assert(word[0][1]<word[2][1],'M closes while A opens downward');
+   near(word[0][2],word[1][2]);near(word[1][2],word[2][2]);near(word[0][0],word[0][1],.1);near(word[1][0],word[1][1],.1);
+   assert(word[1][1]<word[0][1] && word[2][1]>word[1][1],'O syllable pulses before A syllable');
    await p.evaluate(()=>window.setInterval=window.savedInterval);
   }
   await p.click('[data-mouth-pose="talk"]');assert.match(await p.$eval('#mouthSimulationStatus',e=>e.textContent),/tanpa audio/);

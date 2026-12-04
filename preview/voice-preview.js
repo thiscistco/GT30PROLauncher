@@ -21,7 +21,11 @@
   var speechPose=null,simulation=false,simPose=null,simTimer=null,simAnimation=null;
   // Stylized letter groups, mirrored in VoiceMouthPose; spelling is not phonetic alignment.
   function poseFor(c){c=(c||' ').toLowerCase();return c==='o'?[.34,.80,1]:/[uq]/.test(c)?[.26,.60,.75]:/[mbp]/.test(c)?[.58,.10]:/[wr]/.test(c)?[.34,.64,.90]:c==='a'?[.70,.85]:/[ei]/.test(c)?[.78,.32]:/[fv]/.test(c)?[.68,.20]:/[ln]/.test(c)?[.68,.52]:/[tsdz]/.test(c)?[.70,.28]:/[cjx]/.test(c)?[.66,.38]:/[gkh]/.test(c)?[.62,.56]:c==='y'?[.72,.36]:/[\s.,!?]/.test(c)?[.58,.10]:[.68,.30];}
-  var yawnPoses=[null,poseFor('h'),poseFor('o'),poseFor('a'),poseFor('a'),poseFor('m'),null];
+  function syllablePose(step){
+    if(!step)return poseFor(' ');var shape=poseFor(step.vowel);
+    return step.partial && step.vowel!==' '?[shape[0],shape[1]*.65,shape[2]]:shape;
+  }
+  var yawnPoses=[null,poseFor('u'),poseFor('o'),poseFor('a'),poseFor('o'),poseFor('u'),null];
   var yawnOffsets=[0,.10,.26,.48,.70,.90,1];
   function mouthGroup(width,height,gap,shape,full,center,start){
     var aw=Math.max(0,width-2*gap),ah=Math.max(0,height-2*gap),iw=aw*shape[0],ih=ah*shape[1];
@@ -82,12 +86,12 @@
   function speak(text,done){
     stopSpeech();var voice=window.speechSynthesis && speechSynthesis.getVoices().find(function(v){return /^(id|in)(-|$)/i.test(v.lang) && v.localService;});
     if(!outputSetting.checked || !voice || !window.SpeechSynthesisUtterance){done(false);return;}
-    var id=++speechGeneration,i=0,completed=false;utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;utterance.lang=voice.lang;
+    var id=++speechGeneration,cursor=new window.voiceSpeechSyllables.Cursor(text),completed=false;utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;utterance.lang=voice.lang;
     function finish(success){if(completed || id!==speechGeneration)return;completed=true;stopSpeech();done(success);}
     utterance.onstart=function(){if(id!==speechGeneration)return;speaking=true;mouth.classList.add('is-speaking');syncIdle();
-      if(motionAllowed())poseTimer=setInterval(function(){if(id!==speechGeneration)return;speechPose=poseFor(text[i++]);resizeText();},110);
+      if(motionAllowed())poseTimer=setInterval(function(){if(id!==speechGeneration)return;speechPose=syllablePose(cursor.next());resizeText();},100);
     };
-    utterance.onboundary=function(e){if(Number.isFinite(e.charIndex))i=e.charIndex;};utterance.onend=function(){finish(true);};utterance.onerror=function(){finish(false);};
+    utterance.onboundary=function(e){if(id!==speechGeneration || !Number.isFinite(e.charIndex))return;cursor.seek(e.charIndex,Number.isFinite(e.charLength)?e.charIndex+e.charLength:0);if(motionAllowed()){speechPose=syllablePose(cursor.next());resizeText();}};utterance.onend=function(){finish(true);};utterance.onerror=function(){finish(false);};
     speechTimer=setTimeout(function(){finish(false);},60000);try{speechSynthesis.speak(utterance);}catch(e){finish(false);}
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden && active)close(false,'Suara dihentikan saat preview tidak terlihat.');});
@@ -354,17 +358,17 @@
     if(!active)show(fab,'',true);
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    setExpression('neutral');simPose=selected==='yawn'?null:selected==='talk'?poseFor('m'):poseFor(selected);resizeText();
+    setExpression('neutral');simPose=selected==='yawn'?null:selected==='talk'?poseFor('m'):syllablePose(new window.voiceSpeechSyllables.Cursor(selected).next());resizeText();
     if(selected==='yawn'){
       if(motionAllowed()){
         stopEyeAnimations();panel.classList.add('yawn-eyes');
         simAnimation=mouth.animate(yawnFrames(),{duration:1800,easing:'linear'});
         var simulatedYawn=simAnimation;simulatedYawn.onfinish=function(){if(simAnimation===simulatedYawn && simulation){simAnimation=null;simulatedYawn.cancel();blinkThree();}};
       } else {simPose=poseFor('a');resizeText();}
-      simulationStatus.textContent='Menguap seperti hoaaaaam, lalu berkedip tiga kali.';
+      simulationStatus.textContent='Menguap U-O-A-O-U, lalu berkedip tiga kali.';
     } else if(selected==='talk'){
-      simulationStatus.textContent='Bicara simulasi tanpa audio; bentuk mulut mengikuti contoh teks.';
-      if(motionAllowed()){var sample=document.getElementById('mouthTalkExample').value.trim()||'pripun ndoro apa kabar',index=0;simTimer=setInterval(function(){simPose=poseFor(sample[index++ % sample.length]);resizeText();},260);}
+      simulationStatus.textContent='Bicara simulasi tanpa audio; bentuk mulut mengikuti perkiraan suku kata.';
+      if(motionAllowed()){var sample=document.getElementById('mouthTalkExample').value.trim()||'pripun ndoro apa kabar',simCursor=new window.voiceSpeechSyllables.Cursor(sample);simTimer=setInterval(function(){var step=simCursor.next();if(!step){simCursor=new window.voiceSpeechSyllables.Cursor(sample);step=simCursor.next();}simPose=syllablePose(step);resizeText();},100);}
       else {simPose=poseFor('a');resizeText();simulationStatus.textContent+=' Animasi dikurangi: satu bentuk ditampilkan.';}
     } else simulationStatus.textContent='Bentuk '+button.textContent+'; bibir hitam dan bingkai luar bergerak bersama.';
   });});

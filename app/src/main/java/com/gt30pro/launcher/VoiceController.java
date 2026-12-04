@@ -866,7 +866,7 @@ final class VoiceController {
     static void userSpeaking(boolean value){forActiveTracks(t -> t.setUserSpeaking(value));}
     static void noteVoiceInteraction(){forActiveTracks(VoiceReviewTrackView::noteInteraction);}
     static void beginMouthSpeech(String value){clearGreeting();forActiveTracks(t -> t.beginSpeech(value));}
-    static void mouthSpeechRange(int index){forActiveTracks(t -> t.speechRange(index));}
+    static void mouthSpeechRange(int start,int end){forActiveTracks(t -> t.speechRange(start,end));}
     static void endMouthSpeech(){forActiveTracks(VoiceReviewTrackView::endSpeech);}
     static boolean hasOutput(BottomSwipeActivity owner){return outputOwner.get()==owner && active.get()==owner && foregroundUnlocked(owner);}
     static boolean showOutput(BottomSwipeActivity owner,String text,Runnable dismiss){

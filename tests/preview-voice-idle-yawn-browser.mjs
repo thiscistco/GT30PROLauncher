@@ -34,8 +34,9 @@ try{
  });
  for(const g of stages){near(g.outer.top,stages[0].outer.top);near(g.inner.top,stages[0].inner.top);near(g.outer.left+g.outer.width/2,stages[0].outer.left+stages[0].outer.width/2);}
  near(stages[2].inner.width,stages[2].inner.height,.1);assert(stages[3].inner.width>stages[2].inner.width);assert(stages[3].inner.height>stages[5].inner.height);
- near(stages[3].outer.width,stages[4].outer.width);near(stages[3].outer.height,stages[4].outer.height);
- near(stages[0].outer.width,stages[6].outer.width);near(stages[0].outer.height,stages[6].outer.height);
+ near(stages[2].outer.width,stages[4].outer.width);near(stages[2].outer.height,stages[4].outer.height);
+ near(stages[1].outer.width,stages[5].outer.width);near(stages[1].outer.height,stages[5].outer.height);
+ near(stages[0].outer.width,stages[6].outer.width,.5);near(stages[0].outer.height,stages[6].outer.height,.5);
  // Restored original (v372) dimensions, not the closed M pose.
  const dims=await p.evaluate(()=>{const no=document.querySelector('#voiceCancel').getBoundingClientRect(),yes=document.querySelector('#voiceApprove').getBoundingClientRect(),screen=document.querySelector('.screen').getBoundingClientRect();return {slotW:(yes.left-no.left)*.60,slotH:no.width*.60,gap:screen.width*2.5/70.66972};});
  near(stages[0].outer.width,Math.min(dims.slotW,dims.slotW*.68+2*dims.gap),1);
@@ -70,5 +71,5 @@ try{
  const reduced=await b.newPage();await reduced.setViewport({width:1100,height:1050});await reduced.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
  await reduced.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');await reduced.click('#mouthSimulator summary');await reduced.click('[data-mouth-pose="yawn"]');
  assert.equal(await reduced.$eval('#voiceReview',e=>e.getAnimations({subtree:true}).length),0);await reduced.close();
- console.log('10s idle reset, hoaaaaam, exactly three blinks, interaction cancellation and reduced motion OK');
+ console.log('10s idle reset, U-O-A-O-U, exactly three blinks, interaction cancellation and reduced motion OK');
 }finally{await b.close();}

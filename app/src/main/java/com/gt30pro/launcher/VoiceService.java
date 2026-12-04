@@ -116,7 +116,7 @@ public final class VoiceService extends Service {
                     }
                 },new VoiceReplies.Observer(){
                     public void onStart(){VoiceController.beginMouthSpeech(greeting);}
-                    public void onRange(int start,int end){VoiceController.mouthSpeechRange(start);}
+                    public void onRange(int start,int end){VoiceController.mouthSpeechRange(start,end);}
                     public void onFinish(boolean failed){VoiceController.endMouthSpeech();if(failed && greetingSession==generation && !reviewPaused)VoiceController.showGreeting();}
                 });
                 handler.postDelayed(() -> {
@@ -331,7 +331,7 @@ public final class VoiceService extends Service {
             if(!VoiceController.foregroundUnlocked(this)){stopSelf();return;}
             replies.speak(answer,completed,new VoiceReplies.Observer(){
                 public void onStart(){VoiceController.beginMouthSpeech(answer);}
-                public void onRange(int start,int end){VoiceController.mouthSpeechRange(start);}
+                public void onRange(int start,int end){VoiceController.mouthSpeechRange(start,end);}
                 public void onFinish(boolean failed){VoiceController.endMouthSpeech();}
             });
         };

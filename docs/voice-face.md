@@ -33,17 +33,17 @@ awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area i
 bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 2,5 mm model dari
 bingkai dalam pada setiap sisi (bila ruang tidak cukup, jarak dibatasi agar tetap
 di panel). Keduanya berjangkar di atas
-saat menguap seperti “hoaaaaam”: H, O bulat, A ditahan, M tertutup,
+saat menguap mengikuti U–O–A–O–U,
 lalu kembali ke idle; tetap dalam batas panel. Setelahnya kedua mata berkedip
 tiga kali; lengkungan ekspresi sementara kembali setelahnya. Saat panel aktif tanpa interaksi, awal menguap berulang setiap 10
 detik. Sentuhan, tombol, suara yang terdeteksi, input, atau output suara
 membatalkan animasi dan mengulang jeda; saat penyuntingan aktif animasi idle
-ditunda. Pengurangan gerakan menonaktifkan animasi menguap dan kedipan. Gerak menguap idle dan bentuk mulut untuk seluruh huruf A–Z memakai kelompok
-perkiraan (misalnya M/B/P menutup, A membuka, O lingkaran dan U oval tegak); jeda menutup
-bibir. Saat berbicara bentuk huruf menggantikan lengkung ekspresi, lalu ekspresi
-kembali setelah suara selesai. Posisi dihitung dari karakter dan callback rentang
-TTS bila tersedia; waktu, ejaan dan bunyi tidak selalu cocok, jadi ini **bukan
-lip-sync fonem sempurna**. Animasi mengikuti pengurangan gerakan Android/browser.
+ditunda. Pengurangan gerakan menonaktifkan animasi menguap dan kedipan. Gerak bicara memakai perkiraan suku kata dari ejaan: setiap kelompok vokal menghasilkan satu gerakan dan jeda menutup mulut.
+Pemisahan ini heuristik, tidak selalu sesuai pelafalan bahasa Indonesia atau
+bahasa lain; angka, singkatan dan istilah asing dapat berbeda dari suara TTS.
+Saat berbicara bentuk suku kata menggantikan lengkung ekspresi, lalu ekspresi
+kembali setelah suara selesai. Rentang callback TTS digunakan jika tersedia,
+dengan tempo perkiraan sebagai fallback; ini **bukan lip-sync fonem sempurna**. Animasi mengikuti pengurangan gerakan Android/browser.
 
 Output suara dapat dimatikan di Setelan; default aktif. Salam “pripun ndoro”
 dimulai setelah panel terbuka, dan pengenalan baru dimulai setelah salam selesai
@@ -66,7 +66,7 @@ contoh jawaban, bukan menjalankan model. Perilaku visual, keyboard, TTS, perform
 RAM, dan Qwen terlatih masih perlu diuji di perangkat Android nyata.
 
 Di preview, buka **Simulasi gerakan mulut** di dekat zoom untuk melihat menguap,
-bicara dengan contoh kata yang dapat diubah, atau masing-masing bentuk bibir
+bicara dengan contoh kata yang dapat diubah, atau contoh bentuk suku kata
 tanpa mikrofon, TTS, maupun model AI.
 Tombol Tutup menghentikan simulasi; perpindahan halaman dan penutupan panel juga
 membersihkannya. Jika pengurangan gerakan aktif, bentuk ditampilkan diam.

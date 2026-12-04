@@ -9,7 +9,7 @@ try {
   await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   await page.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');
   await page.evaluate(({theme,size,zoom})=>{document.querySelector('#superPage').dataset.theme=theme;document.querySelector('.screen').dataset.buttonSize=size;document.documentElement.style.setProperty('--preview-zoom',zoom);},{theme,size,zoom});
-  await page.click('#mouthSimulator summary');await page.click('[data-mouth-pose="o"]');
+  await page.click('#mouthSimulator summary');await page.click('[data-mouth-pose="mo"]');
   for(const text of ['', 'a'.repeat(250)]){
    const g=await page.evaluate(text=>{
     const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));

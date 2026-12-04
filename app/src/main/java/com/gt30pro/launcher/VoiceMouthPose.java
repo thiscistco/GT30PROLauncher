@@ -4,6 +4,7 @@ final class VoiceMouthPose {
     final float width,height,aspect;
     private VoiceMouthPose(float w,float h){this(w,h,0f);}
     private VoiceMouthPose(float w,float h,float aspect){width=w;height=h;this.aspect=aspect;}
+    VoiceMouthPose partial(){return new VoiceMouthPose(width,height*.65f,aspect);}
     static VoiceMouthPose rest(){return new VoiceMouthPose(.58f,.10f);}
     static VoiceMouthPose forCharacter(char value){
         switch(Character.toLowerCase(value)) {

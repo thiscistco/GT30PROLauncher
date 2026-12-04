@@ -84,14 +84,14 @@ public final class VoiceReviewTrackGeometryTest {
       }
       float gap=phases[0].inset;
       near(phases[0].width,Math.min(slot.width,slot.width*.68f+2*gap));near(phases[0].height,Math.min(slot.height,slot.height*.32f+2*gap));
-      VoiceMouthGroupGeometry h=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('h'));
+      VoiceMouthGroupGeometry uShape=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('u'));
       VoiceMouthGroupGeometry oShape=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('o'));
       VoiceMouthGroupGeometry aShape=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('a'));
-      VoiceMouthGroupGeometry mShape=VoiceMouthGroupGeometry.calculate(slot,viewport,false,VoiceMouthPose.forCharacter('m'));
-      near(phases[1].width,h.width);near(phases[1].height,h.height);
+      near(phases[1].width,uShape.width);near(phases[1].height,uShape.height);
       near(phases[2].width,oShape.width);near(phases[2].height,oShape.height);near(phases[2].innerWidth(),phases[2].innerHeight());
-      near(phases[3].width,aShape.width);near(phases[4].height,aShape.height);
-      near(phases[5].width,mShape.width);near(phases[5].height,mShape.height);
+      near(phases[3].width,aShape.width);near(phases[3].height,aShape.height);
+      near(phases[4].width,oShape.width);near(phases[4].height,oShape.height);
+      near(phases[5].width,uShape.width);near(phases[5].height,uShape.height);
       near(phases[0].width,phases[6].width);near(phases[0].height,phases[6].height);
       VoiceMouthGroupGeometry fullStart=VoiceMouthGroupGeometry.yawn(slot,viewport,0,true),fullEnd=VoiceMouthGroupGeometry.yawn(slot,viewport,1,true);
       near(fullStart.width,slot.width);near(fullStart.height,slot.height);near(fullEnd.width,slot.width);near(fullEnd.height,slot.height);
