@@ -13,7 +13,7 @@ final class VoiceReviewTrackView extends View {
     private final View no,yes;
     private final TextView text;
     private boolean dark;
-    private boolean idleEnabled,hasText,inputPreview,touchActive,userSpeaking;
+    private boolean idleEnabled,hasText,touchActive,userSpeaking;
     private String spoken,greeting;
     private float inputLevel,inputPhase,inputPitch;
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
@@ -69,29 +69,15 @@ final class VoiceReviewTrackView extends View {
     void beginSpeech(String value){spoken=value;speechCursor=new VoiceSpeechSyllables.Cursor(value);removeCallbacks(speechTick);scheduleIdle();if(spoken!=null && android.animation.ValueAnimator.areAnimatorsEnabled())post(speechTick);}
     void speechRange(int start,int end){if(spoken!=null && speechCursor!=null){speechCursor.seek(start,end);removeCallbacks(speechTick);if(android.animation.ValueAnimator.areAnimatorsEnabled())post(speechTick);}}
     void endSpeech(){spoken=null;speechCursor=null;removeCallbacks(speechTick);pose=VoiceMouthPose.forCharacter(' ');scheduleIdle();invalidate();}
-    private float mouthProgress;
-    private android.animation.ValueAnimator mouthAnimator;
     void setMouthChanged(Runnable callback){mouthChanged=callback;}
-    float mouthProgress(){return inputPreview?1f:Math.max(mouthProgress,greeting!=null?.35f:0f);}
-    void setInputPreview(boolean value){if(inputPreview==value)return;inputPreview=value;scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
-    boolean hasInputPreview(){return inputPreview;}
-    boolean showsInputPreview(){return inputPreview && idleAnimator==null && greeting==null;}
     void syncMouthPosition(){if(mouthChanged!=null)mouthChanged.run();}
     void setMouthText(String value) {
-        boolean present=value!=null && !value.isEmpty();if(hasText!=present){hasText=present;scheduleIdle();}
-        float target=VoiceReviewFaceGeometry.progress(value);
-        if(mouthAnimator!=null){mouthAnimator.cancel();mouthAnimator=null;}
-        if(Math.abs(target-mouthProgress)<.001f)return;
-        if(!isShown() || !android.animation.ValueAnimator.areAnimatorsEnabled()) {applyMouth(target);return;}
-        mouthAnimator=android.animation.ValueAnimator.ofFloat(mouthProgress,target);
-        mouthAnimator.setDuration(180);
-        mouthAnimator.addUpdateListener(a -> applyMouth((Float)a.getAnimatedValue()));
-        mouthAnimator.start();
+        boolean present=value!=null && !value.isEmpty();
+        if(hasText!=present){hasText=present;scheduleIdle();}
     }
-    private void applyMouth(float value){mouthProgress=value;if(mouthChanged!=null)mouthChanged.run();invalidate();}
     @Override public void onVisibilityAggregated(boolean visible){super.onVisibilityAggregated(visible);scheduleIdle();}
     @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);scheduleIdle();}
-    @Override protected void onDetachedFromWindow(){idleEnabled=false;endSpeech();scheduleIdle();if(mouthAnimator!=null){mouthAnimator.cancel();mouthAnimator=null;}super.onDetachedFromWindow();}
+    @Override protected void onDetachedFromWindow(){idleEnabled=false;endSpeech();scheduleIdle();super.onDetachedFromWindow();}
     VoiceReviewTrackView(Context context,ViewGroup panel,TextView text) {
         super(context);this.panel=panel;this.text=text;
         no=panel.findViewWithTag("voice_review_no");yes=panel.findViewWithTag("voice_review_yes");
@@ -104,7 +90,7 @@ final class VoiceReviewTrackView extends View {
         invalidate();
     }
     VoiceMouthGroupGeometry visualMouth(VoiceReviewFaceGeometry face,float viewportWidth){
-        boolean full=inputPreview || greeting!=null || (hasText && spoken==null);
+        boolean full=greeting!=null || (hasText && spoken==null);
         if(idleAnimator!=null && greeting==null && spoken==null)
             return VoiceMouthGroupGeometry.yawn(face,viewportWidth,idleAmount,hasText);
         if(full)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,true,.68f,.32f);
@@ -116,14 +102,11 @@ final class VoiceReviewTrackView extends View {
         if(panel.getVisibility()!=View.VISIBLE || no.getWidth()<=0 || yes.getWidth()<=0 || text.getVisibility()!=View.VISIBLE || text.getScaleY()<=0f)return null;
         float density=getResources().getDisplayMetrics().density;
         float bottom=text.getTop()+text.getHeight();
-        float lift=Math.min(0f,text.getTop()+(bottom-panel.getTop()-panel.getHeight())-panel.getTop());
         float nx=panel.getLeft()+no.getLeft()+no.getWidth()/2f, yx=panel.getLeft()+yes.getLeft()+yes.getWidth()/2f;
         float margin=Math.round(getWidth()*(2.5f/70.66972f));
         float inset=Math.min(3*density,no.getWidth()*.08f);
-        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(nx,yx,panel.getTop()+lift+panel.getHeight(),no.getWidth(),margin,panel.getPaddingBottom(),inset);
-        float maxWidth=Math.abs(yx-nx)+no.getWidth()-2*inset;
-        face=inputPreview ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
-            : VoiceReviewFaceGeometry.expand(face,maxWidth,bottom,2*margin,text.getLineHeight(),8*density,mouthProgress());
+        float panelBottom=panel.getTop()+panel.getTranslationY()+panel.getHeight();
+        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(nx,yx,panelBottom,no.getWidth(),margin,panel.getPaddingBottom(),inset);
         return new VoiceMouthPlacement(visualMouth(face,getWidth()),bottom,text.getScaleY());
     }
     @Override protected void onDraw(Canvas canvas) {
@@ -136,7 +119,9 @@ final class VoiceReviewTrackView extends View {
         float yy=py+yes.getTop()+yes.getTranslationY()+yes.getHeight()/2f;
         float density=getResources().getDisplayMetrics().density;
         VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density);
-        VoiceToggleDrawable.drawTrack(canvas,new RectF(r.left,r.top,r.right,r.bottom),density,dark,null);
+        float mouthZone=VoiceReviewFaceGeometry.mouthHeight(no.getWidth())+2*VoiceReviewFaceGeometry.mouthGap(no.getWidth());
+        RectF faceFrame=new RectF(r.left,r.top,r.right,r.bottom+mouthZone);
+        VoiceToggleDrawable.drawTrack(canvas,faceFrame,density,dark,null,dark?0xFF22262B:0xFFD3D7DF);
         VoiceMouthPlacement placement=currentMouth();
         if(placement==null || placement.width<=0f || placement.height<=0f)return;
         float x=placement.left,y=placement.top,w=placement.width,h=placement.height;
@@ -144,14 +129,8 @@ final class VoiceReviewTrackView extends View {
         RectF outer=new RectF(x,y,x+w,y+h);
         float iw=Math.max(0,w-2*lipInset),ih=Math.max(0,h-2*verticalInset);
         RectF inner=new RectF(x+lipInset,y+verticalInset,x+w-lipInset,y+h-verticalInset);
-        // A single group: both switch frames share a shape and grow downwards.
-        if(showsInputPreview()){
-            float radius=Math.min(12*density,ih/2f);
-            if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled())
-                VoiceToggleDrawable.drawWaveFrame(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,verticalInset,inputPhase,inputPitch);
-            else VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
-            VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
-        } else if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled()){
+        // A single compact group inside the face frame.
+        if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled()){
             VoiceToggleDrawable.drawWaveTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,inputLevel,inputPhase,inputPitch);
             VoiceToggleDrawable.drawWaveTrack(canvas,inner,density*.4f,dark,0xFF000000,inputLevel,inputPhase,inputPitch);
         } else if(greeting==null && spoken==null && idleAnimator==null && expression==VoiceExpression.Kind.CONFUSED && iw>0 && ih>0){

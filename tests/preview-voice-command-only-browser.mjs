@@ -10,11 +10,11 @@ try {
  assert.equal(await p.$eval('#voiceTranscript',e=>e.readOnly),true,'recognized text is not manually editable');
  await p.evaluate(()=>mics[0].result('ketik buka kalender'));
  assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'ketik buka kalender');
- assert.equal(await p.$eval('#voiceMouthInputPreview',e=>e.textContent),'ketik buka kalender','typing prefix is not stripped');
+ assert.equal(await p.$('#voiceMouthInputPreview'),null,'recognized text is no longer duplicated inside the mouth');
  await p.evaluate(()=>document.querySelector('#voiceApprove').click());
  assert.match(await p.$eval('#voicePreviewStatus',e=>e.textContent),/Perintah tidak dikenal/);assert(await p.$eval('#calendarPage',e=>e.hidden));
  await p.evaluate(()=>document.querySelector('#voiceCancel').click());
  await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.evaluate(()=>mics[1].result('yo buka kalender'));
  await p.evaluate(()=>document.querySelector('#voiceApprove').click());assert(!(await p.$eval('#calendarPage',e=>e.hidden)));
- await p.close();console.log('Voice button is command-only; manual editor and typing/chat routes are absent');
+ await p.close();console.log('Voice button is trigger-free and command-only; manual editor and typing/chat routes are absent');
 }finally{await b.close();}

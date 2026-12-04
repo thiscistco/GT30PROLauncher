@@ -14,19 +14,22 @@ assert 'ACTION_EDIT' not in svc and 'ACTION_DISCARD_INPUT' not in svc
 assert 'deliverLiteral' not in svc and 'openLocalChat' not in svc
 assert 'review.approvedText()' in svc and 'VoiceController.reviewValid(this)' in svc
 assert 'VoiceController.showCommandOutput' in svc and 'VoiceOutputPreferences.enabled(this)' in svc
-assert 'VoiceReviewFaceGeometry.expandInput' in track and 'ValueAnimator.areAnimatorsEnabled()' in track
+assert 'static float mouthWidth(float size)' in (j/'VoiceReviewFaceGeometry.java').read_text() and 'ValueAnimator.areAnimatorsEnabled()' in track
+assert 'expandInput' not in track and 'expand(' not in track
 assert 'postDelayed(idleTick,10000)' in track and 'postDelayed(idleTick,8200)' in track
 assert 'idleAnimator==null && (expression==' in track and 'blinkAfterYawn()' in track
 assert 'track.setTouchActive(true)' in controller and 'track.setTouchActive(false)' in controller
 assert 'VoiceController.userSpeaking(true)' in svc and 'VoiceController.noteVoiceInteraction()' in svc
-assert 'track.currentMouth()' in controller and 'VoiceMouthPlacement placement=currentMouth()' in track
-assert 'field.setPadding(textInset,textInset,textInset,textInset)' in controller and 'view.setClipToOutline(true)' in controller
-assert 'track.setInputPreview(inputInMouth)' in controller and 'mouthPreview.setText(inputInMouth?transcript:' not in controller
-assert 'preview.setText(inputInMouth?shown:' in controller
+assert 'track.syncMouthPosition()' in controller and 'VoiceMouthPlacement placement=currentMouth()' in track
+assert 'mouthPreview' not in controller and 'mouthPreviews' not in controller
+assert 'voice_mouth_input_preview' not in controller and 'track.setInputPreview' not in track
+assert 'VoiceReviewFaceGeometry.frameBottom' in controller
 assert 'VoiceController.showReplyTranscript(answer)' in svc and 'transcriptReply=reply' in controller
+assert not (j/'VoiceTriggerSession.java').exists() and not (j/'VoiceTriggerReview.java').exists() and not (j/'VoiceTriggerPreferences.java').exists()
+assert 'VoiceTrigger' not in controller and 'VoiceTrigger' not in svc
 assert 'VoiceFaceColors.inputText()' in controller and 'VoiceFaceColors.reply' in controller
 assert 'VoiceReviewLayout.calculate(root.getWidth(),usableHeight' in controller
-assert 'drawWaveTrack' in track and 'drawWaveFrame' in track and 'setInputPitch(pitch)' in controller
+assert 'drawWaveTrack' in track and 'forActiveTracks(t -> t.setInputPitch(pitch))' in controller
 assert 'capturePitch(b,session)' in svc and 'pitchTracker.accept(pcm,analyze)' in svc
 assert 'epoch!=pitchEpoch' in svc and 'Arrays.fill(pcm,(byte)0)' in svc and 'pitchWorker.shutdown()' in svc
 assert 'canvas.drawText(greeting' not in track and 'replies.speak(greeting' in svc
@@ -34,4 +37,4 @@ assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in
 assert 'installOutsideCancel(a,a.getWindow())' in controller and 'installOutsideCancel(activity,value.getWindow())' in controller
 assert 'visibleVoicePanel(owner,window)' in controller and 'panel.getWindowToken()' in controller
 assert 'if(outputOwner.get()==owner)finishOutput(owner);else stop(owner)' in controller
-print('Command-only face, input approval, privacy and lifecycle integration invariants OK (device not exercised)')
+print('Trigger-free command-only face, text-panel review, approval, privacy and lifecycle invariants OK (device not exercised)')

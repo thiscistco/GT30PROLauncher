@@ -10,43 +10,35 @@ try {
   await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
   await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   await p.waitForFunction(()=>!document.querySelector('#voiceReviewMouth').classList.contains('is-greeting'));
-  const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),text:r('#voiceTranscript'),screen:r('.screen'),inputVisible:!document.querySelector('#voiceMouthInputPreview').hidden,padding:parseFloat(getComputedStyle(box).paddingTop),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};},text);
-  const initial=await measure(''),command=await measure('yo '+ 'perintah '.repeat(40)),small=await measure('ketik abc'),half=await measure('ketik '+ 'a'.repeat(75)),full=await measure('ketik '+ 'a'.repeat(250)),reset=await measure('');
-  assert(command.mouth.width>initial.mouth.width,'command text also grows mouth');
-  assert(small.mouth.width>initial.mouth.width,'any text opens mouth to full width');assert(Math.abs(full.mouth.width-small.mouth.width)<1,'full-width mouth does not grow further');
-  assert(half.mouth.height>=small.mouth.height && full.mouth.height>=half.mouth.height);
-  near(full.mouth.width,full.frame.width);assert(full.mouth.top>=full.screen.top-1 && full.mouth.bottom<=full.screen.bottom+1,'grown mouth stays in viewport');
-  assert(full.mouth.bottom<=full.text.bottom-full.screen.width*5/70.66972+1);
-  assert(full.text.top+full.padding*full.scale>=full.mouth.bottom-1);
-  assert(full.inputVisible,'dictated input is displayed inside the mouth');
+  const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),eye:r('#voiceCancel'),text:r('#voiceTranscript'),screen:r('.screen'),value:box.value,color:getComputedStyle(box).color,padding:parseFloat(getComputedStyle(box).paddingTop),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth,scrollHeight:box.scrollHeight,clientHeight:box.clientHeight,overflow:getComputedStyle(box).overflowY};},text);
+  const initial=await measure(''),command=await measure('buka '+'perintah '.repeat(40)),small=await measure('buka kalender'),long=await measure('buka kalender\n'.repeat(80)),reset=await measure('');
+  for(const m of [command,small,long]){
+   near(m.mouth.width,initial.mouth.width);near(m.mouth.height,initial.mouth.height);near(m.mouth.left-m.frame.left,initial.mouth.left-initial.frame.left);near(m.mouth.top-m.frame.top,initial.mouth.top-initial.frame.top);
+   assert(m.mouth.left>=m.frame.left-1 && m.mouth.right<=m.frame.right+1 && m.mouth.top>=m.frame.top-1 && m.mouth.bottom<=m.frame.bottom+1,'mouth stays inside the face frame');
+   near(m.frame.bottom-m.mouth.bottom,m.eye.width*.08,1);
+   assert(m.text.top+m.padding*m.scale>=m.frame.bottom-1,'recognized text starts below the face frame');
+   assert.notEqual(m.color,'rgba(0, 0, 0, 0)','text remains visible in the text panel');
+  }
+  assert(command.text.height>initial.text.height,'the text panel grows for a long command');
+  assert(command.text.top<=initial.text.top+1 && command.text.bottom>=initial.text.bottom-1,'the text panel expands from the face');
+  assert(command.text.top>=command.screen.top-1 && command.text.bottom<=command.screen.bottom+1,'grown panel stays in viewport');
+  assert.equal(small.value,'buka kalender');
+  assert(long.scrollHeight>long.clientHeight && long.overflow==='auto','long text scrolls in the text panel');
   near(reset.mouth.width,initial.mouth.width);near(reset.mouth.height,initial.mouth.height);
   await p.click('#voiceCancel');await p.close();
  }
- // Growth animates after the reveal, and rapid reversal settles at neutral.
- {
-  const p=await b.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
-  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.waitForSelector('#voiceReview.text-surface-open');await p.waitForFunction(()=>!document.querySelector('#voiceReviewMouth').classList.contains('is-greeting'));await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
-  const before=await p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width);
-  await p.$eval('#voiceTranscript',e=>{e.value='ketik '+ 'kata '.repeat(40);e.dispatchEvent(new Event('input',{bubbles:true}));});
-  const transitions=await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').map(a=>a.transitionProperty));
-  assert(transitions.includes('width') && transitions.includes('height'));
-  await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
-  assert(await p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width)>before);
-  await p.$eval('#voiceTranscript',e=>{e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));});
-  await p.$eval('#voiceReviewMouth',e=>e.getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
-  near(await p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width),before);
-  await p.click('#voiceCancel');await p.close();
- }
- // Exercise recognized partial and final speech, not only the editable simulation.
+ // Exercise recognized partial and final speech, not only the simulation.
  {
   const p=await b.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
   await p.evaluateOnNewDocument(()=>{window.recognizers=[];window.SpeechRecognition=class {constructor(){recognizers.push(this)}start(){}abort(){} result(text,final){this.onresult({resultIndex:0,results:[Object.assign([{transcript:text}],{isFinal:final})]});}};});
   await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   await p.waitForFunction(()=>!document.querySelector('#voiceReviewMouth').classList.contains('is-greeting'));
-  const width=()=>p.$eval('#voiceReviewMouth',e=>e.getBoundingClientRect().width);let base=await width();
-  await p.evaluate(()=>recognizers[0].result('ketik '+ 'kata '.repeat(30),false));assert(await width()>base);
-  await p.evaluate(()=>recognizers[0].result('ketik '+ 'kata '.repeat(40),true));assert(await width()>base);
+  const state=()=>p.evaluate(()=>({width:document.querySelector('#voiceReviewMouth').getBoundingClientRect().width,height:document.querySelector('#voiceReviewMouth').getBoundingClientRect().height,value:document.querySelector('#voiceTranscript').value}));
+  await p.evaluate(()=>{const box=document.querySelector('#voiceTranscript');box.value='perintah';box.dispatchEvent(new Event('input',{bubbles:true}));});
+  const base=await state();
+  await p.evaluate(()=>recognizers[0].result('buka '+'kata '.repeat(30),false));const partial=await state();assert.equal(partial.width,base.width);assert.equal(partial.height,base.height);assert(partial.value.length>base.value.length);
+  await p.evaluate(()=>recognizers[0].result('buka kalender',true));const fin=await state();assert.equal(fin.width,base.width);assert.equal(fin.height,base.height);assert(fin.value.endsWith('buka kalender'));
   await p.click('#voiceCancel');await p.close();
  }
- console.log('All text grows mouth within frame and keeps text readable; reset returns to idle');
+ console.log('Compact mouth stays inside the extended face frame while text grows and scrolls in its own panel');
 }finally{await b.close();}

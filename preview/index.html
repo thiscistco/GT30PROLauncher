@@ -1260,7 +1260,7 @@
     background:#22262b;box-shadow:inset 0 0 0 .5px #424a54,inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466,-5px -5px 10px #ffffff35,5px 6px 10px #000000b3; }
   .screen .voice-outside-cancel {position:absolute;inset:0;z-index:14;background:transparent;touch-action:none;}
   .screen .voice-outside-cancel[hidden] {display:none;}
-  .screen .voice-review-face { position:absolute; z-index:15; pointer-events:none; transform-origin:center bottom; }
+  .screen .voice-review-face { position:absolute; z-index:16; pointer-events:none; transform-origin:center bottom; }
   .screen .voice-review-face[hidden] { display:none; }
   @media (prefers-reduced-motion: no-preference) {
     .screen:has(.voice-review.text-surface-open) .voice-review-mouth:not(.is-speaking):not(.is-simulating) { transition:left 180ms ease,width 180ms ease,height 180ms ease; }
@@ -1279,18 +1279,11 @@
   .screen .voice-review-mouth.is-idle-yawning, .screen .voice-review-mouth.is-idle-yawning .voice-mouth-inner {clip-path:none !important;}
   .screen .voice-mouth-greeting { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#803c40;font:700 11px/1 Nunito,sans-serif;white-space:nowrap;overflow:hidden; }
   .screen .voice-mouth-greeting[hidden] { display:none; }
-  .screen .voice-review-mouth:is(.is-input-preview) { border-radius:calc(12px + var(--mouth-inset, 2px)); }
-  .screen .voice-review-mouth:is(.is-input-preview) .voice-mouth-inner { border-radius:12px; }
-  .screen .voice-mouth-input-preview { position:absolute;inset:0;box-sizing:border-box;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:auto;border-radius:inherit;padding:var(--voice-input-inset,1px);color:#fff;font:700 calc(18px * var(--voice-scale,1))/1.45 Nunito,sans-serif;text-align:justify; }
-  .screen .voice-mouth-input-preview[hidden], .screen .voice-review-mouth.is-idle-yawning .voice-mouth-input-preview {display:none;}
   .screen.shared-voice-open .voice-review-text[data-content="input"] {color:#fff;font-weight:700;text-shadow:0 0 2px #000,0 1px 1px #000;}
   .screen.shared-voice-open .voice-review-text[data-content="reply"] {color:#803c40;font-weight:700;}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review-text[data-content="input"] {color:#fff;font-weight:700;text-shadow:0 0 2px #000,0 1px 1px #000;}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review-text[data-content="reply"] {color:#a85e62;font-weight:700;}
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-input-preview {color:#fff;caret-color:#fff;}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-greeting {color:#a85e62;}
-  .screen .voice-mouth-input-preview[data-content="reply"], :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-input-preview[data-content="reply"] {color:#e76b72;}
-  .screen .voice-review-text:is(.is-input-preview) { color:transparent !important; caret-color:transparent; text-shadow:none !important; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-review-mouth { background:#22262b;box-shadow:inset 0 0 0 .5px #424a54,inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466,-5px -5px 10px #ffffff35,5px 6px 10px #000000b3; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]) .voice-mouth-inner { background:#000000;box-shadow:inset 0 0 0 .5px #424a54,inset 2px 2px 4px #000000aa,inset -2px -2px 4px #69758466,-2px -2px 4px #ffffff35,2px 2px 4px #000000b3; }
   .screen #voiceApprove { z-index:1; }
@@ -1326,23 +1319,12 @@
   /* Settings buttons share the Super App raised/inset language, without red selection. */
   .system-panel-preview[data-settings-theme] > button,
   .system-panel-preview[data-settings-theme] .settings-theme-row button,
-  .system-panel-preview[data-settings-theme] #settingsTriggerSave { border:0; background:var(--app-control);color:var(--app-text);box-shadow:-5px -5px 9px #ffffffe6,5px 6px 9px #00000080; }
   .system-panel-preview[data-settings-theme="dark"] > button,
   .system-panel-preview[data-settings-theme="dark"] .settings-theme-row button,
-  .system-panel-preview[data-settings-theme="dark"] #settingsTriggerSave { box-shadow:-5px -5px 9px #ffffff70,5px 6px 9px #000000e0; }
   .system-panel-preview[data-settings-theme] .settings-theme-row button:is(:active,[aria-pressed="true"]) {background:var(--app-control);color:var(--app-text);box-shadow:inset 4px 4px 9px #0d275029,inset -4px -4px 9px #ffffffb3;}
   .system-panel-preview[data-settings-theme="dark"] .settings-theme-row button:is(:active,[aria-pressed="true"]) {box-shadow:inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466;}
   .system-panel-preview[data-settings-theme] > button:active,
-  .system-panel-preview[data-settings-theme] #settingsTriggerSave:active {box-shadow:inset 4px 4px 9px #0d275029,inset -4px -4px 9px #ffffffb3;}
   .system-panel-preview[data-settings-theme="dark"] > button:active,
-  .system-panel-preview[data-settings-theme="dark"] #settingsTriggerSave:active {box-shadow:inset 4px 4px 9px #000000aa,inset -4px -4px 9px #69758466;}
-  .system-panel-preview[data-settings-theme] .preview-settings .settings-trigger-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:0; }
-  .settings-trigger-row span { min-width:0; overflow-wrap:anywhere; }
-  .settings-trigger-row input { box-sizing:border-box; width:100%; min-width:0; }
-  .system-panel-preview[data-settings-theme] .settings-trigger-dialog {font:600 14px Nunito,sans-serif;color:var(--app-text);background:var(--app-control);}
-  .system-panel-preview[data-settings-theme] .settings-trigger-dialog .settings-trigger-row {display:block;padding:4px 0 10px;background:transparent;}
-  .system-panel-preview[data-settings-theme] .settings-trigger-dialog input {display:block;min-height:48px;margin-top:6px;padding:8px 14px;border:0;border-radius:12px;color:var(--app-text);background:var(--app-control);box-shadow:var(--soft-inset);font:700 16px Nunito,sans-serif;}
-  .settings-trigger-dialog input:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
   .system-panel-preview input[type="checkbox"] {accent-color:var(--app-text);}
   .system-panel-preview #settingsButtonSize[hidden] {display:none!important;}
   .settings-size-row .size-icon {display:block;background:currentColor;border-radius:50%;}
@@ -1511,7 +1493,7 @@
                   <clipPath id="voice-mouth-zigzag" clipPathUnits="objectBoundingBox"><path d="M0 .30 L.125 .10 .25 .18 .375 .05 .5 .18 .625 .05 .75 .18 .875 .10 1 .30 L1 .70 .875 .90 .75 .82 .625 .95 .5 .82 .375 .95 .25 .82 .125 .90 0 .70 Z"/></clipPath>
                   <clipPath id="voice-mouth-frown" clipPathUnits="objectBoundingBox"><path d="M0 .75 C.04 .92 .08 1 .14 1 C.37 .82 .63 .82 .86 1 C.92 1 .96 .92 1 .75 C1 .42 .96 .30 .90 .25 C.65 0 .35 0 .10 .25 C.04 .30 0 .42 0 .75 Z"/></clipPath>
                 </defs></svg>
-                <div id="voiceReviewMouth" class="voice-review-mouth"><div class="voice-mouth-inner"><div id="voiceMouthInputPreview" class="voice-mouth-input-preview" aria-hidden="true" hidden></div><span id="voiceMouthGreeting" aria-hidden="true" hidden></span></div></div>
+                <div id="voiceReviewMouth" class="voice-review-mouth"><div class="voice-mouth-inner"><span id="voiceMouthGreeting" aria-hidden="true" hidden></span></div></div>
               </div>
               <div class="voice-review" id="voiceReview" aria-label="Panel suara" hidden>
                 <div id="voiceReviewFrame" class="voice-review-frame" aria-hidden="true"></div>
@@ -1573,15 +1555,7 @@
                     <button type="button" data-size="large" aria-label="Ukuran besar" title="Besar" aria-pressed="false"><span class="size-icon large" aria-hidden="true"></span></button>
                   </div><p>Ukuran tombol, ikon, dan teks berubah bersama.</p>
                   <h3>Izin dan penguncian</h3><p>Hanya APK Android dapat mengelola izin dan mengunci layar; double tap memerlukan persetujuan admin perangkat.</p>
-                  <h3>Voice command</h3><p>Tombol suara hanya menjalankan perintah yang dikenali. Voice typing akan dibuat sebagai aplikasi keyboard di Super App.</p>
-                  <label><input type="checkbox" id="settingsVoiceTrigger"> Gunakan kata pemicu</label>
-                  <button type="button" id="settingsTriggerOpen">Atur kata pemicu</button>
-                  <dialog id="settingsTriggerDialog" class="super-dialog settings-trigger-dialog" aria-labelledby="settingsTriggerTitle">
-                    <h3 id="settingsTriggerTitle">Kata pemicu perintah</h3><p>Kata pemicu memulai mode perintah pada panel tombol suara.</p>
-                    <label class="settings-trigger-row" for="settingsTriggerCommand"><span>Perintah</span><input id="settingsTriggerCommand" maxlength="48" type="text"></label>
-                    <p id="settingsTriggerInfo" role="status"></p><button type="button" id="settingsTriggerSave">Simpan</button><button type="button" id="settingsTriggerCancel">Batal</button>
-                  </dialog>
-                  <p>Selalu mendengarkan dan personalisasi suara belum tersedia. Voice typing akan dibuat sebagai aplikasi keyboard Super App.</p>
+                  <h3>Voice command</h3><p>Tombol suara langsung menjalankan perintah yang dikenali tanpa kata pemicu. Selalu mendengarkan dan personalisasi suara belum tersedia. Voice typing akan dibuat sebagai aplikasi keyboard Super App.</p>
                   <h3>Output suara</h3><label><input type="checkbox" id="settingsVoiceOutput" checked> Aktifkan output suara</label>
                   <p>Preview memakai suara Indonesia yang dilaporkan lokal oleh browser jika tersedia; jika tidak tersedia, salam dilewati.</p>
                   <button type="button" id="simulateFaceReply">Simulasi wajah menjawab</button>
@@ -2670,7 +2644,6 @@
 <script src="notes.js?v=1"></script>
 <script src="home-position.js?v=1"></script>
 <script src="clock-nav-layout.js?v=4"></script>
-<script src="voice-triggers.js?v=2"></script>
 <script src="voice-syllables.js?v=1"></script>
 <script src="voice-preview.js?v=31"></script>
 <script src="home-date.js?v=2"></script>

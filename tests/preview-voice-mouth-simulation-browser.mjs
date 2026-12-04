@@ -34,8 +34,8 @@ try{
   for(const pose of ['ma','mi','mu','me','mo','na','ni','nu','ne','no']){
    await p.click(`[data-mouth-pose="${pose}"]`);
    await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
-   const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),panel:r('#voiceTranscript'),screen:r('.screen')};});
-   near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,Math.min(g.screen.width*2.5/70.66972,g.outer.width/2,g.outer.height/2));
+   const g=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),eye:r('#voiceReviewFrame'),eyeButton:r('#voiceCancel'),panel:r('#voiceTranscript'),screen:r('.screen')};});
+   near(g.inner.left-g.outer.left,g.outer.right-g.inner.right);near(g.inner.top-g.outer.top,g.outer.bottom-g.inner.bottom);near(g.inner.left-g.outer.left,Math.min(g.screen.width*2.5/70.66972,g.eyeButton.width*.24/3,g.outer.width/2,g.outer.height/2));
    assert(g.outer.width<=g.eye.width+1);assert(g.outer.bottom<=g.panel.bottom-g.screen.width*5/70.66972+1);widths.push(g.outer.width);dimensions[pose]=[g.outer.width,g.outer.height];
    if(pose==='mo'){near(g.inner.width,g.inner.height,.1);assert(g.inner.width>1,'O is a visible circle');assert.equal(await p.$eval('.voice-mouth-inner',e=>getComputedStyle(e).borderRadius),'999px');}
   }

@@ -26,8 +26,10 @@ assert 'VoiceReviewFaceGeometry.calculate' in track and 'VoiceMouthGroupGeometry
 assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in track
 assert 'id="voiceReviewMouth"' in preview and 'id="voiceMouthEditor"' not in preview
 js=(r/'preview/voice-preview.js').read_text()
-assert 'face.animate(' in js and 'mouthOffset=margin-gap-frameInset' in js
+assert 'face.animate(' in js and 'mouthGap=size*.08' in js and 'mouthZone=mouthHeight+2*mouthGap' in js
 assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in controller
+assert 'VoiceReviewFaceGeometry.frameBottom' in controller
+assert 'voiceMouthInputPreview' not in preview and 'voiceMouthInputPreview' not in js
 
 assert 'voice-mouth-inner' in preview and 'VoiceToggleDrawable.drawTrack(canvas,outer' in track
 assert 'voice-mouth-tongue' not in preview and 'mouthTongue' not in track

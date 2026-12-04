@@ -46,7 +46,6 @@ final class VoiceController {
     private static final WeakHashMap<View,Boolean> reviewPanelStates=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<ImageButton>> reviewPanels=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<TextView>> reviewTexts=new WeakHashMap<>();
-    private static final WeakHashMap<TextView,WeakReference<TextView>> mouthPreviews=new WeakHashMap<>();
     private static final WeakHashMap<TextView,WeakReference<FrameLayout>> dialogVoiceSlots=new WeakHashMap<>();
     private static WeakReference<BottomSwipeActivity> reviewOwner=new WeakReference<>(null);
     private static WeakReference<Dialog> reviewDialog=new WeakReference<>(null);
@@ -288,24 +287,13 @@ final class VoiceController {
         TextView text=root.findViewWithTag("voice_floating_transcript");
         if(text!=null) {
             text.setTextSize(18*voiceScale(a)); text.setMinHeight(size);
-            WeakReference<TextView> pr=mouthPreviews.get(text);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setTextSize(18*voiceScale(a));
         }
     }
-    private static void clipMouthText(View view){
-        view.setOutlineProvider(new android.view.ViewOutlineProvider(){
-            @Override public void getOutline(View v,android.graphics.Outline outline){
-                float radius=Math.min(12f*v.getResources().getDisplayMetrics().density,v.getHeight()/2f);
-                outline.setRoundRect(0,0,v.getWidth(),v.getHeight(),radius);
-            }
-        });view.setClipToOutline(true);
-    }
     private static void applyTranscriptColor(TextView text){
-        View panel=panelForText(text);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
-        boolean preview=track!=null && track.hasInputPreview();
         boolean answer=(outputOwner.get()!=null && outputOwner.get()==active.get() || transcriptReply) && text.getContext()==active.get();
         boolean dark=new AppUi(text.getContext(),true).dark;
-        text.setTextColor(preview?android.graphics.Color.TRANSPARENT:(answer?VoiceFaceColors.reply(dark):VoiceFaceColors.inputText()));
-        if(!preview && !answer)text.setShadowLayer(1.5f*text.getResources().getDisplayMetrics().density,0,0,android.graphics.Color.BLACK);
+        text.setTextColor(answer?VoiceFaceColors.reply(dark):VoiceFaceColors.inputText());
+        if(!answer)text.setShadowLayer(1.5f*text.getResources().getDisplayMetrics().density,0,0,android.graphics.Color.BLACK);
         else text.setShadowLayer(0,0,0,android.graphics.Color.TRANSPARENT);
     }
     /** Refresh the shared voice palette when the system or launcher theme changes. */
@@ -323,8 +311,7 @@ final class VoiceController {
             if(yes!=null) {yes.setColorFilter(VoiceFaceColors.input(ui.dark));VoiceButtonStyle.apply(yes,ui);}
             if(no!=null) {no.setColorFilter(VoiceFaceColors.reply(ui.dark));VoiceButtonStyle.apply(no,ui);}
         }
-        if(text!=null) {applyTranscriptColor(text);text.setBackground(joinedSurface(activity,false,false,size/2f));
-            WeakReference<TextView> pr=mouthPreviews.get(text);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setTextColor(VoiceFaceColors.inputText());}
+        if(text!=null) {applyTranscriptColor(text);text.setBackground(joinedSurface(activity,false,false,size/2f));}
     }
     static void setButtonColor(ImageButton b,int color) { buttons.put(b,color); updateButton(b,color); }
     static void refreshButtons() {
@@ -365,8 +352,8 @@ final class VoiceController {
     static void menu(BottomSwipeActivity a) {
         String mode=VoiceService.mode!=VoiceCommands.OFF ? "Perintah" : "Tidak aktif";
         voiceDialog(a).setTitle("Kontrol suara · " + mode)
-            .setMessage("Pendengaran berlanjut di latar belakang sampai dihentikan. Suara dapat dikirim ke penyedia pengenalan perangkat. Ucapkan yo, kalender, atau set untuk perintah. Volume naik dua kali untuk memulai atau menghentikan perintah.")
-            .setItems(new String[]{"Mulai perintah · yo", "Hentikan suara"}, (d,which) -> {
+            .setMessage("Pendengaran berlanjut di latar belakang sampai dihentikan. Suara dapat dikirim ke penyedia pengenalan perangkat. Ucapkan perintah seperti kalender atau set alarm. Volume naik dua kali untuk memulai atau menghentikan perintah.")
+            .setItems(new String[]{"Mulai perintah", "Hentikan suara"}, (d,which) -> {
                 if (which==1) stop(a); else start(a,VoiceCommands.COMMAND);
             }).setNegativeButton("Batal",null).show();
     }
@@ -484,8 +471,7 @@ final class VoiceController {
     }
     private static boolean insideVoicePanel(View panel,float x,float y){
         WeakReference<TextView> ref=reviewTexts.get(panel);TextView text=ref==null?null:ref.get();
-        WeakReference<TextView> pr=text==null?null:mouthPreviews.get(text);TextView preview=pr==null?null:pr.get();
-        return insideView(text,x,y) || insideView(panel,x,y) || insideView(preview,x,y);
+        return insideView(text,x,y) || insideView(panel,x,y);
     }
     static void cancelReviewForDialog(BottomSwipeActivity a,Dialog d) {
         if(reviewOwner.get()==a && reviewStartedInDialog && reviewDialog.get()==d) stop(a);
@@ -657,14 +643,6 @@ final class VoiceController {
         LinearLayout panel=reviewPanel(a,initialSize,button);panel.setElevation(0);panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         VoiceReviewTrackView track=new VoiceReviewTrackView(a,panel,text);track.setVisibility(View.GONE);
         root.addView(track,new FrameLayout.LayoutParams(-1,-1));reviewTracks.put(panel,new WeakReference<>(track));
-        TextView mouthPreview=new TextView(a);mouthPreview.setTag("voice_mouth_input_preview");
-        mouthPreview.setTextColor(VoiceFaceColors.inputText());mouthPreview.setTextSize(18*voiceScale(a));
-        mouthPreview.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
-        mouthPreview.setIncludeFontPadding(false);mouthPreview.setGravity(android.view.Gravity.TOP|android.view.Gravity.START);
-        mouthPreview.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);mouthPreview.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
-        mouthPreview.setMovementMethod(new android.text.method.ScrollingMovementMethod());mouthPreview.setVerticalScrollBarEnabled(true);
-        mouthPreview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);mouthPreview.setVisibility(View.GONE);clipMouthText(mouthPreview);
-        root.addView(mouthPreview,new FrameLayout.LayoutParams(0,0));mouthPreviews.put(text,new WeakReference<>(mouthPreview));
         root.addView(panel,new FrameLayout.LayoutParams(-2,-2));reviewTexts.put(panel,new WeakReference<>(text));
         Runnable position=() -> {
             if(button.getWidth()==0 || root.getWidth()==0 || root.getHeight()==0)return;
@@ -685,7 +663,7 @@ final class VoiceController {
             int usableHeight=root.getHeight();
             String displayed=text.getText().toString();
             int measureWidth=Math.max(1,root.getWidth()-2*screenMargin-2*controlMargin);
-            android.text.StaticLayout measured=android.text.StaticLayout.Builder.obtain(displayed,0,displayed.length(),mouthPreview.getPaint(),measureWidth).build();
+            android.text.StaticLayout measured=android.text.StaticLayout.Builder.obtain(displayed,0,displayed.length(),text.getPaint(),measureWidth).build();
             int requestedContent=Math.max(Math.round(120*density+mouthReserve),measured.getHeight()+Math.round(5*screenMargin+mouthReserve));
             VoiceReviewLayout layout=VoiceReviewLayout.calculate(root.getWidth(),usableHeight,x,y,anchorSize,panelWidth,panelHeight,size,gap,requestedContent,visualInset,screenMargin,controlMargin);
             for(int i=0;i<panel.getChildCount();i++) {
@@ -702,29 +680,11 @@ final class VoiceController {
                 pp.width=layout.panelWidth;pp.height=panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
             }
             int small=Math.round(12*density),vpad=Math.round(8*density);
-            // The controls end at the top of the revealed frame; reserve text below.
-            int top=panelHeight+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)+vpad;
-            if(layout.down)top=layout.panelTop-layout.textTop+panelHeight+vpad;
-            top+=Math.round(mouthReserve);
+            // The compact mouth lives inside the face frame; keep all recognized
+            // text below that frame in the separate text panel.
             float lift=Math.min(0f,layout.textTop+(layout.textTop+layout.textHeight-layout.panelTop-panelHeight)-layout.panelTop);
-            float nx=layout.panelLeft+gap+size/2f, yx=nx+size+layout.controlGap;
-            VoiceReviewFaceGeometry mouth=VoiceReviewFaceGeometry.calculate(nx,yx,layout.panelTop+lift+panelHeight,size,screenMargin,gap,frameInset);
-            float mouthMax=Math.abs(yx-nx)+size-2*frameInset;
-            mouth=track.hasInputPreview()?VoiceReviewFaceGeometry.expandInput(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,track.mouthProgress())
-                :VoiceReviewFaceGeometry.expand(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,text.getLineHeight(),vpad,track.mouthProgress());
-            VoiceMouthPlacement actual=track.currentMouth();
-            int textInset=Math.max(0,Math.round(root.getWidth()/70.66972f));
-            boolean positioned=actual!=null && actual.innerWidth()>0 && actual.innerHeight()>0 && text.getScaleY()>=.99f;
-            for(TextView field:new TextView[]{mouthPreview}){
-                if(field.getPaddingLeft()!=textInset || field.getPaddingTop()!=textInset || field.getPaddingRight()!=textInset || field.getPaddingBottom()!=textInset)
-                    field.setPadding(textInset,textInset,textInset,textInset);
-                if(actual!=null){FrameLayout.LayoutParams fp=(FrameLayout.LayoutParams)field.getLayoutParams();
-                    int ew=actual.innerWidth(),eh=actual.innerHeight(),ex=actual.innerLeft(),ey=actual.innerTop();
-                    if(fp.width!=ew || fp.height!=eh || fp.leftMargin!=ex || fp.topMargin!=ey){fp.width=ew;fp.height=eh;fp.leftMargin=ex;fp.topMargin=ey;field.setLayoutParams(fp);}
-                }
-            }
-            mouthPreview.setVisibility(positioned && track.showsInputPreview() && Boolean.TRUE.equals(transcripts.get(text))?View.VISIBLE:View.GONE);
-            top=Math.max(top,Math.round(mouth.top+mouth.height+vpad-layout.textTop));
+            float faceBottom=VoiceReviewFaceGeometry.frameBottom(layout.panelTop+lift+panelHeight,size,gap,frameInset);
+            int top=Math.max(vpad,Math.round(faceBottom+vpad-layout.textTop));
             int bottom=vpad;
             if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
             FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
@@ -853,10 +813,7 @@ final class VoiceController {
             t.setText(output?outputText:transcript);
             View panel=panelForText(t);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
             String shown=output?outputText:transcript;
-            boolean inputInMouth=show && shown!=null && !shown.isEmpty();
-            WeakReference<TextView> pr=mouthPreviews.get(t);TextView preview=pr==null?null:pr.get();if(preview!=null){preview.setText(inputInMouth?shown:"");preview.setTextColor(output || transcriptReply?VoiceFaceColors.reply(new AppUi(t.getContext(),true).dark):VoiceFaceColors.inputText());}
             if(track!=null){
-                track.setInputPreview(inputInMouth);
                 track.setExpression(show && output?VoiceExpression.fromReply(outputText):VoiceExpression.Kind.NEUTRAL);
                 track.setMouthText(show?shown:"");
             }

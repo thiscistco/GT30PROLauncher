@@ -57,10 +57,8 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         button("Buka izin aplikasi",() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))));
         section("Voice command");
         overlayControls();
-        text("Tombol suara hanya menjalankan perintah yang dikenali. Voice typing akan dibuat sebagai aplikasi keyboard di Super App.");
+        text("Tombol suara langsung mendengarkan perintah tanpa kata pemicu. Voice typing akan dibuat sebagai aplikasi keyboard di Super App.");
         text("Pengenalan khusus suara Anda belum tersedia. Siapa pun dapat memicu suara; audio mungkin dikirim ke layanan Android.");
-        triggerControls();
-        text("Selalu mendengarkan dengan kata pemicu belum tersedia.");
         button("Setelan pengenalan suara Android",() -> open(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)));
         button("Mulai voice command",() -> VoiceController.start(this,VoiceCommands.COMMAND));
         button("Hentikan suara",() -> VoiceController.stop(this));
@@ -101,39 +99,6 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             }
             try {startForegroundService(new Intent(this,VoiceOverlayService.class).setAction(VoiceOverlayService.START));handler.postDelayed(this::syncOverlaySwitch,500);}
             catch(RuntimeException ex) {syncOverlaySwitch();Toast.makeText(this,"Tombol mengambang tidak dapat dimulai.",Toast.LENGTH_LONG).show();}
-        });
-    }
-    private void triggerControls() {
-        text("Opsional untuk panel tombol suara: kata pemicu memulai perintah; centang tetap diperlukan.");
-        Switch toggle=new Switch(this);toggle.setText("Gunakan kata pemicu perintah");toggle.setTextColor(ui.ink);toggle.setTypeface(font);styleSwitch(toggle);toggle.setPadding(dp(12),0,dp(12),0);toggle.setMinHeight(dp(48));
-        toggle.setChecked(VoiceTriggerPreferences.get(this).getBoolean(VoiceTriggerPreferences.ENABLED,false));toggle.setSelected(toggle.isChecked());
-        toggle.setOnCheckedChangeListener((v,checked) -> {toggle.setSelected(checked);VoiceTriggerPreferences.get(this).edit().putBoolean(VoiceTriggerPreferences.ENABLED,checked).apply();});
-        content.addView(toggle);
-        button("Atur kata pemicu",() -> {
-            android.content.SharedPreferences p=VoiceTriggerPreferences.get(this);
-            LinearLayout fields=new LinearLayout(this);fields.setOrientation(LinearLayout.VERTICAL);fields.setPadding(dp(20),0,dp(20),0);
-            TextView label=new TextView(this);label.setText("Perintah");label.setTextColor(ui.ink);label.setTypeface(font,Typeface.BOLD);label.setTextSize(14);
-            android.widget.EditText e=new android.widget.EditText(this);e.setId(View.generateViewId());label.setLabelFor(e.getId());e.setSingleLine(true);e.setContentDescription("Perintah");
-            e.setTypeface(font,Typeface.BOLD);e.setTextColor(ui.ink);e.setHintTextColor(ui.muted);e.setTextSize(16);
-            e.setText(p.getString(VoiceTriggerPreferences.COMMAND,"yo"));e.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(48)});
-            ui.soft(e,ui.control,true,12f);e.setPadding(dp(14),dp(8),dp(14),dp(8));e.setMinHeight(dp(48));
-            fields.addView(label,new LinearLayout.LayoutParams(-1,-2));
-            LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(6);fields.addView(e,ep);
-            ScrollView fieldScroll=new ScrollView(this);fieldScroll.setFillViewport(false);fieldScroll.addView(fields);
-            android.app.AlertDialog d=ui.dialog(this).setTitle("Kata pemicu").setMessage("Kata pemicu memulai mode perintah pada panel tombol suara.").setView(fieldScroll).setNegativeButton("Batal",null).setPositiveButton("Simpan",null).create();
-            d.setOnShowListener(ignored -> {
-                for(int which:new int[]{android.app.AlertDialog.BUTTON_POSITIVE,android.app.AlertDialog.BUTTON_NEGATIVE}){
-                    Button action=d.getButton(which);action.setTypeface(font,Typeface.BOLD);action.setTextColor(ui.ink);ui.soft(action,ui.control,false,12f);
-                }
-                TextView message=d.findViewById(android.R.id.message);if(message!=null){message.setTypeface(font);message.setTextColor(ui.muted);}
-                int titleId=getResources().getIdentifier("alertTitle","id","android");View title=d.findViewById(titleId);if(title instanceof TextView){((TextView)title).setTypeface(font,Typeface.BOLD);((TextView)title).setTextColor(ui.ink);}
-                d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String a=e.getText().toString();
-                try {new VoiceTriggerSession(a,30000);} catch(IllegalArgumentException bad) {Toast.makeText(this,bad.getMessage(),Toast.LENGTH_LONG).show();return;}
-                p.edit().putString(VoiceTriggerPreferences.COMMAND,a.trim()).apply();d.dismiss();
-            });});d.show();
-            if(d.getWindow()!=null)d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-            VoiceController.watchDialog(this,d);
         });
     }
     private void styleSwitch(Switch sw) {

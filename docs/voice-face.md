@@ -1,18 +1,20 @@
 # Panel wajah, perintah dan output suara
 
-Panel teks adalah kepala; tombol silang merah dan centang hijau tetap mata dan
-bingkai switch di bawahnya adalah mulut. Untuk sementara tombol suara hanya
-menjalankan **voice command**. Voice typing akan dibuat sebagai aplikasi keyboard
-di Super App; aplikasi keyboard, penyuntingan manual di mulut, dan chatbot tidak
-tersedia di launcher ini.
+Panel teks adalah kepala; tombol silang merah dan centang hijau tetap menjadi
+mata. Bingkai mata diperluas sedikit ke bawah menjadi bingkai wajah, dan mulut
+yang lebih kecil ditempatkan di bagian bawah di dalam bingkai tersebut. Untuk
+sementara tombol suara hanya menjalankan **voice command**. Voice typing akan
+dibuat sebagai aplikasi keyboard di Super App; aplikasi keyboard, penyuntingan
+manual di mulut, dan chatbot tidak tersedia di launcher ini.
 
-Hasil pengenalan perintah tampil di dalam bingkai hitam mulut dan bersifat hanya
-baca. Input dibatasi 1.500 karakter dan dapat digulir; tidak ada editor teks
-manual. Hasil final diproses otomatis setelah 5 detik tanpa pembatalan. Centang
-atau ucapan terpisah “setuju” mempercepat persetujuan, sedangkan “batal” atau
-tombol merah membatalkan. Jika pengenalan masih parsial atau fokus tidak valid,
-perintah tidak dijalankan. Ucapan tanpa kata pemicu yang tidak cocok dengan
-perintah ditolak dengan pesan, bukan dialihkan ke mode lain.
+Hasil pengenalan perintah dan jawaban tampil di panel teks, di bawah bingkai
+wajah. Panel ini bersifat hanya baca; mulut hanya menampilkan gerakan dan
+ekspresi, bukan teks. Input dibatasi 1.500 karakter dan dapat digulir; tidak ada
+editor teks manual. Hasil final diproses otomatis setelah 5 detik tanpa
+pembatalan. Centang atau ucapan terpisah “setuju” mempercepat persetujuan,
+sedangkan “batal” atau tombol merah membatalkan. Jika pengenalan masih parsial
+atau fokus tidak valid, perintah tidak dijalankan. Ucapan yang tidak cocok
+dengan perintah ditolak dengan pesan, bukan dialihkan ke mode lain.
 
 Ketukan di luar panel teks dan kedua tombol mata membatalkan seluruh sesi seperti
 mata merah: perintah tidak dijalankan, pengenalan/TTS berhenti, dan jawaban
@@ -20,14 +22,14 @@ tertutup. Ketukan tidak diteruskan ke kontrol di belakang panel. Geser di luar
 tidak dianggap ketukan; selama panel aktif, gestur di area luar tidak diteruskan
 ke halaman di belakangnya.
 
-Panel bertambah tinggi ke atas saat teks bertambah; teks yang melampaui viewport
-dapat digulir. Mulut memanjang sesuai teks perintah atau jawaban, dibatasi
-selebar bingkai mata serta 5 mm model dari dasar panel teks. Pada layar kecil,
-tinggi dan ruang baca mengikuti viewport. Teks masukan berwarna putih tebal;
-jawaban berwarna merah tebal sesuai tema. Bidang di antara bingkai luar dan
-bingkai dalam adalah bibir, sedangkan bagian dalam bingkai hitam adalah lubang
-mulut. Bingkai luar mengikuti bentuk bibir sebagai satu grup, berjarak 2,5 mm
-model dari bingkai dalam bila ruang cukup.
+Panel teks bertambah tinggi saat teks bertambah; teks yang melampaui viewport
+dapat digulir. Mulut tidak lagi membesar mengikuti panjang teks dan tetap berada
+di dalam slot kecil pada bingkai wajah. Pada layar kecil, tinggi panel dan ruang
+baca mengikuti viewport. Teks masukan berwarna putih tebal; jawaban berwarna
+merah tebal sesuai tema. Bidang di antara bingkai luar dan bingkai dalam adalah
+bibir, sedangkan bagian dalam bingkai hitam adalah lubang mulut. Bingkai luar
+mengikuti bentuk bibir sebagai satu grup, berjarak 2,5 mm model dari bingkai
+dalam bila ruang cukup.
 
 Saat panel aktif tanpa interaksi, mulut menguap mengikuti U–O–A–O–U, dengan A
 dibuka penuh dan ditahan sebentar, lalu kembali ke idle. Setelahnya kedua mata
@@ -94,8 +96,8 @@ Gunakan **Simulasi gerakan mulut → Nada masuk** dan penggeser nada untuk melih
 simulasi tanpa mikrofon. Dukungan buffer, pitch, privasi dan performa harus
 diverifikasi pada penyedia suara dan perangkat Android nyata.
 
-Jika kata pemicu perintah diaktifkan di Setelan, ucapkan kata pemicu lalu
-perintah. Kata pemicu dan isi dapat diucapkan terpisah; persetujuan tetap
-diperlukan. Setelah 30 detik tanpa kelanjutan, kata pemicu kedaluwarsa. Perintah
-yang tidak dikenal ditolak dan mikrofon dihentikan. Tidak ada fallback ke
-chatbot atau voice typing.
+Perintah diucapkan langsung tanpa kata pemicu, misalnya “buka kalender”, lalu
+disetujui seperti dijelaskan di atas. Awalan “yo” masih diterima untuk
+kompatibilitas, misalnya “yo buka kalender”, tetapi bukan syarat dan tidak lagi
+memiliki pengaturan di Setelan. Perintah yang tidak dikenal ditolak dan mikrofon
+dihentikan. Tidak ada fallback ke chatbot atau voice typing.

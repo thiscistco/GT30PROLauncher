@@ -11,7 +11,7 @@ assert 'HomeGesture.twoFingerUp' in main and 'MotionEvent.ACTION_POINTER_UP' in 
 assert 'home_swipe_time' not in main and 'doubleSwipeWindow' not in sup
 for text in ('sortModules(container)', 'sortModules(moduleGrid)', 'Collator.getInstance', 'params.height=cellHeight'): assert text in sup
 assert '#superGrid > * { aspect-ratio:1; height:auto; }' in html and 'super-reorder.js?v=6' in html
-for text in ('new Switch(this)', 'setOnCheckedChangeListener', 'themeChoices()', 'Mulai voice command', 'Atur kata pemicu'): assert text in settings
+for text in ('new Switch(this)', 'setOnCheckedChangeListener', 'themeChoices()', 'Mulai voice command', 'tanpa kata pemicu'): assert text in settings
 assert 'Buka chat lokal' not in settings and 'Model AI lokal' not in settings
 for f in ('backup_rules.xml','data_extraction_rules.xml'): assert 'path="ai/"' not in (root/'app/src/main/res/xml'/f).read_text()
 print('Screen lock consent, two-finger swipe, alphabetical grid and command-only settings OK')

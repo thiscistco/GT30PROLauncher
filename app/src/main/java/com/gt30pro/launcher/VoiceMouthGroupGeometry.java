@@ -8,7 +8,7 @@ final class VoiceMouthGroupGeometry {
     }
     static VoiceMouthGroupGeometry calculate(VoiceReviewFaceGeometry slot,float viewportWidth,boolean full,float lipWidth,float lipHeight){
         // Preserve 2.5 model millimetres whenever both dimensions can fit it.
-        float gap=Math.max(0f,Math.min(viewportWidth*2.5f/70.66972f,Math.min(slot.width,slot.height)/2f));
+        float gap=Math.max(0f,Math.min(viewportWidth*2.5f/70.66972f,Math.min(slot.width,slot.height)/3f));
         float availableW=Math.max(0f,slot.width-2*gap),availableH=Math.max(0f,slot.height-2*gap);
         float w=full?slot.width:2*gap+availableW*Math.max(0f,Math.min(1f,lipWidth));
         float h=full?slot.height:2*gap+availableH*Math.max(0f,Math.min(1f,lipHeight));
@@ -18,7 +18,7 @@ final class VoiceMouthGroupGeometry {
     static VoiceMouthGroupGeometry calculate(VoiceReviewFaceGeometry slot,float viewportWidth,boolean full,VoiceMouthPose pose){
         if(!full && pose.aspect<0f)return idle(slot,viewportWidth);
         if(full || pose.aspect==0f)return calculate(slot,viewportWidth,full,pose.width,pose.height);
-        float gap=Math.max(0f,Math.min(viewportWidth*2.5f/70.66972f,Math.min(slot.width,slot.height)/2f));
+        float gap=Math.max(0f,Math.min(viewportWidth*2.5f/70.66972f,Math.min(slot.width,slot.height)/3f));
         float availableW=Math.max(0f,slot.width-2*gap),availableH=Math.max(0f,slot.height-2*gap);
         float innerH=Math.min(availableH*pose.height,availableW/pose.aspect);
         float w=innerH*pose.aspect+2*gap,h=innerH+2*gap;
@@ -26,7 +26,7 @@ final class VoiceMouthGroupGeometry {
     }
     /** Restore the pre-v373 idle frame dimensions exactly. */
     static VoiceMouthGroupGeometry idle(VoiceReviewFaceGeometry slot,float viewportWidth){
-        float gap=Math.max(0f,Math.min(viewportWidth*2.5f/70.66972f,Math.min(slot.width,slot.height)/2f));
+        float gap=Math.max(0f,Math.min(viewportWidth*2.5f/70.66972f,Math.min(slot.width,slot.height)/3f));
         float w=Math.min(slot.width,slot.width*.68f+2*gap),h=Math.min(slot.height,slot.height*.32f+2*gap);
         return new VoiceMouthGroupGeometry(slot.left+(slot.width-w)/2f,slot.top,w,h,gap);
     }

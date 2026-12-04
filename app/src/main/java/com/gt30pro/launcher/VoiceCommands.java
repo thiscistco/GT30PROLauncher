@@ -5,22 +5,24 @@ import java.util.Locale;
 /** Narrow, explicit Indonesian voice grammar; never executes arbitrary text. */
 final class VoiceCommands {
     static final int OFF=0, COMMAND=1, COMBINED=3;
+    /**
+     * Commands no longer require a wake word. The legacy "yo" prefix is still
+     * accepted so older habits and shortcuts keep working, but direct commands
+     * such as "buka kalender" are the primary grammar.
+     */
     static String body(int mode, String speech) {
-        if (speech == null) return null;
+        if (speech == null || (mode!=COMMAND && mode!=COMBINED)) return null;
         String value = speech.trim();
         String lower = value.toLowerCase(new Locale("id", "ID"));
-        if (mode==COMMAND && (hasWord(lower,"kalender") || hasWord(lower,"set"))) return value;
-        String prefix = "";
-        if ((mode==COMMAND || mode==COMBINED) && hasWord(lower,"yo")) prefix="yo";
-        if (prefix.isEmpty()) return null;
-        int n=prefix.length();
+        if (!hasWord(lower,"yo")) return value;
+        int n=2;
         while (n<value.length() && (Character.isWhitespace(value.charAt(n)) || value.charAt(n)==',' || value.charAt(n)==':')) n++;
         return value.substring(n).trim();
     }
     static int resolve(int mode,String speech) {
-        if (mode!=COMBINED) return mode;
-        if (speech!=null && hasWord(speech.trim().toLowerCase(new Locale("id", "ID")),"yo")) return COMMAND;
-        return OFF;
+        if (mode==OFF) return OFF;
+        if (mode==COMBINED) return speech==null || speech.trim().isEmpty()?OFF:COMMAND;
+        return mode;
     }
     private static boolean hasWord(String value,String word) {
         if (!value.startsWith(word)) return false;

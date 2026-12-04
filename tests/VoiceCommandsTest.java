@@ -8,8 +8,8 @@ public class VoiceCommandsTest {
         eq("kalender ada acara minggu ini?",VoiceCommands.body(VoiceCommands.COMMAND,"yo kalender ada acara minggu ini?"));
         eq("set alarm",VoiceCommands.body(VoiceCommands.COMMAND,"set alarm"));
         eq("set timer",VoiceCommands.body(VoiceCommands.COMMAND,"yo set timer"));
-        eq(null,VoiceCommands.body(VoiceCommands.COMMAND,"kalenderku ada acara"));
-        eq(null,VoiceCommands.body(VoiceCommands.COMMAND,"setting alarm"));
+        eq("kalenderku ada acara",VoiceCommands.body(VoiceCommands.COMMAND,"kalenderku ada acara"));eq("",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"kalenderku ada acara")));
+        eq("setting alarm",VoiceCommands.body(VoiceCommands.COMMAND,"setting alarm"));eq("",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"setting alarm")));
         eq("calendar_week",VoiceCommands.command("Kalender ada acara minggu ini?"));
         eq("calendar_week",VoiceCommands.command("kalender acara minggu ini"));
         eq("add_alarm",VoiceCommands.command("set alarm"));
@@ -18,18 +18,18 @@ public class VoiceCommandsTest {
         eq("timer",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"set timer")));
         eq("calendar_week",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"yo kalender ada acara minggu ini?")));
         eq("",VoiceCommands.command("set alarm jam enam"));
-        eq(null,VoiceCommands.body(VoiceCommands.COMMAND,"yoga kalender"));
-        eq(null,VoiceCommands.body(VoiceCommands.COMMAND,"ketik kalender"));
+        eq("yoga kalender",VoiceCommands.body(VoiceCommands.COMMAND,"yoga kalender"));eq("",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"yoga kalender")));
+        eq("ketik kalender",VoiceCommands.body(VoiceCommands.COMMAND,"ketik kalender"));eq("",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"ketik kalender")));
         eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"yo hari ini"));
-        eq(VoiceCommands.OFF,VoiceCommands.resolve(VoiceCommands.COMBINED,"kalender ada acara minggu ini"));
-        eq(VoiceCommands.OFF,VoiceCommands.resolve(VoiceCommands.COMBINED,"rapat kelas"));
-        eq(VoiceCommands.OFF,VoiceCommands.resolve(VoiceCommands.COMBINED,"ketik yo hari ini"));
+        eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"kalender ada acara minggu ini"));
+        eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"rapat kelas"));
+        eq(VoiceCommands.COMMAND,VoiceCommands.resolve(VoiceCommands.COMBINED,"ketik yo hari ini"));
         eq("calendar",VoiceCommands.command("Buka KALENDER."));
         eq("timetable",VoiceCommands.command("buka jadwal mengajar"));
         eq("timer",VoiceCommands.command("buka timer"));
         eq("stop",VoiceCommands.command("berhenti mendengarkan"));
         eq("stop",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"yo selesai")));
-        eq(null,VoiceCommands.body(VoiceCommands.COMMAND,"selesai"));
+        eq("selesai",VoiceCommands.body(VoiceCommands.COMMAND,"selesai"));
         eq("super",VoiceCommands.command(VoiceCommands.body(VoiceCommands.COMMAND,"yo buka super app")));
         eq("",VoiceCommands.command("hapus semua acara"));
         eq("",VoiceCommands.command("buka kalender lalu hapus"));
@@ -37,6 +37,7 @@ public class VoiceCommandsTest {
         eq(false,v.press(1,100)); eq(true,v.press(1,700)); eq(false,v.press(1,701));
         eq(false,v.press(1,1400)); eq(false,v.press(2,1450)); eq(false,v.press(1,1500));
         eq(true,v.press(1,1550)); eq(false,v.press(1,2000)); eq(false,v.press(1,1999));
-        System.out.println("Voice grammar and volume shortcut OK");
+        eq(VoiceCommands.OFF,VoiceCommands.resolve(VoiceCommands.COMBINED,""));
+        System.out.println("Trigger-free voice grammar, optional yo and volume shortcut OK");
     }
 }

@@ -16,6 +16,9 @@ for icon in (root/'app/src/main/res/drawable').glob('ic_*.xml'):
         assert vector.get(ns+'viewportWidth')=='24' and vector.get(ns+'viewportHeight')=='24'
         assert all(p.get(ns+'strokeLineCap')=='round' for p in vector.findall('path'))
         continue
+    if icon.name.startswith('ic_voice_eye_') or icon.name=='ic_shared_favorite.xml':
+        assert vector.get(ns+'viewportWidth')=='24' and vector.get(ns+'viewportHeight')=='24'
+        continue
     assert vector.get(ns+'viewportWidth')=='13' and vector.get(ns+'viewportHeight')=='13',icon
     assert vector.get(ns+'width')==vector.get(ns+'height'),icon
     paths=vector.findall('path'); assert paths and all(re.search(r'a(?:0?\.\d+),(?:0?\.\d+)',p.get(ns+'pathData','')) for p in paths),icon
@@ -27,6 +30,9 @@ for icon in (root/'preview/assets').glob('*.svg'):
         continue
     if icon.name in ('voice-rounded.svg','voice-review-save-rounded.svg','voice-review-cancel-rounded.svg'):
         assert svg.get('stroke-linecap')=='round' and svg.get('fill')=='none'
+        continue
+    if icon.name.startswith('voice-eye-'):
+        assert svg.get('viewBox')=='0 0 24 24'
         continue
     assert svg.get('viewBox')=='0 0 13 13',icon
     circles=list(svg); assert len(circles)>0 and all(c.tag.endswith('circle') for c in circles),icon

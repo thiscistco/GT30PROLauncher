@@ -19,9 +19,11 @@ try {for(const theme of ['light','dark']) for(const size of ['small','medium','l
  near(g.cross.r.top+visualInset-g.text.top,controlMargin,.8);
  assert.notEqual(g.fab.under,'none');assert.equal(g.cross.under,'none');assert(!g.cross.plate.includes('inset'));assert(!g.yes.shadow.includes('inset'));
  assert.equal(g.mouthHidden,null);assert.equal(await p.$('#voiceMouthEditor'),null);assert.equal(g.mouthPointer,'none');assert.equal(g.mouthBase,theme==='dark'?'rgb(34, 38, 43)':'rgb(211, 215, 223)');assert(g.mouthInner.shadow.includes('inset'));assert.equal(g.mouthInnerColor,'rgb(0, 0, 0)');assert.deepEqual(g.eyeColors,theme==='dark'?['rgb(168, 94, 98)','rgb(100, 149, 109)']:['rgb(128, 60, 64)','rgb(53, 93, 64)']);
- near(g.mouth.r.left+g.mouth.r.width/2,(g.cross.r.left+g.cross.r.width/2+g.yes.r.left+g.yes.r.width/2)/2,.8);let base=(g.yes.r.left-g.cross.r.left)*.60,available=Math.max(0,Math.min(g.text.bottom-2*margin-g.mouth.r.top,g.text.bottom-(8+g.line)*g.scale-g.mouth.r.top)),initial=Math.min(g.cross.r.height*.60,available);
- near(g.mouth.r.width,base+(g.frame.r.width-base)*.35,.8);near(g.mouth.r.height,initial+(available-initial)*.35,.8);near(g.mouth.r.top-g.frame.r.bottom,margin,.8);let lipGap=Math.min(g.screen.width*2.5/70.66972,g.mouth.r.width/2,g.mouth.r.height/2);
- near(g.mouthInner.r.width,g.mouth.r.width-2*lipGap,.8);near(g.mouthInner.r.height,g.mouth.r.height-2*lipGap,.8);assert( g.mouth.r.bottom<=g.text.top+g.textPadding*g.scale+1);
+ near(g.mouth.r.left+g.mouth.r.width/2,(g.cross.r.left+g.cross.r.width/2+g.yes.r.left+g.yes.r.width/2)/2,.8);
+ assert(g.mouth.r.width<=g.cross.r.width*.46+1 && g.mouth.r.height<=g.cross.r.width*.24+1,'mouth is compact inside the face frame');
+ near(g.frame.r.bottom-g.mouth.r.bottom,g.cross.r.width*.08,.8);
+ let lipGap=Math.min(g.screen.width*2.5/70.66972,g.cross.r.width*.24/3,g.mouth.r.width/2,g.mouth.r.height/2);
+ near(g.mouthInner.r.width,g.mouth.r.width-2*lipGap,.8);near(g.mouthInner.r.height,g.mouth.r.height-2*lipGap,.8);assert(g.mouth.r.bottom<=g.text.top+g.textPadding*g.scale+1);
  assert(g.cross.r.left<g.yes.r.left);assert(g.text.left<=g.panel.left+.8 && g.text.right>=g.panel.right-.8);
  assert(g.text.top<=g.panel.top+.8 && g.text.bottom>=g.panel.bottom-.8);
  assert.equal(await p.$('.voice-review-wave'),null);if(edge==='top')assert(g.down);if(edge==='bottom')assert(!g.down);

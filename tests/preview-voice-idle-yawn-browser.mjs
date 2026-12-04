@@ -38,8 +38,8 @@ try{
  near(stages[2].outer.width,stages[5].outer.width);near(stages[2].outer.height,stages[5].outer.height);
  near(stages[1].outer.width,stages[6].outer.width);near(stages[1].outer.height,stages[6].outer.height);
  near(stages[0].outer.width,stages[7].outer.width,.5);near(stages[0].outer.height,stages[7].outer.height,.5);
- // Restored original (v372) dimensions, not the closed M pose.
- const dims=await p.evaluate(()=>{const no=document.querySelector('#voiceCancel').getBoundingClientRect(),yes=document.querySelector('#voiceApprove').getBoundingClientRect(),screen=document.querySelector('.screen').getBoundingClientRect();return {slotW:(yes.left-no.left)*.60,slotH:no.width*.60,gap:screen.width*2.5/70.66972};});
+ // Compact mouth slot inside the extended face frame, with the idle lip shape.
+ const dims=await p.evaluate(()=>{const no=document.querySelector('#voiceCancel').getBoundingClientRect(),screen=document.querySelector('.screen').getBoundingClientRect(),slotW=no.width*.46,slotH=no.width*.24;return {slotW,slotH,gap:Math.min(screen.width*2.5/70.66972,Math.min(slotW,slotH)/3)};});
  near(stages[0].outer.width,Math.min(dims.slotW,dims.slotW*.68+2*dims.gap),1);
  near(stages[0].outer.height,Math.min(dims.slotH,dims.slotH*.32+2*dims.gap),1);
  await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().find(x=>x.constructor.name==='Animation').finish());
