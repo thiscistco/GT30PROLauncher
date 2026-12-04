@@ -1,0 +1,102 @@
+package com.gt30pro.launcher;
+
+import android.content.Context;
+import android.graphics.Typeface;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** Adapter grid untuk laci aplikasi, mendukung filter pencarian. */
+public class AppGridAdapter extends BaseAdapter {
+
+    private final LayoutInflater inflater;
+    private final Typeface doto;
+    private final boolean shared;
+    private final float scale;
+    private final float density;
+    private final AppUi ui;
+    private final List<AppInfo> all = new ArrayList<>();
+    private List<AppInfo> shown = new ArrayList<>();
+    private String query = "";
+    private int page, pageSize=Integer.MAX_VALUE;
+    int pageCount(){return Math.max(1,(int)(((long)shown.size()+pageSize-1)/pageSize));}
+    int pageIndex(){return page;}
+    int totalCount(){return shown.size();}
+    void setPageSize(int size){size=Math.max(1,size);if(size==pageSize)return;int first=page*pageSize;pageSize=size;page=Math.min(first/pageSize,pageCount()-1);notifyDataSetChanged();}
+    boolean setPage(int value){int next=Math.max(0,Math.min(value,pageCount()-1));if(next==page)return false;page=next;notifyDataSetChanged();return true;}
+    boolean movePage(int direction){return setPage(direction>0 && page+1>=pageCount()?0:page+direction);}
+    private java.util.Set<String> favorites = new java.util.HashSet<>();
+    public void setFavorites(java.util.Set<String> value) { favorites=new java.util.HashSet<>(value); notifyDataSetChanged(); }
+    private int textColor = 0xFFFFFFFF, favoriteColor = 0xFFFFFFFF;
+    public void setFavoriteColor(int color) { favoriteColor=color; notifyDataSetChanged(); }
+    public void setTextColor(int color) { textColor = color; notifyDataSetChanged(); }
+
+    public AppGridAdapter(Context context) { this(context,false); }
+    AppGridAdapter(Context context,boolean shared) {
+        inflater = LayoutInflater.from(context);
+        ui = new AppUi(context);
+        this.shared=shared;scale=shared?SharedAppearance.iconScale(context):1f;
+        density=context.getResources().getDisplayMetrics().density;
+        doto = Typeface.createFromAsset(context.getAssets(), shared?"fonts/Nunito.ttf":"fonts/Doto.ttf");
+    }
+    private int dp(float value){return Math.round(value*density);}
+
+    public void setApps(List<AppInfo> apps) {
+        all.clear();
+        all.addAll(apps);
+        applyQuery();
+    }
+    public void setQuery(CharSequence value) { page=0;query=value==null?"":value.toString().toLowerCase(Locale.ROOT); applyQuery(); }
+    private void applyQuery() {
+        List<AppInfo> filtered=new ArrayList<>();
+        for(AppInfo app:all) if(app.label.toLowerCase(Locale.ROOT).contains(query)) filtered.add(app);
+        shown=filtered;page=Math.min(page,pageCount()-1); notifyDataSetChanged();
+    }
+
+    @Override
+    public int getCount() {
+        return Math.min(pageSize,Math.max(0,shown.size()-page*pageSize));
+    }
+
+    @Override
+    public AppInfo getItem(int position) {
+        return shown.get(page*pageSize+position);
+    }
+
+    @Override
+    public long getItemId(int position) {
+        return position;
+    }
+
+    @Override
+    public View getView(int position, View convertView, ViewGroup parent) {
+        View view = convertView != null ? convertView : inflater.inflate(R.layout.item_app, parent, false);
+        // Render the same page-relative item used for click and long-click.
+        AppInfo info = getItem(position);
+        View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true);
+        if(shared)ui.soft(plate,ui.control,false,9f*scale);else ui.soft(plate,ui.control,false);
+        ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);
+        if(shared){
+            int plateSize=dp(10f*SharedSearchGeometry.CSS_MM*scale),padding=dp(2.5f*SharedSearchGeometry.CSS_MM*scale);
+            ViewGroup.LayoutParams plateParams=plate.getLayoutParams();plateParams.width=plateSize;plateParams.height=plateSize;plate.setLayoutParams(plateParams);
+            ViewGroup.LayoutParams iconParams=icon.getLayoutParams();iconParams.width=plateSize;iconParams.height=plateSize;icon.setLayoutParams(iconParams);icon.setPadding(padding,padding,padding,padding);
+            View badge=view.findViewById(R.id.favorite_badge);ViewGroup.LayoutParams badgeParams=badge.getLayoutParams();badgeParams.width=dp(16*scale);badgeParams.height=dp(16*scale);badge.setLayoutParams(badgeParams);
+            view.setPadding(dp(4*scale),dp(8*scale),dp(4*scale),dp(8*scale));
+        }
+        TextView label = view.findViewById(R.id.label);
+        label.setTypeface(doto);if(shared)label.setTextSize(11*scale);
+        label.setTextColor(textColor);
+        boolean marked=favorites.contains(info.packageName);
+        label.setText(info.label); ImageView badge=view.findViewById(R.id.favorite_badge); if(shared)badge.setImageResource(R.drawable.ic_shared_favorite); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(favoriteColor);
+        view.setContentDescription(info.label+(marked?", favorit":"")+". Tekan lama untuk mengelola aplikasi");
+        return view;
+    }
+
+}

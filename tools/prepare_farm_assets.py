@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Build the Android WebView assets from the same editor source as preview."""
+from pathlib import Path
+import shutil
+import sys
+root = Path(__file__).resolve().parents[1]
+out = Path(sys.argv[1]) / 'farm'
+out.mkdir(parents=True, exist_ok=True)
+source = (root / 'preview/index.html').read_text(encoding='utf-8')
+start = source.index('    <section id="farmEditor"')
+end = source.index('    </section>', start) + len('    </section>')
+section = source[start:end].replace('aria-label="Editor game" hidden', 'aria-label="Editor game" data-theme="light"')
+section = section.replace('PREVIEW · LOKAL', 'LOKAL').replace('Simpan di browser atau ekspor berkas untuk melanjutkan nanti.', 'Simpan di perangkat atau ekspor berkas untuk melanjutkan nanti.')
+html = '''<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'">
+<title>Editor Kebun</title><link rel="stylesheet" href="farm-editor.css"><link rel="stylesheet" href="android.css"></head>
+<body><main class="wrap">''' + section + '''</main>
+<script src="android.js"></script><script src="farm-reset.js"></script></body></html>'''
+(out / 'index.html').write_text(html, encoding='utf-8')
+for name in ['farm-editor.css','farm-reset.js']:
+    shutil.copyfile(root / 'preview' / name, out / name)
+for name in ['android.css','android.js']:
+    shutil.copyfile(root / 'app/src/main/farm' / name, out / name)

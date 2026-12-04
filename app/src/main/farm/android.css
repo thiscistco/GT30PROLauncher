@@ -1,0 +1,7 @@
+/* The blank editor deliberately includes its phone frame and punch-hole. */
+* { box-sizing:border-box; }
+html,body { margin:0; min-height:100%; background:#e5e5e5; }
+html.dark,html.dark body { background:#000; }
+.wrap { width:100%; margin:0; }
+.farm-editor { width:100%; border:0; border-radius:0; box-shadow:none; padding:16px 4px 36px; }
+.farm-editor[data-theme="dark"] { background:#000; }

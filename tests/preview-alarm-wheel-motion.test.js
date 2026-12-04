@@ -1,0 +1,14 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('preview/index.html','utf8');
+const native=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/AlarmTimeWheel.java','utf8');
+const logic=html.match(/    function alarmDistanceSteps\([\s\S]*?(?=    function cancelWheelAnimation)/)[0];
+const ctx={};vm.createContext(ctx);vm.runInContext(logic,ctx);
+for (const [d,released,want] of [[11,true,0],[18,false,0],[18,true,1],[96,false,3],[-96,false,-3],[99999,true,180]]) assert.equal(ctx.alarmDistanceSteps(d,1,released),want);
+assert.equal(ctx.alarmDistanceSteps(48,0.5,false),3);
+for (const [velocity,direction,want] of [[399,1,0],[500,1,1],[1500,1,3],[-1500,-1,-3],[-1500,1,0],[20000,1,8]]) assert.equal(ctx.alarmFlingSteps(velocity,direction),want);
+for(const [start,delta,max,want] of [[0,-1,60,59],[23,2,24,1],[0,-120,60,0]]) assert.equal(ctx.wrapAlarmValue(start,delta,max),want);
+assert(native.includes('ACTION_CANCEL: change(-appliedSteps)'));
+assert(native.includes('VelocityTracker.obtain()') && native.includes('AlarmWheelMotion.distanceSteps') && native.includes('AlarmWheelMotion.flingSteps'));
+assert(native.includes('targetPosition+=delta') && native.includes('(offset-fraction)*step') && native.includes('AccelerateDecelerateInterpolator'));
+assert(html.includes("wheel.addEventListener('pointermove'") && html.includes('move(steps-applied)') && html.includes('bindClockWheel(byId(entry[0])'));
+console.log('Preview alarm wheel: distance, fling, wrap and native parity OK');

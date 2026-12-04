@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const {default:puppeteer}=await import(pathToFileURL(process.env.PUPPETEER_MODULE).href);
+const b=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']});
+try {
+ const p=await b.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+ await p.evaluateOnNewDocument(()=>{window.recognizers=[];window.SpeechRecognition=class{constructor(){recognizers.push(this)}start(){}abort(){}result(t,fin=true){this.onresult({resultIndex:0,results:[Object.assign([{transcript:t}],{isFinal:fin})]});}};});
+ await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4183/');
+ await p.evaluate(()=>{document.querySelector('#settingsVoiceOutput').checked=false;document.querySelector('#appVoiceFab').click()});
+ let initial=await p.$eval('#voiceTranscript',e=>e.getBoundingClientRect().toJSON());
+ await p.evaluate(()=>recognizers.at(-1).result('buka kalender '+'rapat sekolah '.repeat(250)));
+ let grow=await p.evaluate(()=>{let box=document.querySelector('#voiceTranscript'),mouth=document.querySelector('#voiceReviewMouth'),screen=document.querySelector('.screen');return {box:box.getBoundingClientRect().toJSON(),mouth:mouth.getBoundingClientRect().toJSON(),screen:screen.getBoundingClientRect().toJSON(),height:box.clientHeight,scrollHeight:box.scrollHeight,overflow:getComputedStyle(box).overflowY};});
+ assert(grow.box.height>initial.height && grow.box.top<initial.top);assert(grow.box.top>=grow.screen.top-1 && grow.box.bottom<=grow.screen.bottom+1);assert(grow.mouth.bottom<=grow.screen.bottom+1);assert(grow.scrollHeight>grow.height && grow.overflow==='auto');
+ await p.evaluate(()=>document.querySelector('#voiceCancel').click());await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
+ await p.evaluate(()=>recognizers.at(-1).result('buka kalender'));
+ assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'buka kalender');
+ assert.match(await p.$eval('#voicePreviewStatus',e=>e.textContent),/5 detik/);
+ await p.evaluate(()=>recognizers.at(-1).result('batal'));assert(await p.$eval('#voiceReview',e=>e.hidden));
+ await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.evaluate(()=>recognizers.at(-1).result('buka kalender'));await p.evaluate(()=>recognizers.at(-1).result('setuju'));
+ await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);assert(!(await p.$eval('#calendarPage',e=>e.hidden)));
+ await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.evaluate(()=>recognizers.at(-1).result('bagaimana kabar?'));await p.evaluate(()=>recognizers.at(-1).result('setuju'));
+ assert.match(await p.$eval('#voicePreviewStatus',e=>e.textContent),/Perintah tidak dikenal/);
+ await p.evaluate(()=>document.querySelector('#voiceCancel').click());
+ await p.evaluate(()=>document.querySelector('#appVoiceFab').click());await p.evaluate(()=>recognizers.at(-1).result('buka kalender'));
+ await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden,{timeout:8000});
+ await p.evaluate(()=>document.querySelector('#simulateFaceReply').click());
+ let m=await p.evaluate(()=>{let text=document.querySelector('#voiceTranscript');return {text:text.value,color:getComputedStyle(text).color};});
+ assert(m.text.includes('contoh jawaban'));assert.equal(m.color,'rgb(224, 128, 132)');
+ await p.close();console.log('Trigger-free voice command auto-approval, spoken approval/cancellation, unknown-speech fallback and reply inside the black mouth OK');
+} finally {await b.close();}

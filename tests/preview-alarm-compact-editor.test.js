@@ -1,0 +1,33 @@
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('preview/index.html','utf8');
+const java=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockActivity.java','utf8');
+const wheel=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/AlarmTimeWheel.java','utf8');
+for(const id of ['previewCitiesClose','previewAlarmClose','previewSoundButton','previewCancelAlarm','previewSaveAlarm']) assert(html.includes('#'+id),id);
+for(const name of ['alarmCloseButton','close','soundButton','vibration','cancelAlarm','saveAlarm']) assert(java.includes(`compactFeatureButton(${name})`),name);
+assert(java.includes('android.R.attr.state_selected') && java.includes('bg(ui.control,true,false)'));
+assert(java.includes('soundButton.setSelected(!editingSound.isEmpty())') && java.includes('vibration.setSelected(vibrate[0])'));
+assert(html.includes('#previewSoundButton[data-sound-active="true"]') && html.includes('.alarm-vibrate:has(input:checked)'));
+assert(html.includes('box-shadow:var(--clock-inset)') && html.includes('box-shadow:var(--clock-raised)'));
+for(const id of ['alarmHourWheel','alarmMinuteWheel']) {
+ const markup=html.match(new RegExp(`<div class="alarm-wheel" id="${id}"[^>]*>(.*?)</div>`))[1];
+ assert(markup.includes('wheel-value') && markup.includes('wheel-before') && markup.includes('wheel-after') && !markup.includes('wheel-prev') && !markup.includes('wheel-next'));
+}
+assert(html.includes('function animateAlarmWheel') && html.includes('requestAnimationFrame(frame)') && html.includes('prefers-reduced-motion'));
+assert(wheel.includes('ValueAnimator.ofFloat(0,1)') && wheel.includes('ACTION_SCROLL_FORWARD') && wheel.includes('ACTION_SCROLL_BACKWARD') && wheel.includes('KEYCODE_DPAD_UP'));
+assert(!java.includes('daysScroll') && java.includes('dayRow.addView(daySlot,params)'));
+assert(java.includes('compactSurface(chip)') && java.includes('text(DAYS[day],11,ui.ink)'));
+assert(java.includes('new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER)'));
+assert(html.includes('width:min(7.62mm, 100%); aspect-ratio:1; height:auto'));
+assert(!html.includes('id="previewSound"') && !java.includes('ACTION_RINGTONE_PICKER'));
+assert(html.includes("soundEnabled=!soundEnabled; updateSoundButton()") && java.includes('Settings.System.DEFAULT_ALARM_ALERT_URI.toString() : ""'));
+assert(html.includes("button.setAttribute('aria-pressed',String(soundEnabled))"));
+assert(java.includes('info.setCheckable(true); info.setChecked(!editingSound.isEmpty())'));
+assert(java.includes('a.put("sound",editingSound)') && java.includes('a.put("vibrate",vibrate[0])'));
+const receiver=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ClockAlertReceiver.java','utf8');
+assert(receiver.includes('Uri uri = sound.isEmpty() ? null : Uri.parse(sound)') && receiver.includes('channel.setSound(uri'));
+assert(!java.includes('soft(chip,selected ? ui.selected'));
+assert(html.includes('#clockPage .alarm-days input:checked + span, #clockPage .alarm-days label:active span { box-shadow:var(--clock-inset); }'));
+assert(html.includes('::before { background:var(--app-control); box-shadow:var(--clock-inset); }'));
+assert(!html.includes('#clockPage .alarm-days input:checked + span { background:var(--app-selected)'));
+assert(html.includes('gap:.32mm; overflow:visible; padding:1.1mm .4mm') && html.includes('flex:1 1 0; min-width:0; height:7.62mm'));
+console.log('Compact alarm controls, partially-visible neighbor animated swipe wheels, responsive day row OK');

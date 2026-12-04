@@ -1,0 +1,63 @@
+# App Drawer perangkat
+
+App Drawer di launcher Android menampilkan aktivitas yang dapat dibuka dari
+profil Android saat ini (ACTION_MAIN/CATEGORY_LAUNCHER), menggunakan nama dan
+ikon yang disediakan perangkat. Aplikasi launcher sendiri tidak didaftarkan.
+Aplikasi tanpa aktivitas launcher, aplikasi dinonaktifkan, dan aplikasi di profil
+lain tidak dijamin muncul; batas visibilitas serta kebijakan perangkat berlaku.
+
+Daftar dimuat di background, diperbarui saat drawer dibuka atau kembali ke
+foreground dan saat aplikasi ditambah, dihapus, diganti, atau berubah. Pencarian
+menyaring nama; ketuk ikon untuk membuka. Tekan lama untuk mengganti ikon dari
+pemilih gambar, mengembalikan ikon asli, mengganti nama, mengatur favorit,
+menyembunyikan, atau meminta Android menghapus aplikasi. Penghapusan harus
+dikonfirmasi melalui Android dan tidak selalu tersedia untuk aplikasi sistem.
+Jika aplikasi hilang ketika diketuk, launcher menampilkan pesan dan memuat ulang.
+Penggunaan launcher dan favorit tetap lokal; daftar ini tidak dikirim ke jaringan.
+Halaman bersama tetap di WebView offline tanpa JavaScript atau jembatan native.
+
+Browser preview tidak mempunyai akses ke daftar aplikasi Android. Untuk mengedit
+tata letak, preview menampilkan daftar aplikasi contoh dengan ikon generik dan
+label khusus yang menyatakan bahwa aplikasi tersebut bukan aplikasi perangkat.
+Pencarian menyaring contoh; item contoh tidak membuka aplikasi. Data contoh hanya
+dimasukkan oleh skrip preview browser, tidak disertakan dalam aset Android dan
+tidak menggantikan pencarian maupun katalog perangkat. Pembacaan aplikasi, izin/visibilitas paket,
+ikon, keyboard, profil kerja, rotasi, dan pembaruan saat instal/hapus masih perlu
+diuji pada perangkat Android nyata.
+
+Tampilan pencarian menggunakan bidang, bayangan, ikon garis, warna, dan ukuran
+yang sama dengan Super App. Di Android, input native transparan ditempatkan di
+atas bidang bersama agar pencarian dan keyboard tetap benar-benar berfungsi;
+input WebView duplikat disembunyikan khusus di mode drawer. Label daftar memakai
+Nunito, penanda favorit memakai ikon garis membulat, dan ukuran ikon/teks mengikuti pengaturan bersama; jumlah kolom
+dibatasi maksimal lima seperti preview dan berkurang bila layar sempit agar ikon tidak terpotong. Sebelumnya AUTO_FIT bisa menghasilkan tujuh kolom pada perangkat yang cukup lebar. Daftar tetap aplikasi perangkat,
+bukan salinan isi Super App. Preview tetap memberi keterangan bahwa data adalah contoh.
+Tampilan keyboard, skala font sistem dan penyelarasan WebView/native masih
+perlu diverifikasi pada perangkat Android nyata.
+
+Setiap halaman memuat paling banyak lima kolom dan lima baris, lebih sedikit
+pada viewport sempit atau pendek; aplikasi sisanya berada di halaman berikutnya.
+Geser kiri di area daftar menuju halaman berikutnya, geser kanan ke halaman
+sebelumnya, dan geser kanan dari halaman pertama menuju Super App. Pada halaman
+terakhir geser kiri kembali ke halaman pertama. Jika hanya satu halaman, geser
+kiri tetap di halaman yang sama. Switch halaman tetap menuju Super
+App atau App Drawer, dan gestur kembali dari tepi kanan tetap dipertahankan.
+Panah dan label halaman visual dihapus; aksesibilitas grid menyediakan aksi gulir
+ke halaman sebelumnya atau berikutnya serta pengumuman halaman. Pencarian memulai halaman pertama; saat
+jumlah aplikasi atau ukuran layar berubah, halaman disesuaikan agar tetap valid.
+Preview memakai aplikasi contoh dan aturan halaman yang sama. Daftar asli,
+tangkapan sentuh, keyboard, pembaca layar, rotasi dan penempatan pada ukuran
+layar/faktor font berbeda masih memerlukan pengujian perangkat Android nyata.
+
+Pelat ikon mengikuti ukuran 10 × 10 mm model CSS pada ukuran Sedang, dengan
+skalasi pengaturan ukuran bersama; Android memakai konversi 96/25,4 dp per mm
+model, bukan jaminan ukuran fisik sebenarnya. Label menggunakan Nunito 11 sp
+pada Android dan 11 px model di preview, tetap menghormati skala font sistem.
+Pelat dibuat cembung; daftar berada dalam bingkai switch, dengan tombol folder
+tersembunyi di dalamnya. Folder ini menyembunyikan entri dari App Drawer saja,
+bukan enkripsi atau perlindungan privasi; aplikasi tetap terpasang dan dapat
+terlihat di bagian lain Android. Di folder itu aplikasi dapat dibuka atau
+dikembalikan. Nama dan gambar pilihan disimpan lokal hanya untuk launcher,
+bukan mengubah paket aplikasi; gambar dibatasi 8 MB dan diperkecil ketika
+impor, dan dapat dikembalikan ke ikon asli. Data kustomisasi dikecualikan dari
+backup. Preview menggunakan data contoh dan tindakan uninstall simulasi.
