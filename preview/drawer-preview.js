@@ -60,7 +60,7 @@
       const total=Math.max(1,Math.ceil(matched.length/capacity));page=Math.max(0,Math.min(page,total-1));
       for(const item of grid.children)item.hidden=true;
       matched.slice(page*capacity,(page+1)*capacity).forEach(item=>item.hidden=false);
-      empty.hidden=matched.length!==0;prev.disabled=page===0;next.disabled=page>=total-1;label.textContent='Halaman '+(page+1)+' / '+total;
+      empty.hidden=matched.length!==0;prev.disabled=page===0;next.disabled=total<=1;next.setAttribute('aria-label',page===total-1 && total>1?'Kembali ke halaman aplikasi pertama':'Halaman aplikasi berikutnya');label.textContent='Halaman '+(page+1)+' / '+total;
       area.dataset.page=String(page+1);area.dataset.pages=String(total);area.dataset.capacity=String(capacity);
     }
     function layout(){
@@ -73,7 +73,7 @@
       const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();
     }
     function filter(){const query=search.value.toLocaleLowerCase('id');matched=Array.from(grid.children).filter(item=>item.textContent.toLocaleLowerCase('id').includes(query));page=0;render();layout();}
-    function move(delta){const old=page;page=Math.max(0,Math.min(page+delta,Math.max(0,Math.ceil(matched.length/capacity)-1)));render();return page!==old;}
+    function move(delta){const old=page,total=Math.max(1,Math.ceil(matched.length/capacity));page=delta>0 && page+1>=total?0:Math.max(0,Math.min(page+delta,total-1));render();return page!==old;}
     prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
     search.addEventListener('input',filter);
     new doc.defaultView.ResizeObserver(layout).observe(area);

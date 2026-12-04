@@ -110,12 +110,13 @@ final class InstalledDrawerSurface {
             if(gp.width!=searchWidth || gp.height!=gridHeight || gp.leftMargin!=margin || gp.topMargin!=gridTop){gp.width=searchWidth;gp.height=gridHeight;gp.leftMargin=margin;gp.topMargin=gridTop;v.setLayoutParams(gp);}}
     }
     boolean movePage(int direction){
-        if(!visible || !adapter.setPage(adapter.pageIndex()+direction))return false;
+        if(!visible || !adapter.movePage(direction))return false;
         grid.setSelection(0);updatePages();pageLabel.announceForAccessibility(pageLabel.getText());return true;
     }
     private void updatePages(){
         pageLabel.setText("Halaman "+(adapter.pageIndex()+1)+" / "+adapter.pageCount());
-        previous.setEnabled(adapter.pageIndex()>0);next.setEnabled(adapter.pageIndex()+1<adapter.pageCount());
+        previous.setEnabled(adapter.pageIndex()>0);next.setEnabled(adapter.pageCount()>1);
+        next.setContentDescription(adapter.pageIndex()+1==adapter.pageCount() && adapter.pageCount()>1?"Kembali ke halaman aplikasi pertama":"Halaman aplikasi berikutnya");
     }
     void setVisible(boolean show){
         if(visible==show)return;visible=show;layer.setVisibility(show?View.VISIBLE:View.GONE);

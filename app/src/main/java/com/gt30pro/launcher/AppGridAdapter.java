@@ -31,6 +31,7 @@ public class AppGridAdapter extends BaseAdapter {
     int totalCount(){return shown.size();}
     void setPageSize(int size){size=Math.max(1,size);if(size==pageSize)return;int first=page*pageSize;pageSize=size;page=Math.min(first/pageSize,pageCount()-1);notifyDataSetChanged();}
     boolean setPage(int value){int next=Math.max(0,Math.min(value,pageCount()-1));if(next==page)return false;page=next;notifyDataSetChanged();return true;}
+    boolean movePage(int direction){return setPage(direction>0 && page+1>=pageCount()?0:page+direction);}
     private java.util.Set<String> favorites = new java.util.HashSet<>();
     public void setFavorites(java.util.Set<String> value) { favorites=new java.util.HashSet<>(value); notifyDataSetChanged(); }
     private int textColor = 0xFFFFFFFF, favoriteColor = 0xFFFFFFFF;

@@ -36,7 +36,9 @@ Setiap halaman memuat paling banyak lima kolom dan lima baris, lebih sedikit
 pada viewport sempit atau pendek; aplikasi sisanya berada di halaman berikutnya.
 Geser kiri di area daftar menuju halaman berikutnya, geser kanan ke halaman
 sebelumnya, dan geser kanan dari halaman pertama menuju Super App. Pada halaman
-terakhir geser kiri tidak berputar kembali. Switch halaman tetap menuju Super
+terakhir geser kiri kembali ke halaman pertama; tombol berikutnya juga berputar
+ke awal sebagai alternatif yang dapat diakses. Jika hanya satu halaman, geser
+kiri tetap di halaman yang sama. Switch halaman tetap menuju Super
 App atau App Drawer, dan gestur kembali dari tepi kanan tetap dipertahankan.
 Tombol halaman sebelumnya/berikutnya dan informasi halaman tersedia sebagai
 alternatif gestur yang dapat diakses. Pencarian memulai halaman pertama; saat
