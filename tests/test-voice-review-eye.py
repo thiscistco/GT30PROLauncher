@@ -29,7 +29,9 @@ assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in co
 
 assert 'voice-mouth-inner' in preview and 'VoiceToggleDrawable.drawTrack(canvas,outer' in track
 assert 'voice-mouth-tongue' not in preview and 'mouthTongue' not in track
-assert 'voice-mouth-smile' not in preview and 'mouthSmile' not in track
+assert 'voice-mouth-inner::after' not in preview and '0xFFF6E8E8' not in track
+assert 'id="voice-mouth-smile"' in preview and 'id="voice-mouth-frown"' in preview
+assert track.count('VoiceToggleDrawable.drawCurvedTrack(canvas,')==2
 assert 'VoiceToggleDrawable.drawTrack(canvas,inner' in track
 
 eye=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewEyeButton.java').read_text()

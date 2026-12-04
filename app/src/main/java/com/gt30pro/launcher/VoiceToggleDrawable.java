@@ -74,6 +74,30 @@ final class VoiceToggleDrawable extends Drawable {
         p.setColor(dark?0xFF000000:0xFF777C84);p.setShadowLayer(blur,offset,offset,dark?0xAA000000:0x290D2750);canvas.drawPath(hole,p);
         p.setColor(Color.WHITE);p.setShadowLayer(blur,-offset,-offset,dark?0x66697584:0xB3FFFFFF);canvas.drawPath(hole,p);p.clearShadowLayer();canvas.restoreToCount(c);
     }
+    /** Matching bent switch shapes; the inset bounds keep the two frames grouped. */
+    static void drawCurvedTrack(Canvas canvas,RectF bounds,float density,boolean dark,int fill,boolean frown) {
+        if(bounds.width()<=0 || bounds.height()<=0)return;
+        Path shape=new Path();
+        float x=bounds.left,y=bounds.top,w=bounds.width(),h=bounds.height();
+        // Same normalized cubic outline as the preview's objectBoundingBox clips.
+        if(!frown){
+            shape.moveTo(x,y+h*.12f);
+            shape.cubicTo(x+w*.30f,y+h*.58f,x+w*.70f,y+h*.58f,x+w,y+h*.12f);
+            shape.lineTo(x+w,y+h*.35f);
+            shape.cubicTo(x+w*.70f,y+h, x+w*.30f,y+h,x,y+h*.35f);
+        } else {
+            shape.moveTo(x,y+h*.88f);
+            shape.cubicTo(x+w*.30f,y+h*.42f,x+w*.70f,y+h*.42f,x+w,y+h*.88f);
+            shape.lineTo(x+w,y+h*.65f);
+            shape.cubicTo(x+w*.70f,y,x+w*.30f,y,x,y+h*.65f);
+        }
+        shape.close();
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(fill);
+        p.setShadowLayer(Math.max(.5f,4*density),-2*density,-2*density,dark?0x35FFFFFF:0xB3FFFFFF);canvas.drawPath(shape,p);
+        p.setShadowLayer(Math.max(.5f,4*density),2*density,3*density,dark?0xB3000000:0x40000000);canvas.drawPath(shape,p);
+        p.clearShadowLayer();canvas.drawPath(shape,p);
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(.5f,density*.5f));p.setColor(dark?0xFF424A54:0xFFF2F3F5);canvas.drawPath(shape,p);
+    }
     @Override public void setAlpha(int value){alpha=value;invalidateSelf();}
     @Override public void setColorFilter(ColorFilter value){filter=value;invalidateSelf();}
     @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}

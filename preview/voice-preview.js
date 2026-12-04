@@ -19,7 +19,8 @@
   var inner=mouth.querySelector('.voice-mouth-inner'), greeting=document.getElementById('voiceMouthGreeting');
   var outputSetting=document.getElementById('settingsVoiceOutput'),outputKey='gt30-voice-output', speaking=false,greetingShown=false,replyMode=false,utterance=null,speechTimer=null,poseTimer=null,greetingTimer=null,speechGeneration=0;
   var speechPose=null,simulation=false,simPose=null,simTimer=null,simAnimation=null;
-  function poseFor(c){c=(c||' ').toLowerCase();return /[o]/.test(c)?[.34,.82]:/[uq]/.test(c)?[.26,.68]:/[mbp]/.test(c)?[.58,.12]:/[wr]/.test(c)?[.34,.72]:/[a]/.test(c)?[.70,.82]:/[ei]/.test(c)?[.74,.48]:/[fv]/.test(c)?[.68,.24]:/[ln]/.test(c)?[.68,.60]:/[ts]/.test(c)?[.70,.36]:[.68,.32];}
+  // Stylized letter groups, mirrored in VoiceMouthPose; spelling is not phonetic alignment.
+  function poseFor(c){c=(c||' ').toLowerCase();return c==='o'?[.34,.82]:/[uq]/.test(c)?[.26,.68]:/[mbp]/.test(c)?[.58,.12]:/[wr]/.test(c)?[.34,.72]:c==='a'?[.70,.82]:/[ei]/.test(c)?[.74,.48]:/[fv]/.test(c)?[.68,.24]:/[ln]/.test(c)?[.68,.60]:/[tsdz]/.test(c)?[.70,.36]:/[cjx]/.test(c)?[.66,.46]:/[gkh]/.test(c)?[.62,.54]:c==='y'?[.72,.43]:/[\s.,!?]/.test(c)?[.58,.12]:[.68,.32];}
   var expression='neutral';
   function expressionForReply(value){
     var text=(value||'').toLowerCase();
@@ -73,18 +74,17 @@
       var height=initial+(available-initial)*p;
       var gap=Math.max(0,Math.min(screen.clientWidth*2.5/70.66972,Math.min(width,height)/2));
       var full=editing || greetingShown || (!!box.value.trim() && typingText() && !speaking && !simulation);
-      var shape=simPose || speechPose || [.68,.32];
+      var shape=simPose || speechPose || (expression==='surprised' && !editing && !greetingShown?[.34,.82]:[.68,.32]);
       var groupWidth=full?width:Math.min(width,width*shape[0]+2*gap);
       var groupHeight=full?height:Math.min(height,height*shape[1]+2*gap);
       gap=Math.min(gap,groupWidth/2,groupHeight/2);
       mouth.style.left=(m.center-groupWidth/2-m.start)+'px';mouth.style.width=groupWidth+'px';mouth.style.height=groupHeight+'px';
       mouth.style.setProperty('--mouth-inset',gap+'px');
-      if(!editing && !greetingShown && !['neutral','surprised'].includes(expression)){
-        var radius=Math.max(0,Math.min(groupWidth-2*gap,groupHeight-2*gap)/2),small=radius*.3;
-        var top=expression==='sad'?radius:small,base=expression==='sad'?small:radius;
-        mouth.style.setProperty('--mouth-inner-radius',top+'px '+top+'px '+base+'px '+base+'px');
-        mouth.style.setProperty('--mouth-outer-radius',(top+gap)+'px '+(top+gap)+'px '+(base+gap)+'px '+(base+gap)+'px');
-      } else {mouth.style.removeProperty('--mouth-inner-radius');mouth.style.removeProperty('--mouth-outer-radius');}
+      // Expression curves are suppressed while the letter pose is speaking.
+      var curved=!editing && !greetingShown && !speaking && !simPose && ['happy','love','sad','angry'].includes(expression);
+      // Expression simulation uses a fixed sizing pose but still displays the curve.
+      if(simulation && !speaking && expression!=='neutral' && expression!=='surprised' && !editing && !greetingShown)curved=true;
+      mouth.dataset.curve=curved?(expression==='sad'||expression==='angry'?'frown':'smile'):'none';
       mouth.style.setProperty('--voice-yawn-rest',groupHeight+'px');
       mouth.style.setProperty('--voice-yawn-open',Math.min(height,height*.80+2*gap)+'px');
       editor.style.setProperty('--voice-input-inset',(screen.clientWidth/70.66972)+'px');
@@ -311,7 +311,7 @@
     if(!active)show(fab,'',true);
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    setExpression('neutral');simPose=poseFor(selected==='yawn' || selected==='talk'?' ':selected);resizeText();
+    setExpression('neutral');simPose=selected==='yawn'||selected==='talk'?[.68,.32]:poseFor(selected);resizeText();
     if(selected==='yawn'){
       if(motionAllowed()){
         var rest=mouth.style.getPropertyValue('--voice-yawn-rest'),open=mouth.style.getPropertyValue('--voice-yawn-open');

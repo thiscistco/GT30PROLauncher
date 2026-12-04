@@ -13,7 +13,11 @@ final class VoiceMouthPose {
             case 'w': case 'r': return new VoiceMouthPose(.34f,.72f);
             case 'f': case 'v': return new VoiceMouthPose(.68f,.24f);
             case 'l': case 'n': return new VoiceMouthPose(.68f,.60f);
-            case 't': case 's': return new VoiceMouthPose(.70f,.36f);
+            case 't': case 's': case 'd': case 'z': return new VoiceMouthPose(.70f,.36f);
+            case 'c': case 'j': case 'x': return new VoiceMouthPose(.66f,.46f);
+            case 'g': case 'k': case 'h': return new VoiceMouthPose(.62f,.54f);
+            case 'y': return new VoiceMouthPose(.72f,.43f);
+            case ' ': case '\n': case '\t': case '.': case ',': case '!': case '?': return new VoiceMouthPose(.58f,.12f);
             default: return new VoiceMouthPose(.68f,.32f);
         }
     }

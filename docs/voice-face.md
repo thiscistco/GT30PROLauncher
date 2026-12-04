@@ -33,8 +33,11 @@ awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area i
 bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 2,5 mm model dari
 bingkai dalam pada setiap sisi (bila ruang tidak cukup, jarak dibatasi agar tetap
 di panel). Keduanya berjangkar di atas
-saat mulut menguap dan membesar ke bawah, tetap dalam batas panel. Gerak menguap idle dan bentuk A, O, E, L/N, W/R, T/S, U/Q, M/B/P,
-F/V dihitung dari karakter dan callback rentang TTS bila tersedia; ini **bukan
+saat mulut menguap dan membesar ke bawah, tetap dalam batas panel. Gerak menguap idle dan bentuk mulut untuk seluruh huruf A–Z memakai kelompok
+perkiraan (misalnya M/B/P menutup, A membuka, O/U membulat); jeda menutup
+bibir. Saat berbicara bentuk huruf menggantikan lengkung ekspresi, lalu ekspresi
+kembali setelah suara selesai. Posisi dihitung dari karakter dan callback rentang
+TTS bila tersedia; waktu, ejaan dan bunyi tidak selalu cocok, jadi ini **bukan
 lip-sync fonem sempurna**. Animasi mengikuti pengurangan gerakan Android/browser.
 
 Output suara dapat dimatikan di Setelan; default aktif. Salam “pripun ndoro”
@@ -62,6 +65,10 @@ bicara, atau masing-masing bentuk bibir tanpa mikrofon, TTS, maupun model AI.
 Tombol Tutup menghentikan simulasi; perpindahan halaman dan penutupan panel juga
 membersihkannya. Jika pengurangan gerakan aktif, bentuk ditampilkan diam.
 Simulasi menggantikan panel suara yang sedang terbuka, bukan sesi model sungguhan.
+
+Ekspresi lengkung dibuat dari bentuk kedua bingkai mulut, tanpa garis atau
+elemen pink di dalam switch hitam; senang/sayang melengkung naik di ujung,
+sedih/kesal melengkung turun di ujung, terkejut membulat.
 
 Ekspresi mata dan mulut terinspirasi gambar referensi, bukan salinan persis:
 netral, senang, sedih, terkejut, sayang dan kesal. Warna mata merah dan hijau,
