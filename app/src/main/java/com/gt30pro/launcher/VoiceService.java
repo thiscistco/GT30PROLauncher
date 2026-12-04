@@ -16,6 +16,11 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Best effort recognition: Android and the selected speech provider may suspend it. */
 public final class VoiceService extends Service {
@@ -35,6 +40,40 @@ public final class VoiceService extends Service {
     private boolean listeningNow, finishing;
     private String pendingLocalChat;
     private final Runnable resetRms=VoiceController::resetWave;
+    // Optional PCM comes from the existing recognizer, never a second microphone.
+    private final ExecutorService pitchWorker=Executors.newSingleThreadExecutor();
+    private final AtomicBoolean pitchBusy=new AtomicBoolean(),pitchGap=new AtomicBoolean();
+    private final VoicePitchTracker pitchTracker=new VoicePitchTracker();
+    private long pitchEpoch,trackerEpoch=-1,lastPitchAnalysis;private boolean pitchActive;
+    private final Runnable resetPitchVisual=VoiceController::resetPitch;
+    private void startPitch(){stopPitch();pitchActive=true;}
+    private void stopPitch(){
+        pitchActive=false;pitchEpoch++;handler.removeCallbacks(resetPitchVisual);VoiceController.resetPitch();
+        try {pitchWorker.execute(() -> {pitchTracker.clear();trackerEpoch=-1;lastPitchAnalysis=0;});}catch(RejectedExecutionException ignored){}
+    }
+    private void capturePitch(byte[] source,int session){
+        if(!pitchActive || source==null || source.length<2 || session!=generation || reviewPaused)return;
+        if(!pitchBusy.compareAndSet(false,true)){pitchGap.set(true);return;}
+        final long epoch=pitchEpoch,now=android.os.SystemClock.elapsedRealtime();
+        int start=Math.max(0,source.length-8192);start-=start%2;
+        byte[] pcm=Arrays.copyOfRange(source,start,source.length);boolean gap=pitchGap.getAndSet(false);
+        try {pitchWorker.execute(() -> {
+            try {
+                if(epoch!=trackerEpoch){pitchTracker.clear();trackerEpoch=epoch;lastPitchAnalysis=0;}
+                else if(gap)pitchTracker.discardAudio();
+                boolean analyze=lastPitchAnalysis==0 || now-lastPitchAnalysis>=100;
+                float pitch=pitchTracker.accept(pcm,analyze);
+                if(!Float.isNaN(pitch)){
+                    lastPitchAnalysis=now;
+                    handler.post(() -> {
+                        if(epoch!=pitchEpoch || session!=generation || !pitchActive || mode==VoiceCommands.OFF || reviewPaused)return;
+                        if(pitch<0)VoiceController.resetPitch();else VoiceController.voicePitch(pitch);
+                        handler.removeCallbacks(resetPitchVisual);handler.postDelayed(resetPitchVisual,450);
+                    });
+                }
+            } finally {Arrays.fill(pcm,(byte)0);pitchBusy.set(false);}
+        });}catch(RejectedExecutionException ignored){Arrays.fill(pcm,(byte)0);pitchBusy.set(false);}
+    }
     private NotificationManager notifications;
     private VoiceReplies replies;
 
@@ -58,13 +97,13 @@ public final class VoiceService extends Service {
                 .addAction(new Notification.Action.Builder(null,"Hentikan",stopIntent()).build()).build();
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
-        if (intent==null || ACTION_STOP.equals(intent.getAction())) { pendingLocalChat=null;stopSelf(); return START_NOT_STICKY; }
+        if (intent==null || ACTION_STOP.equals(intent.getAction())) { pendingLocalChat=null;stopPitch();VoiceController.userSpeaking(false);generation++;stopSelf(); return START_NOT_STICKY; }
         if(ACTION_EDIT.equals(intent.getAction()) || ACTION_DISCARD_INPUT.equals(intent.getAction())) {
             if(mode!=VoiceCommands.COMBINED || !VoiceController.reviewValid(this)){stopSelf();return START_NOT_STICKY;}
             reviewPaused=true;reviewApproving=false;generation++;handler.removeCallbacksAndMessages(null);replies.cancel();
             // Manual approval supplies a fresh buffer; no earlier recognized command may survive cancellation.
             review.clear();if(triggerReview!=null){triggerReview.close();triggerReview=new VoiceTriggerReview(VoiceTriggerPreferences.session(this));}
-            VoiceController.userSpeaking(false);VoiceController.endMouthSpeech();VoiceController.resetWave();listeningNow=false;
+            stopPitch();VoiceController.userSpeaking(false);VoiceController.endMouthSpeech();VoiceController.resetWave();listeningNow=false;
             if(recognizer!=null){try{recognizer.cancel();}catch(RuntimeException ignored){}try{recognizer.destroy();}catch(RuntimeException ignored){}recognizer=null;}
             notifications.notify(ID,listening());return START_NOT_STICKY;
         }
@@ -81,7 +120,7 @@ public final class VoiceService extends Service {
                 reviewApproving=true; review.requestApproval();
                 if(reviewPaused && listeningNow) return START_NOT_STICKY;
             } else if(reviewPaused) return START_NOT_STICKY;
-            reviewPaused=true; replies.cancel(); VoiceController.endMouthSpeech(); VoiceController.resetWave();
+            reviewPaused=true;stopPitch();VoiceController.userSpeaking(false); replies.cancel(); VoiceController.endMouthSpeech(); VoiceController.resetWave();
             notifications.notify(ID,listening());
             handler.removeCallbacksAndMessages(null);
             if (listeningNow && recognizer!=null) {
@@ -130,7 +169,7 @@ public final class VoiceService extends Service {
     }
     private void restartRecognizer() {
         if(mode==VoiceCommands.COMBINED && !VoiceController.reviewValid(this)){stopSelf();return;}
-        replies.cancel(); handler.removeCallbacksAndMessages(null); VoiceController.resetWave(); VoiceController.userSpeaking(false); lastRmsAt=0; generation++;
+        replies.cancel(); handler.removeCallbacksAndMessages(null); VoiceController.resetWave(); stopPitch();VoiceController.userSpeaking(false); lastRmsAt=0; generation++;
         if(recognizer!=null) { recognizer.destroy(); recognizer=null; }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { fail("Pengenalan suara tidak tersedia di perangkat."); return; }
         try {
@@ -138,7 +177,7 @@ public final class VoiceService extends Service {
             final int session=generation;
             recognizer.setRecognitionListener(new RecognitionListener() {
                 public void onReadyForSpeech(Bundle b) { }
-                public void onBeginningOfSpeech() { if(session==generation && mode!=VoiceCommands.OFF && !reviewPaused)VoiceController.userSpeaking(true); }
+                public void onBeginningOfSpeech() { if(session==generation && mode!=VoiceCommands.OFF && !reviewPaused){startPitch();VoiceController.userSpeaking(true);} }
                 public void onRmsChanged(float rms) {
                     if (session!=generation || mode==VoiceCommands.OFF || reviewPaused) return;
                     long now=android.os.SystemClock.elapsedRealtime();
@@ -146,8 +185,8 @@ public final class VoiceService extends Service {
                     lastRmsAt=now; VoiceController.voiceLevel(rms);
                     handler.removeCallbacks(resetRms); handler.postDelayed(resetRms,350);
                 }
-                public void onBufferReceived(byte[] b) { }
-                public void onEndOfSpeech() { if(session==generation) { VoiceController.userSpeaking(false); handler.removeCallbacks(resetRms); VoiceController.resetWave(); } }
+                public void onBufferReceived(byte[] b) { capturePitch(b,session); }
+                public void onEndOfSpeech() { if(session==generation) { stopPitch();VoiceController.userSpeaking(false); handler.removeCallbacks(resetRms); VoiceController.resetWave(); } }
                 public void onPartialResults(Bundle b) {
                     if(session!=generation || mode==VoiceCommands.OFF || finishing || b==null) return;
                     ArrayList<String> matches=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
@@ -160,7 +199,7 @@ public final class VoiceService extends Service {
                 public void onEvent(int event, Bundle b) { }
                 public void onError(int error) {
                     if (session!=generation || mode==VoiceCommands.OFF || replies.isBusy()) return;
-                    VoiceController.userSpeaking(false);listeningNow=false; clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave();
+                    stopPitch();VoiceController.userSpeaking(false);listeningNow=false; clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave();
                     if(mode==VoiceCommands.COMBINED) {
                         handler.removeCallbacks(finishTimeout);
                         if(reviewPaused) {
@@ -182,7 +221,7 @@ public final class VoiceService extends Service {
                 }
                 public void onResults(Bundle result) {
                     if (session!=generation || mode==VoiceCommands.OFF || replies.isBusy()) return;
-                    VoiceController.userSpeaking(false);listeningNow=false; clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave(); failures=0;
+                    stopPitch();VoiceController.userSpeaking(false);listeningNow=false; clearWatchdog(); handler.removeCallbacks(resetRms); VoiceController.resetWave(); failures=0;
                     ArrayList<String> matches=result==null ? null : result.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if(matches!=null && !matches.isEmpty())VoiceController.noteVoiceInteraction();
                     if(mode==VoiceCommands.COMBINED) {
@@ -225,7 +264,7 @@ public final class VoiceService extends Service {
         if(VoiceController.foregroundUnlocked(this)) android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show();
     }
     private void reviewTimeout() {
-        VoiceController.userSpeaking(false);listeningNow=false; generation++;
+        stopPitch();VoiceController.userSpeaking(false);listeningNow=false; generation++;
         if(recognizer!=null) { try { recognizer.cancel(); } catch(RuntimeException ignored) {} }
         if(reviewApproving) { toastReview("Hasil akhir suara belum tersedia. Coba lagi."); stopSelf(); }
         else { review.discardPartial(); showReviewTranscript(); toastReview("Hasil suara belum selesai dikenali. Coba lagi."); }
@@ -349,7 +388,7 @@ public final class VoiceService extends Service {
         stopSelf();
     }
     @Override public void onDestroy() {
-        VoiceController.userSpeaking(false);VoiceController.endMouthSpeech();VoiceController.clearGreeting();VoiceController.clearCommandOutput();
+        stopPitch();VoiceController.userSpeaking(false);VoiceController.endMouthSpeech();VoiceController.clearGreeting();VoiceController.clearCommandOutput();
         if(triggerReview!=null) { triggerReview.close();triggerReview=null; }
         boolean showFinal=finishing && mode!=VoiceCommands.COMBINED; review.clear(); reviewPaused=false; reviewApproving=false; mode=VoiceCommands.OFF; listeningNow=false; finishing=false;
         if(showFinal) VoiceController.showFinalTranscript(); else VoiceController.clearTranscript();
@@ -357,7 +396,7 @@ public final class VoiceService extends Service {
         if(recognizer!=null) { recognizer.destroy(); recognizer=null; }
         notifications.cancel(OPEN_ID);
         String chat=pendingLocalChat;pendingLocalChat=null;VoiceController.finishLocalChatVoice(this,chat);
-        super.onDestroy();
+        pitchWorker.shutdown();super.onDestroy();
     }
     @Override public IBinder onBind(Intent i) { return null; }
 }

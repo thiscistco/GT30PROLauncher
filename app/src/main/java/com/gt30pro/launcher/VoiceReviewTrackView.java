@@ -15,7 +15,7 @@ final class VoiceReviewTrackView extends View {
     private boolean dark;
     private boolean idleEnabled,hasTyping,editing,inputPreview,touchActive,userSpeaking;
     private String spoken,greeting;
-    private float inputLevel,inputPhase;
+    private float inputLevel,inputPhase,inputPitch;
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
     void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
     private void updateEyes(){
@@ -57,8 +57,12 @@ final class VoiceReviewTrackView extends View {
     }
     void setTouchActive(boolean value){if(touchActive!=value){touchActive=value;scheduleIdle();}}
     void setUserSpeaking(boolean value){if(userSpeaking!=value){userSpeaking=value;scheduleIdle();}}
-    void setInputLevel(float rms,int phase){inputLevel=VoiceInputWave.strength(rms);inputPhase=phase*.45f;invalidate();}
-    void resetInputLevel(){inputLevel=0;invalidate();}
+    void setInputPitch(float pitch){
+        if(Float.isNaN(pitch) || pitch<0f){resetInputPitch();return;}
+        inputPitch=Math.max(0f,Math.min(1f,pitch));inputLevel=.8f;
+        inputPhase=(inputPhase+.22f+inputPitch*.6f)%(float)(2*Math.PI);invalidate();
+    }
+    void resetInputPitch(){inputLevel=0;invalidate();}
     void noteInteraction(){scheduleIdle();}
     void setIdleEnabled(boolean enabled){idleEnabled=enabled;if(!enabled)touchActive=false;scheduleIdle();}
     void setGreeting(boolean show){if((greeting!=null)==show)return;greeting=show?"pripun ndoro":null;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
@@ -145,11 +149,13 @@ final class VoiceReviewTrackView extends View {
         // A single group: both switch frames share a shape and grow downwards.
         if(editing || showsInputPreview()){
             float radius=Math.min(12*density,ih/2f);
-            VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
+            if(!editing && userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled())
+                VoiceToggleDrawable.drawWaveFrame(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,verticalInset,inputPhase,inputPitch);
+            else VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
         } else if(userSpeaking && inputLevel>0f && spoken==null && android.animation.ValueAnimator.areAnimatorsEnabled()){
-            VoiceToggleDrawable.drawWaveTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,inputLevel,inputPhase);
-            VoiceToggleDrawable.drawWaveTrack(canvas,inner,density*.4f,dark,0xFF000000,inputLevel,inputPhase);
+            VoiceToggleDrawable.drawWaveTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,inputLevel,inputPhase,inputPitch);
+            VoiceToggleDrawable.drawWaveTrack(canvas,inner,density*.4f,dark,0xFF000000,inputLevel,inputPhase,inputPitch);
         } else if(greeting==null && spoken==null && idleAnimator==null && expression==VoiceExpression.Kind.CONFUSED && iw>0 && ih>0){
             VoiceToggleDrawable.drawZigzagTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF);
             VoiceToggleDrawable.drawZigzagTrack(canvas,inner,density*.4f,dark,0xFF000000);

@@ -20,7 +20,7 @@ try {
  await p.$eval('#systemPanelBack',e=>e.click());await p.evaluate(()=>{document.querySelector('#settingsVoiceOutput').checked=false;document.querySelector('#appVoiceFab').click()});
  await p.waitForSelector('#voiceReview.text-surface-open');await p.evaluate(()=>rec.onspeechstart());
  assert(await p.$eval('#voiceReviewMouth',e=>e.classList.contains('is-user-speaking')));
- assert.equal(await p.$eval('#voiceReviewMouth',e=>getComputedStyle(e).animationName),'voice-input-wave');
+ assert.notEqual(await p.$eval('#voiceReviewMouth',e=>getComputedStyle(e).animationName),'voice-input-wave','browser recognition does not provide pitch samples');
  await p.evaluate(()=>rec.onspeechend());assert(!(await p.$eval('#voiceReviewMouth',e=>e.classList.contains('is-user-speaking'))));
  await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await p.evaluate(()=>rec.onspeechstart());
  assert.notEqual(await p.$eval('#voiceReviewMouth',e=>getComputedStyle(e).animationName),'voice-input-wave');

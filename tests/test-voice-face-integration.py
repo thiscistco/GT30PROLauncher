@@ -43,7 +43,9 @@ assert 'VoiceFaceColors.inputText()' in controller and 'VoiceFaceColors.reply' i
 assert 'VoiceReviewViewport.height(usableHeight,rp[1],visible.bottom)' in controller
 assert 'localChatVoiceReview' in svc and 'finishLocalChatVoice(this,chat)' in svc
 assert 'submitFromVoice' in chat and 'Input suara' in chat and 'Tulis di panel' in chat
-assert 'drawWaveTrack' in track and 'setInputLevel(rms,phase)' in controller
+assert 'drawWaveTrack' in track and 'drawWaveFrame' in track and 'setInputPitch(pitch)' in controller
+assert 'capturePitch(b,session)' in svc and 'pitchTracker.accept(pcm,analyze)' in svc
+assert 'epoch!=pitchEpoch' in svc and 'Arrays.fill(pcm,(byte)0)' in svc and 'pitchWorker.shutdown()' in svc
 assert 'canvas.drawText(greeting' not in track and 'replies.speak(greeting' in svc
 assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in track
 assert 'showCommandOutput' in svc and 'VoiceOutputPreferences.enabled(this)' in svc

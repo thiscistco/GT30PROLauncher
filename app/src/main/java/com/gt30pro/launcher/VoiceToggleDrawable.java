@@ -93,13 +93,23 @@ final class VoiceToggleDrawable extends Drawable {
         drawShapedTrack(canvas,shape,density,dark,fill);
     }
     /** Wave is the frame itself, not a line drawn inside the black mouth. */
-    static void drawWaveTrack(Canvas canvas,RectF bounds,float density,boolean dark,int fill,float level,float phase){
+    static void drawWaveTrack(Canvas canvas,RectF bounds,float density,boolean dark,int fill,float level,float phase,float pitch){
         if(bounds.width()<=0 || bounds.height()<=0)return;
         Path shape=new Path();float x=bounds.left,y=bounds.top,w=bounds.width(),h=bounds.height();
         shape.moveTo(x,y+h*.25f);
-        for(int i=1;i<=32;i++){float t=i/32f,dy=VoiceInputWave.displacement(t,phase,level)*h*.16f;shape.lineTo(x+w*t,y+h*.25f+dy);}
+        for(int i=1;i<=32;i++){float t=i/32f,dy=VoiceInputWave.displacement(t,phase,level,pitch)*h*.16f;shape.lineTo(x+w*t,y+h*.25f+dy);}
         shape.lineTo(x+w,y+h*.75f);
-        for(int i=31;i>=0;i--){float t=i/32f,dy=VoiceInputWave.displacement(t,phase,level)*h*.16f;shape.lineTo(x+w*t,y+h*.75f+dy);}
+        for(int i=31;i>=0;i--){float t=i/32f,dy=VoiceInputWave.displacement(t,phase,level,pitch)*h*.16f;shape.lineTo(x+w*t,y+h*.75f+dy);}
+        shape.close();drawShapedTrack(canvas,shape,density,dark,fill);
+    }
+    /** With visible text, only the outer lip waves; the black input stays rectangular. */
+    static void drawWaveFrame(Canvas canvas,RectF bounds,float density,boolean dark,int fill,float insetY,float phase,float pitch){
+        if(bounds.width()<=0 || bounds.height()<=0)return;
+        float inset=Math.min(Math.max(0,insetY),bounds.height()/2f),edge=inset*.35f,amplitude=inset*.25f;
+        float x=bounds.left,y=bounds.top,w=bounds.width(),h=bounds.height();Path shape=new Path();shape.moveTo(x,y+edge);
+        for(int i=1;i<=32;i++){float t=i/32f;shape.lineTo(x+w*t,y+edge+amplitude*VoiceInputWave.displacement(t,phase,1f,pitch));}
+        shape.lineTo(x+w,y+h-edge);
+        for(int i=31;i>=0;i--){float t=i/32f;shape.lineTo(x+w*t,y+h-edge+amplitude*VoiceInputWave.displacement(t,phase,1f,pitch));}
         shape.close();drawShapedTrack(canvas,shape,density,dark,fill);
     }
     /** Both edges zigzag as one filled frame, using the same idle bounds. */

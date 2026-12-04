@@ -104,7 +104,8 @@
     if(panel.dataset.expression!==shown){stopExpressionMotion();if(['confused','wonder','fear'].includes(shown))pendingExpression=shown;}
     panel.dataset.expression=shown;mouth.dataset.expression=shown;playExpressionMotion();
   }
-  function stopSimulation(){stopEyeAnimations();clearInterval(simTimer);simTimer=null;if(simAnimation){simAnimation.cancel();simAnimation=null;}simPose=null;simulation=false;mouth.classList.remove('is-simulating');document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed','false');});document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed','false');});}
+  var pitchAnimations=[];
+  function stopSimulation(){pitchAnimations.forEach(function(a){a.cancel();});pitchAnimations=[];stopEyeAnimations();clearInterval(simTimer);simTimer=null;if(simAnimation){simAnimation.cancel();simAnimation=null;}simPose=null;simulation=false;mouth.classList.remove('is-simulating');document.querySelectorAll('[data-face-expression]').forEach(function(b){b.setAttribute('aria-pressed','false');});document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed','false');});}
   try {outputSetting.checked=localStorage.getItem(outputKey)!=='off';}catch(ignored){}
   outputSetting.addEventListener('change',function(){try{localStorage.setItem(outputKey,outputSetting.checked?'on':'off');}catch(ignored){}});
   function clearGreeting(){greetingShown=false;setExpression(expression);clearTimeout(greetingTimer);mouth.classList.remove('is-greeting');resizeText();}
@@ -381,6 +382,20 @@
     button.addEventListener('click',function(e){if(suppressClick){suppressClick=false;return;}if(e.detail===0 || !e.isTrusted)show(button);});
     return function(){clearTimeout(timer);clearTimeout(tapTimer);pending=false;down=false;dragging=false;suppressClick=false;};
   }
+  var pitchSlider=document.getElementById('mouthPitchExample'),pitchValue=document.getElementById('mouthPitchValue');
+  function simulatedPitchClip(pitch,phase){
+    var cycles=1.25+pitch*1.5,upper=[],lower=[];
+    for(var i=0;i<=32;i++){var x=i/32,y=Math.sin(x*Math.PI*2*cycles+phase)*Math.sin(Math.PI*x)*16*.8;upper.push((x*100)+'% '+(25+y)+'%');lower.unshift((x*100)+'% '+(75+y)+'%');}
+    return 'polygon('+upper.concat(lower).join(',')+')';
+  }
+  function simulatePitchWave(){
+    pitchAnimations.forEach(function(a){a.cancel();});pitchAnimations=[];
+    var pitch=Number(pitchSlider.value)/100;pitchValue.value=pitchSlider.value;
+    if(!simulation || !document.querySelector('[data-mouth-pose="pitch"][aria-pressed="true"]') || !motionAllowed())return;
+    var frames=Array.from({length:9},function(_,i){return {clipPath:simulatedPitchClip(pitch,i*Math.PI/4)};});
+    pitchAnimations=[mouth,inner].map(function(el){return el.animate(frames,{duration:1100-pitch*650,iterations:Infinity,easing:'linear'});});
+  }
+  pitchSlider.addEventListener('input',function(){pitchValue.value=pitchSlider.value;if(simulation)simulatePitchWave();});
   var simulationStatus=document.getElementById('mouthSimulationStatus');
   document.querySelectorAll('[data-mouth-pose]').forEach(function(button){button.addEventListener('click',function(){
     var selected=button.dataset.mouthPose;
@@ -389,7 +404,7 @@
     if(!active)show(fab,'',true);
     stopSpeech();clearGreeting();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     document.querySelectorAll('[data-mouth-pose]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button));});
-    setExpression('neutral');simPose=selected==='yawn'?null:selected==='talk'?poseFor('m'):selected.startsWith('shape-')?poseFor(selected.slice(6)):syllablePose(new window.voiceSpeechSyllables.Cursor(selected).next());resizeText();
+    setExpression('neutral');simPose=selected==='yawn'?null:(selected==='talk' || selected==='pitch')?poseFor('m'):selected.startsWith('shape-')?poseFor(selected.slice(6)):syllablePose(new window.voiceSpeechSyllables.Cursor(selected).next());resizeText();
     if(selected==='yawn'){
       if(motionAllowed()){
         stopEyeAnimations();panel.classList.add('yawn-eyes');
@@ -401,6 +416,9 @@
       simulationStatus.textContent='Bicara simulasi tanpa audio; bentuk mulut mengikuti perkiraan suku kata.';
       if(motionAllowed()){var sample=document.getElementById('mouthTalkExample').value.trim()||'pripun ndoro apa kabar',simCursor=new window.voiceSpeechSyllables.Cursor(sample);simTimer=setInterval(function(){var step=simCursor.next();if(!step){simCursor=new window.voiceSpeechSyllables.Cursor(sample);step=simCursor.next();}simPose=syllablePose(step);resizeText();},100);}
       else {simPose=poseFor('a');resizeText();simulationStatus.textContent+=' Animasi dikurangi: satu bentuk ditampilkan.';}
+    } else if(selected==='pitch'){
+      simulationStatus.textContent='Simulasi nada relatif tanpa mikrofon atau suara; ubah penggeser rendah–tinggi.';
+      simulatePitchWave();
     } else simulationStatus.textContent='Bentuk '+button.textContent+'; bibir hitam dan bingkai luar bergerak bersama.';
   });});
   document.querySelectorAll('[data-face-expression]').forEach(function(button){button.addEventListener('click',function(){

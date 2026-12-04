@@ -1281,14 +1281,6 @@
   .screen .voice-mouth-greeting[hidden] { display:none; }
   .screen .voice-review-mouth:is(.is-editing,.is-input-preview) { border-radius:calc(12px + var(--mouth-inset, 2px)); }
   .screen .voice-review-mouth:is(.is-editing,.is-input-preview) .voice-mouth-inner { border-radius:12px; }
-  @keyframes voice-input-wave {
-    0%,100% {clip-path:polygon(0 25%,20% 15%,40% 35%,60% 15%,80% 35%,100% 25%,100% 75%,80% 85%,60% 65%,40% 85%,20% 65%,0 75%);}
-    50% {clip-path:polygon(0 25%,20% 35%,40% 15%,60% 35%,80% 15%,100% 25%,100% 75%,80% 65%,60% 85%,40% 65%,20% 85%,0 75%);}
-  }
-  @media (prefers-reduced-motion:no-preference) {
-    .screen .voice-review-mouth.is-user-speaking:not(.is-editing):not(.is-input-preview):not(.is-speaking),
-    .screen .voice-review-mouth.is-user-speaking:not(.is-editing):not(.is-input-preview):not(.is-speaking) .voice-mouth-inner {animation:voice-input-wave .45s ease-in-out infinite;}
-  }
   .screen .voice-mouth-editor { position:absolute; inset:0; box-sizing:border-box; width:100%; height:100%; resize:none; border:0; outline:0; padding:var(--voice-input-inset, 1px); border-radius:inherit; background:transparent; color:#fff; caret-color:#fff; font:700 calc(18px * var(--voice-scale,1))/1.45 Nunito,sans-serif; text-align:justify; overflow:auto; pointer-events:auto; }
   .screen .voice-mouth-input-preview { position:absolute;inset:0;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;border-radius:inherit;padding:var(--voice-input-inset,1px);color:#fff;font:700 calc(18px * var(--voice-scale,1))/1.45 Nunito,sans-serif;text-align:justify; }
   .screen .voice-mouth-input-preview[hidden], .screen .voice-review-mouth.is-idle-yawning .voice-mouth-input-preview {display:none;}
@@ -1485,9 +1477,10 @@
           <p>Tanpa mikrofon dan tanpa suara. Pilih bentuk atau putar animasi suku kata pada wajah panel teks.</p>
           <div class="mouth-sim-buttons"><label for="mouthTalkExample">Contoh kata bicara:</label><input id="mouthTalkExample" maxlength="160" value="pripun ndoro apa kabar"></div>
           <div class="mouth-sim-buttons" role="group" aria-label="Simulasi mulut">
-            <button type="button" data-mouth-pose="yawn">Menguap</button><button type="button" data-mouth-pose="talk">Bicara</button>
+            <button type="button" data-mouth-pose="yawn">Menguap</button><button type="button" data-mouth-pose="talk">Bicara</button><button type="button" data-mouth-pose="pitch">Nada masuk</button>
 <button type="button" data-mouth-pose="ma">MA</button><button type="button" data-mouth-pose="mi">MI</button><button type="button" data-mouth-pose="mu">MU</button><button type="button" data-mouth-pose="me">ME</button><button type="button" data-mouth-pose="mo">MO</button><button type="button" data-mouth-pose="na">NA</button><button type="button" data-mouth-pose="ni">NI</button><button type="button" data-mouth-pose="nu">NU</button><button type="button" data-mouth-pose="ne">NE</button><button type="button" data-mouth-pose="no">NO</button><button type="button" data-mouth-pose="stop">Tutup</button>
           </div>
+          <div class="mouth-sim-buttons"><label for="mouthPitchExample">Nada relatif simulasi (rendah–tinggi):</label><input type="range" id="mouthPitchExample" min="0" max="100" value="50"><output id="mouthPitchValue">50</output></div>
           <div class="mouth-sim-buttons" role="group" aria-label="Bentuk mulut acuan">
             <button type="button" data-mouth-pose="shape-a">A</button><button type="button" data-mouth-pose="shape-o">O</button><button type="button" data-mouth-pose="shape-e">E</button><button type="button" data-mouth-pose="shape-l">L/N</button><button type="button" data-mouth-pose="shape-w">W/R</button><button type="button" data-mouth-pose="shape-t">T/S</button><button type="button" data-mouth-pose="shape-u">U/Q</button><button type="button" data-mouth-pose="shape-m">M/B/P</button><button type="button" data-mouth-pose="shape-f">F/V</button>
           </div>

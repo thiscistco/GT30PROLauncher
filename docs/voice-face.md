@@ -85,4 +85,16 @@ menyimpulkan emosi. Tidak ada pemanggilan jaringan tambahan atau penyimpanan
 untuk fitur ini. Di simulasi preview pilih ekspresi atau masukkan contoh jawaban
 untuk melihat kecocokan tanpa menjalankan model, mikrofon, atau audio.
 
-Saat pengguna berbicara, bingkai mulut dapat bergelombang mengikuti tingkat RMS dari SpeechRecognizer; ini menunjukkan keras-lemahnya suara, **bukan tinggi nada atau analisis frekuensi**. Bentuk berhenti saat pengurangan gerakan aktif atau saat teks perlu tetap terbaca di mulut. Preview hanya mensimulasikan gelombang saat browser menandai ucapan; ia tidak mendapatkan RMS atau nada dari SpeechRecognition. Tidak ada perekaman mikrofon tambahan.
+Saat pengguna berbicara, jika penyedia SpeechRecognizer mengirim buffer PCM,
+pitch diperkirakan secara lokal dari periode sinyal. Tinggi-rendahnya relatif
+terhadap nada bersuara pertama dalam satu ucapan (laju sampel tidak diberikan
+oleh API), sehingga **bukan pengukuran frekuensi Hz absolut**. Nada lebih tinggi
+menambah kerapatan dan kecepatan gelombang; RMS tetap hanya untuk ikon mikrofon,
+bukan untuk mengukur nada. Tidak semua penyedia mengirim buffer: jika tidak ada
+buffer atau suara tidak bernada, mulut tidak mengarang gerakan berdasarkan RMS.
+Perhitungan berjalan di worker dengan buffer terbatas, dihapus saat sesi berhenti;
+tidak ada mikrofon kedua, penyimpanan audio atau jaringan tambahan. Saat teks ditampilkan, bibir luar tetap bergelombang sementara area hitam dan teks tetap stabil. Pengurangan gerakan menonaktifkan gelombang.
+Browser SpeechRecognition tidak menyediakan buffer audio; preview tidak menebak
+nada saat mendengar. Gunakan **Simulasi gerakan mulut → Nada masuk** dan penggeser
+nada untuk melihat simulasi tanpa mikrofon. Dukungan buffer, pitch, privasi dan
+performa harus diverifikasi pada penyedia suara dan perangkat Android nyata.

@@ -358,14 +358,14 @@ final class VoiceController {
         BottomSwipeActivity foreground=active.get();
         if (foreground==null || VoiceService.mode==VoiceCommands.OFF) return;
         int phase=wavePhase++ & 1023;
-        forActiveTracks(t -> t.setInputLevel(rms,phase));
         for (ImageButton b : buttons.keySet()) {
             if (b.getContext()==foreground && b.isShown() && b.getWindowVisibility()==View.VISIBLE && b.getDrawable() instanceof VoiceWaveDrawable)
                 ((VoiceWaveDrawable)b.getDrawable()).setLevel(rms,phase);
         }
     }
+    static void voicePitch(float pitch){forActiveTracks(t -> t.setInputPitch(pitch));}
+    static void resetPitch(){forActiveTracks(VoiceReviewTrackView::resetInputPitch);}
     static void resetWave() {
-        forActiveTracks(VoiceReviewTrackView::resetInputLevel);
         for (ImageButton b : buttons.keySet()) if (b.getDrawable() instanceof VoiceWaveDrawable) ((VoiceWaveDrawable)b.getDrawable()).reset();
     }
     private static void updateButton(ImageButton b,int color) {
