@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Exercise real adapter rendering/filtering against deterministic Android view stubs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+TC="${TOOLCHAIN:-$HOME/toolchain}"
+JAVA="${JAVA_HOME:-$TC/venv/lib/python3.11/site-packages/jdk4py/java-runtime}/bin/java"
+ANDROID="${ANDROID_JAR:-$TC/android-platforms/android-35/android.jar}"
+TOOLS="${TOOLSJAR:-$TC/npm/dataslope-tools-jar-1.0.0/tools.jar}"
+DIR="$(mktemp -d)"; trap 'rm -rf "$DIR"' EXIT
+python3 - "$DIR" <<'PY'
+from pathlib import Path
+import sys
+root=Path(sys.argv[1])/'src'
+files={
+'android/graphics/drawable/Drawable.java':'package android.graphics.drawable;public class Drawable {}',
+'android/content/res/AssetManager.java':'package android.content.res;public class AssetManager {}',
+'android/util/DisplayMetrics.java':'package android.util;public class DisplayMetrics {public float density=2f;}',
+'android/content/res/Resources.java':'package android.content.res;public class Resources {public android.util.DisplayMetrics getDisplayMetrics(){return new android.util.DisplayMetrics();}}',
+'android/content/Context.java':'package android.content;public class Context {public float scale;public Context(float s){scale=s;}public android.content.res.Resources getResources(){return new android.content.res.Resources();}public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager();}}',
+'android/graphics/Typeface.java':'package android.graphics;public class Typeface {public String name;public static Typeface createFromAsset(android.content.res.AssetManager a,String s){Typeface t=new Typeface();t.name=s;return t;}}',
+'android/view/ViewGroup.java':'package android.view;public class ViewGroup extends View {public static class LayoutParams {public int width,height;}}',
+'android/view/View.java':'''package android.view;import java.util.*;public class View {public static final int VISIBLE=0,GONE=8;public int visibility,padding;public CharSequence description;public ViewGroup.LayoutParams params=new ViewGroup.LayoutParams();public Map<Integer,View> children=new HashMap<>();public <T extends View>T findViewById(int i){return (T)children.get(i);}public void setDuplicateParentStateEnabled(boolean b){}public ViewGroup.LayoutParams getLayoutParams(){return params;}public void setLayoutParams(ViewGroup.LayoutParams p){params=p;}public void setPadding(int l,int t,int r,int b){padding=l;}public void setContentDescription(CharSequence d){description=d;}public void setVisibility(int v){visibility=v;}}''',
+'android/view/LayoutInflater.java':'''package android.view;import com.gt30pro.launcher.R;import android.widget.*;public class LayoutInflater {public static LayoutInflater from(android.content.Context c){return new LayoutInflater();}public View inflate(int id,ViewGroup parent,boolean attach){View v=new View();v.children.put(R.id.icon_plate,new View());v.children.put(R.id.icon,new ImageView());v.children.put(R.id.favorite_badge,new ImageView());v.children.put(R.id.label,new TextView());return v;}}''',
+'android/widget/BaseAdapter.java':'package android.widget;public abstract class BaseAdapter {public void notifyDataSetChanged(){}public abstract int getCount();public abstract Object getItem(int i);public abstract long getItemId(int i);public abstract android.view.View getView(int i,android.view.View v,android.view.ViewGroup p);}',
+'android/widget/ImageView.java':'package android.widget;public class ImageView extends android.view.View {public android.graphics.drawable.Drawable image;public int imageResource;public void setImageResource(int id){imageResource=id;}public void setImageDrawable(android.graphics.drawable.Drawable d){image=d;}public void setColorFilter(int c){}}',
+'android/widget/TextView.java':'package android.widget;public class TextView extends android.view.View {public android.graphics.Typeface font;public float size;public CharSequence text;public void setTypeface(android.graphics.Typeface f){font=f;}public void setTextSize(float s){size=s;}public void setTextColor(int c){}public void setText(CharSequence s){text=s;}}',
+'com/gt30pro/launcher/R.java':'package com.gt30pro.launcher;public final class R {public static class id {public static int icon_plate=1,icon=2,favorite_badge=3,label=4;}public static class layout {public static int item_app=1;}public static class drawable {public static int ic_shared_favorite=5;}}',
+'com/gt30pro/launcher/AppUi.java':'package com.gt30pro.launcher;public class AppUi {public int control=1;public AppUi(android.content.Context c){}public void soft(android.view.View v,int c,boolean r){}public void soft(android.view.View v,int c,boolean r,float radius){}}',
+'com/gt30pro/launcher/SharedAppearance.java':'package com.gt30pro.launcher;public class SharedAppearance {public static float iconScale(android.content.Context c){return c.scale;}}',
+'com/gt30pro/launcher/AdapterTest.java':'''package com.gt30pro.launcher;import android.view.*;import android.widget.*;import java.util.*;public class AdapterTest {
+ static void ok(boolean b,String m){if(!b)throw new AssertionError(m);}public static void main(String[] a){
+ for(float scale:new float[]{.8f,1f,1.1f}){AppGridAdapter adapter=new AppGridAdapter(new android.content.Context(scale),true);AppInfo one=new AppInfo(),two=new AppInfo();one.label="Alpha";one.packageName="a";one.icon=new android.graphics.drawable.Drawable();two.label="Beta";two.packageName="b";two.icon=new android.graphics.drawable.Drawable();adapter.setApps(Arrays.asList(one,two));adapter.setFavorites(Collections.singleton("a"));
+ View row=adapter.getView(0,null,new ViewGroup());View plate=row.findViewById(R.id.icon_plate);ImageView icon=row.findViewById(R.id.icon),badge=row.findViewById(R.id.favorite_badge);TextView label=row.findViewById(R.id.label);
+ ok(plate.params.width==Math.round(96*scale)&&plate.params.height==plate.params.width,"plate scale");ok(icon.params.width==plate.params.width&&icon.params.height==plate.params.height&&icon.padding==Math.round(24*scale),"square icon");ok(icon.image==one.icon,"original icon");ok(label.font.name.equals("fonts/Nunito.ttf")&&Math.abs(label.size-11*scale)<.01,"shared font");ok(badge.visibility==View.VISIBLE&&badge.imageResource==R.drawable.ic_shared_favorite&&row.description.toString().contains("favorit"),"rounded favorite");
+ adapter.setQuery("bEt");ok(adapter.getCount()==1&&adapter.getItem(0)==two,"filter");View recycled=adapter.getView(0,row,new ViewGroup());ok(recycled==row&&icon.image==two.icon&&badge.visibility==View.GONE&&label.text.equals("Beta"),"recycled row");adapter.setQuery("missing");ok(adapter.getCount()==0,"empty filter");}
+ System.out.println("Shared drawer adapter: scaled square device icons, Nunito, filtering, favorites and recycling OK");}}
+'''
+}
+for name,content in files.items():
+ p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
+PY
+mkdir "$DIR/out"
+"$JAVA" -Dsun.boot.class.path="$ANDROID" -cp "$TOOLS" com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$ANDROID" -d "$DIR/out" $(find "$DIR/src" -name '*.java') app/src/main/java/com/gt30pro/launcher/AppGridAdapter.java app/src/main/java/com/gt30pro/launcher/AppInfo.java
+"$JAVA" -cp "$DIR/out" com.gt30pro.launcher.AdapterTest

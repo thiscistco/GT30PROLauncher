@@ -17,3 +17,13 @@ Browser preview tidak mempunyai akses ke daftar aplikasi Android dan menampilkan
 pemberitahuan, bukan daftar palsu. Pembacaan aplikasi, izin/visibilitas paket,
 ikon, keyboard, profil kerja, rotasi, dan pembaruan saat instal/hapus masih perlu
 diuji pada perangkat Android nyata.
+
+Tampilan pencarian menggunakan bidang, bayangan, ikon garis, warna, dan ukuran
+yang sama dengan Super App. Di Android, input native transparan ditempatkan di
+atas bidang bersama agar pencarian dan keyboard tetap benar-benar berfungsi;
+input WebView duplikat disembunyikan khusus di mode drawer. Label daftar memakai
+Nunito, penanda favorit memakai ikon garis membulat, dan ukuran ikon/teks mengikuti pengaturan bersama; jumlah kolom
+menyesuaikan lebar agar ikon tidak terpotong. Daftar tetap aplikasi perangkat,
+bukan salinan isi Super App. Preview tetap memberi keterangan keterbatasan.
+Tampilan keyboard, skala font sistem dan penyelarasan WebView/native masih
+perlu diverifikasi pada perangkat Android nyata.

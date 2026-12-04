@@ -22,4 +22,12 @@ html=(r/'preview/super-app.html').read_text();css=(r/'preview/super-app-android.
 assert 'Preview browser tidak dapat membaca aplikasi perangkat' in html
 assert '.drawer-preview-notice {display:none !important;}' in css
 assert '<script' not in html and 'form-action \'none\'' in html
+assert '#superSearchInput { visibility:hidden; }' in css
+assert 'new SharedSearchGeometry(w,density,scale)' in surface
+assert 'new AppGridAdapter(activity,true)' in surface and 'GridView.AUTO_FIT' in surface
+assert 'new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)' in surface
+assert 'ic_notes_search' not in surface and 'ui.soft(search' not in surface
+adapter=(j/'AppGridAdapter.java').read_text()
+assert 'shared?"fonts/Nunito.ttf":"fonts/Doto.ttf"' in adapter and 'SharedAppearance.iconScale(context)' in adapter
+assert 'setImageDrawable(info.icon)' in adapter and 'setQuery(CharSequence value)' in adapter
 print('Both active shared pages bind native launcher catalog, search, launch, refresh and cleanup; browser notice and WebView isolation OK')

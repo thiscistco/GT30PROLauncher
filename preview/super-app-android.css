@@ -11,3 +11,8 @@
 .super-header { padding-top:13.159809vw; }
 
 .drawer-preview-notice {display:none !important;}
+
+/* Native drawer EditText overlays this layout. Keep the same shared search
+   field and icon, while hiding the duplicate WebView input from display and
+   accessibility; the native input remains the only editable control. */
+:is(#dark-drawer,#dark-drawer-idle,#light-drawer,#light-drawer-idle):target ~ .super-app-surface #superSearchInput { visibility:hidden; }

@@ -18,6 +18,9 @@ public class AppGridAdapter extends BaseAdapter {
 
     private final LayoutInflater inflater;
     private final Typeface doto;
+    private final boolean shared;
+    private final float scale;
+    private final float density;
     private final AppUi ui;
     private final List<AppInfo> all = new ArrayList<>();
     private List<AppInfo> shown = new ArrayList<>();
@@ -28,11 +31,15 @@ public class AppGridAdapter extends BaseAdapter {
     public void setFavoriteColor(int color) { favoriteColor=color; notifyDataSetChanged(); }
     public void setTextColor(int color) { textColor = color; notifyDataSetChanged(); }
 
-    public AppGridAdapter(Context context) {
+    public AppGridAdapter(Context context) { this(context,false); }
+    AppGridAdapter(Context context,boolean shared) {
         inflater = LayoutInflater.from(context);
         ui = new AppUi(context);
-        doto = Typeface.createFromAsset(context.getAssets(), "fonts/Doto.ttf");
+        this.shared=shared;scale=shared?SharedAppearance.iconScale(context):1f;
+        density=context.getResources().getDisplayMetrics().density;
+        doto = Typeface.createFromAsset(context.getAssets(), shared?"fonts/Nunito.ttf":"fonts/Doto.ttf");
     }
+    private int dp(float value){return Math.round(value*density);}
 
     public void setApps(List<AppInfo> apps) {
         all.clear();
@@ -65,13 +72,21 @@ public class AppGridAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         View view = convertView != null ? convertView : inflater.inflate(R.layout.item_app, parent, false);
         AppInfo info = shown.get(position);
-        View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true); ui.soft(plate,ui.control,false);
-        ((ImageView) view.findViewById(R.id.icon)).setImageDrawable(info.icon);
+        View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true);
+        if(shared)ui.soft(plate,ui.control,false,12f*scale);else ui.soft(plate,ui.control,false);
+        ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);
+        if(shared){
+            int plateSize=dp(48*scale),padding=dp(12*scale);
+            ViewGroup.LayoutParams plateParams=plate.getLayoutParams();plateParams.width=plateSize;plateParams.height=plateSize;plate.setLayoutParams(plateParams);
+            ViewGroup.LayoutParams iconParams=icon.getLayoutParams();iconParams.width=plateSize;iconParams.height=plateSize;icon.setLayoutParams(iconParams);icon.setPadding(padding,padding,padding,padding);
+            View badge=view.findViewById(R.id.favorite_badge);ViewGroup.LayoutParams badgeParams=badge.getLayoutParams();badgeParams.width=dp(16*scale);badgeParams.height=dp(16*scale);badge.setLayoutParams(badgeParams);
+            view.setPadding(dp(4*scale),dp(8*scale),dp(4*scale),dp(8*scale));
+        }
         TextView label = view.findViewById(R.id.label);
-        label.setTypeface(doto);
+        label.setTypeface(doto);if(shared)label.setTextSize(11*scale);
         label.setTextColor(textColor);
         boolean marked=favorites.contains(info.packageName);
-        label.setText(info.label); ImageView badge=view.findViewById(R.id.favorite_badge); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(favoriteColor);
+        label.setText(info.label); ImageView badge=view.findViewById(R.id.favorite_badge); if(shared)badge.setImageResource(R.drawable.ic_shared_favorite); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(favoriteColor);
         view.setContentDescription(info.label+(marked?", favorit":"")+". Tekan lama untuk mengubah favorit");
         return view;
     }
