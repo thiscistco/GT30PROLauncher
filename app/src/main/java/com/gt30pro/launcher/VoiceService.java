@@ -319,7 +319,7 @@ public final class VoiceService extends Service {
         return false;
     }
     private void speakReply(String answer,Runnable finished) {
-        VoiceController.endManualEditing();VoiceController.showTranscript(answer,false);
+        VoiceController.endManualEditing();VoiceController.showReplyTranscript(answer);
         boolean separate=mode!=VoiceCommands.COMBINED && VoiceController.showCommandOutput(answer,() -> {
             generation++;handler.removeCallbacksAndMessages(null);replies.cancel();stopSelf();
         });

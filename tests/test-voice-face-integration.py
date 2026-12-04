@@ -34,7 +34,12 @@ assert 'postDelayed(idleTick,10000)' in track and 'postDelayed(idleTick,8200)' i
 assert 'idleAnimator==null && (expression==' in track and 'blinkAfterYawn()' in track
 assert 'track.setTouchActive(true)' in controller and 'track.setTouchActive(false)' in controller
 assert 'VoiceController.userSpeaking(true)' in svc and 'VoiceController.noteVoiceInteraction()' in svc
-assert 'track.visualMouth(mouth,root.getWidth())' in controller
+assert 'track.currentMouth()' in controller and 'VoiceMouthPlacement placement=currentMouth()' in track
+assert 'field.setPadding(textInset,textInset,textInset,textInset)' in controller and 'view.setClipToOutline(true)' in controller
+assert 'track.setInputPreview(inputInMouth)' in controller and 'mouthPreview.setText(inputInMouth?transcript:' not in controller # preview is kept separate from editor
+assert 'preview.setText(inputInMouth?transcript:' in controller
+assert 'VoiceController.showReplyTranscript(answer)' in svc and 'transcriptReply=reply' in controller
+assert 'VoiceFaceColors.input' in controller and 'VoiceFaceColors.reply' in controller
 assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in track
 assert 'showCommandOutput' in svc and 'VoiceOutputPreferences.enabled(this)' in svc
 print('Face/chat routing, input approval, privacy and lifecycle integration invariants OK (device not exercised)')

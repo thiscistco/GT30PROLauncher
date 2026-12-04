@@ -10,7 +10,7 @@ try {
   await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
   await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
   await p.waitForFunction(()=>document.querySelector('#voiceMouthGreeting').hidden);
-  const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),text:r('#voiceTranscript'),screen:r('.screen'),padding:parseFloat(getComputedStyle(box).paddingTop),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};},text);
+  const measure=async text=>p.evaluate(text=>{const box=document.querySelector('#voiceTranscript');box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}));const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {mouth:r('#voiceReviewMouth'),frame:r('#voiceReviewFrame'),text:r('#voiceTranscript'),screen:r('.screen'),inputVisible:!document.querySelector('#voiceMouthInputPreview').hidden,padding:parseFloat(getComputedStyle(box).paddingTop),line:parseFloat(getComputedStyle(box).lineHeight),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};},text);
   const initial=await measure(''),command=await measure('yo '+ 'perintah '.repeat(40)),small=await measure('ketik abc'),half=await measure('ketik '+ 'a'.repeat(75)),full=await measure('ketik '+ 'a'.repeat(250)),reset=await measure('');
   near(command.mouth.width,initial.mouth.width);near(command.mouth.height,initial.mouth.height);
   assert(small.mouth.width>initial.mouth.width && half.mouth.width>small.mouth.width && full.mouth.width>half.mouth.width);
@@ -18,7 +18,7 @@ try {
   near(full.mouth.width,full.frame.width);near(full.mouth.top,initial.mouth.top);
   assert(full.mouth.bottom<=full.text.bottom-full.screen.width*5/70.66972+1);
   assert(full.text.top+full.padding*full.scale>=full.mouth.bottom-1);
-  assert(full.text.bottom-(full.text.top+full.padding*full.scale)>=full.line*full.scale-2);
+  assert(full.inputVisible,'dictated input is displayed inside the mouth');
   near(reset.mouth.width,initial.mouth.width);near(reset.mouth.height,initial.mouth.height);
   await p.click('#voiceCancel');await p.close();
  }

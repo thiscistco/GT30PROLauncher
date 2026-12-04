@@ -2,7 +2,7 @@
 
 Panel teks adalah kepala; tombol silang merah dan centang hijau tetap mata dan
 bingkai switch di bawahnya adalah mulut. Ketuk panel untuk mengetik atau
-menyunting dalam switch hitam. Pengenalan dan salam dihentikan saat penyuntingan;
+menyunting dalam switch hitam. Teks dikte tampil di switch hitam yang sama; ketuk panel untuk mengeditnya. Pengenalan dan salam dihentikan saat penyuntingan;
 hasil pengenalan parsial yang terlihat menjadi teks yang bisa diperiksa. Input
 dibatasi 1.500 karakter, dapat digulir dan tidak menjalankan tindakan hingga
 centang. Jika kolom asal berubah/hilang atau tidak aman (misalnya kata sandi),
@@ -26,10 +26,10 @@ ini.
 Mulut memanjang sesuai teks dikte, input, dan jawaban chat, dibatasi selebar
 bingkai mata serta 5 mm model dari dasar panel teks. Pada layar kecil atau saat
 keyboard terbuka, tinggi dan ruang baca mengikuti viewport; ukuran fisik bukan
-jaminan. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
+jaminan. Teks masukan dan kursor memakai warna hijau mata, sedangkan jawaban dan salam memakai merah mata sesuai tema. Warna identik dengan mata dapat berkontras rendah pada latar hitam. Padding teks dan kursor editor adalah 1 mm model di setiap sisi dari
 tepi switch hitam, dengan ukuran dan gaya huruf mengikuti teks jawaban. Teks
 yang diketik diratakan kiri-kanan (justify); baris terakhir paragraf tetap rata
-awal. Perataan ini tidak mengubah teks jawaban. Bila teks melebihi ruang, area input dapat digulir. Bidang di antara bingkai luar dan bingkai dalam adalah bibir, sedangkan bagian dalam bingkai hitam adalah lubang mulut; saat idle kembali ke bentuk sebelum v0.1.373, dan ketika mulut terbuka daerah hitam membesar ke bawah;
+awal. Perataan ini tidak mengubah isi maupun perataan teks jawaban. Editor Android dan bingkai hitam memakai geometri gambar yang sama dan teks dipotong pada sudut bingkai; penyelarasan keyboard dan ukuran font sistem perlu diuji pada perangkat nyata. Bila teks melebihi ruang, area input dapat digulir. Bidang di antara bingkai luar dan bingkai dalam adalah bibir, sedangkan bagian dalam bingkai hitam adalah lubang mulut; saat idle kembali ke bentuk sebelum v0.1.373, dan ketika mulut terbuka daerah hitam membesar ke bawah;
 bingkai luar mengikuti bentuknya sebagai satu grup, berjarak 2,5 mm model dari
 bingkai dalam pada setiap sisi (bila ruang tidak cukup, jarak dibatasi agar tetap
 di panel). Keduanya berjangkar di atas

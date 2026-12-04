@@ -10,8 +10,12 @@
         <item name="android:windowActivityTransitions">true</item>
     </style>
     <style name="VoiceMouthEditorTheme" parent="AppTheme">
-        <item name="android:colorAccent">#FFFFFFFF</item>
-        <item name="android:colorControlActivated">#FFFFFFFF</item>
+        <item name="android:colorAccent">#FF355D40</item>
+        <item name="android:colorControlActivated">#FF355D40</item>
+    </style>
+    <style name="VoiceMouthEditorDarkTheme" parent="VoiceMouthEditorTheme">
+        <item name="android:colorAccent">#FF64956D</item>
+        <item name="android:colorControlActivated">#FF64956D</item>
     </style>
     <style name="VoiceOverlayTheme" parent="AppTheme">
         <item name="android:windowIsTranslucent">true</item>

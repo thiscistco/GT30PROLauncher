@@ -16,7 +16,7 @@
   function motionAllowed(){return !!(window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && box.animate);}
   function cancel(a){if(a)a.cancel();}
   var mouthMetrics=null, editing=false, editor=document.getElementById('voiceMouthEditor');
-  var inner=mouth.querySelector('.voice-mouth-inner'), greeting=document.getElementById('voiceMouthGreeting');
+  var inner=mouth.querySelector('.voice-mouth-inner'), greeting=document.getElementById('voiceMouthGreeting'), inputPreview=document.getElementById('voiceMouthInputPreview');
   var outputSetting=document.getElementById('settingsVoiceOutput'),outputKey='gt30-voice-output', speaking=false,greetingShown=false,replyMode=false,utterance=null,speechTimer=null,poseTimer=null,greetingTimer=null,speechGeneration=0;
   var speechPose=null,simulation=false,simPose=null,simTimer=null,simAnimation=null;
   // Stylized letter groups, mirrored in VoiceMouthPose; spelling is not phonetic alignment.
@@ -136,10 +136,13 @@
   }
   function resizeText(){
     if(mouthMetrics){
-      var m=mouthMetrics, p=editing?.35+.65*Math.min(1,Array.from(box.value).length/160):(typingText()?Math.min(1,Array.from(box.value.trim()).length/160):0); if(greetingShown)p=Math.max(p,.35);
+      var inputInMouth=!editing && !replyMode && !speaking && !simulation && !greetingShown && !!box.value.trim() && typingText();
+      var m=mouthMetrics, p=(editing || inputInMouth)?.35+.65*Math.min(1,Array.from(box.value).length/160):(typingText()?Math.min(1,Array.from(box.value.trim()).length/160):0); if(greetingShown)p=Math.max(p,.35);
+      inputPreview.hidden=!inputInMouth;inputPreview.textContent=inputInMouth?box.value:'';
+      box.dataset.content=replyMode && !editing?'reply':'input';box.classList.toggle('is-input-preview',inputInMouth);mouth.classList.toggle('is-input-preview',inputInMouth);
       mouth.classList.toggle('has-typing',!!box.value.trim() && (editing || typingText()));
       var line=parseFloat(getComputedStyle(box).lineHeight)||26;
-      var available=Math.max(0,editing?m.bottom-2*m.margin-m.top:Math.min(m.bottom-2*m.margin-m.top,m.bottom-8-line-m.top));
+      var available=Math.max(0,(editing || inputInMouth)?m.bottom-2*m.margin-m.top:Math.min(m.bottom-2*m.margin-m.top,m.bottom-8-line-m.top));
       var initial=Math.min(m.height,available),width=m.width+(Math.max(m.width,m.maxWidth)-m.width)*p;
       var height=initial+(available-initial)*p;
       var gap=Math.max(0,Math.min(screen.clientWidth*2.5/70.66972,Math.min(width,height)/2));
@@ -294,7 +297,7 @@
   outside.addEventListener('pointerup',function(e){if(!outsideGesture || e.pointerId!==outsideGesture.id)return;var g=outsideGesture;outsideGesture=null;if(!g.moved && active && !insideVoicePanel(e.clientX,e.clientY))close(true,'Panel suara dibatalkan; tidak ada perintah dijalankan.');});
   function stopRecognition(){session++;userSpeaking=false;listening=false;partialText='';var r=recognition;recognition=null;if(r){try{r.abort();}catch(e){}}}
   function close(restore,message){
-    if(!active)return;var previous=control;active=false;pointers.clear();userSpeaking=false;idleAllowed=false;cancelIdleCycle();stopExpressionMotion();outsideGesture=null;outside.hidden=true;panel.classList.remove('text-surface-open');stopRecognition();stopSpeech();stopSimulation();clearGreeting();replyMode=false;box.readOnly=false;editing=false;setExpression('neutral');editor.hidden=true;editor.value='';mouth.classList.remove('is-editing');box.classList.remove('is-editing');box.value='';box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
+    if(!active)return;var previous=control;active=false;pointers.clear();userSpeaking=false;idleAllowed=false;cancelIdleCycle();stopExpressionMotion();outsideGesture=null;outside.hidden=true;panel.classList.remove('text-surface-open');stopRecognition();stopSpeech();stopSimulation();clearGreeting();replyMode=false;box.readOnly=false;editing=false;setExpression('neutral');editor.hidden=true;editor.value='';mouth.classList.remove('is-editing');box.classList.remove('is-editing');box.value='';inputPreview.hidden=true;inputPreview.textContent='';box.classList.remove('is-input-preview');mouth.classList.remove('is-input-preview');box.setAttribute('aria-hidden','true');box.style.pointerEvents='none';panel.setAttribute('aria-hidden','true');panel.inert=true;
     animatePanel(false,restore);
     if(previous){previous.setAttribute('aria-expanded','false');if(restore && !previous.hidden)previous.focus();}
     status.textContent=message || 'Simulasi suara selesai; tidak ada perintah yang dijalankan.';control=null;target=null;targetInvalid=false;

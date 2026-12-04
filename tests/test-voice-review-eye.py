@@ -14,7 +14,9 @@ assert controller.count('setImageResource(R.drawable.ic_voice_review_eye)')==2
 assert 'no.setContentDescription("Batalkan dan selesaikan suara")' in controller
 assert 'yes.setContentDescription("Setujui dan selesaikan suara")' in controller
 assert 'else stop(a)' in controller and 'else approve(a)' in controller and 'finishOutput(a)' in controller
-assert '0xFF803C40' in controller and '0xFF355D40' in controller and '0xFFA85E62' in controller and '0xFF64956D' in controller
+colors=(r/'app/src/main/java/com/gt30pro/launcher/VoiceFaceColors.java').read_text()
+assert all(c in colors for c in ('0xFF803C40','0xFF355D40','0xFFA85E62','0xFF64956D'))
+assert 'VoiceFaceColors.input' in controller and 'VoiceFaceColors.reply' in controller
 preview=(r/'preview/index.html').read_text()
 assert 'assets/voice-review-eye.svg' in preview and 'aria-label="Batalkan dan selesaikan suara"' in preview and 'aria-label="Setujui dan selesaikan suara"' in preview
 print('Matching centered eye artwork, distinct action colors, labels and original actions OK')

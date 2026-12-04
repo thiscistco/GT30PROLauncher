@@ -49,6 +49,7 @@ final class VoiceController {
     private static final WeakHashMap<View,WeakReference<ImageButton>> reviewPanels=new WeakHashMap<>();
     private static final WeakHashMap<View,WeakReference<TextView>> reviewTexts=new WeakHashMap<>();
     private static final WeakHashMap<TextView,WeakReference<EditText>> mouthEditors=new WeakHashMap<>();
+    private static final WeakHashMap<TextView,WeakReference<TextView>> mouthPreviews=new WeakHashMap<>();
     private static WeakReference<EditText> manualEditor=new WeakReference<>(null);
     private static WeakReference<TextView> manualSurface=new WeakReference<>(null);
     private static boolean manualEditing,manualChatEditing;
@@ -64,7 +65,7 @@ final class VoiceController {
     private static WeakReference<EditText> reviewTextTarget=new WeakReference<>(null);
     private static boolean reviewHadTextTarget;
     private static String transcript="";
-    private static boolean mouthTyping,discardingInput;
+    private static boolean mouthTyping,discardingInput,transcriptReply;
     private static WeakReference<BottomSwipeActivity> outputOwner=new WeakReference<>(null);
     private static String outputText;
     private static Runnable outputDismiss;
@@ -301,7 +302,30 @@ final class VoiceController {
         TextView text=root.findViewWithTag("voice_floating_transcript");
         if(text!=null) {
             text.setTextSize(18*voiceScale(a)); text.setMinHeight(size);
+            WeakReference<EditText> er=mouthEditors.get(text);EditText editor=er==null?null:er.get();if(editor!=null)editor.setTextSize(18*voiceScale(a));
+            WeakReference<TextView> pr=mouthPreviews.get(text);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setTextSize(18*voiceScale(a));
         }
+    }
+    private static void clipMouthText(View view){
+        view.setOutlineProvider(new android.view.ViewOutlineProvider(){
+            @Override public void getOutline(View v,android.graphics.Outline outline){
+                float radius=Math.min(12f*v.getResources().getDisplayMetrics().density,v.getHeight()/2f);
+                outline.setRoundRect(0,0,v.getWidth(),v.getHeight(),radius);
+            }
+        });view.setClipToOutline(true);
+    }
+    private static void applyMouthInputColor(EditText editor,boolean dark){
+        int color=VoiceFaceColors.input(dark);editor.setTextColor(color);
+        if(android.os.Build.VERSION.SDK_INT>=29){android.graphics.drawable.GradientDrawable cursor=new android.graphics.drawable.GradientDrawable();
+            cursor.setColor(color);cursor.setSize(Math.max(1,Math.round(editor.getResources().getDisplayMetrics().density*2)),1);editor.setTextCursorDrawable(cursor);}
+    }
+    private static void applyTranscriptColor(TextView text){
+        boolean hidden=manualEditing && manualSurface.get()==text;
+        View panel=panelForText(text);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
+        boolean preview=track!=null && track.hasInputPreview();
+        boolean answer=(outputOwner.get()!=null && outputOwner.get()==active.get() || transcriptReply) && text.getContext()==active.get();
+        boolean dark=new AppUi(text.getContext(),true).dark;
+        text.setTextColor(hidden || preview?android.graphics.Color.TRANSPARENT:(answer?VoiceFaceColors.reply(dark):VoiceFaceColors.input(dark)));
     }
     /** Refresh the shared voice palette when the system or launcher theme changes. */
     static void refreshFloatingPalette(BottomSwipeActivity activity) {
@@ -315,10 +339,12 @@ final class VoiceController {
             panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             VoiceReviewTrackView track=reviewTrack(panel);if(track!=null)track.refreshTheme();
             ImageButton yes=panel.findViewWithTag("voice_review_yes"),no=panel.findViewWithTag("voice_review_no");
-            if(yes!=null) {yes.setColorFilter(ui.dark?0xFF64956D:0xFF355D40);VoiceButtonStyle.apply(yes,ui);}
-            if(no!=null) {no.setColorFilter(ui.dark?0xFFA85E62:0xFF803C40);VoiceButtonStyle.apply(no,ui);}
+            if(yes!=null) {yes.setColorFilter(VoiceFaceColors.input(ui.dark));VoiceButtonStyle.apply(yes,ui);}
+            if(no!=null) {no.setColorFilter(VoiceFaceColors.reply(ui.dark));VoiceButtonStyle.apply(no,ui);}
         }
-        if(text!=null) {text.setTextColor(manualEditing && manualSurface.get()==text?android.graphics.Color.TRANSPARENT:ui.ink);text.setBackground(joinedSurface(activity,false,false,size/2f));}
+        if(text!=null) {applyTranscriptColor(text);text.setBackground(joinedSurface(activity,false,false,size/2f));
+            WeakReference<EditText> er=mouthEditors.get(text);EditText editor=er==null?null:er.get();if(editor!=null)applyMouthInputColor(editor,ui.dark);
+            WeakReference<TextView> pr=mouthPreviews.get(text);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setTextColor(VoiceFaceColors.input(ui.dark));}
     }
     static void setButtonColor(ImageButton b,int color) { buttons.put(b,color); updateButton(b,color); }
     static void refreshButtons() {
@@ -529,11 +555,11 @@ final class VoiceController {
         LinearLayout panel=new LinearLayout(a); panel.setTag("voice_review_panel"); panel.setOrientation(LinearLayout.HORIZONTAL);panel.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);panel.setClipChildren(false);panel.setClipToPadding(false); panel.setGravity(android.view.Gravity.CENTER);
         panel.setPadding(pad,pad,pad,pad); panel.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        VoiceReviewEyeButton no=new VoiceReviewEyeButton(a); no.setTag("voice_review_no"); no.setImageResource(R.drawable.ic_voice_review_eye); no.setColorFilter(ui.dark?0xFFA85E62:0xFF803C40);
+        VoiceReviewEyeButton no=new VoiceReviewEyeButton(a); no.setTag("voice_review_no"); no.setImageResource(R.drawable.ic_voice_review_eye); no.setColorFilter(VoiceFaceColors.reply(ui.dark));
         no.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(no,ui);
         no.setContentDescription("Batalkan dan selesaikan suara"); no.setTooltipText("Batalkan suara"); no.setOnClickListener(v -> {if(outputOwner.get()==a)finishOutput(a);else stop(a);});
         panel.addView(no,new LinearLayout.LayoutParams(size,size));
-        VoiceReviewEyeButton yes=new VoiceReviewEyeButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(R.drawable.ic_voice_review_eye); yes.setColorFilter(ui.dark?0xFF64956D:0xFF355D40);
+        VoiceReviewEyeButton yes=new VoiceReviewEyeButton(a); yes.setTag("voice_review_yes"); yes.setImageResource(R.drawable.ic_voice_review_eye); yes.setColorFilter(VoiceFaceColors.input(ui.dark));
         yes.setPadding(iconPadding,iconPadding,iconPadding,iconPadding); VoiceButtonStyle.apply(yes,ui);
         yes.setContentDescription("Setujui dan selesaikan suara"); yes.setTooltipText("Setujui suara"); yes.setOnClickListener(v -> {if(manualChatEditing && outputOwner.get()==a)approveChatEditor(a);else if(outputOwner.get()==a)finishOutput(a);else approve(a);});
         LinearLayout.LayoutParams last=new LinearLayout.LayoutParams(size,size); last.leftMargin=gap; panel.addView(yes,last);
@@ -659,7 +685,14 @@ final class VoiceController {
         LinearLayout panel=reviewPanel(a,initialSize,button);panel.setElevation(0);panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         VoiceReviewTrackView track=new VoiceReviewTrackView(a,panel,text);track.setVisibility(View.GONE);
         root.addView(track,new FrameLayout.LayoutParams(-1,-1));reviewTracks.put(panel,new WeakReference<>(track));
-        EditText editor=new EditText(new android.view.ContextThemeWrapper(a,R.style.VoiceMouthEditorTheme));editor.setTag("voice_mouth_editor");editor.setTextColor(android.graphics.Color.WHITE);
+        TextView mouthPreview=new TextView(a);mouthPreview.setTag("voice_mouth_input_preview");
+        mouthPreview.setTextColor(VoiceFaceColors.input(u.dark));mouthPreview.setTextSize(18*voiceScale(a));
+        mouthPreview.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
+        mouthPreview.setIncludeFontPadding(false);mouthPreview.setGravity(android.view.Gravity.TOP|android.view.Gravity.START);
+        mouthPreview.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY);mouthPreview.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
+        mouthPreview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);mouthPreview.setVisibility(View.GONE);clipMouthText(mouthPreview);
+        root.addView(mouthPreview,new FrameLayout.LayoutParams(0,0));mouthPreviews.put(text,new WeakReference<>(mouthPreview));
+        EditText editor=new EditText(new android.view.ContextThemeWrapper(a,u.dark?R.style.VoiceMouthEditorDarkTheme:R.style.VoiceMouthEditorTheme));editor.setTag("voice_mouth_editor");applyMouthInputColor(editor,u.dark);clipMouthText(editor);
         editor.setBackgroundColor(android.graphics.Color.TRANSPARENT);editor.setTextSize(18*voiceScale(a));
         editor.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         editor.setIncludeFontPadding(false);
@@ -671,7 +704,7 @@ final class VoiceController {
         editor.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
         editor.setSingleLine(false);editor.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(VoiceReviewBuffer.LIMIT)});
         editor.setContentDescription("Teks di dalam mulut suara");editor.setVisibility(View.GONE);
-        root.addView(editor,new FrameLayout.LayoutParams(1,1));mouthEditors.put(text,new WeakReference<>(editor));
+        root.addView(editor,new FrameLayout.LayoutParams(0,0));mouthEditors.put(text,new WeakReference<>(editor));
         // The panel below the current outer mouth is a discard target only during editing.
         final float[] mouthBottom={Float.POSITIVE_INFINITY};
         final float[] down={0f,0f};final boolean[] tracking={false};
@@ -765,15 +798,20 @@ final class VoiceController {
             float mouthMax=Math.abs(yx-nx)+size-2*frameInset;
             mouth=track.isEditing()?VoiceReviewFaceGeometry.expandInput(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,track.mouthProgress())
                 :VoiceReviewFaceGeometry.expand(mouth,mouthMax,layout.textTop+layout.textHeight,2*screenMargin,text.getLineHeight(),vpad,track.mouthProgress());
-            VoiceMouthGroupGeometry group=track.visualMouth(mouth,root.getWidth());
-            mouthBottom[0]=group.top+group.height;
-            FrameLayout.LayoutParams ep=(FrameLayout.LayoutParams)editor.getLayoutParams();
-            int ew=Math.max(1,Math.round(group.innerWidth())),eh=Math.max(1,Math.round(group.innerHeight()));
-            int ex=Math.round(group.innerLeft()),ey=Math.round(group.innerTop());
+            VoiceMouthPlacement actual=track.currentMouth();
+            mouthBottom[0]=actual==null?Float.POSITIVE_INFINITY:actual.top+actual.height;
             int textInset=Math.max(0,Math.round(root.getWidth()/70.66972f));
-            if(editor.getPaddingLeft()!=textInset || editor.getPaddingTop()!=textInset || editor.getPaddingRight()!=textInset || editor.getPaddingBottom()!=textInset)
-                editor.setPadding(textInset,textInset,textInset,textInset);
-            if(ep.width!=ew || ep.height!=eh || ep.leftMargin!=ex || ep.topMargin!=ey){ep.width=ew;ep.height=eh;ep.leftMargin=ex;ep.topMargin=ey;editor.setLayoutParams(ep);}
+            boolean positioned=actual!=null && actual.innerWidth()>0 && actual.innerHeight()>0 && text.getScaleY()>=.99f;
+            for(TextView field:new TextView[]{mouthPreview,editor}){
+                if(field.getPaddingLeft()!=textInset || field.getPaddingTop()!=textInset || field.getPaddingRight()!=textInset || field.getPaddingBottom()!=textInset)
+                    field.setPadding(textInset,textInset,textInset,textInset);
+                if(actual!=null){FrameLayout.LayoutParams fp=(FrameLayout.LayoutParams)field.getLayoutParams();
+                    int ew=actual.innerWidth(),eh=actual.innerHeight(),ex=actual.innerLeft(),ey=actual.innerTop();
+                    if(fp.width!=ew || fp.height!=eh || fp.leftMargin!=ex || fp.topMargin!=ey){fp.width=ew;fp.height=eh;fp.leftMargin=ex;fp.topMargin=ey;field.setLayoutParams(fp);}
+                }
+            }
+            editor.setAlpha(positioned?1f:0f);
+            mouthPreview.setVisibility(positioned && track.showsInputPreview() && Boolean.TRUE.equals(transcripts.get(text))?View.VISIBLE:View.GONE);
             top=Math.max(top,Math.round(mouth.top+mouth.height+vpad-layout.textTop));
             int bottom=vpad;
             if(text.getPaddingLeft()!=small || text.getPaddingTop()!=top || text.getPaddingRight()!=small || text.getPaddingBottom()!=bottom)text.setPadding(small,top,small,bottom);
@@ -829,7 +867,7 @@ final class VoiceController {
         WeakReference<VoiceReviewTrackView> ref=reviewTracks.get(panel);return ref==null?null:ref.get();
     }
     private static void invalidateReviewTrack(View panel) {VoiceReviewTrackView track=reviewTrack(panel);if(track!=null)track.invalidate();}
-    private static void invalidateTextTrack(TextView text) {View panel=panelForText(text);if(panel!=null)invalidateReviewTrack(panel);}
+    private static void invalidateTextTrack(TextView text) {View panel=panelForText(text);if(panel!=null){VoiceReviewTrackView track=reviewTrack(panel);if(track!=null){track.syncMouthPosition();track.invalidate();}}}
     private static float reviewStartY(View panel,ImageButton anchor) {
         View child=panel.findViewWithTag("voice_review_no");
         if(anchor==null || child==null)return 0f;
@@ -903,7 +941,7 @@ final class VoiceController {
             window.setSoftInputMode((previousSoftInputMode & ~android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)|android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);}
         clearGreeting();endMouthSpeech();editor.setText(transcript);editor.setSelection(editor.length());
         surface.setTextColor(android.graphics.Color.TRANSPARENT);track.setEditing(true);track.setMouthText(transcript);
-        editor.setVisibility(View.VISIBLE);editor.requestFocus();
+        editor.setAlpha(0f);editor.setVisibility(View.VISIBLE);track.syncMouthPosition();editor.requestFocus();
         if(!chat)try {owner.startService(new Intent(owner,VoiceService.class).setAction(VoiceService.ACTION_EDIT));}
         catch(RuntimeException ex){closeManualEditor();stop(owner);Toast.makeText(owner,"Tidak dapat menjeda mikrofon.",Toast.LENGTH_SHORT).show();return;}
         if(chat)updateReviewPanels();
@@ -925,7 +963,7 @@ final class VoiceController {
     private static void cancelInput(BottomSwipeActivity owner,EditText editor){
         if(!canDiscardInput(owner,editor))return;
         boolean chat=manualChatEditing;discardingInput=!chat;
-        closeManualEditor();transcript="";mouthTyping=false;finalVisible=false;transcriptGeneration++;
+        closeManualEditor();transcript="";mouthTyping=false;transcriptReply=false;finalVisible=false;transcriptGeneration++;
         if(chat && outputOwner.get()==owner)outputText="";
         clearGreeting();endMouthSpeech();updateTranscripts();updateReviewPanels();
         if(!chat)try {owner.startService(new Intent(owner,VoiceService.class).setAction(VoiceService.ACTION_DISCARD_INPUT));}
@@ -944,17 +982,19 @@ final class VoiceController {
         if(editor!=null){android.view.inputmethod.InputMethodManager imm=(android.view.inputmethod.InputMethodManager)editor.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             if(imm!=null)imm.hideSoftInputFromWindow(editor.getWindowToken(),0);editor.clearFocus();editor.setText("");editor.setVisibility(View.GONE);}
         android.view.Window window=manualWindow.get();manualWindow.clear();if(window!=null)window.setSoftInputMode(previousSoftInputMode);
-        if(surface!=null){surface.setTextColor(new AppUi(surface.getContext(),true).ink);View panel=panelForText(surface);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);if(track!=null)track.setEditing(false);}
+        if(surface!=null){applyTranscriptColor(surface);View panel=panelForText(surface);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);if(track!=null)track.setEditing(false);}
     }
     static void showTranscript(String value) { showTranscript(value,false); }
-    static void showTranscript(String value,boolean typing) {
+    static void showTranscript(String value,boolean typing) { updateTranscript(value,typing,false); }
+    static void showReplyTranscript(String value) { updateTranscript(value,false,true); }
+    private static void updateTranscript(String value,boolean typing,boolean reply) {
         BottomSwipeActivity a=active.get();
         if(a==null || !foregroundUnlocked(a) || manualEditing || discardingInput) return;
-        mouthTyping=typing;if(value!=null && !value.trim().isEmpty())clearGreeting();
+        mouthTyping=typing;transcriptReply=reply;if(value!=null && !value.trim().isEmpty())clearGreeting();
         transcript=value==null ? "" : value.trim(); if(transcript.length()>VoiceReviewBuffer.LIMIT) transcript=transcript.substring(0,VoiceReviewBuffer.LIMIT)+"…";
         updateTranscripts();
     }
-    static void clearTranscript() { closeManualEditor();discardingInput=false;transcriptGeneration++; finalVisible=false; transcript=""; mouthTyping=false; updateTranscripts(); }
+    static void clearTranscript() { closeManualEditor();discardingInput=false;transcriptGeneration++; finalVisible=false; transcript=""; mouthTyping=false;transcriptReply=false; updateTranscripts(); }
     static void showFinalTranscript() {
         BottomSwipeActivity a=active.get();
         if(transcript.isEmpty() || a==null || !foregroundUnlocked(a)) { clearTranscript(); return; }
@@ -968,11 +1008,14 @@ final class VoiceController {
             boolean show=owner!=null && t.getContext()==owner && (VoiceService.mode!=VoiceCommands.OFF || finalVisible || output);
             t.setText(output?outputText:transcript);
             View panel=panelForText(t);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
+            boolean inputInMouth=show && !output && mouthTyping && !transcript.isEmpty() && !(manualEditing && manualSurface.get()==t);
+            WeakReference<TextView> pr=mouthPreviews.get(t);TextView preview=pr==null?null:pr.get();if(preview!=null)preview.setText(inputInMouth?transcript:"");
             if(track!=null){
+                track.setInputPreview(inputInMouth);
                 track.setExpression(show && output?VoiceExpression.fromReply(outputText):VoiceExpression.Kind.NEUTRAL);
                 track.setMouthText(show && (mouthTyping || (output && outputGrowth))?(output?outputText:transcript):"");
             }
-            animateSharedTranscript(t,show);
+            applyTranscriptColor(t);animateSharedTranscript(t,show);invalidateTextTrack(t);
         }
     }
     /** Panel rises from its bottom after the row opens; it closes before the row. */
@@ -999,7 +1042,7 @@ final class VoiceController {
         text.setPivotY(text.getHeight());
         boolean animate=android.animation.ValueAnimator.areAnimatorsEnabled() && text.isAttachedToWindow();
         moveReviewWithText(text,true,animate);
-        if(!animate){text.setScaleY(1f);return;}
+        if(!animate){text.setScaleY(1f);invalidateTextTrack(text);return;}
         text.animate().cancel();text.animate().scaleY(1f).setUpdateListener(animation -> invalidateTextTrack(text)).setStartDelay(0).setDuration(320)
             .setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f)).start();
     }

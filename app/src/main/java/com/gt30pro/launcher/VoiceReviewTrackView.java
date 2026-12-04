@@ -14,7 +14,7 @@ final class VoiceReviewTrackView extends View {
     private final View no,yes;
     private final TextView text;
     private boolean dark;
-    private boolean idleEnabled,hasTyping,editing,touchActive,userSpeaking;
+    private boolean idleEnabled,hasTyping,editing,inputPreview,touchActive,userSpeaking;
     private String spoken,greeting;
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
     void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
@@ -66,8 +66,12 @@ final class VoiceReviewTrackView extends View {
     private float mouthProgress;
     private android.animation.ValueAnimator mouthAnimator;
     void setMouthChanged(Runnable callback){mouthChanged=callback;}
-    float mouthProgress(){return editing?.35f+.65f*mouthProgress:Math.max(mouthProgress,greeting!=null?.35f:0f);}
+    float mouthProgress(){return (editing || inputPreview)?.35f+.65f*mouthProgress:Math.max(mouthProgress,greeting!=null?.35f:0f);}
     boolean isEditing(){return editing;}
+    void setInputPreview(boolean value){if(inputPreview==value)return;inputPreview=value;scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
+    boolean hasInputPreview(){return inputPreview && !editing;}
+    boolean showsInputPreview(){return inputPreview && !editing && idleAnimator==null && greeting==null && spoken==null;}
+    void syncMouthPosition(){if(mouthChanged!=null)mouthChanged.run();}
     void setEditing(boolean value){editing=value;updateEyes();scheduleIdle();if(mouthChanged!=null)mouthChanged.run();invalidate();}
     void setMouthText(String value) {
         boolean typing=value!=null && !value.isEmpty();if(hasTyping!=typing){hasTyping=typing;scheduleIdle();}
@@ -103,6 +107,21 @@ final class VoiceReviewTrackView extends View {
         if(spoken!=null)return VoiceMouthGroupGeometry.calculate(face,viewportWidth,false,pose);
         return VoiceMouthGroupGeometry.idle(face,viewportWidth);
     }
+    /** One source of truth for both the painted black frame and its native text views. */
+    VoiceMouthPlacement currentMouth(){
+        if(panel.getVisibility()!=View.VISIBLE || no.getWidth()<=0 || yes.getWidth()<=0 || text.getVisibility()!=View.VISIBLE || text.getScaleY()<=0f)return null;
+        float density=getResources().getDisplayMetrics().density;
+        float bottom=text.getTop()+text.getHeight();
+        float lift=Math.min(0f,text.getTop()+(bottom-panel.getTop()-panel.getHeight())-panel.getTop());
+        float nx=panel.getLeft()+no.getLeft()+no.getWidth()/2f, yx=panel.getLeft()+yes.getLeft()+yes.getWidth()/2f;
+        float margin=Math.round(getWidth()*(2.5f/70.66972f));
+        float inset=Math.min(3*density,no.getWidth()*.08f);
+        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(nx,yx,panel.getTop()+lift+panel.getHeight(),no.getWidth(),margin,panel.getPaddingBottom(),inset);
+        float maxWidth=Math.abs(yx-nx)+no.getWidth()-2*inset;
+        face=(editing || inputPreview) ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
+            : VoiceReviewFaceGeometry.expand(face,maxWidth,bottom,2*margin,text.getLineHeight(),8*density,mouthProgress());
+        return new VoiceMouthPlacement(visualMouth(face,getWidth()),bottom,text.getScaleY());
+    }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if(panel.getVisibility()!=View.VISIBLE || no.getWidth()<=0 || yes.getWidth()<=0)return;
@@ -114,29 +133,15 @@ final class VoiceReviewTrackView extends View {
         float density=getResources().getDisplayMetrics().density;
         VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density);
         VoiceToggleDrawable.drawTrack(canvas,new RectF(r.left,r.top,r.right,r.bottom),density,dark,null);
-        if(text.getVisibility()!=View.VISIBLE || text.getScaleY()<=0f)return;
-        // The mouth is attached to the text/head, not the eye switch. It is
-        // transformed with the text reveal and does not intercept input.
-        float bottom=text.getTop()+text.getHeight();
-        float lift=Math.min(0f,text.getTop()+(bottom-panel.getTop()-panel.getHeight())-panel.getTop());
-        float finalNoX=panel.getLeft()+no.getLeft()+no.getWidth()/2f;
-        float finalYesX=panel.getLeft()+yes.getLeft()+yes.getWidth()/2f;
-        float margin=Math.round(getWidth()*(2.5f/70.66972f));
-        float inset=Math.min(3*density,no.getWidth()*.08f);
-        VoiceReviewFaceGeometry face=VoiceReviewFaceGeometry.calculate(finalNoX,finalYesX,panel.getTop()+lift+panel.getHeight(),no.getWidth(),margin,panel.getPaddingBottom(),inset);
-        float maxWidth=Math.abs(finalYesX-finalNoX)+no.getWidth()-2*inset;
-        face=editing ? VoiceReviewFaceGeometry.expandInput(face,maxWidth,bottom,2*margin,mouthProgress())
-            : VoiceReviewFaceGeometry.expand(face,maxWidth,bottom,2*margin,text.getLineHeight(),8*density,mouthProgress());
-        VoiceMouthGroupGeometry group=visualMouth(face,getWidth());
-        float scale=Math.max(0f,Math.min(1f,text.getScaleY()));
-        float x=group.left,y=bottom+(group.top-bottom)*scale,w=group.width,h=group.height*scale;
-        float lipInset=group.inset, verticalInset=group.inset*scale;
-        if(w<=0f || h<=0f)return;
+        VoiceMouthPlacement placement=currentMouth();
+        if(placement==null || placement.width<=0f || placement.height<=0f)return;
+        float x=placement.left,y=placement.top,w=placement.width,h=placement.height;
+        float lipInset=placement.insetX,verticalInset=placement.insetY;
         RectF outer=new RectF(x,y,x+w,y+h);
         float iw=Math.max(0,w-2*lipInset),ih=Math.max(0,h-2*verticalInset);
         RectF inner=new RectF(x+lipInset,y+verticalInset,x+w-lipInset,y+h-verticalInset);
         // A single group: both switch frames share a shape and grow downwards.
-        if(editing){
+        if(editing || showsInputPreview()){
             float radius=Math.min(12*density,ih/2f);
             VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
@@ -153,7 +158,7 @@ final class VoiceReviewTrackView extends View {
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000);
         }
         if(greeting!=null && iw>1 && ih>1) {
-            Paint label=new Paint(Paint.ANTI_ALIAS_FLAG);label.setColor(0xFFFFFFFF);label.setTextAlign(Paint.Align.CENTER);
+            Paint label=new Paint(Paint.ANTI_ALIAS_FLAG);label.setColor(VoiceFaceColors.reply(dark));label.setTextAlign(Paint.Align.CENTER);
             label.setTypeface(android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD));
             label.setTextSize(Math.min(ih*.65f,12*density));float measured=label.measureText(greeting);
             if(measured>iw*.88f)label.setTextSize(label.getTextSize()*iw*.88f/measured);
