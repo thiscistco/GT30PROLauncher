@@ -353,7 +353,9 @@
   .voice-review[data-expression="confused"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-confused.svg"); -webkit-mask-image:url("assets/voice-eye-confused.svg"); }
   .voice-review[data-expression="wonder"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-wonder.svg"); -webkit-mask-image:url("assets/voice-eye-wonder.svg"); }
   .voice-review[data-expression="fear"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-fear.svg"); -webkit-mask-image:url("assets/voice-eye-fear.svg"); }
-  .voice-review[data-expression="angry"] #voiceApprove .voice-review-save { scale:-1 1; }
+  .voice-review[data-expression="laugh"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-laugh.svg"); -webkit-mask-image:url("assets/voice-eye-laugh.svg"); }
+  .voice-review[data-expression="guilt"] :is(.voice-review-save,.voice-review-cancel) { mask-image:url("assets/voice-eye-guilt.svg"); -webkit-mask-image:url("assets/voice-eye-guilt.svg"); }
+  .voice-review:is([data-expression="angry"],[data-expression="laugh"]) #voiceApprove .voice-review-save { scale:-1 1; }
   @media (prefers-reduced-motion: no-preference) {
     .voice-review.text-surface-open:not(.yawn-eyes) :is(.voice-review-save,.voice-review-cancel) { animation:voice-eye-blink 4.24s linear infinite; }
     @keyframes voice-eye-blink { 0%,94.34%,100% { transform:scaleY(1); } 97.17% { transform:scaleY(.12); } }
@@ -1273,6 +1275,7 @@
   /* Both switch surfaces are the curved mouth; no overlay inside the black lip. */
   .screen .voice-review-mouth[data-curve="smile"], .screen .voice-review-mouth[data-curve="smile"] .voice-mouth-inner {clip-path:url(#voice-mouth-smile);}
   .screen .voice-review-mouth[data-curve="frown"], .screen .voice-review-mouth[data-curve="frown"] .voice-mouth-inner {clip-path:url(#voice-mouth-frown);}
+  .screen .voice-review-mouth[data-curve="zigzag"], .screen .voice-review-mouth[data-curve="zigzag"] .voice-mouth-inner {clip-path:url(#voice-mouth-zigzag);}
   .screen .voice-review-mouth.is-idle-yawning, .screen .voice-review-mouth.is-idle-yawning .voice-mouth-inner {clip-path:none !important;}
   .screen .voice-mouth-greeting { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:white;font:700 11px/1 Nunito,sans-serif;white-space:nowrap;overflow:hidden; }
   .screen .voice-mouth-greeting[hidden] { display:none; }
@@ -1469,7 +1472,7 @@
             <button type="button" data-mouth-pose="shape-a">A</button><button type="button" data-mouth-pose="shape-o">O</button><button type="button" data-mouth-pose="shape-e">E</button><button type="button" data-mouth-pose="shape-l">L/N</button><button type="button" data-mouth-pose="shape-w">W/R</button><button type="button" data-mouth-pose="shape-t">T/S</button><button type="button" data-mouth-pose="shape-u">U/Q</button><button type="button" data-mouth-pose="shape-m">M/B/P</button><button type="button" data-mouth-pose="shape-f">F/V</button>
           </div>
           <div class="mouth-sim-buttons" role="group" aria-label="Simulasi ekspresi">
-            <button type="button" data-face-expression="neutral">Netral</button><button type="button" data-face-expression="happy">Senang</button><button type="button" data-face-expression="sad">Sedih</button><button type="button" data-face-expression="surprised">Terkejut</button><button type="button" data-face-expression="love">Sayang</button><button type="button" data-face-expression="angry">Kesal</button><button type="button" data-face-expression="confused">Bingung</button><button type="button" data-face-expression="wonder">Heran</button><button type="button" data-face-expression="fear">Takut</button>
+            <button type="button" data-face-expression="neutral">Netral</button><button type="button" data-face-expression="happy">Senang</button><button type="button" data-face-expression="laugh">Tertawa bahagia</button><button type="button" data-face-expression="sad">Sedih</button><button type="button" data-face-expression="guilt">Merasa bersalah</button><button type="button" data-face-expression="surprised">Terkejut</button><button type="button" data-face-expression="love">Sayang</button><button type="button" data-face-expression="angry">Kesal</button><button type="button" data-face-expression="confused">Bingung</button><button type="button" data-face-expression="wonder">Heran</button><button type="button" data-face-expression="fear">Takut</button>
           </div><div class="mouth-sim-buttons"><label for="faceReplyExample">Contoh teks jawaban:</label><input id="faceReplyExample" maxlength="500" placeholder="Contoh: Saya senang membantu"><button type="button" id="simulateExpressionReply">Coba teks</button></div><p id="mouthSimulationStatus" role="status">Pilih gerakan atau ekspresi untuk melihatnya.</p>
         </details>
         <div class="phone-viewport" tabindex="0" aria-label="Area ponsel; geser mendatar jika tidak muat">
@@ -1492,6 +1495,7 @@
               <div id="voiceReviewFace" class="voice-review-face" hidden>
                 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
                   <clipPath id="voice-mouth-smile" clipPathUnits="objectBoundingBox"><path d="M0 .25 C.04 .08 .08 0 .14 0 C.37 .18 .63 .18 .86 0 C.92 0 .96 .08 1 .25 C1 .58 .96 .70 .90 .75 C.65 1 .35 1 .10 .75 C.04 .70 0 .58 0 .25 Z"/></clipPath>
+                  <clipPath id="voice-mouth-zigzag" clipPathUnits="objectBoundingBox"><path d="M0 .30 L.125 .10 .25 .18 .375 .05 .5 .18 .625 .05 .75 .18 .875 .10 1 .30 L1 .70 .875 .90 .75 .82 .625 .95 .5 .82 .375 .95 .25 .82 .125 .90 0 .70 Z"/></clipPath>
                   <clipPath id="voice-mouth-frown" clipPathUnits="objectBoundingBox"><path d="M0 .75 C.04 .92 .08 1 .14 1 C.37 .82 .63 .82 .86 1 C.92 1 .96 .92 1 .75 C1 .42 .96 .30 .90 .25 C.65 0 .35 0 .10 .25 C.04 .30 0 .42 0 .75 Z"/></clipPath>
                 </defs></svg>
                 <div id="voiceReviewMouth" class="voice-review-mouth"><div class="voice-mouth-inner"><span id="voiceMouthGreeting" class="voice-mouth-greeting" aria-hidden="true" hidden>pripun ndoro</span><textarea id="voiceMouthEditor" class="voice-mouth-editor" aria-label="Teks di dalam mulut suara" aria-description="Ketuk area di bawah mulut atau tekan Escape untuk membatalkan input." maxlength="1500" hidden></textarea></div></div>

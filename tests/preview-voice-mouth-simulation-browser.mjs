@@ -53,7 +53,7 @@ try{
   await p.click('[data-face-expression="neutral"]');
   await p.evaluate(()=>document.querySelector('#voiceReviewMouth').getAnimations().filter(a=>a.constructor.name==='CSSTransition').forEach(a=>a.finish()));
   const idle=await p.$eval('#voiceReviewMouth',e=>{let r=e.getBoundingClientRect();return [r.width,r.height]});near(idle[0],shapes.m.width);near(idle[1],shapes.m.height);
-  for(const expression of ['happy','sad','surprised','love','angry','confused','wonder','fear','neutral']){
+  for(const expression of ['happy','laugh','sad','guilt','surprised','love','angry','confused','wonder','fear','neutral']){
    await p.click(`[data-face-expression="${expression}"]`);
    const state=await p.evaluate(()=>({face:document.querySelector('#voiceReview').dataset.expression,mouth:document.querySelector('#voiceReviewMouth').dataset.expression,mask:getComputedStyle(document.querySelector('#voiceCancel span')).maskImage,curve:getComputedStyle(document.querySelector('#voiceReviewMouth')).clipPath,innerCurve:getComputedStyle(document.querySelector('.voice-mouth-inner')).clipPath,mark:getComputedStyle(document.querySelector('.voice-mouth-inner'),'::after').content,buttons:[...document.querySelectorAll('#voiceReview button')].map(e=>e.getAttribute('aria-label')),scales:[...document.querySelectorAll('#voiceReview button span')].map(e=>getComputedStyle(e).scale)}));
    assert.equal(state.face,expression);assert.equal(state.mouth,expression);
@@ -62,13 +62,13 @@ try{
     if(reduced)assert.deepEqual(motions,[[],[]]);else for(const animations of motions)assert(animations.some(a=>a.duration===1200 && a.frames===5),'expression moves both eyes');
    }
    if(expression!=='neutral')assert(state.mask.includes('voice-eye-'+expression));
-   const expectedCurve=expression==='happy'||expression==='love'?'smile':['sad','angry','confused','fear'].includes(expression)?'frown':null;
+   const expectedCurve=['happy','love','laugh'].includes(expression)?'smile':expression==='confused'?'zigzag':['sad','angry','fear','guilt'].includes(expression)?'frown':null;
    if(expectedCurve){assert(state.curve.includes('voice-mouth-'+expectedCurve));assert(state.innerCurve.includes('voice-mouth-'+expectedCurve));}else assert.equal(state.curve,'none');
    assert(['none','normal'].includes(state.mark),'no mark inside lips');
    assert.deepEqual(state.buttons,['Batalkan dan selesaikan suara','Setujui dan selesaikan suara']);
-   assert.equal(state.scales[0],'none');if(expression==='angry')assert.equal(state.scales[1],'-1 1');else assert.equal(state.scales[1],'none');
+   assert.equal(state.scales[0],'none');if(['angry','laugh'].includes(expression))assert.equal(state.scales[1],'-1 1');else assert.equal(state.scales[1],'none');
   }
-  for(const [text,expected] of [['Saya senang membantu','happy'],['Turut berduka cita','sad'],['Wah kaget!','surprised'],['Kasih sayang','love'],['Saya kesal','angry'],['Saya bingung','confused'],['Saya heran','wonder'],['Saya takut','fear'],['Tidak takut','neutral'],['Bingung dan takut','neutral'],['Tidak senang','neutral'],['Sedih dan senang','neutral'],['Keselamatan jalan','neutral']]){
+  for(const [text,expected] of [['Saya senang membantu','happy'],['Saya tertawa bahagia','laugh'],['Haha lucu','laugh'],['Saya merasa bersalah','guilt'],['Saya menyesal','guilt'],['Tidak tertawa','neutral'],['Menyesal dan tertawa','neutral'],['Menyesal dan senang','neutral'],['Tertawa bahagia tetapi sedih','neutral'],['Tidak merasa bersalah','neutral'],['Turut berduka cita','sad'],['Wah kaget!','surprised'],['Kasih sayang','love'],['Saya kesal','angry'],['Saya bingung','confused'],['Saya heran','wonder'],['Saya takut','fear'],['Tidak takut','neutral'],['Bingung dan takut','neutral'],['Tidak senang','neutral'],['Sedih dan senang','neutral'],['Keselamatan jalan','neutral']]){
    await p.$eval('#faceReplyExample',(e,value)=>{e.value=value},text);await p.click('#simulateExpressionReply');
    assert.equal(await p.$eval('#voiceReview',e=>e.dataset.expression),expected,text);
    assert.equal(await p.$eval('#voiceTranscript',e=>e.value),text,'example text not changed');

@@ -74,10 +74,10 @@ Simulasi menggantikan panel suara yang sedang terbuka, bukan sesi model sungguha
 
 Ekspresi lengkung dibuat dari bentuk kedua bingkai mulut, tanpa garis atau
 elemen pink di dalam switch hitam; senang/sayang melengkung naik di ujung,
-sedih/kesal/bingung/takut melengkung turun di ujung. Pada ekspresi diam ukuran kedua bingkai mengikuti idle, termasuk terkejut/heran; mata membedakan ekspresinya. Bingkai hitam tetap bidang switch yang lebar dan membulat, bukan garis tipis atau elemen bebas; bingkai luar mengikuti bentuknya. Bentuk M memakai ukuran idle semula; bentuk lain merupakan penyederhanaan referensi tanpa gigi/lidah pink.
+sedih/kesal/takut/merasa bersalah melengkung turun di ujung; tertawa bahagia melengkung naik, dan bingung membentuk zigzag atas-bawah pada kedua bingkai. Pada ekspresi diam ukuran kedua bingkai mengikuti idle, termasuk terkejut/heran; mata membedakan ekspresinya. Bingkai hitam tetap bidang switch yang lebar dan membulat, bukan garis tipis atau elemen bebas; bingkai luar mengikuti bentuknya. Bentuk M memakai ukuran idle semula; bentuk lain merupakan penyederhanaan referensi tanpa gigi/lidah pink.
 
 Ekspresi mata dan mulut terinspirasi gambar referensi, bukan salinan persis:
-netral, senang, sedih, terkejut, sayang, kesal, bingung, heran dan takut. Ketiga ekspresi baru memberi gerakan mata singkat saat berubah, dihentikan saat panel ditutup atau pengurangan gerakan aktif. Warna mata merah dan hijau,
+netral, senang, tertawa bahagia, sedih, merasa bersalah, terkejut, sayang, kesal, bingung, heran dan takut. Mata bingung berupa spiral, mata tertawa menyipit, dan mata merasa bersalah bergambar air mata. Kata tertawa dan bahagia bersamaan diperlakukan sebagai tertawa; emosi lain yang bercampur tetap netral. Ketiga ekspresi baru memberi gerakan mata singkat saat berubah, dihentikan saat panel ditutup atau pengurangan gerakan aktif. Warna mata merah dan hijau,
 area sentuh, fungsi serta label tombol tetap sama. Jawaban chat/suara memakai
 pencocokan kata sederhana lokal pada teks jawaban; tanpa petunjuk, atau bila
 terdapat negasi/emosi campuran, tampil netral. Ini bukan pemahaman suasana atau

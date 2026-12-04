@@ -36,7 +36,7 @@ final class VoiceReviewEyeButton extends ImageButton {
     VoiceReviewEyeButton(Context context){super(context);}
     void setExpression(VoiceExpression.Kind expression,boolean reflectAngry){
         boolean changed=this.expression!=expression;this.expression=expression;rightEye=reflectAngry;
-        mirrorExpression=reflectAngry && expression==VoiceExpression.Kind.ANGRY;
+        mirrorExpression=reflectAngry && (expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.LAUGH);
         if(changed){cancelExpression();expressionPending=expression==VoiceExpression.Kind.CONFUSED || expression==VoiceExpression.Kind.WONDER || expression==VoiceExpression.Kind.FEAR;}
         int image;
         switch(expression){
@@ -48,6 +48,8 @@ final class VoiceReviewEyeButton extends ImageButton {
             case CONFUSED:image=R.drawable.ic_voice_eye_confused;break;
             case WONDER:image=R.drawable.ic_voice_eye_wonder;break;
             case FEAR:image=R.drawable.ic_voice_eye_fear;break;
+            case LAUGH:image=R.drawable.ic_voice_eye_laugh;break;
+            case GUILT:image=R.drawable.ic_voice_eye_guilt;break;
             default:image=R.drawable.ic_voice_review_eye;
         }
         setImageResource(image);maybeAnimateExpression();

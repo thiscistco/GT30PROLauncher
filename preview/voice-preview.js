@@ -77,6 +77,9 @@
     if(/(?:^|[^\p{L}\p{N}])(?:bingung|kebingungan|confused)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('confused');
     if(/(?:^|[^\p{L}\p{N}])(?:heran|penasaran|wonder)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('wonder');
     if(/(?:^|[^\p{L}\p{N}])(?:takut|ketakutan|khawatir|fear|afraid)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('fear');
+    if(/(?:^|[^\p{L}\p{N}])(?:tertawa|tawa|terbahak|terbahak-bahak|haha|hehe|laugh|laughing)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('laugh');
+    if(/(?:^|[^\p{L}\p{N}])(?:bersalah|menyesal|penyesalan|guilty|remorse)(?:$|[^\p{L}\p{N}])/u.test(text))matches.push('guilt');
+    if(matches.includes('laugh'))matches=matches.filter(function(item){return item!=='happy';});
     return matches.length===1?matches[0]:'neutral';
   }
   var expressionAnimations=[],pendingExpression=null;
@@ -147,10 +150,10 @@
       mouth.style.left=group.left+'px';mouth.style.width=group.width+'px';mouth.style.height=group.height+'px';
       mouth.style.setProperty('--mouth-inset',gap+'px');
       // Expression curves are suppressed while the letter pose is speaking.
-      var curved=!editing && !greetingShown && !speaking && !simPose && ['happy','love','sad','angry','confused','fear'].includes(expression);
+      var curved=!editing && !greetingShown && !speaking && !simPose && ['happy','love','sad','angry','confused','fear','laugh','guilt'].includes(expression);
       // Expression simulation uses a fixed sizing pose but still displays the curve.
       if(simulation && !speaking && !['neutral','surprised','wonder'].includes(expression) && !editing && !greetingShown)curved=true;
-      mouth.dataset.curve=curved?(['sad','angry','confused','fear'].includes(expression)?'frown':'smile'):'none';
+      mouth.dataset.curve=curved?(expression==='confused'?'zigzag':['sad','angry','fear','guilt'].includes(expression)?'frown':'smile'):'none';
       yawnPoses.forEach(function(pose,i){
         var g=pose?mouthGroup(width,height,gap,pose,false,m.center,m.start):(full?mouthGroup(width,height,gap,poseFor('m'),true,m.center,m.start):idleGroup(width,height,gap,m.center,m.start));
         mouth.style.setProperty('--voice-yawn-'+i+'-left',g.left+'px');
@@ -412,7 +415,7 @@
     if(active)close(false);
     show(fab,value,true);stopSpeech();stopSimulation();simulation=true;mouth.classList.add('is-simulating');
     setExpression(expressionForReply(value));resizeText();
-    var names={neutral:'netral',happy:'senang',sad:'sedih',surprised:'terkejut',love:'sayang',angry:'kesal',confused:'bingung',wonder:'heran',fear:'takut'};
+    var names={neutral:'netral',happy:'senang',sad:'sedih',surprised:'terkejut',love:'sayang',angry:'kesal',confused:'bingung',wonder:'heran',fear:'takut',laugh:'tertawa bahagia',guilt:'merasa bersalah'};
     simulationStatus.textContent='Ekspresi dari kata pada contoh: '+names[expression]+'. Hanya perkiraan, tanpa audio atau model AI.';
   });
   document.getElementById('simulateFaceReply').addEventListener('click',function(){if(active)close(false);show(fab,'Ini adalah contoh jawaban untuk melihat gerakan mulut. Preview tidak menjalankan model AI.');});

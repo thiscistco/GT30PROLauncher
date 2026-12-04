@@ -51,7 +51,7 @@ for name,curve in [('happy','C5,7 19,7 21,16'),('sad','C5,18 19,18 21,9')]:
     browser=ET.parse(r/('preview/assets/voice-eye-'+name+'.svg')).getroot()[0].get('d')
     assert android==browser and curve in browser
 
-for name in ('confused','wonder','fear'):
+for name in ('confused','wonder','fear','laugh','guilt'):
     android=ET.parse(r/('app/src/main/res/drawable/ic_voice_eye_'+name+'.xml')).getroot().find('path').get(ns+'pathData')
     browser=ET.parse(r/('preview/assets/voice-eye-'+name+'.svg')).getroot()[0].get('d')
     assert android==browser
@@ -64,3 +64,23 @@ frown=preview.split('id="voice-mouth-frown"')[1].split('</clipPath>')[0]
 assert 'C.37 .18 .63 .18 .86 0' in smile and 'C.65 1 .35 1 .10 .75' in smile
 assert 'C.37 .82 .63 .82 .86 1' in frown and 'C.65 0 .35 0 .10 .25' in frown
 assert "VoiceMouthPose.forCharacter('o')" not in track # expression frames use idle dimensions
+
+# Confused eyes are an open spiral stroke, not a filled blob.
+spiral_android=ET.parse(r/'app/src/main/res/drawable/ic_voice_eye_confused.xml').getroot().find('path')
+spiral_svg=ET.parse(r/'preview/assets/voice-eye-confused.svg').getroot()[0]
+assert spiral_svg.get('fill')=='none' and spiral_svg.get('stroke')=='white' and spiral_svg.get('stroke-width')=='1.8'
+assert spiral_android.get(ns+'strokeWidth')=='1.8' and spiral_android.get(ns+'strokeLineCap')=='round'
+assert track.count('VoiceToggleDrawable.drawZigzagTrack(canvas,')==2
+assert 'id="voice-mouth-zigzag"' in preview and 'data-curve="zigzag"' in preview
+assert 'float[] upper={.125f,.10f,.25f,.18f' in drawable and 'float[] lower={1f,.70f,.875f,.90f' in drawable
+assert 'L.125 .10 .25 .18 .375 .05' in preview and 'L1 .70 .875 .90 .75 .82' in preview
+
+# All vertices of the native zigzag match the normalized preview polygon.
+import re
+upper=re.search(r'float\[\] upper=\{([^}]+)\}',drawable).group(1)
+lower=re.search(r'float\[\] lower=\{([^}]+)\}',drawable).group(1)
+native=[float(x.rstrip('f')) for x in (upper+','+lower).split(',')]
+clip=preview.split('id="voice-mouth-zigzag"')[1].split('</clipPath>')[0]
+path=re.search(r'<path d="([^"]+)"',clip).group(1)
+coordinates=[float(x) for x in re.findall(r'[-+]?(?:\d*\.\d+|\d+)',path)]
+assert coordinates[:2]==[0,.30] and coordinates[2:]==native

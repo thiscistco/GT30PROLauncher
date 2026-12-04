@@ -140,9 +140,12 @@ final class VoiceReviewTrackView extends View {
             float radius=Math.min(12*density,ih/2f);
             VoiceToggleDrawable.drawTrack(canvas,outer,density,dark,null,dark?0xFF22262B:0xFFD3D7DF,radius+lipInset);
             VoiceToggleDrawable.drawTrack(canvas,inner,density*.4f,dark,null,0xFF000000,radius);
-        } else if(greeting==null && spoken==null && idleAnimator==null && (expression==VoiceExpression.Kind.HAPPY || expression==VoiceExpression.Kind.LOVE || expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.CONFUSED || expression==VoiceExpression.Kind.FEAR) && iw>0 && ih>0) {
+        } else if(greeting==null && spoken==null && idleAnimator==null && expression==VoiceExpression.Kind.CONFUSED && iw>0 && ih>0){
+            VoiceToggleDrawable.drawZigzagTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF);
+            VoiceToggleDrawable.drawZigzagTrack(canvas,inner,density*.4f,dark,0xFF000000);
+        } else if(greeting==null && spoken==null && idleAnimator==null && (expression==VoiceExpression.Kind.HAPPY || expression==VoiceExpression.Kind.LOVE || expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.FEAR || expression==VoiceExpression.Kind.LAUGH || expression==VoiceExpression.Kind.GUILT) && iw>0 && ih>0) {
             // The lips themselves curve, rather than an extra mark inside them.
-            boolean frown=expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.CONFUSED || expression==VoiceExpression.Kind.FEAR;
+            boolean frown=expression==VoiceExpression.Kind.SAD || expression==VoiceExpression.Kind.ANGRY || expression==VoiceExpression.Kind.FEAR || expression==VoiceExpression.Kind.GUILT;
             VoiceToggleDrawable.drawCurvedTrack(canvas,outer,density,dark,dark?0xFF22262B:0xFFD3D7DF,frown);
             VoiceToggleDrawable.drawCurvedTrack(canvas,inner,density*.4f,dark,0xFF000000,frown);
         } else {

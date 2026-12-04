@@ -7,11 +7,11 @@ try {
   await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4182/');
   await p.evaluate(({theme,size})=>{document.querySelector('#superPage').dataset.theme=theme;document.querySelector('.screen').dataset.buttonSize=size;},{theme,size});
   await p.click('#mouthSimulator summary');await p.click('[data-face-expression="neutral"]');
-  const idle=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner')};});
-  for(const expression of ['happy','sad','surprised','love','angry','confused','wonder','fear']){
+  const idle=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),screen:r('.screen')};});
+  for(const expression of ['happy','laugh','sad','guilt','surprised','love','angry','confused','wonder','fear']){
     await p.click(`[data-face-expression="${expression}"]`);
-    const frames=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),fill:getComputedStyle(document.querySelector('.voice-mouth-inner')).backgroundColor};});
-    for(const frame of ['outer','inner'])for(const dimension of ['left','top','width','height'])assert(Math.abs(frames[frame][dimension]-idle[frame][dimension])<.15,expression+' '+frame+' '+dimension+' stays idle size');
+    const frames=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {outer:r('#voiceReviewMouth'),inner:r('.voice-mouth-inner'),screen:r('.screen'),fill:getComputedStyle(document.querySelector('.voice-mouth-inner')).backgroundColor};});
+    for(const frame of ['outer','inner'])for(const dimension of ['left','top','width','height']){const origin=dimension==='left'||dimension==='top'?dimension:null;const actual=frames[frame][dimension]-(origin?frames.screen[origin]:0),expected=idle[frame][dimension]-(origin?idle.screen[origin]:0);assert(Math.abs(actual-expected)<.15,expression+' '+frame+' '+dimension+' stays idle size: '+actual+' vs '+expected);}
     assert.equal(frames.fill,'rgb(0, 0, 0)','black inner switch');
   }
   await p.click('[data-face-expression="happy"]');
@@ -23,7 +23,7 @@ try {
   // the black switch must remain a broad filled frame rather than a thin line.
   const coverage=await p.evaluate(()=>{
     const canvas=document.createElement('canvas');canvas.width=400;canvas.height=100;const ctx=canvas.getContext('2d');
-    return ['smile','frown'].map(name=>{ctx.clearRect(0,0,400,100);ctx.setTransform(400,0,0,100,0,0);ctx.fill(new Path2D(document.querySelector('#voice-mouth-'+name+' path').getAttribute('d')));ctx.resetTransform();let pixels=ctx.getImageData(0,0,400,100).data,solid=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>127)solid++;return solid/40000;});
+    return ['smile','frown','zigzag'].map(name=>{ctx.clearRect(0,0,400,100);ctx.setTransform(400,0,0,100,0,0);ctx.fill(new Path2D(document.querySelector('#voice-mouth-'+name+' path').getAttribute('d')));ctx.resetTransform();let pixels=ctx.getImageData(0,0,400,100).data,solid=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>127)solid++;return solid/40000;});
   });
   for(const area of coverage)assert(area>.70,'expression must keep a broad black frame');
   await p.click('#voiceCancel');await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);

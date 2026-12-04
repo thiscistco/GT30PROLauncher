@@ -90,6 +90,20 @@ final class VoiceToggleDrawable extends Drawable {
         shape.cubicTo(x+w*.65f,origin+direction*h,x+w*.35f,origin+direction*h,x+w*.10f,origin+direction*h*.75f);
         shape.cubicTo(x+w*.04f,origin+direction*h*.70f,x,origin+direction*h*.58f,x,origin+direction*h*.25f);
         shape.close();
+        drawShapedTrack(canvas,shape,density,dark,fill);
+    }
+    /** Both edges zigzag as one filled frame, using the same idle bounds. */
+    static void drawZigzagTrack(Canvas canvas,RectF bounds,float density,boolean dark,int fill){
+        if(bounds.width()<=0 || bounds.height()<=0)return;
+        float x=bounds.left,y=bounds.top,w=bounds.width(),h=bounds.height();
+        Path shape=new Path();shape.moveTo(x,y+h*.30f);
+        float[] upper={.125f,.10f,.25f,.18f,.375f,.05f,.5f,.18f,.625f,.05f,.75f,.18f,.875f,.10f,1f,.30f};
+        float[] lower={1f,.70f,.875f,.90f,.75f,.82f,.625f,.95f,.5f,.82f,.375f,.95f,.25f,.82f,.125f,.90f,0f,.70f};
+        for(int i=0;i<upper.length;i+=2)shape.lineTo(x+w*upper[i],y+h*upper[i+1]);
+        for(int i=0;i<lower.length;i+=2)shape.lineTo(x+w*lower[i],y+h*lower[i+1]);
+        shape.close();drawShapedTrack(canvas,shape,density,dark,fill);
+    }
+    private static void drawShapedTrack(Canvas canvas,Path shape,float density,boolean dark,int fill){
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(fill);
         p.setShadowLayer(Math.max(.5f,4*density),-2*density,-2*density,dark?0x35FFFFFF:0xB3FFFFFF);canvas.drawPath(shape,p);
         p.setShadowLayer(Math.max(.5f,4*density),2*density,3*density,dark?0xB3000000:0x40000000);canvas.drawPath(shape,p);
