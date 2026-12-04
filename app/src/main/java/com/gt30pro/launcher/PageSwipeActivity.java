@@ -6,6 +6,7 @@ abstract class PageSwipeActivity extends SwipeBackActivity {
     private float x,y; private long downTime; private int pointer=-1; private boolean candidate,intercepting,switchCandidate;
     protected abstract void switchPageBySwipe();
     protected abstract boolean isDrawerPage();
+    protected void onPageBodySwipe(boolean left){if(left!=isDrawerPage())switchPageBySwipe();}
     private boolean hitsVoiceOverlay(View root,MotionEvent e) {
         for(String tag:new String[]{"voice_fab","voice_review_panel","voice_floating_transcript"}) {
             View overlay=root.findViewWithTag(tag);
@@ -49,15 +50,15 @@ abstract class PageSwipeActivity extends SwipeBackActivity {
                 float dx=(switchCandidate?event.getX(i)-x:x-event.getX(i))*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY(i));
                 float required=switchCandidate?18f*getResources().getDisplayMetrics().density:threshold;
                 if(dy>threshold && dy>Math.abs(dx)) candidate=false;
-                else if((switchCandidate?Math.abs(dx):dx)>=required && Math.abs(dx)>dy*1.5f) {
+                else if((switchCandidate?Math.abs(dx):(isDrawerPage()?Math.abs(dx):dx))>=required && Math.abs(dx)>dy*1.5f) {
                     MotionEvent cancel=MotionEvent.obtain(event);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();intercepting=true;
                 }
             }
         }
         if(intercepting) {
             if(action==MotionEvent.ACTION_UP) {
-                float dx=(switchCandidate?event.getX()-x:x-event.getX())*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY()); float required=switchCandidate?18f*getResources().getDisplayMetrics().density:threshold; boolean ok=candidate && event.getPointerId(0)==pointer && (switchCandidate ? PageSwitchGeometry.completes(event.getX()-x,event.getY()-y,isDrawerPage(),getResources().getDisplayMetrics().density) : dx>=required && dx>dy*1.5f);
-                candidate=false;intercepting=false;pointer=-1;if(ok)switchPageBySwipe();
+                float dx=(switchCandidate?event.getX()-x:x-event.getX())*(isDrawerPage()?-1:1),dy=Math.abs(y-event.getY()); float required=switchCandidate?18f*getResources().getDisplayMetrics().density:threshold; boolean ok=candidate && event.getPointerId(0)==pointer && (switchCandidate ? PageSwitchGeometry.completes(event.getX()-x,event.getY()-y,isDrawerPage(),getResources().getDisplayMetrics().density) : (isDrawerPage()?Math.abs(dx):dx)>=required && Math.abs(dx)>dy*1.5f);
+                candidate=false;intercepting=false;pointer=-1;if(ok){if(switchCandidate)switchPageBySwipe();else onPageBodySwipe(event.getX()<x);}
             } else if(action==MotionEvent.ACTION_CANCEL) { candidate=false;intercepting=false;pointer=-1; }
             return true;
         }

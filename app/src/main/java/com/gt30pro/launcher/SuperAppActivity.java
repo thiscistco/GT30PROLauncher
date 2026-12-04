@@ -321,6 +321,11 @@ public class SuperAppActivity extends PageSwipeActivity {
         updateSortButton(); sortModules(moduleGrid); moduleGrid.post(() -> sizeGridCells(moduleGrid)); renderSuggestions();
     }
     @Override protected void switchPageBySwipe() { setPage(!drawerMode,true); }
+    @Override protected void onPageBodySwipe(boolean left){
+        if(!drawerMode){if(left)setPage(true,true);return;}
+        if(left){if(installedDrawer!=null)installedDrawer.movePage(1);}
+        else if(installedDrawer==null || !installedDrawer.movePage(-1))setPage(false,true);
+    }
     private void showShortcutMenu() {
         ui.dialog(this).setTitle("Kelola pintasan Super App")
             .setItems(new String[]{"Tambah aplikasi", "Edit nama pintasan", "Hapus pintasan"},(dialog,which)->{

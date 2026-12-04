@@ -7,7 +7,8 @@
     ['Kalender','calendar'],['Kamera','camera'],['Kontak','user'],['Maps','pin'],
     ['Musik','music'],['Pesan','message'],['Pengaturan','gear'],['Perekam','mic'],
     ['Radio','radio'],['Telepon','phone'],['Toko','bag'],['Video','play'],
-    ['Aplikasi Contoh Panjang','grid'],['Buku','book'],['Dompet','wallet'],['Kalkulator','calc']
+    ['Aplikasi Contoh Panjang','grid'],['Buku','book'],['Dompet','wallet'],['Kalkulator','calc'],
+    ...Array.from({length:30},(_,i)=>['Contoh '+String(i+1).padStart(2,'0'),'grid'])
   ].sort((a,b)=>a[0].localeCompare(b[0],'id'));
   // Generic illustrations, deliberately not logos or actual installed apps.
   const shapes={
@@ -42,6 +43,8 @@
     const area=doc.createElement('section');area.className='drawer-preview-area';area.setAttribute('aria-label','Contoh tata letak App Drawer');
     const grid=doc.createElement('div');grid.className='drawer-preview-grid';grid.setAttribute('role','list');area.appendChild(grid);
     const empty=doc.createElement('p');empty.className='drawer-preview-empty';empty.hidden=true;empty.textContent='Tidak ada aplikasi contoh yang cocok.';area.appendChild(empty);
+    const nav=doc.createElement('nav');nav.className='drawer-preview-pagination';nav.setAttribute('aria-label','Halaman aplikasi contoh');
+    const prev=doc.createElement('button'),next=doc.createElement('button'),label=doc.createElement('output');prev.type=next.type='button';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','Halaman aplikasi sebelumnya');next.setAttribute('aria-label','Halaman aplikasi berikutnya');label.setAttribute('aria-live','polite');nav.append(prev,label,next);
     samples.forEach(([name,shape],index)=>{
       const item=doc.createElement('div');item.className='drawer-preview-item';item.setAttribute('role','listitem');item.setAttribute('aria-label',name+' · contoh, tidak dapat dibuka');
       const plate=doc.createElement('span');plate.className='drawer-preview-plate';
@@ -51,11 +54,31 @@
       const label=doc.createElement('span');label.className='drawer-preview-label';label.textContent=name;
       item.append(plate,label);grid.appendChild(item);
     });
-    main.insertBefore(area,main.querySelector('.shared-dock'));
-    function filter(){let count=0;const query=search.value.toLocaleLowerCase('id');
-      for(const item of grid.children){item.hidden=!item.textContent.toLocaleLowerCase('id').includes(query);if(!item.hidden)count++;}
-      empty.hidden=count!==0;
+    main.insertBefore(area,main.querySelector('.shared-dock'));main.insertBefore(nav,main.querySelector('.shared-dock'));
+    let page=0,capacity=25,matched=[];
+    function render(){
+      const total=Math.max(1,Math.ceil(matched.length/capacity));page=Math.max(0,Math.min(page,total-1));
+      for(const item of grid.children)item.hidden=true;
+      matched.slice(page*capacity,(page+1)*capacity).forEach(item=>item.hidden=false);
+      empty.hidden=matched.length!==0;prev.disabled=page===0;next.disabled=page>=total-1;label.textContent='Halaman '+(page+1)+' / '+total;
+      area.dataset.page=String(page+1);area.dataset.pages=String(total);area.dataset.capacity=String(capacity);
     }
-    search.addEventListener('input',filter);filter();
+    function layout(){
+      if(!area.clientWidth || !area.clientHeight)return;
+      const style=doc.defaultView.getComputedStyle(grid),columns=style.gridTemplateColumns.split(' ').filter(Boolean).length;
+      const first=grid.children[0],itemStyle=doc.defaultView.getComputedStyle(first),scale=parseFloat(doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--icon-scale'))||1;
+      const labelStyle=doc.defaultView.getComputedStyle(first.querySelector('.drawer-preview-label'));
+      const itemHeight=48*scale+parseFloat(itemStyle.paddingTop)+parseFloat(itemStyle.paddingBottom)+parseFloat(labelStyle.marginTop)+parseFloat(labelStyle.lineHeight);
+      const gap=parseFloat(style.rowGap)||0,rows=Math.max(1,Math.min(5,Math.floor((area.clientHeight+gap)/(itemHeight+gap))));
+      const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();
+    }
+    function filter(){const query=search.value.toLocaleLowerCase('id');matched=Array.from(grid.children).filter(item=>item.textContent.toLocaleLowerCase('id').includes(query));page=0;render();layout();}
+    function move(delta){const old=page;page=Math.max(0,Math.min(page+delta,Math.max(0,Math.ceil(matched.length/capacity)-1)));render();return page!==old;}
+    prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+    search.addEventListener('input',filter);
+    new doc.defaultView.ResizeObserver(layout).observe(area);
+    doc.defaultView.addEventListener('hashchange',()=>doc.defaultView.requestAnimationFrame(layout));
+    new doc.defaultView.MutationObserver(()=>doc.defaultView.requestAnimationFrame(layout)).observe(doc.documentElement,{attributes:true,attributeFilter:['data-button-size']});
+    doc.drawerPreviewMove=move;doc.drawerPreviewReset=()=>{page=0;render();doc.defaultView.requestAnimationFrame(layout);};filter();
   };
 })();

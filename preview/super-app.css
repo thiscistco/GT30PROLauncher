@@ -107,7 +107,7 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
    its actual catalog over the shared shell and never loads the fixture script. */
 .drawer-preview-area {display:none;position:absolute;left:20px;right:20px;
   top:max(calc(15mm + 16px),calc(15mm + (15mm * var(--button-scale) - 15mm) / 2 + 12px));
-  bottom:130px;overflow-y:auto;overscroll-behavior:contain;}
+  bottom:178px;overflow-y:auto;overscroll-behavior:contain;}
 :is(#dark-drawer,#dark-drawer-idle,#light-drawer,#light-drawer-idle):target ~ .super-app-surface .drawer-preview-area {display:block;}
 .drawer-preview-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(56px * var(--icon-scale)),calc((100% - 24px * var(--icon-scale)) / 5)),1fr));
   column-gap:calc(6px * var(--icon-scale));row-gap:calc(8px * var(--icon-scale));}
@@ -127,3 +127,9 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   text-align:center;color:var(--ink);font:400 calc(11px * var(--font-scale))/1.25 Nunito,sans-serif;}
 .drawer-preview-empty {margin:20px 0;color:var(--muted);text-align:center;font:400 calc(14px * var(--font-scale))/1.4 Nunito,sans-serif;}
 .drawer-preview-notice {position:absolute;bottom:105px;left:20px;right:20px;margin:0;text-align:center;font-size:11px;line-height:1.3;}
+
+.drawer-preview-pagination {display:none;position:absolute;left:20px;right:20px;bottom:130px;height:48px;align-items:center;justify-content:center;font:600 12px Nunito,sans-serif;color:var(--ink);}
+:is(#dark-drawer,#dark-drawer-idle,#light-drawer,#light-drawer-idle):target ~ .super-app-surface .drawer-preview-pagination {display:flex;}
+.drawer-preview-pagination button {width:48px;height:48px;font:700 24px Nunito,sans-serif;color:var(--ink);background:var(--canvas);box-shadow:var(--raised);border:0;border-radius:10px;cursor:pointer;}
+.drawer-preview-pagination button:disabled {opacity:.35;cursor:default;}
+.drawer-preview-pagination output {flex:1;text-align:center;}

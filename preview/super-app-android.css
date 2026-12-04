@@ -10,7 +10,7 @@
    Actual camera location and OS insets vary; verify on a physical device. */
 .super-header { padding-top:13.159809vw; }
 
-.drawer-preview-notice, .drawer-preview-area {display:none !important;}
+.drawer-preview-notice, .drawer-preview-area, .drawer-preview-pagination {display:none !important;}
 
 /* Native drawer EditText overlays this layout. Keep the same shared search
    field and icon, while hiding the duplicate WebView input from display and

@@ -28,7 +28,9 @@ final class InstalledDrawerSurface {
     private final FrameLayout content,layer;
     private final EditText search;
     private final GridView grid;
-    private final TextView empty;
+    private final TextView empty,pageLabel;
+    private final android.widget.Button previous,next;
+    private final android.widget.LinearLayout pagination;
     private final AppGridAdapter adapter;
     private final AppUi ui;
     private boolean visible,resumed,registered,disposed;
@@ -64,7 +66,16 @@ final class InstalledDrawerSurface {
         empty.setTypeface(Typeface.create(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"),Typeface.NORMAL));
         empty.setText("Memuat aplikasi perangkat…");empty.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         layer.addView(empty,new FrameLayout.LayoutParams(1,1));grid.setEmptyView(empty);
-        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){} public void onTextChanged(CharSequence s,int st,int before,int count){adapter.setQuery(s);updateEmpty();}public void afterTextChanged(Editable e){}});
+        pagination=new android.widget.LinearLayout(activity);pagination.setGravity(Gravity.CENTER);pagination.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        previous=new android.widget.Button(activity);previous.setText("‹");previous.setContentDescription("Halaman aplikasi sebelumnya");
+        next=new android.widget.Button(activity);next.setText("›");next.setContentDescription("Halaman aplikasi berikutnya");
+        for(android.widget.Button button:new android.widget.Button[]{previous,next}){button.setAllCaps(false);button.setTextColor(ui.ink);button.setTextSize(24);button.setTypeface(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"));ui.soft(button,ui.control,false);}
+        pageLabel=new TextView(activity);pageLabel.setGravity(Gravity.CENTER);pageLabel.setTextColor(ui.ink);pageLabel.setTypeface(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"));pageLabel.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        pagination.addView(previous,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
+        pagination.addView(pageLabel,new android.widget.LinearLayout.LayoutParams(0,dp(48),1));
+        pagination.addView(next,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
+        previous.setOnClickListener(v->movePage(-1));next.setOnClickListener(v->movePage(1));layer.addView(pagination,new FrameLayout.LayoutParams(1,1));
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){} public void onTextChanged(CharSequence s,int st,int before,int count){adapter.setQuery(s);grid.setSelection(0);updateEmpty();position();updatePages();}public void afterTextChanged(Editable e){}});
         grid.setOnItemClickListener((parent,v,position,id)->{AppInfo app=adapter.getItem(position);if(!InstalledApps.launch(activity,app.component)){Toast.makeText(activity,"Aplikasi tidak tersedia.",Toast.LENGTH_SHORT).show();refresh();}});
         grid.setOnItemLongClickListener((parent,v,position,id)->{AppInfo app=adapter.getItem(position);Set<String> favorites=favorites();boolean marked=favorites.contains(app.packageName);
             ui.dialog(activity).setTitle(app.label).setItems(new String[]{marked?"Hapus dari favorit":"Tambahkan ke favorit"},(dialog,which)->{
@@ -86,15 +97,29 @@ final class InstalledDrawerSurface {
         FrameLayout.LayoutParams sp=(FrameLayout.LayoutParams)search.getLayoutParams();
         if(sp.width!=geometry.width || sp.height!=geometry.height || sp.leftMargin!=geometry.left || sp.topMargin!=geometry.top){sp.width=geometry.width;sp.height=geometry.height;sp.leftMargin=geometry.left;sp.topMargin=geometry.top;search.setLayoutParams(sp);}
         int searchWidth=geometry.width,margin=geometry.left,gridTop=geometry.gridTop;
-        int gridHeight=Math.max(1,h-gridTop-dp(100));
+        int pageHeight=dp(48),gridHeight=Math.max(1,h-gridTop-dp(100)-pageHeight);
         int columns=DrawerGridGeometry.columns(searchWidth,dp(56*scale),dp(6*scale));
         if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
+        int rowHeight=dp(48*scale+16*scale+6);
+        TextView sample=new TextView(activity);sample.setTypeface(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"));sample.setTextSize(11*scale);
+        android.graphics.Paint.FontMetricsInt fm=sample.getPaint().getFontMetricsInt();rowHeight+=fm.bottom-fm.top;
+        int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,dp(8*scale));adapter.setPageSize(columns*rows);updatePages();
+        FrameLayout.LayoutParams pp=(FrameLayout.LayoutParams)pagination.getLayoutParams();
+        if(pp.width!=searchWidth || pp.height!=pageHeight || pp.leftMargin!=margin || pp.topMargin!=gridTop+gridHeight){pp.width=searchWidth;pp.height=pageHeight;pp.leftMargin=margin;pp.topMargin=gridTop+gridHeight;pagination.setLayoutParams(pp);}
         for(View v:new View[]{grid,empty}){FrameLayout.LayoutParams gp=(FrameLayout.LayoutParams)v.getLayoutParams();
             if(gp.width!=searchWidth || gp.height!=gridHeight || gp.leftMargin!=margin || gp.topMargin!=gridTop){gp.width=searchWidth;gp.height=gridHeight;gp.leftMargin=margin;gp.topMargin=gridTop;v.setLayoutParams(gp);}}
     }
+    boolean movePage(int direction){
+        if(!visible || !adapter.setPage(adapter.pageIndex()+direction))return false;
+        grid.setSelection(0);updatePages();pageLabel.announceForAccessibility(pageLabel.getText());return true;
+    }
+    private void updatePages(){
+        pageLabel.setText("Halaman "+(adapter.pageIndex()+1)+" / "+adapter.pageCount());
+        previous.setEnabled(adapter.pageIndex()>0);next.setEnabled(adapter.pageIndex()+1<adapter.pageCount());
+    }
     void setVisible(boolean show){
         if(visible==show)return;visible=show;layer.setVisibility(show?View.VISIBLE:View.GONE);
-        if(!show){generation++;if(search.hasFocus()){InputMethodManager imm=(InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);if(imm!=null)imm.hideSoftInputFromWindow(search.getWindowToken(),0);search.clearFocus();}}
+        if(!show){generation++;adapter.setPage(0);updatePages();if(search.hasFocus()){InputMethodManager imm=(InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);if(imm!=null)imm.hideSoftInputFromWindow(search.getWindowToken(),0);search.clearFocus();}}
         else {position();if(resumed)refresh();}
     }
     void onResume(){if(disposed)return;resumed=true;
@@ -113,8 +138,8 @@ final class InstalledDrawerSurface {
         new Thread(()->{List<AppInfo> loaded;try{loaded=InstalledApps.load(activity.getApplicationContext());}catch(RuntimeException e){loaded=null;}
             final List<AppInfo> result=loaded;activity.runOnUiThread(()->{
                 if(disposed || !resumed || !visible || activity.isFinishing() || activity.isDestroyed() || token!=generation)return;
-                if(result==null){adapter.setApps(Collections.emptyList());empty.setText("Daftar aplikasi tidak dapat dibaca.");return;}
-                adapter.setFavorites(favorites());adapter.setApps(result);updateEmpty();
+                if(result==null){adapter.setApps(Collections.emptyList());empty.setText("Daftar aplikasi tidak dapat dibaca.");updatePages();return;}
+                adapter.setFavorites(favorites());adapter.setApps(result);updateEmpty();position();updatePages();
             });
         },"installed-drawer-catalog").start();
     }

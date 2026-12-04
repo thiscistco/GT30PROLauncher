@@ -25,6 +25,12 @@ public class AppGridAdapter extends BaseAdapter {
     private final List<AppInfo> all = new ArrayList<>();
     private List<AppInfo> shown = new ArrayList<>();
     private String query = "";
+    private int page, pageSize=Integer.MAX_VALUE;
+    int pageCount(){return Math.max(1,(int)(((long)shown.size()+pageSize-1)/pageSize));}
+    int pageIndex(){return page;}
+    int totalCount(){return shown.size();}
+    void setPageSize(int size){size=Math.max(1,size);if(size==pageSize)return;int first=page*pageSize;pageSize=size;page=Math.min(first/pageSize,pageCount()-1);notifyDataSetChanged();}
+    boolean setPage(int value){int next=Math.max(0,Math.min(value,pageCount()-1));if(next==page)return false;page=next;notifyDataSetChanged();return true;}
     private java.util.Set<String> favorites = new java.util.HashSet<>();
     public void setFavorites(java.util.Set<String> value) { favorites=new java.util.HashSet<>(value); notifyDataSetChanged(); }
     private int textColor = 0xFFFFFFFF, favoriteColor = 0xFFFFFFFF;
@@ -46,21 +52,21 @@ public class AppGridAdapter extends BaseAdapter {
         all.addAll(apps);
         applyQuery();
     }
-    public void setQuery(CharSequence value) { query=value==null?"":value.toString().toLowerCase(Locale.ROOT); applyQuery(); }
+    public void setQuery(CharSequence value) { page=0;query=value==null?"":value.toString().toLowerCase(Locale.ROOT); applyQuery(); }
     private void applyQuery() {
         List<AppInfo> filtered=new ArrayList<>();
         for(AppInfo app:all) if(app.label.toLowerCase(Locale.ROOT).contains(query)) filtered.add(app);
-        shown=filtered; notifyDataSetChanged();
+        shown=filtered;page=Math.min(page,pageCount()-1); notifyDataSetChanged();
     }
 
     @Override
     public int getCount() {
-        return shown.size();
+        return Math.min(pageSize,Math.max(0,shown.size()-page*pageSize));
     }
 
     @Override
     public AppInfo getItem(int position) {
-        return shown.get(position);
+        return shown.get(page*pageSize+position);
     }
 
     @Override

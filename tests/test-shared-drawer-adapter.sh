@@ -33,12 +33,14 @@ files={
  View row=adapter.getView(0,null,new ViewGroup());View plate=row.findViewById(R.id.icon_plate);ImageView icon=row.findViewById(R.id.icon),badge=row.findViewById(R.id.favorite_badge);TextView label=row.findViewById(R.id.label);
  ok(plate.params.width==Math.round(96*scale)&&plate.params.height==plate.params.width,"plate scale");ok(icon.params.width==plate.params.width&&icon.params.height==plate.params.height&&icon.padding==Math.round(24*scale),"square icon");ok(icon.image==one.icon,"original icon");ok(label.font.name.equals("fonts/Nunito.ttf")&&Math.abs(label.size-11*scale)<.01,"shared font");ok(badge.visibility==View.VISIBLE&&badge.imageResource==R.drawable.ic_shared_favorite&&row.description.toString().contains("favorit"),"rounded favorite");
  adapter.setQuery("bEt");ok(adapter.getCount()==1&&adapter.getItem(0)==two,"filter");View recycled=adapter.getView(0,row,new ViewGroup());ok(recycled==row&&icon.image==two.icon&&badge.visibility==View.GONE&&label.text.equals("Beta"),"recycled row");adapter.setQuery("missing");ok(adapter.getCount()==0,"empty filter");}
- System.out.println("Shared drawer adapter: scaled square device icons, Nunito, filtering, favorites and recycling OK");}}
+ AppGridAdapter pages=new AppGridAdapter(new android.content.Context(1),true);List<AppInfo> many=new ArrayList<>();for(int i=0;i<63;i++){AppInfo item=new AppInfo();item.label=String.format("app%02d",i);item.packageName="p"+i;many.add(item);}pages.setApps(many);pages.setPageSize(25);ok(pages.pageCount()==3&&pages.getCount()==25,"25 per page");ok(pages.setPage(1)&&pages.getItem(0)==many.get(25),"page 2");ok(pages.setPage(2)&&pages.getCount()==13&&pages.getItem(12)==many.get(62),"last page");ok(!pages.setPage(3),"last boundary");pages.setPageSize(12);ok(pages.pageIndex()==4&&pages.getItem(0)==many.get(48),"resize retains first visible range");pages.setQuery("app60");ok(pages.pageIndex()==0&&pages.pageCount()==1&&pages.getItem(0)==many.get(60),"search resets page");pages.setQuery("");pages.setPage(5);pages.setApps(many.subList(0,4));ok(pages.pageIndex()==0&&pages.getCount()==4,"catalog shrink clamps page");
+ for(int cols=1;cols<=5;cols++)for(int rows=1;rows<=5;rows++){ok(DrawerGridGeometry.columns(cols*100,100,0)==cols,"columns");ok(DrawerGridGeometry.rows(rows*100,100,0)==rows,"rows");}ok(DrawerGridGeometry.rows(1000,100,0)==5,"five rows cap");
+ System.out.println("Shared drawer adapter: scaled icons, filtering, favorites, paging, resize and five-row geometry OK");}}
 '''
 }
 for name,content in files.items():
  p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
 PY
 mkdir "$DIR/out"
-"$JAVA" -Dsun.boot.class.path="$ANDROID" -cp "$TOOLS" com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$ANDROID" -d "$DIR/out" $(find "$DIR/src" -name '*.java') app/src/main/java/com/gt30pro/launcher/AppGridAdapter.java app/src/main/java/com/gt30pro/launcher/AppInfo.java
+"$JAVA" -Dsun.boot.class.path="$ANDROID" -cp "$TOOLS" com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$ANDROID" -d "$DIR/out" $(find "$DIR/src" -name '*.java') app/src/main/java/com/gt30pro/launcher/AppGridAdapter.java app/src/main/java/com/gt30pro/launcher/DrawerGridGeometry.java app/src/main/java/com/gt30pro/launcher/AppInfo.java
 "$JAVA" -cp "$DIR/out" com.gt30pro.launcher.AdapterTest

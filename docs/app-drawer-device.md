@@ -31,3 +31,16 @@ dibatasi maksimal lima seperti preview dan berkurang bila layar sempit agar ikon
 bukan salinan isi Super App. Preview tetap memberi keterangan bahwa data adalah contoh.
 Tampilan keyboard, skala font sistem dan penyelarasan WebView/native masih
 perlu diverifikasi pada perangkat Android nyata.
+
+Setiap halaman memuat paling banyak lima kolom dan lima baris, lebih sedikit
+pada viewport sempit atau pendek; aplikasi sisanya berada di halaman berikutnya.
+Geser kiri di area daftar menuju halaman berikutnya, geser kanan ke halaman
+sebelumnya, dan geser kanan dari halaman pertama menuju Super App. Pada halaman
+terakhir geser kiri tidak berputar kembali. Switch halaman tetap menuju Super
+App atau App Drawer, dan gestur kembali dari tepi kanan tetap dipertahankan.
+Tombol halaman sebelumnya/berikutnya dan informasi halaman tersedia sebagai
+alternatif gestur yang dapat diakses. Pencarian memulai halaman pertama; saat
+jumlah aplikasi atau ukuran layar berubah, halaman disesuaikan agar tetap valid.
+Preview memakai aplikasi contoh dan aturan halaman yang sama. Daftar asli,
+tangkapan sentuh, keyboard, pembaca layar, rotasi dan penempatan pada ukuran
+layar/faktor font berbeda masih memerlukan pengujian perangkat Android nyata.

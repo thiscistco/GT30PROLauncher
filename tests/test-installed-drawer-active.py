@@ -20,7 +20,7 @@ assert 'android.intent.category.LAUNCHER' in manifest and '<queries>' in manifes
 assert 'launcher_app_usage' in (j/'InstalledApps.java').read_text()
 html=(r/'preview/super-app.html').read_text();css=(r/'preview/super-app-android.css').read_text()
 assert 'Preview browser tidak dapat membaca aplikasi perangkat' in html
-assert '.drawer-preview-notice, .drawer-preview-area {display:none !important;}' in css
+assert '.drawer-preview-notice, .drawer-preview-area, .drawer-preview-pagination {display:none !important;}' in css
 assert 'drawer-preview.js' not in html and 'drawer-preview.js' not in (r/'tools/prepare_super_assets.py').read_text()
 assert '<script' not in html and 'form-action \'none\'' in html
 assert '#superSearchInput { visibility:hidden; }' in css

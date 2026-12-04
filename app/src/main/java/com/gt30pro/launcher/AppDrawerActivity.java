@@ -229,6 +229,11 @@ public class AppDrawerActivity extends PageSwipeActivity {
             .setNegativeButton("Batal",null).setPositiveButton("Reset",(d,w)->{getSharedPreferences("launcher_app_usage",MODE_PRIVATE).edit().clear().apply(); applySort();}).show();
     }
     @Override protected void switchPageBySwipe() { setPage(!drawerMode,true); }
+    @Override protected void onPageBodySwipe(boolean left){
+        if(!drawerMode){if(left)setPage(true,true);return;}
+        if(left){if(installedDrawer!=null)installedDrawer.movePage(1);}
+        else if(installedDrawer==null || !installedDrawer.movePage(-1))setPage(false,true);
+    }
     private void applySort() {
         if(apps==null || adapter==null) return;
         android.content.SharedPreferences usage=getSharedPreferences("launcher_app_usage",MODE_PRIVATE);
