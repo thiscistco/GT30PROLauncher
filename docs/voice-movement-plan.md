@@ -69,12 +69,11 @@ dalam: ke atas saat bingkai mata berada di tepi bawah, atau ke bawah saat
 bingkai mata berada di tepi atas. Bingkai mata dan kedua kontrol tidak ikut
 terangkat; sisi bawah bingkai mata tetap 5 mm model dari layar bawah. Label bawaan dihapus,
 namun hasil pengenalan tetap ditampilkan. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,
-kemudian kontrol kembali ke titik awal. Centang sejajar mendatar dengan tombol suara semula; keduanya tidak terangkat
-saat teks membuka. Ketika tombol berada di tepi kiri dan tidak cukup ruang, centang bergeser
-masuk secukupnya agar kedua kontrol tetap terpisah dan bisa digunakan. Jarak
-silang ke sisi kiri bingkai teks 5 mm model, sedangkan jarak centang ke sisi
-kanan menyesuaikan posisi tombol suara. Kedua bidang berjarak 5 mm model dari
-sisi atas bingkai. Tombol suara memakai bingkai dekoratif
+kemudian kontrol kembali ke titik awal. Posisi akhir silang dan centang
+simetris terhadap sisi kiri/kanan layar; keduanya tidak terangkat saat teks
+membuka. Jarak bidang tombol ke sisi kiri/kanan bingkai sama dengan jarak
+bidang tombol ke sisi atas bingkai. Garis tepi tipis tambahan di batas bingkai
+mata dihapus. Tombol suara memakai bingkai dekoratif
 berbentuk bulat mengikuti tombol, sedikit lebih besar dari bidang tombol dan
 tetap di dalam area sentuh, dengan ikon di tengah saat panel
 tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon. Bingkai mata dekoratif memakai jarak 5 mm model grid dari sisi kiri dan kanan

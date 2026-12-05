@@ -171,13 +171,13 @@
     [yes,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
     panel.style.padding=gap+'px';panel.style.flexDirection='row';
     var panelWidth=2*size+3*gap,panelHeight=size+2*gap;
-    // Keep the established 5 mm control inset from the decorative frame and
-    // align the check with the voice button. The frame spans 5 mm margins.
+    // Keep the visible eye-button gaps equal to the top gap and center the
+    // red/green pair symmetrically between the screen edges.
     var edgeInset=Math.max(0,controlMargin-visualInset),outer=Math.max(0,edgeInset-gap);
-    var left=frameMargin+edgeInset-gap;
-    var maxSpacing=Math.max(gap,w-2*frameMargin-edgeInset-2*size-gap);
-    var desiredSpacing=Math.round(x+anchorSize/2-(left+gap+size*1.5));
-    var spacing=Math.max(gap,Math.min(maxSpacing,desiredSpacing));
+    // Match the visible left/right/top gaps between the eye frame and buttons.
+    var controlInset=Math.max(0,visualInset-frameInset);
+    var left=frameMargin+controlInset-visualInset-gap;
+    var spacing=Math.max(gap,w-2*frameMargin-2*controlInset+2*visualInset-2*size);
     panelWidth=2*size+spacing+2*gap;
     var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),Math.round(y+anchorSize/2-(gap+size/2))));
     var bottomMargin=Math.min(frameMargin,Math.max(0,h-panelHeight)),bottomLimit=h-bottomMargin;

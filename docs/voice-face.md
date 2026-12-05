@@ -5,8 +5,12 @@ yang tingginya dipulihkan seperti semula. Mulut kecil berada di bagian bawah
 bingkai mata: sisi bawah bingkai mulut tepat 2,5 mm model di atas sisi bawah
 bingkai mata. Bingkai mata dekoratif berjarak 5 mm model dari sisi kiri dan
 kanan layar; saat tombol suara berada dekat tepi bawah, sisi bawah bingkai mata
-juga berjarak 5 mm model dari layar bawah. Mulut hitam dan teks di dalamnya
-memakai jarak 2,5 mm model dari sisi kiri dan kanan layar. Pada sisi dalam bingkai mata,
+juga berjarak 5 mm model dari layar bawah. Tombol merah dan hijau ditempatkan
+simetris: jarak tombol merah ke sisi kiri layar sama dengan jarak tombol hijau
+ke sisi kanan layar. Jarak bidang tombol ke sisi kiri/kanan bingkai juga sama
+dengan jarak bidang tombol ke sisi atas bingkai. Garis tepi tipis tambahan di
+batas bingkai mata dihapus. Mulut hitam dan teks di dalamnya memakai jarak
+2,5 mm model dari sisi kiri dan kanan layar. Pada sisi dalam bingkai mata,
 bingkai hitam mulut melebar menjadi tempat teks; bibir dan lubang hitamnya
 tetap mengikuti tema. Untuk sementara tombol suara hanya menjalankan **voice
 command**. Voice typing akan dibuat sebagai aplikasi keyboard di Super App;

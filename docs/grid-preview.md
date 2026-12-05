@@ -37,13 +37,12 @@ viewport. Jika tombol suara berada dekat tepi bawah, jarak sisi bawah bingkai
 mata ke viewport juga 5 mm model; pada tepi lain bingkai tetap mengikuti
 tombol. Mulut hitam dan teks di dalamnya memakai jarak 2,5 mm model dari sisi
 kiri dan kanan.
-Centang sejajar mendatar dengan tombol suara selama ruang tersedia; di tepi
-kiri, ia bergeser masuk secukupnya agar silang dan centang tidak bertumpuk. Di
-dialog, viewport yang tersedia adalah area dialog, bukan seluruh layar.
-Keyboard, inset sistem dan ukuran fisik yang sebenarnya masih memerlukan uji
-perangkat. Bidang tombol silang berjarak 5 mm model dari sisi kiri bingkai;
-kedua bidang berjarak 5 mm dari tepi atas saat panel terbuka. Jarak centang ke
-sisi kanan menyesuaikan posisi tombol suara.
+Tombol merah dan hijau berada simetris: jarak tombol merah ke sisi kiri layar
+sama dengan jarak tombol hijau ke sisi kanan layar. Jarak bidang tombol ke sisi
+kiri/kanan bingkai sama dengan jarak bidang tombol ke sisi atas bingkai. Garis
+tepi tipis tambahan di batas bingkai mata dihapus. Di dialog, viewport yang
+tersedia adalah area dialog, bukan seluruh layar. Keyboard, inset sistem dan
+ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
 Tombol suara memakai bingkai bulat bergaya switch Super App / App Drawer sebagai hiasan,
 sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.

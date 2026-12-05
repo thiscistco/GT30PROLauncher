@@ -26,12 +26,11 @@ final class VoiceReviewLayout {
         int desiredWidth=Math.max(0,width-2*margin),tl=margin;
         int edgeInset=Math.max(0,controlMargin-visualInset);
         int frame=Math.max(0,Math.round(frameInset));
-        // Keep the established 5 mm control inset from the decorative frame
-        // and align the check with the voice button where space permits.
-        int pl=frameEdge+edgeInset-pad;
-        int maxGap=Math.max(pad,width-2*frameEdge-edgeInset-2*controlSize-pad);
-        int desiredGap=Math.round(x+anchorSize/2f-(pl+pad+controlSize*1.5f));
-        int controlGap=Math.max(pad,Math.min(maxGap,desiredGap));
+        // The visible button plates use the same inset from the eye frame on
+        // the left, right, and top. The red/green pair is symmetric on screen.
+        int controlInset=Math.max(0,Math.round(visualInset-frameInset));
+        int pl=frameEdge+controlInset-visualInset-pad;
+        int controlGap=Math.max(pad,width-2*frameEdge-2*controlInset+2*visualInset-2*controlSize);
         int rowWidth=2*controlSize+controlGap+2*pad;
         int pt=Math.max(0,Math.min(Math.max(0,height-panelHeight),Math.round(y+anchorSize/2f-(pad+controlSize/2f))));
         int outer=Math.max(0,edgeInset-pad);

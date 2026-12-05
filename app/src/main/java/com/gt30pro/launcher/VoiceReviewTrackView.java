@@ -175,7 +175,7 @@ final class VoiceReviewTrackView extends View {
         VoiceMouthPlacement textMouth=currentTextMouth();
         // The expanded black text mouth sits behind the restored eye frame.
         if(textMouth!=null && textMouth.width>0f && textMouth.height>0f)drawFrame(canvas,textMouth,density,false);
-        VoiceToggleDrawable.drawTrack(canvas,new RectF(r.left,r.top,r.right,r.bottom),density,dark,null,dark?0xFF22262B:0xFFD3D7DF);
+        VoiceToggleDrawable.drawTrack(canvas,new RectF(r.left,r.top,r.right,r.bottom),density,dark,null,dark?0xFF22262B:0xFFD3D7DF,false);
         VoiceMouthPlacement placement=currentMouth();
         if(placement==null || placement.width<=0f || placement.height<=0f)return;
         drawFrame(canvas,placement,density,true);

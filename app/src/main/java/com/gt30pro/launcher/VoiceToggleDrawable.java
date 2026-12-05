@@ -47,16 +47,26 @@ final class VoiceToggleDrawable extends Drawable {
         drawTrack(canvas,track,density,dark,filter,dark?0xFF22262B:0xFFD3D7DF);
     }
     static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill) {
-        drawTrack(canvas,track,density,dark,filter,fill,track.height()/2f);
+        drawTrack(canvas,track,density,dark,filter,fill,track.height()/2f,true);
+    }
+    static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,boolean rim) {
+        drawTrack(canvas,track,density,dark,filter,fill,track.height()/2f,rim);
     }
     static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,float radius) {
+        drawTrack(canvas,track,density,dark,filter,fill,radius,true);
+    }
+    static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,float radius,boolean rim) {
         float[] radii={radius,radius,radius,radius,radius,radius,radius,radius};
-        drawTrack(canvas,track,density,dark,filter,fill,radii);
+        drawTrack(canvas,track,density,dark,filter,fill,radii,rim);
     }
     static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,float[] radii) {
+        drawTrack(canvas,track,density,dark,filter,fill,radii,true);
+    }
+    static void drawTrack(Canvas canvas,RectF track,float density,boolean dark,ColorFilter filter,int fill,float[] radii,boolean rim) {
         float limit=Math.max(0,Math.min(track.width(),track.height())/2f);
+        float rimInset=rim?.5f*density:0f;
         float[] outer=new float[8],inside=new float[8];
-        for(int i=0;i<8;i++){outer[i]=Math.max(0,Math.min(radii[i],limit));inside[i]=Math.max(0,outer[i]-.5f*density);}
+        for(int i=0;i<8;i++){outer[i]=Math.max(0,Math.min(radii[i],limit));inside[i]=Math.max(0,outer[i]-rimInset);}
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColorFilter(filter);
         Path shape=new Path();shape.addRoundRect(track,outer,Path.Direction.CW);
         p.setColor(dark?0xFF424A54:0xFFF2F3F5);
@@ -64,7 +74,7 @@ final class VoiceToggleDrawable extends Drawable {
         canvas.drawPath(shape,p);
         p.setShadowLayer(Math.max(.5f,4*density),2*density,3*density,dark?0xB3000000:0x40000000);
         canvas.drawPath(shape,p);p.clearShadowLayer();
-        RectF inner=new RectF(track);inner.inset(.5f*density,.5f*density);
+        RectF inner=new RectF(track);inner.inset(rimInset,rimInset);
         if(inner.width()>0 && inner.height()>0){Path fillPath=new Path();fillPath.addRoundRect(inner,inside,Path.Direction.CW);p.setColor(fill);canvas.drawPath(fillPath,p);}
         int c=canvas.save();canvas.clipPath(shape);
         Path hole=new Path();hole.setFillType(Path.FillType.EVEN_ODD);

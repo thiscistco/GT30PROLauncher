@@ -30,6 +30,10 @@ assert 'VoiceReviewFaceGeometry.eyeFrameBottom' in controller and 'static float 
 assert 'mouthZone' not in track and 'frameBottom' not in track and 'new RectF(r.left,r.top,r.right,r.bottom)' in track
 assert 'text.setBackground(null)' in controller and 'ui.soft(t,ui.control,false,12)' not in controller
 assert 'bodyTop=eyeBottom' in controller and 'float frameMargin=getWidth()*(5f/70.66972f)' in track
+assert '0xFF22262B:0xFFD3D7DF,false' in track
+layout=(j/'VoiceReviewLayout.java').read_text()
+assert 'int controlInset=Math.max(0,Math.round(visualInset-frameInset))' in layout
+assert 'var controlInset=Math.max(0,visualInset-frameInset)' in js
 assert 'id="voiceReviewTextMouth"' in preview and 'id="voiceReviewNeck"' in preview
 assert 'mouthRise=2.5*unit' in js and 'var mouthBottom=eyeFrameBottom-mouthRise' in js and 'bodyTop=eyeFrameBottom' in js
 assert 'VoiceController.showReplyTranscript(answer)' in svc and 'transcriptReply=reply' in controller

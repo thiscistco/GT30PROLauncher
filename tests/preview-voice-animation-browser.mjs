@@ -29,13 +29,12 @@ try {
   if(g.side==='above'){near(g.e.box.bottom,g.e.frame.top,1);assert(g.e.mouth.top>=g.e.frame.top-1);}else{near(g.e.box.top,g.e.frame.bottom,1);assert(g.e.mouth.bottom<=g.e.frame.bottom+1);}
   assert(g.c.frame.width>g.a.frame.width+1);
   near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.yes.left);
-  if(edge!=='left'){
-   const desired=g.a.fab.left+g.a.fab.width/2,gap=4*g.a.fab.width/76;
-   for(const s of [g.b,g.c,g.e]){
-    const maximum=s.frame.right-gap-s.yes.width/2;
-    near(s.yes.left+s.yes.width/2,Math.min(desired,maximum),1);
-   }
-  }else assert(g.e.yes.left>g.a.fab.left);
+  for(const s of [g.c,g.e]){
+   const inset=Math.min(7*g.scale,s.no.width*.18),topGap=s.no.top+inset-s.frame.top;
+   const red=s.no.left+inset,green=s.yes.right-inset;
+   near(red-s.frame.left,topGap,1);near(s.frame.right-green,topGap,1);
+   near(red-s.screen.left,s.screen.right-green,1);
+  }
   near(g.a.box.height,0);near(g.c.box.height,0);
   assert(g.d.box.height>0 && g.d.box.height<g.e.box.height);
   if(g.side==='above'){assert(g.d.box.top>g.e.box.top);near(g.d.box.bottom,g.e.box.bottom);}else{near(g.d.box.top,g.e.box.top);assert(g.d.box.bottom<g.e.box.bottom);}

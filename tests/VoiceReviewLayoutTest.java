@@ -24,19 +24,19 @@ public final class VoiceReviewLayoutTest {
         near(frame.left,frameMargin,1f,"left eye-frame margin");
         near(w-frame.right,frameMargin,1f,"right eye-frame margin");
         if(yi==2)near(h-frame.bottom,frameMargin,1f,"bottom eye-frame margin");
-        // Eye plates remain inside the decorative frame and keep their 5 mm inset.
-        float visualInset=Math.min(7*density,size*.18f);
-        if(noX-size/2f+visualInset<frame.left-1f || yesX+size/2f-visualInset>frame.right+1f || noY-size/2f+visualInset<frame.top-1f || noY+size/2f-visualInset>frame.bottom+1f)
+        // Visible button plates keep equal gaps to the frame sides and top.
+        float shownInset=Math.round(Math.min(7*density,size*.18f));
+        float controlInset=Math.max(0,Math.round(shownInset-frameInset));
+        float redLeft=noX-size/2f+shownInset,greenRight=yesX+size/2f-shownInset;
+        if(redLeft<frame.left-1f || greenRight>frame.right+1f || noY-size/2f+shownInset<frame.top-1f || noY+size/2f-shownInset>frame.bottom+1f)
           throw new AssertionError("eye outside frame");
-        near(noX-size/2f+visualInset-frame.left,controlMargin,1.1f,"cross control inset");
-        float desiredCenter=x+anchor/2f;
-        float minCenter=r.panelLeft+gap+size*1.5f+gap;
-        float maxCenter=w-frameMargin-gap-size/2f;
-        float expected=Math.max(minCenter,Math.min(maxCenter,desiredCenter));
-        near(yesX,expected,1.1f,"approval must follow voice center or fit safely");
+        near(redLeft-frame.left,controlInset,1.1f,"left frame/button gap");
+        near(frame.right-greenRight,controlInset,1.1f,"right frame/button gap");
+        near(redLeft-frame.left,noY-size/2f+shownInset-frame.top,1.1f,"top/side button gap");
+        near(redLeft,w-greenRight,1.1f,"red/green screen margins");
         if(yi==0 && !r.down || yi==2 && r.down)throw new AssertionError("not adapted to vertical edge");
       }
     }
-    System.out.println("Eye frame keeps 5mm side/bottom margins while text keeps 2.5mm and controls fit all edges, sizes, densities and widths");
+    System.out.println("Eye frame keeps 5mm margins, red/green screen and frame gaps are symmetric, text keeps 2.5mm");
   }
 }
