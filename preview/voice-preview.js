@@ -125,7 +125,7 @@
   document.addEventListener('visibilitychange',function(){if(document.hidden && active)close(false,'Suara dihentikan saat preview tidak terlihat.');});
   var approvalTimer=null;
   function clearApproval(){clearTimeout(approvalTimer);approvalTimer=null;}
-  function scheduleApproval(){clearApproval();if(!active || replyMode || !finalText.trim() || partialText)return;status.textContent='Otomatis dalam 5 detik; ucapkan setuju atau batal, atau tekan tombol. Hanya simulasi preview.';approvalTimer=setTimeout(function(){approvalTimer=null;if(active && !partialText)approve();},5000);}
+  function scheduleApproval(){clearApproval();if(!active || replyMode || !finalText.trim() || partialText)return;status.textContent=(box.value.trim()?'Teks suara: '+box.value.trim()+'. ':'')+'Otomatis dalam 5 detik; ucapkan setuju atau batal, atau tekan tombol. Hanya simulasi preview.';approvalTimer=setTimeout(function(){approvalTimer=null;if(active && !partialText)approve();},5000);}
   function resizeText(){
     if(mouthMetrics){
       var m=mouthMetrics;
@@ -150,13 +150,11 @@
         mouth.style.setProperty('--voice-yawn-'+i+'-width',g.width+'px');
         mouth.style.setProperty('--voice-yawn-'+i+'-height',g.height+'px');
       });
-      textMouth.hidden=!hasText;
-      if(hasText){
-        textMouth.style.left=m.bodyLeft+'px';textMouth.style.top=m.bodyTop+'px';textMouth.style.width=m.bodyWidth+'px';textMouth.style.height=m.bodyHeight+'px';
-        textMouth.style.setProperty('--mouth-inset',m.lip+'px');
-      }
-      box.style.paddingTop=hasText?m.topPadding+'px':'0px';box.style.paddingBottom=hasText?m.bottomPadding+'px':'0px';
-      box.style.paddingLeft=hasText?m.sidePadding+'px':'0px';box.style.paddingRight=hasText?m.sidePadding+'px':'0px';
+      // The black text mouth above the eye frame is removed. Keep the
+      // transcript as a 1px accessibility surface at the frame's lower edge.
+      textMouth.hidden=true;
+      box.style.paddingTop='0px';box.style.paddingBottom='0px';
+      box.style.paddingLeft='0px';box.style.paddingRight='0px';
     }
     box.style.overflowY=box.scrollHeight>box.clientHeight?'auto':'hidden';syncIdle();
   }
@@ -208,27 +206,24 @@
     var eyeTop=frameTop,eyeFrameBottom=frameBottom;
     var mouthBottom=eyeFrameBottom-mouthRise;
     var mouthTop=mouthBottom-mouthHeight;
-    var bodyLeft=start,bodyWidth=textWidth,bodyTop,bodyBottom;
-    if(down){bodyTop=eyeFrameBottom;bodyBottom=bodyTop+Math.min(contentHeight,Math.max(0,textBottomLimit-eyeFrameBottom));}
-    else{bodyBottom=eyeTop;bodyTop=bodyBottom-Math.min(contentHeight,Math.max(0,eyeTop-margin));}
-    bodyTop=Math.max(margin,Math.min(textBottomLimit,bodyTop));
-    bodyBottom=Math.max(bodyTop,Math.min(textBottomLimit,bodyBottom));
-    var bodyHeight=Math.max(1,bodyBottom-bodyTop);
+    // The face and its transparent accessibility transcript live inside the
+    // eye-frame bounds. No text surface is reserved above or below the frame.
+    var bodyLeft=frameLeft,bodyTop=eyeTop,bodyWidth=frameRight-frameLeft,bodyHeight=eyeFrameBottom-eyeTop;
+    var bodyBottom=eyeFrameBottom;
     var textTop=bodyTop,textBottom=bodyBottom;
-    var lip=Math.max(0,Math.min(margin,Math.min(bodyWidth,bodyHeight)/3));
-    var sidePadding=lip+12,topPadding=lip+8,bottomPadding=lip+8;
-    box.style.paddingLeft=sidePadding+'px';box.style.paddingRight=sidePadding+'px';
-    box.style.paddingTop=topPadding+'px';box.style.paddingBottom=bottomPadding+'px';
+    var lip=0,sidePadding=0,topPadding=0,bottomPadding=0;
+    box.style.paddingLeft='0px';box.style.paddingRight='0px';
+    box.style.paddingTop='0px';box.style.paddingBottom='0px';
     box.style.transformOrigin=down?'center top':'center bottom';box.dataset.side=down?'below':'above';
     face.style.transformOrigin=box.style.transformOrigin;textMouth.style.transformOrigin=box.style.transformOrigin;
-    box.style.minHeight='0px';box.style.left=bodyLeft+'px';box.style.width=Math.max(1,bodyWidth)+'px';box.style.top=bodyTop+'px';box.style.height=bodyHeight+'px';box.style.right='auto';box.style.bottom='auto';
+    box.style.minHeight='0px';box.style.left=bodyLeft+'px';box.style.width='1px';box.style.top=bodyBottom+'px';box.style.height='1px';box.style.right='auto';box.style.bottom='auto';
     closedFrame={left:(ax-size/2+frameRound)+'px',top:(ay-size/2+frameRound)+'px',width:(size-2*frameRound)+'px',height:(size-2*frameRound)+'px'};
     openFrame={left:(frameLeft-left)+'px',top:(frameTop-top)+'px',width:(frameRight-frameLeft)+'px',height:(frameBottom-frameTop)+'px'};
     Object.assign(frame.style,openFrame);
-    face.style.left=bodyLeft+'px';face.style.top=bodyTop+'px';face.style.width=Math.max(1,bodyWidth)+'px';face.style.height=bodyHeight+'px';
+    face.style.left=bodyLeft+'px';face.style.top=bodyTop+'px';face.style.width=Math.max(1,bodyWidth)+'px';face.style.height=Math.max(1,bodyHeight)+'px';
     var mouthCenter=w/2;
     mouth.style.top=(mouthTop-bodyTop)+'px';
-    mouthMetrics={center:mouthCenter,start:start,baseTop:mouthTop,baseBottom:mouthBottom,eyeFrameBottom:eyeFrameBottom,bodyLeft:bodyLeft,bodyTop:bodyTop,bodyWidth:bodyWidth,bodyHeight:bodyHeight,textTop:textTop,textBottom:textBottom,margin:margin,width:mouthWidth,height:mouthHeight,mouthGap:mouthGap,lip:lip,topPadding:topPadding,sidePadding:sidePadding,bottomPadding:bottomPadding};
+    mouthMetrics={center:mouthCenter,start:bodyLeft,baseTop:mouthTop,baseBottom:mouthBottom,eyeFrameBottom:eyeFrameBottom,bodyLeft:bodyLeft,bodyTop:bodyTop,bodyWidth:bodyWidth,bodyHeight:bodyHeight,textTop:textTop,textBottom:textBottom,margin:margin,width:mouthWidth,height:mouthHeight,mouthGap:mouthGap,lip:lip,topPadding:topPadding,sidePadding:sidePadding,bottomPadding:bottomPadding};
     closedTransforms=[{cx:noLeft-left+size/2,cy:noTop-top+size/2},{cx:yesLeft-left+size/2,cy:yesTop-top+size/2}].map(function(c){return 'translate('+(ax-c.cx)+'px, '+(ay-c.cy)+'px)';});
     resizeText();
   }
@@ -295,7 +290,7 @@
     screen.classList.add('voice-control-open');screen.classList.toggle('shared-voice-open',sharedOpen);box.placeholder='';
     simulation=!!simulated;replyMode=typeof reply==='string';setExpression(replyMode && !simulation?expressionForReply(reply):'neutral');box.readOnly=true;
     which.setAttribute('aria-expanded','true');position();animatePanel(true,true);
-    if(replyMode){box.value=reply;position();resizeText();status.textContent=simulation?'Simulasi mulut tanpa mikrofon dan tanpa suara.':'Simulasi jawaban: bukan hasil model AI.';if(!simulation)speak(reply,function(){});}
+    if(replyMode){box.value=reply;position();resizeText();status.textContent=(simulation?'Simulasi mulut tanpa mikrofon dan tanpa suara.':'Simulasi jawaban: bukan hasil model AI.')+(replyMode?' Teks suara: '+reply:'');if(!simulation)speak(reply,function(){});}
     else if(!outputSetting.checked){showGreeting();startRecognition();}
     else speak('Halo bos, siap menjalankan perintah',function(success){if(!active)return;if(!success)showGreeting();startRecognition();});
   }

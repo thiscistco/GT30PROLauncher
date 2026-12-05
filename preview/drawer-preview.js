@@ -92,10 +92,12 @@
     function layout(){
       if(!viewport.clientWidth || !viewport.clientHeight)return;
       const style=doc.defaultView.getComputedStyle(grid),columns=style.gridTemplateColumns.split(' ').filter(Boolean).length;
-      const first=grid.children[0],itemStyle=doc.defaultView.getComputedStyle(first),scale=parseFloat(doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--icon-scale'))||1;
-      const labelStyle=doc.defaultView.getComputedStyle(first.querySelector('.drawer-preview-label'));
-      const itemHeight=(10*96/25.4)*scale+parseFloat(itemStyle.paddingTop)+parseFloat(itemStyle.paddingBottom)+parseFloat(labelStyle.marginTop)+parseFloat(labelStyle.lineHeight);
-      const gap=parseFloat(style.rowGap)||0,rows=Math.max(1,Math.min(5,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
+      const first=grid.children[0],itemStyle=doc.defaultView.getComputedStyle(first);
+      // Use untransformed CSS layout pixels: preview zoom scales the phone via
+      // CSS zoom, and getBoundingClientRect() would shrink the row capacity.
+      const plateHeight=parseFloat(doc.defaultView.getComputedStyle(first.querySelector('.drawer-preview-plate')).height);
+      const itemHeight=plateHeight+parseFloat(itemStyle.paddingTop)+parseFloat(itemStyle.paddingBottom);
+      const gap=parseFloat(style.rowGap)||0,rows=Math.max(1,Math.min(7,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
       const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();
     }
     function filter(){const query=search.value.toLocaleLowerCase('id');matched=entries.filter(entry=>!entry.hidden && entry.name.toLocaleLowerCase('id').includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'id'));page=0;render();layout();}

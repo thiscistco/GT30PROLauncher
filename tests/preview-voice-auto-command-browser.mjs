@@ -7,10 +7,10 @@ try {
  await p.evaluateOnNewDocument(()=>{window.recognizers=[];window.SpeechRecognition=class{constructor(){recognizers.push(this)}start(){}abort(){}result(t,fin=true){this.onresult({resultIndex:0,results:[Object.assign([{transcript:t}],{isFinal:fin})]});}};});
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4183/');
  await p.evaluate(()=>{document.querySelector('#settingsVoiceOutput').checked=false;document.querySelector('#appVoiceFab').click()});
- let initial=await p.$eval('#voiceTranscript',e=>e.getBoundingClientRect().toJSON());
+ let initial=await p.evaluate(()=>{let box=document.querySelector('#voiceTranscript'),mouth=document.querySelector('#voiceReviewMouth');return {box:box.getBoundingClientRect().toJSON(),mouth:mouth.getBoundingClientRect().toJSON()};});
  await p.evaluate(()=>recognizers.at(-1).result('buka kalender '+'rapat sekolah '.repeat(250)));
- let grow=await p.evaluate(()=>{let box=document.querySelector('#voiceTranscript'),mouth=document.querySelector('#voiceReviewMouth'),screen=document.querySelector('.screen');return {box:box.getBoundingClientRect().toJSON(),mouth:mouth.getBoundingClientRect().toJSON(),screen:screen.getBoundingClientRect().toJSON(),height:box.clientHeight,scrollHeight:box.scrollHeight,overflow:getComputedStyle(box).overflowY};});
- assert(grow.box.height>initial.height && grow.box.top<initial.top);assert(grow.box.top>=grow.screen.top-1 && grow.box.bottom<=grow.screen.bottom+1);assert(grow.mouth.bottom<=grow.screen.bottom+1);assert(grow.scrollHeight>grow.height && grow.overflow==='auto');
+ let grow=await p.evaluate(()=>{let box=document.querySelector('#voiceTranscript'),mouth=document.querySelector('#voiceReviewMouth'),frame=document.querySelector('#voiceReviewFrame'),screen=document.querySelector('.screen'),textMouth=document.querySelector('#voiceReviewTextMouth');return {box:box.getBoundingClientRect().toJSON(),mouth:mouth.getBoundingClientRect().toJSON(),frame:frame.getBoundingClientRect().toJSON(),screen:screen.getBoundingClientRect().toJSON(),height:box.clientHeight,scrollHeight:box.scrollHeight,overflow:getComputedStyle(box).overflowY,opacity:getComputedStyle(box).opacity,textMouthHidden:textMouth.hidden,value:box.value};});
+ assert.equal(grow.box.height,initial.box.height);assert.equal(grow.box.top,initial.box.top);assert(grow.box.height<=1 && grow.opacity==='0' && grow.textMouthHidden,'long command must not recreate the removed text area');assert(Math.abs(grow.box.top-grow.frame.bottom)<=2);assert.equal(grow.mouth.width,initial.mouth.width);assert.equal(grow.mouth.height,initial.mouth.height);assert(grow.mouth.bottom<=grow.frame.bottom+1);assert(grow.value.includes('rapat sekolah'));
  await p.evaluate(()=>document.querySelector('#voiceCancel').click());await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
  await p.evaluate(()=>recognizers.at(-1).result('buka kalender'));
  assert.equal(await p.$eval('#voiceTranscript',e=>e.value),'buka kalender');
@@ -26,5 +26,5 @@ try {
  await p.evaluate(()=>document.querySelector('#simulateFaceReply').click());
  let m=await p.evaluate(()=>{let text=document.querySelector('#voiceTranscript');return {text:text.value,color:getComputedStyle(text).color};});
  assert(m.text.includes('contoh jawaban'));assert.equal(m.color,'rgb(224, 128, 132)');
- await p.close();console.log('Trigger-free voice command auto-approval, spoken approval/cancellation, unknown-speech fallback and reply inside the black mouth OK');
+ await p.close();console.log('Trigger-free voice command auto-approval, spoken approval/cancellation, unknown-speech fallback and no recreated text surface above the eye frame OK');
 } finally {await b.close();}

@@ -81,10 +81,14 @@ public class AppGridAdapter extends BaseAdapter {
         // Render the same page-relative item used for click and long-click.
         AppInfo info = getItem(position);
         View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true);
-        if(shared)ui.soft(plate,ui.control,false,9f*scale);else ui.soft(plate,ui.control,false);
+        if(shared){
+            // The app drawer uses a borderless 1 cm icon button. Keep the
+            // square touch/layout target, but remove the decorative plate.
+            plate.setBackground(null);
+        }else ui.soft(plate,ui.control,false);
         ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);
         if(shared){
-            int plateSize=dp(10f*SharedSearchGeometry.CSS_MM*scale),padding=dp(2.5f*SharedSearchGeometry.CSS_MM*scale);
+            int plateSize=dp(10f*SharedSearchGeometry.CSS_MM*scale),padding=dp(1.25f*SharedSearchGeometry.CSS_MM*scale);
             ViewGroup.LayoutParams plateParams=plate.getLayoutParams();plateParams.width=plateSize;plateParams.height=plateSize;plate.setLayoutParams(plateParams);
             ViewGroup.LayoutParams iconParams=icon.getLayoutParams();iconParams.width=plateSize;iconParams.height=plateSize;icon.setLayoutParams(iconParams);icon.setPadding(padding,padding,padding,padding);
             View badge=view.findViewById(R.id.favorite_badge);ViewGroup.LayoutParams badgeParams=badge.getLayoutParams();badgeParams.width=dp(16*scale);badgeParams.height=dp(16*scale);badge.setLayoutParams(badgeParams);
@@ -94,7 +98,8 @@ public class AppGridAdapter extends BaseAdapter {
         label.setTypeface(doto);if(shared)label.setTextSize(11*scale);
         label.setTextColor(textColor);
         boolean marked=favorites.contains(info.packageName);
-        label.setText(info.label); ImageView badge=view.findViewById(R.id.favorite_badge); if(shared)badge.setImageResource(R.drawable.ic_shared_favorite); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(favoriteColor);
+        label.setText(info.label); label.setVisibility(shared?View.GONE:View.VISIBLE);
+        ImageView badge=view.findViewById(R.id.favorite_badge); if(shared)badge.setImageResource(R.drawable.ic_shared_favorite); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(favoriteColor);
         view.setContentDescription(info.label+(marked?", favorit":"")+". Tekan lama untuk mengelola aplikasi");
         return view;
     }

@@ -119,17 +119,16 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   padding:calc(8px * var(--icon-scale)) calc(4px * var(--icon-scale));cursor:pointer;}
 .drawer-preview-item[hidden],.drawer-preview-empty[hidden] {display:none!important;}
 .drawer-preview-plate {position:relative;width:calc(10mm * var(--icon-scale));height:calc(10mm * var(--icon-scale));
-  flex:none;display:grid;place-items:center;border-radius:calc(9px * var(--icon-scale));
-  background:linear-gradient(145deg,var(--theme-light-gradient-start),var(--theme-light-gradient-end));box-shadow:var(--raised);}
+  flex:none;display:grid;place-items:center;border-radius:0;background:transparent;box-shadow:none;}
 :is(#dark,#dark-super,#dark-drawer,#dark-super-idle,#dark-drawer-idle):target ~ .super-app-surface .drawer-preview-plate {
-  background:linear-gradient(145deg,var(--theme-dark-gradient-start),var(--theme-dark-gradient-end));}
-.drawer-preview-icon {width:calc(5mm * var(--icon-scale));height:calc(5mm * var(--icon-scale));object-fit:contain;
+  background:transparent;box-shadow:none;}
+.drawer-preview-icon {width:calc(7.5mm * var(--icon-scale));height:calc(7.5mm * var(--icon-scale));object-fit:contain;
   fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .drawer-preview-favorite {position:absolute;right:0;bottom:0;color:#b92e24;font:700 14px Nunito,sans-serif;}
 .drawer-preview-favorite::before {content:"♥";}
 .sample-color-0 {color:#628791}.sample-color-1 {color:#9b7960}.sample-color-2 {color:#8d728e}
 .sample-color-3 {color:#668367}.sample-color-4 {color:#a36f65}.sample-color-5 {color:#7b81a0}
-.drawer-preview-label {box-sizing:border-box;width:100%;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+.drawer-preview-label {display:none;box-sizing:border-box;width:100%;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   text-align:center;color:var(--ink);font:400 calc(11px * var(--font-scale))/1.25 Nunito,sans-serif;}
 .drawer-preview-empty {margin:20px 0;color:var(--muted);text-align:center;font:400 calc(14px * var(--font-scale))/1.4 Nunito,sans-serif;}
 .drawer-preview-notice {position:absolute;bottom:105px;left:20px;right:20px;margin:0;text-align:center;font-size:11px;line-height:1.3;}

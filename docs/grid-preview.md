@@ -37,9 +37,9 @@ diturunkan dari tombol hijau: jarak sisi kiri tombol merah ke sisi kiri layar
 sama dengan jarak sisi kanan tombol hijau ke sisi kanan layar. Bingkai mata
 mengikuti kedua tombol tersebut dan tidak lagi dipatok 5 mm model dari viewport.
 Jarak bidang tombol ke sisi kiri/kanan bingkai sama dengan jarak bidang tombol
-ke sisi atas dan bawah bingkai. Mulut hitam dan teks di dalamnya tetap memakai
-jarak 2,5 mm model dari sisi kiri dan kanan. Garis tepi tipis tambahan di batas
-bingkai mata dihapus. Jika tombol suara berada tepat di tengah horizontal,
+ke sisi atas dan bawah bingkai. Area teks di atas bingkai mata dihapus; transkrip
+tidak lagi dilukis di atas atau di bawah bingkai. Garis tepi tipis tambahan di
+batas bingkai mata dihapus. Jika tombol suara berada tepat di tengah horizontal,
 posisi merah dan hijau berimpit; merah dipisahkan secara vertikal agar kedua
 tombol tetap terlihat dengan jarak sisi layar yang sama. Di dialog, viewport
 yang tersedia adalah area dialog, bukan seluruh layar. Keyboard, inset sistem
@@ -54,15 +54,13 @@ dipulihkan seperti semula. Mulut switch kecil berada di bagian bawah bingkai
 mata dengan sisi bawah tepat 2,5 mm model di atas sisi bawah bingkai mata. Di
 dalam mulut ada bingkai switch kecil hitam sebagai pengganti garis merah. Mata yang diperbesar berkedip saat diam tanpa mengubah area sentuh;
 kedipan berhenti saat panel ditutup dan mengikuti pengaturan pengurangan animasi.
-Bingkai mulut ikut muncul bersama teks dan mengikuti tema. Untuk sementara
-tombol suara hanya menjalankan voice command; tidak ada editor manual, voice
-typing, atau chatbot. Bingkai panel teks dihapus; teks perintah dan jawaban tampil di dalam bingkai
-hitam mulut pada sisi dalam bingkai mata: di atasnya saat bingkai mata berada
-di tepi bawah, dan di bawahnya saat bingkai mata berada di tepi atas. Bingkai
-mata tidak diangkat ketika teks muncul. Bingkai hitam bertambah tinggi mengikuti
-panjang teks, sedangkan mulut kecil tetap berada di dalam bingkai mata. Pada
-ruang sangat sempit tinggi bingkai hitam dapat terbatas. Perintah suara tetap
-netral.
+Bingkai mulut mengikuti tema. Untuk sementara tombol suara hanya menjalankan
+voice command; tidak ada editor manual, voice typing, atau chatbot. Area teks
+di atas bingkai mata dihapus: perintah dan jawaban tidak lagi menambah panel,
+bingkai hitam, atau tinggi layout di sekitar mata. Mulut kecil tetap berada di
+dalam bingkai mata dan tidak membesar mengikuti panjang transkrip. Transkrip
+read-only tetap tersedia untuk aksesibilitas tanpa menjadi permukaan visual.
+Perintah suara tetap netral.
 Rendering perlu diuji pada perangkat; simulasi preview bukan aplikasi Android.
 
 Mulut menguap saat diam dan bergerak berdasarkan perkiraan karakter dan callback
@@ -73,9 +71,9 @@ Jika dinonaktifkan atau suara offline tidak tersedia, salam dilewati. Detail
 keamanan dan batas uji: [voice-face.md](voice-face.md).
 Keduanya mula-mula bertumpuk di tombol suara. Centang tetap menempati posisi
 tombol suara, sedangkan silang bergerak ke posisi cermin tanpa mengangkat
-kedua tombol atau bingkai mata. Panel teks membuka ke sisi dalam bingkai. Pada
-tepi kiri/kanan urutan kiri-kanan kedua tombol mengikuti posisi tombol suara;
-pada posisi tengah tepat, silang dipisahkan secara vertikal.
+kedua tombol atau bingkai mata. Tidak ada panel teks yang membuka setelahnya.
+Pada tepi kiri/kanan urutan kiri-kanan kedua tombol mengikuti posisi tombol
+suara; pada posisi tengah tepat, silang dipisahkan secara vertikal.
 
 Bingkai luar dan bibir hitam adalah satu grup dengan celah 2,5 mm model
 (dibatasi jika ruang tidak cukup), dan menguap berjangkar di atas serta terbuka
@@ -83,6 +81,6 @@ ke bawah. Kontrol simulasi preview di dekat zoom menampilkan pose dan animasi
 tanpa mikrofon atau suara; seluruh bentuk tetap dibatasi slot mulut di dalam
 bingkai mata.
 
-Saat panel suara aktif, ketukan di luar panel teks/mata sama dengan tombol
-merah, termasuk pada dialog dan halaman lain. Area luar tidak mengaktifkan
+Saat panel suara aktif, ketukan di luar tombol mata sama dengan tombol merah,
+termasuk pada dialog dan halaman lain. Area luar tidak mengaktifkan
 kontrol di belakang panel; geseran bukan ketukan pembatalan.

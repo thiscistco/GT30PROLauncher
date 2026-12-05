@@ -15,9 +15,9 @@ try{
  for(const theme of ['light','dark'])for(const size of ['small','medium','large']){
   await page.evaluate(theme=>document.querySelector('#drawerPage').dataset.theme=theme,theme);
   await frame.evaluate(size=>document.documentElement.dataset.buttonSize=size,size);
-  const state=await frame.evaluate(()=>{const area=document.querySelector('.drawer-preview-area'),grid=document.querySelector('.drawer-preview-grid'),notice=document.querySelector('.drawer-preview-notice'),first=grid.children[0],plate=first.querySelector('.drawer-preview-plate'),icon=first.querySelector('svg'),r=e=>e.getBoundingClientRect().toJSON();return {display:getComputedStyle(area).display,notice:notice.textContent,noticeVisible:getComputedStyle(notice).display,noticeRect:r(notice),dock:r(document.querySelector('.shared-dock')),first:r(first),plate:r(plate),icon:r(icon),area:r(area),count:grid.children.length,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,links:area.querySelectorAll('a,button,input').length,font:getComputedStyle(first.querySelector('.drawer-preview-label')).fontFamily,scrolled:area.scrollHeight>area.clientHeight};});
+  const state=await frame.evaluate(()=>{const area=document.querySelector('.drawer-preview-area'),grid=document.querySelector('.drawer-preview-grid'),notice=document.querySelector('.drawer-preview-notice'),first=grid.children[0],plate=first.querySelector('.drawer-preview-plate'),icon=first.querySelector('svg'),r=e=>e.getBoundingClientRect().toJSON();return {display:getComputedStyle(area).display,notice:notice.textContent,noticeVisible:getComputedStyle(notice).display,noticeRect:r(notice),dock:r(document.querySelector('.shared-dock')),first:r(first),plate:r(plate),icon:r(icon),label:r(first.querySelector('.drawer-preview-label')),labelDisplay:getComputedStyle(first.querySelector('.drawer-preview-label')).display,plateBackground:getComputedStyle(plate).backgroundColor,plateShadow:getComputedStyle(plate).boxShadow,area:r(area),count:grid.children.length,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,links:area.querySelectorAll('a,button,input').length,font:getComputedStyle(first.querySelector('.drawer-preview-label')).fontFamily,scrolled:area.scrollHeight>area.clientHeight};});
   assert.equal(state.display,'block');assert.equal(state.noticeVisible,'block');assert.match(state.notice,/contoh.*hanya preview/i);assert(state.noticeRect.bottom<=state.dock.top,'preview notice does not cover dock');assert(state.columns<=5,'drawer must have no more than five columns');assert.equal(state.count,54);assert.equal(state.links,1,'only hidden folder is an action, sample apps do not launch');assert.match(state.font,/Nunito/);
-  assert(Math.abs(state.plate.width-(10*96/25.4)*({small:.8,medium:1,large:1.1}[size]))<.1);assert(Math.abs(state.icon.width-state.plate.width/2)<.1);
+  assert(Math.abs(state.plate.width-(10*96/25.4)*({small:.8,medium:1,large:1.1}[size]))<.1,'1 cm square icon button');assert(Math.abs(state.icon.width-state.plate.width*.75)<.1,'icon fits inside the 1 cm button');assert.equal(state.plateBackground,'rgba(0, 0, 0, 0)');assert.equal(state.plateShadow,'none');assert.equal(state.labelDisplay,'none');assert.equal(state.label.width,0);
   assert(state.first.left>=state.area.left && state.first.right<=state.area.right);
  }
  await frame.focus('#superSearchInput');await frame.type('#superSearchInput','kaMeRa');
@@ -25,11 +25,11 @@ try{
  await frame.$eval('#superSearchInput',e=>{e.value='tidak ada XYZ';e.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await frame.$eval('.drawer-preview-empty',e=>e.hidden),false);
  await frame.$eval('#superSearchInput',e=>{e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));});
- assert((await frame.$$eval('.drawer-preview-item:not([hidden])',es=>es.length))<=25);
+ assert((await frame.$$eval('.drawer-preview-item:not([hidden])',es=>es.length))<=35);
  await frame.$eval('.drawer-preview-area',e=>{e.style.height='180px';});await new Promise(r=>setTimeout(r,50));assert((await frame.$$eval('.drawer-preview-item:not([hidden])',es=>es.length))<=10,'fewer rows on constrained viewport');
  await frame.$eval('#openSuperApp',e=>e.click());await page.waitForFunction(()=>!document.querySelector('#superPage').hidden);
  assert.equal(await frame.$eval('.drawer-preview-area',e=>getComputedStyle(e).display),'none');
  await frame.addStyleTag({url:base+'super-app-android.css'});await frame.evaluate(()=>location.hash='#light-drawer-idle');
  assert.equal(await frame.$eval('.drawer-preview-area',e=>getComputedStyle(e).display),'none','Android stylesheet also hides fixture');
- await page.close();console.log('Browser-only dummy apps, themed/scaled grid, pages, search, no launch and Android isolation OK');
+ await page.close();console.log('Browser-only dummy apps, borderless 1cm buttons, fitted icons, hidden labels, seven-row pages, search and Android isolation OK');
 }finally{await browser.close();}

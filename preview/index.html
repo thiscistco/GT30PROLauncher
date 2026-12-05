@@ -1273,6 +1273,10 @@
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]).shared-voice-open:has(#appVoiceFab) .voice-review-text {
     background:transparent !important; box-shadow:none !important;
   }
+  /* The readable text mouth above the eye frame is removed. The transcript
+     remains in the accessibility tree and its text is announced in the status
+     line; only the eye frame and compact mouth are painted. */
+  .screen .voice-review-text, .screen .voice-review-text-mouth { opacity:0 !important; }
   @media (prefers-reduced-motion: no-preference) {
     .screen:has(.voice-review.text-surface-open) .voice-review-mouth:not(.is-speaking):not(.is-simulating) { transition:left 180ms ease,top 180ms ease,width 180ms ease,height 180ms ease; }
     .screen:has(.voice-review.text-surface-open) .voice-review-text { transition:padding 180ms ease; }

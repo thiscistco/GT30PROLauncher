@@ -26,7 +26,7 @@ assert 'voice_review_wave' not in voice
 assert 'new VoiceWaveDrawable(a,sharedPage(a))' in voice
 assert "box.placeholder=''" in preview
 assert 'VoiceButtonStyle.apply(yes,ui)' in voice and 'VoiceButtonStyle.apply(no,ui)' in voice
-assert 'ui.soft(t,ui.control,false,12)' in voice
+assert 'text.setBackground(null)' in voice and 'text.setTextColor(android.graphics.Color.TRANSPARENT)' in voice
 assert '(largePage?SHARED_VOICE_SIZE_DP*voiceScale(a):56f)' in voice and 'SharedAppearance.iconScale(c)' in voice
 assert 's.width/screen.offsetWidth' in preview and '(f.left-s.left)/scale' in preview
 print('Grouped aligned dock, stronger scoped shadows and zoom-aware preview layout wired')

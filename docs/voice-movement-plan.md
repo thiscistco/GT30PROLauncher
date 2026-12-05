@@ -59,23 +59,22 @@ diganti dengan bingkai switch kecil hitam di dalam bingkai mulut. Mulut mengikut
 pembukaan teks dan tidak bisa diklik; bingkainya mengikuti gaya switch dan warna
 aplikasi. Mata berkedip saat diam tanpa mengubah tombol atau area
 sentuh, dan kedipan dinonaktifkan saat animasi sistem dikurangi. Label
-aksesibilitas dan fungsi masing-masing tetap ada. Bingkai hitam penampung teks
-bertambah tinggi mengikuti panjang perintah atau jawaban; mulut
-kecil tetap berada di dalam bingkai mata. Voice typing, editor manual, dan chatbot telah
-dihapus; tombol untuk sementara hanya menjalankan voice command. Bingkai panel
-teks dihapus; teks tampil di dalam bingkai hitam mulut pada sisi dalam bingkai
-mata dan bertambah tinggi mengikuti isi.
+aksesibilitas dan fungsi masing-masing tetap ada. Area teks di atas bingkai mata
+dihapus; bingkai hitam penampung teks dan ruang layout-nya tidak lagi dibuat.
+Panjang perintah atau jawaban tidak mengubah ukuran panel, dan mulut kecil tetap
+berada di dalam bingkai mata. Transkrip read-only tetap tersedia untuk
+aksesibilitas. Voice typing, editor manual, dan chatbot telah dihapus; tombol
+untuk sementara hanya menjalankan voice command.
 Centang mula-mula menutupi tombol suara dan silang menutupi centang. Centang
 kemudian tetap pada posisi tombol suara, sedangkan silang bergerak ke posisi
 cerminnya. Bingkai dekoratif melebar mengikuti kedua tombol. Jika tombol suara
 berada tepat di tengah horizontal, posisi cermin berimpit; silang dipisahkan
 secara vertikal agar tetap terlihat tanpa mengubah jarak sisi layar. Setelah
-keduanya berada pada posisi akhir, panel teks membuka ke sisi dalam: ke atas
-saat bingkai mata berada di tepi bawah, atau ke bawah saat bingkai mata berada
-di tepi atas. Bingkai mata dan kedua kontrol tidak ikut terangkat ketika teks
-muncul. Label bawaan dihapus, namun hasil pengenalan tetap ditampilkan. Saat
-ditutup, mikrofon berhenti segera, panel teks menyusut dulu, kemudian kontrol
-kembali ke titik awal. Posisi akhir silang dan centang memenuhi jarak sisi layar
+keduanya berada pada posisi akhir. Tidak ada panel atau area teks yang membuka
+setelahnya. Bingkai mata dan kedua kontrol tidak bergeser ketika transkrip
+diperbarui. Label bawaan dihapus dan hasil pengenalan tidak lagi dilukis;
+nilainya tetap tersedia untuk aksesibilitas. Saat ditutup, mikrofon berhenti
+segera, kemudian kontrol kembali ke titik awal. Posisi akhir silang dan centang memenuhi jarak sisi layar
 yang sama; keduanya tidak terangkat saat teks membuka. Jarak bidang tombol ke
 sisi kiri/kanan bingkai sama dengan jarak bidang tombol ke sisi atas dan bawah
 bingkai. Garis tepi tipis tambahan di batas bingkai mata dihapus. Tombol suara
@@ -83,11 +82,8 @@ memakai bingkai dekoratif berbentuk bulat mengikuti tombol, sedikit lebih besar
 dari bidang tombol dan tetap di dalam area sentuh, dengan ikon di tengah saat
 panel tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon.
 Bingkai mata mengikuti batas kedua kontrol, bukan lagi margin 5 mm model dari
-viewport. Mulut hitam dan teks di dalamnya memakai jarak 2,5 mm model dari sisi
-kiri dan kanan. Ketika ruang di atas tidak cukup, isi teks berada di bawah
-kontrol dan kontrol tetap di bagian atas agar tidak keluar layar. Animasi panel
-teks membuka ke sisi dalam bingkai mata, bukan mengangkat bingkai mata.
-Pengaturan kurangi animasi menampilkan keadaan akhir secara langsung. Centang
+viewport. Tidak ada area teks di atas atau di bawah bingkai mata. Pengaturan
+kurangi animasi menampilkan keadaan akhir secara langsung. Centang
 dinonaktifkan sementara kontrol masih bertumpuk, sehingga sentuhan awal tidak
 mengirim perintah secara tidak sengaja. Kontrol dan teks tetap memerlukan uji
 perangkat nyata, termasuk overlay, keyboard, rotasi, dan TalkBack.

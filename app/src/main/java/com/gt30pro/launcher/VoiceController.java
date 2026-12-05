@@ -285,16 +285,13 @@ final class VoiceController {
             }
         }
         TextView text=root.findViewWithTag("voice_floating_transcript");
-        if(text!=null) {
-            text.setTextSize(18*voiceScale(a)); text.setMinHeight(size);
-        }
+        if(text!=null) text.setTextSize(18*voiceScale(a));
     }
     private static void applyTranscriptColor(TextView text){
-        boolean answer=(outputOwner.get()!=null && outputOwner.get()==active.get() || transcriptReply) && text.getContext()==active.get();
-        boolean dark=new AppUi(text.getContext(),true).dark;
-        text.setTextColor(answer?VoiceFaceColors.replyText(dark):VoiceFaceColors.inputText());
-        if(!answer)text.setShadowLayer(1.5f*text.getResources().getDisplayMetrics().density,0,0,android.graphics.Color.BLACK);
-        else text.setShadowLayer(0,0,0,android.graphics.Color.TRANSPARENT);
+        // The expanded text mouth above the eye frame is removed. Keep the
+        // read-only transcript available to accessibility without painting it.
+        text.setTextColor(android.graphics.Color.TRANSPARENT);
+        text.setShadowLayer(0,0,0,android.graphics.Color.TRANSPARENT);
     }
     /** Refresh the shared voice palette when the system or launcher theme changes. */
     static void refreshFloatingPalette(BottomSwipeActivity activity) {
@@ -684,21 +681,12 @@ final class VoiceController {
             if(pp.width!=layout.panelWidth || pp.height!=layout.panelHeight || pp.leftMargin!=layout.panelLeft || pp.topMargin!=layout.panelTop) {
                 pp.width=layout.panelWidth;pp.height=layout.panelHeight;pp.leftMargin=layout.panelLeft;pp.topMargin=layout.panelTop;panel.setLayoutParams(pp);
             }
-            int small=Math.round(12*density),vpad=Math.round(8*density);
-            float nx=layout.noLeft+size/2f,yx=layout.yesLeft+size/2f;
-            float mouthRise=root.getWidth()*(2.5f/70.66972f);
             int eyeBottom=layout.frameBottom;
-            VoiceReviewFaceGeometry base=VoiceReviewFaceGeometry.calculateAtFrameBottom(nx,yx,eyeBottom,size,mouthRise);
-            int bodyLeft=layout.textLeft;
-            int bodyTop=layout.textTop,bodyBottom=layout.textTop+layout.textHeight;
-            int bodyWidth=Math.max(1,layout.textWidth),bodyHeight=Math.max(1,bodyBottom-bodyTop);
-            VoiceReviewFaceGeometry bodyFace=base.expandTo(bodyLeft,bodyTop,bodyWidth,bodyHeight,1f);
-            VoiceMouthGroupGeometry bodyGroup=VoiceMouthGroupGeometry.calculate(bodyFace,root.getWidth(),true,.68f,.32f);
-            int lip=Math.max(0,Math.round(bodyGroup.inset));
-            int side=Math.max(small,lip+small);
-            int top=lip+vpad;
-            int bottom=lip+vpad;
-            if(text.getPaddingLeft()!=side || text.getPaddingTop()!=top || text.getPaddingRight()!=side || text.getPaddingBottom()!=bottom)text.setPadding(side,top,side,bottom);
+            // No readable text surface is reserved around the eye frame. Keep
+            // a 1px transparent accessibility view at the frame's lower edge.
+            int bodyLeft=layout.frameLeft,bodyTop=eyeBottom;
+            int bodyWidth=1,bodyHeight=1;
+            if(text.getPaddingLeft()!=0 || text.getPaddingTop()!=0 || text.getPaddingRight()!=0 || text.getPaddingBottom()!=0)text.setPadding(0,0,0,0);
             FrameLayout.LayoutParams tp=(FrameLayout.LayoutParams)text.getLayoutParams();
             if(tp.width!=bodyWidth || tp.height!=bodyHeight || tp.leftMargin!=bodyLeft || tp.topMargin!=bodyTop) {
                 tp.width=bodyWidth;tp.height=bodyHeight;tp.leftMargin=bodyLeft;tp.topMargin=bodyTop;text.setLayoutParams(tp);
@@ -734,14 +722,9 @@ final class VoiceController {
         WeakReference<FrameLayout> ref=dialogVoiceSlots.get(text);FrameLayout slot=ref==null?null:ref.get();
         if(slot==null || slot.getChildCount()==0)return;
         View anchor=slot.getChildAt(0);FrameLayout.LayoutParams bp=(FrameLayout.LayoutParams)anchor.getLayoutParams();
-        View panel=panelForText(text);
-        float density=slot.getResources().getDisplayMetrics().density;
-        int gap=Math.max(1,Math.round(4*density*voiceScale(slot.getContext())));
-        int margin=Math.round(slot.getWidth()*(2.5f/70.66972f));
-        float inset=Math.min(3*density,bp.width*.08f);
-        int content=Boolean.TRUE.equals(transcripts.get(text)) || text.getVisibility()==View.VISIBLE || (panel!=null && panel.getVisibility()==View.VISIBLE)
-            ? Math.round(120*density+VoiceReviewFaceGeometry.reserve(bp.width,margin,gap,inset)) : 0;
-        ViewGroup.LayoutParams p=slot.getLayoutParams();int height=bp.height+2*bp.bottomMargin+content;
+        // The dialog voice row contains only the button. No transcript surface
+        // is reserved above the eye frame.
+        ViewGroup.LayoutParams p=slot.getLayoutParams();int height=bp.height+2*bp.bottomMargin;
         if(p!=null && p.height!=height){p.height=height;slot.setLayoutParams(p);}
     }
     private static View panelForText(TextView text) {
@@ -815,6 +798,7 @@ final class VoiceController {
             t.setText(output?outputText:transcript);
             View panel=panelForText(t);VoiceReviewTrackView track=panel==null?null:reviewTrack(panel);
             String shown=output?outputText:transcript;
+            if(panel!=null)panel.setContentDescription(shown);
             if(track!=null){
                 track.setExpression(show && output?VoiceExpression.fromReply(outputText):VoiceExpression.Kind.NEUTRAL);
                 track.setMouthText(show?shown:"");

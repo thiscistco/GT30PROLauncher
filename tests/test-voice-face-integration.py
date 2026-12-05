@@ -26,10 +26,12 @@ assert 'track.syncMouthPosition()' in controller and 'VoiceMouthPlacement placem
 assert 'mouthPreview' not in controller and 'mouthPreviews' not in controller
 assert 'voice_mouth_input_preview' not in controller and 'track.setInputPreview' not in track
 face=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewFaceGeometry.java').read_text()
-assert 'VoiceReviewFaceGeometry.calculateAtFrameBottom' in controller and 'static float mouthBottom' in face
+assert 'int bodyLeft=layout.frameLeft,bodyTop=eyeBottom;' in controller and 'static float mouthBottom' in face
 assert 'mouthZone' not in track and 'new RectF(r.left,r.top,r.right,r.bottom)' in track and 'calculateAtFrameBottom' in track
 assert 'text.setBackground(null)' in controller and 'ui.soft(t,ui.control,false,12)' not in controller
-assert 'bodyTop=layout.textTop' in controller and 'float frameMargin=getWidth()*(5f/70.66972f)' in track
+assert 'int bodyLeft=layout.frameLeft,bodyTop=eyeBottom;' in controller and 'int bodyWidth=1,bodyHeight=1;' in controller
+assert 'float frameMargin=getWidth()*(5f/70.66972f)' in track
+assert 'currentTextMouth' not in track, 'removed text-mouth placement must not be drawn'
 assert '0xFF22262B:0xFFD3D7DF,false' in track
 layout=(j/'VoiceReviewLayout.java').read_text()
 assert 'int yl=clamp(Math.round(x+(anchorSize-size)/2f),0,Math.max(0,w-size))' in layout
@@ -37,11 +39,13 @@ assert 'int nl=Math.max(0,w-size-yl)' in layout
 assert 'var yesLeft=Math.max(0,Math.min(Math.max(0,w-size),x+(anchorSize-size)/2))' in js
 assert 'var noLeft=Math.max(0,w-size-yesLeft)' in js
 assert 'id="voiceReviewTextMouth"' in preview and 'id="voiceReviewNeck"' in preview
-assert 'mouthRise=2.5*unit' in js and 'var mouthBottom=eyeFrameBottom-mouthRise' in js and 'bodyTop=eyeFrameBottom' in js
+assert 'mouthRise=2.5*unit' in js and 'var mouthBottom=eyeFrameBottom-mouthRise' in js
+assert 'var bodyLeft=frameLeft,bodyTop=eyeTop,bodyWidth=frameRight-frameLeft,bodyHeight=eyeFrameBottom-eyeTop' in js
+assert 'textMouth.hidden=true' in js and "box.style.height='1px'" in js
 assert 'VoiceController.showReplyTranscript(answer)' in svc and 'transcriptReply=reply' in controller
 assert not (j/'VoiceTriggerSession.java').exists() and not (j/'VoiceTriggerReview.java').exists() and not (j/'VoiceTriggerPreferences.java').exists()
 assert 'VoiceTrigger' not in controller and 'VoiceTrigger' not in svc
-assert 'VoiceFaceColors.inputText()' in controller and 'VoiceFaceColors.reply' in controller and 'VoiceFaceColors.replyText(dark)' in controller
+assert 'VoiceFaceColors.reply' in controller and 'setTextColor(android.graphics.Color.TRANSPARENT)' in controller
 assert 'VoiceReviewLayout.calculate(root.getWidth(),usableHeight' in controller
 assert 'drawWaveTrack' in track and 'forActiveTracks(t -> t.setInputPitch(pitch))' in controller
 assert 'capturePitch(b,session)' in svc and 'pitchTracker.accept(pcm,analyze)' in svc
@@ -51,4 +55,4 @@ assert 'onWindowVisibilityChanged' in track and 'removeCallbacks(speechTick)' in
 assert 'installOutsideCancel(a,a.getWindow())' in controller and 'installOutsideCancel(activity,value.getWindow())' in controller
 assert 'visibleVoicePanel(owner,window)' in controller and 'panel.getWindowToken()' in controller
 assert 'if(outputOwner.get()==owner)finishOutput(owner);else stop(owner)' in controller
-print('Trigger-free command-only face, black-mouth review, approval, privacy and lifecycle invariants OK (device not exercised)')
+print('Trigger-free command-only face, no text area above the eye frame, approval, privacy and lifecycle invariants OK (device not exercised)')

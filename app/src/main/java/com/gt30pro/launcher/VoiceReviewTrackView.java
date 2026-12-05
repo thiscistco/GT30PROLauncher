@@ -134,13 +134,6 @@ final class VoiceReviewTrackView extends View {
         float bottom=text.getTop()+text.getHeight();
         return new VoiceMouthPlacement(visualMouth(baseFace(),getWidth()),bottom,text.getScaleY());
     }
-    /** Expanded black mouth that carries recognized text and replies. */
-    private VoiceMouthPlacement currentTextMouth(){
-        if(!hasText || mouthProgress<=0f || text.getWidth()<=0 || text.getHeight()<=0)return null;
-        VoiceReviewFaceGeometry face=baseFace().expandTo(text.getLeft(),text.getTop(),text.getWidth(),text.getHeight(),mouthProgress);
-        float bottom=text.getTop()+text.getHeight();
-        return new VoiceMouthPlacement(VoiceMouthGroupGeometry.calculate(face,getWidth(),true,.68f,.32f),bottom,text.getScaleY());
-    }
     private void drawFrame(android.graphics.Canvas canvas,VoiceMouthPlacement placement,float density,boolean animated){
         float x=placement.left,y=placement.top,w=placement.width,h=placement.height;
         float lipInset=placement.insetX,verticalInset=placement.insetY;
@@ -185,9 +178,6 @@ final class VoiceReviewTrackView extends View {
                 Float.isNaN(openFrameTop)?ny-no.getHeight()/2f+fallbackInset:openFrameTop,
                 Float.isNaN(openFrameRight)?fallbackRight:openFrameRight,
                 Float.isNaN(openFrameBottom)?ny+no.getHeight()/2f-fallbackInset:openFrameBottom);
-        VoiceMouthPlacement textMouth=currentTextMouth();
-        // The expanded black text mouth sits behind the restored eye frame.
-        if(textMouth!=null && textMouth.width>0f && textMouth.height>0f)drawFrame(canvas,textMouth,density,false);
         VoiceToggleDrawable.drawTrack(canvas,new RectF(r.left,r.top,r.right,r.bottom),density,dark,null,dark?0xFF22262B:0xFFD3D7DF,false);
         VoiceMouthPlacement placement=currentMouth();
         if(placement==null || placement.width<=0f || placement.height<=0f)return;

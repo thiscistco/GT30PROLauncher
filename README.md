@@ -48,6 +48,21 @@ Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau mempe
 
 Pada kedua halaman bersama, ikon menggunakan garis membulat dan teks memakai Nunito. Kontrol suara di kedua halaman memakai gaya yang sama. Bagian launcher lain tetap menggunakan gaya sebelumnya. Nunito disertakan secara offline dengan lisensi SIL Open Font License.
 
+## Area suara dan App Drawer v0.1.395
+
+Area teks di atas bingkai mata dihapus pada Android dan preview. Perintah dan
+jawaban tidak lagi dilukis sebagai panel atau bingkai hitam di sekitar mata;
+transkrip read-only tetap tersedia untuk aksesibilitas. Bingkai mata, kedua
+tombol, dan mulut kecil beserta animasinya tetap.
+
+Pada App Drawer, bingkai di belakang ikon aplikasi dihapus. Tombol ikon menjadi
+10 × 10 mm model CSS (1 cm) pada ukuran Sedang dan glyph di dalamnya 7,5 × 7,5 mm
+model, mengikuti skala ukuran bersama. Label nama aplikasi tidak lagi terlihat,
+tetapi nama aksesibel, pencarian, dan pengelolaan tetap berfungsi. Setiap halaman
+memuat maksimal lima kolom dan tujuh baris, lebih sedikit pada viewport sempit
+atau pendek; aplikasi lainnya tetap berada di halaman berikutnya. Satuan mm model
+bukan jaminan ukuran fisik yang sama pada setiap perangkat.
+
 ## Posisi tombol review suara v0.1.394
 
 Pada Android dan preview, centang hijau menempati posisi dan ukuran tombol suara, lalu menjadi acuan silang merah: jarak sisi kiri silang ke sisi kiri layar selalu sama dengan jarak sisi kanan centang ke sisi kanan layar. Bingkai mata mengikuti kedua tombol; jarak bidang tombol ke sisi bingkai dan posisi mulut 2,5 mm model di atas sisi bawah bingkai tetap. Jika tombol suara berada tepat di tengah horizontal, silang dipisahkan secara vertikal agar tidak bertumpuk dan jarak sisi layar tetap sama. Perilaku perintah suara, persetujuan, dan pembatalan tidak berubah.

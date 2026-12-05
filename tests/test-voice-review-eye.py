@@ -26,11 +26,13 @@ assert 'VoiceReviewFaceGeometry.calculate' in track and 'VoiceMouthGroupGeometry
 assert 'setClickable(false)' in track and 'IMPORTANT_FOR_ACCESSIBILITY_NO' in track
 assert 'id="voiceReviewMouth"' in preview and 'id="voiceMouthEditor"' not in preview
 js=(r/'preview/voice-preview.js').read_text()
-assert 'face.animate(' in js and 'mouthGap=size*.08' in js and 'mouthRise=2.5*unit' in js and 'bodyTop=eyeFrameBottom' in js
+assert 'face.animate(' in js and 'mouthGap=size*.08' in js and 'mouthRise=2.5*unit' in js
+assert 'var bodyLeft=frameLeft,bodyTop=eyeTop,bodyWidth=frameRight-frameLeft,bodyHeight=eyeFrameBottom-eyeTop' in js
 assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in controller
 face=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewFaceGeometry.java').read_text()
-assert 'VoiceReviewFaceGeometry.calculateAtFrameBottom' in controller and 'static float mouthBottom' in face
-assert 'text.setBackground(null)' in controller and 'bodyTop=layout.textTop' in controller
+assert 'int bodyLeft=layout.frameLeft,bodyTop=eyeBottom;' in controller and 'static float mouthBottom' in face
+assert 'text.setBackground(null)' in controller and 'int bodyLeft=layout.frameLeft,bodyTop=eyeBottom;' in controller
+assert 'margin,textWidth,ft,0,down,stacked' in (r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewLayout.java').read_text()
 assert 'voiceMouthInputPreview' not in preview and 'voiceMouthInputPreview' not in js
 
 assert 'voice-mouth-inner' in preview and 'VoiceToggleDrawable.drawTrack(canvas,outer' in track

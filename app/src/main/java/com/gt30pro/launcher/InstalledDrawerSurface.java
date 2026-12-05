@@ -96,9 +96,10 @@ final class InstalledDrawerSurface {
         int column=Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale));
         int columns=DrawerGridGeometry.columns(gridWidth,column,dp(6*scale));
         if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
-        int rowHeight=dp((10f*SharedSearchGeometry.CSS_MM+16)*scale+6);
-        TextView sample=new TextView(activity);sample.setTypeface(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"));sample.setTextSize(11*scale);
-        android.graphics.Paint.FontMetricsInt fm=sample.getPaint().getFontMetricsInt();rowHeight+=fm.bottom-fm.top;
+        // Labels are hidden in the shared drawer, so a row is the 1 cm icon
+        // button plus the item's vertical padding only. Sum the rounded values
+        // in the same order as AppGridAdapter to avoid a clipped seventh row.
+        int rowHeight=dp(10f*SharedSearchGeometry.CSS_MM*scale)+2*dp(8*scale);
         int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,dp(8*scale));adapter.setPageSize(columns*rows);
         place(frame,margin,frameTop,searchWidth,frameHeight);place(hiddenFolder,margin+inset,frameTop+inset,gridWidth,folderHeight);
         place(grid,margin+inset,gridTop,gridWidth,gridHeight);place(empty,margin+inset,gridTop,gridWidth,gridHeight);

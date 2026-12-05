@@ -89,7 +89,9 @@ final class VoiceReviewLayout {
         int maxBodyBottom=Math.max(minBodyTop,textBottomLimit);
         bodyTop=clamp(bodyTop,minBodyTop,maxBodyBottom);
         bodyBottom=clamp(bodyBottom,bodyTop,maxBodyBottom);
+        // The readable text surface above/below the eye frame is removed.
+        // Keep its horizontal metrics for compatibility, but reserve no height.
         return new VoiceReviewLayout(pl,pt,pw,ph,gap,nl,nt,yl,yt,fl,ft,fr,fb,
-                margin,textWidth,bodyTop,Math.max(0,bodyBottom-bodyTop),down,stacked);
+                margin,textWidth,ft,0,down,stacked);
     }
 }

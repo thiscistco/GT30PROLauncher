@@ -10,40 +10,36 @@ kedua tombol, bukan lagi posisi tetap 5 mm model dari layar. Jarak bidang tombol
 ke sisi kiri/kanan bingkai sama dengan jarak bidang tombol ke sisi atas dan
 bawah bingkai. Jika tombol suara tepat di tengah horizontal, tombol merah
 dipisahkan secara vertikal agar tidak bertumpuk dan ketentuan jarak sisi layar
-tetap berlaku. Garis tepi tipis tambahan di batas bingkai mata dihapus. Mulut
-hitam dan teks di dalamnya memakai jarak 2,5 mm model dari sisi kiri dan kanan
-layar. Pada sisi dalam bingkai mata,
-bingkai hitam mulut melebar menjadi tempat teks; bibir dan lubang hitamnya
-tetap mengikuti tema. Untuk sementara tombol suara hanya menjalankan **voice
-command**. Voice typing akan dibuat sebagai aplikasi keyboard di Super App;
+tetap berlaku. Garis tepi tipis tambahan di batas bingkai mata dihapus. Area
+teks di atas bingkai mata dihapus; tidak ada bingkai hitam atau ruang layout
+yang tersisa untuk transkrip di sekitar mata. Mulut kecil dan lubang hitamnya
+tetap mengikuti tema di dalam bingkai mata. Untuk sementara tombol suara hanya
+menjalankan **voice command**. Voice typing akan dibuat sebagai aplikasi keyboard di Super App;
 aplikasi keyboard, penyuntingan manual di mulut, dan chatbot tidak tersedia di
 launcher ini.
 
-Hasil pengenalan perintah dan jawaban tampil di dalam bingkai hitam mulut,
-bukan di panel berbingkai terpisah. Bingkai panel teks dihapus; teks tetap
-hanya baca dan berada di dalam lubang hitam mulut. Mulut kecil tetap menampilkan
-gerakan dan ekspresi, sementara bingkai hitam pada sisi dalam bingkai mata
-menampung teks. Bingkai mata tidak bergeser ketika teks muncul: mulut hitam
-membuka ke atas bila bingkai mata berada di tepi bawah, dan ke bawah bila
-bingkai mata berada di tepi atas. Input dibatasi 1.500 karakter dan dapat
-digulir; tidak ada editor teks manual. Hasil final diproses otomatis setelah 5
+Hasil pengenalan perintah dan jawaban tidak lagi ditampilkan sebagai teks
+visual di atas bingkai mata. Area dan bingkai hitam penampung teks dihapus;
+transkrip read-only tetap tersedia untuk aksesibilitas, sedangkan mulut kecil
+tetap menampilkan gerakan dan ekspresi di dalam bingkai mata. Bingkai mata dan
+kedua tombol tidak bergeser ketika transkrip diperbarui. Input dibatasi 1.500
+karakter dan tidak ada editor teks manual. Hasil final diproses otomatis setelah 5
 detik tanpa pembatalan. Centang atau ucapan terpisah “setuju” mempercepat persetujuan,
 sedangkan “batal” atau tombol merah membatalkan. Jika pengenalan masih parsial
 atau fokus tidak valid, perintah tidak dijalankan. Ucapan yang tidak cocok
 dengan perintah ditolak dengan pesan, bukan dialihkan ke mode lain.
 
-Ketukan di luar panel teks dan kedua tombol mata membatalkan seluruh sesi seperti
+Ketukan di luar kedua tombol mata membatalkan seluruh sesi seperti
 mata merah: perintah tidak dijalankan, pengenalan/TTS berhenti, dan jawaban
 tertutup. Ketukan tidak diteruskan ke kontrol di belakang panel. Geser di luar
 tidak dianggap ketukan; selama panel aktif, gestur di area luar tidak diteruskan
 ke halaman di belakangnya.
 
-Bingkai hitam penampung teks bertambah tinggi saat teks bertambah; teks yang
-melampaui viewport dapat digulir. Mulut kecil tidak membesar mengikuti panjang
-teks dan tetap berada di dalam bingkai mata. Pada layar kecil, tinggi bingkai
-hitam dan ruang baca mengikuti viewport. Teks masukan berwarna putih tebal; jawaban berwarna
-merah terang tebal yang tetap terbaca di atas hitam, dengan warna mata merah yang tidak berubah. Bidang di antara bingkai luar dan bingkai dalam adalah
-bibir, sedangkan bagian dalam bingkai hitam adalah lubang mulut. Bingkai luar
+Tidak ada bingkai hitam penampung teks yang bertambah tinggi; panjang transkrip
+tidak mengubah geometri panel. Mulut kecil tidak membesar mengikuti panjang
+transkrip dan tetap berada di dalam bingkai mata. Bidang di antara bingkai luar
+dan bingkai dalam adalah bibir, sedangkan bagian dalam bingkai hitam adalah
+lubang mulut. Bingkai luar
 mengikuti bentuk bibir sebagai satu grup, berjarak 2,5 mm model dari bingkai
 dalam bila ruang cukup.
 
@@ -104,9 +100,8 @@ menambah kerapatan dan kecepatan gelombang; RMS tetap hanya untuk ikon mikrofon,
 bukan untuk mengukur nada. Tidak semua penyedia mengirim buffer: jika tidak ada
 buffer atau suara tidak bernada, mulut tidak mengarang gerakan berdasarkan RMS.
 Perhitungan berjalan di worker dengan buffer terbatas, dihapus saat sesi berhenti;
-tidak ada mikrofon kedua, penyimpanan audio atau jaringan tambahan. Saat teks
-ditampilkan, bibir luar tetap bergelombang sementara area hitam dan teks tetap
-stabil. Pengurangan gerakan menonaktifkan gelombang. Browser SpeechRecognition
+tidak ada mikrofon kedua, penyimpanan audio atau jaringan tambahan. Saat transkrip
+diperbarui, bibir luar tetap bergelombang sementara area hitam tetap stabil. Pengurangan gerakan menonaktifkan gelombang. Browser SpeechRecognition
 tidak menyediakan buffer audio; preview tidak menebak nada saat mendengar.
 Gunakan **Simulasi gerakan mulut → Nada masuk** dan penggeser nada untuk melihat
 simulasi tanpa mikrofon. Dukungan buffer, pitch, privasi dan performa harus

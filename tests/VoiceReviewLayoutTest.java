@@ -33,6 +33,8 @@ public final class VoiceReviewLayoutTest {
         check(r.panelTop<=Math.min(r.noTop,r.yesTop) && r.panelTop+r.panelHeight>=Math.max(r.noTop,r.yesTop)+size,"panel wraps control height"+where);
         if(r.textLeft!=margin || w-r.textLeft-r.textWidth!=margin)throw new AssertionError("2.5mm text side margins"+where);
         if(r.textLeft<0 || r.textTop<0 || r.textLeft+r.textWidth>w || r.textTop+r.textHeight>h)throw new AssertionError("text out of bounds"+where);
+        // The old readable text surface above/below the eye frame is removed.
+        if(r.textHeight!=0 || r.textTop!=r.frameTop)throw new AssertionError("no text area may remain around the eye frame"+where);
         // The eye frame follows the mirrored controls. Side, top and bottom
         // gaps use the same plate-to-frame distance as before.
         int inset=Math.max(0,Math.min(Math.round(frameInset),size/2));
@@ -64,6 +66,6 @@ public final class VoiceReviewLayoutTest {
         if(yi==0 && !r.down || yi==2 && r.down)throw new AssertionError("not adapted to vertical edge"+where);
       }
     }
-    System.out.println("Green matches the voice anchor; red mirrors its screen margin; eye frame and mouth geometry follow");
+    System.out.println("Green matches the voice anchor; red mirrors its screen margin; eye frame and mouth follow with no text area");
   }
 }

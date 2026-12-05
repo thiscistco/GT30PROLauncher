@@ -28,14 +28,18 @@ diuji pada perangkat Android nyata.
 Tampilan pencarian menggunakan bidang, bayangan, ikon garis, warna, dan ukuran
 yang sama dengan Super App. Di Android, input native transparan ditempatkan di
 atas bidang bersama agar pencarian dan keyboard tetap benar-benar berfungsi;
-input WebView duplikat disembunyikan khusus di mode drawer. Label daftar memakai
-Nunito, penanda favorit memakai ikon garis membulat, dan ukuran ikon/teks mengikuti pengaturan bersama; jumlah kolom
-dibatasi maksimal lima seperti preview dan berkurang bila layar sempit agar ikon tidak terpotong. Sebelumnya AUTO_FIT bisa menghasilkan tujuh kolom pada perangkat yang cukup lebar. Daftar tetap aplikasi perangkat,
+input WebView duplikat disembunyikan khusus di mode drawer. Nama aplikasi tidak
+lagi ditampilkan sebagai label visual; nama dan status favorit tetap menjadi
+nama aksesibel serta tetap dipakai untuk pencarian dan pengelolaan. Penanda
+favorit memakai ikon garis membulat, dan ukuran ikon mengikuti pengaturan
+bersama; jumlah kolom dibatasi maksimal lima seperti preview dan berkurang bila
+layar sempit agar ikon tidak terpotong. Sebelumnya AUTO_FIT bisa menghasilkan
+tujuh kolom pada perangkat yang cukup lebar. Daftar tetap aplikasi perangkat,
 bukan salinan isi Super App. Preview tetap memberi keterangan bahwa data adalah contoh.
 Tampilan keyboard, skala font sistem dan penyelarasan WebView/native masih
 perlu diverifikasi pada perangkat Android nyata.
 
-Setiap halaman memuat paling banyak lima kolom dan lima baris, lebih sedikit
+Setiap halaman memuat paling banyak lima kolom dan tujuh baris, lebih sedikit
 pada viewport sempit atau pendek; aplikasi sisanya berada di halaman berikutnya.
 Geser kiri di area daftar menuju halaman berikutnya, geser kanan ke halaman
 sebelumnya, dan geser kanan dari halaman pertama menuju Super App. Pada halaman
@@ -49,12 +53,13 @@ Preview memakai aplikasi contoh dan aturan halaman yang sama. Daftar asli,
 tangkapan sentuh, keyboard, pembaca layar, rotasi dan penempatan pada ukuran
 layar/faktor font berbeda masih memerlukan pengujian perangkat Android nyata.
 
-Pelat ikon mengikuti ukuran 10 × 10 mm model CSS pada ukuran Sedang, dengan
-skalasi pengaturan ukuran bersama; Android memakai konversi 96/25,4 dp per mm
-model, bukan jaminan ukuran fisik sebenarnya. Label menggunakan Nunito 11 sp
-pada Android dan 11 px model di preview, tetap menghormati skala font sistem.
-Pelat dibuat cembung; daftar berada dalam bingkai switch, dengan tombol folder
-tersembunyi di dalamnya. Folder ini menyembunyikan entri dari App Drawer saja,
+Tombol ikon tidak lagi memiliki pelat atau bingkai di belakangnya. Bidang tombol
+berukuran 10 × 10 mm model CSS pada ukuran Sedang, dengan skalasi pengaturan
+ukuran bersama; glyph ikon memakai 7,5 × 7,5 mm model di dalamnya. Android
+memakai konversi 96/25,4 dp per mm model, bukan jaminan ukuran fisik sebenarnya.
+Label visual dihapus, tetapi nama aksesibel dan fungsi pencarian/penggantian
+nama tetap dipertahankan. Daftar berada dalam bingkai switch, dengan tombol
+folder tersembunyi di dalamnya. Folder ini menyembunyikan entri dari App Drawer saja,
 bukan enkripsi atau perlindungan privasi; aplikasi tetap terpasang dan dapat
 terlihat di bagian lain Android. Di folder itu aplikasi dapat dibuka atau
 dikembalikan. Nama dan gambar pilihan disimpan lokal hanya untuk launcher,
