@@ -57,6 +57,16 @@ model, dan skala mengikuti pengaturan ukuran bersama. Label visual tetap tidak
 tampil; nama aksesibel, pencarian, favorit, dan pengelolaan aplikasi tidak
 berubah. Batas lima kolom dan tujuh baris juga tetap.
 
+## Ikon Folder tersembunyi v0.1.397
+
+Entri **Folder tersembunyi** pada App Drawer kini menjadi ikon aplikasi dengan
+pelat squircle timbul yang sama, bukan tombol terpisah di atas grid. Posisinya
+selalu paling akhir setelah aplikasi; pencarian dapat memfilternya seperti
+entri lain berdasarkan nama. Ketuk atau tekan lama ikon untuk membuka folder
+dan mengelola aplikasi yang disembunyikan. Menu kelola aplikasi tidak muncul
+untuk ikon folder ini. Aturan dan tampilan yang sama diterapkan pada Android
+maupun preview.
+
 ## Area suara dan App Drawer v0.1.395
 
 Area teks di atas bingkai mata dihapus pada Android dan preview. Perintah dan

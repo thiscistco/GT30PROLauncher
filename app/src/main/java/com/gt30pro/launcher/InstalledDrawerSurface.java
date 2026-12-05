@@ -29,7 +29,6 @@ final class InstalledDrawerSurface {
     private final EditText search;
     private final GridView grid;
     private final TextView empty;
-    private final android.widget.Button hiddenFolder;
     private final DrawerAppearanceStore appearance;
     private String pendingIcon;
     static final int PICK_ICON=7341;
@@ -59,22 +58,23 @@ final class InstalledDrawerSurface {
         search.setBackgroundTintList(null);search.setBackground(focusState);search.setIncludeFontPadding(false);
         search.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
         layer.addView(search,new FrameLayout.LayoutParams(1,1));
-        hiddenFolder=new android.widget.Button(activity);hiddenFolder.setText("Folder tersembunyi");hiddenFolder.setAllCaps(false);hiddenFolder.setTextSize(12);hiddenFolder.setTextColor(ui.ink);hiddenFolder.setTypeface(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"));ui.soft(hiddenFolder,ui.control,false);hiddenFolder.setOnClickListener(v->showHidden());layer.addView(hiddenFolder,new FrameLayout.LayoutParams(1,1));
         grid=new GridView(activity){
             @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);info.setScrollable(adapter.pageCount()>1);}
             @Override public boolean performAccessibilityAction(int action,android.os.Bundle args){if(action==android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)return movePage(1);if(action==android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)return movePage(-1);return super.performAccessibilityAction(action,args);}
         };grid.setTag("installed_drawer_grid");grid.setNumColumns(1);grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         float scale=SharedAppearance.iconScale(activity);
         grid.setColumnWidth(Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale)));grid.setHorizontalSpacing(dp(6*scale));grid.setVerticalSpacing(dp(8*scale));grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
-        adapter=new AppGridAdapter(activity,true);adapter.setTextColor(ui.ink);adapter.setFavoriteColor(ui.red);grid.setAdapter(adapter);
+        adapter=new AppGridAdapter(activity,true);adapter.setTextColor(ui.ink);adapter.setFavoriteColor(ui.red);
+        android.graphics.drawable.Drawable folderIcon=activity.getDrawable(R.drawable.ic_hidden_folder).mutate();folderIcon.setTint(ui.ink);
+        adapter.setHiddenFolder(folderIcon);grid.setAdapter(adapter);
         layer.addView(grid,new FrameLayout.LayoutParams(1,1));
         empty=new TextView(activity);empty.setTextColor(ui.muted);empty.setTextSize(14*SharedAppearance.fontScale(activity));empty.setGravity(Gravity.CENTER);
         empty.setTypeface(Typeface.create(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"),Typeface.NORMAL));
         empty.setText("Memuat aplikasi perangkat…");empty.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         layer.addView(empty,new FrameLayout.LayoutParams(1,1));grid.setEmptyView(empty);
         search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){} public void onTextChanged(CharSequence s,int st,int before,int count){adapter.setQuery(s);grid.setSelection(0);updateEmpty();position();}public void afterTextChanged(Editable e){}});
-        grid.setOnItemClickListener((parent,v,position,id)->{AppInfo app=adapter.getItem(position);if(!InstalledApps.launch(activity,app.component)){Toast.makeText(activity,"Aplikasi tidak tersedia.",Toast.LENGTH_SHORT).show();refresh();}});
-        grid.setOnItemLongClickListener((parent,v,position,id)->{showActions(adapter.getItem(position));return true;});
+        grid.setOnItemClickListener((parent,v,position,id)->{AppInfo app=adapter.getItem(position);if(adapter.isHiddenFolder(app)){showHidden();return;}if(!InstalledApps.launch(activity,app.component)){Toast.makeText(activity,"Aplikasi tidak tersedia.",Toast.LENGTH_SHORT).show();refresh();}});
+        grid.setOnItemLongClickListener((parent,v,position,id)->{AppInfo app=adapter.getItem(position);if(adapter.isHiddenFolder(app)){showHidden();return true;}showActions(app);return true;});
         layer.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,orr,ob)->position());
         layer.post(this::position);
     }
@@ -89,9 +89,9 @@ final class InstalledDrawerSurface {
         FrameLayout.LayoutParams sp=(FrameLayout.LayoutParams)search.getLayoutParams();
         if(sp.width!=geometry.width || sp.height!=geometry.height || sp.leftMargin!=geometry.left || sp.topMargin!=geometry.top){sp.width=geometry.width;sp.height=geometry.height;sp.leftMargin=geometry.left;sp.topMargin=geometry.top;search.setLayoutParams(sp);}
         int searchWidth=geometry.width,margin=geometry.left,contentTop=geometry.gridTop,contentHeight=Math.max(1,h-contentTop-dp(100));
-        // The app grid has no enclosing switch frame. Keep the same content
-        // bounds for the hidden-folder action and paged icon grid.
-        int inset=dp(8),folderHeight=dp(48),gridTop=contentTop+inset+folderHeight,gridHeight=Math.max(1,contentHeight-folderHeight-2*inset),gridWidth=Math.max(1,searchWidth-2*inset);
+        // The hidden folder is the final grid item, so the paged grid uses the
+        // full content area without a separate button row.
+        int inset=dp(8),gridTop=contentTop+inset,gridHeight=Math.max(1,contentHeight-2*inset),gridWidth=Math.max(1,searchWidth-2*inset);
         int column=Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale));
         int columns=DrawerGridGeometry.columns(gridWidth,column,dp(6*scale));
         if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
@@ -100,7 +100,6 @@ final class InstalledDrawerSurface {
         // in the same order as AppGridAdapter to avoid a clipped seventh row.
         int rowHeight=dp(10f*SharedSearchGeometry.CSS_MM*scale)+2*dp(8*scale);
         int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,dp(8*scale));adapter.setPageSize(columns*rows);
-        place(hiddenFolder,margin+inset,contentTop+inset,gridWidth,folderHeight);
         place(grid,margin+inset,gridTop,gridWidth,gridHeight);place(empty,margin+inset,gridTop,gridWidth,gridHeight);
     }
     private void place(View view,int left,int top,int width,int height){FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)view.getLayoutParams();if(p.width!=width||p.height!=height||p.leftMargin!=left||p.topMargin!=top){p.width=width;p.height=height;p.leftMargin=left;p.topMargin=top;view.setLayoutParams(p);}}

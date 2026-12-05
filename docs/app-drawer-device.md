@@ -59,9 +59,11 @@ yang mengikuti skala ukuran bersama. Bidang tombol berukuran 10 × 10 mm model
 CSS pada ukuran Sedang; glyph ikon memakai 7,5 × 7,5 mm model di dalamnya.
 Android memakai konversi 96/25,4 dp per mm model, bukan jaminan ukuran fisik
 sebenarnya. Label visual dihapus, tetapi nama aksesibel dan fungsi
-pencarian/penggantian nama tetap dipertahankan. Tombol folder tersembunyi tetap
-berada di atas grid tanpa bingkai switch di sekeliling daftar. Folder ini
-menyembunyikan entri dari App Drawer saja,
+pencarian/penggantian nama tetap dipertahankan. Folder tersembunyi ditampilkan
+sebagai ikon aplikasi di dalam grid pada urutan paling akhir, dengan pelat dan
+glyph yang sama seperti entri aplikasi lain. Pencarian memfilternya berdasarkan
+nama; ketuk atau tekan lama untuk membuka folder tanpa memunculkan menu kelola
+aplikasi. Folder ini menyembunyikan entri dari App Drawer saja,
 bukan enkripsi atau perlindungan privasi; aplikasi tetap terpasang dan dapat
 terlihat di bagian lain Android. Di folder itu aplikasi dapat dibuka atau
 dikembalikan. Nama dan gambar pilihan disimpan lokal hanya untuk launcher,

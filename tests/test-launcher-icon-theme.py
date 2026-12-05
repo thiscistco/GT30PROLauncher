@@ -16,6 +16,11 @@ for icon in (root/'app/src/main/res/drawable').glob('ic_*.xml'):
         assert vector.get(ns+'viewportWidth')=='24' and vector.get(ns+'viewportHeight')=='24'
         assert all(p.get(ns+'strokeLineCap')=='round' for p in vector.findall('path'))
         continue
+    if icon.name=='ic_hidden_folder.xml':
+        assert vector.get(ns+'viewportWidth')=='24' and vector.get(ns+'viewportHeight')=='24'
+        assert vector.get(ns+'width')==vector.get(ns+'height')
+        paths=vector.findall('path'); assert paths and all(p.get(ns+'strokeLineCap')=='round' and p.get(ns+'strokeLineJoin')=='round' for p in paths)
+        continue
     if icon.name.startswith('ic_voice_eye_') or icon.name=='ic_shared_favorite.xml':
         assert vector.get(ns+'viewportWidth')=='24' and vector.get(ns+'viewportHeight')=='24'
         continue
@@ -47,4 +52,4 @@ for folder,size in [('mipmap-xxxhdpi',192),('mipmap-xxhdpi',144)]:
         if size!=192: expected=expected.resize((size,size),Image.Resampling.LANCZOS)
         actual=Image.open(root/'app/src/main/res'/folder/(name+'.png')).convert('RGBA')
         assert actual.size==(size,size) and not ImageChops.difference(actual,expected).getbbox(),name
-print('Dot-matrix icons retained outside shared pages; round voice eyes and shared icons, game shortcut, notification icons and launcher identity OK')
+print('Dot-matrix icons retained outside shared pages; shared folder icon, round voice eyes and shared icons, game shortcut, notification icons and launcher identity OK')

@@ -41,7 +41,6 @@
     if(!main||!notice||!search||main.querySelector('.drawer-preview-area'))return;
     notice.textContent='Aplikasi contoh · hanya preview, bukan aplikasi perangkat';
     const area=doc.createElement('section');area.className='drawer-preview-area';area.setAttribute('aria-label','Contoh tata letak App Drawer');
-    const folder=doc.createElement('button');folder.className='drawer-hidden-folder';folder.type='button';folder.textContent='Folder tersembunyi';area.appendChild(folder);
     const viewport=doc.createElement('div');viewport.className='drawer-preview-list';area.appendChild(viewport);
     const grid=doc.createElement('div');grid.className='drawer-preview-grid';grid.setAttribute('role','list');grid.setAttribute('tabindex','0');viewport.appendChild(grid);
     const empty=doc.createElement('p');empty.className='drawer-preview-empty';empty.hidden=true;empty.textContent='Tidak ada aplikasi contoh yang cocok.';viewport.appendChild(empty);
@@ -52,7 +51,11 @@
     function title(text){dialog.replaceChildren();const h=doc.createElement('h2');h.textContent=text;dialog.appendChild(h);}
     function close(){dialog.close();}
     function showDialog(){if(!dialog.open)dialog.showModal();}
-    function setLabel(entry){entry.label.textContent=entry.name;entry.item.setAttribute('aria-label',entry.name+' · contoh; tekan lama untuk mengelola');entry.badge.hidden=!entry.favorite;}
+    function setLabel(entry){
+      entry.label.textContent=entry.name;
+      if(entry.folder){entry.item.setAttribute('aria-label','Folder tersembunyi; buka folder');entry.badge.hidden=true;return;}
+      entry.item.setAttribute('aria-label',entry.name+' · contoh; tekan lama untuk mengelola');entry.badge.hidden=!entry.favorite;
+    }
     function actions(entry){
       title(entry.name+' · contoh');
       button('Ganti ikon dari gambar',()=>{const input=doc.createElement('input');input.type='file';input.accept='image/*';input.addEventListener('change',()=>{const f=input.files&&input.files[0];if(f){if(entry.url)URL.revokeObjectURL(entry.url);entry.url=URL.createObjectURL(f);const img=doc.createElement('img');img.className='drawer-preview-icon';img.src=entry.url;img.alt='';entry.visual.replaceWith(img);entry.visual=img;}close();});input.click();});
@@ -69,19 +72,28 @@
       hidden.forEach(entry=>button(entry.name,()=>{title(entry.name+' · contoh');button('Tampilkan kembali di App Drawer',()=>{entry.hidden=false;close();filter();});button('Batal',close);}));
       button('Tutup',close);showDialog();
     }
-    samples.forEach(([name,shape],index)=>{
+    function addItem(name,shape,index,folder){
       const item=doc.createElement('div');item.className='drawer-preview-item';item.setAttribute('role','listitem');item.setAttribute('tabindex','0');
+      if(folder){item.classList.add('drawer-preview-folder');item.dataset.folder='true';}
       const plate=doc.createElement('span');plate.className='drawer-preview-plate';
       const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('drawer-preview-icon','sample-color-'+(index%6));svg.innerHTML=shapes[shape];plate.appendChild(svg);
       const badge=doc.createElement('span');badge.className='drawer-preview-favorite';badge.setAttribute('aria-hidden','true');plate.appendChild(badge);
       const label=doc.createElement('span');label.className='drawer-preview-label';item.append(plate,label);grid.appendChild(item);
-      const entry={name,original:name,item,svg,visual:svg,label,badge,hidden:false,favorite:false,url:null};entries.push(entry);setLabel(entry);
+      const entry={name,original:name,item,svg,visual:svg,label,badge,hidden:false,favorite:false,url:null,folder:!!folder};entries.push(entry);setLabel(entry);
+      if(folder){
+        item.addEventListener('click',showHidden);
+        item.addEventListener('contextmenu',e=>{e.preventDefault();showHidden();});
+        item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ContextMenu'){e.preventDefault();showHidden();}});
+        return;
+      }
       let hold=null,start=null;item.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;start={x:e.clientX,y:e.clientY};hold=setTimeout(()=>{hold=null;actions(entry);},500);});
       item.addEventListener('pointermove',e=>{if(start && Math.hypot(e.clientX-start.x,e.clientY-start.y)>10){clearTimeout(hold);hold=null;start=null;}});
       for(const type of ['pointerup','pointercancel'])item.addEventListener(type,()=>{clearTimeout(hold);hold=null;start=null;});
       item.addEventListener('contextmenu',e=>{e.preventDefault();actions(entry);});item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ContextMenu'){e.preventDefault();actions(entry);}});
-    });
-    main.insertBefore(area,main.querySelector('.shared-dock'));folder.addEventListener('click',showHidden);
+    }
+    samples.forEach(([name,shape],index)=>addItem(name,shape,index,false));
+    addItem('Folder tersembunyi','folder',samples.length,true);
+    main.insertBefore(area,main.querySelector('.shared-dock'));
     function render(){
       const total=Math.max(1,Math.ceil(matched.length/capacity));page=Math.max(0,Math.min(page,total-1));
       for(const entry of entries)entry.item.hidden=true;
@@ -100,7 +112,13 @@
       const gap=parseFloat(style.rowGap)||0,rows=Math.max(1,Math.min(7,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
       const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();
     }
-    function filter(){const query=search.value.toLocaleLowerCase('id');matched=entries.filter(entry=>!entry.hidden && entry.name.toLocaleLowerCase('id').includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'id'));page=0;render();layout();}
+    function filter(){
+      const query=search.value.toLocaleLowerCase('id');
+      matched=entries.filter(entry=>!entry.folder && !entry.hidden && entry.name.toLocaleLowerCase('id').includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'id'));
+      const folder=entries.find(entry=>entry.folder);
+      if(folder && (!query || folder.name.toLocaleLowerCase('id').includes(query)))matched.push(folder);
+      page=0;render();layout();
+    }
     function move(delta){const old=page,total=Math.max(1,Math.ceil(matched.length/capacity));page=delta>0 && page+1>=total?0:Math.max(0,Math.min(page+delta,total-1));render();return page!==old;}
     grid.addEventListener('keydown',e=>{if(e.target!==grid)return;if(e.key==='ArrowLeft'){move(1);e.preventDefault();}else if(e.key==='ArrowRight'){move(-1);e.preventDefault();}});
     search.addEventListener('input',filter);

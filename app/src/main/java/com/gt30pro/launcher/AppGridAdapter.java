@@ -24,6 +24,7 @@ public class AppGridAdapter extends BaseAdapter {
     private final AppUi ui;
     private final List<AppInfo> all = new ArrayList<>();
     private List<AppInfo> shown = new ArrayList<>();
+    private AppInfo hiddenFolder;
     private String query = "";
     private int page, pageSize=Integer.MAX_VALUE;
     int pageCount(){return Math.max(1,(int)(((long)shown.size()+pageSize-1)/pageSize));}
@@ -34,6 +35,16 @@ public class AppGridAdapter extends BaseAdapter {
     boolean movePage(int direction){return setPage(direction>0 && page+1>=pageCount()?0:page+direction);}
     private java.util.Set<String> favorites = new java.util.HashSet<>();
     public void setFavorites(java.util.Set<String> value) { favorites=new java.util.HashSet<>(value); notifyDataSetChanged(); }
+    /** Add the special folder tile at the end of the shared app grid. */
+    void setHiddenFolder(android.graphics.drawable.Drawable icon) {
+        AppInfo folder=new AppInfo();
+        folder.label="Folder tersembunyi";
+        folder.packageName="";
+        folder.icon=icon;
+        hiddenFolder=folder;
+        applyQuery();
+    }
+    boolean isHiddenFolder(AppInfo app) { return hiddenFolder!=null && app==hiddenFolder; }
     private int textColor = 0xFFFFFFFF, favoriteColor = 0xFFFFFFFF;
     public void setFavoriteColor(int color) { favoriteColor=color; notifyDataSetChanged(); }
     public void setTextColor(int color) { textColor = color; notifyDataSetChanged(); }
@@ -57,6 +68,9 @@ public class AppGridAdapter extends BaseAdapter {
     private void applyQuery() {
         List<AppInfo> filtered=new ArrayList<>();
         for(AppInfo app:all) if(app.label.toLowerCase(Locale.ROOT).contains(query)) filtered.add(app);
+        // The folder is a grid item, not an installed app: keep it last and
+        // only show it when no search is active or its own name matches.
+        if(hiddenFolder!=null && (query.isEmpty() || hiddenFolder.label.toLowerCase(Locale.ROOT).contains(query))) filtered.add(hiddenFolder);
         shown=filtered;page=Math.min(page,pageCount()-1); notifyDataSetChanged();
     }
 
@@ -95,10 +109,10 @@ public class AppGridAdapter extends BaseAdapter {
         TextView label = view.findViewById(R.id.label);
         label.setTypeface(doto);if(shared)label.setTextSize(11*scale);
         label.setTextColor(textColor);
-        boolean marked=favorites.contains(info.packageName);
+        boolean folder=isHiddenFolder(info),marked=!folder && favorites.contains(info.packageName);
         label.setText(info.label); label.setVisibility(shared?View.GONE:View.VISIBLE);
         ImageView badge=view.findViewById(R.id.favorite_badge); if(shared)badge.setImageResource(R.drawable.ic_shared_favorite); badge.setVisibility(marked?View.VISIBLE:View.GONE); badge.setColorFilter(favoriteColor);
-        view.setContentDescription(info.label+(marked?", favorit":"")+". Tekan lama untuk mengelola aplikasi");
+        view.setContentDescription(folder?"Folder tersembunyi. Ketuk untuk membuka":info.label+(marked?", favorit":"")+". Tekan lama untuk mengelola aplikasi");
         return view;
     }
 
