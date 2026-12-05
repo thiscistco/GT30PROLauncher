@@ -8,7 +8,7 @@ assert 'new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradie
 assert 'View.LAYER_TYPE_NONE : View.LAYER_TYPE_SOFTWARE' in ui
 for file, values in {
     'SuperAppActivity': ['ui.soft(superSearch,ui.card,true)','ui.soft(button,ui.control,false)','ui.soft(weatherView,ui.control,false)', 'ui.soft(filter,ui.card,true)','button.setImageTintList(null); button.clearColorFilter()', 'sortModules(moduleGrid)', 'InstalledApps.launch(this,key)'],
-    'AppGridAdapter': ['ui.soft(plate,ui.control,false)', 'setImageDrawable(info.icon)', 'favorites.contains(info.packageName)'],
+    'AppGridAdapter': ['ui.appIconPlate(plate)', 'ui.soft(plate,ui.control,false)', 'setImageDrawable(info.icon)', 'favorites.contains(info.packageName)'],
     'AppDrawerActivity': ['ui.soft(searchBox,ui.card,true)'],
     'LauncherSettingsActivity': ['styleSwitch(glow)','SettingsButtonStyle.apply(choice,ui)','SettingsButtonStyle.apply(b,ui)', 'choice.setSelected(active)', 'new SettingsSizeIcon'],
     'NotesActivity': ['ui.soft(card,color,false)','ui.soft(e,ui.card,true)'],

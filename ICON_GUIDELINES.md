@@ -12,7 +12,7 @@
 
 ## Halaman bersama dan App Drawer
 
-- App Drawer bersama tidak memakai bingkai switch di sekeliling grid. Tombol ikon memakai pelat squircle timbul dengan bahasa permukaan tombol setelan: bidang tombol **10 × 10 mm** model CSS pada ukuran Sedang dan glyph **7,5 × 7,5 mm** model, mengikuti skala ukuran bersama.
+- App Drawer bersama tidak memakai bingkai switch di sekeliling grid. Tombol ikon memakai pelat squircle timbul dengan bahasa permukaan tombol setelan: bidang tombol **10 × 10 mm** model CSS pada ukuran Sedang dan glyph **7,5 × 7,5 mm** model, mengikuti skala ukuran bersama. Bidang yang terlihat tetap memakai ukuran penuh; bayangan menempati celah grid, bukan memakan pelat. Sumber cahaya tetap di kiri atas pada kedua tema—mode gelap menaikkan kontras, bukan membalik arah bayangan.
 - Label visual aplikasi dihapus; nama aksesibel, pencarian, dan pengelolaan nama tetap berfungsi. Folder tersembunyi memakai ikon garis folder dengan pelat yang sama dan selalu menjadi item paling akhir di dalam grid, bukan tombol terpisah.
 - Jarak nyata antarpelat App Drawer sama pada arah vertikal dan horizontal. Padding item 4 px model per sisi dan celah horizontal grid 6 px model pada ukuran Sedang menjadi dasar; spasi vertikal dihitung untuk mengompensasi peregangan kolom dan padding. Jangan hanya menyamakan angka `row-gap` dan `column-gap`, karena kolom `1fr` dapat meregang dan membuat jarak pelat horizontal lebih besar.
 - Ikon aplikasi di dalam tombol aplikasi memakai bidang gambar persegi, sama lebar dan tinggi, serta terpusat di pelat. Ikon nonpersegi pihak ketiga disesuaikan tanpa memotong isi.

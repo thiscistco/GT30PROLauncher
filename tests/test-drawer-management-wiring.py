@@ -5,7 +5,7 @@ s=(j/'InstalledDrawerSurface.java').read_text(); a=(j/'DrawerAppearanceStore.jav
 for token in ('grid.setOnItemLongClickListener','showActions(app)','setHiddenFolder','isHiddenFolder(app)','ic_hidden_folder','Ganti ikon dari gambar','Kembalikan ikon asli','Ganti nama','Tambahkan ke favorit','Sembunyikan ke folder tersembunyi','Uninstall aplikasi','Intent.ACTION_DELETE','Uri.fromParts("package"','Intent.ACTION_OPEN_DOCUMENT','onActivityResult','ACTION_SCROLL_FORWARD','ACTION_SCROLL_BACKWARD','showHidden()', 'appearance.hide(app.component,false)', 'appearance.display(InstalledApps.load(activity.getApplicationContext()),false)'):
  assert token in (s+(j/'AppDrawerActivity.java').read_text()+(j/'SuperAppActivity.java').read_text()),token
 assert 'VoiceToggleDrawable.drawTrack' not in s, 'switch frame around the drawer grid must be removed'
-assert 'getItem(position)' in adapter and '10f*SharedSearchGeometry.CSS_MM*scale' in adapter and 'ui.soft(plate,ui.canvas,false)' in adapter
+assert 'getItem(position)' in adapter and '10f*SharedSearchGeometry.CSS_MM*scale' in adapter and 'ui.appIconPlate(plate)' in adapter
 assert '8*1024*1024' in a and '"content".equals(uri.getScheme())' in a and 'encoded.renameTo(dest)' in a and 'raw.delete()' in a
 assert 'REQUEST_DELETE_PACKAGES' in (r/'app/src/main/AndroidManifest.xml').read_text()
 for path in ('backup_rules.xml','data_extraction_rules.xml'):

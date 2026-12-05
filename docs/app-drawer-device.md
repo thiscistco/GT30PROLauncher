@@ -57,6 +57,11 @@ Bingkai switch di sekeliling grid dihapus. Tombol ikon memakai pelat squircle
 timbul seperti tombol setelan, dengan bayangan terang/gelap yang sama dan bentuk
 yang mengikuti skala ukuran bersama. Bidang tombol berukuran 10 × 10 mm model
 CSS pada ukuran Sedang; glyph ikon memakai 7,5 × 7,5 mm model di dalamnya.
+Pada renderer perangkat keras, bayangan digambar ke celah grid sehingga pelat
+yang terlihat tetap berukuran penuh, bukan menyusut karena ruang bayangan.
+Arah cahaya tetap dari kiri atas pada tema terang dan gelap; mode gelap memakai
+kontras yang lebih kuat agar tombol tetap terlihat cembung, bukan dibalik menjadi
+kesan cekung. Renderer perangkat lunak memakai inset sebagai cadangan.
 Android memakai konversi 96/25,4 dp per mm model, bukan jaminan ukuran fisik
 sebenarnya. Label visual dihapus, tetapi nama aksesibel dan fungsi
 pencarian/penggantian nama tetap dipertahankan. Folder tersembunyi ditampilkan

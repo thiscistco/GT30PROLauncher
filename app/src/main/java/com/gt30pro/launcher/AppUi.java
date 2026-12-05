@@ -88,6 +88,19 @@ final class AppUi {
         view.setBackground(states);
     }
     void softGradient(View view, int[] colors, float cornerDp) { soft(view,colors[0],false,cornerDp,colors); }
+    /** App Drawer icon buttons keep their full 10 mm model plate. Their
+     * settings-strength shadows occupy the surrounding grid gap on hardware
+     * canvases instead of shrinking the visible squircle. */
+    void appIconPlate(View view) {
+        float density=view.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},new AppIconPlateDrawable(density,control,dark,true));
+        states.addState(new int[]{android.R.attr.state_selected},new AppIconPlateDrawable(density,control,dark,true));
+        states.addState(new int[]{},new AppIconPlateDrawable(density,control,dark,false));
+        view.setStateListAnimator(null);view.setElevation(0f);view.setTranslationZ(0f);view.setForeground(null);
+        view.setBackgroundTintList(null);
+        shadowLayer(view,refined);view.setBackground(states);
+    }
     private void soft(View view, int color, boolean recessed, float cornerDp, int[] gradient) {
         float density=view.getResources().getDisplayMetrics().density;
         android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();

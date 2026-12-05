@@ -34,6 +34,23 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Font Doto serta aset dot-matrix tidak lagi dipakai; mata robot pada panel review suara tetap menjadi pengecualian fungsional. Lambang launcher digambar ulang sebagai petir garis. App Drawer tetap memakai pelat squircle timbul 10 × 10 mm dengan glyph 7,5 × 7,5 mm dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
 
+### v0.1.402
+
+Bayangan tombol ikon App Drawer dipertegas tanpa mengubah ukuran grid maupun
+geometri 10 × 10 mm yang sudah disetujui. Pelat memakai permukaan kontrol dan
+gradien netral seperti tombol setelan; pada renderer perangkat keras, bayangan
+digambar ke celah grid sehingga pelat tidak lagi menyusut dan glyph kembali
+proporsional terhadap bidang tombol.
+
+Arah cahaya **tidak dibalik** pada mode gelap: sisi kiri atas tetap terang dan
+kanan bawah tetap gelap. Mode gelap kini memakai kontras setara tombol setelan
+(`#AAFFFFFF` / `#F0000000`) agar terlihat timbul, bukan seperti cekungan.
+Renderer perangkat lunak memakai pelat dengan inset sebagai cadangan. Perubahan
+ini disertai pemeriksaan arah bayangan, kontras, gradien, fallback, dan geometri
+state pressed. Perbaikan `VoiceController` v0.1.401, pencatat crash, serta jarak
+App Drawer tetap dipertahankan. Verifikasi tampilan akhir tetap memerlukan
+perangkat Android nyata.
+
 ### v0.1.401
 
 Log v0.1.400 menemukan penyebab pasti crash saat kembali dari Setelan:

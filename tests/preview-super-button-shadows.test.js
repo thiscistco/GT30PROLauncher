@@ -5,6 +5,7 @@ const base='app/src/main/java/com/gt30pro/launcher/';
 const ui=fs.readFileSync(base+'AppUi.java','utf8'),surface=fs.readFileSync(base+'ClockSurfaceDrawable.java','utf8');
 const calendar=fs.readFileSync(base+'CalendarActivity.java','utf8'),clock=fs.readFileSync(base+'ClockActivity.java','utf8');
 const voice=fs.readFileSync(base+'VoiceController.java','utf8'),drawer=fs.readFileSync(base+'AppDrawerActivity.java','utf8');
+const appGrid=fs.readFileSync(base+'AppGridAdapter.java','utf8'),appIcon=fs.readFileSync(base+'AppIconPlateDrawable.java','utf8'),sharedCss=fs.readFileSync('preview/super-app.css','utf8');
 const timetable=fs.readFileSync(base+'TimeTableActivity.java','utf8'),notes=fs.readFileSync(base+'NotesActivity.java','utf8');
 const pages=':is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)';
 const normal=pages+' :is(button,summary):not([hidden]):not(.calendar-entry-main) { box-shadow:var(--soft-raised); }';
@@ -21,6 +22,15 @@ assert(surface.includes('new LinearGradient(') && surface.includes('Path.FillTyp
 assert(voice.includes('c instanceof BottomSwipeActivity') && !voice.includes('ui.softGradient(b,colors,18)') && voice.includes('SHARED_VOICE_SIZE_DP*voiceScale'));
 assert(drawer.includes('ui.icon(this,R.drawable.ic_sort_alpha') && !drawer.includes('ui.icon(this,R.drawable.ic_notes_heart'));
 assert(ui.includes('soft(button,control,false)'));
+assert(appGrid.includes('if(shared)ui.appIconPlate(plate);else ui.soft(plate,ui.control,false);'));
+assert(ui.includes('void appIconPlate(View view)') && ui.includes('new AppIconPlateDrawable(density,control,dark,false)'));
+// Dark mode keeps one upper-left light source; only contrast changes.
+assert(appIcon.includes('setShadowLayer(blur,-offset,-offset,raisedLight(dark))'));
+assert(appIcon.includes('setShadowLayer(blur,offset,offset,raisedShadow(dark))'));
+assert(appIcon.includes('dark?0xAAFFFFFF:0xFFFFFFFF') && appIcon.includes('dark?0xF0000000:0xC0000000'));
+assert(sharedCss.includes('--icon-raised:-5px -5px 10px #ffffffff, 5px 6px 10px #000000bf;'));
+assert(sharedCss.includes('--icon-raised:-5px -5px 10px #ffffffaa, 5px 6px 10px #000000f0;'));
+assert(sharedCss.includes('background-color:var(--control-card);background-image:var(--control-gradient);box-shadow:var(--icon-raised);'));
 assert(calendar.includes('number.setDuplicateParentStateEnabled(true)') && calendar.includes('fill,dark,chosen || pressed,false') && calendar.includes('row.setPressed(true)'));
 assert(clock.includes('box.setPressed(true)') && clock.includes('compactFeatureButton(add)'));
 assert(timetable.includes('ui.soft(swatches[i],color,selected)') && timetable.includes('ui.picker(dialog)'));

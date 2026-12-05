@@ -24,6 +24,10 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   --switch-inset:var(--theme-light-inset-shadow);
   --inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light);
   --raised:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040;
+  /* App Drawer icons use the stronger settings-button contrast. */
+  --icon-raised:-5px -5px 10px #ffffffff, 5px 6px 10px #000000bf;
+  --control-card:var(--theme-light-card);
+  --control-gradient:linear-gradient(135deg,var(--theme-light-gradient-start),var(--theme-light-gradient-end));
   --switch-recessed:inset 4px 4px 9px #0d275029, inset -4px -4px 9px #ffffffb3;
   width:100%; min-height:100%; background:var(--canvas); color:var(--ink);
 }
@@ -36,6 +40,10 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   --switch-inset:var(--theme-dark-inset-shadow);
   --inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light);
   --raised:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3;
+  /* Keep the light source at upper-left; dark mode only raises contrast. */
+  --icon-raised:-5px -5px 10px #ffffffaa, 5px 6px 10px #000000f0;
+  --control-card:var(--theme-dark-card);
+  --control-gradient:linear-gradient(135deg,var(--theme-dark-gradient-start),var(--theme-dark-gradient-end));
   --switch-recessed:inset 4px 4px 9px #000000aa, inset -4px -4px 9px #69758466;
 }
 /* The preview iframe starts at the search top, reflected about the camera
@@ -117,7 +125,7 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 .drawer-preview-item[hidden],.drawer-preview-empty[hidden] {display:none!important;}
 .drawer-preview-plate {position:relative;width:calc(10mm * var(--icon-scale));height:calc(10mm * var(--icon-scale));
   flex:none;display:grid;place-items:center;border-radius:calc(2.5mm * var(--icon-scale));
-  background:var(--canvas);box-shadow:var(--raised);}
+  background-color:var(--control-card);background-image:var(--control-gradient);box-shadow:var(--icon-raised);}
 .drawer-preview-plate:active {box-shadow:var(--inset);}
 .drawer-preview-icon {width:calc(7.5mm * var(--icon-scale));height:calc(7.5mm * var(--icon-scale));object-fit:contain;
   fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
