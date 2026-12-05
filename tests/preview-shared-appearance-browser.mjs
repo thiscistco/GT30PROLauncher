@@ -16,7 +16,10 @@ try {
   assert.equal(await p.$('#settingsIconSize'),null);assert.equal(await p.$('#settingsFontSize'),null);
   for(const [size,scale] of [['small',.8],['medium',1],['large',1.1]]) {
    await p.select('#settingsButtonSize',size);await p.click('#systemPanelBack');await p.waitForFunction(()=>document.querySelector('#systemPanelPreview').hidden);let a=await read();
-   for(const key of ['search','voice']) {let x=mid(a[key]),z=mid(initial[key]);near(x[0],z[0]);near(x[1],z[1]);}
+   for(const key of ['voice']) {let x=mid(a[key]),z=mid(initial[key]);near(x[0],z[0]);near(x[1],z[1]);}
+   // The searchbar edges track the page switch's visual left edge and the
+   // voice button's visual right edge instead of fixed screen margins.
+   near(a.search.x,a.nav.x,.75);near(a.search.x+a.search.w,a.voice.x+a.voice.w,.75);
    const group=x=>[(x.nav.x+x.settings.x+x.settings.w)/2,(x.nav.y+x.nav.h/2)];
    near(group(a)[0],group(initial)[0]);near(group(a)[1],group(initial)[1]);
    near(a.settings.x-(a.nav.x+a.nav.w),(initial.settings.x-(initial.nav.x+initial.nav.w))*scale);

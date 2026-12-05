@@ -6,7 +6,7 @@ for token in ('grid.setOnItemLongClickListener','showActions(app)','setHiddenFol
  assert token in (s+(j/'AppDrawerActivity.java').read_text()+(j/'SuperAppActivity.java').read_text()),token
 assert 'VoiceToggleDrawable.drawTrack' not in s, 'switch frame around the drawer grid must be removed'
 assert 'getItem(position)' in adapter and 'SharedSearchGeometry.appButtonPixels(displayMetrics,scale)' in adapter and 'ui.appIconPlate(plate)' in adapter
-assert 'APP_BUTTON_MM=15f' in (j/'SharedSearchGeometry.java').read_text() and 'SEARCH_SIDE_MARGIN_MM=5f' in (j/'SharedSearchGeometry.java').read_text()
+assert 'APP_BUTTON_MM=12.5f' in (j/'SharedSearchGeometry.java').read_text() and 'SEARCH_SIDE_MARGIN_MM' not in (j/'SharedSearchGeometry.java').read_text()
 assert 'COMPLEX_UNIT_MM' in (j/'SharedSearchGeometry.java').read_text()
 # Final-page horizontal paging continues to Super App instead of wrapping.
 assert 'direction>0 && adapter.pageIndex()>=adapter.pageCount()-1' in s

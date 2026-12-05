@@ -102,7 +102,7 @@ final class InstalledDrawerSurface {
         int gap=dp(DrawerGridGeometry.ITEM_GAP_DP*scale),itemPadding=dp(DrawerGridGeometry.ITEM_PADDING_DP*scale);
         int columns=DrawerGridGeometry.columns(gridWidth,column,gap);
         if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
-        // Labels are hidden in the shared drawer, so a row is the 1.5 cm icon
+        // Labels are hidden in the shared drawer, so a row is the 1.25 cm icon
         // button plus equal item padding on both axes. Stretched columns can
         // make the horizontal plate gap wider than the grid gap; derive the
         // vertical grid gap so the visible distances between plates match.

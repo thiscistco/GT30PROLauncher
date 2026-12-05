@@ -88,7 +88,7 @@ final class AppUi {
         view.setBackground(states);
     }
     void softGradient(View view, int[] colors, float cornerDp) { soft(view,colors[0],false,cornerDp,colors); }
-    /** App Drawer icon buttons keep their full physical 15 mm plate at Medium.
+    /** App Drawer icon buttons keep their full physical 12.5 mm plate at Medium.
      * Their settings-strength shadows occupy the surrounding grid gap on
      * hardware canvases instead of shrinking the visible squircle. */
     void appIconPlate(View view) {

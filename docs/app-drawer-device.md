@@ -61,7 +61,7 @@ layar/faktor font berbeda masih memerlukan pengujian perangkat Android nyata.
 
 Bingkai switch di sekeliling grid dihapus. Tombol ikon memakai pelat squircle
 timbul seperti tombol setelan, dengan bayangan terang/gelap yang sama dan bentuk
-yang mengikuti skala ukuran bersama. Bidang tombol berukuran 15 × 15 mm pada
+yang mengikuti skala ukuran bersama. Bidang tombol berukuran 12,5 × 12,5 mm pada
 ukuran Sedang; glyph ikon memakai 75% dari lebar/tinggi pelat.
 Pada renderer perangkat keras, bayangan digambar ke celah grid sehingga pelat
 yang terlihat tetap berukuran penuh, bukan menyusut karena ruang bayangan.
@@ -69,8 +69,9 @@ Arah cahaya tetap dari kiri atas pada tema terang dan gelap; mode gelap memakai
 kontras yang lebih kuat agar tombol tetap terlihat cembung, bukan dibalik menjadi
 kesan cekung. Renderer perangkat lunak memakai inset sebagai cadangan.
 Android memakai `TypedValue.COMPLEX_UNIT_MM` dengan `xdpi` perangkat untuk
-ukuran fisik; preview memakai satuan CSS mm. Searchbar memiliki margin 5 mm di
-kiri dan kanan pada ukuran Sedang. Label visual dihapus, tetapi nama aksesibel dan fungsi
+ukuran fisik; preview memakai satuan CSS mm. Searchbar mengikuti tepi kiri
+visual page switch dan tepi kanan visual tombol suara (keduanya mengikuti
+skala ukuran bersama), bukan margin tepi layar tetap. Label visual dihapus, tetapi nama aksesibel dan fungsi
 pencarian/penggantian nama tetap dipertahankan. Folder tersembunyi ditampilkan
 sebagai ikon aplikasi di dalam grid pada urutan paling akhir, dengan pelat dan
 glyph yang sama seperti entri aplikasi lain. Pencarian memfilternya berdasarkan

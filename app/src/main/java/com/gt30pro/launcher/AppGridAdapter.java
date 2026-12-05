@@ -97,7 +97,7 @@ public class AppGridAdapter extends BaseAdapter {
         // Render the same page-relative item used for click and long-click.
         AppInfo info = getItem(position);
         View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true);
-        // Shared app-drawer plates use a physical 15 x 15 mm button at Medium.
+        // Shared app-drawer plates use a physical 12.5 x 12.5 mm button at Medium.
         // The glyph keeps the approved 75% proportion; shadows live in the gap.
         if(shared)ui.appIconPlate(plate);else ui.soft(plate,ui.control,false);
         ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);

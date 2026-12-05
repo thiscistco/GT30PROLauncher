@@ -29,7 +29,7 @@ public class AppearanceTest extends Context {
       a.values.put(SharedAppearance.BUTTON,options[i]);a.values.put(SharedAppearance.FONT,options[j]);
       if(SharedAppearance.iconScale(a)!=scales[i] || SharedAppearance.fontScale(a)!=scales[i])throw new AssertionError();
       String css=read(SharedDockStyles.open(a,"/super-app.css"));
-      if(!css.contains("asset:super-app/super-app.css") || !css.contains("asset:super-app/super-app-android.css") || !css.contains("--icon-scale:"+scales[i]+"; --font-scale:"+scales[i]+";") || !css.contains("--search-side-margin:31.500px;"))throw new AssertionError(css);
+      if(!css.contains("asset:super-app/super-app.css") || !css.contains("asset:super-app/super-app-android.css") || !css.contains("--icon-scale:"+scales[i]+"; --font-scale:"+scales[i]+";") || css.contains("--search-side-margin"))throw new AssertionError(css);
       String html=read(SharedDockStyles.open(a,"/super-app.html")); if(!html.equals("asset:super-app/super-app.html\\n"))throw new AssertionError(html);
     }
     a.values.remove(SharedAppearance.BUTTON); a.values.put(SharedAppearance.ICON,"small");
@@ -47,7 +47,7 @@ public class AppearanceTest extends Context {
         java=str(tc/'venv/lib/python3.11/site-packages/jdk4py/java-runtime/bin/java')
         android_jar=str(tc/'android-platforms/android-35/android.jar')
         command=[java,'-Dsun.boot.class.path='+android_jar,'-cp',str(tc/'npm/dataslope-tools-jar-1.0.0/tools.jar'),'com.sun.tools.javac.Main','-bootclasspath',android_jar]
-    subprocess.run(command+['-source','8','-target','8','-d',str(d)]+[str(d/p) for p in files]+[str(source/'SharedAppearance.java'),str(source/'SharedDockStyles.java'),str(source/'SharedSearchGeometry.java')],check=True)
+    subprocess.run(command+['-source','8','-target','8','-d',str(d)]+[str(d/p) for p in files]+[str(source/'SharedAppearance.java'),str(source/'SharedDockStyles.java'),str(source/'SharedSearchGeometry.java'),str(source/'PageSwitchGeometry.java')],check=True)
     subprocess.run([java,'-cp',str(d),'com.gt30pro.launcher.AppearanceTest'],check=True)
 settings=(source/'LauncherSettingsActivity.java').read_text()
 assert 'sizeChoices("Ukuran tombol",SharedAppearance.BUTTON)' in settings and 'sizeChoices("Ukuran ikon"' not in settings and 'sizeChoices("Ukuran font"' not in settings

@@ -4,14 +4,14 @@ import android.util.DisplayMetrics;
 import android.util.TypedValue;
 
 /** Native drawer input overlays the very same search surface as Super App.
- * CSS px in the WebView correspond to dp at its initial scale. Physical sizes
- * use Android's millimetre conversion so the app buttons and search margins
- * remain measurable on the device instead of depending on CSS pixels. */
+ * CSS px in the WebView correspond to dp at its initial scale. Physical app
+ * button sizes use Android's millimetre conversion so they remain measurable
+ * on the device. The search field follows the page switch's left edge and the
+ * voice button's right edge, including their shared-size scaling. */
 final class SharedSearchGeometry {
     static final float CSS_MM=96f/25.4f;
-    static final float APP_BUTTON_MM=15f;
-    static final float SEARCH_SIDE_MARGIN_MM=5f;
-    final int left,top,width,height,paddingStart,paddingEnd,gridTop;
+    static final float APP_BUTTON_MM=12.5f;
+    final int left,right,top,width,height,paddingStart,paddingEnd,gridTop;
     final float textSizeSp;
 
     /** Exact Android physical-unit conversion, including the device's real
@@ -26,14 +26,13 @@ final class SharedSearchGeometry {
     static int appButtonPixels(DisplayMetrics metrics,float scale){
         return Math.max(1,Math.round(physicalMm(metrics,APP_BUTTON_MM*scale)));
     }
-    static int searchMarginPixels(DisplayMetrics metrics){
-        return Math.max(0,Math.round(physicalMm(metrics,SEARCH_SIDE_MARGIN_MM)));
-    }
 
     SharedSearchGeometry(int viewportWidth,DisplayMetrics metrics,float scale) {
-        int base=Math.round(15f*CSS_MM*metrics.density), margin=searchMarginPixels(metrics);
+        int base=Math.round(15f*CSS_MM*metrics.density);
         height=Math.max(1,Math.round(15f*CSS_MM*scale*metrics.density));
-        left=margin;width=Math.max(1,viewportWidth-2*margin);
+        left=PageSwitchGeometry.pageSwitchLeft(viewportWidth,metrics.density,scale);
+        right=PageSwitchGeometry.voiceRight(viewportWidth,metrics.density,scale);
+        width=Math.max(1,viewportWidth-left-right);
         top=Math.max(0,Math.round(viewportWidth*9.3f/70.66972f)+(base-height)/2);
         // 6mm padding + 5.7mm icon (scaled) + 3mm gap, identical to CSS flex row.
         paddingStart=Math.round((6f+5.7f*scale+3f)*CSS_MM*metrics.density);

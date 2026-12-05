@@ -6,13 +6,17 @@
   font-display: swap;
 }
 html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
-:root { --button-scale:1; --dock-scale:var(--button-scale); --icon-scale:var(--button-scale); --font-scale:var(--button-scale); --control-size:15mm; --app-button-size:15mm; --app-glyph-size:11.25mm; --search-side-margin:5mm; --switch-inset-size:1.5mm; --switch-dot-size:3.6mm;
+:root { --button-scale:1; --dock-scale:var(--button-scale); --icon-scale:var(--button-scale); --font-scale:var(--button-scale); --control-size:15mm; --app-button-size:12.5mm; --app-glyph-size:9.375mm; --switch-inset-size:1.5mm; --switch-dot-size:3.6mm;
   /* Reserve enough room for the 110% group, voice and its decorative frame
      even at 320px. Narrow layouts move the medium-size anchors outward;
      changing size never moves their centers. Wider layouts keep their anchors. */
   --dock-gap:calc(8px + 1mm);
   --dock-bottom:min(calc(4mm + 10px + (76px - var(--control-size)) / 2), max(0px, calc((100vw - 2px - 1.76879vw - 1.05 * (3 * var(--control-size) + var(--dock-gap) + 76px)) / 2)));
-  --voice-margin:var(--dock-bottom); }
+  --voice-margin:var(--dock-bottom);
+  /* Searchbar edges track the visible (center-scaled) page switch and voice
+     controls rather than fixed screen margins. */
+  --search-left:calc(var(--dock-bottom) + (3 * var(--control-size) + var(--dock-gap)) * (1 - var(--dock-scale)) / 2);
+  --search-right:calc(var(--dock-bottom) + (76px - 76px * var(--button-scale)) / 2); }
 :root[data-button-size="small"] { --button-scale:.8; }
 :root[data-button-size="large"] { --button-scale:1.1; }
 .super-app-surface {
@@ -48,7 +52,7 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
 }
 /* The preview iframe starts at the search top, reflected about the camera
    center; Android supplies its own estimated content-top inset. */
-.super-header { box-sizing:border-box; padding:0 var(--search-side-margin) 16px; }
+.super-header { box-sizing:border-box; padding:0 var(--search-right) 16px var(--search-left); }
 .search-field {
   box-sizing:border-box; display:flex; align-items:center; gap:3mm;
   height:calc(var(--control-size) * var(--button-scale)); padding:0 6mm; border-radius:3.75mm;

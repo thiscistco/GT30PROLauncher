@@ -32,7 +32,22 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 ## Desain dialog dan ikon seragam
 
-Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Pengecualiannya adalah mata robot pada panel review suara dan ikon tombol suara: waveform titik serta ikon mikrofon notifikasi dikembalikan ke tampilan sebelumnya; lambang launcher tetap petir garis. App Drawer memakai pelat squircle timbul 15 × 15 mm pada ukuran Sedang dengan glyph 75% dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
+Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Pengecualiannya adalah mata robot pada panel review suara dan ikon tombol suara: waveform titik serta ikon mikrofon notifikasi dikembalikan ke tampilan sebelumnya; lambang launcher tetap petir garis. Super App dan App Drawer memakai tombol pelat squircle timbul **12,5 × 12,5 mm** pada ukuran Sedang dengan glyph 75% dan “Folder tersembunyi” sebagai ikon aplikasi App Drawer terakhir. Searchbar sejajar dengan batas kiri page switch dan batas kanan tombol suara, termasuk saat skala ukuran diubah.
+
+### v0.1.404
+
+Tombol ikon aplikasi di **Super App dan App Drawer** kini berukuran **12,5 ×
+12,5 mm** pada ukuran Sedang (glyph tetap 75% dari pelat, sekitar 9,4 × 9,4
+mm). Super App memakai target tombol fisik yang sama untuk sel grid native,
+sehingga kedua halaman menampilkan tombol dengan ukuran yang identik.
+
+Searchbar tidak lagi memakai margin tepi layar tetap 5 mm. Tepi kirinya kini
+sejajar dengan sisi kiri visual page switch (mengikuti skala ukuran Bersama,
+termasuk penggeseran titik tengah saat diperkecil/diperbesar) dan tepi
+kanannya sejajar dengan sisi kanan visual tombol suara (76 px, juga berpusat
+pada jangkar yang sama). Perubahan berlaku di shell WebView bersama (preview
+dan Android) dan di overlay input native App Drawer, yang menghitung tepi
+yang sama lewat `PageSwitchGeometry`/`SharedSearchGeometry`.
 
 ### v0.1.403
 

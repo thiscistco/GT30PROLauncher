@@ -12,6 +12,21 @@ final class PageSwitchGeometry {
         return Math.min(natural,Math.max(0f,max));
     }
     static int voiceRight(int width,float density) { return Math.round(dockAnchor(width,density)); }
+    /** Visual left edge of the center-scaled page switch. */
+    static int pageSwitchLeft(int width,float density,float requestedScale) {
+        if (width<=0 || density<=0f) return 0;
+        float size=15f*96f/25.4f*density, gap=(8f+96f/25.4f)*density;
+        float scale=Math.max(0.01f,requestedScale);
+        float group=3f*size+gap;
+        return Math.max(0,Math.round(dockAnchor(width,density)+group*(1f-scale)/2f));
+    }
+    /** Visual right-edge distance from the screen for the independently
+     * scaled, center-anchored voice button. */
+    static int voiceRight(int width,float density,float requestedScale) {
+        if (width<=0 || density<=0f) return 0;
+        int base=Math.round(76f*density), size=Math.round(76f*density*Math.max(0.01f,requestedScale));
+        return Math.max(0,Math.round(dockAnchor(width,density)+(base-size)/2f));
+    }
     static int voiceBottom(int width,float density) {
         float size=15f*96f/25.4f*density, voice=Math.round(76f*density);
         return Math.max(0,Math.round(dockAnchor(width,density)-(voice-size)/2f));

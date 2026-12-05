@@ -195,8 +195,10 @@ public class SuperAppActivity extends PageSwipeActivity {
     private void sizeGridCells(GridLayout grid) {
         int width = grid.getWidth();
         if (width <= 0) return;
-        float density=getResources().getDisplayMetrics().density;
-        SuperGridGeometry geometry=new SuperGridGeometry(width,dp(48),density);
+        android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
+        float density=metrics.density;
+        int target=SharedSearchGeometry.appButtonPixels(metrics,SharedAppearance.iconScale(this));
+        SuperGridGeometry geometry=new SuperGridGeometry(width,target,density);
         if(grid.getTranslationX()!=0f) grid.setTranslationX(0f);
         for(int i=0;i<grid.getChildCount();i++) {
             View child=grid.getChildAt(i); int column=i%SuperGridGeometry.COLUMNS;

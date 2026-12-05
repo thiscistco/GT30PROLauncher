@@ -13,9 +13,10 @@ public final class SharedSearchGeometryTest {
             SharedSearchGeometry g=new SharedSearchGeometry(width,metrics,scale);
             float mm=96f/25.4f;
             float physicalMm=metrics.xdpi/25.4f;
-            near(g.left,5*physicalMm,.51f);near(g.width,width-2*g.left,.01f);
-            near(SharedSearchGeometry.appButtonPixels(metrics,scale),15*physicalMm*scale,.51f);
-            near(SharedSearchGeometry.searchMarginPixels(metrics),5*physicalMm,.51f);
+            near(g.left,PageSwitchGeometry.pageSwitchLeft(width,density,scale),.51f);
+            near(g.right,PageSwitchGeometry.voiceRight(width,density,scale),.51f);
+            near(g.width,width-g.left-g.right,.01f);
+            near(SharedSearchGeometry.appButtonPixels(metrics,scale),12.5f*physicalMm*scale,.51f);
             near(g.height,15*mm*scale*density,.51f);
             near(g.top,width*9.3f/70.66972f+(15*mm*density-g.height)/2f,1.6f);
             near(g.paddingStart,(6+5.7f*scale+3)*mm*density,.51f);
@@ -24,8 +25,7 @@ public final class SharedSearchGeometryTest {
         }
         android.util.DisplayMetrics physical=new android.util.DisplayMetrics();
         physical.density=2f;physical.xdpi=200f;
-        near(SharedSearchGeometry.appButtonPixels(physical,1f),15*200f/25.4f,.51f);
-        near(SharedSearchGeometry.searchMarginPixels(physical),5*200f/25.4f,.51f);
-        System.out.println("Drawer overlay uses physical 5mm margins, 15mm buttons and tracks shared search geometry across widths, density and scale");
+        near(SharedSearchGeometry.appButtonPixels(physical,1f),12.5f*200f/25.4f,.51f);
+        System.out.println("Drawer overlay tracks the scaled page switch left edge and voice right edge, uses physical 12.5mm buttons and matches shared search geometry across widths, density and scale");
     }
 }
