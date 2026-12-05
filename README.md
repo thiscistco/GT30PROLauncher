@@ -34,6 +34,21 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Font Doto serta aset dot-matrix tidak lagi dipakai; mata robot pada panel review suara tetap menjadi pengecualian fungsional. Lambang launcher digambar ulang sebagai petir garis. App Drawer tetap memakai pelat squircle timbul 10 × 10 mm dengan glyph 7,5 × 7,5 mm dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
 
+### v0.1.399
+
+Jarak nyata antarpelat ikon App Drawer kini benar-benar sama pada arah vertikal
+dan horizontal, termasuk saat pembulatan piksel dan peregangan kolom membuat
+sisa lebar tidak habis dibagi. Perbaikan ini mempertahankan pelat 10 × 10 mm,
+glyph 7,5 × 7,5 mm, batas lima kolom/tujuh baris, dan posisi “Folder
+tersembunyi” sebagai ikon terakhir.
+
+Kembali dari Setelan Android ditangani untuk skenario proses renderer WebView
+dihentikan sistem: ketiga WebView launcher membersihkan view yang terdampak
+dan membuat ulang halaman secara aman setelah renderer hilang. Ini adalah
+perbaikan preventif berdasarkan siklus hidup renderer Android; pemicu pasti
+“has stopped” pada perangkat dan hasil akhir tetap perlu dikonfirmasi melalui
+uji GT 30 Pro/logcat.
+
 ### v0.1.398
 
 Seluruh dialog buatan launcher, termasuk pemilih tanggal dan waktu, memakai satu

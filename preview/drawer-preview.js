@@ -129,7 +129,9 @@
       // column-gap. Give rows the same visible gap between plates.
       const columnGap=parseFloat(style.columnGap)||0,columnWidth=parseFloat(style.gridTemplateColumns.split(' ').filter(Boolean)[0])||0;
       const horizontalPlateGap=columns>1?Math.max(0,columnWidth-plateWidth+columnGap):columnGap+paddingTop+paddingBottom;
-      const gap=columns>1?Math.max(columnGap,horizontalPlateGap-paddingTop-paddingBottom):columnGap;
+      // Match the visible plate gaps exactly; item padding already contributes
+      // to both axes, so only the grid row gap needs correcting.
+      const gap=columns>1?Math.max(0,horizontalPlateGap-paddingTop-paddingBottom):columnGap;
       if(Math.abs((parseFloat(style.rowGap)||0)-gap)>.01)grid.style.rowGap=gap+'px';
       const rows=Math.max(1,Math.min(7,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
       const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();

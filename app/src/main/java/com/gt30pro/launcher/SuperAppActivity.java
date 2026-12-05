@@ -28,6 +28,7 @@ public class SuperAppActivity extends PageSwipeActivity {
     private int loadGeneration;
     private android.webkit.WebView sharedSuper;
     private String iconSize, fontSize;
+    private boolean rendererGone,resumed;
     private InstalledDrawerSurface installedDrawer;
     private boolean drawerMode;
     private static final String SHARED_SUPER_URL="https://super.gt30.local/super-app.html";
@@ -119,9 +120,27 @@ public class SuperAppActivity extends PageSwipeActivity {
     @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); if(installedDrawer!=null)installedDrawer.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(installedDrawer!=null)installedDrawer.activityResult(request,result,data);}
     @Override public void onBackPressed() { if(drawerMode) setPage(false,true); else super.onBackPressed(); }
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedSuper!=null) sharedSuper.onResume(); if(installedDrawer!=null)installedDrawer.onResume(); }
+    @Override protected void onResume() {
+        super.onResume(); resumed=true;
+        if(rendererGone) { recoverSharedSuper(); return; }
+        AppUi current = new AppUi(this);
+        if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; }
+        if(sharedSuper!=null) sharedSuper.onResume();
+        if(sharedSuper==null) return;
+        if(installedDrawer!=null)installedDrawer.onResume();
+    }
+    private void recoverSharedSuper() {
+        if(!rendererGone || isFinishing() || isDestroyed()) return;
+        rendererGone=false; recreate();
+    }
+    private boolean handleSharedSuperGone(android.webkit.WebView view) {
+        return WebViewRecovery.handle(view,sharedSuper,()->{
+            sharedSuper=null; rendererGone=true;
+            if(resumed) recoverSharedSuper();
+        });
+    }
     @Override public void finish() { super.finish(); PageTransition.back(this); }
-    @Override protected void onPause() { if(installedDrawer!=null)installedDrawer.onPause(); if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
+    @Override protected void onPause() { resumed=false; if(installedDrawer!=null)installedDrawer.onPause(); if(sharedSuper!=null) sharedSuper.onPause(); if (weather != null) weather.pause(); super.onPause(); }
     @Override protected void onDestroy() { if(installedDrawer!=null){installedDrawer.destroy();installedDrawer=null;} if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
     private void openCurrentSettings() {
         if (!drawerMode) { startActivity(new android.content.Intent(this,LauncherSettingsActivity.class)); return; }
@@ -129,6 +148,9 @@ public class SuperAppActivity extends PageSwipeActivity {
         catch (android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); }
     }
     private final class SharedSuperClient extends android.webkit.WebViewClient {
+        @Override public boolean onRenderProcessGone(android.webkit.WebView view,android.webkit.RenderProcessGoneDetail detail) {
+            return handleSharedSuperGone(view);
+        }
         private boolean handleNavigation(String url, boolean mainFrame) {
             android.net.Uri uri=android.net.Uri.parse(url);
             if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && uri.getQuery()==null && uri.getFragment()==null) {

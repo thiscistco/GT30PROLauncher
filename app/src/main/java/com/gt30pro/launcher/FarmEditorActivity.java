@@ -22,6 +22,7 @@ public final class FarmEditorActivity extends BottomSwipeActivity {
     private static final String PAGE="https://farm.gt30.local/index.html";
     private static final Set<String> ASSETS=new HashSet<>(Arrays.asList("index.html","android.css","android.js","farm-editor.css","farm-reset.js"));
     private WebView web;
+    private boolean rendererGone,resumed;
     @Override protected boolean supportsVoice(){return true;}
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -41,10 +42,25 @@ public final class FarmEditorActivity extends BottomSwipeActivity {
         settings.setGeolocationEnabled(false);settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new LocalClient());web.loadUrl(PAGE+(ui.dark?"?theme=dark":"?theme=light"));
     }
-    @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
-    @Override protected void onPause(){if(web!=null)web.onPause();super.onPause();}
-    @Override protected void onDestroy(){if(web!=null){web.stopLoading();web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onResume(){
+        super.onResume(); resumed=true;
+        if(rendererGone){recoverEditor();return;}
+        if(web!=null)web.onResume();
+    }
+    private void recoverEditor(){
+        if(!rendererGone || isFinishing() || isDestroyed())return;
+        rendererGone=false;recreate();
+    }
+    private boolean handleEditorGone(WebView view){
+        return WebViewRecovery.handle(view,web,()->{
+            web=null;rendererGone=true;
+            if(resumed)recoverEditor();
+        });
+    }
+    @Override protected void onPause(){resumed=false;if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onDestroy(){resumed=false;if(web!=null){web.stopLoading();web.destroy();web=null;}super.onDestroy();}
     private final class LocalClient extends WebViewClient {
+        @Override public boolean onRenderProcessGone(WebView view,android.webkit.RenderProcessGoneDetail detail){return handleEditorGone(view);}
         @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return true;}
         @Override public boolean shouldOverrideUrlLoading(WebView view,String url){return true;}
         @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){

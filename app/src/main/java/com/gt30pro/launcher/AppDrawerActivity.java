@@ -24,6 +24,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private int generation;
     private android.webkit.WebView sharedDrawer;
     private String iconSize, fontSize;
+    private boolean rendererGone,resumed;
     private static final String SHARED_DRAWER_URL="https://super.gt30.local/super-app.html";
     private InstalledDrawerSurface installedDrawer;
     private boolean drawerMode=true;
@@ -129,9 +130,28 @@ public class AppDrawerActivity extends PageSwipeActivity {
     @Override protected void onSaveInstanceState(Bundle state) { state.putBoolean("shared_drawer_mode",drawerMode); if(installedDrawer!=null)installedDrawer.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(installedDrawer!=null)installedDrawer.activityResult(request,result,data);}
     @Override public void onBackPressed() { if(!drawerMode) setPage(true,true); else super.onBackPressed(); }
-    @Override protected void onResume() { super.onResume(); AppUi current = new AppUi(this); if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; } if(sharedDrawer!=null) sharedDrawer.onResume(); if(installedDrawer!=null)installedDrawer.onResume(); if(apps!=null) applySort(); }
+    @Override protected void onResume() {
+        super.onResume(); resumed=true;
+        if(rendererGone) { recoverSharedDrawer(); return; }
+        AppUi current = new AppUi(this);
+        if (ui != null && (ui.dark != current.dark || !ui.choice.equals(current.choice) || !iconSize.equals(SharedAppearance.choice(this,SharedAppearance.ICON)) || !fontSize.equals(SharedAppearance.choice(this,SharedAppearance.FONT)))) { recreate(); return; }
+        if(sharedDrawer!=null) sharedDrawer.onResume();
+        if(sharedDrawer==null) return;
+        if(installedDrawer!=null)installedDrawer.onResume();
+        if(apps!=null) applySort();
+    }
+    private void recoverSharedDrawer() {
+        if(!rendererGone || isFinishing() || isDestroyed()) return;
+        rendererGone=false; recreate();
+    }
+    private boolean handleSharedDrawerGone(android.webkit.WebView view) {
+        return WebViewRecovery.handle(view,sharedDrawer,()->{
+            sharedDrawer=null; rendererGone=true;
+            if(resumed) recoverSharedDrawer();
+        });
+    }
 
-    @Override protected void onPause() { if(installedDrawer!=null)installedDrawer.onPause(); if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
+    @Override protected void onPause() { resumed=false; if(installedDrawer!=null)installedDrawer.onPause(); if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
     @Override protected void onDestroy() { if(installedDrawer!=null){installedDrawer.destroy();installedDrawer=null;}
         if(sharedDrawer!=null) { sharedDrawer.stopLoading(); android.view.ViewParent parent=sharedDrawer.getParent();
             if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedDrawer);
@@ -144,6 +164,9 @@ public class AppDrawerActivity extends PageSwipeActivity {
         catch (android.content.ActivityNotFoundException | SecurityException e) { android.widget.Toast.makeText(this,"Pengaturan perangkat tidak tersedia.",android.widget.Toast.LENGTH_SHORT).show(); }
     }
     private final class SharedDrawerClient extends android.webkit.WebViewClient {
+        @Override public boolean onRenderProcessGone(android.webkit.WebView view,android.webkit.RenderProcessGoneDetail detail) {
+            return handleSharedDrawerGone(view);
+        }
         private boolean handleNavigation(String url,boolean mainFrame) {
             android.net.Uri uri=android.net.Uri.parse(url);
             if(mainFrame && "https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && uri.getQuery()==null && uri.getFragment()==null) {

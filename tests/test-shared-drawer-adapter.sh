@@ -72,7 +72,9 @@ files={
  pages.setQuery("app60");verifyPage(pages,recycled,marked);
  for(int cols=1;cols<=5;cols++)for(int rows=1;rows<=7;rows++){ok(DrawerGridGeometry.columns(cols*100,100,0)==cols,"columns");ok(DrawerGridGeometry.rows(rows*100,100,0)==rows,"rows");}ok(DrawerGridGeometry.rows(1000,100,0)==7,"seven rows cap");
  // After columns stretch, the visible vertical gap between plates must equal the horizontal one.
- for(int width:new int[]{260,350,500}){int cols=5,plate=38,pad=4,gap=6;int vertical=DrawerGridGeometry.matchingVerticalGap(width,cols,plate,pad,gap);int columnWidth=(width-gap*(cols-1))/cols;int horizontal=columnWidth-plate+gap;ok(vertical+2*pad==Math.max(gap,horizontal),"visible plate gaps match");}ok(DrawerGridGeometry.matchingVerticalGap(300,1,38,4,6)==6,"single column keeps base gap");
+ for(int width:new int[]{260,350,500}){int cols=5,plate=38,pad=4,gap=6;int vertical=DrawerGridGeometry.matchingVerticalGap(width,cols,plate,pad,gap);int columnWidth=(width-gap*(cols-1))/cols;int horizontal=columnWidth-plate+gap;ok(vertical+2*pad==horizontal,"visible plate gaps match exactly");}
+ {int width=281,cols=2,plate=109,pad=12,gap=17;int vertical=DrawerGridGeometry.matchingVerticalGap(width,cols,plate,pad,gap);int columnWidth=(width-gap*(cols-1))/cols;int horizontal=columnWidth-plate+gap;ok(vertical+2*pad==horizontal,"rounding cannot leave a one-pixel vertical mismatch");}
+ ok(DrawerGridGeometry.matchingVerticalGap(300,1,38,4,6)==6,"single column keeps base gap");
  System.out.println("Shared drawer adapter: scaled icons, filtering, favorites, paging, resize, final folder tile, raised squircle 1cm buttons, hidden labels and seven-row geometry OK");}}
 '''
 }
