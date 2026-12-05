@@ -24,13 +24,14 @@ assert '.drawer-preview-notice, .drawer-preview-area, .drawer-preview-dialog {di
 assert 'drawer-preview.js' not in html and 'drawer-preview.js' not in (r/'tools/prepare_super_assets.py').read_text()
 assert '<script' not in html and 'form-action \'none\'' in html
 assert '#superSearchInput { visibility:hidden; }' in css
-assert 'new SharedSearchGeometry(w,density,scale)' in surface
+assert 'new SharedSearchGeometry(w,metrics,scale)' in surface
 assert 'new AppGridAdapter(activity,true)' in surface and 'DrawerGridGeometry.columns' in surface
 # Vertical and horizontal spacing between app buttons is identical.
 assert 'grid.setHorizontalSpacing(gap);grid.setVerticalSpacing(gap)' in surface
 assert 'DrawerGridGeometry.matchingVerticalGap(gridWidth,columns,plate,itemPadding,gap)' in surface
 assert 'DrawerGridGeometry.rows(gridHeight,rowHeight,verticalGap)' in surface
-assert 'int plate=dp(10f*SharedSearchGeometry.CSS_MM*scale),rowHeight=plate+2*itemPadding' in surface
+assert 'int plate=SharedSearchGeometry.appButtonPixels(metrics,scale)' in surface
+assert 'rowHeight=plate+2*itemPadding' in surface
 adapter=(j/'AppGridAdapter.java').read_text()
 assert 'view.setPadding(itemPadding,itemPadding,itemPadding,itemPadding)' in adapter
 css=(r/'preview/super-app.css').read_text()

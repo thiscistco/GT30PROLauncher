@@ -9,7 +9,7 @@ for vector in vectors.glob('ic_*.xml'):
     name = vector.stem[3:].replace('_', '-')
     svg = assets/(name+'.svg')
     if name.startswith('voice-eye-') or name in ('voice-review-eye', 'voice-review-save-rounded',
-        'voice-review-cancel-rounded', 'shared-favorite') or not svg.exists():
+        'voice-review-cancel-rounded', 'shared-favorite', 'voice-command', 'voice-rounded', 'voice-mic') or not svg.exists():
         continue
     svg_root = ET.parse(svg).getroot()
     vector_root = ET.parse(vector).getroot()
@@ -21,4 +21,4 @@ for vector in vectors.glob('ic_*.xml'):
     assert svg_paths == vector_paths and svg_paths, name
     assert svg_root.get('stroke-linecap') == 'round', name
     assert svg_root.get('stroke-linejoin') == 'round', name
-print('All launcher-owned controls use the same 24×24 rounded-line standard on Android and preview')
+print('Launcher controls use the rounded-line standard; restored voice waveform/mic assets are verified separately')

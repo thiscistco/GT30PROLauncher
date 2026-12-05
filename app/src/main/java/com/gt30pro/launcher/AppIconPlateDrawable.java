@@ -17,8 +17,9 @@ import android.graphics.drawable.Drawable;
  *
  * The light stays at the upper-left in both themes. Dark mode changes the
  * shadow contrast, not its direction; reversing the two shadows would make the
- * same surface read as recessed. On hardware canvases the approved 10 mm model
- * bounds remain the visible plate and shadows extend into the grid gap. The
+ * same surface read as recessed. On hardware canvases the approved 15 mm
+ * physical bounds remain the visible plate and shadows extend into the grid
+ * gap. The
  * software fallback reserves an inset so older renderers do not clip them.
  */
 final class AppIconPlateDrawable extends Drawable {

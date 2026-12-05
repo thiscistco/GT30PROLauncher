@@ -8,7 +8,10 @@ with tempfile.TemporaryDirectory() as temp:
     d=Path(temp)
     files={
       'android/content/SharedPreferences.java':'''package android.content; public interface SharedPreferences { String getString(String k, String d); }''',
-      'android/content/Context.java':'''package android.content; import android.content.res.AssetManager; public abstract class Context { public static final int MODE_PRIVATE=0; public abstract SharedPreferences getSharedPreferences(String n,int m); public abstract AssetManager getAssets(); }''',
+      'android/content/Context.java':'''package android.content; import android.content.res.AssetManager; import android.content.res.Resources; public abstract class Context { public static final int MODE_PRIVATE=0; public abstract SharedPreferences getSharedPreferences(String n,int m); public abstract AssetManager getAssets(); public abstract Resources getResources(); }''',
+      'android/content/res/Resources.java':'''package android.content.res; import android.util.DisplayMetrics; public class Resources { private final DisplayMetrics metrics=new DisplayMetrics(); public DisplayMetrics getDisplayMetrics(){return metrics;} }''',
+      'android/util/DisplayMetrics.java':'''package android.util; public class DisplayMetrics { public float density=2f; public float xdpi=320f; }''',
+      'android/util/TypedValue.java':'''package android.util; public class TypedValue { public static final int COMPLEX_UNIT_MM=5; public static float applyDimension(int unit,float value,DisplayMetrics metrics){return value*metrics.xdpi/25.4f;} }''',
       'android/content/res/AssetManager.java':'''package android.content.res; import java.io.*; public class AssetManager { public InputStream open(String name) throws IOException { return new ByteArrayInputStream(("asset:"+name+"\\n").getBytes("UTF-8")); } }''',
       'com/gt30pro/launcher/AppearanceTest.java':'''package com.gt30pro.launcher;
 import android.content.*; import android.content.res.*; import java.io.*; import java.util.*;
@@ -16,6 +19,7 @@ public class AppearanceTest extends Context {
   Map<String,String> values=new HashMap<>();
   public SharedPreferences getSharedPreferences(String name,int mode) { if(!name.equals("shared_appearance")) throw new AssertionError(); return new SharedPreferences() { public String getString(String key,String def) { return values.containsKey(key)?values.get(key):def; } }; }
   public AssetManager getAssets(){return new AssetManager();}
+  public Resources getResources(){return new Resources();}
   static String read(InputStream in) throws Exception {ByteArrayOutputStream b=new ByteArrayOutputStream();byte[] buf=new byte[128];int n;while((n=in.read(buf))!=-1)b.write(buf,0,n);in.close();return new String(b.toByteArray(),"UTF-8");}
   public static void main(String[] args) throws Exception {
     AppearanceTest a=new AppearanceTest(); String[] options={"small","medium","large","invalid"};
@@ -25,7 +29,7 @@ public class AppearanceTest extends Context {
       a.values.put(SharedAppearance.BUTTON,options[i]);a.values.put(SharedAppearance.FONT,options[j]);
       if(SharedAppearance.iconScale(a)!=scales[i] || SharedAppearance.fontScale(a)!=scales[i])throw new AssertionError();
       String css=read(SharedDockStyles.open(a,"/super-app.css"));
-      if(!css.contains("asset:super-app/super-app.css") || !css.contains("asset:super-app/super-app-android.css") || !css.contains("--icon-scale:"+scales[i]+"; --font-scale:"+scales[i]+";"))throw new AssertionError(css);
+      if(!css.contains("asset:super-app/super-app.css") || !css.contains("asset:super-app/super-app-android.css") || !css.contains("--icon-scale:"+scales[i]+"; --font-scale:"+scales[i]+";") || !css.contains("--search-side-margin:31.500px;"))throw new AssertionError(css);
       String html=read(SharedDockStyles.open(a,"/super-app.html")); if(!html.equals("asset:super-app/super-app.html\\n"))throw new AssertionError(html);
     }
     a.values.remove(SharedAppearance.BUTTON); a.values.put(SharedAppearance.ICON,"small");
@@ -43,7 +47,7 @@ public class AppearanceTest extends Context {
         java=str(tc/'venv/lib/python3.11/site-packages/jdk4py/java-runtime/bin/java')
         android_jar=str(tc/'android-platforms/android-35/android.jar')
         command=[java,'-Dsun.boot.class.path='+android_jar,'-cp',str(tc/'npm/dataslope-tools-jar-1.0.0/tools.jar'),'com.sun.tools.javac.Main','-bootclasspath',android_jar]
-    subprocess.run(command+['-source','8','-target','8','-d',str(d)]+[str(d/p) for p in files]+[str(source/'SharedAppearance.java'),str(source/'SharedDockStyles.java')],check=True)
+    subprocess.run(command+['-source','8','-target','8','-d',str(d)]+[str(d/p) for p in files]+[str(source/'SharedAppearance.java'),str(source/'SharedDockStyles.java'),str(source/'SharedSearchGeometry.java')],check=True)
     subprocess.run([java,'-cp',str(d),'com.gt30pro.launcher.AppearanceTest'],check=True)
 settings=(source/'LauncherSettingsActivity.java').read_text()
 assert 'sizeChoices("Ukuran tombol",SharedAppearance.BUTTON)' in settings and 'sizeChoices("Ukuran ikon"' not in settings and 'sizeChoices("Ukuran font"' not in settings

@@ -93,7 +93,7 @@ final class VoiceController {
     }
     static ImageButton button(BottomSwipeActivity a, int color) {
         ImageButton b=new ImageButton(a);
-        b.setImageDrawable(new VoiceWaveDrawable(a,sharedPage(a)));
+        b.setImageDrawable(new VoiceWaveDrawable(a));
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
         boolean largePage=sharedPage(a);
         int padding=largePage ? VoiceButtonStyle.voiceIconInset(Math.round(SHARED_VOICE_SIZE_DP*voiceScale(a)*a.getResources().getDisplayMetrics().density)) : Math.round(12f*a.getResources().getDisplayMetrics().density);

@@ -50,7 +50,7 @@
     function iconFor(label){
       const value=label.toLocaleLowerCase('id');
       if(value.includes('favorit'))return 'favorite';
-      if(value.includes('kembali'))return 'restore';
+      if(value.includes('kembali')||value.includes('asli'))return 'restore';
       if(value.includes('ganti'))return 'edit';
       if(value.includes('simpan'))return 'confirm';
       if(value.includes('sembunyikan'))return 'hidden';
@@ -62,7 +62,14 @@
       return '';
     }
     function button(label,action){const b=doc.createElement('button');b.type='button';b.textContent=label;const icon=iconFor(label);if(icon)b.dataset.icon=icon;b.addEventListener('click',action);dialog.appendChild(b);return b;}
-    function title(text){dialog.replaceChildren();const h=doc.createElement('h2');h.textContent=text;dialog.appendChild(h);}
+    function title(text){
+      dialog.replaceChildren();
+      const header=doc.createElement('div');header.className='dialog-heading';
+      const h=doc.createElement('h2');h.textContent=text;header.appendChild(h);
+      const closeButton=doc.createElement('button');closeButton.type='button';closeButton.className='dialog-close';closeButton.dataset.icon='cancel';
+      closeButton.setAttribute('aria-label','Tutup');closeButton.title='Tutup';closeButton.addEventListener('click',close);header.appendChild(closeButton);
+      dialog.appendChild(header);
+    }
     function close(){dialog.close();}
     function showDialog(){if(!dialog.open)dialog.showModal();}
     function setLabel(entry){
@@ -72,13 +79,13 @@
     }
     function actions(entry){
       title(entry.name+' · contoh');
-      button('Ganti ikon dari gambar',()=>{const input=doc.createElement('input');input.type='file';input.accept='image/*';input.addEventListener('change',()=>{const f=input.files&&input.files[0];if(f){if(entry.url)URL.revokeObjectURL(entry.url);entry.url=URL.createObjectURL(f);const img=doc.createElement('img');img.className='drawer-preview-icon';img.src=entry.url;img.alt='';entry.visual.replaceWith(img);entry.visual=img;}close();});input.click();});
-      button('Kembalikan ikon asli',()=>{if(entry.url){URL.revokeObjectURL(entry.url);entry.url=null;entry.visual.replaceWith(entry.svg);entry.visual=entry.svg;}close();});
+      button('Ganti ikon',()=>{const input=doc.createElement('input');input.type='file';input.accept='image/*';input.addEventListener('change',()=>{const f=input.files&&input.files[0];if(f){if(entry.url)URL.revokeObjectURL(entry.url);entry.url=URL.createObjectURL(f);const img=doc.createElement('img');img.className='drawer-preview-icon';img.src=entry.url;img.alt='';entry.visual.replaceWith(img);entry.visual=img;}close();});input.click();});
+      button('Ikon asli',()=>{if(entry.url){URL.revokeObjectURL(entry.url);entry.url=null;entry.visual.replaceWith(entry.svg);entry.visual=entry.svg;}close();});
       button('Ganti nama',()=>{title('Ganti nama contoh');const input=doc.createElement('input');input.maxLength=60;input.value=entry.name;input.setAttribute('aria-label','Nama contoh');dialog.appendChild(input);button('Simpan',()=>{entry.name=input.value.trim()||entry.original;setLabel(entry);close();filter();});button('Batal',close);input.focus();});
-      button(entry.favorite?'Hapus dari favorit':'Tambahkan ke favorit',()=>{entry.favorite=!entry.favorite;setLabel(entry);close();});
-      button('Sembunyikan ke folder tersembunyi',()=>{entry.hidden=true;close();filter();});
-      button('Uninstall aplikasi · simulasi',()=>{title('Uninstall hanya simulasi');const p=doc.createElement('p');p.textContent='Preview tidak dapat menghapus aplikasi perangkat.';dialog.appendChild(p);button('Tutup',close);});
-      button('Batal',close);showDialog();
+      button(entry.favorite?'Hapus favorit':'Tambah favorit',()=>{entry.favorite=!entry.favorite;setLabel(entry);close();});
+      button('Sembunyikan',()=>{entry.hidden=true;close();filter();});
+      button('Uninstall · simulasi',()=>{title('Uninstall hanya simulasi');const p=doc.createElement('p');p.textContent='Preview tidak dapat menghapus aplikasi perangkat.';dialog.appendChild(p);button('Tutup',close);});
+      showDialog();
     }
     function showHidden(){
       title('Folder tersembunyi · contoh, tidak dikunci');const hidden=entries.filter(e=>e.hidden);
@@ -143,8 +150,18 @@
       if(folder && (!query || folder.name.toLocaleLowerCase('id').includes(query)))matched.push(folder);
       page=0;render();layout();
     }
-    function move(delta){const old=page,total=Math.max(1,Math.ceil(matched.length/capacity));page=delta>0 && page+1>=total?0:Math.max(0,Math.min(page+delta,total-1));render();return page!==old;}
-    grid.addEventListener('keydown',e=>{if(e.target!==grid)return;if(e.key==='ArrowLeft'){move(1);e.preventDefault();}else if(e.key==='ArrowRight'){move(-1);e.preventDefault();}});
+    function move(delta){
+      const old=page,total=Math.max(1,Math.ceil(matched.length/capacity));
+      if(delta>0 && page+1>=total)return false;
+      if(delta<0 && page<=0)return false;
+      page=Math.max(0,Math.min(page+delta,total-1));render();return page!==old;
+    }
+    function moveOrSuper(delta){
+      if(move(delta))return true;
+      try{if(doc.defaultView.parent!==doc.defaultView && doc.defaultView.parent.openSuperFromDrawer){doc.defaultView.parent.openSuperFromDrawer();return true;}}catch(ignored){}
+      return false;
+    }
+    grid.addEventListener('keydown',e=>{if(e.target!==grid)return;if(e.key==='ArrowLeft'){moveOrSuper(1);e.preventDefault();}else if(e.key==='ArrowRight'){moveOrSuper(-1);e.preventDefault();}});
     search.addEventListener('input',filter);
     new doc.defaultView.ResizeObserver(layout).observe(viewport);
     doc.defaultView.addEventListener('hashchange',()=>doc.defaultView.requestAnimationFrame(layout));

@@ -32,7 +32,29 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 ## Desain dialog dan ikon seragam
 
-Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Font Doto serta aset dot-matrix tidak lagi dipakai; mata robot pada panel review suara tetap menjadi pengecualian fungsional. Lambang launcher digambar ulang sebagai petir garis. App Drawer tetap memakai pelat squircle timbul 10 × 10 mm dengan glyph 7,5 × 7,5 mm dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
+Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Pengecualiannya adalah mata robot pada panel review suara dan ikon tombol suara: waveform titik serta ikon mikrofon notifikasi dikembalikan ke tampilan sebelumnya; lambang launcher tetap petir garis. App Drawer memakai pelat squircle timbul 15 × 15 mm pada ukuran Sedang dengan glyph 75% dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
+
+### v0.1.403
+
+Tombol aplikasi App Drawer kini berukuran **15 × 15 mm** pada ukuran Sedang
+(glyph tetap 75% dari pelat) dan searchbar berjarak **5 mm dari tepi kiri dan
+kanan layar**. Android memakai konversi unit fisik `COMPLEX_UNIT_MM` dengan
+`xdpi` perangkat, bukan sekadar angka piksel atau dp; skala ukuran Bersama tetap
+dihormati. Preview memakai padanan CSS mm dan menyuntikkan margin hasil
+konversi Android ke shell bersama agar bidang native dan WebView selaras.
+
+Dialog tekan-lama aplikasi dibuat lebih ringkas dan tanpa bingkai luar: label
+diperpendek, tombol Batal berlabel dihapus, dan tombol tutup berupa ikon tanpa
+label diletakkan di kanan atas sejajar nama aplikasi. Tombol tutup memakai
+permukaan cembung yang lebih terlihat dengan sumber cahaya kiri atas serta
+status pressed/fokus yang sama dengan kontrol lain.
+
+Ikon tombol suara dikembalikan ke waveform titik sebelumnya, termasuk pada
+Super App/App Drawer dan ikon mikrofon notifikasi. Geser kiri dari halaman
+terakhir App Drawer kini melanjutkan ke **Super App**, bukan kembali melingkar
+ke halaman pertama; gestur kanan dari halaman pertama dan tombol Back tetap
+memiliki perilaku sebelumnya. Paging, perbaikan crash `VoiceController`,
+pencatat crash, dan bayangan cembung kiri atas tetap dipertahankan.
 
 ### v0.1.402
 

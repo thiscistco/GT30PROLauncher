@@ -57,8 +57,6 @@
   "ic_notes_unpin": "pin-off",
   "ic_sort_alpha": "arrow-down-a-z",
   "ic_sort_favorite": "star",
-  "ic_voice_command": "mic",
-  "ic_voice_rounded": "mic",
   "ic_weather_refresh": "refresh-cw",
   "ic_dialog_confirm": "circle-check",
   "ic_dialog_cancel": "circle-x",
@@ -88,7 +86,6 @@
   "ic_weather_fog": "cloud-fog",
   "ic_weather_unknown": "cloud-sun",
   "ic_battery_bolt": "zap",
-  "ic_voice_mic": "mic",
   "ic_editor_game": "gamepad-2",
   "ic_voice_review_save": "check",
   "ic_voice_review_cancel": "x"

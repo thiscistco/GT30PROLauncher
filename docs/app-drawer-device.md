@@ -6,6 +6,11 @@ ikon yang disediakan perangkat. Aplikasi launcher sendiri tidak didaftarkan.
 Aplikasi tanpa aktivitas launcher, aplikasi dinonaktifkan, dan aplikasi di profil
 lain tidak dijamin muncul; batas visibilitas serta kebijakan perangkat berlaku.
 
+Menu tekan-lama aplikasi memakai panel ringkas tanpa bingkai luar, label pendek,
+dan tombol tutup ikon tanpa label di kanan atas sejajar nama aplikasi. Tombol
+iniberbayang cembung dengan cahaya kiri atas dan tetap mempunyai deskripsi
+aksesibel.
+
 Daftar dimuat di background, diperbarui saat drawer dibuka atau kembali ke
 foreground dan saat aplikasi ditambah, dihapus, diganti, atau berubah. Pencarian
 menyaring nama; ketuk ikon untuk membuka. Tekan lama untuk mengganti ikon dari
@@ -26,7 +31,7 @@ ikon, keyboard, profil kerja, rotasi, dan pembaruan saat instal/hapus masih perl
 diuji pada perangkat Android nyata.
 
 Tampilan pencarian menggunakan bidang, bayangan, ikon garis, warna, dan ukuran
-yang sama dengan Super App. Di Android, input native transparan ditempatkan di
+yang sama dengan Super App, dengan margin samping fisik 5 mm. Di Android, input native transparan ditempatkan di
 atas bidang bersama agar pencarian dan keyboard tetap benar-benar berfungsi;
 input WebView duplikat disembunyikan khusus di mode drawer. Nama aplikasi tidak
 lagi ditampilkan sebagai label visual; nama dan status favorit tetap menjadi
@@ -41,10 +46,11 @@ perlu diverifikasi pada perangkat Android nyata.
 
 Setiap halaman memuat paling banyak lima kolom dan tujuh baris, lebih sedikit
 pada viewport sempit atau pendek; aplikasi sisanya berada di halaman berikutnya.
-Geser kiri di area daftar menuju halaman berikutnya, geser kanan ke halaman
-sebelumnya, dan geser kanan dari halaman pertama menuju Super App. Pada halaman
-terakhir geser kiri kembali ke halaman pertama. Jika hanya satu halaman, geser
-kiri tetap di halaman yang sama. Switch halaman tetap menuju Super
+Geser kiri di area daftar menuju halaman berikutnya dan geser kanan ke halaman
+sebelumnya. Geser kiri pada halaman terakhir melanjutkan ke **Super App**,
+sementara geser kanan dari halaman pertama kembali ke Super App. Jika hanya ada
+satu halaman, geser kiri juga membuka Super App karena halaman itu sekaligus
+merupakan halaman terakhir. Switch halaman tetap menuju Super
 App atau App Drawer, dan gestur kembali dari tepi kanan tetap dipertahankan.
 Panah dan label halaman visual dihapus; aksesibilitas grid menyediakan aksi gulir
 ke halaman sebelumnya atau berikutnya serta pengumuman halaman. Pencarian memulai halaman pertama; saat
@@ -55,15 +61,16 @@ layar/faktor font berbeda masih memerlukan pengujian perangkat Android nyata.
 
 Bingkai switch di sekeliling grid dihapus. Tombol ikon memakai pelat squircle
 timbul seperti tombol setelan, dengan bayangan terang/gelap yang sama dan bentuk
-yang mengikuti skala ukuran bersama. Bidang tombol berukuran 10 × 10 mm model
-CSS pada ukuran Sedang; glyph ikon memakai 7,5 × 7,5 mm model di dalamnya.
+yang mengikuti skala ukuran bersama. Bidang tombol berukuran 15 × 15 mm pada
+ukuran Sedang; glyph ikon memakai 75% dari lebar/tinggi pelat.
 Pada renderer perangkat keras, bayangan digambar ke celah grid sehingga pelat
 yang terlihat tetap berukuran penuh, bukan menyusut karena ruang bayangan.
 Arah cahaya tetap dari kiri atas pada tema terang dan gelap; mode gelap memakai
 kontras yang lebih kuat agar tombol tetap terlihat cembung, bukan dibalik menjadi
 kesan cekung. Renderer perangkat lunak memakai inset sebagai cadangan.
-Android memakai konversi 96/25,4 dp per mm model, bukan jaminan ukuran fisik
-sebenarnya. Label visual dihapus, tetapi nama aksesibel dan fungsi
+Android memakai `TypedValue.COMPLEX_UNIT_MM` dengan `xdpi` perangkat untuk
+ukuran fisik; preview memakai satuan CSS mm. Searchbar memiliki margin 5 mm di
+kiri dan kanan pada ukuran Sedang. Label visual dihapus, tetapi nama aksesibel dan fungsi
 pencarian/penggantian nama tetap dipertahankan. Folder tersembunyi ditampilkan
 sebagai ikon aplikasi di dalam grid pada urutan paling akhir, dengan pelat dan
 glyph yang sama seperti entri aplikasi lain. Pencarian memfilternya berdasarkan

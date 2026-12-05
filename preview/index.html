@@ -1519,7 +1519,7 @@
                 <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara" title="Batalkan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara" title="Setujui suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
               </div>
-              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img class="voice-standard-icon" src="assets/voice-command.svg?v=3" alt=""><img class="voice-shared-icon" src="assets/voice-rounded.svg" alt=""></button>
+              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img class="voice-standard-icon" src="assets/voice-command.svg?v=4" alt=""><img class="voice-shared-icon" src="assets/voice-command.svg?v=4" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>
               <button class="home-voice" id="homeVoice" type="button" aria-controls="voiceReview" aria-label="Suara preview. Ketuk atau tahan" aria-describedby="voicePreviewStatus" title="Suara preview"><span class="home-voice-icon" aria-hidden="true"><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span></span></button>
               <div class="clock-led" id="clockLed" role="button" tabindex="0" aria-label="Buka Jam Dunia di Super App">
@@ -1939,7 +1939,7 @@
         }
         if(edge && dx<0){goBack();return;}
         if(!edge && drawerPage.hidden && dx<0)openDrawer(true);
-        else if(!edge && !drawerPage.hidden){if(dx<0){if(doc.drawerPreviewMove)doc.drawerPreviewMove(1);}else if(!doc.drawerPreviewMove || !doc.drawerPreviewMove(-1))openSuperFromDrawer();}
+        else if(!edge && !drawerPage.hidden){if(dx<0){if(!doc.drawerPreviewMove || !doc.drawerPreviewMove(1))openSuperFromDrawer();}else if(!doc.drawerPreviewMove || !doc.drawerPreviewMove(-1))openSuperFromDrawer();}
       });
       doc.addEventListener('pointercancel',function(){start=null;});
     }
@@ -2120,7 +2120,7 @@
       if(!pageSwipe || pageSwipe.id!==event.pointerId)return;
       var dx=event.clientX-pageSwipe.x,dy=Math.abs(pageSwipe.y-event.clientY),yes=pageSwipe.active && Math.abs(dx)>=pageSwipe.width*(64/445) && Math.abs(dx)>dy*1.5;
       var direction=pageSwipe.direction; pageSwipe=null;
-      if(yes){swipe=null;suppressClick=true;var doc=superSharedFrame.contentDocument;if(dx<0){if(doc.drawerPreviewMove)doc.drawerPreviewMove(1);}else if(!doc.drawerPreviewMove || !doc.drawerPreviewMove(-1))openSuperFromDrawer();setTimeout(function(){suppressClick=false;},0);}
+      if(yes){swipe=null;suppressClick=true;var doc=superSharedFrame.contentDocument;if(dx<0){if(!doc.drawerPreviewMove || !doc.drawerPreviewMove(1))openSuperFromDrawer();}else if(!doc.drawerPreviewMove || !doc.drawerPreviewMove(-1))openSuperFromDrawer();setTimeout(function(){suppressClick=false;},0);}
     },true);
     document.addEventListener('pointercancel',function(){pageSwipe=null;});
     document.addEventListener('pointermove', function(event) {

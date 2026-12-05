@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Typeface;
+import android.util.DisplayMetrics;
 import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -64,7 +65,8 @@ final class InstalledDrawerSurface {
         };grid.setTag("installed_drawer_grid");grid.setNumColumns(1);grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         float scale=SharedAppearance.iconScale(activity);
         int gap=dp(DrawerGridGeometry.ITEM_GAP_DP*scale);
-        grid.setColumnWidth(Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale)));grid.setHorizontalSpacing(gap);grid.setVerticalSpacing(gap);grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
+        int initialPlate=SharedSearchGeometry.appButtonPixels(activity.getResources().getDisplayMetrics(),scale);
+        grid.setColumnWidth(Math.max(dp(48),initialPlate+dp(8*scale)));grid.setHorizontalSpacing(gap);grid.setVerticalSpacing(gap);grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
         adapter=new AppGridAdapter(activity,true);adapter.setTextColor(ui.ink);adapter.setFavoriteColor(ui.red);
         android.graphics.drawable.Drawable folderIcon=activity.getDrawable(R.drawable.ic_hidden_folder).mutate();folderIcon.setTint(ui.ink);
         adapter.setHiddenFolder(folderIcon);grid.setAdapter(adapter);
@@ -83,8 +85,10 @@ final class InstalledDrawerSurface {
     private Set<String> favorites(){return new HashSet<>(activity.getSharedPreferences("launcher_favorites",Context.MODE_PRIVATE).getStringSet("apps",Collections.emptySet()));}
     private void position(){
         int w=layer.getWidth(),h=layer.getHeight();if(w<=0 || h<=0)return;
-        float scale=SharedAppearance.iconScale(activity),density=activity.getResources().getDisplayMetrics().density;
-        SharedSearchGeometry geometry=new SharedSearchGeometry(w,density,scale);
+        float scale=SharedAppearance.iconScale(activity);
+        DisplayMetrics metrics=activity.getResources().getDisplayMetrics();
+        float density=metrics.density;
+        SharedSearchGeometry geometry=new SharedSearchGeometry(w,metrics,scale);
         search.setTextSize(geometry.textSizeSp);
         search.setPaddingRelative(geometry.paddingStart,0,geometry.paddingEnd,0);
         FrameLayout.LayoutParams sp=(FrameLayout.LayoutParams)search.getLayoutParams();
@@ -93,16 +97,17 @@ final class InstalledDrawerSurface {
         // The hidden folder is the final grid item, so the paged grid uses the
         // full content area without a separate button row.
         int inset=dp(8),gridTop=contentTop+inset,gridHeight=Math.max(1,contentHeight-2*inset),gridWidth=Math.max(1,searchWidth-2*inset);
-        int column=Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale));
+        int plate=SharedSearchGeometry.appButtonPixels(metrics,scale);
+        int column=Math.max(dp(48),plate+dp(8*scale));
         int gap=dp(DrawerGridGeometry.ITEM_GAP_DP*scale),itemPadding=dp(DrawerGridGeometry.ITEM_PADDING_DP*scale);
         int columns=DrawerGridGeometry.columns(gridWidth,column,gap);
         if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
-        // Labels are hidden in the shared drawer, so a row is the 1 cm icon
+        // Labels are hidden in the shared drawer, so a row is the 1.5 cm icon
         // button plus equal item padding on both axes. Stretched columns can
         // make the horizontal plate gap wider than the grid gap; derive the
         // vertical grid gap so the visible distances between plates match.
         // Sum rounded values in the adapter's order to avoid clipping row seven.
-        int plate=dp(10f*SharedSearchGeometry.CSS_MM*scale),rowHeight=plate+2*itemPadding;
+        int rowHeight=plate+2*itemPadding;
         int verticalGap=DrawerGridGeometry.matchingVerticalGap(gridWidth,columns,plate,itemPadding,gap);
         if(grid.getVerticalSpacing()!=verticalGap)grid.setVerticalSpacing(verticalGap);
         int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,verticalGap);adapter.setPageSize(columns*rows);
@@ -110,23 +115,98 @@ final class InstalledDrawerSurface {
     }
     private void place(View view,int left,int top,int width,int height){FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)view.getLayoutParams();if(p.width!=width||p.height!=height||p.leftMargin!=left||p.topMargin!=top){p.width=width;p.height=height;p.leftMargin=left;p.topMargin=top;view.setLayoutParams(p);}}
     boolean movePage(int direction){
-        if(!visible || !adapter.movePage(direction))return false;
+        if(!visible)return false;
+        // Left from the final drawer page continues to Super App instead of
+        // wrapping back to the first page.
+        if(direction>0 && adapter.pageIndex()>=adapter.pageCount()-1){
+            if(activity instanceof AppDrawerActivity){((AppDrawerActivity)activity).openSuper();}
+            else if(activity instanceof SuperAppActivity){((SuperAppActivity)activity).setPage(false,true);}
+            else return false;
+            grid.announceForAccessibility("Super App");
+            return true;
+        }
+        if(!adapter.movePage(direction))return false;
         grid.setSelection(0);grid.announceForAccessibility("Halaman "+(adapter.pageIndex()+1)+" dari "+adapter.pageCount());return true;
     }
     private void showActions(AppInfo app){
-        Set<String> fav=favorites();boolean marked=fav.contains(app.packageName);
-        String[] actions={"Ganti ikon dari gambar","Kembalikan ikon asli","Ganti nama",marked?"Hapus dari favorit":"Tambahkan ke favorit","Sembunyikan ke folder tersembunyi","Uninstall aplikasi"};
-        ui.dialog(activity).setTitle(app.label).setItems(actions,(dialog,which)->{
-            switch(which){
-                case 0:chooseIcon(app.component);break;
-                case 1:if(!appearance.resetIcon(app.component))toast("Ikon tidak dapat dikembalikan.");refresh();break;
-                case 2:rename(app);break;
-                case 3:if(marked)fav.remove(app.packageName);else fav.add(app.packageName);
-                    if(activity.getSharedPreferences("launcher_favorites",Context.MODE_PRIVATE).edit().putStringSet("apps",fav).commit())adapter.setFavorites(fav);else toast("Favorit tidak dapat disimpan.");break;
-                case 4:if(appearance.hide(app.component,true))refresh();else toast("Aplikasi tidak dapat disembunyikan.");break;
-                case 5:uninstall(app);break;
-            }
-        }).setNegativeButton("Batal",null).show();
+        final Set<String> fav=favorites();final boolean marked=fav.contains(app.packageName);
+        String[] actions={"Ganti ikon","Ikon asli","Ganti nama",marked?"Hapus favorit":"Tambah favorit","Sembunyikan","Uninstall"};
+        int[] icons={R.drawable.ic_dialog_edit,R.drawable.ic_dialog_restore,R.drawable.ic_dialog_edit,
+                marked?R.drawable.ic_dialog_delete:R.drawable.ic_dialog_add,R.drawable.ic_dialog_show,R.drawable.ic_dialog_delete};
+        final android.app.Dialog dialog=new android.app.Dialog(activity);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        android.widget.LinearLayout panel=new android.widget.LinearLayout(activity);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        panel.setTag("app_actions_dialog");
+        panel.setClipChildren(false);panel.setClipToPadding(false);
+        int padding=dp(10);panel.setPadding(padding,padding,padding,padding);
+        android.graphics.drawable.GradientDrawable background=new android.graphics.drawable.GradientDrawable();
+        background.setColor(ui.card);background.setCornerRadius(dp(16));
+        panel.setBackground(background);
+
+        android.widget.LinearLayout heading=new android.widget.LinearLayout(activity);
+        heading.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setClipChildren(false);heading.setClipToPadding(false);
+        TextView name=new TextView(activity);
+        name.setText(app.label);name.setTextColor(ui.ink);name.setTextSize(16);
+        name.setTypeface(AppUi.nunito(activity,Typeface.BOLD));name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setGravity(Gravity.CENTER_VERTICAL);
+        heading.addView(name,new android.widget.LinearLayout.LayoutParams(0,dp(44),1));
+
+        android.widget.ImageButton close=new android.widget.ImageButton(activity);
+        close.setImageResource(R.drawable.ic_dialog_cancel);close.setColorFilter(ui.ink);
+        close.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        close.setPadding(dp(8),dp(8),dp(8),dp(8));close.setMinimumWidth(0);close.setMinimumHeight(0);
+        close.setContentDescription("Tutup");close.setTooltipText("Tutup");
+        // The same settings-strength treatment keeps the icon-only close
+        // control visible and its upper-left light source consistent.
+        ui.soft(close,ui.control,false);
+        close.setOnClickListener(v->dialog.dismiss());
+        heading.addView(close,new android.widget.LinearLayout.LayoutParams(dp(40),dp(40)));
+        android.widget.LinearLayout.LayoutParams headingParams=new android.widget.LinearLayout.LayoutParams(-1,-2);
+        headingParams.bottomMargin=dp(5);panel.addView(heading,headingParams);
+
+        for(int i=0;i<actions.length;i++){
+            final int which=i;
+            TextView action=new TextView(activity);
+            action.setText(actions[i]);action.setTextColor(ui.ink);action.setTextSize(13);
+            action.setTypeface(AppUi.nunito(activity,Typeface.BOLD));
+            action.setGravity(Gravity.CENTER_VERTICAL);action.setSingleLine(true);
+            action.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            action.setPadding(dp(11),0,dp(11),0);
+            android.graphics.drawable.Drawable icon=activity.getDrawable(icons[i]).mutate();
+            icon.setTint(ui.ink);int iconSize=dp(18);icon.setBounds(0,0,iconSize,iconSize);
+            action.setCompoundDrawablesRelative(icon,null,null,null);action.setCompoundDrawablePadding(dp(9));
+            action.setOnClickListener(v->{dialog.dismiss();performAction(which,app,fav,marked);});
+            ui.soft(action,ui.control,false,12f);
+            android.widget.LinearLayout.LayoutParams params=new android.widget.LinearLayout.LayoutParams(-1,dp(42));
+            params.topMargin=dp(3);panel.addView(action,params);
+        }
+        dialog.setContentView(panel);
+        dialog.setCanceledOnTouchOutside(true);
+        android.view.Window window=dialog.getWindow();
+        if(window!=null){
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            window.setDimAmount(.45f);
+        }
+        if(activity instanceof BottomSwipeActivity)VoiceController.watchDialog((BottomSwipeActivity)activity,dialog);
+        dialog.show();
+        if(window!=null){
+            int available=Math.max(1,activity.getResources().getDisplayMetrics().widthPixels-2*dp(24));
+            window.setLayout(Math.min(dp(312),available),android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+    }
+    private void performAction(int which,AppInfo app,Set<String> fav,boolean marked){
+        switch(which){
+            case 0:chooseIcon(app.component);break;
+            case 1:if(!appearance.resetIcon(app.component))toast("Ikon tidak dapat dikembalikan.");refresh();break;
+            case 2:rename(app);break;
+            case 3:if(marked)fav.remove(app.packageName);else fav.add(app.packageName);
+                if(activity.getSharedPreferences("launcher_favorites",Context.MODE_PRIVATE).edit().putStringSet("apps",fav).commit())adapter.setFavorites(fav);else toast("Favorit tidak dapat disimpan.");break;
+            case 4:if(appearance.hide(app.component,true))refresh();else toast("Aplikasi tidak dapat disembunyikan.");break;
+            case 5:uninstall(app);break;
+        }
     }
     private void toast(String message){Toast.makeText(activity,message,Toast.LENGTH_LONG).show();}
     private void rename(AppInfo app){

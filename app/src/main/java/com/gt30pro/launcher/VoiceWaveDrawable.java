@@ -10,19 +10,20 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
-/** Animated rounded-line waveform; only RMS changes its bars. */
+/** Draws the same dot-matrix waveform as the static icon; only RMS changes its bars. */
 final class VoiceWaveDrawable extends Drawable {
     private static final float[] X={1.5f,4f,6.5f,9f,11.5f};
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int size;
+    private final boolean rounded;
     private final float[] counts={3,9,13,9,3};
     private ValueAnimator levelAnimation;
     private int opacity=255;
-    VoiceWaveDrawable(Context context) { this(context,true); }
+    VoiceWaveDrawable(Context context) { this(context,false); }
     VoiceWaveDrawable(Context context,boolean rounded) {
+        this.rounded=rounded;
         size=Math.round(24*context.getResources().getDisplayMetrics().density);
         paint.setColor(Color.WHITE);
-        paint.setStrokeCap(Paint.Cap.ROUND);
     }
     void setLevel(float rms,int phase) {
         int[] target=VoiceWaveLogic.heights(rms,phase,ValueAnimator.areAnimatorsEnabled());
@@ -50,12 +51,18 @@ final class VoiceWaveDrawable extends Drawable {
     @Override public void draw(Canvas canvas) {
         Rect b=getBounds(); if(b.isEmpty())return;
         int saved=canvas.save(); canvas.translate(b.left,b.top); canvas.scale(b.width()/13f,b.height()/13f);
-        paint.setAlpha(opacity);
         for(int i=0;i<X.length;i++) {
-            float half=Math.min(6f,Math.max(.6f,counts[i]/2f));
-            canvas.drawRoundRect(X[i]-.6f,6.5f-half,X[i]+.6f,6.5f+half,.6f,.6f,paint);
+            if(rounded) {
+                float half=Math.min(6f,Math.max(.6f,counts[i]/2f));
+                paint.setAlpha(opacity); canvas.drawRoundRect(X[i]-.6f,6.5f-half,X[i]+.6f,6.5f+half,.6f,.6f,paint);
+                continue;
+            }
+            for(int y=0;y<13;y++) {
+                float coverage=Math.max(0f,Math.min(1f,(counts[i]-Math.abs(2*(y-6))+1f)/2f));
+                if(coverage>0f) { paint.setAlpha(Math.round(opacity*coverage)); canvas.drawCircle(X[i],y+.5f,.36f,paint); }
+            }
         }
-        canvas.restoreToCount(saved);
+        paint.setAlpha(opacity); canvas.restoreToCount(saved);
     }
     @Override public int getIntrinsicWidth() { return size; }
     @Override public int getIntrinsicHeight() { return size; }

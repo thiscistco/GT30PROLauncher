@@ -19,7 +19,7 @@ try{
   for(const key of ['bg','shadow','radius','font','fontSize','ink','placeholder'])assert.equal(drawerState[key],superState[key],key);
   for(const part of ['field','input','icon'])for(const key of ['left','top','width','height'])near(drawerState[part][key],superState[part][key],.02);
   assert.equal(superState.visibility,'visible');assert.equal(drawerState.visibility,'hidden','only native drawer editor should be accessible');
-  const mm=96/25.4,geom={left:20,width:width-40,height:Math.round(15*mm*scale),top:Math.round(width*9.3/70.66972)+Math.trunc((Math.round(15*mm)-Math.round(15*mm*scale))/2),padding:Math.round((6+5.7*scale+3)*mm)};
+  const mm=96/25.4,geom={left:5*mm,width:width-10*mm,height:Math.round(15*mm*scale),top:Math.round(width*9.3/70.66972)+Math.trunc((Math.round(15*mm)-Math.round(15*mm*scale))/2),padding:Math.round((6+5.7*scale+3)*mm)};
   near(drawerState.field.left,geom.left);near(drawerState.field.width,geom.width);near(drawerState.field.height,geom.height);near(drawerState.field.top,geom.top,1.6);
   near(drawerState.input.left-drawerState.field.left,geom.padding);near(drawerState.fontSize,4.8*mm*scale,.05);
   await page.close();
