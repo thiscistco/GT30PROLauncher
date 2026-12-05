@@ -10,9 +10,9 @@ try {
   await p.evaluate(size=>document.querySelector('.stage .screen').dataset.buttonSize=size,size);
   await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
   const g=await p.evaluate(()=>{
-   let fab=document.querySelector('#appVoiceFab'), panel=document.querySelector('#voiceReview'), text=document.querySelector('#voiceTranscript');
-   fab.click();let pa=panel.getAnimations()[0],lift=panel.getAnimations()[1],ta=text.getAnimations()[0];pa.pause();lift.pause();ta.pause();
-   const sample=t=>{pa.currentTime=Math.min(t,320);lift.currentTime=t;ta.currentTime=t;let r=e=>e.getBoundingClientRect().toJSON();return {panel:r(panel),text:r(text),frame:r(document.querySelector('#voiceReviewFrame'))}};
+   let fab=document.querySelector('#appVoiceFab'), panel=document.querySelector('#voiceReview'), text=document.querySelector('#voiceTranscript'),yes=document.querySelector('#voiceApprove'),no=document.querySelector('#voiceCancel'),frame=document.querySelector('#voiceReviewFrame');
+   fab.click();let pa=panel.getAnimations()[0],lift=panel.getAnimations()[1],ta=text.getAnimations()[0],ya=yes.getAnimations()[0],na=no.getAnimations()[0],fa=frame.getAnimations()[0];pa.pause();lift.pause();ta.pause();ya.pause();na.pause();fa.pause();
+   const sample=t=>{pa.currentTime=Math.min(t,320);lift.currentTime=t;ta.currentTime=t;ya.currentTime=na.currentTime=fa.currentTime=Math.min(t,320);let r=e=>e.getBoundingClientRect().toJSON();return {panel:r(panel),text:r(text),frame:r(frame)}};
    return {zero:sample(0),during:sample(160),panelDone:sample(320),textMid:sample(480),end:sample(640),settled:sample(800),side:text.dataset.side,anchor:getComputedStyle(text).transformOrigin,shadow:getComputedStyle(panel).boxShadow};
   });
   near(g.zero.text.height,0);near(g.during.text.height,0);near(g.panelDone.text.height,0);

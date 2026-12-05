@@ -24,6 +24,12 @@ final class VoiceReviewFaceGeometry {
         float bottom=mouthBottom(panelBottom,size,margin,gap,inset);
         return new VoiceReviewFaceGeometry((noX+yesX-width)/2f,bottom-height,width,height);
     }
+    /** Mouth placement when the open eye-frame bottom is known explicitly. */
+    static VoiceReviewFaceGeometry calculateAtFrameBottom(float noX,float yesX,float frameBottom,float size,float margin) {
+        float width=mouthWidth(size),height=mouthHeight(size);
+        float bottom=frameBottom-margin;
+        return new VoiceReviewFaceGeometry((noX+yesX-width)/2f,bottom-height,width,height);
+    }
     /** Space reserved for the black text mouth and its readable lower area. */
     static float reserve(float size,float margin,float gap,float inset) {
         return mouthHeight(size)+2*margin;

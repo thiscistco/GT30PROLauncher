@@ -13,32 +13,39 @@ try {
    const sample=t=>{a.forEach((x,i)=>x.currentTime=i===3?t:Math.min(320,t));lift.currentTime=t;fa.currentTime=Math.min(320,t);ma.currentTime=t;let r=e=>e.getBoundingClientRect().toJSON();return {fab:r(fab),panel:r(panel),yes:r(yes),no:r(no),box:r(box),frame:r(frame),mouth:r(mouth),face:r(face),screen:r(document.querySelector('.screen')),textPadding:parseFloat(getComputedStyle(box).paddingTop),disabled:yes.disabled};};
    return {a:sample(0),b:sample(160),c:sample(320),d:sample(480),e:sample(640),f:sample(800),side:box.dataset.side,scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth};
   });
-  near(g.a.yes.left,g.a.fab.left);near(g.a.no.left,g.a.fab.left);near(g.a.no.top,g.a.fab.top);assert(g.a.disabled);
-  for(const stage of [g.b,g.c]){near(stage.no.top,g.a.no.top,.05);near(stage.yes.top,g.a.yes.top,.05);near(stage.frame.top,g.a.frame.top,.05);}
-  // At the left edge the cross has no room to move left; the row instead reflows inward.
-  const moving=edge==='left'?'yes':'no';assert(Math.abs(g.a[moving].left-g.b[moving].left)>.1 && Math.abs(g.b[moving].left-g.c[moving].left)>.1,JSON.stringify(g));
-  for(const s of [g.a,g.b,g.c,g.d,g.e]){let inset=Math.min(3*g.scale,s.no.width*.08);
-   near(s.frame.top,s.no.top+inset,1);near(s.face.height,s.box.height,1);near(s.face.bottom,s.box.bottom,1);
+  near(g.a.yes.left,g.a.fab.left);near(g.a.yes.top,g.a.fab.top);near(g.a.no.left,g.a.fab.left);near(g.a.no.top,g.a.fab.top);assert(g.a.disabled);
+  // Green never leaves the voice anchor; red converges from it.
+  for(const stage of [g.b,g.c]){near(stage.yes.left,g.a.yes.left,.05);near(stage.yes.top,g.a.yes.top,.05);}
+  assert(Math.hypot(g.a.no.left-g.b.no.left,g.a.no.top-g.b.no.top)>.1 && Math.hypot(g.b.no.left-g.c.no.left,g.b.no.top-g.c.no.top)>.1,JSON.stringify(g));
+  for(const s of [g.a,g.b,g.c,g.d,g.e]){
+   let inset=Math.round(Math.min(3,s.no.width/g.scale*.08))*g.scale;
+   near(s.frame.left,Math.min(s.no.left,s.yes.left)+inset,1);near(s.frame.right,Math.max(s.no.right,s.yes.right)-inset,1);
+   near(s.frame.top,Math.min(s.no.top,s.yes.top)+inset,1);near(s.frame.bottom,Math.max(s.no.bottom,s.yes.bottom)-inset,1);
+   near(s.face.height,s.box.height,1);near(s.face.bottom,s.box.bottom,1);
   }
-  {let margin=g.e.screen.width*5/70.66972;near(g.e.frame.left,g.e.screen.left+margin,1);near(g.e.screen.right-g.e.frame.right,margin,1);}
-  for(const s of [g.c,g.d,g.e]){let inset=Math.min(3*g.scale,s.no.width*.08);near(s.frame.bottom,s.no.bottom-inset,1);}
   near(g.a.mouth.height,0,.1);near(g.c.mouth.height,0,.1);assert(g.d.mouth.height>0 && g.d.mouth.height<g.e.mouth.height);
   near(g.e.mouth.left+g.e.mouth.width/2,(g.e.no.left+g.e.no.width/2+g.e.yes.left+g.e.yes.width/2)/2,1);
   near(g.e.mouth.width,g.e.no.width*.46,1);near(g.e.mouth.height,g.e.no.width*.24,1);
   near(g.e.frame.bottom-g.e.mouth.bottom,g.e.screen.width*2.5/70.66972,1);
   if(g.side==='above'){near(g.e.box.bottom,g.e.frame.top,1);assert(g.e.mouth.top>=g.e.frame.top-1);}else{near(g.e.box.top,g.e.frame.bottom,1);assert(g.e.mouth.bottom<=g.e.frame.bottom+1);}
-  assert(g.c.frame.width>g.a.frame.width+1);
-  near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.yes.left);
+  if(edge==='top'||edge==='bottom')assert(g.c.frame.height>g.a.frame.height+1);
+  else assert(g.c.frame.width>g.a.frame.width+1);
+  if(edge==='left'){near(g.c.yes.top,g.c.no.top);assert(g.c.yes.right<g.c.no.left);}
+  else if(edge==='right'||edge==='default'){near(g.c.yes.top,g.c.no.top);assert(g.c.no.right<g.c.yes.left);}
+  else{near(g.c.no.left,g.c.yes.left,1);assert(Math.abs(g.c.no.top-g.c.yes.top)>=g.c.no.height-1);}
   for(const s of [g.c,g.e]){
-   const inset=Math.min(7*g.scale,s.no.width*.18),topGap=s.no.top+inset-s.frame.top;
-   const red=s.no.left+inset,green=s.yes.right-inset;
-   near(red-s.frame.left,topGap,1);near(s.frame.right-green,topGap,1);
-   near(red-s.screen.left,s.screen.right-green,1);
+   const visual=Math.min(7*g.scale,s.no.width*.18),frameInset=Math.round(Math.min(3,s.no.width/g.scale*.08))*g.scale;
+   const topGap=Math.min(s.no.top,s.yes.top)+visual-s.frame.top;
+   const leftGap=Math.min(s.no.left,s.yes.left)+visual-s.frame.left;
+   const rightGap=s.frame.right-(Math.max(s.no.right,s.yes.right)-visual);
+   const bottomGap=s.frame.bottom-(Math.max(s.no.bottom,s.yes.bottom)-visual);
+   near(leftGap,topGap,1);near(rightGap,topGap,1);near(bottomGap,topGap,1);
+   near(s.no.left-s.screen.left,s.screen.right-s.yes.right,1);
   }
   near(g.a.box.height,0);near(g.c.box.height,0);
   assert(g.d.box.height>0 && g.d.box.height<g.e.box.height);
   if(g.side==='above'){assert(g.d.box.top>g.e.box.top);near(g.d.box.bottom,g.e.box.bottom);}else{near(g.d.box.top,g.e.box.top);assert(g.d.box.bottom<g.e.box.bottom);}
-  near(g.e.no.top,g.e.yes.top);
+  if(edge!=='top'&&edge!=='bottom')near(g.e.no.top,g.e.yes.top);
   near(g.e.panel.top,g.f.panel.top,.1);if(edge==='top')assert(g.e.yes.top>=g.c.yes.top-.8);
   assert.equal(g.side,edge==='top'?'below':'above');assert.equal(await p.$('.voice-review-wave'),null);await p.close();
  }
@@ -48,5 +55,5 @@ try {
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/');
  const at=await p.evaluate(()=>{let fab=document.querySelector('#appVoiceFab'),r=fab.getBoundingClientRect();fab.click();for(let e of [document.querySelector('#voiceApprove'),document.querySelector('#voiceCancel')])e.getAnimations()[0].pause();return {x:r.left+r.width/2,y:r.top+r.height/2}});
  await p.mouse.click(at.x,at.y);assert(await p.evaluate(()=>instances[0].aborted));await p.waitForFunction(()=>document.querySelector('#voiceReview').hidden);await p.close();
- console.log('Cross slides left, field rises, controls adapt at all edges, and early tap cancels');
+ console.log('Green stays on the voice anchor, red mirrors and converges, field rises, controls adapt at all edges, and early tap cancels');
 }finally{await browser.close();}

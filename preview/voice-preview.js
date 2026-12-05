@@ -165,41 +165,47 @@
     var s=screen.getBoundingClientRect(),f=control.getBoundingClientRect(),scale=screen.offsetWidth?s.width/screen.offsetWidth:1;if(!scale)scale=1;
     var x=(f.left-s.left)/scale,y=(f.top-s.top)/scale,anchorSize=f.width/scale,w=screen.clientWidth,h=screen.clientHeight;
     var desired=parseFloat(getComputedStyle(fab).width)||76,gap=4*desired/76;
-    var margin=w*(2.5/70.66972),frameMargin=w*(5/70.66972),controlMargin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
-    var size=Math.max(1,Math.min(desired,(w-2*frameMargin-2*controlMargin-gap)/2));
+    var margin=w*(2.5/70.66972),controlMargin=w*(5/70.66972),textWidth=w-2*margin,start=margin;
+    // Green takes the voice button's exact place; red is derived from it.
+    var size=Math.max(1,Math.min(anchorSize,Math.max(1,Math.min(w,h))));
     var visualInset=Math.min(7,size*.18),frameInset=Math.min(3,size*.08),frameRound=Math.round(frameInset);
-    [yes,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';});
-    panel.style.padding=gap+'px';panel.style.flexDirection='row';
-    var panelWidth=2*size+3*gap,panelHeight=size+2*gap;
-    // Keep the visible eye-button gaps equal to the top gap and center the
-    // red/green pair symmetrically between the screen edges.
-    var edgeInset=Math.max(0,controlMargin-visualInset),outer=Math.max(0,edgeInset-gap);
-    // Match the visible left/right/top gaps between the eye frame and buttons.
-    var controlInset=Math.max(0,visualInset-frameInset);
-    var left=frameMargin+controlInset-visualInset-gap;
-    var spacing=Math.max(gap,w-2*frameMargin-2*controlInset+2*visualInset-2*size);
-    panelWidth=2*size+spacing+2*gap;
-    var top=Math.max(0,Math.min(Math.max(0,h-panelHeight),Math.round(y+anchorSize/2-(gap+size/2))));
-    var bottomMargin=Math.min(frameMargin,Math.max(0,h-panelHeight)),bottomLimit=h-bottomMargin;
-    var lastTop=Math.max(0,Math.min(h-panelHeight,bottomLimit-panelHeight+gap+frameRound));
-    top=h-(y+anchorSize)<=frameMargin+anchorSize/2?lastTop:Math.min(top,lastTop);
-    top=Math.min(lastTop,Math.max(outer,top));
-    var textBottomMargin=Math.min(margin,Math.max(0,h-panelHeight)),textBottomLimit=h-textBottomMargin;
-    panel.style.gap=spacing+'px';panel.style.width=(panelWidth-2*gap)+'px';
+    [yes,no].forEach(function(child){child.style.width=size+'px';child.style.height=size+'px';child.style.position='absolute';});
+    panel.style.padding='0px';panel.style.display='block';panel.style.gap='0px';
+    var yesLeft=Math.max(0,Math.min(Math.max(0,w-size),x+(anchorSize-size)/2));
+    var yesTop=Math.max(0,Math.min(Math.max(0,h-size),y+(anchorSize-size)/2));
+    var noLeft=Math.max(0,w-size-yesLeft),noTop=yesTop;
+    // At the exact centre mirroring would overlap. Preserve the horizontal
+    // screen-distance rule and separate red vertically instead.
+    var stacked=Math.abs(noLeft-yesLeft)<size+gap;
+    if(stacked){
+      var above=yesTop-size-gap,below=yesTop+size+gap;
+      if(above>=0)noTop=above;
+      else if(below+size<=h)noTop=below;
+      else noTop=Math.max(0,Math.min(Math.max(0,h-size),above));
+    }
+    var left=Math.max(0,Math.min(noLeft,yesLeft)-gap),top=Math.max(0,Math.min(noTop,yesTop)-gap);
+    var right=Math.min(w,Math.max(noLeft,yesLeft)+size+gap),bottom=Math.min(h,Math.max(noTop,yesTop)+size+gap);
+    var panelWidth=Math.max(1,right-left),panelHeight=Math.max(1,bottom-top);
+    panel.style.width=panelWidth+'px';panel.style.height=panelHeight+'px';
     panel.style.left=left+'px';panel.style.top=top+'px';panel.style.right='auto';panel.style.bottom='auto';
+    no.style.left=(noLeft-left)+'px';no.style.top=(noTop-top)+'px';
+    yes.style.left=(yesLeft-left)+'px';yes.style.top=(yesTop-top)+'px';
+    // Inset the eye frame from the outer control bounds, preserving the
+    // established plate gaps and mouth geometry relative to the frame.
+    var frameLeft=Math.min(noLeft,yesLeft)+frameRound,frameRight=Math.max(noLeft,yesLeft)+size-frameRound;
+    var frameTop=Math.min(noTop,yesTop)+frameRound,frameBottom=Math.max(noTop,yesTop)+size-frameRound;
     var unit=screen.clientWidth/70.66972,mouthGap=size*.08,mouthWidth=size*.46,mouthHeight=size*.24,mouthRise=2.5*unit;
     var mouthReserve=mouthHeight+2*margin,lineHeight=parseFloat(getComputedStyle(box).lineHeight)||26, charsPerLine=Math.max(4,Math.floor((textWidth-2*controlMargin)/(lineHeight*.5))), lineCount=String(box.value||'').split('\n').reduce(function(n,line){return n+Math.max(1,Math.ceil(line.length/charsPerLine));},0),contentHeight=Math.max(120+mouthReserve,lineCount*lineHeight+5*margin+mouthReserve);
-    var hasText=!!String(box.value||'').trim();
-    var above=top,below=Math.max(0,textBottomLimit-top-panelHeight),down=above<contentHeight+outer && below>above;
+    var textBottomMargin=Math.min(margin,Math.max(0,h-panelHeight)),textBottomLimit=h-textBottomMargin;
+    var edgeInset=Math.max(0,controlMargin-visualInset),outer=Math.max(0,edgeInset-gap);
+    var aboveSpace=top,belowSpace=Math.max(0,textBottomLimit-top-panelHeight),down=aboveSpace<contentHeight+outer && belowSpace>aboveSpace;
     panel.dataset.direction=down?'down':'up';
     var ax=x+anchorSize/2-left,ay=y+anchorSize/2-top;
-    stageY=ay-(gap+size/2);
-    // The eye frame stays at the 5 mm margin. The black text mouth opens
-    // inward (above a bottom frame, below a top frame) instead of lifting it.
+    stageY=0;
     liftY=0;
-    if(liftAnimation && liftAnimation.effect)liftAnimation.effect.setKeyframes([{transform:'translateY('+stageY+'px)'},{transform:'translateY(0px)'}]);
+    if(liftAnimation && liftAnimation.effect)liftAnimation.effect.setKeyframes([{transform:'translateY(0px)'},{transform:'translateY(0px)'}]);
     else if(panel.classList.contains('text-surface-open'))panel.style.transform='translateY(0px)';
-    var eyeTop=top+gap+frameInset,eyeFrameBottom=top+gap+size-frameInset;
+    var eyeTop=frameTop,eyeFrameBottom=frameBottom;
     var mouthBottom=eyeFrameBottom-mouthRise;
     var mouthTop=mouthBottom-mouthHeight;
     var bodyLeft=start,bodyWidth=textWidth,bodyTop,bodyBottom;
@@ -216,16 +222,14 @@
     box.style.transformOrigin=down?'center top':'center bottom';box.dataset.side=down?'below':'above';
     face.style.transformOrigin=box.style.transformOrigin;textMouth.style.transformOrigin=box.style.transformOrigin;
     box.style.minHeight='0px';box.style.left=bodyLeft+'px';box.style.width=Math.max(1,bodyWidth)+'px';box.style.top=bodyTop+'px';box.style.height=bodyHeight+'px';box.style.right='auto';box.style.bottom='auto';
-    closedFrame={left:(ax-size/2+frameInset)+'px',top:(gap+frameInset)+'px',width:(size-2*frameInset)+'px',height:(size-2*frameInset)+'px'};
-    // The open decorative frame spans the 5 mm side margins independently
-    // of the eye controls; vertically it follows the restored eye row.
-    openFrame={left:(frameMargin-left)+'px',top:(gap+frameInset)+'px',width:(w-2*frameMargin)+'px',height:(size-2*frameInset)+'px'};
+    closedFrame={left:(ax-size/2+frameRound)+'px',top:(ay-size/2+frameRound)+'px',width:(size-2*frameRound)+'px',height:(size-2*frameRound)+'px'};
+    openFrame={left:(frameLeft-left)+'px',top:(frameTop-top)+'px',width:(frameRight-frameLeft)+'px',height:(frameBottom-frameTop)+'px'};
     Object.assign(frame.style,openFrame);
     face.style.left=bodyLeft+'px';face.style.top=bodyTop+'px';face.style.width=Math.max(1,bodyWidth)+'px';face.style.height=bodyHeight+'px';
-    var mouthCenter=left+gap+size/2+(size+spacing)/2;
+    var mouthCenter=w/2;
     mouth.style.top=(mouthTop-bodyTop)+'px';
     mouthMetrics={center:mouthCenter,start:start,baseTop:mouthTop,baseBottom:mouthBottom,eyeFrameBottom:eyeFrameBottom,bodyLeft:bodyLeft,bodyTop:bodyTop,bodyWidth:bodyWidth,bodyHeight:bodyHeight,textTop:textTop,textBottom:textBottom,margin:margin,width:mouthWidth,height:mouthHeight,mouthGap:mouthGap,lip:lip,topPadding:topPadding,sidePadding:sidePadding,bottomPadding:bottomPadding};
-    closedTransforms=[0,1].map(function(i){return 'translate('+(ax-(gap+i*(size+spacing)+size/2))+'px, 0px)';});
+    closedTransforms=[{cx:noLeft-left+size/2,cy:noTop-top+size/2},{cx:yesLeft-left+size/2,cy:yesTop-top+size/2}].map(function(c){return 'translate('+(ax-c.cx)+'px, '+(ay-c.cy)+'px)';});
     resizeText();
   }
   function startRecognition(){

@@ -46,9 +46,13 @@ menjanjikan tampil mutlak di semua layar. Dikte lintas aplikasi tidak tersedia.
 
 ## Panel review mendatar
 
-Kontrol review hanya dua tombol dari kiri ke kanan: **batal dan setuju**.
-Keduanya memakai ikon lingkaran seperti mata robot; merah gelap untuk batal dan
-hijau gelap untuk setuju. Tinggi bingkai mata dipulihkan seperti semula. Bingkai
+Kontrol review hanya dua tombol: **batal dan setuju**. Keduanya memakai ikon
+lingkaran seperti mata robot; merah gelap untuk batal dan hijau gelap untuk
+setuju. Centang hijau menempati posisi dan ukuran tombol suara; silang merah
+menjadi bayangan lintas pusat layar sehingga jarak sisi kirinya ke sisi kiri
+layar sama dengan jarak sisi kanan centang ke sisi kanan layar. Urutan kiri dan
+kanan mengikuti posisi tombol suara. Tinggi bingkai mata dipulihkan seperti
+semula. Bingkai
 mulut dekoratif berada di bagian bawah bingkai mata dengan sisi bawah 2,5 mm
 model di atas sisi bawah bingkai mata, bukan di antara tombol. Garis merah
 diganti dengan bingkai switch kecil hitam di dalam bingkai mulut. Mulut mengikuti
@@ -61,27 +65,28 @@ kecil tetap berada di dalam bingkai mata. Voice typing, editor manual, dan chatb
 dihapus; tombol untuk sementara hanya menjalankan voice command. Bingkai panel
 teks dihapus; teks tampil di dalam bingkai hitam mulut pada sisi dalam bingkai
 mata dan bertambah tinggi mengikuti isi.
-Centang mula-mula menutupi tombol suara dan silang menutupi centang. Silang
-bergerak mendatar ke kiri tanpa naik, sementara bingkai dekoratif melebar
-mengikuti kedua tombol hingga berjarak 5 mm model dari sisi kiri dan kanan
-layar. Setelah keduanya berada pada posisi akhir, panel teks membuka ke sisi
-dalam: ke atas saat bingkai mata berada di tepi bawah, atau ke bawah saat
-bingkai mata berada di tepi atas. Bingkai mata dan kedua kontrol tidak ikut
-terangkat; sisi bawah bingkai mata tetap 5 mm model dari layar bawah. Label bawaan dihapus,
-namun hasil pengenalan tetap ditampilkan. Saat ditutup, mikrofon berhenti segera, panel teks menyusut dulu,
-kemudian kontrol kembali ke titik awal. Posisi akhir silang dan centang
-simetris terhadap sisi kiri/kanan layar; keduanya tidak terangkat saat teks
-membuka. Jarak bidang tombol ke sisi kiri/kanan bingkai sama dengan jarak
-bidang tombol ke sisi atas bingkai. Garis tepi tipis tambahan di batas bingkai
-mata dihapus. Tombol suara memakai bingkai dekoratif
-berbentuk bulat mengikuti tombol, sedikit lebih besar dari bidang tombol dan
-tetap di dalam area sentuh, dengan ikon di tengah saat panel
-tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon. Bingkai mata dekoratif memakai jarak 5 mm model grid dari sisi kiri dan kanan
-viewport serta sisi bawah saat tombol dekat bawah; pada posisi lain bingkai
-mengikuti tombol. Mulut hitam dan teks di dalamnya memakai jarak 2,5 mm model
-dari sisi kiri dan kanan. Ketika ruang di atas tidak cukup, isi teks berada di bawah kontrol dan
-kontrol tetap di bagian atas agar tidak keluar layar. Animasi panel teks membuka
-ke sisi dalam bingkai mata, bukan mengangkat bingkai mata.
+Centang mula-mula menutupi tombol suara dan silang menutupi centang. Centang
+kemudian tetap pada posisi tombol suara, sedangkan silang bergerak ke posisi
+cerminnya. Bingkai dekoratif melebar mengikuti kedua tombol. Jika tombol suara
+berada tepat di tengah horizontal, posisi cermin berimpit; silang dipisahkan
+secara vertikal agar tetap terlihat tanpa mengubah jarak sisi layar. Setelah
+keduanya berada pada posisi akhir, panel teks membuka ke sisi dalam: ke atas
+saat bingkai mata berada di tepi bawah, atau ke bawah saat bingkai mata berada
+di tepi atas. Bingkai mata dan kedua kontrol tidak ikut terangkat ketika teks
+muncul. Label bawaan dihapus, namun hasil pengenalan tetap ditampilkan. Saat
+ditutup, mikrofon berhenti segera, panel teks menyusut dulu, kemudian kontrol
+kembali ke titik awal. Posisi akhir silang dan centang memenuhi jarak sisi layar
+yang sama; keduanya tidak terangkat saat teks membuka. Jarak bidang tombol ke
+sisi kiri/kanan bingkai sama dengan jarak bidang tombol ke sisi atas dan bawah
+bingkai. Garis tepi tipis tambahan di batas bingkai mata dihapus. Tombol suara
+memakai bingkai dekoratif berbentuk bulat mengikuti tombol, sedikit lebih besar
+dari bidang tombol dan tetap di dalam area sentuh, dengan ikon di tengah saat
+panel tertutup; bingkai ini dekoratif dan tidak menunjukkan status mikrofon.
+Bingkai mata mengikuti batas kedua kontrol, bukan lagi margin 5 mm model dari
+viewport. Mulut hitam dan teks di dalamnya memakai jarak 2,5 mm model dari sisi
+kiri dan kanan. Ketika ruang di atas tidak cukup, isi teks berada di bawah
+kontrol dan kontrol tetap di bagian atas agar tidak keluar layar. Animasi panel
+teks membuka ke sisi dalam bingkai mata, bukan mengangkat bingkai mata.
 Pengaturan kurangi animasi menampilkan keadaan akhir secara langsung. Centang
 dinonaktifkan sementara kontrol masih bertumpuk, sehingga sentuhan awal tidak
 mengirim perintah secara tidak sengaja. Kontrol dan teks tetap memerlukan uji

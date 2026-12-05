@@ -48,6 +48,10 @@ Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau mempe
 
 Pada kedua halaman bersama, ikon menggunakan garis membulat dan teks memakai Nunito. Kontrol suara di kedua halaman memakai gaya yang sama. Bagian launcher lain tetap menggunakan gaya sebelumnya. Nunito disertakan secara offline dengan lisensi SIL Open Font License.
 
+## Posisi tombol review suara v0.1.394
+
+Pada Android dan preview, centang hijau menempati posisi dan ukuran tombol suara, lalu menjadi acuan silang merah: jarak sisi kiri silang ke sisi kiri layar selalu sama dengan jarak sisi kanan centang ke sisi kanan layar. Bingkai mata mengikuti kedua tombol; jarak bidang tombol ke sisi bingkai dan posisi mulut 2,5 mm model di atas sisi bawah bingkai tetap. Jika tombol suara berada tepat di tengah horizontal, silang dipisahkan secara vertikal agar tidak bertumpuk dan jarak sisi layar tetap sama. Perilaku perintah suara, persetujuan, dan pembatalan tidak berubah.
+
 ## Posisi awal switch v0.1.328
 
 Pada Super App, lingkaran switch berada di kiri dan ikon tujuan App Drawer muncul di kanan. Pada App Drawer, lingkaran berada di kanan dan ikon tujuan Super App muncul di kiri. Dock, ukuran, shadow, kalibrasi, animasi, dan posisi tombol suara tetap.

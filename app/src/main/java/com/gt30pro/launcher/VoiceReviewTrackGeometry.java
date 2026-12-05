@@ -20,11 +20,20 @@ final class VoiceReviewTrackGeometry {
         VoiceReviewTrackGeometry eyes=calculate(noX,noY,yesX,yesY,size,density);
         float openLeft=Math.max(0f,Math.min(frameMargin,viewportWidth/2f));
         float openRight=Math.max(openLeft,viewportWidth-openLeft);
+        return calculate(noX,noY,yesX,yesY,size,density,viewportWidth,frameMargin,anchorX,progress,
+                openLeft,eyes.top,openRight,eyes.bottom);
+    }
+    /** Explicit final frame bounds, used when the voice anchor defines them. */
+    static VoiceReviewTrackGeometry calculate(float noX,float noY,float yesX,float yesY,float size,float density,float viewportWidth,float frameMargin,float anchorX,float progress,
+            float openLeft,float openTop,float openRight,float openBottom) {
+        VoiceReviewTrackGeometry eyes=calculate(noX,noY,yesX,yesY,size,density);
         float p=Math.max(0f,Math.min(1f,progress));
         float inset=Math.min(3f*density,size*.08f);
         float closedLeft=anchorX-size/2f+inset,closedRight=anchorX+size/2f-inset;
-        return new VoiceReviewTrackGeometry(closedLeft+(openLeft-closedLeft)*p,eyes.top,
-            closedRight+(openRight-closedRight)*p,eyes.bottom);
+        float top=eyes.top+(openTop-eyes.top)*p;
+        float bottom=eyes.bottom+(openBottom-eyes.bottom)*p;
+        return new VoiceReviewTrackGeometry(closedLeft+(openLeft-closedLeft)*p,top,
+            closedRight+(openRight-closedRight)*p,bottom);
     }
     /** Final open-frame bounds. */
     static VoiceReviewTrackGeometry calculate(float noX,float noY,float yesX,float yesY,float size,float density,float viewportWidth,float frameMargin) {

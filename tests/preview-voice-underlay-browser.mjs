@@ -9,13 +9,21 @@ try {for(const theme of ['light','dark']) for(const size of ['small','medium','l
  await p.focus('#appVoiceFab');await p.keyboard.down('Alt');await p.keyboard.press(({left:'ArrowLeft',right:'ArrowRight',top:'ArrowUp',bottom:'ArrowDown'})[edge]);await p.keyboard.up('Alt');
  const g=await p.evaluate(()=>{let fab=document.querySelector('#appVoiceFab');fab.click();const read=s=>{let e=document.querySelector(s),r=e.getBoundingClientRect();return {r:r.toJSON(),under:getComputedStyle(e,'::before').content,plate:getComputedStyle(e,'::after').boxShadow,shadow:getComputedStyle(e).boxShadow};};let text=document.querySelector('#voiceTranscript'),panel=document.querySelector('#voiceReview');return {fab:read('#appVoiceFab'),cross:read('#voiceCancel'),yes:read('#voiceApprove'),panel:panel.getBoundingClientRect().toJSON(),screen:document.querySelector('.screen').getBoundingClientRect().toJSON(),scale:document.querySelector('.screen').getBoundingClientRect().width/document.querySelector('.screen').offsetWidth,text:text.getBoundingClientRect().toJSON(),textBackground:getComputedStyle(text).backgroundColor,textShadow:getComputedStyle(text).boxShadow,mouth:read('#voiceReviewMouth'),mouthBase:getComputedStyle(document.querySelector('#voiceReviewMouth')).backgroundColor,eyeColors:['#voiceCancel','#voiceApprove'].map(s=>getComputedStyle(document.querySelector(s)).color),mouthInner:read('#voiceReviewMouth .voice-mouth-inner'),mouthInnerColor:getComputedStyle(document.querySelector('#voiceReviewMouth .voice-mouth-inner')).backgroundColor,frame:read('#voiceReviewFrame'),textPadding:parseFloat(getComputedStyle(text).paddingTop),line:parseFloat(getComputedStyle(text).lineHeight),mouthHidden:document.querySelector('#voiceReviewMouth').getAttribute('aria-hidden'),mouthPointer:getComputedStyle(document.querySelector('#voiceReviewMouth')).pointerEvents,side:text.dataset.side,down:panel.dataset.direction==='down'};});
  near(g.fab.r.width,g.cross.r.width);near(g.fab.r.width,g.yes.r.width);
- let margin=g.screen.width*2.5/70.66972, frameMargin=g.screen.width*5/70.66972, visualInset=Math.min(7*g.scale, g.cross.r.width*.18);
+ // The approval eye replaces the voice button at the same screen position.
+ near(g.yes.r.left,g.fab.r.left,.8);near(g.yes.r.top,g.fab.r.top,.8);near(g.yes.r.right,g.fab.r.right,.8);near(g.yes.r.bottom,g.fab.r.bottom,.8);
+ let margin=g.screen.width*2.5/70.66972, visualInset=Math.min(7*g.scale, g.cross.r.width*.18);
+ let frameInset=Math.round(Math.min(3,g.cross.r.width/g.scale*.08))*g.scale;
+ let frameLeft=Math.min(g.cross.r.left,g.yes.r.left)+frameInset,frameRight=Math.max(g.cross.r.right,g.yes.r.right)-frameInset;
+ let frameTop=Math.min(g.cross.r.top,g.yes.r.top)+frameInset,frameBottom=Math.max(g.cross.r.bottom,g.yes.r.bottom)-frameInset;
+ near(g.frame.r.left,frameLeft,.8);near(g.frame.r.right,frameRight,.8);near(g.frame.r.top,frameTop,.8);near(g.frame.r.bottom,frameBottom,.8);
  near(g.text.left-g.screen.left,margin,.8);near(g.screen.right-g.text.right,margin,.8);
- near(g.frame.r.left-g.screen.left,frameMargin,.8);near(g.screen.right-g.frame.r.right,frameMargin,.8);
- assert(g.screen.bottom-g.text.bottom>=margin-.8);if(edge==='bottom')near(g.screen.bottom-g.frame.r.bottom,frameMargin,.8);
- let topGap=g.cross.r.top+visualInset-g.frame.r.top;
- near(g.cross.r.left+visualInset-g.frame.r.left,topGap,.8);
- near(g.frame.r.right-(g.yes.r.right-visualInset),topGap,.8);
+ assert(g.screen.bottom-g.text.bottom>=margin-.8);
+ let topGap=Math.min(g.cross.r.top,g.yes.r.top)+visualInset-g.frame.r.top;
+ let leftGap=Math.min(g.cross.r.left,g.yes.r.left)+visualInset-g.frame.r.left;
+ let rightGap=g.frame.r.right-(Math.max(g.cross.r.right,g.yes.r.right)-visualInset);
+ let bottomGap=g.frame.r.bottom-(Math.max(g.cross.r.bottom,g.yes.r.bottom)-visualInset);
+ near(leftGap,topGap,.8);near(rightGap,topGap,.8);near(bottomGap,topGap,.8);
+ // The red control's left screen margin always equals the green's right margin.
  near(g.cross.r.left-g.screen.left,g.screen.right-g.yes.r.right,.8);
  assert(!g.frame.shadow.includes('0.5px'),'no extra rim at the eye-frame boundary');
  if(g.side==='above')near(g.text.bottom,g.frame.r.top,.8);else near(g.text.top,g.frame.r.bottom,.8);
@@ -26,16 +34,23 @@ try {for(const theme of ['light','dark']) for(const size of ['small','medium','l
  near(g.frame.r.bottom-g.mouth.r.bottom,g.screen.width*2.5/70.66972,.8);
  let lipGap=Math.min(g.screen.width*2.5/70.66972,g.cross.r.width*.24/3,g.mouth.r.width/2,g.mouth.r.height/2);
  near(g.mouthInner.r.width,g.mouth.r.width-2*lipGap,.8);near(g.mouthInner.r.height,g.mouth.r.height-2*lipGap,.8);assert(g.mouth.r.bottom<=g.frame.r.bottom+1);
- assert(g.cross.r.left<g.yes.r.left);assert(g.text.left<=g.panel.left+.8 && g.text.right>=g.panel.right-.8);
+ if(Math.abs(g.cross.r.left-g.yes.r.left)<1)assert(Math.abs(g.cross.r.top-g.yes.r.top)>=g.cross.r.height-1,'centred controls separate vertically');
+ else assert(Math.abs(g.cross.r.left-g.yes.r.left)>=g.cross.r.width-1,'mirrored controls do not overlap');
+ assert(g.text.left<=g.panel.left+.8 && g.text.right>=g.panel.right-.8);
  assert.equal(g.textBackground,'rgba(0, 0, 0, 0)');assert.equal(g.textShadow,'none');
  assert.equal(await p.$('.voice-review-wave'),null);if(edge==='top')assert(g.down);if(edge==='bottom')assert(!g.down);
  await p.close();
 }
-// Default unmoved floating button: the panel is also aligned to the lower margin.
+// Default unmoved floating button: green still replaces the voice button.
 {
  const p=await browser.newPage();await p.setViewport({width:1100,height:1050});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4173/',{waitUntil:'load'});await p.evaluate(()=>document.querySelector('#appVoiceFab').click());
- const g=await p.evaluate(()=>{let s=document.querySelector('.screen').getBoundingClientRect(),t=document.querySelector('#voiceTranscript').getBoundingClientRect(),fr=document.querySelector('#voiceReviewFrame').getBoundingClientRect(),n=document.querySelector('#voiceCancel').getBoundingClientRect(),y=document.querySelector('#voiceApprove').getBoundingClientRect();return {red:n.left-s.left,green:s.right-y.right,left:t.left-s.left,right:s.right-t.right,bottom:s.bottom-t.bottom,frameBottom:s.bottom-fr.bottom,margin:s.width*2.5/70.66972,frameMargin:s.width*5/70.66972}});
- near(g.left,g.margin,.8);near(g.right,g.margin,.8);near(g.frameBottom,g.frameMargin,.8);near(g.red,g.green,.8);await p.close();
+ const g=await p.evaluate(()=>{let r=e=>document.querySelector(e).getBoundingClientRect(),s=r('.screen'),t=r('#voiceTranscript'),fr=r('#voiceReviewFrame'),n=r('#voiceCancel'),y=r('#voiceApprove'),f=r('#appVoiceFab');return {red:n.left-s.left,green:s.right-y.right,left:t.left-s.left,right:s.right-t.right,bottom:s.bottom-t.bottom,margin:s.width*2.5/70.66972,fab:{left:f.left,top:f.top,right:f.right,bottom:f.bottom},yes:{left:y.left,top:y.top,right:y.right,bottom:y.bottom},frame:{left:fr.left,top:fr.top,right:fr.right,bottom:fr.bottom},screen:{left:s.left,top:s.top,right:s.right,bottom:s.bottom},no:{left:n.left,top:n.top,right:n.right,bottom:n.bottom},scale:s.width/document.querySelector('.screen').offsetWidth};});
+ near(g.left,g.margin,.8);near(g.right,g.margin,.8);near(g.red,g.green,.8);
+ near(g.yes.left,g.fab.left,.8);near(g.yes.top,g.fab.top,.8);near(g.yes.right,g.fab.right,.8);near(g.yes.bottom,g.fab.bottom,.8);
+ let inset=Math.round(Math.min(3,(g.yes.right-g.yes.left)/g.scale*.08))*g.scale;
+ near(g.frame.left,Math.min(g.no.left,g.yes.left)+inset,.8);near(g.frame.right,Math.max(g.no.right,g.yes.right)-inset,.8);
+ near(g.frame.top,Math.min(g.no.top,g.yes.top)+inset,.8);near(g.frame.bottom,Math.max(g.no.bottom,g.yes.bottom)-inset,.8);
+ await p.close();
 }
-console.log('5mm eye-frame margins, equal red/green screen and frame gaps, no eye-frame rim, 2.5mm text margins');}finally{await browser.close();}
+console.log('Green matches the voice anchor, red mirrors its screen margin, eye/mouth geometry and 2.5mm text margins remain');}finally{await browser.close();}

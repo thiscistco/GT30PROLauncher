@@ -32,17 +32,18 @@ preview. Sebagai perkiraan, search diberi jarak `9.3 / 70.66972` kali lebar
 viewport dari atas konten WebView. Ini bukan jaminan jarak dari kamera atau
 tepi layar fisik; verifikasi dan kalibrasi di perangkat nyata masih diperlukan.
 
-Bingkai mata dekoratif berjarak 5 mm model grid dari sisi kiri dan kanan
-viewport. Jika tombol suara berada dekat tepi bawah, jarak sisi bawah bingkai
-mata ke viewport juga 5 mm model; pada tepi lain bingkai tetap mengikuti
-tombol. Mulut hitam dan teks di dalamnya memakai jarak 2,5 mm model dari sisi
-kiri dan kanan.
-Tombol merah dan hijau berada simetris: jarak tombol merah ke sisi kiri layar
-sama dengan jarak tombol hijau ke sisi kanan layar. Jarak bidang tombol ke sisi
-kiri/kanan bingkai sama dengan jarak bidang tombol ke sisi atas bingkai. Garis
-tepi tipis tambahan di batas bingkai mata dihapus. Di dialog, viewport yang
-tersedia adalah area dialog, bukan seluruh layar. Keyboard, inset sistem dan
-ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
+Centang hijau menempati posisi dan ukuran tombol suara. Posisi tombol merah
+diturunkan dari tombol hijau: jarak sisi kiri tombol merah ke sisi kiri layar
+sama dengan jarak sisi kanan tombol hijau ke sisi kanan layar. Bingkai mata
+mengikuti kedua tombol tersebut dan tidak lagi dipatok 5 mm model dari viewport.
+Jarak bidang tombol ke sisi kiri/kanan bingkai sama dengan jarak bidang tombol
+ke sisi atas dan bawah bingkai. Mulut hitam dan teks di dalamnya tetap memakai
+jarak 2,5 mm model dari sisi kiri dan kanan. Garis tepi tipis tambahan di batas
+bingkai mata dihapus. Jika tombol suara berada tepat di tengah horizontal,
+posisi merah dan hijau berimpit; merah dipisahkan secara vertikal agar kedua
+tombol tetap terlihat dengan jarak sisi layar yang sama. Di dialog, viewport
+yang tersedia adalah area dialog, bukan seluruh layar. Keyboard, inset sistem
+dan ukuran fisik yang sebenarnya masih memerlukan uji perangkat.
 Tombol suara memakai bingkai bulat bergaya switch Super App / App Drawer sebagai hiasan,
 sedikit lebih besar dari bidang tombol namun tetap di dalam area sentuh,
 dengan ikon di tengah saat panel tertutup; ini bukan indikator status mikrofon.
@@ -70,10 +71,11 @@ default aktif; saat panel dibuka salam “Halo bos, siap menjalankan perintah”
 diucapkan dengan suara Indonesia yang dilaporkan offline, lalu pengenalan dimulai.
 Jika dinonaktifkan atau suara offline tidak tersedia, salam dilewati. Detail
 keamanan dan batas uji: [voice-face.md](voice-face.md).
-Keduanya mula-mula bertumpuk di tombol suara; silang bergerak mendatar ke kiri
-tanpa naik sambil bingkai melebar. Setelah sampai di kiri, panel teks dan
-kedua tombol naik bersama. Pada tepi kiri
-atau atas baris bergeser masuk atau isi diletakkan di bawah agar tetap terlihat.
+Keduanya mula-mula bertumpuk di tombol suara. Centang tetap menempati posisi
+tombol suara, sedangkan silang bergerak ke posisi cermin tanpa mengangkat
+kedua tombol atau bingkai mata. Panel teks membuka ke sisi dalam bingkai. Pada
+tepi kiri/kanan urutan kiri-kanan kedua tombol mengikuti posisi tombol suara;
+pada posisi tengah tepat, silang dipisahkan secara vertikal.
 
 Bingkai luar dan bibir hitam adalah satu grup dengan celah 2,5 mm model
 (dibatasi jika ruang tidak cukup), dan menguap berjangkar di atas serta terbuka

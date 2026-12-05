@@ -29,8 +29,8 @@ js=(r/'preview/voice-preview.js').read_text()
 assert 'face.animate(' in js and 'mouthGap=size*.08' in js and 'mouthRise=2.5*unit' in js and 'bodyTop=eyeFrameBottom' in js
 assert 'VoiceReviewFaceGeometry.reserve(size,screenMargin,gap,frameInset)' in controller
 face=(r/'app/src/main/java/com/gt30pro/launcher/VoiceReviewFaceGeometry.java').read_text()
-assert 'VoiceReviewFaceGeometry.eyeFrameBottom' in controller and 'static float mouthBottom' in face
-assert 'text.setBackground(null)' in controller and 'bodyTop=eyeBottom' in controller
+assert 'VoiceReviewFaceGeometry.calculateAtFrameBottom' in controller and 'static float mouthBottom' in face
+assert 'text.setBackground(null)' in controller and 'bodyTop=layout.textTop' in controller
 assert 'voiceMouthInputPreview' not in preview and 'voiceMouthInputPreview' not in js
 
 assert 'voice-mouth-inner' in preview and 'VoiceToggleDrawable.drawTrack(canvas,outer' in track

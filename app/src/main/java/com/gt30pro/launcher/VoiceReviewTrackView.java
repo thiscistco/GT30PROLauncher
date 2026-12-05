@@ -19,8 +19,13 @@ final class VoiceReviewTrackView extends View {
     private String spoken,greeting;
     private float inputLevel,inputPhase,inputPitch;
     private float revealAnchorX,revealProgress=1f;
+    private float openFrameLeft=Float.NaN,openFrameTop=Float.NaN,openFrameRight=Float.NaN,openFrameBottom=Float.NaN;
     void setRevealAnchor(float value){revealAnchorX=value;invalidate();}
     void setRevealProgress(float value){revealProgress=Math.max(0f,Math.min(1f,value));invalidate();}
+    void setOpenFrame(float left,float top,float right,float bottom){
+        if(openFrameLeft==left && openFrameTop==top && openFrameRight==right && openFrameBottom==bottom)return;
+        openFrameLeft=left;openFrameTop=top;openFrameRight=right;openFrameBottom=bottom;invalidate();
+    }
     private VoiceExpression.Kind expression=VoiceExpression.Kind.NEUTRAL,shownExpression=null;
     void setExpression(VoiceExpression.Kind value){expression=value;updateEyes();invalidate();}
     private void updateEyes(){
@@ -120,7 +125,8 @@ final class VoiceReviewTrackView extends View {
         float margin=getWidth()*(2.5f/70.66972f);
         float inset=Math.min(3*density,no.getWidth()*.08f);
         float panelBottom=panel.getTop()+panel.getTranslationY()+panel.getHeight();
-        return VoiceReviewFaceGeometry.calculate(nx,yx,panelBottom,no.getWidth(),margin,panel.getPaddingBottom(),inset);
+        float frameBottom=Float.isNaN(openFrameBottom)?panelBottom-panel.getPaddingBottom()-inset:openFrameBottom;
+        return VoiceReviewFaceGeometry.calculateAtFrameBottom(nx,yx,frameBottom,no.getWidth(),margin);
     }
     /** Small animated mouth inside the restored eye frame. */
     VoiceMouthPlacement currentMouth(){
@@ -171,7 +177,14 @@ final class VoiceReviewTrackView extends View {
         float yy=py+yes.getTop()+yes.getTranslationY()+yes.getHeight()/2f;
         float density=getResources().getDisplayMetrics().density;
         float frameMargin=getWidth()*(5f/70.66972f);
-        VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density,getWidth(),frameMargin,revealAnchorX,revealProgress);
+        float fallbackInset=Math.min(3*density,no.getWidth()*.08f);
+        float fallbackLeft=Math.min(nx,yx)-no.getWidth()/2f+fallbackInset;
+        float fallbackRight=Math.max(nx,yx)+no.getWidth()/2f-fallbackInset;
+        VoiceReviewTrackGeometry r=VoiceReviewTrackGeometry.calculate(nx,ny,yx,yy,no.getWidth(),density,getWidth(),frameMargin,revealAnchorX,revealProgress,
+                Float.isNaN(openFrameLeft)?fallbackLeft:openFrameLeft,
+                Float.isNaN(openFrameTop)?ny-no.getHeight()/2f+fallbackInset:openFrameTop,
+                Float.isNaN(openFrameRight)?fallbackRight:openFrameRight,
+                Float.isNaN(openFrameBottom)?ny+no.getHeight()/2f-fallbackInset:openFrameBottom);
         VoiceMouthPlacement textMouth=currentTextMouth();
         // The expanded black text mouth sits behind the restored eye frame.
         if(textMouth!=null && textMouth.width>0f && textMouth.height>0f)drawFrame(canvas,textMouth,density,false);
