@@ -34,6 +34,19 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Font Doto serta aset dot-matrix tidak lagi dipakai; mata robot pada panel review suara tetap menjadi pengecualian fungsional. Lambang launcher digambar ulang sebagai petir garis. App Drawer tetap memakai pelat squircle timbul 10 × 10 mm dengan glyph 7,5 × 7,5 mm dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
 
+### v0.1.401
+
+Log v0.1.400 menemukan penyebab pasti crash saat kembali dari Setelan:
+`LauncherSettingsActivity.onResume()` memanggil `refreshFloatingPalette()`,
+lalu panel suara `voice_review_panel` yang sebenarnya `FrameLayout` di-cast ke
+`LinearLayout`. Ini menghasilkan `ClassCastException` di thread utama.
+
+Kedua jalur refresh panel (`updateFloatingSize` dan `refreshFloatingPalette`)
+kini memakai `FrameLayout`/`FrameLayout.LayoutParams`, sesuai struktur panel
+saat ini. Pencatat crash v0.1.400 tetap disertakan untuk verifikasi dan
+diagnosis lanjutan; perilaku suara, tema, ukuran tombol, dan overlay tidak
+diubah.
+
 ### v0.1.400
 
 APK diagnostik untuk kasus “has stopped” yang masih terjadi setelah v0.1.399.

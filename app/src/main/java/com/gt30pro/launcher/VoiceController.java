@@ -274,12 +274,12 @@ final class VoiceController {
         setButtonColor(button,new AppUi(a,true).ink);
         float density=a.getResources().getDisplayMetrics().density;
         int inset=Math.max(0,Math.round((size-40f*voiceScale(a)*density)/2f));
-        LinearLayout panel=root.findViewWithTag("voice_review_panel");
+        FrameLayout panel=root.findViewWithTag("voice_review_panel");
         if(panel!=null) {
             AppUi ui=new AppUi(a,true);
             panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             for(int i=0;i<panel.getChildCount();i++) {
-                View child=panel.getChildAt(i); LinearLayout.LayoutParams cp=(LinearLayout.LayoutParams)child.getLayoutParams();
+                View child=panel.getChildAt(i); FrameLayout.LayoutParams cp=(FrameLayout.LayoutParams)child.getLayoutParams();
                 cp.width=size; cp.height=size; child.setLayoutParams(cp); child.setPadding(inset,inset,inset,inset);
                 if(child instanceof ImageButton) VoiceButtonStyle.apply(child,ui);
             }
@@ -300,7 +300,7 @@ final class VoiceController {
         AppUi ui=new AppUi(activity,true);float density=activity.getResources().getDisplayMetrics().density;
         int size=((FrameLayout.LayoutParams)button.getLayoutParams()).width,diameter=size+Math.round(8*density);
         setButtonColor(button,ui.ink);
-        LinearLayout panel=root.findViewWithTag("voice_review_panel");TextView text=root.findViewWithTag("voice_floating_transcript");
+        FrameLayout panel=root.findViewWithTag("voice_review_panel");TextView text=root.findViewWithTag("voice_floating_transcript");
         if(panel!=null) {
             panel.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             VoiceReviewTrackView track=reviewTrack(panel);if(track!=null)track.refreshTheme();
