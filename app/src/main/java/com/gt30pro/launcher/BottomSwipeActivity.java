@@ -27,7 +27,7 @@ public abstract class BottomSwipeActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean focused) { super.onWindowFocusChanged(focused); VoiceController.windowFocusChanged(this,focused); }
     protected boolean supportsVoice() { return true; }
     @Override public void onConfigurationChanged(android.content.res.Configuration config) { super.onConfigurationChanged(config);VoiceController.refreshFloatingPalette(this); }
-    @Override protected void onResume() { super.onResume(); if(supportsVoice()) { VoiceController.resume(this); VoiceController.attachFloatingButton(this); } }
+    @Override protected void onResume() { super.onResume(); CrashLog.showPending(this); if(supportsVoice()) { VoiceController.resume(this); VoiceController.attachFloatingButton(this); } }
     @Override protected void onPause() { VoiceController.pause(this); super.onPause(); }
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request,permissions,results); VoiceController.permissionResult(this,request);

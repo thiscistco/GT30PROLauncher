@@ -24,6 +24,7 @@
     </queries>
 
     <application
+        android:name=".LauncherApp"
         android:extractNativeLibs="true"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"

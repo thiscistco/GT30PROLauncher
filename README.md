@@ -34,6 +34,16 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Font Doto serta aset dot-matrix tidak lagi dipakai; mata robot pada panel review suara tetap menjadi pengecualian fungsional. Lambang launcher digambar ulang sebagai petir garis. App Drawer tetap memakai pelat squircle timbul 10 × 10 mm dengan glyph 7,5 × 7,5 mm dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
 
+### v0.1.400
+
+APK diagnostik untuk kasus “has stopped” yang masih terjadi setelah v0.1.399.
+Launcher kini menyimpan stack trace crash Java di penyimpanan privat aplikasi
+dan menampilkan dialog **“Launcher berhenti”** pada start berikutnya. Pilih
+**Bagikan log** agar log dapat dikirim melalui aplikasi pilihan pengguna; tidak
+memerlukan izin penyimpanan atau `adb`. Handler crash bawaan Android tetap
+dijalankan. Setelah stack trace diterima, perbaikan akan diarahkan ke penyebab
+sebenarnya; verifikasi akhir tetap memerlukan pengujian GT 30 Pro.
+
 ### v0.1.399
 
 Jarak nyata antarpelat ikon App Drawer kini benar-benar sama pada arah vertikal
