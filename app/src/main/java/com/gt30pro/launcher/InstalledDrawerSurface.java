@@ -30,7 +30,6 @@ final class InstalledDrawerSurface {
     private final GridView grid;
     private final TextView empty;
     private final android.widget.Button hiddenFolder;
-    private final View frame;
     private final DrawerAppearanceStore appearance;
     private String pendingIcon;
     static final int PICK_ICON=7341;
@@ -60,8 +59,6 @@ final class InstalledDrawerSurface {
         search.setBackgroundTintList(null);search.setBackground(focusState);search.setIncludeFontPadding(false);
         search.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
         layer.addView(search,new FrameLayout.LayoutParams(1,1));
-        frame=new View(activity){@Override protected void onDraw(android.graphics.Canvas canvas){super.onDraw(canvas);float d=getResources().getDisplayMetrics().density;if(getWidth()<=6*d || getHeight()<=6*d)return;android.graphics.RectF r=new android.graphics.RectF(3*d,3*d,getWidth()-3*d,getHeight()-3*d);VoiceToggleDrawable.drawTrack(canvas,r,d,ui.dark,null,ui.dark?0xFF22262B:0xFFD3D7DF,14*d);}};
-        frame.setLayerType(View.LAYER_TYPE_SOFTWARE,null);frame.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);layer.addView(frame,new FrameLayout.LayoutParams(1,1));
         hiddenFolder=new android.widget.Button(activity);hiddenFolder.setText("Folder tersembunyi");hiddenFolder.setAllCaps(false);hiddenFolder.setTextSize(12);hiddenFolder.setTextColor(ui.ink);hiddenFolder.setTypeface(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"));ui.soft(hiddenFolder,ui.control,false);hiddenFolder.setOnClickListener(v->showHidden());layer.addView(hiddenFolder,new FrameLayout.LayoutParams(1,1));
         grid=new GridView(activity){
             @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);info.setScrollable(adapter.pageCount()>1);}
@@ -91,8 +88,10 @@ final class InstalledDrawerSurface {
         search.setPaddingRelative(geometry.paddingStart,0,geometry.paddingEnd,0);
         FrameLayout.LayoutParams sp=(FrameLayout.LayoutParams)search.getLayoutParams();
         if(sp.width!=geometry.width || sp.height!=geometry.height || sp.leftMargin!=geometry.left || sp.topMargin!=geometry.top){sp.width=geometry.width;sp.height=geometry.height;sp.leftMargin=geometry.left;sp.topMargin=geometry.top;search.setLayoutParams(sp);}
-        int searchWidth=geometry.width,margin=geometry.left,frameTop=geometry.gridTop,frameHeight=Math.max(1,h-frameTop-dp(100));
-        int inset=dp(8),folderHeight=dp(48),gridTop=frameTop+inset+folderHeight,gridHeight=Math.max(1,frameHeight-folderHeight-2*inset),gridWidth=Math.max(1,searchWidth-2*inset);
+        int searchWidth=geometry.width,margin=geometry.left,contentTop=geometry.gridTop,contentHeight=Math.max(1,h-contentTop-dp(100));
+        // The app grid has no enclosing switch frame. Keep the same content
+        // bounds for the hidden-folder action and paged icon grid.
+        int inset=dp(8),folderHeight=dp(48),gridTop=contentTop+inset+folderHeight,gridHeight=Math.max(1,contentHeight-folderHeight-2*inset),gridWidth=Math.max(1,searchWidth-2*inset);
         int column=Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale));
         int columns=DrawerGridGeometry.columns(gridWidth,column,dp(6*scale));
         if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
@@ -101,7 +100,7 @@ final class InstalledDrawerSurface {
         // in the same order as AppGridAdapter to avoid a clipped seventh row.
         int rowHeight=dp(10f*SharedSearchGeometry.CSS_MM*scale)+2*dp(8*scale);
         int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,dp(8*scale));adapter.setPageSize(columns*rows);
-        place(frame,margin,frameTop,searchWidth,frameHeight);place(hiddenFolder,margin+inset,frameTop+inset,gridWidth,folderHeight);
+        place(hiddenFolder,margin+inset,contentTop+inset,gridWidth,folderHeight);
         place(grid,margin+inset,gridTop,gridWidth,gridHeight);place(empty,margin+inset,gridTop,gridWidth,gridHeight);
     }
     private void place(View view,int left,int top,int width,int height){FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)view.getLayoutParams();if(p.width!=width||p.height!=height||p.leftMargin!=left||p.topMargin!=top){p.width=width;p.height=height;p.leftMargin=left;p.topMargin=top;view.setLayoutParams(p);}}

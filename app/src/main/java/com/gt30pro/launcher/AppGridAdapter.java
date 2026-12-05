@@ -81,11 +81,9 @@ public class AppGridAdapter extends BaseAdapter {
         // Render the same page-relative item used for click and long-click.
         AppInfo info = getItem(position);
         View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true);
-        if(shared){
-            // The app drawer uses a borderless 1 cm icon button. Keep the
-            // square touch/layout target, but remove the decorative plate.
-            plate.setBackground(null);
-        }else ui.soft(plate,ui.control,false);
+        // Restore a raised squircle icon plate using the same soft surface as
+        // the shared settings button. The list itself has no switch frame.
+        if(shared)ui.soft(plate,ui.canvas,false);else ui.soft(plate,ui.control,false);
         ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);
         if(shared){
             int plateSize=dp(10f*SharedSearchGeometry.CSS_MM*scale),padding=dp(1.25f*SharedSearchGeometry.CSS_MM*scale);

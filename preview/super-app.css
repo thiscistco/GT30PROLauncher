@@ -107,9 +107,7 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
    its actual catalog over the shared shell and never loads the fixture script. */
  .drawer-preview-area {display:none;position:absolute;left:20px;right:20px;box-sizing:border-box;padding:8px;
   top:max(calc(15mm + 16px),calc(15mm + (15mm * var(--button-scale) - 15mm) / 2 + 12px));
-  bottom:130px;border-radius:14px;background:#d3d7df;
-  box-shadow:-2px -2px 4px #ffffffb3,2px 3px 4px #0004,inset 4px 4px 4px #0d275029,inset -4px -4px 4px #ffffffb3;}
-:is(#dark-drawer,#dark-drawer-idle):target ~ .super-app-surface .drawer-preview-area {background:#22262b;box-shadow:-2px -2px 4px #ffffff35,2px 3px 4px #000b,inset 4px 4px 4px #000a,inset -4px -4px 4px #69758466;}
+  bottom:130px;background:transparent;box-shadow:none;}
 :is(#dark-drawer,#dark-drawer-idle,#light-drawer,#light-drawer-idle):target ~ .super-app-surface .drawer-preview-area {display:block;}
 .drawer-hidden-folder {display:block;width:100%;height:48px;border:0;border-radius:12px;background:var(--canvas);color:var(--ink);box-shadow:var(--raised);font:600 12px Nunito,sans-serif;cursor:pointer;}
 .drawer-preview-list {height:calc(100% - 48px);overflow-y:auto;overscroll-behavior:contain;}
@@ -119,9 +117,9 @@ html, body { margin:0; width:100%; height:100%; touch-action:pan-y; }
   padding:calc(8px * var(--icon-scale)) calc(4px * var(--icon-scale));cursor:pointer;}
 .drawer-preview-item[hidden],.drawer-preview-empty[hidden] {display:none!important;}
 .drawer-preview-plate {position:relative;width:calc(10mm * var(--icon-scale));height:calc(10mm * var(--icon-scale));
-  flex:none;display:grid;place-items:center;border-radius:0;background:transparent;box-shadow:none;}
-:is(#dark,#dark-super,#dark-drawer,#dark-super-idle,#dark-drawer-idle):target ~ .super-app-surface .drawer-preview-plate {
-  background:transparent;box-shadow:none;}
+  flex:none;display:grid;place-items:center;border-radius:calc(2.5mm * var(--icon-scale));
+  background:var(--canvas);box-shadow:var(--raised);}
+.drawer-preview-plate:active {box-shadow:var(--inset);}
 .drawer-preview-icon {width:calc(7.5mm * var(--icon-scale));height:calc(7.5mm * var(--icon-scale));object-fit:contain;
   fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .drawer-preview-favorite {position:absolute;right:0;bottom:0;color:#b92e24;font:700 14px Nunito,sans-serif;}

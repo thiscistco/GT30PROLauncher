@@ -48,6 +48,15 @@ Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau mempe
 
 Pada kedua halaman bersama, ikon menggunakan garis membulat dan teks memakai Nunito. Kontrol suara di kedua halaman memakai gaya yang sama. Bagian launcher lain tetap menggunakan gaya sebelumnya. Nunito disertakan secara offline dengan lisensi SIL Open Font License.
 
+## Bingkai ikon App Drawer v0.1.396
+
+Bingkai switch di sekeliling grid App Drawer dihapus pada Android dan preview.
+Pelat ikon dikembalikan sebagai squircle timbul dengan bahasa permukaan tombol
+setelan: bidang tetap 10 × 10 mm model CSS pada ukuran Sedang, glyph 7,5 × 7,5 mm
+model, dan skala mengikuti pengaturan ukuran bersama. Label visual tetap tidak
+tampil; nama aksesibel, pencarian, favorit, dan pengelolaan aplikasi tidak
+berubah. Batas lima kolom dan tujuh baris juga tetap.
+
 ## Area suara dan App Drawer v0.1.395
 
 Area teks di atas bingkai mata dihapus pada Android dan preview. Perintah dan
