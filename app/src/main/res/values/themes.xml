@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:fontFamily">@font/doto</item>
+        <item name="android:fontFamily">@font/nunito</item>
         <item name="android:alertDialogTheme">@style/LauncherDialogDark</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
@@ -25,10 +25,38 @@
         <item name="android:windowAnimationStyle">@null</item>
     </style>
     <style name="LauncherDialogDark" parent="@android:style/Theme.Material.Dialog.Alert">
-        <item name="android:fontFamily">@font/doto</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:windowBackground">@drawable/bg_dialog_dark</item>
+        <item name="android:windowTitleStyle">@style/LauncherDialogTitleDark</item>
+        <item name="android:buttonBarButtonStyle">@style/LauncherDialogButtonDark</item>
+        <item name="android:windowAnimationStyle">@style/LauncherDialogAnimation</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:colorBackground">#FF30353C</item>
+        <item name="android:colorButtonNormal">#FF30353C</item>
+        <item name="android:colorControlNormal">#FFD4D7DD</item>
+        <item name="android:colorControlHighlight">#33FFB000</item>
+        <item name="android:colorAccent">#FFFFB000</item>
+        <item name="android:colorControlActivated">#FFFFB000</item>
+        <item name="android:textColor">#FFF5F6F8</item>
+        <item name="android:textColorPrimary">#FFF5F6F8</item>
+        <item name="android:textColorSecondary">#FFD4D7DD</item>
     </style>
     <style name="LauncherDialogLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
-        <item name="android:fontFamily">@font/doto</item>
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="android:windowBackground">@drawable/bg_dialog_light</item>
+        <item name="android:windowTitleStyle">@style/LauncherDialogTitleLight</item>
+        <item name="android:buttonBarButtonStyle">@style/LauncherDialogButtonLight</item>
+        <item name="android:windowAnimationStyle">@style/LauncherDialogAnimation</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:colorBackground">#FFE9EAEC</item>
+        <item name="android:colorButtonNormal">#FFE9EAEC</item>
+        <item name="android:colorControlNormal">#FF484D55</item>
+        <item name="android:colorControlHighlight">#339F3D12</item>
+        <item name="android:colorAccent">#FF9F3D12</item>
+        <item name="android:colorControlActivated">#FF9F3D12</item>
+        <item name="android:textColor">#FF20242B</item>
+        <item name="android:textColorPrimary">#FF20242B</item>
+        <item name="android:textColorSecondary">#FF484D55</item>
     </style>
     <!-- Fallback for scrollbars on Android 8/9; Android 10+ overrides them with the same soft plate drawable. -->
     <style name="ClockScrollLight" parent="AppTheme">

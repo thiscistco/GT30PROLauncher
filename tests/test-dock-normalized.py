@@ -1,13 +1,14 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
-for name in ('star','grid','settings'):
- root=ET.parse('preview/assets/dock-'+name+'.svg').getroot()
- circles=[(float(x.get('cx')),float(x.get('cy')),float(x.get('r'))) for x in root]
- x0=min(x-r for x,y,r in circles);x1=max(x+r for x,y,r in circles)
- y0=min(y-r for x,y,r in circles);y1=max(y+r for x,y,r in circles)
- assert abs((x0+x1)/2-6.5)<.001 and abs((y0+y1)/2-6.5)<.001
- assert abs(max(x1-x0,y1-y0)-12.72)<.001
- xml=Path('app/src/main/res/drawable/ic_dock_'+name+'.xml').read_text()
- paths=ET.fromstring(xml)[0].get('{http://schemas.android.com/apk/res/android}pathData')
- assert paths.count(' a')==2*len(circles)
-print('Dock glyph bounds centered and normalized for Android and preview')
+
+ns = '{http://schemas.android.com/apk/res/android}'
+for name in ('star', 'grid', 'settings'):
+    svg = ET.parse('preview/assets/dock-'+name+'.svg').getroot()
+    vector = ET.parse('app/src/main/res/drawable/ic_dock_'+name+'.xml').getroot()
+    assert svg.get('viewBox') == '0 0 24 24'
+    assert vector.get(ns+'viewportWidth') == '24' and vector.get(ns+'viewportHeight') == '24'
+    svg_paths = [node.get('d') for node in svg]
+    vector_paths = [node.get(ns+'pathData') for node in vector.findall('path')]
+    assert svg_paths == vector_paths and svg_paths
+    assert svg.get('stroke-linecap') == 'round' and svg.get('stroke-linejoin') == 'round'
+print('Dock glyphs share the 24×24 rounded-line standard on Android and preview')

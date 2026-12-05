@@ -43,20 +43,19 @@ assert.match(boltCss, /top:\s*calc\(100% - 3\.75px - 2mm\)/);
 assert.match(boltCss, /width:\s*2\.8125mm/); assert.match(boltCss, /height:\s*3\.9375mm/);
 assert.match(html, /\.battery-led\.charging \.battery-bolt\s*\{\s*display:\s*block/);
 assert.match(boltJava, /WIDTH_MM = 2\.8125f/); assert.match(boltJava, /HEIGHT_MM = 3\.9375f/);
-assert.match(boltJava, /ROWS = \{6, 12, 12, 30, 6, 12, 8\}/);
+assert.match(boltJava, /R\.drawable\.ic_battery_bolt/);
 // Dimensions are 50% larger than the previous experiment. The center rises
 // just enough to keep the enlarged icon visible inside the screen.
 assert.equal(2.8125, 1.875 * 1.5); assert.equal(3.9375, 2.625 * 1.5);
 assert((-2 + 3.9375 / 2) < (-0.6125 + 2.625 / 2));
-// Compare every dotted cell in the preview SVG with the Android matrix.
+// The charging mark uses the same rounded-line zap path on both clients.
 const svg = html.match(/<svg class="battery-bolt"[\s\S]*?<\/svg>/)[0];
-const svgRows = Array(7).fill(0);
-for (const [, x, y] of svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="0\.32"\/>/g)) {
-  const col = Number(x)-.5, row = Number(y)-.5;
-  assert(Number.isInteger(col) && col>=0 && col<5 && Number.isInteger(row) && row>=0 && row<7);
-  svgRows[row] |= 1 << (4-col);
-}
-assert.deepStrictEqual(svgRows, [6, 12, 12, 30, 6, 12, 8]);
+const svgPaths=[...svg.matchAll(/<path d="([^"]+)"/g)].map(m=>m[1]);
+const boltVector=fs.readFileSync('app/src/main/res/drawable/ic_battery_bolt.xml','utf8');
+const vectorPaths=[...boltVector.matchAll(/android:pathData="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(svgPaths,vectorPaths);
+assert(svgPaths.length>0 && !/<circle/.test(svg));
+assert.match(boltVector,/android:strokeLineCap="round"/);
 for (const width of [269, 720, 1224]) {
   const mm=width/70.9, cssPixel=mm*25.4/96, height=width*2720/1224;
   const room=height*.012-cssPixel; // battery bottom margin
@@ -75,7 +74,7 @@ assert.match(charge, /batteryLed\.setShadowLayer\(8f, 0f, 0f, 0x8CFF6919\)/);
 assert.match(charge, /batteryBolt\.setColor\(0xFFFFCD6A\)/);
 assert.match(charge, /batteryLed\.setTextColor\(light \? 0xFF263840 : 0xFFAABAC5\)/);
 assert.match(charge, /batteryBolt\.setColor\(light \? 0xFF263840 : 0xFFAABAC5\)/);
-assert.match(boltJava, /void setColor\(int color\)\s*\{\s*dot\.setColor\(color\)/);
+assert.match(boltJava, /void setColor\(int color\)\s*\{\s*bolt\.setTint\(color\)/);
 assert.match(charge, /batteryBolt\.setVisibility\(View\.VISIBLE\)/);
 assert.match(charge, /batteryBolt\.setVisibility\(View\.INVISIBLE\)/);
 assert(!/clockLed|dateLed|setTime/.test(charge), 'charging affects the battery indicator only');
@@ -84,8 +83,8 @@ const chargingCss = html.match(/\.battery-led\.charging\s*\{([^}]*)\}/)[1];
 assert.match(chargingCss, /color:\s*#ffcd6a/);
 assert.match(chargingCss, /rgba\(255, 105, 25, 0\.55\)/);
 assert.match(chargingCss, /animation:\s*batteryPulse 0\.9s ease-in-out infinite alternate/);
-assert.match(boltCss, /fill:\s*currentColor/);
+assert.match(boltCss, /stroke:\s*currentColor/);
 assert.match(html, /@keyframes batteryPulse\s*\{\s*from\s*\{\s*opacity:\s*0\.9;\s*\}\s*to\s*\{\s*opacity:\s*1;/);
 assert.match(html, /battery\.classList\.toggle\('charging', toggle\.checked\)/);
 assert.match(html, /prefers-reduced-motion: reduce\)\s*\{\s*\.battery-led\.charging\s*\{\s*animation:\s*none/);
-console.log('Battery position, live value, Doto-style bolt and battery-only charging animation: OK');
+console.log('Battery position, live value, rounded-line bolt and battery-only charging animation: OK');

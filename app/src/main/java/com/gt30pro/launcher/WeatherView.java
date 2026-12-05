@@ -7,13 +7,14 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.view.View;
 
-/** Doto dot-grid weather: temperature on home, icon only in Super App. */
+/** Rounded-line weather icon, with the temperature on home. */
 final class WeatherView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private int code = -1;
     private boolean day = true;
     private String temperature = "--°";
     private int color;
+    private android.graphics.drawable.Drawable icon;
     private final boolean home;
     private boolean opensDetails;
     private float homeCssPixel;
@@ -22,7 +23,7 @@ final class WeatherView extends View {
         this.home = home;
         color = home ? 0xFFFFCD6A : Color.WHITE;
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-        paint.setTypeface(Typeface.createFromAsset(context.getAssets(), "fonts/Doto.ttf"));
+        paint.setTypeface(AppUi.nunito(context));
         paint.setFontVariationSettings("'wght' 700");
         setClickable(true);
         setFocusable(true);
@@ -31,7 +32,11 @@ final class WeatherView extends View {
     void setLightGlass(boolean light) {
         if (home) { color = 0xFFFFCD6A; invalidate(); }
     }
-    void setIconColor(int value) { if (!home) { color=value; invalidate(); } }
+    void setIconColor(int value) { if (!home) { color=value; updateIcon(); invalidate(); } }
+    private void updateIcon() {
+        icon=getContext().getDrawable(WeatherIcons.drawableFor(code,day));
+        if (icon!=null) { icon=icon.mutate(); icon.setTint(color); }
+    }
     void setOpensDetails(boolean value) { opensDetails = value; }
     // Use the root's physical CSS-pixel scale so the temperature offset matches preview.
     void setHomeCssPixel(float value) {
@@ -42,6 +47,7 @@ final class WeatherView extends View {
     void setWeather(int weatherCode, boolean isDay, Integer temp, String status) {
         code = weatherCode; day = isDay;
         temperature = temp == null ? "--°" : temp + "°";
+        updateIcon();
         setContentDescription("Cuaca: " + WeatherIcons.description(code, day) + ", "
                 + (temp == null ? "suhu belum tersedia" : temp + " derajat Celsius") + ". "
                 + (opensDetails ? "Ketuk untuk membuka Cuaca" : status));
@@ -56,23 +62,14 @@ final class WeatherView extends View {
         float y0 = home ? (getHeight() - 22f*s) / 2f : getPaddingTop() + (getHeight()-getPaddingTop()-getPaddingBottom()-13f*s)/2f;
         paint.setColor(color); paint.setStyle(Paint.Style.FILL);
         paint.setShadowLayer(.65f*s, 0, 0, !home || color == Color.WHITE ? 0 : 0x99FF6919);
-        String[] rows = WeatherIcons.forCode(code, day);
-        canvas.save();
-        // Only the home icon is 15% smaller; keep its center and the temperature unchanged.
-        if (home) canvas.scale(.85f, .85f, x0+6.5f*s, y0+6.5f*s);
-        else {
-            int minX=13,minY=13,maxX=-1,maxY=-1;
-            for(int y=0;y<13;y++) for(int x=0;x<13;x++) if(rows[y].charAt(x)=='#') { minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y); }
-            if(maxX>=0) {
-                float width=maxX-minX+.72f,height=maxY-minY+.72f,scale=12.72f/Math.max(width,height);
-                float cx=x0+(minX+maxX+1)*.5f*s, cy=y0+(minY+maxY+1)*.5f*s;
-                canvas.translate(x0+6.5f*s-cx,y0+6.5f*s-cy);canvas.scale(scale,scale,cx,cy);
-            }
+        float iconScale=home ? .85f : 1f;
+        float side=13f*s;
+        if (icon!=null) {
+            icon.setTint(color);
+            int left=Math.round(x0+(side-side*iconScale)/2f), top=Math.round(y0+(side-side*iconScale)/2f);
+            icon.setBounds(left,top,left+Math.round(side*iconScale),top+Math.round(side*iconScale));
+            icon.draw(canvas);
         }
-        for (int y = 0; y < 13; y++) for (int x = 0; x < 13; x++) {
-            if (rows[y].charAt(x) == '#') canvas.drawCircle(x0+(x+.5f)*s, y0+(y+.5f)*s, .36f*s, paint);
-        }
-        canvas.restore();
         if (home) {
             paint.setTextSize(5.5f*s);
             paint.setTextAlign(Paint.Align.CENTER);

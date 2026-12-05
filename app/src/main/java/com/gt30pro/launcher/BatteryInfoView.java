@@ -20,9 +20,9 @@ final class BatteryInfoView extends LinearLayout {
     BatteryInfoView(Context c) {
         super(c); setOrientation(VERTICAL); setPadding(dp(12),dp(8),dp(12),dp(8));
         setClickable(false); setFocusable(false); setBackground(null);
-        Typeface doto=Typeface.createFromAsset(c.getAssets(),"fonts/Doto.ttf");
+        Typeface font=AppUi.nunito(c);
         // Keep the old heading's height so all data rows stay in their existing positions.
-        TextView spacer=new TextView(c); spacer.setText(" "); spacer.setTextSize(11); spacer.setTypeface(doto); spacer.setFontVariationSettings("'wght' 800");
+        TextView spacer=new TextView(c); spacer.setText(" "); spacer.setTextSize(11); spacer.setTypeface(font); spacer.setFontVariationSettings("'wght' 800");
         spacer.setLetterSpacing(.08f); spacer.setVisibility(View.INVISIBLE); addView(spacer);
         for(int row=0;row<(LABELS.length+1)/2;row++) {
             LinearLayout line=new LinearLayout(c); line.setOrientation(HORIZONTAL);
@@ -31,9 +31,9 @@ final class BatteryInfoView extends LinearLayout {
                 LinearLayout cell=new LinearLayout(c); cell.setOrientation(VERTICAL); cells[index]=cell;
                 if(LABELS[index].isEmpty()) cell.setVisibility(View.INVISIBLE);
                 cell.setPadding(0,dp(3),col==0?dp(6):0,0);
-                TextView name=new TextView(c); name.setText(LABELS[index]); name.setTextSize(9); name.setTypeface(doto); name.setFontVariationSettings("'wght' 900");
+                TextView name=new TextView(c); name.setText(LABELS[index]); name.setTextSize(9); name.setTypeface(font); name.setFontVariationSettings("'wght' 900");
                 name.setSingleLine(true); name.setEllipsize(TextUtils.TruncateAt.END);
-                TextView value=new TextView(c); value.setText(BatteryInfoFormat.UNKNOWN); value.setTextSize(12); value.setTypeface(doto); value.setFontVariationSettings("'wght' 900"); value.setSingleLine(true); value.setEllipsize(TextUtils.TruncateAt.END);
+                TextView value=new TextView(c); value.setText(BatteryInfoFormat.UNKNOWN); value.setTextSize(12); value.setTypeface(font); value.setFontVariationSettings("'wght' 900"); value.setSingleLine(true); value.setEllipsize(TextUtils.TruncateAt.END);
                 names[index]=name; values[index]=value; cell.addView(name); cell.addView(value); line.addView(cell,new LayoutParams(0,LayoutParams.WRAP_CONTENT,1));
             }
             addView(line,new LayoutParams(LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT));

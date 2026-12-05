@@ -57,13 +57,15 @@ for (const width of [180,240,280,320,360,600,900]) {
 for (const name of ['clock','calendar','timetable','settings','notes','farm']) {
  const svg = fs.readFileSync(`preview/assets/module-${name}.svg`, 'utf8');
  const vector = fs.readFileSync(`app/src/main/res/drawable/ic_module_${name}.xml`, 'utf8');
- assert.match(svg, /fill="#ffffff"/); assert.match(vector, /android:fillColor="#FFFFFF"/);
- const coords = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map(([,x,y,r])=>[+x,+y,+r]);
- const paths = [...vector.matchAll(/M([\d.]+),([\d.]+) a([\d.]+),[\d.]+/g)].map(([,x,y,r])=>[+x,+y,+r]);
- assert(coords.length > 30 && coords.length === paths.length);
- coords.forEach(([x,y,r],i)=>{ assert(Math.abs(x-paths[i][0]-r)<1e-5); assert(Math.abs(y-paths[i][1])<1e-5); assert(Math.abs(r-paths[i][2])<1e-5); });
+ assert.match(svg, /stroke="#ffffff"/); assert.match(vector, /android:strokeColor="#FFFFFFFF"/);
+ assert.match(svg, /viewBox="0 0 24 24"/); assert.match(vector, /android:viewportWidth="24"/);
+ const paths = [...svg.matchAll(/<path d="([^"]+)"/g)].map(m=>m[1]);
+ const nativePaths = [...vector.matchAll(/android:pathData="([^"]+)"/g)].map(m=>m[1]);
+ assert(paths.length > 0 && paths.length === nativePaths.length);
+ assert.deepEqual(paths, nativePaths);
+ assert(!/<circle/.test(svg));
 }
-console.log('Super App: accessible white dot icons, matching Android/preview six-column grid: OK');
+console.log('Super App: accessible rounded-line white icons, matching Android/preview six-column grid: OK');
 
 // Clock controls no longer use glass; other modules remain opaque.
 assert(!html.includes('#clockPage :is(.calendar-icon-button,.clock-action:has(.calendar-action-icon),#previewCitiesButton)'));

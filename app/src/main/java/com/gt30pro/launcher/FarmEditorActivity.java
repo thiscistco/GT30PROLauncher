@@ -30,7 +30,7 @@ public final class FarmEditorActivity extends BottomSwipeActivity {
         android.widget.FrameLayout root=new android.widget.FrameLayout(this);root.setBackgroundColor(ui.canvas);
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
         root.addView(content,new android.widget.FrameLayout.LayoutParams(-1,-1));AppUi.pageInsets(root,content,12);
-        Typeface font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf");content.addView(ui.header(this,font,"Game"));
+        Typeface font=AppUi.nunito(this);content.addView(ui.header(this,font,"Game"));
         web=new WebView(this);web.setBackgroundColor(ui.canvas);content.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
         // A previous in-progress export can leave a private temporary copy.
         File oldExport=new File(getCacheDir(),"farm-export.json");

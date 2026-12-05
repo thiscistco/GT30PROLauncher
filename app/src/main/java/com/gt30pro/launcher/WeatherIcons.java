@@ -1,24 +1,29 @@
 package com.gt30pro.launcher;
 
-/** Shared 13 by 13 dot-matrix weather symbols. */
+/** Weather condition mapping shared by native and preview. */
 final class WeatherIcons {
-    static final String[] UNKNOWN = {"........#....",".....#..#..#.","......####...",".....##...#..","...##..#...#.","..#.....##...",".#........##.",".#..........#",".#..........#","..##########.",".............",".............","............."};
-    static final String[] SUN = {"......#......","..#...#...#..","...#.....#...",".....###.....","....#...#....","...#.....#...","##.#.....#.##","...#.....#...","....#...#....",".....###.....","...#.....#...","..#...#...#..","......#......"};
-    static final String[] CLOUD = {".............",".............",".....###.....","....#...#....","...#.....#...","..#.......##.",".#..........#",".#..........#",".#..........#","..##########.",".............",".............","............."};
-    static final String[] RAIN = {".............",".....###.....","....#...#....","...#.....#...","..#.......##.",".#..........#",".#..........#","..##########.","...#...#...#.","..#...#...#..","...#...#...#.","..#...#...#..","............."};
-    static final String[] STORM = {".....###.....","....#...#....","...#.....#...","..#.......##.",".#..........#","..##########.","......##.....",".....##......","....####.....","......##.....",".....##......","....##.......","............."};
-    static final String[] SNOW = {".....###.....","....#...#....","...#.....#...","..#.......##.",".#..........#","..##########.",".............","..#...#...#..",".###.###.###.","..#...#...#..",".............",".............","............."};
-    static final String[] FOG = {".............",".....###.....","....#...#....","...#.....#...","..#.......##.",".#..........#","..##########.",".............",".###########.",".............","..#########..",".............","............."};
-    static final String[] MOON = {".....##......","....#........","...#.........","..#..........","..#..........","..#..........","..#.......#..","..#.......#..","...#.....#...","....#####....",".............",".............","............."};
-    static String[] forCode(int code, boolean day) {
-        if (code < 0) return UNKNOWN;
-        if (code == 0) return day ? SUN : MOON;
-        if (code == 1 && !day) return MOON;
-        if (code <= 3) return CLOUD;
-        if (code == 45 || code == 48) return FOG;
-        if (code >= 95) return STORM;
-        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return SNOW;
-        return RAIN;
+    static int drawableFor(int code, boolean day) {
+        switch (kindFor(code,day)) {
+            case "sun": return R.drawable.ic_weather_sun;
+            case "moon": return R.drawable.ic_weather_moon;
+            case "cloud": return R.drawable.ic_weather_cloud;
+            case "fog": return R.drawable.ic_weather_fog;
+            case "storm": return R.drawable.ic_weather_storm;
+            case "snow": return R.drawable.ic_weather_snow;
+            case "rain": return R.drawable.ic_weather_rain;
+            default: return R.drawable.ic_weather_unknown;
+        }
+    }
+    /** Stable condition key shared with preview/weather-line-icons.js. */
+    static String kindFor(int code, boolean day) {
+        if (code < 0) return "unknown";
+        if (code == 0) return day ? "sun" : "moon";
+        if (code == 1 && !day) return "moon";
+        if (code <= 3) return "cloud";
+        if (code == 45 || code == 48) return "fog";
+        if (code >= 95) return "storm";
+        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return "snow";
+        return "rain";
     }
     static String description(int code, boolean day) {
         if (code < 0) return "Cuaca belum tersedia";

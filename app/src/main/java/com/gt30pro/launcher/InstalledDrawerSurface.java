@@ -46,7 +46,7 @@ final class InstalledDrawerSurface {
         search=new EditText(activity);search.setSingleLine(true);search.setHint("Cari...");search.setContentDescription("Cari aplikasi perangkat");
         search.setTextColor(ui.ink);search.setHintTextColor(ui.muted);
         search.setInputType(android.text.InputType.TYPE_CLASS_TEXT);search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-        search.setTypeface(Typeface.create(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"),Typeface.BOLD));
+        search.setTypeface(AppUi.nunito(activity,Typeface.BOLD));
         // The shared WebView draws the search field and its rounded icon for both
         // pages. This transparent native input supplies real Android filtering,
         // keyboard and accessibility without drawing a different second surface.
@@ -63,13 +63,14 @@ final class InstalledDrawerSurface {
             @Override public boolean performAccessibilityAction(int action,android.os.Bundle args){if(action==android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)return movePage(1);if(action==android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)return movePage(-1);return super.performAccessibilityAction(action,args);}
         };grid.setTag("installed_drawer_grid");grid.setNumColumns(1);grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         float scale=SharedAppearance.iconScale(activity);
-        grid.setColumnWidth(Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale)));grid.setHorizontalSpacing(dp(6*scale));grid.setVerticalSpacing(dp(8*scale));grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
+        int gap=dp(DrawerGridGeometry.ITEM_GAP_DP*scale);
+        grid.setColumnWidth(Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale)));grid.setHorizontalSpacing(gap);grid.setVerticalSpacing(gap);grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
         adapter=new AppGridAdapter(activity,true);adapter.setTextColor(ui.ink);adapter.setFavoriteColor(ui.red);
         android.graphics.drawable.Drawable folderIcon=activity.getDrawable(R.drawable.ic_hidden_folder).mutate();folderIcon.setTint(ui.ink);
         adapter.setHiddenFolder(folderIcon);grid.setAdapter(adapter);
         layer.addView(grid,new FrameLayout.LayoutParams(1,1));
         empty=new TextView(activity);empty.setTextColor(ui.muted);empty.setTextSize(14*SharedAppearance.fontScale(activity));empty.setGravity(Gravity.CENTER);
-        empty.setTypeface(Typeface.create(Typeface.createFromAsset(activity.getAssets(),"fonts/Nunito.ttf"),Typeface.NORMAL));
+        empty.setTypeface(AppUi.nunito(activity,Typeface.NORMAL));
         empty.setText("Memuat aplikasi perangkat…");empty.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         layer.addView(empty,new FrameLayout.LayoutParams(1,1));grid.setEmptyView(empty);
         search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){} public void onTextChanged(CharSequence s,int st,int before,int count){adapter.setQuery(s);grid.setSelection(0);updateEmpty();position();}public void afterTextChanged(Editable e){}});
@@ -93,13 +94,18 @@ final class InstalledDrawerSurface {
         // full content area without a separate button row.
         int inset=dp(8),gridTop=contentTop+inset,gridHeight=Math.max(1,contentHeight-2*inset),gridWidth=Math.max(1,searchWidth-2*inset);
         int column=Math.max(dp(48),dp((10f*SharedSearchGeometry.CSS_MM+8)*scale));
-        int columns=DrawerGridGeometry.columns(gridWidth,column,dp(6*scale));
+        int gap=dp(DrawerGridGeometry.ITEM_GAP_DP*scale),itemPadding=dp(DrawerGridGeometry.ITEM_PADDING_DP*scale);
+        int columns=DrawerGridGeometry.columns(gridWidth,column,gap);
         if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
         // Labels are hidden in the shared drawer, so a row is the 1 cm icon
-        // button plus the item's vertical padding only. Sum the rounded values
-        // in the same order as AppGridAdapter to avoid a clipped seventh row.
-        int rowHeight=dp(10f*SharedSearchGeometry.CSS_MM*scale)+2*dp(8*scale);
-        int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,dp(8*scale));adapter.setPageSize(columns*rows);
+        // button plus equal item padding on both axes. Stretched columns can
+        // make the horizontal plate gap wider than the grid gap; derive the
+        // vertical grid gap so the visible distances between plates match.
+        // Sum rounded values in the adapter's order to avoid clipping row seven.
+        int plate=dp(10f*SharedSearchGeometry.CSS_MM*scale),rowHeight=plate+2*itemPadding;
+        int verticalGap=DrawerGridGeometry.matchingVerticalGap(gridWidth,columns,plate,itemPadding,gap);
+        if(grid.getVerticalSpacing()!=verticalGap)grid.setVerticalSpacing(verticalGap);
+        int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,verticalGap);adapter.setPageSize(columns*rows);
         place(grid,margin+inset,gridTop,gridWidth,gridHeight);place(empty,margin+inset,gridTop,gridWidth,gridHeight);
     }
     private void place(View view,int left,int top,int width,int height){FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)view.getLayoutParams();if(p.width!=width||p.height!=height||p.leftMargin!=left||p.topMargin!=top){p.width=width;p.height=height;p.leftMargin=left;p.topMargin=top;view.setLayoutParams(p);}}

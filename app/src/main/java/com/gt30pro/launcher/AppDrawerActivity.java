@@ -57,14 +57,14 @@ public class AppDrawerActivity extends PageSwipeActivity {
         root.setBackgroundColor(ui.canvas);
         AppUi.pageInsets(root,content,24);
 
-        Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
+        Typeface font = AppUi.nunito(this);
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.drawer_title));
-        android.widget.LinearLayout header=ui.header(this, doto, "Semua Aplikasi"); header.setTag("page_switch_header");
+        android.widget.LinearLayout header=ui.header(this, font, "Semua Aplikasi"); header.setTag("page_switch_header");
         header.removeViewAt(1);
         android.widget.ImageButton drawerIcon=ui.icon(this,R.drawable.ic_dock_grid,"Kembali ke daftar aplikasi");
         drawerIcon.setOnClickListener(v->{ EditText search=findViewById(R.id.search); search.setText(""); ((GridView)findViewById(R.id.grid)).smoothScrollToPosition(0); });
         header.addView(drawerIcon,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
-        EditText searchBox = findViewById(R.id.search); content.removeView(searchBox); searchBox.setTypeface(doto);
+        EditText searchBox = findViewById(R.id.search); content.removeView(searchBox); searchBox.setTypeface(font);
         searchBox.setSingleLine(true); searchBox.setHint("Cari..."); searchBox.setContentDescription("Cari aplikasi");
         searchBox.setTextColor(ui.ink); searchBox.setHintTextColor(ui.muted); ui.soft(searchBox,ui.card,true); searchBox.setPaddingRelative(dp(14),0,dp(14),0); searchBox.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
         android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
@@ -158,7 +158,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
         @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
             android.net.Uri uri=request.getUrl(); String path=uri.getPath();
             if("https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && path!=null &&
-               ("/super-app.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Doto.ttf".equals(path) || "/assets/fonts/Nunito.ttf".equals(path))) {
+               ("/super-app.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Nunito.ttf".equals(path))) {
                 try { return new android.webkit.WebResourceResponse(path.endsWith(".html")?"text/html":path.endsWith(".ttf")?"font/ttf":"text/css","UTF-8",SharedDockStyles.open(AppDrawerActivity.this,path)); }
                 catch(java.io.IOException ignored) { }
             }
@@ -200,7 +200,7 @@ public class AppDrawerActivity extends PageSwipeActivity {
     }
     private TextView switchButton(String label,boolean selected,View.OnClickListener listener) {
         TextView button=new TextView(this); button.setText(label); button.setTextSize(12); button.setTextColor(ui.ink);
-        button.setTypeface(Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf"),Typeface.BOLD);
+        button.setTypeface(AppUi.nunito(this),Typeface.BOLD);
         button.setGravity(android.view.Gravity.CENTER); button.setSingleLine(true); button.setOnClickListener(listener);
         button.setContentDescription(label+(selected?", halaman aktif":"")); button.setSelected(selected);
         if(selected) button.setBackground(new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,ui.canvas,ui.dark,false,false,10f,null,true,false));

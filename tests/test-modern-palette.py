@@ -30,9 +30,10 @@ assert '--cal-bg:var(--theme-dark-canvas)' in shared and '--cal-bg:var(--theme-l
 assert 'dayColor = palette.control' in (root/'app/src/main/java/com/gt30pro/launcher/CalendarActivity.java').read_text()
 assert re.search(r'<button id="tabHome"[^>]*aria-label="Homescreen"[^>]*><span class="nav-home" aria-hidden="true"></span></button>',html)
 assert 'assets/notes-home.svg' in html
-svg=ET.parse(root/'preview/assets/notes-home.svg').getroot(); vec=ET.parse(root/'app/src/main/res/drawable/ic_notes_home.xml').getroot(); path=list(vec)[0].get('{http://schemas.android.com/apk/res/android}pathData'); coords=re.findall(r'M([0-9.]+),([0-9.]+) a([0-9.]+),[0-9.]+',path)
-assert len(coords)==len(svg)>5
-for node,(x,y,r) in zip(svg,coords): assert abs(float(node.get('cx'))-float(x)-float(r))<1e-5 and abs(float(node.get('cy'))-float(y))<1e-5
+svg=ET.parse(root/'preview/assets/notes-home.svg').getroot(); vec=ET.parse(root/'app/src/main/res/drawable/ic_notes_home.xml').getroot()
+svg_paths=[node.get('d') for node in svg]; vector_paths=[node.get('{http://schemas.android.com/apk/res/android}pathData') for node in vec.findall('path')]
+assert svg_paths==vector_paths and len(svg_paths)>1
+assert svg.get('viewBox')=='0 0 24 24' and svg.get('stroke-linecap')=='round'
 for choice,icon in [('System','system'),('Light','light'),('Dark','dark')]:
  button=re.search(r'<button[^>]*id="settingsTheme'+choice+r'"([^>]*)>(.*?)</button>',html)
  assert button and 'aria-label=' in button[1] and 'title=' in button[1] and 'aria-pressed=' in button[1] and 'calendar-theme-'+icon in button[2]

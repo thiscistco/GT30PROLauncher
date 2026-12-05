@@ -61,7 +61,7 @@ public class ClockActivity extends SwipeBackActivity {
     private static final String[] ZONES = {"Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "Asia/Singapore", "Asia/Tokyo", "Asia/Seoul", "Asia/Dubai", "Europe/London", "Europe/Paris", "America/New_York", "America/Los_Angeles", "Australia/Sydney"};
     private static final String[] DAYS = {"Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"};
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private Typeface doto;
+    private Typeface font;
     private LinearLayout content, tabs, header;
     private FrameLayout headerActionSlot;
     private HorizontalScrollView tabsScroll;
@@ -114,7 +114,7 @@ public class ClockActivity extends SwipeBackActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
+        font = AppUi.nunito(this);
         restoreStopwatch();
         ui = new AppUi(this); AMBER=ui.ink; MUTED=ui.muted; ui.window(this);
         if (state != null) {
@@ -125,7 +125,7 @@ public class ClockActivity extends SwipeBackActivity {
         LinearLayout page = new LinearLayout(this); pageContainer=page; page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(20), dp(24), dp(20), dp(16)); root.addView(page, new FrameLayout.LayoutParams(-1, -1));
         AppUi.pageInsets(root,page,16);
-        header=ui.header(this, doto, "Jam Dunia");
+        header=ui.header(this, font, "Jam Dunia");
         soft(header.getChildAt(0),ui.control,false,false);
         header.getChildAt(0).setOnClickListener(v -> { hideTimerKeyboard(); finish(); });
         headerLabel=(TextView)header.getChildAt(1);
@@ -135,7 +135,7 @@ public class ClockActivity extends SwipeBackActivity {
         header.addView(headerActionSlot,new LinearLayout.LayoutParams(dp(48),dp(48)));
         page.addView(header);
         stage = new FrameLayout(this); LinearLayout.LayoutParams stageParams=new LinearLayout.LayoutParams(-1,0,1); stageParams.bottomMargin=dp(24); page.addView(stage,stageParams);
-        hud = new ClockHudView(this,ui,doto); stage.addView(hud,new FrameLayout.LayoutParams(-1,-1));
+        hud = new ClockHudView(this,ui,font); stage.addView(hud,new FrameLayout.LayoutParams(-1,-1));
         hud.setOnTouchListener(this::handleHudSwipe);
         panelScroll = new ScrollView(this); panelScroll.setFillViewport(false);
         FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-1); panelParams.leftMargin=dp(8); panelParams.rightMargin=dp(8); panelParams.bottomMargin=dp(16);
@@ -262,7 +262,7 @@ public class ClockActivity extends SwipeBackActivity {
     }
     private TextView text(String value, int size, int color) {
         TextView v = new TextView(this); v.setText(value); v.setTextSize(size); v.setTextColor(color);
-        v.setTypeface(doto); v.setFontVariationSettings("'wght' 800"); return v;
+        v.setTypeface(font); v.setFontVariationSettings("'wght' 800"); return v;
     }
     private ClockSurfaceDrawable bg(int color, boolean recessed, boolean outline) {
         return new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,color,ui.dark,recessed,outline,12f,null,true,!outline);
@@ -280,23 +280,7 @@ public class ClockActivity extends SwipeBackActivity {
         }
     }
     private AlertDialog.Builder clockDialog() {
-        return new AlertDialog.Builder(this,ui.dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight) {
-            @Override public AlertDialog show() {
-                AlertDialog dialog=super.show();
-                if(dialog.getWindow()!=null) {
-                    dialog.getWindow().getDecorView().setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-                    dialog.getWindow().setBackgroundDrawable(bg(ui.card,false,true));
-                }
-                TextView message=dialog.findViewById(android.R.id.message); if(message!=null) { message.setTypeface(doto); message.setTextColor(ui.ink); }
-                int titleId=getResources().getIdentifier("alertTitle","id","android");
-                View title=titleId==0 ? null : dialog.findViewById(titleId);
-                if(title instanceof TextView) { ((TextView)title).setTypeface(doto); ((TextView)title).setTextColor(ui.ink); }
-                for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}) {
-                    TextView action=dialog.getButton(which); if(action!=null) { action.setTypeface(doto); action.setTextColor(ui.ink); soft(action,ui.control,false,false); }
-                }
-                VoiceController.watchDialog(ClockActivity.this,dialog); return dialog;
-            }
-        };
+        return ui.dialog(this);
     }
     private void ensureActiveTabVisible() {
         for(int i=0;i<tabs.getChildCount();i++) {
@@ -309,7 +293,7 @@ public class ClockActivity extends SwipeBackActivity {
     private void styleSwitch(Switch value) {
         ColorStateList tint = new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked}, new int[]{}},
                 new int[]{ui.selected, ui.muted});
-        value.setTextColor(ui.ink); value.setTypeface(doto); value.setThumbTintList(tint); value.setTrackTintList(tint); soft(value,ui.control,true,false);
+        value.setTextColor(ui.ink); value.setTypeface(font); value.setThumbTintList(tint); value.setTrackTintList(tint); soft(value,ui.control,true,false);
     }
     private void addSpace(LinearLayout box, int dp) { android.view.View v = new android.view.View(this); box.addView(v, new LinearLayout.LayoutParams(1, dp(dp))); }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
@@ -611,7 +595,7 @@ public class ClockActivity extends SwipeBackActivity {
         // The visible inset plate surrounds the entire 80dp wheel, including its clipped neighbors.
         wheelFrame.addView(selectionBand,new FrameLayout.LayoutParams(-1,dp(88),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
-        AlarmTimeWheel hours=new AlarmTimeWheel(this,23,hour[0],"Jam",ui.ink,doto), minutes=new AlarmTimeWheel(this,59,minute[0],"Menit",ui.ink,doto);
+        AlarmTimeWheel hours=new AlarmTimeWheel(this,23,hour[0],"Jam",ui.ink,font), minutes=new AlarmTimeWheel(this,59,minute[0],"Menit",ui.ink,font);
         wheels.addView(hours,new LinearLayout.LayoutParams(0,dp(80),1));
         TextView separator=text(":",24,AMBER); separator.setGravity(Gravity.CENTER); wheels.addView(separator,new LinearLayout.LayoutParams(dp(24),dp(48)));
         wheels.addView(minutes,new LinearLayout.LayoutParams(0,dp(80),1));
@@ -833,9 +817,9 @@ public class ClockActivity extends SwipeBackActivity {
         addSpace(alarmEditor,8);
         FrameLayout frame=new FrameLayout(this); View band=new View(this); soft(band,ui.control,true,true); frame.addView(band,new FrameLayout.LayoutParams(-1,dp(88),Gravity.CENTER));
         LinearLayout wheels=new LinearLayout(this); wheels.setGravity(Gravity.CENTER);
-        timerHours=new AlarmTimeWheel(this,999,(int)(initial/3600),"Jam timer",ui.ink,doto);
-        timerMinutes=new AlarmTimeWheel(this,59,(int)((initial/60)%60),"Menit timer",ui.ink,doto);
-        timerSeconds=new AlarmTimeWheel(this,59,(int)(initial%60),"Detik timer",ui.ink,doto);
+        timerHours=new AlarmTimeWheel(this,999,(int)(initial/3600),"Jam timer",ui.ink,font);
+        timerMinutes=new AlarmTimeWheel(this,59,(int)((initial/60)%60),"Menit timer",ui.ink,font);
+        timerSeconds=new AlarmTimeWheel(this,59,(int)(initial%60),"Detik timer",ui.ink,font);
         wheels.addView(timerHours,new LinearLayout.LayoutParams(0,dp(80),1));
         TextView firstSeparator=text(":",24,AMBER); firstSeparator.setGravity(Gravity.CENTER); wheels.addView(firstSeparator,new LinearLayout.LayoutParams(dp(16),dp(48)));
         wheels.addView(timerMinutes,new LinearLayout.LayoutParams(0,dp(80),1));

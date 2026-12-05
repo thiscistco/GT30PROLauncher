@@ -1,7 +1,9 @@
+#!/usr/bin/env python3
 from pathlib import Path
-import ast
+import json
+import sys
 from icon_assertions import assert_normalized
-r=Path(__file__).resolve().parents[1];j=r/'app/src/main/java/com/gt30pro/launcher'
+r=Path(__file__).resolve().parents[1];sys.path.insert(0,str(r/'tools'));j=r/'app/src/main/java/com/gt30pro/launcher'
 ui=(j/'AppUi.java').read_text();clock=(j/'ClockActivity.java').read_text();cal=(j/'CalendarActivity.java').read_text()
 assert 'setScaleType(ImageView.ScaleType.FIT_CENTER); button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12))' in ui
 assert 'ImageButton back = icon(a,R.drawable.ic_calendar_back' in ui
@@ -11,9 +13,13 @@ assert 'action.setScaleType(ImageView.ScaleType.FIT_CENTER); action.setPadding(d
 assert 'calendarInfoButton=actionIcon(' in cal
 assert 'compactFeatureButton(choose)' in clock and 'headerActionSlot.addView(choose,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER))' in clock
 assert 'compactFeatureButton(add); alarmAddButton=add' in clock
-module=ast.parse((r/'tools/generate_sort_icons.py').read_text())
-patterns=next(ast.literal_eval(n.value) for n in module.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='patterns' for t in n.targets))
-a=patterns['alpha']; assert all(row==row[::-1] for row in a) and a[1].count('#')==1 and a[7]=='..#########..' and all(row.count('#')==2 for row in a[8:12]); assert all(row=='.'*13 for row in (a[0],a[-1]))
-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13">'+''.join(f'<circle cx="{x+.5}" cy="{y+.5}" r=".36" />' for y,row in enumerate(a) for x,c in enumerate(row) if c=='#')+'</svg>'
-assert_normalized(r/'preview/assets/sort-alpha.svg',svg)
-print('Native header buttons use centered back-arrow sizing; alphabet glyph is one A')
+mapping=json.loads((r/'tools/line-icons.json').read_text())
+assert mapping['ic_sort_alpha']=='arrow-down-a-z'
+from line_icon_compat import outputs
+for path,expected in outputs('ic_sort_alpha','ic_sort_favorite'):
+    assert_normalized(path,expected)
+alpha=(r/'preview/assets/sort-alpha.svg').read_text()
+# Lucide's arrow-down-a-z keeps an explicit A and descending direction.
+assert 'M20 8h-5' in alpha and 'M15 10V6.5a2.5 2.5 0 0 1 5 0V10' in alpha
+assert 'M15 14h5l-5 6h5' in alpha and 'm3 16 4 4 4-4' in alpha
+print('Native header buttons use centered line icons; alphabet control retains a real A')

@@ -12,10 +12,9 @@
   if (!el('weatherPage')) return;
   function node(tag, cls, text) { var n=doc.createElement(tag); if(cls)n.className=cls; if(text!=null)n.textContent=text; return n; }
   function icon(code,day) {
-    var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 13 13');svg.setAttribute('aria-hidden','true');
+    var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
     var symbol=global.weatherSymbols;
-    if (!symbol) return svg;
-    symbol.icons[symbol.kind(code,day)].forEach(function(row,y){Array.from(row).forEach(function(c,x){if(c!=='#')return;var dot=doc.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',x+.5);dot.setAttribute('cy',y+.5);dot.setAttribute('r','.36');svg.appendChild(dot);});});
+    if (symbol && global.drawWeatherLineIcon) global.drawWeatherLineIcon(svg,symbol.kind(code,day));
     return svg;
   }
   function item(o,key,i) { return o && Array.isArray(o[key]) ? o[key][i] : null; }

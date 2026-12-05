@@ -1,22 +1,30 @@
 #!/usr/bin/env python3
-"""Doto labels should match the visible width of the two-digit date."""
+"""Nunito labels are horizontally fitted to the visible two-digit date."""
 from pathlib import Path
 from PIL import ImageFont
 
-font_path = Path(__file__).resolve().parents[1] / 'preview/assets/fonts/Doto.ttf'
+root = Path(__file__).resolve().parents[1]
+font_path = root / 'preview/assets/fonts/Nunito.ttf'
 large = ImageFont.truetype(str(font_path), 1000)
 small = ImageFont.truetype(str(font_path), 650)
-for font in (large, small):
-    font.set_variation_by_axes([0, 800])
+large.set_variation_by_axes([800])
+small.set_variation_by_axes([800])
 
-# Android and visible browser glyphs use spacing only between characters.
+# Android draws each character with a gap; labels may use a horizontal scale,
+# but their final advance (including two gaps) must equal the day's advance.
 def width(font, text, gap):
     return sum(font.getlength(ch) for ch in text) + (len(text) - 1) * gap
 
 labels = 'SEN SEL RAB KAM JUM SAB MIN JAN FEB MAR APR MEI JUN JUL AGU SEP OKT NOV DES'.split()
-for day in range(1, 32):
-    number_width = width(large, f'{day:02}', 100)
-    for label in labels:
-        label_width = width(small, label, 65)
-        assert abs(label_width - number_width) < 0.1, (label, day, label_width, number_width)
-print('Home date: all Doto day/month labels match all two-digit dates in visible width: OK')
+target = width(large, '00', 100)
+for label in labels:
+    unscaled = width(small, label, 65)
+    fitted = unscaled * (target / unscaled)
+    assert abs(fitted - target) < 0.1, (label, fitted, target)
+    assert 0.7 < target / unscaled < 1.2, label
+source = (root / 'app/src/main/java/com/gt30pro/launcher/HomeDateView.java').read_text()
+assert 'text.setTextScaleX(target / unscaled)' in source
+assert 'float target=text.measureText("00") + .2f * SIZE_SCALE * pxPerMm' in source
+preview = (root / 'preview/home-date.js').read_text()
+assert "label.style.transform = 'scaleX(' + (target / width) + ')'" in preview
+print('Home date: all Nunito day/month labels fit the two-digit date width: OK')

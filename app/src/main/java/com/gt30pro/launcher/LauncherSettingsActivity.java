@@ -27,7 +27,7 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         ui=new AppUi(this); ui.window(this);
-        font=Typeface.createFromAsset(getAssets(),"fonts/Nunito.ttf");
+        font=AppUi.nunito(this);
         ScrollView scroll=new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
         content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(20),dp(24),dp(20),dp(24));
         scroll.addView(content); AppUi.setPageContent(this,scroll,content,24);

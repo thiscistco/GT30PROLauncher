@@ -16,6 +16,22 @@
   }
   function mount(win) {
     var doc = win.document, box = doc.getElementById('homeDate'), last = '';
+    function fitLabels() {
+      var number = doc.getElementById('homeDateNumber');
+      if (!number || !number.getBoundingClientRect) return;
+      var target = number.getBoundingClientRect().width;
+      if (!(target > 0)) return;
+      ['homeDateWeekday', 'homeDateMonth'].forEach(function(id) {
+        var label = doc.getElementById(id);
+        if (!label || !label.getBoundingClientRect) return;
+        label.style.transform = '';
+        var width = label.getBoundingClientRect().width;
+        if (width > 0) {
+          label.style.transformOrigin = 'center';
+          label.style.transform = 'scaleX(' + (target / width) + ')';
+        }
+      });
+    }
     function tick() {
       var value = format(new Date());
       if (value.description !== last) {
@@ -23,10 +39,14 @@
         doc.getElementById('homeDateNumber').textContent = value.day;
         doc.getElementById('homeDateMonth').textContent = value.month;
         box.setAttribute('aria-label', value.description + '. Buka Kalender di Super App'); last = value.description;
+        fitLabels();
       }
       win.setTimeout(tick, 1000);
     }
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fitLabels);
+    if (win.addEventListener) win.addEventListener('resize', fitLabels);
     tick();
+    return fitLabels;
   }
   return {format:format, mount:mount};
 });

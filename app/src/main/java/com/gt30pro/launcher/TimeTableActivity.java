@@ -38,7 +38,7 @@ public class TimeTableActivity extends SwipeBackActivity {
         TextView t=new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color); t.setTypeface(font); t.setFontVariationSettings("'wght' 800"); return t;
     }
     @Override protected void onCreate(Bundle state) {
-        super.onCreate(state); ui=new AppUi(this); ui.window(this); font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf");
+        super.onCreate(state); ui=new AppUi(this); ui.window(this); font=AppUi.nunito(this);
         android.content.SharedPreferences prefs=getSharedPreferences("timetable",Context.MODE_PRIVATE);
         int skipped=0;
         try {
@@ -130,8 +130,8 @@ public class TimeTableActivity extends SwipeBackActivity {
     }
     private void pickTime(String[] values,int i,TextView view,String label) {
         int value=TimeTableData.minutes(values[i]); if(value<0)value=0;
-        TimePickerDialog dialog=new TimePickerDialog(this,(picker,h,m)->{values[i]=String.format(Locale.US,"%02d:%02d",h,m);view.setText(label+"  "+values[i]);},value/60,value%60,true);
-        dialog.show(); ui.styleDialogButtons(dialog);
+        TimePickerDialog dialog=new TimePickerDialog(this,ui.dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight,(picker,h,m)->{values[i]=String.format(Locale.US,"%02d:%02d",h,m);view.setText(label+"  "+values[i]);},value/60,value%60,true);
+        dialog.show(); ui.picker(dialog);
     }
     private void confirmDelete(int index) {
         ui.dialog(this).setTitle("Hapus jam?").setMessage("Semua jadwal pada baris jam ini juga akan dihapus.").setNegativeButton("Batal",null).setPositiveButton("Hapus",(d,w)->{JSONArray kept=new JSONArray();for(int i=0;i<rows.length();i++)if(i!=index)kept.put(rows.opt(i));rows=kept;persist();render();}).show();

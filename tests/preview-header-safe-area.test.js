@@ -13,7 +13,7 @@ assert(ui.includes('new android.widget.FrameLayout(activity)') && ui.includes('p
 for(const [name,call] of [['SuperAppActivity','pageInsets(root,content,24)'],['AppDrawerActivity','pageInsets(root,content,24)'],['ClockActivity','pageInsets(root,page,16)'],['WeatherActivity','setPageContent(this,scroll,page,28)'],['CalendarActivity','setPageContent(this,scroll,page,24)'],['NotesActivity','setPageContent(this,page,page,16)'],['TimeTableActivity','setPageContent(this,page,page,12)'],['LauncherSettingsActivity','setPageContent(this,scroll,content,24)']]) {
  const src=fs.readFileSync(base+name+'.java','utf8'); assert(src.includes('AppUi.'+call),name);
 }
-assert(fs.readFileSync(base+'CalendarActivity.java','utf8').includes('new AppUi(this).header(this,doto,"Kalender "'));
+assert(fs.readFileSync(base+'CalendarActivity.java','utf8').includes('header(this,font,"Kalender "'));
 assert(html.includes('.app-top, .calendar-top { height:37px; min-height:37px; flex-shrink:0; }'));
 assert(html.includes('align-items:center; height:37px; }') && html.includes('height:100%; padding-block:0; padding-inline:5.715mm 2.2225mm;'));
 assert(clock.includes('TAB_NAMES = {"Jam Dunia", "Alarm", "Timer", "Stopwatch"}'));
@@ -22,7 +22,7 @@ assert(clock.includes('headerLabel.setText(TAB_NAMES[i])'));
 const manifest=fs.readFileSync('app/src/main/AndroidManifest.xml','utf8');
 assert.match(manifest,/android:name="\.ClockActivity"\s+android:label="@string\/clock_app_name"/);
 assert(fs.readFileSync('app/src/main/res/values/strings.xml','utf8').includes('<string name="clock_app_name">Jam Dunia</string>'));
-assert(html.includes('.app-title { flex:1;') && html.includes("font:800 3.6mm 'Doto'"));
+assert(html.includes('.app-title { flex:1;') && html.includes("font:800 3.6mm Nunito"));
 assert.match(html,/\.calendar-heading \{[^}]*font:800 3\.6mm/);
 assert(!html.includes('clockTitleIcon') && !html.includes('font-size:5.08mm'));
 for(const id of ['superPage','drawerPage','weatherPage','timetablePage','notesPage','calendarPage']) assert(html.includes('#'+id),id);

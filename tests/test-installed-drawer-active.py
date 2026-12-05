@@ -26,9 +26,19 @@ assert '<script' not in html and 'form-action \'none\'' in html
 assert '#superSearchInput { visibility:hidden; }' in css
 assert 'new SharedSearchGeometry(w,density,scale)' in surface
 assert 'new AppGridAdapter(activity,true)' in surface and 'DrawerGridGeometry.columns' in surface
+# Vertical and horizontal spacing between app buttons is identical.
+assert 'grid.setHorizontalSpacing(gap);grid.setVerticalSpacing(gap)' in surface
+assert 'DrawerGridGeometry.matchingVerticalGap(gridWidth,columns,plate,itemPadding,gap)' in surface
+assert 'DrawerGridGeometry.rows(gridHeight,rowHeight,verticalGap)' in surface
+assert 'int plate=dp(10f*SharedSearchGeometry.CSS_MM*scale),rowHeight=plate+2*itemPadding' in surface
+adapter=(j/'AppGridAdapter.java').read_text()
+assert 'view.setPadding(itemPadding,itemPadding,itemPadding,itemPadding)' in adapter
+css=(r/'preview/super-app.css').read_text()
+assert 'column-gap:calc(6px * var(--icon-scale));row-gap:calc(6px * var(--icon-scale))' in css
+assert '.drawer-preview-item {box-sizing:border-box;display:flex;flex-direction:column;align-items:center;min-width:0;\n  padding:calc(4px * var(--icon-scale));' in css
 assert 'new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)' in surface
 assert 'ic_notes_search' not in surface and 'ui.soft(search' not in surface
 adapter=(j/'AppGridAdapter.java').read_text()
-assert 'shared?"fonts/Nunito.ttf":"fonts/Doto.ttf"' in adapter and 'SharedAppearance.iconScale(context)' in adapter
+assert 'font = AppUi.nunito(context)' in adapter and 'SharedAppearance.iconScale(context)' in adapter
 assert 'setImageDrawable(info.icon)' in adapter and 'setQuery(CharSequence value)' in adapter
 print('Both active shared pages bind native launcher catalog, search, launch, refresh and cleanup; browser notice and WebView isolation OK')

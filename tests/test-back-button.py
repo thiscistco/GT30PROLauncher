@@ -25,7 +25,7 @@ assert 'back.setOnClickListener(v -> a.finish())' in ui
 assert 'new LinearLayout.LayoutParams(dp(a,48),dp(a,48))' in ui
 assert 'button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12))' in ui
 calendar=(root/'app/src/main/java/com/gt30pro/launcher/CalendarActivity.java').read_text()
-assert 'new AppUi(this).header(this,doto,"Kalender " + selected.getYear())' in calendar
+assert 'new AppUi(this).header(this,font,"Kalender " + selected.getYear())' in calendar
 ns='{http://schemas.android.com/apk/res/android}'
 vector=ET.parse(root/'app/src/main/res/drawable/ic_calendar_back.xml').getroot()
 assert vector.get(ns+'width')=='24dp' and vector.get(ns+'height')=='24dp'

@@ -16,7 +16,7 @@ assert 'hasWindowFocus()' in ctl
 assert 'TYPE_TEXT_VARIATION_PASSWORD' not in ctl and 'TYPE_TEXT_VARIATION_WEB_PASSWORD' not in ctl
 assert 'mode==VoiceCommands.COMMAND && "stop".equals(stop)' in ctl
 assert 'watchDialog(this,dialog)' in (java/'CalendarActivity.java').read_text()
-assert 'watchDialog((BottomSwipeActivity)a, dialog)' in (java/'AppUi.java').read_text()
+assert 'VoiceController.watchDialog((BottomSwipeActivity)activity,dialog)' in (java/'AppUi.java').read_text()
 assert 'requestPermissions' in ctl and 'areNotificationsEnabled()' in ctl and 'voice_consent' in ctl
 assert 'lock==null || lock.isDeviceLocked()' in ctl
 assert 'foregroundUnlocked(this)' in svc and 'CalendarVoiceSummary.summarize' in svc

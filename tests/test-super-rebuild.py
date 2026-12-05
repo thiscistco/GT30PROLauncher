@@ -5,7 +5,7 @@ r=Path(__file__).resolve().parents[1]; java=(r/'app/src/main/java/com/gt30pro/la
 active=java[java.index('@Override protected void onCreate'):java.index('private void createPreviousList()')]
 assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false))' in active and 'setContentView(sharedSuper)' in active
 assert 'createPreviousList()' not in active and 'supportsVoice() { return true; }' in java
-for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowFileAccess(false)','setAllowContentAccess(false)','setAllowUniversalAccessFromFileURLs(false)','MIXED_CONTENT_NEVER_ALLOW','shouldOverrideUrlLoading','super.gt30.local','/super-app.html','/super-app.css','/theme-tokens.css','/assets/fonts/Doto.ttf','403,"Forbidden"'):
+for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowFileAccess(false)','setAllowContentAccess(false)','setAllowUniversalAccessFromFileURLs(false)','MIXED_CONTENT_NEVER_ALLOW','shouldOverrideUrlLoading','super.gt30.local','/super-app.html','/super-app.css','/theme-tokens.css','403,"Forbidden"'):
  assert x in java,x
 assert 'SharedSuperClient' in java and 'onDestroy()' in java and 'sharedSuper.destroy()' in java
 assert "default-src 'none'" in html and '<main class="super-app-surface"' in html and '<script' not in html
@@ -18,7 +18,7 @@ import re
 search=html[html.index('<svg class="search-icon"'):html.index('</svg>')]
 assert '<circle' in search and '<path' in search and 'stroke-linecap:round' in css
 assert 'assets/fonts/Nunito.ttf' in css and 'Nunito' in css
-assert '/assets/fonts/Nunito.ttf' in java
+assert '/assets/fonts/Nunito.ttf' in java and '/assets/fonts/Doto.ttf' not in java
 assert 'id="openAppDrawer"' in html and 'aria-current="page"' in html and '/open-drawer' in java
 assert '<header class="super-header">' in html
 drawer=(r/'app/src/main/java/com/gt30pro/launcher/AppDrawerActivity.java').read_text()
@@ -50,7 +50,7 @@ for activity in ('ClockActivity','CalendarActivity','WeatherActivity','TimeTable
  assert (r/'app/src/main/java/com/gt30pro/launcher'/f'{activity}.java').exists()
 with tempfile.TemporaryDirectory() as d:
  subprocess.run([sys.executable,str(r/'tools/prepare_super_assets.py'),d],check=True)
- for name in ('super-app.html','drawer.html','super-app.css','super-app-android.css','theme-tokens.css','assets/fonts/Doto.ttf','assets/fonts/Nunito.ttf'):
+ for name in ('super-app.html','drawer.html','super-app.css','super-app-android.css','theme-tokens.css','assets/fonts/Nunito.ttf'):
   assert (Path(d)/'super-app'/name).read_bytes()==(r/'preview'/name).read_bytes(),name
  assert not (Path(d)/'super-app/drawer-preview.js').exists()
  assert 'drawer-preview-grid' not in (Path(d)/'super-app/super-app.html').read_text()

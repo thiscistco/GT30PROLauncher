@@ -7,7 +7,7 @@ clock=(root/'app/src/main/java/com/gt30pro/launcher/ClockActivity.java').read_te
 hud=(root/'app/src/main/java/com/gt30pro/launcher/ClockHudView.java').read_text()
 html=(root/'preview/index.html').read_text()
 assert 'private int tab = 1;' in clock and 'state.getInt("clock_tab",1)' in clock
-assert 'new ClockHudView(this,ui,doto)' in clock
+assert 'new ClockHudView(this,ui,font)' in clock
 assert 'new LinearLayout.LayoutParams(-1,0,1)' in clock and 'page.addView(stage,stageParams)' in clock
 assert 'page.addView(tabsScroll,barParams)' in clock and 'stage.addView(tabsScroll' not in clock
 assert 'panelParams.bottomMargin=dp(16)' in clock and 'stage.addOnLayoutChangeListener' in clock

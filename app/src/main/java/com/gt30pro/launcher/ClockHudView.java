@@ -13,7 +13,7 @@ import java.util.Locale;
 /** Local digital time in a circular dial; the marker advances once per second. */
 final class ClockHudView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-    private final Typeface doto;
+    private final Typeface font;
     private final int ink, muted, border, card, accent;
     private final boolean dark, refined;
     private String value = "00:00:00";
@@ -26,7 +26,7 @@ final class ClockHudView extends View {
     ClockHudView(Context context, AppUi ui, Typeface font) {
         super(context);
         AppUi.shadowLayer(this,ui.refined); dark=ui.dark; refined=ui.refined;
-        doto=font; ink=ui.ink; muted=ui.muted; border=ui.refined ? ui.border : (ui.dark ? Color.WHITE : ui.border); card=ui.card; accent=ui.accent;
+        this.font=font; ink=ui.ink; muted=ui.muted; border=ui.refined ? ui.border : (ui.dark ? Color.WHITE : ui.border); card=ui.card; accent=ui.accent;
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         setTime(Calendar.getInstance());
     }
@@ -119,7 +119,7 @@ final class ClockHudView extends View {
             paint.setStyle(Paint.Style.FILL); paint.setColor(accent);
             canvas.drawCircle(cx+(float)Math.cos(angle)*orbit,cy+(float)Math.sin(angle)*orbit,markerRadius,paint);
         }
-        paint.setTypeface(doto); paint.setFontVariationSettings("'wght' 800"); paint.setTextSize(size*.105f); paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTypeface(font); paint.setFontVariationSettings("'wght' 800"); paint.setTextSize(size*.105f); paint.setTextAlign(Paint.Align.CENTER);
         float maxWidth=radius*1.30f, width=paint.measureText(value);
         if (width>maxWidth) paint.setTextSize(paint.getTextSize()*maxWidth/width);
         Paint.FontMetrics metrics=paint.getFontMetrics();

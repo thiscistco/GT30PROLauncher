@@ -60,13 +60,13 @@ public class SuperAppActivity extends PageSwipeActivity {
         android.widget.LinearLayout content = findViewById(R.id.content);
         AppUi.pageInsets(root,content,24);
 
-        Typeface doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
+        Typeface font = AppUi.nunito(this);
         content.removeView(findViewById(R.id.back)); content.removeView(findViewById(R.id.super_title));
-        android.widget.LinearLayout header=ui.header(this, doto, "Super App"); header.setTag("page_switch_header");
+        android.widget.LinearLayout header=ui.header(this, font, "Super App"); header.setTag("page_switch_header");
         header.removeViewAt(1);
         ImageButton star=ui.icon(this,R.drawable.ic_notes_star,"Kembali ke daftar Super App");
         star.setOnClickListener(v -> resetSuperGrid()); header.addView(star,new android.widget.LinearLayout.LayoutParams(dp(48),dp(48)));
-        superSearch=new android.widget.EditText(this); superSearch.setSingleLine(true); superSearch.setTextSize(14); superSearch.setTypeface(doto); superSearch.setHint("Cari..."); superSearch.setContentDescription("Cari di Super App");
+        superSearch=new android.widget.EditText(this); superSearch.setSingleLine(true); superSearch.setTextSize(14); superSearch.setTypeface(font); superSearch.setHint("Cari..."); superSearch.setContentDescription("Cari di Super App");
         android.graphics.drawable.Drawable searchIcon=getDrawable(R.drawable.ic_notes_search).mutate(); searchIcon.setTint(ui.muted); searchIcon.setBounds(0,0,dp(18),dp(18));
         superSearch.setCompoundDrawablesRelative(searchIcon,null,null,null); superSearch.setCompoundDrawablePadding(dp(4));
         superSearch.setTextColor(ui.ink); superSearch.setHintTextColor(ui.muted); ui.soft(superSearch,ui.card,true); superSearch.setPaddingRelative(dp(14),0,dp(14),0); superSearch.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
@@ -143,7 +143,7 @@ public class SuperAppActivity extends PageSwipeActivity {
         @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view,android.webkit.WebResourceRequest request) {
             android.net.Uri uri=request.getUrl(); String path=uri.getPath();
             if("https".equals(uri.getScheme()) && "super.gt30.local".equals(uri.getHost()) && uri.getPort()==-1 && path!=null &&
-               ("/super-app.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Doto.ttf".equals(path) || "/assets/fonts/Nunito.ttf".equals(path))) {
+               ("/super-app.html".equals(path) || "/super-app.css".equals(path) || "/theme-tokens.css".equals(path) || "/assets/fonts/Nunito.ttf".equals(path))) {
                 try { return new android.webkit.WebResourceResponse(path.endsWith(".html")?"text/html":path.endsWith(".ttf")?"font/ttf":"text/css","UTF-8",SharedDockStyles.open(SuperAppActivity.this,path)); }
                 catch(java.io.IOException ignored) { }
             }

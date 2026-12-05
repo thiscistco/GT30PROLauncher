@@ -2,7 +2,7 @@
 from pathlib import Path
 j=Path('app/src/main/java/com/gt30pro/launcher')
 ui=(j/'AppUi.java').read_text();clock=(j/'ClockActivity.java').read_text();cal=(j/'CalendarActivity.java').read_text();tt=(j/'TimeTableActivity.java').read_text()
-for v in ['preserveFarmStyle = context instanceof FarmEditorActivity','boolean outline = !buttonPlate','view instanceof android.widget.EditText','new SoftFocusDrawable','density,color,dark,true,outline,cornerDp,gradient']:
+for v in ['preserveFarmStyle = !dialogStyle && context instanceof FarmEditorActivity','boolean outline = !buttonPlate','view instanceof android.widget.EditText','new SoftFocusDrawable','density,color,dark,true,outline,cornerDp,gradient']:
  assert v in ui,v
 for v in ['soft(plate,ui.control,active,false)','soft(v,ui.control,false,false)','bg(ui.control,true,false),inset','bg(ui.control,false,false),inset','new SoftFocusDrawable']:
  assert v in clock,v

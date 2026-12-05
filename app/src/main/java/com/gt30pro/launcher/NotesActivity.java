@@ -53,7 +53,7 @@ public final class NotesActivity extends SwipeBackActivity {
     private void add(View view) { LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,dp(4),0,dp(4)); content.addView(view,p); }
     private TextWatcher watcher(Runnable run) { return new TextWatcher() { public void beforeTextChanged(CharSequence s,int a,int c,int n) {} public void onTextChanged(CharSequence s,int a,int before,int count) {} public void afterTextChanged(Editable e) { run.run(); } }; }
     @Override protected void onCreate(Bundle state) {
-        super.onCreate(state); ui=new AppUi(this); ui.window(this); font=Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf"); store=new NoteStore(this);
+        super.onCreate(state); ui=new AppUi(this); ui.window(this); font=AppUi.nunito(this); store=new NoteStore(this);
         layout=getPreferences(MODE_PRIVATE).getInt("layout",getPreferences(MODE_PRIVATE).getBoolean("grid",false)?1:0); if(layout<0 || layout>2) layout=0;
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setBackgroundColor(ui.canvas); page.setPadding(dp(20),dp(24),dp(20),dp(16));
         LinearLayout header=ui.header(this,font,"Catatan"); header.getChildAt(0).setOnClickListener(v -> onBackPressed()); page.addView(header);
@@ -165,17 +165,17 @@ public final class NotesActivity extends SwipeBackActivity {
         android.app.NotificationChannel channel=notifications.getNotificationChannel("note_reminders");
         if(!notifications.areNotificationsEnabled() || (channel!=null && channel.getImportance()==android.app.NotificationManager.IMPORTANCE_NONE)) { message("Aktifkan notifikasi pengingat catatan di setelan perangkat."); return; }
         java.util.Calendar cal=java.util.Calendar.getInstance(); cal.add(java.util.Calendar.MINUTE,5);
-        android.app.DatePickerDialog datePicker=new android.app.DatePickerDialog(this,(view,year,month,day)->{
+        android.app.DatePickerDialog datePicker=new android.app.DatePickerDialog(this,ui.dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight,(view,year,month,day)->{
             cal.set(java.util.Calendar.YEAR,year); cal.set(java.util.Calendar.MONTH,month); cal.set(java.util.Calendar.DAY_OF_MONTH,day);
-            android.app.TimePickerDialog timePicker=new android.app.TimePickerDialog(this,(clock,hour,minute)->{
+            android.app.TimePickerDialog timePicker=new android.app.TimePickerDialog(this,ui.dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight,(clock,hour,minute)->{
                 cal.set(java.util.Calendar.HOUR_OF_DAY,hour); cal.set(java.util.Calendar.MINUTE,minute); cal.set(java.util.Calendar.SECOND,0); cal.set(java.util.Calendar.MILLISECOND,0);
                 if(cal.getTimeInMillis()<=System.currentTimeMillis()) { message("Pilih waktu yang akan datang."); return; }
                 if(NoteReminders.set(this,note.id,cal.getTimeInMillis())) message(NoteReminders.exact(this)?"Pengingat dijadwalkan.":"Pengingat dijadwalkan; dapat terlambat tanpa izin alarm tepat.");
                 else message("Pengingat tidak dapat dijadwalkan.");
             },cal.get(java.util.Calendar.HOUR_OF_DAY),cal.get(java.util.Calendar.MINUTE),android.text.format.DateFormat.is24HourFormat(this));
-            timePicker.show(); ui.styleDialogButtons(timePicker);
+            timePicker.show(); ui.picker(timePicker);
         },cal.get(java.util.Calendar.YEAR),cal.get(java.util.Calendar.MONTH),cal.get(java.util.Calendar.DAY_OF_MONTH));
-        datePicker.show(); ui.styleDialogButtons(datePicker);
+        datePicker.show(); ui.picker(datePicker);
     }
     private void backupMenu() {
         ui.dialog(this).setTitle("Cadangan manual").setMessage("Berkas tidak terenkripsi. Pilih Google Drive pada pemilih dokumen jika tersedia. Bukan sinkronisasi otomatis.")

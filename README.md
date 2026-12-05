@@ -30,6 +30,18 @@ Ketuk lagi ikon aktif atau gunakan kembali untuk menuju HUD.
 
 Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sama seperti preview Game. Ini hanya tampilan halaman preview; wallpaper Homescreen dan warna aplikasi Android tidak diubah.
 
+## Desain dialog dan ikon seragam
+
+Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Font Doto serta aset dot-matrix tidak lagi dipakai; mata robot pada panel review suara tetap menjadi pengecualian fungsional. Lambang launcher digambar ulang sebagai petir garis. App Drawer tetap memakai pelat squircle timbul 10 × 10 mm dengan glyph 7,5 × 7,5 mm dan “Folder tersembunyi” sebagai ikon aplikasi terakhir.
+
+### v0.1.398
+
+Seluruh dialog buatan launcher, termasuk pemilih tanggal dan waktu, memakai satu
+helper dengan font Nunito, ikon garis membulat, tombol cembung, serta daftar dan
+bingkai input cekung. Jarak antartombol App Drawer kini sama pada arah vertikal
+dan horizontal, dengan skala ukuran bersama dan tanpa mengubah pelat squircle
+atau posisi “Folder tersembunyi” di urutan terakhir.
+
 ## Proporsi perangkat pada preview
 
 Ukuran bodi GT 30 Pro (X6873) adalah 75,8 × 163,7 × 7,99 mm dan diagonal layar 6,78 inci menurut [Infinix](https://www.infinixmobility.com/specs/gt-30-pro). Resolusi layar 1224 × 2720 piksel tercantum pada [spesifikasi 91mobiles](https://www.91mobiles.com/infinix-gt-30-pro-price-in-india). Dengan menganggap ukuran diagonal adalah persegi panjang ideal, area layar dihitung sekitar **70,670 × 157,044 mm**; sudut membulat mengurangi area aktual. Ini adalah dasar estimasi; tinggi visual preview kini mengikuti kalibrasi posisi kamera dan search bar yang disetujui pengguna.
@@ -46,7 +58,7 @@ Preview dimulai pada **50%**. Kontrol zoom di atas ponsel memperbesar atau mempe
 
 ## Gaya Super App dan App Drawer
 
-Pada kedua halaman bersama, ikon menggunakan garis membulat dan teks memakai Nunito. Kontrol suara di kedua halaman memakai gaya yang sama. Bagian launcher lain tetap menggunakan gaya sebelumnya. Nunito disertakan secara offline dengan lisensi SIL Open Font License.
+Pada kedua halaman bersama, ikon menggunakan garis membulat dan teks memakai Nunito. Kontrol suara di kedua halaman memakai gaya yang sama. Seluruh aplikasi bawaan dan dialog milik launcher kini memakai bahasa visual yang sama. Nunito disertakan secara offline dengan lisensi SIL Open Font License.
 
 ## Bingkai ikon App Drawer v0.1.396
 
@@ -56,6 +68,17 @@ setelan: bidang tetap 10 × 10 mm model CSS pada ukuran Sedang, glyph 7,5 × 7,5
 model, dan skala mengikuti pengaturan ukuran bersama. Label visual tetap tidak
 tampil; nama aksesibel, pencarian, favorit, dan pengelolaan aplikasi tidak
 berubah. Batas lima kolom dan tujuh baris juga tetap.
+
+## Jarak tombol App Drawer
+
+Jarak antartombol aplikasi App Drawer kini sama pada arah vertikal dan horizontal.
+Yang disamakan adalah jarak nyata antarpelat, bukan sekadar angka `gap` grid.
+Kolom diregangkan untuk mengisi lebar grid sehingga celah horizontal pelat dapat
+lebih besar daripada celah grid. Padding item 4 px model per sisi dan celah grid
+6 px model pada ukuran Sedang tetap menjadi dasar; spasi baris lalu dihitung
+untuk mengompensasi peregangan kolom dan padding tersebut. Hasilnya, jarak pelat
+vertikal sama dengan horizontal pada Android dan preview. Pelat tetap 10 × 10 mm
+model, glyph 7,5 × 7,5 mm, dan batas lima kolom serta tujuh baris tidak berubah.
 
 ## Ikon Folder tersembunyi v0.1.397
 
@@ -132,7 +155,7 @@ Switch disesuaikan dengan ikon, dengan tombol setelan launcher di sebelah kanann
 
 ## Search bar, swipe dan switch ikon v0.1.317
 
-Super App dan App Drawer menampilkan kembali search bar dan dock dengan ikon dot-matrix. Geser ke kiri dari area isi Super App untuk membuka App Drawer, dan ke kanan dari App Drawer untuk kembali. Gerakan dari tepi kanan tetap untuk Back. Halaman berpindah tanpa animasi; hanya indikator switch yang bergerak, dan animasinya mengikuti pengaturan pengurangan gerakan. Daftar masih belum ditampilkan: teks search bar dapat diketik dan dihapus, tetapi pencarian dan hasil belum terhubung. Data lama tetap disimpan. Android fisik belum diuji.
+Super App dan App Drawer pada versi tersebut menampilkan kembali search bar dan dock dengan ikon dot-matrix. Geser ke kiri dari area isi Super App untuk membuka App Drawer, dan ke kanan dari App Drawer untuk kembali. Gerakan dari tepi kanan tetap untuk Back. Halaman berpindah tanpa animasi; hanya indikator switch yang bergerak, dan animasinya mengikuti pengaturan pengurangan gerakan. Daftar masih belum ditampilkan: teks search bar dapat diketik dan dihapus, tetapi pencarian dan hasil belum terhubung. Data lama tetap disimpan. Android fisik belum diuji. Font dan ikon dot-matrix pada catatan riwayat ini kemudian diganti Nunito dan ikon garis.
 
 ## Tampilan switch saja v0.1.316
 
@@ -146,7 +169,7 @@ Dock di bagian bawah Super App dan App Drawer memiliki dua pilihan; ketuk piliha
 
 ## Search bar Super App v0.1.313
 
-Tahap pertama pembangunan ulang menambahkan satu search bar cekung di header dengan font Doto dan tema terang/gelap. Ikon pencarian diperbarui menjadi dot-matrix pada v0.1.314. Preview dan Android memuat HTML, CSS, font dan token yang sama; ukuran ikon 18 CSS px, dan kontrol 48 CSS px sebelum zoom preview. Daftar masih kosong: teks dapat diketik atau dihapus, tetapi belum mencari aplikasi atau menampilkan hasil. Modul dan data tersimpan tetap ada. Di preview tombol Escape dan tab Homescreen dapat digunakan untuk kembali; di Android gunakan Back sistem. Tampilan dan keyboard Android pada perangkat fisik belum diverifikasi.
+Tahap pertama pembangunan ulang menambahkan satu search bar cekung di header dengan font Doto dan tema terang/gelap. Ikon pencarian diperbarui menjadi dot-matrix pada v0.1.314. Keduanya adalah bagian dari versi lama; desain kini memakai Nunito dan ikon garis. Preview dan Android memuat HTML, CSS, font dan token yang sama; ukuran ikon 18 CSS px, dan kontrol 48 CSS px sebelum zoom preview. Daftar masih kosong: teks dapat diketik atau dihapus, tetapi belum mencari aplikasi atau menampilkan hasil. Modul dan data tersimpan tetap ada. Di preview tombol Escape dan tab Homescreen dapat digunakan untuk kembali; di Android gunakan Back sistem. Tampilan dan keyboard Android pada perangkat fisik belum diverifikasi.
 
 ## Reset daftar Super App v0.1.312
 
@@ -174,7 +197,7 @@ Palet dan permukaan neumorphism yang diperkenalkan di Super App dan Cuaca juga d
 
 ## Uji gaya Super App dan Cuaca v0.1.307
 
-Super App dan Cuaca mencoba neumorphism yang lebih mudah dibaca: permukaan lebih jelas, bayangan terang dan gelap yang lebih kuat, serta tombol cekung saat ditekan atau aktif. Tema gelap memakai abu-abu arang, sedangkan tema terang tetap netral; font dan ikon dot-matrix tidak diganti. Data cuaca contoh di preview tetap hanya simulasi. Pada v0.1.307 halaman lain belum dialihkan; perluasannya dijelaskan pada bagian v0.1.308 di atas.
+Super App dan Cuaca pada versi tersebut mencoba neumorphism yang lebih mudah dibaca: permukaan lebih jelas, bayangan terang dan gelap yang lebih kuat, serta tombol cekung saat ditekan atau aktif. Tema gelap memakai abu-abu arang, sedangkan tema terang tetap netral; font dan ikon dot-matrix ketika itu tidak diganti, tetapi kemudian sudah seluruhnya dimigrasikan ke Nunito dan ikon garis. Data cuaca contoh di preview tetap hanya simulasi. Pada v0.1.307 halaman lain belum dialihkan; perluasannya dijelaskan pada bagian v0.1.308 di atas.
 
 ## Pengurutan dan pintasan Super App v0.1.299
 
@@ -188,7 +211,7 @@ Header App Drawer mengikuti Super App: tombol kembali, tombol ikon aplikasi, pen
 
 ## Ikon, panel suara, dan Jam Dunia v0.1.296
 
-Textbox suara kembali sejajar dengan tombol suara dan boleh menutupi dock, tanpa menyembunyikan dock. Shortcut game dan ikon bawaan launcher, termasuk notifikasi serta lambang aplikasi, memakai tema dot-matrix. Ikon aplikasi pihak ketiga tetap menggunakan gambar aslinya. Jam Dunia kembali memakai tanggal singkat sesuai zona waktu kota; nama kota berada di tengah vertikal dan tetap dapat membungkus jika panjang.
+Textbox suara kembali sejajar dengan tombol suara dan boleh menutupi dock, tanpa menyembunyikan dock. Shortcut game dan ikon bawaan launcher, termasuk notifikasi serta lambang aplikasi, pada versi itu memakai tema dot-matrix; kini semuanya memakai ikon garis membulat. Ikon aplikasi pihak ketiga tetap menggunakan gambar aslinya. Jam Dunia kembali memakai tanggal singkat sesuai zona waktu kota; nama kota berada di tengah vertikal dan tetap dapat membungkus jika panjang.
 
 ## Dock, ikon, dan animasi v0.1.295
 
@@ -196,7 +219,7 @@ Grid tetap enam kolom; shortcut Editor Kebun yang sudah ada di Android kini juga
 
 ## Super App, Jam Dunia, dan suara v0.1.294
 
-Grid Super App menggunakan enam kolom, dengan tepi dan jarak pelat disejajarkan dengan header. Ikon centang dan silang suara menggunakan dot-matrix hijau/merah di atas tombol berwarna normal. Animasi panel dan teks dibuat lebih halus, termasuk penutupan terbalik dan pengurangan gerakan. Nama kota diperbesar dan tanggal menggunakan hari serta bulan lengkap dalam zona waktu kota; baris dapat bertambah tinggi jika teks memanjang.
+Grid Super App menggunakan enam kolom, dengan tepi dan jarak pelat disejajarkan dengan header. Ikon centang dan silang suara pada versi itu menggunakan dot-matrix hijau/merah di atas tombol berwarna normal; kini keduanya merupakan ikon garis berwarna. Animasi panel dan teks dibuat lebih halus, termasuk penutupan terbalik dan pengurangan gerakan. Nama kota diperbesar dan tanggal menggunakan hari serta bulan lengkap dalam zona waktu kota; baris dapat bertambah tinggi jika teks memanjang.
 
 ## Dock, ikon, dan suara v0.1.293
 
@@ -275,15 +298,15 @@ aplikasi bawaan baru tersedia di `docs/app-ui.md`.
 - **Homescreen minimalis** — wallpaper render GT 30 Pro dengan jam, tanggal,
   baterai, animasi jalur dan ikon cuaca dengan suhu (sesuai preview), tanpa lapisan kaca atau efek pantulan.
   Warna indikator mengikuti mode terang/gelap; ikon non-gunmetal memakai amber (#FFCD6A).
-  Jam digeser naik 2.182 piksel dan ke kanan 750 piksel gambar, serta diperbesar 14% dari ukuran awal. Menit digeser 1 px ke kiri dan atas; lima titik gunmetal berdetak bergantian.
+  Jam digeser naik 2.182 piksel dan ke kanan 750 piksel gambar, serta diperbesar 14% dari ukuran awal. Menit digeser 1 px ke kiri dan atas; garis gunmetal dengan pulsa cahaya yang bergerak.
   Angka indikator baterai lama di sebelah kanan disembunyikan; ikon pengisian tetap di bawah dan informasi baterai tersedia pada label dua kolom.
-- **Info baterai homescreen** — label dua kolom tanpa judul atau latar memakai font Doto tebal dan nama item berwarna amber seperti ikon, digeser naik 97 piksel CSS dan ke kiri 5 piksel CSS, dengan kolom kedua 25 piksel CSS ke kiri dari posisi semula, dan menampilkan level, status, sumber daya, kondisi yang dilaporkan Android, suhu, tegangan, arus saat ini/rata-rata, muatan dan energi tersisa, siklus, teknologi, keberadaan baterai, status baterai rendah, dan perkiraan waktu hingga penuh. Data diperbarui selama homescreen terbuka; arus/energi diperiksa kembali setiap 15 detik. Angka muatan adalah **sisa**, bukan kapasitas desain atau kapasitas maksimum; kondisi “Baik” bukan persentase kesehatan baterai. Estimasi penuh berasal dari Android, bukan hasil perhitungan launcher. Tidak semua perangkat/versi Android melaporkan semua nilai; yang tidak tersedia ditampilkan sebagai “Tidak tersedia”. Arus bertanda mengikuti laporan perangkat dan dapat bervariasi. Preview memakai data **simulasi** dan tidak membaca baterai perangkat.
+- **Info baterai homescreen** — label dua kolom tanpa judul atau latar memakai font Nunito tebal dan nama item berwarna amber seperti ikon, digeser naik 97 piksel CSS dan ke kiri 5 piksel CSS, dengan kolom kedua 25 piksel CSS ke kiri dari posisi semula, dan menampilkan level, status, sumber daya, kondisi yang dilaporkan Android, suhu, tegangan, arus saat ini/rata-rata, muatan dan energi tersisa, siklus, teknologi, keberadaan baterai, status baterai rendah, dan perkiraan waktu hingga penuh. Data diperbarui selama homescreen terbuka; arus/energi diperiksa kembali setiap 15 detik. Angka muatan adalah **sisa**, bukan kapasitas desain atau kapasitas maksimum; kondisi “Baik” bukan persentase kesehatan baterai. Estimasi penuh berasal dari Android, bukan hasil perhitungan launcher. Tidak semua perangkat/versi Android melaporkan semua nilai; yang tidak tersedia ditampilkan sebagai “Tidak tersedia”. Arus bertanda mengikuti laporan perangkat dan dapat bervariasi. Preview memakai data **simulasi** dan tidak membaca baterai perangkat.
 - **Akses via gesture** — swipe ke atas dari mana saja di homescreen = Super App; swipe ke atas dengan dua jari bersamaan membuka daftar aplikasi; swipe ke bawah di kiri = panel notifikasi, di kanan = panel kontrol Android; double-tap pada area kosong homescreen mengunci layar;
   long-press = menu pintasan (Super App / Semua Aplikasi / Setelan). Panel sistem menggunakan API Android non-publik: versi Android atau produsen tertentu dapat memblokirnya; jika gagal, geser dari tepi atas layar. Preview hanya menyimulasikan panel dan kunci layar. Kunci layar memerlukan persetujuan admin perangkat Android; izin dapat dicabut di Setelan. Pada beberapa perangkat, penguncian administratif dapat mewajibkan PIN saat membuka kembali.
 - **App Drawer** — daftar semua aplikasi terpasang + pencarian real-time.
 - **Super App** — grid enam kolom untuk aplikasi bawaan dan pintasan pilihan, diurutkan abjad dari kiri ke kanan pada setiap baris. Pengaturan urutan manual lama tidak lagi digunakan.
   Tanggal di homescreen dapat diketuk untuk langsung membuka Kalender; tombol
-  kembali mengembalikan ke homescreen. Kalender memakai font Doto; tema dapat
+  kembali mengembalikan ke homescreen. Kalender memakai font Nunito; tema dapat
   dipilih lewat ikon titik: Sistem (layar berhuruf A, default mengikuti perangkat),
   Terang (matahari), atau Gelap (lingkaran). Ketuk tanggal untuk melihat detail
   libur dan memilih tanggal acara baru; tombol tambah di kanan bulan membuat acara.
@@ -577,11 +600,11 @@ Ikon pengaturan Jam diperkecil tanpa mengurangi area sentuh. Bottom bar disejaja
 Tombol suara hanya memproses voice command. Voice typing ditunda sampai aplikasi keyboard Super App dibuat; editor manual di mulut dan chatbot telah dihapus.
 
 ### Ikon, swipe dan urutan aplikasi
-Tombol Jadwal Mengajar adalah acuan default pelat dan ikon launcher; pengecualian dan cara membuat aset ada di `ICON_GUIDELINES.md`. Di area konten Super App, geser ke kiri menuju App Drawer; geser ke kanan pada konten App Drawer untuk kembali ke Super App. Header dan dock bukan area swipe ini. Gulir vertikal dan tekan lama tetap tersedia.
+Semua modul bawaan mengikuti bahasa visual bersama: ikon garis membulat dan pelat squircle; dialog memakai tombol cembung serta bingkai cekung. Pengecualian dan cara membuat aset ada di `ICON_GUIDELINES.md`. Di area konten Super App, geser ke kiri menuju App Drawer; geser ke kanan pada konten App Drawer untuk kembali ke Super App. Header dan dock bukan area swipe ini. Gulir vertikal dan tekan lama tetap tersedia.
 
 Tombol urutan pada masing-masing halaman berganti langsung antara abjad dan favorit berdasarkan frekuensi pembukaan lewat launcher (seri diurutkan abjad); pengaturan keduanya tersimpan terpisah. Ikon A menandakan abjad dan hati garis menandakan urutan frekuensi. Di App Drawer, tombol hati terpisah telah dihapus; penanda favorit tetap tersimpan tetapi urutan mengikuti pilihan abjad/frekuensi tanpa kelompok favorit. Tekan lama tombol urutan untuk mereset hitungan pembukaan. Preview menyimulasikan pilihan drawer, bukan membaca daftar aplikasi perangkat.
 
-Font default antarmuka launcher adalah Doto. Pada pencarian Super App dan App Drawer, ikon kaca pembesar di kiri memakai ukuran 18 dp di Android dan proporsi yang sama di preview; teks kedua kolom memakai Doto. Ikon dan teks memiliki ruang dari bayangan di tepi kolom pencarian, termasuk saat teks panjang; jarak mengikuti arah tulisan. Font sistem dapat menjadi fallback untuk karakter yang tidak tersedia atau antarmuka milik sistem.
+Font default antarmuka launcher adalah Nunito dan seluruh ikon buatan launcher memakai garis membulat, termasuk dialog, modul lama, homescreen, dan lambang launcher. Pada pencarian Super App dan App Drawer, ikon kaca pembesar garis di kiri memakai ukuran 18 dp di Android dan proporsi yang sama di preview; teks kedua kolom memakai Nunito. Ikon dan teks memiliki ruang dari bayangan di tepi kolom pencarian, termasuk saat teks panjang; jarak mengikuti arah tulisan. Font sistem dapat menjadi fallback untuk karakter yang tidak tersedia atau antarmuka milik sistem.
 
 Kalender mengisi seluruh sel minggu dan bulan dengan tanggal berurutan, termasuk bulan tetangga yang ditampilkan lebih transparan. Tanggal di luar rentang 1900–2100 ditampilkan tetapi tidak dapat dipilih. Tanggal terpilih cekung; hari ini berlatar lebih gelap dan hanya cekung saat terpilih. Angka tanggal merah untuk libur nasional dan akhir pekan, kuning untuk peringatan, serta outline jingga untuk acara; libur nasional diutamakan jika bertepatan dengan peringatan. Keterangan tanggal berada di bawah header, di atas bingkai kalender. Animasi penutupan bulan membalik urutan pembukaan dan menghormati reduced motion.
 

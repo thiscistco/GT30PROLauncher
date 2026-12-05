@@ -17,15 +17,22 @@ import android.widget.TextView;
 /** Shared visual language for launcher-owned applications, based on Calendar. */
 final class AppUi {
     final boolean dark;
-    private final boolean preserveFarmStyle, calendarStyle;
+    private final Context context;
+    private final boolean preserveFarmStyle, calendarStyle, dialogStyle;
+    private static final java.util.WeakHashMap<AlertDialog,Boolean> dialogListeners=new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<AlertDialog,Boolean> watchedDialogs=new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<android.widget.ListView,Boolean> listListeners=new java.util.WeakHashMap<>();
     final boolean refined;
     final int canvas, card, ink, muted, control, border, selected, selectedText, event, accent, red;
     final String choice;
     AppUi(Context context) { this(context, !(context instanceof MainActivity || context instanceof FarmEditorActivity)); }
-    AppUi(Context context, boolean refined) {
+    AppUi(Context context, boolean refined) { this(context, refined, false); }
+    private AppUi(Context context, boolean refined, boolean dialogStyle) {
+        this.context=context;
         this.refined=refined;
-        preserveFarmStyle = context instanceof FarmEditorActivity;
-        calendarStyle = context instanceof CalendarActivity;
+        this.dialogStyle=dialogStyle;
+        preserveFarmStyle = !dialogStyle && context instanceof FarmEditorActivity;
+        calendarStyle = !dialogStyle && context instanceof CalendarActivity;
         choice = context.getSharedPreferences("calendar_appearance", Context.MODE_PRIVATE).getString("theme", "system");
         dark = "dark".equals(choice) || (!"light".equals(choice) &&
                 (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
@@ -51,12 +58,35 @@ final class AppUi {
         red = dark ? (refined ? 0xFFFF776F : 0xFFFF625A) : 0xFFA92A1D;
     }
     int dp(Context c, int n) { return Math.round(n*c.getResources().getDisplayMetrics().density); }
+    /** Nunito is the shared launcher font for every native surface and dialog. */
+    static Typeface nunito(Context context) { return Typeface.createFromAsset(context.getAssets(), "fonts/Nunito.ttf"); }
+    static Typeface nunito(Context context, int style) { return Typeface.create(nunito(context), style); }
+    static void applyFont(View view, Typeface font) {
+        if (view instanceof TextView) ((TextView)view).setTypeface(font);
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group=(android.view.ViewGroup)view;
+            for (int i=0;i<group.getChildCount();i++) applyFont(group.getChildAt(i),font);
+        }
+    }
+    /** Dialogs always use the neutral shared design, even when opened from
+     * Home or the separately styled Game editor. */
+    private AppUi dialogTheme() { return dialogStyle ? this : new AppUi(context, true, true); }
     GradientDrawable surface(Context c, int color) {
         GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(c,12)); d.setStroke(dp(c,1),border); return d;
     }
     /** Clock-style soft surfaces for launcher-owned pages; never applied to home. */
     void soft(View view, int color, boolean recessed) { soft(view,color,recessed,12f); }
     void soft(View view, int color, boolean recessed, float cornerDp) { soft(view,color,recessed,cornerDp,null); }
+    /** Recessed field with a visible rounded rim, matching custom dialog forms. */
+    void inset(View view, int color, float cornerDp) {
+        float density=view.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},new ClockSurfaceDrawable(density,color,dark,true,true,cornerDp,null,true,false));
+        states.addState(new int[]{},new ClockSurfaceDrawable(density,color,dark,true,true,cornerDp,null,true,false));
+        view.setBackgroundTintList(null);
+        shadowLayer(view,refined);
+        view.setBackground(states);
+    }
     void softGradient(View view, int[] colors, float cornerDp) { soft(view,colors[0],false,cornerDp,colors); }
     private void soft(View view, int color, boolean recessed, float cornerDp, int[] gradient) {
         float density=view.getResources().getDisplayMetrics().density;
@@ -136,10 +166,39 @@ final class AppUi {
         int inset=Math.round(4*density); layers.setLayerInset(1,inset,inset,inset,inset); return layers;
     }
     void styleDialogButtons(AlertDialog dialog) {
+        AppUi theme=dialogTheme();
         for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}) {
             TextView button=dialog.getButton(which);
-            if(button!=null) { soft(button,control,false); button.setTextColor(ink); }
+            if(button!=null) { theme.soft(button,theme.control,false); button.setTextColor(theme.ink); }
         }
+    }
+    /** Date/time pickers are AlertDialogs too; give them the same shared
+     * window, font, convex actions and recessed controls as every other dialog. */
+    void picker(AlertDialog dialog) { prepareDialog(null,dialog); }
+    /** Prepare any launcher-owned AlertDialog, including pickers opened with
+     * a theme argument, without replacing the caller's OnShowListener. */
+    private void prepareDialog(Activity activity,AlertDialog dialog) {
+        final AppUi theme=dialogTheme();
+        if (dialog.getWindow()!=null) {
+            dialog.getWindow().setBackgroundDrawable(theme.dialogBackground(dialog));
+            dialog.getWindow().setDimAmount(.55f);
+            dialog.getWindow().getDecorView().setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        }
+        View decor=dialog.getWindow()==null ? null : dialog.getWindow().getDecorView();
+        if (decor!=null && !dialogListeners.containsKey(dialog)) {
+            dialogListeners.put(dialog,Boolean.TRUE);
+            decor.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> {
+                theme.styleDialogContents(dialog);
+                if (dialog.isShowing() && activity!=null) watchDialog(activity,dialog);
+            });
+        }
+        theme.styleDialogContents(dialog);
+        if (dialog.isShowing() && activity!=null) watchDialog(activity,dialog);
+    }
+    private static void watchDialog(Activity activity,AlertDialog dialog) {
+        if (!(activity instanceof BottomSwipeActivity) || watchedDialogs.containsKey(dialog)) return;
+        watchedDialogs.put(dialog,Boolean.TRUE);
+        VoiceController.watchDialog((BottomSwipeActivity)activity,dialog);
     }
     void window(Activity activity) {
         activity.getWindow().setStatusBarColor(canvas); activity.getWindow().setNavigationBarColor(canvas);
@@ -170,32 +229,167 @@ final class AppUi {
         activity.setContentView(root);
     }
     AlertDialog.Builder dialog(Activity a) {
-        return new AlertDialog.Builder(a, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight) {
+        final AppUi theme=dialogTheme();
+        return new AlertDialog.Builder(a, theme.dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight) {
+            @Override public AlertDialog create() {
+                AlertDialog dialog=super.create();
+                theme.prepareDialog(a,dialog);
+                return dialog;
+            }
             @Override public AlertDialog show() {
-                AlertDialog dialog = create();
-                dialog.setOnShowListener(ignored -> {
-                    Typeface font=Typeface.createFromAsset(a.getAssets(), "fonts/Doto.ttf");
-                    TextView message=dialog.findViewById(android.R.id.message); if (message != null) message.setTypeface(font);
-                    int titleId=a.getResources().getIdentifier("alertTitle","id","android");
-                    View title=titleId == 0 ? null : dialog.findViewById(titleId); if (title instanceof TextView) ((TextView)title).setTypeface(font);
-                    for (int which : new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}) {
-                        TextView button=dialog.getButton(which); if (button != null) { button.setTypeface(font); if(!(a instanceof MainActivity)) { soft(button,control,false); button.setTextColor(ink); } }
-                    }
-                    android.widget.ListView list=dialog.getListView();
-                    if (list != null) list.post(() -> { for (int i=0;i<list.getChildCount();i++) { View row=list.getChildAt(i); if (row instanceof TextView) ((TextView)row).setTypeface(font); } });
-                });
-                dialog.show();
-                if (a instanceof BottomSwipeActivity) VoiceController.watchDialog((BottomSwipeActivity)a, dialog);
+                AlertDialog dialog=super.show();
+                theme.styleDialogContents(dialog);
+                watchDialog(a,dialog);
                 return dialog;
             }
         };
+    }
+    android.graphics.drawable.Drawable dialogBackground(AlertDialog dialog) {
+        AppUi theme=dialogTheme();
+        // Raised outer card; lists and forms inside use the matching recessed well.
+        return new ClockSurfaceDrawable(dialog.getContext().getResources().getDisplayMetrics().density,
+                theme.card,theme.dark,false,true,22f,null,true,true);
+    }
+    /** Shared dialog chrome: Nunito, convex actions, inset lists/forms, and
+     * rounded-line icons. System and third-party dialogs are not modified. */
+    void styleDialogContents(AlertDialog dialog) {
+        AppUi theme=dialogTheme();
+        Typeface font=nunito(dialog.getContext());
+        View decor=dialog.getWindow()==null ? null : dialog.getWindow().getDecorView();
+        if (decor!=null) styleDialogTree(decor,theme);
+        TextView message=dialog.findViewById(android.R.id.message);
+        if (message!=null) { message.setTypeface(font); message.setTextColor(theme.ink); message.setTextSize(15); message.setLineSpacing(0,1.18f); }
+        int titleId=dialog.getContext().getResources().getIdentifier("alertTitle","id","android");
+        View title=titleId==0 ? null : dialog.findViewById(titleId);
+        if (title instanceof TextView) {
+            TextView text=(TextView)title; text.setTypeface(nunito(dialog.getContext(),Typeface.BOLD));
+            text.setTextColor(theme.ink); text.setTextSize(19); text.setLetterSpacing(.01f);
+        }
+        for (int which : new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_NEUTRAL}) {
+            TextView button=dialog.getButton(which);
+            if (button==null) continue;
+            button.setAllCaps(false);
+            button.setTypeface(nunito(dialog.getContext(),Typeface.BOLD));
+            button.setTextColor(theme.ink);
+            button.setTextSize(14);
+            button.setMinHeight(theme.dp(dialog.getContext(),48));
+            button.setPadding(theme.dp(dialog.getContext(),12),button.getPaddingTop(),theme.dp(dialog.getContext(),12),button.getPaddingBottom());
+            theme.soft(button,theme.control,false);
+            button.setTextColor(theme.ink);
+            if (button.getText().length()>0) {
+                int icon=dialogIconFor(button.getText().toString());
+                android.graphics.drawable.Drawable mark=dialog.getContext().getDrawable(icon);
+                if (mark!=null) {
+                    mark=mark.mutate(); mark.setTint(theme.ink);
+                    int size=theme.dp(dialog.getContext(),20);
+                    mark.setBounds(0,0,size,size);
+                    button.setCompoundDrawablesRelative(mark,null,null,null);
+                    button.setCompoundDrawablePadding(theme.dp(dialog.getContext(),8));
+                    button.setGravity(Gravity.CENTER);
+                }
+            }
+        }
+        android.widget.ListView list=dialog.getListView();
+        if (list!=null) {
+            float density=dialog.getContext().getResources().getDisplayMetrics().density;
+            list.setBackground(new ClockSurfaceDrawable(density,theme.control,theme.dark,true,true,16f,null,true,false));
+            list.setClipToPadding(false);
+            list.setDivider(null); list.setDividerHeight(0);
+            list.setPadding(Math.round(4*density),Math.round(4*density),Math.round(4*density),Math.round(4*density));
+            list.post(() -> styleDialogList(dialog,theme));
+            if (!listListeners.containsKey(list)) {
+                listListeners.put(list,Boolean.TRUE);
+                list.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob) -> styleDialogList(dialog,theme));
+            }
+        }
+        View custom=dialog.findViewById(android.R.id.custom);
+        if (custom!=null) {
+            float density=dialog.getContext().getResources().getDisplayMetrics().density;
+            custom.setBackground(new ClockSurfaceDrawable(density,theme.control,theme.dark,true,true,16f,null,true,false));
+            styleDialogTree(custom,theme);
+        }
+    }
+    private void styleDialogList(AlertDialog dialog,AppUi theme) {
+        android.widget.ListView list=dialog.getListView();
+        if (list==null) return;
+        Typeface font=nunito(dialog.getContext(),Typeface.BOLD);
+        for (int i=0;i<list.getChildCount();i++) {
+            View row=list.getChildAt(i);
+            if (!(row instanceof TextView)) continue;
+            TextView text=(TextView)row;
+            text.setTypeface(font); text.setTextColor(theme.ink); text.setTextSize(15);
+            text.setMinHeight(theme.dp(dialog.getContext(),52)); text.setGravity(Gravity.CENTER_VERTICAL);
+            text.setPadding(theme.dp(dialog.getContext(),14),text.getPaddingTop(),theme.dp(dialog.getContext(),14),text.getPaddingBottom());
+            int icon=dialogIconFor(text.getText().toString(),false);
+            android.graphics.drawable.Drawable mark=icon==0 ? null : dialog.getContext().getDrawable(icon);
+            if (mark!=null) {
+                mark=mark.mutate(); mark.setTint(theme.ink);
+                int size=theme.dp(dialog.getContext(),22); mark.setBounds(0,0,size,size);
+                text.setCompoundDrawablesRelative(mark,null,null,null);
+                text.setCompoundDrawablePadding(theme.dp(dialog.getContext(),12));
+            }
+        }
+    }
+    private void styleDialogTree(View view,AppUi theme) {
+        if (view instanceof TextView) {
+            TextView text=(TextView)view;
+            Typeface previous=text.getTypeface();
+            text.setTypeface(nunito(view.getContext(),previous==null ? Typeface.NORMAL : previous.getStyle()));
+        }
+        if (view instanceof android.widget.EditText) {
+            android.widget.EditText input=(android.widget.EditText)view;
+            input.setTextColor(theme.ink); input.setHintTextColor(theme.muted);
+            theme.soft(input,theme.control,true,12f);
+        } else if (view instanceof android.widget.Spinner) {
+            theme.inset(view,theme.control,12f);
+        } else if (view instanceof android.widget.Button || view instanceof ImageButton) {
+            theme.soft(view,theme.control,false);
+        } else if (view instanceof android.widget.CompoundButton) {
+            android.widget.CompoundButton choice=(android.widget.CompoundButton)view;
+            choice.setTextColor(theme.ink);
+            choice.setButtonTintList(android.content.res.ColorStateList.valueOf(theme.accent));
+        } else if (view instanceof android.widget.DatePicker || view instanceof android.widget.TimePicker) {
+            // The enclosing launcher card is the visible surface; do not let
+            // the platform picker paint an unrelated square background.
+            view.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group=(android.view.ViewGroup)view;
+            for (int i=0;i<group.getChildCount();i++) styleDialogTree(group.getChildAt(i),theme);
+        }
+    }
+    private static int dialogIconFor(String label) { return dialogIconFor(label,true); }
+    private static int dialogIconFor(String label, boolean neutral) {
+        String value=label.toLowerCase(java.util.Locale.ROOT);
+        if (value.contains("warna")) return R.drawable.ic_dialog_color;
+        // Destructive wording wins over secondary words such as "favorit".
+        if (value.contains("hapus") || value.contains("cabut") || value.contains("reset") || value.contains("uninstall")) return R.drawable.ic_dialog_delete;
+        if (value.contains("favorit")) return R.drawable.ic_dialog_favorite;
+        if (value.contains("tampil") || value.contains("lihat") || value.contains("sembunyikan")) return R.drawable.ic_dialog_show;
+        if (value.contains("pulih") || value.contains("kembali")) return R.drawable.ic_dialog_restore;
+        if (value.contains("tambah") || value.contains("baru")) return R.drawable.ic_dialog_add;
+        if (value.contains("edit") || value.contains("ubah") || value.contains("ganti")) return R.drawable.ic_dialog_edit;
+        if (value.contains("cuaca")) return R.drawable.ic_dialog_weather;
+        if (value.contains("mulai") || value.contains("putar")) return R.drawable.ic_dialog_play;
+        if (value.contains("henti") || value.contains("stop")) return R.drawable.ic_dialog_stop;
+        if (value.contains("minggu") || value.contains("bulan") || value.contains("hari") || value.contains("kalender")) return R.drawable.ic_dialog_calendar;
+        if (value.contains("batal") || value.contains("cancel") || value.contains("tutup") || value.contains("tidak") || value.contains("nanti")) return R.drawable.ic_dialog_cancel;
+        if (value.contains("setuju") || value.contains("simpan") || value.contains("aktifkan") || value.contains("izinkan") ||
+                value.contains("lanjut") || value.contains("sisip") || value.contains("terapkan") ||
+                value.equals("ya") || value.equals("ok") || value.equals("oke") ||
+                value.equals("set") || value.equals("done") || value.equals("selesai")) return R.drawable.ic_dialog_confirm;
+        if (value.contains("setelan") || value.contains("izin")) return R.drawable.ic_dialog_settings;
+        if (value.contains("notif")) return R.drawable.ic_dialog_notification;
+        if (value.contains("buka") || value.contains("aplikasi") || value.contains("pindah")) return R.drawable.ic_dialog_open;
+        if (value.contains("super app") || value.contains("semua aplikasi")) return R.drawable.ic_dock_grid;
+        return neutral ? R.drawable.ic_dialog_neutral : 0;
     }
     ImageButton icon(Activity a, int resource, String description) {
         ImageButton button = new ImageButton(a); button.setImageResource(resource); button.setColorFilter(ink);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER); button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12));
         soft(button,control,false); button.setContentDescription(description); button.setTooltipText(description); return button;
     }
-    /** Same dot-matrix arrow and 48 dp touch target as Calendar. */
+    /** Same rounded-line arrow and 48 dp touch target as Calendar. */
     ImageButton backButton(Activity a) {
         ImageButton back = icon(a,R.drawable.ic_calendar_back,"Kembali");
         back.setOnClickListener(v -> a.finish()); return back;

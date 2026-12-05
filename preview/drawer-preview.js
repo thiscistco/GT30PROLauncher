@@ -47,7 +47,21 @@
     const status=doc.createElement('span');status.className='drawer-preview-sr';status.setAttribute('role','status');area.appendChild(status);
     const dialog=doc.createElement('dialog');dialog.className='drawer-preview-dialog';main.appendChild(dialog);
     let page=0,capacity=25,matched=[],entries=[];
-    function button(label,action){const b=doc.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);dialog.appendChild(b);return b;}
+    function iconFor(label){
+      const value=label.toLocaleLowerCase('id');
+      if(value.includes('favorit'))return 'favorite';
+      if(value.includes('kembali'))return 'restore';
+      if(value.includes('ganti'))return 'edit';
+      if(value.includes('simpan'))return 'confirm';
+      if(value.includes('sembunyikan'))return 'hidden';
+      if(value.includes('tampilkan'))return 'show';
+      if(value.includes('uninstall')||value.includes('hapus'))return 'delete';
+      if(value.includes('tambah')||value.includes('baru'))return 'add';
+      if(value.includes('batal')||value.includes('tutup')||value.includes('tidak'))return 'cancel';
+      if(value.includes('buka'))return 'open';
+      return '';
+    }
+    function button(label,action){const b=doc.createElement('button');b.type='button';b.textContent=label;const icon=iconFor(label);if(icon)b.dataset.icon=icon;b.addEventListener('click',action);dialog.appendChild(b);return b;}
     function title(text){dialog.replaceChildren();const h=doc.createElement('h2');h.textContent=text;dialog.appendChild(h);}
     function close(){dialog.close();}
     function showDialog(){if(!dialog.open)dialog.showModal();}
@@ -107,9 +121,17 @@
       const first=grid.children[0],itemStyle=doc.defaultView.getComputedStyle(first);
       // Use untransformed CSS layout pixels: preview zoom scales the phone via
       // CSS zoom, and getBoundingClientRect() would shrink the row capacity.
-      const plateHeight=parseFloat(doc.defaultView.getComputedStyle(first.querySelector('.drawer-preview-plate')).height);
-      const itemHeight=plateHeight+parseFloat(itemStyle.paddingTop)+parseFloat(itemStyle.paddingBottom);
-      const gap=parseFloat(style.rowGap)||0,rows=Math.max(1,Math.min(7,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
+      const plate=first.querySelector('.drawer-preview-plate'),plateStyle=doc.defaultView.getComputedStyle(plate);
+      const plateHeight=parseFloat(plateStyle.height),plateWidth=parseFloat(plateStyle.width);
+      const paddingTop=parseFloat(itemStyle.paddingTop),paddingBottom=parseFloat(itemStyle.paddingBottom);
+      const itemHeight=plateHeight+paddingTop+paddingBottom;
+      // Stretched 1fr columns can make the horizontal plate gap wider than
+      // column-gap. Give rows the same visible gap between plates.
+      const columnGap=parseFloat(style.columnGap)||0,columnWidth=parseFloat(style.gridTemplateColumns.split(' ').filter(Boolean)[0])||0;
+      const horizontalPlateGap=columns>1?Math.max(0,columnWidth-plateWidth+columnGap):columnGap+paddingTop+paddingBottom;
+      const gap=columns>1?Math.max(columnGap,horizontalPlateGap-paddingTop-paddingBottom):columnGap;
+      if(Math.abs((parseFloat(style.rowGap)||0)-gap)>.01)grid.style.rowGap=gap+'px';
+      const rows=Math.max(1,Math.min(7,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
       const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();
     }
     function filter(){

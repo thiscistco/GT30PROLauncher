@@ -16,13 +16,13 @@ assert(html.includes('data-theme="dark"]:not([hidden])) .app-voice-fab:active { 
 assert(html.includes('grid-template-columns: repeat(6, minmax(0, 1fr))'));
 assert(ui.includes('android.R.attr.state_pressed') && ui.includes('android.R.attr.state_selected') && ui.includes('android.R.attr.state_focused'));
 assert(ui.includes('setStateListAnimator(null)') && ui.includes('setBackgroundTintList(null)') && ui.includes('focusSurface('));
-assert(ui.includes('if(!(a instanceof MainActivity))') && !fs.readFileSync(base+'MainActivity.java','utf8').includes('ui.soft('));
+assert(ui.includes('!(context instanceof MainActivity || context instanceof FarmEditorActivity)') && !fs.readFileSync(base+'MainActivity.java','utf8').includes('ui.soft('));
 assert(surface.includes('new LinearGradient(') && surface.includes('Path.FillType.EVEN_ODD'));
 assert(voice.includes('c instanceof BottomSwipeActivity') && !voice.includes('ui.softGradient(b,colors,18)') && voice.includes('SHARED_VOICE_SIZE_DP*voiceScale'));
 assert(drawer.includes('ui.icon(this,R.drawable.ic_sort_alpha') && !drawer.includes('ui.icon(this,R.drawable.ic_notes_heart'));
 assert(ui.includes('soft(button,control,false)'));
 assert(calendar.includes('number.setDuplicateParentStateEnabled(true)') && calendar.includes('fill,dark,chosen || pressed,false') && calendar.includes('row.setPressed(true)'));
 assert(clock.includes('box.setPressed(true)') && clock.includes('compactFeatureButton(add)'));
-assert(timetable.includes('ui.soft(swatches[i],color,selected)') && timetable.includes('ui.styleDialogButtons(dialog)'));
-assert(notes.includes('ui.styleDialogButtons(timePicker)') && notes.includes('ui.styleDialogButtons(datePicker)'));
+assert(timetable.includes('ui.soft(swatches[i],color,selected)') && timetable.includes('ui.picker(dialog)'));
+assert(notes.includes('ui.picker(timePicker)') && notes.includes('ui.picker(datePicker)'));
 console.log('Owned-page button shadows, state feedback, dialogs and home exclusion OK');

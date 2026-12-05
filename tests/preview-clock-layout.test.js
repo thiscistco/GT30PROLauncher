@@ -12,9 +12,9 @@ assert.match(clock, /font-weight:\s*800/);
 assert.match(clock, /font-variation-settings:\s*'wght'\s*800/);
 assert.match(clock, /letter-spacing:\s*0\.2mm/);
 assert.match(clock, /padding-bottom:\s*1px/);
-assert.match(sep, /height:\s*0\.22mm/);
+assert.match(sep, /height:\s*0\.28mm/);
 assert.match(sep, /transform:translateY\(-0\.4385965px\)/);
-assert.match(view,/float dotTop = \(top \+ line \+ minuteTop - cssPx \/ HOME_SCALE\) \/ 2f - r - \.5f \* cssPx \/ HOME_SCALE/);
+assert.match(view,/float dotTop = \(top \+ digitRowHeight \+ minuteTop - cssPx \/ HOME_SCALE\) \/ 2f - r - \.5f \* cssPx \/ HOME_SCALE/);
 assert.match(sep, /margin:\s*calc\(0\.4555mm - 0\.9385965px\) 0 calc\(0\.4555mm - 0\.0614035px\) 0/);
 const digits = html.match(/\.clock-led > span:not\(\.clock-sep\),\s*\.date-led > span\s*\{([^}]*)\}/)[1];
 // Both home overlays retain an amber gradient tuned to the home palette.
@@ -22,18 +22,11 @@ assert.match(digits, /#ffcd6a 0%, #ffcd6a 24%, #ffcd6a 50%, #ffcd6a 76%, #ffcd6a
 assert.match(digits, /drop-shadow\(0 0 0\.4mm rgba\(255, 105, 25, 0\.65\)\)/);
 assert.match(sep, /color:#adc3ca/);
 assert.match(html, /\.clock-sep \{ color:#425860; \}/);
-assert.match(html, /<span class="clock-sep" aria-hidden="true">(?:<i><\/i>){5}<\/span>/);
-assert.match(html, /animation-duration:5s; animation-iteration-count:infinite/);
-assert.match(html, /@keyframes clockDot1 \{ 0%,100% \{ opacity:1; \} \}/);
-for (const [i,at] of [[2,'20'],[3,'40'],[4,'60'],[5,'80']]) {
-  assert(html.includes(`.clock-sep i:nth-child(${i}) { animation-name:clockDot${i}; }`));
-  const frames=html.match(new RegExp(`@keyframes clockDot${i} \\{([^\\n]*)`))[1];
-  assert(frames.includes(`${at}% { opacity:1;`));
-  assert(frames.includes('100% { opacity:0;'));
-}
-assert.match(html, /90% \{ opacity:1; animation-timing-function:linear; \}/);
-assert.match(view,/dots\.setAlpha\(Math\.round\(255f \* pulse\)\)/);
-assert.match(html, /prefers-reduced-motion:reduce[^}]*\.clock-sep i \{ animation:none; opacity:1/);
+assert.match(html, /<span class="clock-sep" aria-hidden="true"><\/span>/);
+assert.match(html, /animation:clockLine 5s linear infinite/);
+assert.match(html, /@keyframes clockLine \{ 0% \{ transform:translateX\(0\); opacity:0; \} 10% \{ opacity:1; \} 90% \{ opacity:1; \} 100% \{ transform:translateX\(194\.12%\); opacity:0; \} \}/);
+assert.match(view,/line\.setAlpha\(Math\.round\(255f \* HomeClockPulse\.intensity\(separatorPhase\)\)\)/);
+assert(html.includes('@media (prefers-reduced-motion:reduce) { .clock-sep::before { opacity:1; } .clock-sep::after { display:none; } }'));
 assert.match(html, /#clockHour \{ transform: translateX\(0\.4385965px\)/);
 assert.match(html, /#clockMin \{ transform: translate\(0\.4385965px, -0\.877193px\)/);
 assert(Math.abs(.4385965 * 1.14 - .5)<1e-6);
@@ -62,16 +55,15 @@ assert.match(view, /setLayerType\(View\.LAYER_TYPE_SOFTWARE, null\)/);
 assert.match(view, /text\.setTextSize\(2f \* pixelsPerMm\)/);
 assert.match(view, /text\.setFontVariationSettings\("'wght' 800"\)/);
 assert.match(view, /text\.setShadowLayer\(\.4f \* pixelsPerMm/);
-assert.match(view, /for \(int i = 0; i < 5; i\+\+\)/);
-assert.match(view,/HomeClockPulse\.intensity\(separatorPhase, i\)/);
+assert.match(view,/canvas\.drawRoundRect\(lineStart,\s*y-r,\s*lineStart\+total,\s*y\+r,\s*r,\s*r,\s*line\)/);
 assert.match(view,/setDuration\(5000\)/);
 assert.match(view,/ValueAnimator\.areAnimatorsEnabled\(\)/);
 assert.match(java,/clockLed\.startSeparator\(\)/);
 assert.match(java,/clockLed\.stopSeparator\(\)/);
-assert.match(view,/dots\.setColor\(lightGlass \? 0xFF425860 : 0xFFADC3CA\)/);
+assert.match(view,/line\.setColor\(lightGlass \? 0xFF425860 : 0xFFADC3CA\)/);
 assert.match(view,/canvas\.translate\(0f, -cssPx \/ HOME_SCALE\)/);
 assert.match(view, /drawDigits\(canvas, hour/);
-assert.match(view, /drawDigits\(canvas, minute, minuteTop, line\)/);
+assert.match(view, /drawDigits\(canvas, minute, minuteTop, digitRowHeight\)/);
 // Explicit view bounds include glow padding, while the content remains anchored
 // to the preview's 35.7% center and 6% + 0.55 CSS px bottom position.
 for (const [w,h] of [[269,596],[1224,2720],[720,1600]]) {

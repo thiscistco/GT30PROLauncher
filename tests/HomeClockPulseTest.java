@@ -5,20 +5,21 @@ public class HomeClockPulseTest {
         if (Math.abs(actual-expected)>.00001f) throw new AssertionError("expected "+expected+" got "+actual);
     }
     public static void main(String[] args) {
-        for (int dot=0;dot<5;dot++) {
-            near(HomeClockPulse.intensity(-1f,dot),1f);
-            for (int step=0;step<5;step++) {
-                float phase=step+.25f, expected=dot<=step ? 1f : 0f;
-                near(HomeClockPulse.intensity(phase,dot),expected);
-                near(HomeClockPulse.intensity(phase+5f,dot),expected);
-            }
-            near(HomeClockPulse.intensity(4.75f,dot),dot==4 ? .5f : 1f);
-            near(HomeClockPulse.intensity(4.999f,dot),dot==4 ? .002f : 1f);
-            near(HomeClockPulse.intensity(5f,dot),dot==0 ? 1f : 0f);
-            near(HomeClockPulse.intensity(5.001f,dot),dot==0 ? 1f : 0f);
-        }
-        near(HomeClockPulse.intensity(3f,-1),0f);
-        near(HomeClockPulse.intensity(3f,5),0f);
-        System.out.println("Five accumulating dots: last fades and first restarts immediately, reduced motion: OK");
+        near(HomeClockPulse.position(-1f),0f);
+        near(HomeClockPulse.position(0f),0f);
+        near(HomeClockPulse.position(2.5f),.5f);
+        near(HomeClockPulse.position(5f),0f);
+        near(HomeClockPulse.position(7.5f),.5f);
+        near(HomeClockPulse.intensity(-1f),1f);
+        near(HomeClockPulse.intensity(0f),0f);
+        near(HomeClockPulse.intensity(.25f),.5f);
+        near(HomeClockPulse.intensity(.5f),1f);
+        near(HomeClockPulse.intensity(3f),1f);
+        near(HomeClockPulse.intensity(4.5f),1f);
+        near(HomeClockPulse.intensity(4.75f),.5f);
+        near(HomeClockPulse.intensity(4.999f),.002f);
+        near(HomeClockPulse.intensity(5f),0f);
+        near(HomeClockPulse.intensity(5.001f),.002f);
+        System.out.println("Five-second rounded-line sweep: fade in, steady pass, fade out, clean wrap, reduced motion: OK");
     }
 }

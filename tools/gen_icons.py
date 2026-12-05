@@ -100,7 +100,12 @@ def glyph_apps(d, s, col):
 
 def glyph_super(d, s, col):
     pts = [(0.58, 0.10), (0.28, 0.56), (0.48, 0.56), (0.40, 0.92), (0.74, 0.44), (0.53, 0.44)]
-    d.polygon([(int(x * s), int(y * s)) for x, y in pts], fill=col)
+    points=[(int(x * s), int(y * s)) for x, y in pts]
+    width=max(3,s//22)
+    d.line(points+[points[0]],fill=col,width=width,joint="curve")
+    r=width//2
+    for x,y in points:
+        d.ellipse((x-r,y-r,x+r,y+r),fill=col)
 
 
 def glyph_settings(d, s, col):
@@ -133,21 +138,17 @@ GLYPHS = {
 
 def make_app_icon(size=160):
     img = rounded_tile(size, DARK, DARK2)
-    # Keep the GT30 lightning identity, rendered on the launcher dot matrix.
-    rows = [".......##....", "......###....", ".....###.....", "....###......",
-            "...###.......", "..########...", ".....####....", ".....###.....",
-            "....###......", "...###.......", "..##.........", ".............", "............."]
+    # Keep the GT30 lightning identity in the shared rounded-line language.
     layer = Image.new("RGBA", (size * 4, size * 4), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    step = size * 4 * .055
-    ox = (size * 4 - 13 * step) / 2
-    oy = (size * 4 - 13 * step) / 2
-    radius = step * .36
-    for y, row in enumerate(rows):
-        for x, dot in enumerate(row):
-            if dot == "#":
-                cx, cy = ox + (x + .5) * step, oy + (y + .5) * step
-                d.ellipse((cx-radius, cy-radius, cx+radius, cy+radius), fill=ACCENT)
+    unit=size*4/24
+    path=[(13,2),(3,14),(12,14),(11,22),(21,10),(12,10),(13,2)]
+    points=[(x*unit,y*unit) for x,y in path]
+    width=max(4,round(size*4*.075))
+    d.line(points,fill=ACCENT,width=width,joint="curve")
+    r=width//2
+    for x,y in (points[0],points[-1]):
+        d.ellipse((x-r,y-r,x+r,y+r),fill=ACCENT)
     img.alpha_composite(layer.resize((size, size), Image.Resampling.LANCZOS))
     return img
 

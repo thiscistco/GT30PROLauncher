@@ -3,10 +3,14 @@ const weather=require('../preview/weather.js');
 assert.equal(weather.kind(-1,true),'unknown');assert.equal(weather.kind(0,true),'sun');assert.equal(weather.kind(0,false),'moon');
 assert.equal(weather.kind(3,true),'cloud');assert.equal(weather.kind(45,true),'fog');assert.equal(weather.kind(61,true),'rain');assert.equal(weather.kind(71,true),'snow');assert.equal(weather.kind(95,true),'storm');
 const javaIcons=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/WeatherIcons.java','utf8');
-for (const [name,rows] of Object.entries(weather.icons)) {
- assert.equal(rows.length,13); rows.forEach(row=>assert.match(row,/^[.#]{13}$/));
- const match=javaIcons.match(new RegExp('String\\[\\] '+name.toUpperCase()+' = \\{([^}]+)\\}'));
- assert(match,name); assert.deepEqual([...match[1].matchAll(/"([.#]+)"/g)].map(m=>m[1]),rows);
+const lineIcons=require('../preview/weather-line-icons.js');
+assert.deepEqual(Object.keys(lineIcons).sort(),['cloud','fog','moon','rain','snow','storm','sun','unknown']);
+for (const [name,paths] of Object.entries(lineIcons)) {
+ assert(Array.isArray(paths)&&paths.length>0,name);
+ for (const kind of ['sun','moon','cloud','fog','storm','snow','rain']) assert(javaIcons.includes('case "'+kind+'": return R.drawable.ic_weather_'+kind),kind);
+ const xml=fs.readFileSync('app/src/main/res/drawable/ic_weather_'+name+'.xml','utf8');
+ assert.deepEqual([...xml.matchAll(/android:pathData="([^"]+)"/g)].map(m=>m[1]),paths,name+' native paths match preview');
+ assert(xml.includes('android:strokeLineCap="round"')&&xml.includes('android:strokeLineJoin="round"'),name+' rounded line style');
 }
 const html=fs.readFileSync('preview/index.html','utf8'),native=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/WeatherController.java','utf8');
 assert.match(html,/id="homeWeather"/);assert.match(html,/id="superWeather"/);assert.match(html,/bottom: calc\(6% \+ 460px\)/);

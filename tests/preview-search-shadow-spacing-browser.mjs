@@ -1,21 +1,29 @@
-import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';import {resolve} from 'node:path';
+import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';
 const {default:puppeteer}=await import(pathToFileURL(process.env.PUPPETEER_MODULE).href);
 const browser=await puppeteer.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage'],headless:true});
 try {
  for(const width of [280,320,390,1000]) for(const theme of ['light','dark']) for(const dir of ['ltr','rtl']) {
   const p=await browser.newPage();await p.setViewport({width,height:844});await p.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
-  await p.goto(pathToFileURL(resolve('preview/index.html')).href);await p.evaluate(()=>document.fonts.ready);await p.click('#tabSuper');
-  await p.evaluate(({theme,dir})=>{for(const id of ['superPage','drawerPage']){document.getElementById(id).dataset.theme=theme;document.getElementById(id).dir=dir;}},{theme,dir});
-  async function geometry(page,input,back){return p.evaluate((page,input,back)=>{
-   const i=document.querySelector(input),icon=document.querySelector(page+' .super-search-icon'),backIcon=document.querySelector(back+' span'),f=i.getBoundingClientRect(),r=icon.getBoundingClientRect(),a=backIcon.getBoundingClientRect(),s=getComputedStyle(i), isRTL=s.direction==='rtl';
-   let start=isRTL?f.right-r.right:r.left-f.left,end=parseFloat(s.paddingInlineEnd),textStart=parseFloat(s.paddingInlineStart),gap=textStart-start-r.width;
-   return {fieldWidth:f.width,iconWidth:r.width,ratio:r.width/a.width,start,end,gap,center:(r.top+r.bottom-f.top-f.bottom)/2,shadow:s.boxShadow,direction:s.direction,pad:textStart,font:s.fontFamily};
-  },page,input,back)}
-  const check=a=>{let dp=a.iconWidth/18;assert.equal(a.direction,dir);assert(Math.abs(a.ratio-.75)<.002);assert(Math.abs(a.center)<.1);assert(a.start>=13.9*dp && a.end>=13.9*dp,JSON.stringify(a));assert(a.gap>=3.9*dp,JSON.stringify(a));assert(a.fieldWidth>a.pad+a.end+4,JSON.stringify(a));assert.notEqual(a.shadow,'none');assert.match(a.font,/Doto/);};
-  let s=await geometry('#superPage','#superSearch','#superBack');check(s);
-  await p.type('#superSearch','Pencarian yang sangat panjang untuk memastikan teks tetap aman di dalam kolom');assert.equal(await p.$eval('#superSearch',e=>e.value),'Pencarian yang sangat panjang untuk memastikan teks tetap aman di dalam kolom');check(await geometry('#superPage','#superSearch','#superBack'));
-  await p.click('#dockDrawer');let d=await geometry('#drawerPage','#drawerSearch','#drawerBack');check(d);assert(Math.abs(d.start-s.start)<.1&&Math.abs(d.end-s.end)<.1&&Math.abs(d.gap-s.gap)<.1);
+  await p.goto(process.env.PREVIEW_URL||'http://127.0.0.1:4183/');await p.evaluate(()=>document.fonts.ready);await p.click('#tabSuper');
+  await p.evaluate(({theme,dir})=>{for(const id of ['superPage','drawerPage'])document.getElementById(id).dataset.theme=theme;document.querySelector('#superSharedFrame').contentDocument.documentElement.dir=dir;},{theme,dir});
+  const frame=await(await p.$('#superSharedFrame')).contentFrame();await frame.waitForSelector('.search-field');await frame.waitForSelector('.drawer-preview-grid');
+  async function geometry(){return frame.evaluate(()=>{
+   const field=document.querySelector('.search-field'),i=document.querySelector('#superSearchInput'),icon=document.querySelector('.search-icon');
+   const f=field.getBoundingClientRect(),r=icon.getBoundingClientRect(),input=i.getBoundingClientRect(),s=getComputedStyle(field),isRTL=getComputedStyle(i).direction==='rtl';
+   return {fieldWidth:f.width,iconWidth:r.width,square:r.width/r.height,start:isRTL?f.right-r.right:r.left-f.left,
+     end:isRTL?r.left-f.left:f.right-r.right,gap:isRTL?r.left-input.right:input.left-r.right,
+     center:(r.top+r.bottom-input.top-input.bottom)/2,shadow:s.boxShadow,direction:getComputedStyle(i).direction,
+     font:getComputedStyle(i).fontFamily,inside:r.left>=f.left&&r.right<=f.right&&input.left>=f.left&&input.right<=f.right};
+  });}
+  const check=a=>{const unit=a.iconWidth/(5.7*96/25.4);assert.equal(a.direction,dir);assert(a.iconWidth>0&&Math.abs(a.square-1)<.001);
+    assert(Math.abs(a.center)<.1);assert(a.start>=5.9*unit,JSON.stringify(a));assert(a.end>=5.9*unit,JSON.stringify(a));
+    assert(a.gap>=2.9*unit,JSON.stringify(a));assert(a.inside,JSON.stringify(a));assert.notEqual(a.shadow,'none');assert.match(a.font,/Nunito/);};
+  const s=await geometry();check(s);
+  await frame.type('#superSearchInput','Pencarian yang sangat panjang untuk memastikan teks tetap aman di dalam kolom');
+  assert.equal(await frame.$eval('#superSearchInput',e=>e.value),'Pencarian yang sangat panjang untuk memastikan teks tetap aman di dalam kolom');check(await geometry());
+  await frame.$eval('#openAppDrawer',e=>e.click());await p.waitForFunction(()=>!document.querySelector('#drawerPage').hidden);
+  const d=await geometry();check(d);assert(Math.abs(d.start-s.start)<.1&&Math.abs(d.end-s.end)<.1&&Math.abs(d.gap-s.gap)<.1);
   await p.close();
  }
- console.log('Search icon and text clear inset shadows, centered and mirrored in both themes and responsive widths');
+ console.log('Shared search icon and text clear inset shadows, centered and mirrored in both themes and responsive widths');
 }finally{await browser.close();}

@@ -3,7 +3,7 @@
 
 Usage: python tools/edit_chip_label.py INPUT.jpeg OUTPUT.png
 The original is decoded unchanged outside two small text rectangles; PNG avoids
-recompressing the rest of the image. The matching Doto font is bundled by the app.
+recompressing the rest of the image. The matching Nunito font is bundled by the app.
 Requires Pillow.
 """
 import sys
@@ -39,9 +39,9 @@ for x0, y0, x1, y1 in rectangles:
             t = (y - 693) / (bottom_y - 693)
             image.putpixel((x, y), tuple(round(a * (1-t) + b * t) for a, b in zip(top, bottom)))
 
-# Render at 4x for clean, consistently sized small Doto lettering.
+# Render at 4x for clean, consistently sized small Nunito lettering.
 scale = 4
-font = ImageFont.truetype(str(root / 'app/src/main/assets/fonts/Doto.ttf'), 18 * scale)
+font = ImageFont.truetype(str(root / 'preview/assets/fonts/Nunito.ttf'), 18 * scale)
 font.set_variation_by_axes([0, 700])
 for text, (x0, y0, x1, y1), x, y in [
         ('Dimensity 8350', rectangles[0], 526, 697),

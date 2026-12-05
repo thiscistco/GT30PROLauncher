@@ -190,9 +190,9 @@ public class MainActivity extends BottomSwipeActivity {
         amberGlow.setVisibility(View.INVISIBLE);
         updateHomePalette();
 
-        // Angka baterai Doto; posisi ikon pengisian dihitung terpisah.
+        // Angka baterai Nunito; posisi ikon pengisian dihitung terpisah.
         batteryLed = new TextView(this);
-        batteryLed.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf"));
+        batteryLed.setTypeface(AppUi.nunito(this));
         batteryLed.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         batteryLed.setTextColor(0xFFAABAC5);
         batteryLed.setAlpha(1f);
@@ -361,7 +361,7 @@ public class MainActivity extends BottomSwipeActivity {
 
     private void createActiveClockHud(FrameLayout root) {
         if(activeClockHud!=null) root.removeView(activeClockHud);
-        activeClockHud=new ClockHudView(this,new AppUi(this),Typeface.createFromAsset(getAssets(),"fonts/Doto.ttf"));
+        activeClockHud=new ClockHudView(this,new AppUi(this),AppUi.nunito(this));
         activeClockHud.setCompact(true); activeClockHud.setVisibility(View.GONE);
         activeClockHud.setElevation(4f*getResources().getDisplayMetrics().density);
         activeClockHud.setOnClickListener(v -> {
@@ -709,7 +709,7 @@ public class MainActivity extends BottomSwipeActivity {
                 getString(isAmberGlowEnabled() ? R.string.menu_amber_off : R.string.menu_amber_on),
                 getString(R.string.menu_weather),
         };
-        new AlertDialog.Builder(this)
+        new AppUi(this).dialog(this)
                 .setTitle(R.string.app_name)
                 .setItems(items, (dialog, which) -> {
                     if (which == 0) {

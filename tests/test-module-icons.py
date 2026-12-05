@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from icon_assertions import assert_normalized
-"""Ensure generated white module icons are up to date and share a dot grid."""
+"""Ensure generated white module icons are up to date and share one line style."""
 import importlib.util
 from pathlib import Path
 
@@ -11,4 +11,4 @@ assert list(module.ICONS) == ['farm', 'clock', 'timetable', 'settings', 'notes',
 assert module.ICONS['clock'] != module.ICONS['calendar']
 for path, expected in module.generate():
     assert_normalized(path,expected)
-print('Generated Super App icons are reproducible: OK')
+print('Generated Super App rounded-line icons are reproducible: OK')

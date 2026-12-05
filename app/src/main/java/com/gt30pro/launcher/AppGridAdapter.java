@@ -17,7 +17,7 @@ import java.util.Locale;
 public class AppGridAdapter extends BaseAdapter {
 
     private final LayoutInflater inflater;
-    private final Typeface doto;
+    private final Typeface font;
     private final boolean shared;
     private final float scale;
     private final float density;
@@ -55,7 +55,7 @@ public class AppGridAdapter extends BaseAdapter {
         ui = new AppUi(context);
         this.shared=shared;scale=shared?SharedAppearance.iconScale(context):1f;
         density=context.getResources().getDisplayMetrics().density;
-        doto = Typeface.createFromAsset(context.getAssets(), shared?"fonts/Nunito.ttf":"fonts/Doto.ttf");
+        font = AppUi.nunito(context);
     }
     private int dp(float value){return Math.round(value*density);}
 
@@ -104,10 +104,11 @@ public class AppGridAdapter extends BaseAdapter {
             ViewGroup.LayoutParams plateParams=plate.getLayoutParams();plateParams.width=plateSize;plateParams.height=plateSize;plate.setLayoutParams(plateParams);
             ViewGroup.LayoutParams iconParams=icon.getLayoutParams();iconParams.width=plateSize;iconParams.height=plateSize;icon.setLayoutParams(iconParams);icon.setPadding(padding,padding,padding,padding);
             View badge=view.findViewById(R.id.favorite_badge);ViewGroup.LayoutParams badgeParams=badge.getLayoutParams();badgeParams.width=dp(16*scale);badgeParams.height=dp(16*scale);badge.setLayoutParams(badgeParams);
-            view.setPadding(dp(4*scale),dp(8*scale),dp(4*scale),dp(8*scale));
+            int itemPadding=dp(DrawerGridGeometry.ITEM_PADDING_DP*scale);
+            view.setPadding(itemPadding,itemPadding,itemPadding,itemPadding);
         }
         TextView label = view.findViewById(R.id.label);
-        label.setTypeface(doto);if(shared)label.setTextSize(11*scale);
+        label.setTypeface(font);if(shared)label.setTextSize(11*scale);
         label.setTextColor(textColor);
         boolean folder=isHiddenFolder(info),marked=!folder && favorites.contains(info.packageName);
         label.setText(info.label); label.setVisibility(shared?View.GONE:View.VISIBLE);

@@ -24,10 +24,7 @@ public final class ClockDismissConfirmActivity extends Activity {
                     manager.cancel(id==0 ? 2000000 : 1000000+id);
                     finish();
                 }).show();
-        if(dialog.getWindow()!=null) {
-            dialog.getWindow().getDecorView().setLayerType(android.view.View.LAYER_TYPE_SOFTWARE,null);
-            dialog.getWindow().setBackgroundDrawable(new ClockSurfaceDrawable(getResources().getDisplayMetrics().density,ui.card,ui.dark,false,true));
-        }
+        if(dialog.getWindow()!=null) dialog.getWindow().getDecorView().setLayerType(android.view.View.LAYER_TYPE_SOFTWARE,null);
         dialog.setOnCancelListener(d->finish());
     }
 }

@@ -15,11 +15,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Location-based forecast page, using the same Doto and dark style as the launcher. */
+/** Location-based forecast page with the shared Nunito and rounded-line style. */
 public class WeatherActivity extends SwipeBackActivity {
     private int WHITE, MUTED, AMBER;
     private AppUi ui;
-    private Typeface doto;
+    private Typeface font;
     private LinearLayout page, details;
     private TextView status, temperature, condition, observed, location;
     private WeatherView hero;
@@ -29,12 +29,12 @@ public class WeatherActivity extends SwipeBackActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         ui = new AppUi(this,true); WHITE=ui.ink; MUTED=ui.muted; AMBER=ui.ink; ui.window(this);
-        doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
+        font = AppUi.nunito(this);
         ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(ui.canvas); scroll.setFillViewport(true);
         page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(dp(20),dp(24),dp(20),dp(28));
         scroll.addView(page, new ScrollView.LayoutParams(-1,-2));
         AppUi.setPageContent(this,scroll,page,28);
-        page.addView(ui.header(this, doto, "Cuaca"));
+        page.addView(ui.header(this, font, "Cuaca"));
         LinearLayout header = new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); add(page,header,0,8,0,0);
         TextView title = text("CUACA SAAT INI", 16, WHITE); header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         ImageButton refresh = new ImageButton(this); refresh.setImageResource(R.drawable.ic_weather_refresh);
@@ -125,7 +125,7 @@ public class WeatherActivity extends SwipeBackActivity {
     private static String hourOf(String time) { return time != null && time.length()>=16 ? time.substring(11,16) : "--:--"; }
     private static String readableTime(String t) { return t != null && t.length()>=16 ? t.substring(0,10)+" "+t.substring(11,16) : "--"; }
     private static String dayOf(String value,int index) { try { return index==0?"Hari ini":LocalDate.parse(value).format(DateTimeFormatter.ofPattern("EEE, d MMM",new Locale("id","ID"))); } catch(Exception ex){return "--";} }
-    private TextView text(String value,int size,int color) { TextView t=new TextView(this);t.setTypeface(doto);t.setFontVariationSettings("'wght' 800");t.setText(value);t.setTextSize(size);t.setTextColor(color);return t; }
+    private TextView text(String value,int size,int color) { TextView t=new TextView(this);t.setTypeface(font);t.setFontVariationSettings("'wght' 800");t.setText(value);t.setTextSize(size);t.setTextColor(color);return t; }
     private void add(LinearLayout parent, View child,int l,int t,int r,int b) { LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.setMargins(dp(l),dp(t),dp(r),dp(b));parent.addView(child,p); }
     private int dp(int n) { return Math.round(n*getResources().getDisplayMetrics().density); }
 }

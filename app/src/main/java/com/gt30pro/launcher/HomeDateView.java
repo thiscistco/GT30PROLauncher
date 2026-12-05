@@ -9,11 +9,11 @@ import android.graphics.Typeface;
 import android.view.View;
 import java.time.LocalDate;
 
-/** Live, three-line date using the same Doto amber treatment as the home clock. */
+/** Live, three-line date using the same amber treatment as the home clock. */
 final class HomeDateView extends View {
     // Scale the previous numeric date and its labels down by another ten percent.
     private static final float SIZE_SCALE = .855f * (2.64f + 10f * 25.4f / 96f) / 2f;
-    // Doto's fixed advance and spacing make 3 letters at 65% as wide as 2 digits.
+    // Compact labels keep the three-line date balanced against two-digit day numbers.
     private static final float LABEL_SCALE = .65f;
     static final float WIDTH_MM = 5.2f * SIZE_SCALE;
     static final float GLOW_PAD_MM = .4f;
@@ -35,7 +35,7 @@ final class HomeDateView extends View {
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setWillNotDraw(false);
         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        text.setTypeface(Typeface.createFromAsset(context.getAssets(), "fonts/Doto.ttf"));
+        text.setTypeface(AppUi.nunito(context));
         text.setFontVariationSettings("'wght' 800");
         text.setColor(0xFFFFCD6A);
     }
@@ -59,6 +59,18 @@ final class HomeDateView extends View {
     private void drawLine(Canvas canvas, String value, float top, float sizeFactor, boolean gunmetal) {
         float line = TEXT_MM * sizeFactor * pxPerMm, gap = .2f * SIZE_SCALE * sizeFactor * pxPerMm;
         text.setTextSize(2f * SIZE_SCALE * sizeFactor * pxPerMm);
+        // Nunito's weekday/month advances differ from the retired dot font.
+        // Keep the approved fixed row geometry, but fit each label horizontally
+        // to the same width as the two-digit day plus its internal gap.
+        text.setTextScaleX(1f);
+        if (sizeFactor < 1f) {
+            float labelSize=text.getTextSize();
+            text.setTextSize(2f * SIZE_SCALE * pxPerMm);
+            float target=text.measureText("00") + .2f * SIZE_SCALE * pxPerMm;
+            text.setTextSize(labelSize);
+            float unscaled=text.measureText(value) + Math.max(0, value.length() - 1) * gap;
+            if (unscaled>0f) text.setTextScaleX(target / unscaled);
+        }
         // Same effective gunmetal values as the previous brightness filter.
         text.setColor(lightGlass ? (gunmetal ? 0xFF151F23 : 0xFFFFCD6A)
                 : (gunmetal ? 0xFFEEFFFF : 0xFFFFCD6A));
@@ -73,6 +85,7 @@ final class HomeDateView extends View {
             x += text.measureText(value, i, i + 1) + gap;
         }
         text.setShader(null);
+        text.setTextScaleX(1f);
     }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);

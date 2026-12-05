@@ -10,7 +10,7 @@ import android.graphics.Typeface;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 
-/** Explicitly sized home clock with a five-dot accumulating gunmetal animation. */
+/** Explicitly sized home clock with a sweeping gunmetal line animation. */
 final class HomeClockView extends View {
     static final float WIDTH_MM = 3.6f;
     static final float CONTENT_HEIGHT_MM = 5.731f;
@@ -23,7 +23,7 @@ final class HomeClockView extends View {
     private boolean lightGlass;
     private static final float[] STOPS = {0f, .24f, .5f, .76f, 1f};
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-    private final Paint dots = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private String hour = "00", minute = "00";
     private float pxPerMm = 1f;
     private ValueAnimator separatorAnimator;
@@ -54,7 +54,7 @@ final class HomeClockView extends View {
         // Render this small overlay independently of device-specific GPU text effects.
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setWillNotDraw(false);
-        text.setTypeface(Typeface.createFromAsset(context.getAssets(), "fonts/Doto.ttf"));
+        text.setTypeface(AppUi.nunito(context));
         text.setFontVariationSettings("'wght' 800");
         text.setColor(0xFFFFCD6A);
     }
@@ -94,32 +94,34 @@ final class HomeClockView extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float line = 2.3f * pxPerMm;
+        float digitRowHeight = 2.3f * pxPerMm;
         float top = GLOW_PAD_MM * pxPerMm;
-        drawDigits(canvas, hour, top, line);
+        drawDigits(canvas, hour, top, digitRowHeight);
         float cssPx = pxPerMm * 25.4f / 96f;
         // Preserve both digit rows: center the dots, then raise only the separator by half a final CSS pixel.
-        float originalDotTop = top + line + .461f * pxPerMm - cssPx;
+        float originalDotTop = top + digitRowHeight + .461f * pxPerMm - cssPx;
         float minuteTop = originalDotTop + .22f * pxPerMm + .45f * pxPerMm;
         float r = .14f * pxPerMm;
-        float dotTop = (top + line + minuteTop - cssPx / HOME_SCALE) / 2f - r - .5f * cssPx / HOME_SCALE;
+        float dotTop = (top + digitRowHeight + minuteTop - cssPx / HOME_SCALE) / 2f - r - .5f * cssPx / HOME_SCALE;
         float total = 2.8f * pxPerMm - .76f * cssPx;
         float center = getWidth() / 2f - .63f * cssPx;
-        float start = center - total / 2f + total / 10f;
-        dots.setColor(lightGlass ? 0xFF425860 : 0xFFADC3CA);
-        dots.setShadowLayer(.35f * pxPerMm, 0f, 0f, lightGlass ? 0x33403B45 : 0x668BA6B0);
-        for (int i = 0; i < 5; i++) {
-            float x = start + i * total / 5f;
-            float y = dotTop + r;
-            float pulse = HomeClockPulse.intensity(separatorPhase, i);
-            dots.setAlpha(Math.round(255f * pulse));
-            canvas.drawCircle(x, y, r, dots);
+        float lineStart = center - total / 2f;
+        float y = dotTop + r;
+        line.setColor(lightGlass ? 0xFF425860 : 0xFFADC3CA);
+        line.setShadowLayer(.35f * pxPerMm, 0f, 0f, lightGlass ? 0x33403B45 : 0x668BA6B0);
+        line.setAlpha(separatorPhase < 0f ? 255 : 90);
+        canvas.drawRoundRect(lineStart, y-r, lineStart+total, y+r, r, r, line);
+        if (separatorPhase >= 0f) {
+            float sweep = total * .34f;
+            float left = lineStart + (total-sweep) * HomeClockPulse.position(separatorPhase);
+            line.setAlpha(Math.round(255f * HomeClockPulse.intensity(separatorPhase)));
+            canvas.drawRoundRect(left, y-r, left+sweep, y+r, r, r, line);
         }
-        dots.setAlpha(255);
+        line.setAlpha(255);
         // Only the minute retains its one-CSS-pixel upward offset; horizontal offset is now zero.
         canvas.save();
         canvas.translate(0f, -cssPx / HOME_SCALE);
-        drawDigits(canvas, minute, minuteTop, line);
+        drawDigits(canvas, minute, minuteTop, digitRowHeight);
         canvas.restore();
     }
 }

@@ -61,7 +61,7 @@ public class CalendarActivity extends SwipeBackActivity {
     private static final String[] MONTHS = {"Januari", "Februari", "Maret", "April", "Mei", "Juni",
             "Juli", "Agustus", "September", "Oktober", "November", "Desember"};
     private static final String[] WEEKDAYS = {"Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"};
-    private Typeface doto;
+    private Typeface font;
     private LinearLayout page;
     private LocalDate selected = LocalDate.now();
     private boolean storageWritable = true, expanded = false;
@@ -90,7 +90,7 @@ public class CalendarActivity extends SwipeBackActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        doto = Typeface.createFromAsset(getAssets(), "fonts/Doto.ttf");
+        font = AppUi.nunito(this);
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 getAssets().open("calendar_indonesia.json"), StandardCharsets.UTF_8))) {
             StringBuilder json = new StringBuilder(); String line;
@@ -227,25 +227,12 @@ public class CalendarActivity extends SwipeBackActivity {
         if (scroll != null) scroll.setBackgroundColor(canvasColor);
     }
     private AlertDialog.Builder dialog() {
-        return new AlertDialog.Builder(this, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight);
+        return new AppUi(this).dialog(this);
     }
     private void styleDialog(AlertDialog popup) {
-        TextView message = popup.findViewById(android.R.id.message);
-        if (message != null) message.setTypeface(doto);
-        int titleId = getResources().getIdentifier("alertTitle", "id", "android");
-        View title = titleId == 0 ? null : popup.findViewById(titleId);
-        if (title instanceof TextView) ((TextView) title).setTypeface(doto);
-        for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
-            TextView button = popup.getButton(which); if (button != null) { button.setTypeface(doto); new AppUi(this).soft(button,controlColor,false); button.setTextColor(ink); }
-        }
-        android.widget.ListView list = popup.getListView();
-        if (list != null) list.post(() -> {
-            for (int i = 0; i < list.getChildCount(); i++) {
-                View child = list.getChildAt(i); if (child instanceof TextView) ((TextView) child).setTypeface(doto);
-            }
-        });
+        new AppUi(this).styleDialogContents(popup);
     }
-    private void showDialog(AlertDialog popup) { popup.setOnShowListener(d -> styleDialog(popup)); popup.show(); VoiceController.watchDialog(this,popup); }
+    private void showDialog(AlertDialog popup) { popup.show(); VoiceController.watchDialog(this,popup); }
     private void changePeriod(int direction) { selected = expanded ? CalendarDates.shiftMonth(selected, direction) : CalendarDates.shiftWeek(selected, direction); calendarAnimation=direction; render(); }
     private void toggleExpanded() {
         animatedOriginalWeek=null;
@@ -306,7 +293,7 @@ public class CalendarActivity extends SwipeBackActivity {
     private TextView text(String value, int size, int color) {
         TextView view = new TextView(this);
         view.setText(value); view.setTextSize(size); view.setTextColor(color);
-        view.setTypeface(doto); view.setFontVariationSettings("'wght' 800");
+        view.setTypeface(font); view.setFontVariationSettings("'wght' 800");
         return view;
     }
     private Drawable bg(int color) {
@@ -453,7 +440,7 @@ public class CalendarActivity extends SwipeBackActivity {
         page.removeAllViews();
         LocalDate actualToday = LocalDate.now();
         infoOverlay=null;
-        LinearLayout top = new AppUi(this).header(this,doto,"Kalender " + selected.getYear());
+        LinearLayout top = new AppUi(this).header(this,font,"Kalender " + selected.getYear());
         ((View)top.getChildAt(0)).setTag("calendar_voice_back");
         ((View)top.getChildAt(0)).setOnClickListener(v -> onBackPressed());
         calendarInfoButton=actionIcon(R.drawable.ic_calendar_info,"Info kalender",() -> {
@@ -754,13 +741,13 @@ public class CalendarActivity extends SwipeBackActivity {
             DatePickerDialog picker=new DatePickerDialog(this, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight,
                 (view,y,m,day) -> { value[index]=value[index].withDayOfMonth(1).withYear(y).withMonth(m+1).withDayOfMonth(day); date.setText(value[index].toLocalDate().toString()); },
                 d.getYear(),d.getMonthValue()-1,d.getDayOfMonth());
-            picker.show(); new AppUi(this).styleDialogButtons(picker);
+            picker.show(); new AppUi(this).picker(picker);
         });
         time.setOnClickListener(v -> {
             LocalDateTime d=value[index];
             TimePickerDialog picker=new TimePickerDialog(this, dark ? R.style.LauncherDialogDark : R.style.LauncherDialogLight,
                 (view,h,m) -> { value[index]=value[index].withHour(h).withMinute(m); time.setText(String.format(Locale.ROOT,"%02d:%02d",h,m)); }, d.getHour(),d.getMinute(),true);
-            picker.show(); new AppUi(this).styleDialogButtons(picker);
+            picker.show(); new AppUi(this).picker(picker);
         });
         fields.addView(date,new LinearLayout.LayoutParams(-1,-2)); fields.addView(time,new LinearLayout.LayoutParams(-1,-2)); formRow(form,label,fields);
     }
@@ -799,7 +786,7 @@ public class CalendarActivity extends SwipeBackActivity {
     private void addEvent() {
         AlertDialog.Builder builder=dialog(); android.content.Context ctx=builder.getContext();
         LinearLayout form = new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL); form.setPadding(dp(20), dp(8), dp(20), dp(8));
-        EditText title = new EditText(ctx); title.setTypeface(doto); title.setSingleLine(true); title.setHint("Nama acara"); title.setContentDescription("Nama acara");
+        EditText title = new EditText(ctx); title.setTypeface(font); title.setSingleLine(true); title.setHint("Nama acara"); title.setContentDescription("Nama acara");
         title.setFilters(new InputFilter[]{new InputFilter.LengthFilter(80)}); new AppUi(this).soft(title,cardColor,true); title.setTextColor(ink); title.setHintTextColor(muted); title.setPadding(dp(12),dp(8),dp(12),dp(8)); formRow(form,"Nama acara",title);
         VoiceController.addDialogVoiceRow(this,form);
         String[] types={"Pribadi","Pekerjaan","Keluarga","Lainnya"}; Spinner type=choices(ctx,types); type.setContentDescription("Jenis acara"); formRow(form,"Jenis acara",type);
@@ -877,8 +864,8 @@ public class CalendarActivity extends SwipeBackActivity {
                 }).create();
         dialog.setOnShowListener(ignored -> {
             styleDialog(dialog);
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTypeface(doto);
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTypeface(doto);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTypeface(font);
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTypeface(font);
         });
         dialog.show();
     }

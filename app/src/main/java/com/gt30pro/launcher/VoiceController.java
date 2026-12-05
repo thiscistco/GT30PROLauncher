@@ -344,7 +344,7 @@ final class VoiceController {
         b.setTooltipText(label);
     }
     private static AlertDialog.Builder voiceDialog(BottomSwipeActivity a) {
-        return a instanceof MainActivity ? new AlertDialog.Builder(a) : new AppUi(a).dialog(a);
+        return new AppUi(a).dialog(a);
     }
     static void menu(BottomSwipeActivity a) {
         String mode=VoiceService.mode!=VoiceCommands.OFF ? "Perintah" : "Tidak aktif";
@@ -496,7 +496,7 @@ final class VoiceController {
     }
     private static TextView transcriptView(Context context) {
         TextView t=new TextView(context); AppUi ui=new AppUi(context,true);
-        t.setTypeface(android.graphics.Typeface.createFromAsset(context.getAssets(),"fonts/Doto.ttf"));
+        t.setTypeface(AppUi.nunito(context));
         t.setTextColor(ui.ink); t.setTextSize(13); t.setPadding(ui.dp(context,12),ui.dp(context,8),ui.dp(context,12),ui.dp(context,8));
         t.setMaxLines(1500); t.setMovementMethod(new android.text.method.ScrollingMovementMethod()); t.setBackground(null);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); t.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -633,7 +633,7 @@ final class VoiceController {
     }
     static TextView attachTranscript(BottomSwipeActivity a,FrameLayout root,ImageButton button) {
         TextView text=transcriptView(a);text.setTag("voice_floating_transcript");text.setElevation(0);text.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
-        AppUi u=new AppUi(a,true);text.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(a.getAssets(),"fonts/Nunito.ttf"),android.graphics.Typeface.BOLD));
+        AppUi u=new AppUi(a,true);text.setTypeface(AppUi.nunito(a,android.graphics.Typeface.BOLD));
         text.setTextSize(18*voiceScale(a));text.setGravity(android.view.Gravity.TOP|android.view.Gravity.CENTER_HORIZONTAL);
         // The text is painted inside the expanded black mouth, without a second panel frame.
         text.setBackground(null);
