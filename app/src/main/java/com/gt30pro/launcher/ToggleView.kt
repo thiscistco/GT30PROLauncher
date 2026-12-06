@@ -37,12 +37,12 @@ class ToggleView @JvmOverloads constructor(
 
     // ring raised (periwinkle)
     private val pRingShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.55f).toInt(), 139, 148, 180)
-        maskFilter = BlurMaskFilter(mm(1.6f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb((255 * 0.6f).toInt(), 139, 148, 180)
+        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.55f).toInt(), 255, 255, 255)
-        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb((255 * 0.45f).toInt(), 255, 255, 255)
+        maskFilter = BlurMaskFilter(mm(1.1f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ringCol }
     // track cekung: isi flat + inset gaussian (stroke ter-offset + blur, ala CSS inset)
@@ -65,7 +65,7 @@ class ToggleView @JvmOverloads constructor(
         maskFilter = BlurMaskFilter(mm(0.7f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnobUp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.8f).toInt(), 255, 255, 255)
+        color = Color.argb((255 * 0.7f).toInt(), 255, 255, 255)
         maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }

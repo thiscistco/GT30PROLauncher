@@ -30,9 +30,9 @@ class SearchBarView @JvmOverloads constructor(
     // isi sama dengan latar layar — alur hanya didefinisikan inner shadow
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#EBECF0") }
     private val darkInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(138, 150, 158, 178)   // puncak bayangan ~#969EB2
+        color = Color.argb(120, 150, 158, 178)   // puncak bayangan ~#969EB2
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.7f)
+        strokeWidth = mm(1.5f)
         maskFilter = BlurMaskFilter(mm(1.6f), BlurMaskFilter.Blur.NORMAL)
     }
     private val lightInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
