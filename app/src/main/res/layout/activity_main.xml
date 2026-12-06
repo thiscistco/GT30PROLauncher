@@ -69,29 +69,39 @@
                         android:id="@+id/superAppSearch"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        android:drawableStart="@drawable/ic_search"
-                    android:drawablePadding="10dp"
-                    android:paddingHorizontal="16dp"
+                            android:background="@android:color/transparent"
+                        android:paddingHorizontal="16dp"
                     android:hint="Cari aplikasi"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
                     android:maxLines="1"
                     android:singleLine="true"
                     android:textColor="@color/sa_text"
-                        android:textColorHint="#FFA3A8B2"
-                        android:textSize="10sp" />
+                            android:textColorHint="#FFA3A8B2"
+                        android:textSize="13sp" />
 
                 </FrameLayout>
 
                 <View
-                    android:layout_width="3dp"
+                    android:layout_width="4dp"
+                    android:layout_height="1dp" />
+
+                <com.gt30pro.launcher.SoftTileView
+                    android:id="@+id/superAppSearchButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Cari aplikasi" />
+
+                <View
+                    android:layout_width="4dp"
                     android:layout_height="1dp" />
 
                 <com.gt30pro.launcher.ToggleView
                     android:id="@+id/superAppToggle"
-                    android:layout_width="95dp"
-                    android:layout_height="61.25dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:clickable="true"
                     android:focusable="true"
                     android:contentDescription="Alihkan mode" />

@@ -7,8 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -22,6 +20,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.view.inputmethod.EditorInfo
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -81,6 +80,17 @@ class MainActivity : Activity() {
         }
 
         setContentView(R.layout.activity_main)
+        // Angkat konten ke atas keyboard (keyboard tidak menutupi searchbar/switch)
+        findViewById<View>(R.id.homeRoot).setOnApplyWindowInsetsListener { v, insets ->
+            val imeBottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.ime()).bottom
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetBottom
+            }
+            v.setPadding(0, 0, 0, imeBottom)
+            insets
+        }
         applySystemBars()
         superAppScreen = findViewById(R.id.superAppScreen)
         jamScreen = findViewById(R.id.jamScreen)
@@ -88,6 +98,7 @@ class MainActivity : Activity() {
         dateText = findViewById(R.id.dateText)
 
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
+        findViewById<SoftTileView>(R.id.superAppSearchButton).setGlyph(R.drawable.ic_search)
         buildBuiltInApps()
         installSearchFilter()
         installSwipeGestures()
@@ -203,21 +214,30 @@ class MainActivity : Activity() {
         if (hasFocus) hideStatusBar()
     }
 
-    /** Search bar memfilter ikon aplikasi bawaan berdasarkan nama. */
+    /**
+     * Cari aplikasi berdasarkan teks di bar: ditekan tombol cari
+     * (ikon kaca pembesar) atau tombol "Search" di keyboard.
+     */
     private fun installSearchFilter() {
         val grid = findViewById<LinearLayout>(R.id.superAppGrid)
-        findViewById<EditText>(R.id.superAppSearch).addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(s: Editable?) {
-                val q = s?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
-                for (i in 0 until grid.childCount) {
-                    val child = grid.getChildAt(i)
-                    val name = (child.tag as? String).orEmpty()
-                    child.visibility = if (q.isEmpty() || name.contains(q)) View.VISIBLE else View.GONE
-                }
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        val apply = {
+            val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
+            for (i in 0 until grid.childCount) {
+                val child = grid.getChildAt(i)
+                val name = (child.tag as? String).orEmpty()
+                child.visibility = if (q.isEmpty() || name.contains(q)) View.VISIBLE else View.GONE
             }
-        })
+        }
+        findViewById<View>(R.id.superAppSearchButton).setOnClickListener { apply() }
+        input.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                apply()
+                true
+            } else {
+                false
+            }
+        }
     }
 
     /** Super App menampilkan aplikasi bawaan launcher sebagai ikon aplikasi. */

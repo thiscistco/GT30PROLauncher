@@ -25,15 +25,15 @@ class SoftTileView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private var glyph: Drawable? = null
-    private val pad get() = dp(7f)
+    private val pad get() = mm(2f)
 
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(128, 80, 86, 100)
-        maskFilter = BlurMaskFilter(dp(3.4f), BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(mm(0.9f), BlurMaskFilter.Blur.NORMAL)
     }
     private val highlight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(242, 255, 255, 255)
-        maskFilter = BlurMaskFilter(dp(1.9f), BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#EBECF0")
@@ -45,6 +45,12 @@ class SoftTileView @JvmOverloads constructor(
     }
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
+    private fun mm(v: Float): Float = dp(v * 6.3f)
+
+    fun setGlyph(resId: Int) {
+        glyph = context.resources.getDrawable(resId, context.theme)
+        invalidate()
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val s = (dp(47.25f) + 2 * pad).toInt()
@@ -54,16 +60,16 @@ class SoftTileView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val p = pad
         val size = width.toFloat() - 2 * p
-        val r = dp(7.56f)
+        val r = mm(2f)
         val tile = RectF(p, p, p + size, p + size)
-        // shadow gelap (lurus ke bawah .45mm ≈ 1.7dp, blur .9mm ≈ 3.4dp)
+        // shadow gelap lurus ke bawah .45mm (blur .9mm)
         canvas.drawRoundRect(
-            RectF(tile.left, tile.top + dp(1.7f), tile.right, tile.bottom + dp(1.7f)),
+            RectF(tile.left, tile.top + mm(0.45f), tile.right, tile.bottom + mm(0.45f)),
             r, r, shadow,
         )
-        // highlight putih (lurus ke atas .2mm ≈ 0.8dp, blur .5mm ≈ 1.9dp)
+        // highlight putih lurus ke atas .2mm (blur .5mm)
         canvas.drawRoundRect(
-            RectF(tile.left, tile.top - dp(0.8f), tile.right, tile.bottom - dp(0.8f)),
+            RectF(tile.left, tile.top - mm(0.2f), tile.right, tile.bottom - mm(0.2f)),
             r, r, highlight,
         )
         // fill

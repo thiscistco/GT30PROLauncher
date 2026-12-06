@@ -27,14 +27,15 @@ class SearchBarView @JvmOverloads constructor(
     private val clip = Path()
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
+    private fun mm(v: Float): Float = dp(v * 6.3f)
 
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        val r = dp(11f)
+        val r = mm(1.65f)
         val rect = RectF(0f, 0f, w, h)
-        val band = dp(12f)
+        val band = mm(2.1f)
 
         fill.shader = LinearGradient(
             0f, 0f, 0f, h,

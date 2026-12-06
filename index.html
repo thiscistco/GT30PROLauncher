@@ -436,10 +436,21 @@
     transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
   }
   .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.08 * var(--mm))); }
-  .sa-search svg { width: calc(3 * var(--mm)); height: calc(3 * var(--mm)); flex: none; }
+  .sa-searchbtn {
+    flex: none; width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
+    border: 0; border-radius: calc(2 * var(--mm)); background: #ebecf0; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    box-shadow: 0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
+      0 calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
+  }
+  .sa-searchbtn svg { width: 100%; height: 100%; }
+  .sa-searchbtn:active {
+    box-shadow: inset 0 calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(80,86,100,.45),
+      inset 0 calc(-.3 * var(--mm)) calc(.6 * var(--mm)) rgba(255,255,255,.9);
+  }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-    font-size: calc(2.7 * var(--mm)); color: #2b2f36;
+    font-size: calc(3.6 * var(--mm)); color: #2b2f36;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   .sa-search input::placeholder { color: #a3a8b2; }
@@ -472,29 +483,24 @@
   .jam-screen {
     position: absolute; inset: 0; z-index: 3;
     display: flex; flex-direction: column;
-    padding: calc(7 * var(--mm)) calc(6.9 * var(--mm)) calc(7.4 * var(--mm));
-    background:
-      linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      #ebecf0;
-    background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
-    /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
-    background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
+    padding: calc(4.8 * var(--mm)) calc(4.1 * var(--mm)) calc(4.4 * var(--mm));
+    background: #ebecf0;
     transform: translateY(103%);
     transition: transform .34s cubic-bezier(.2, .9, .25, 1);
     pointer-events: none; visibility: hidden;
   }
   .jam-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
   .jam-back {
-    width: calc(17 * var(--mm)); height: calc(17 * var(--mm)); border-radius: 50%; border: 0; background: #f2f3f7;
+    width: calc(7.3 * var(--mm)); height: calc(7.3 * var(--mm)); border-radius: 50%; border: 0; background: #f2f3f7;
     display: grid; place-items: center; cursor: pointer; padding: 0;
-    box-shadow: 6px 7px 14px rgba(120,124,135,.5), -2px -3px 8px rgba(255,255,255,.9);
+    box-shadow: 0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
+      0 calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
   }
   .jam-back:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
-  .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--mm)); padding-bottom: calc(7 * var(--mm)); }
-  .jam-face { width: calc(74 * var(--mm)); height: calc(74 * var(--mm)); }
-  .jam-time { font-size: calc(16.5 * var(--mm)); font-weight: 700; color: #2b2f36; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-  .jam-date { font-size: calc(4.7 * var(--mm)); color: #62666f; white-space: nowrap; }
+  .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--mm)); padding-bottom: calc(4 * var(--mm)); }
+  .jam-face { width: calc(47.25 * var(--mm)); height: calc(47.25 * var(--mm)); }
+  .jam-time { font-size: calc(7.3 * var(--mm)); font-weight: 700; color: #2b2f36; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .jam-date { font-size: calc(2.06 * var(--mm)); color: #7b7f88; white-space: nowrap; }
   .nav-line {
     position: absolute;
     left: 50%;
@@ -550,9 +556,9 @@
           <div class="sa-grid" id="saGrid"></div>
           <div class="sa-bottom">
             <div class="sa-search" role="search">
-              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g stroke="#ffffff" stroke-opacity=".85" transform="translate(0 1.1)"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g><g stroke="#2f3542"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g></svg>
               <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
             </div>
+            <button class="sa-searchbtn" id="saSearchBtn" type="button" aria-label="Cari aplikasi"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><g stroke="#ffffff" stroke-opacity=".85" transform="translate(0 1.1)"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g><g stroke="#2f3542"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g></svg></button>
             <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="knob"></span></button>
           </div>
         </section>
@@ -563,19 +569,20 @@
           <div class="jam-wrap">
             <svg class="jam-face" id="jamClock" viewBox="0 0 200 200" role="img" aria-label="Jam analog">
               <defs>
-                <radialGradient id="dialGrad" cx="50%" cy="42%" r="65%">
-                  <stop offset="0" stop-color="#f5f6f9"/><stop offset="1" stop-color="#e6e7ed"/>
+                <radialGradient id="dialGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#f5f6f9"/><stop offset="0.55" stop-color="#f5f6f9"/><stop offset="1" stop-color="#e6e7ed"/>
                 </radialGradient>
               </defs>
-              <circle cx="100" cy="100" r="92" fill="#f2f3f7" style="filter: drop-shadow(0 10px 14px rgba(139,143,153,.6)) drop-shadow(0 -8px 12px rgba(255,255,255,.85));"/>
-              <circle cx="100" cy="100" r="80" fill="url(#dialGrad)"/>
+              <circle cx="100" cy="100" r="88" fill="#f2f3f7" style="filter: drop-shadow(0 5px 8px rgba(139,143,153,.55)) drop-shadow(0 -4px 7px rgba(255,255,255,.85));"/>
+              <circle cx="100" cy="100" r="77.4" fill="url(#dialGrad)"/>
+              <path d="M30.6 74.7A73.9 73.9 0 0 1 169.4 74.7" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2" stroke-linecap="round"/>
               <g id="jamTicks"></g>
-              <circle cx="100" cy="40" r="2.6" fill="#b5765f"/>
-              <line id="jamHour" x1="100" y1="112" x2="100" y2="60" stroke="#2b2f36" stroke-width="7" stroke-linecap="round"/>
-              <line id="jamMinute" x1="100" y1="113" x2="100" y2="40" stroke="#2b2f36" stroke-width="4.6" stroke-linecap="round"/>
-              <line id="jamSecond" x1="100" y1="116" x2="100" y2="34" stroke="#b5765f" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="100" cy="100" r="5.4" fill="#2b2f36"/>
-              <circle cx="100" cy="100" r="2.4" fill="#b5765f"/>
+              <circle cx="100" cy="39.7" r="2.8" fill="#b5765f"/>
+              <line id="jamHour" x1="100" y1="106" x2="100" y2="63" stroke="#2b2f36" stroke-width="7.6" stroke-linecap="round"/>
+              <line id="jamMinute" x1="100" y1="109.2" x2="100" y2="42.8" stroke="#2b2f36" stroke-width="4.8" stroke-linecap="round"/>
+              <line id="jamSecond" x1="100" y1="115" x2="100" y2="36.6" stroke="#b5765f" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="100" cy="100" r="6" fill="#2b2f36"/>
+              <circle cx="100" cy="100" r="2.8" fill="#b5765f"/>
             </svg>
             <div class="jam-time" id="jamTime">00:00</div>
             <div class="jam-date" id="jamDate">—</div>
@@ -641,13 +648,17 @@
     var on = saToggle.getAttribute('aria-checked') === 'true';
     saToggle.setAttribute('aria-checked', String(!on));
   });
-  document.getElementById('saSearch').addEventListener('input', function () {
-    var q = this.value.trim().toLowerCase();
+  function applyAppFilter() {
+    var q = document.getElementById('saSearch').value.trim().toLowerCase();
     var icons = document.querySelectorAll('#saGrid .app-icon');
     for (var j = 0; j < icons.length; j++) {
       var name = (icons[j].getAttribute('data-name') || '');
       icons[j].style.display = (!q || name.indexOf(q) !== -1) ? '' : 'none';
     }
+  }
+  document.getElementById('saSearchBtn').addEventListener('click', applyAppFilter);
+  document.getElementById('saSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') applyAppFilter();
   });
   document.getElementById('jamAppIcon').addEventListener('click', function () { setJam(true); });
 
@@ -657,14 +668,14 @@
   for (var i = 0; i < 60; i++) {
     var major = i % 5 === 0;
     var ang = (i * 6 - 90) * Math.PI / 180;
-    var rO = 74, rI = major ? 65 : 70;
+    var rO = 70.4, rI = major ? 62.5 : 66.9;
     var t = document.createElementNS(NS, 'line');
     t.setAttribute('x1', (100 + Math.cos(ang) * rI).toFixed(2));
     t.setAttribute('y1', (100 + Math.sin(ang) * rI).toFixed(2));
     t.setAttribute('x2', (100 + Math.cos(ang) * rO).toFixed(2));
     t.setAttribute('y2', (100 + Math.sin(ang) * rO).toFixed(2));
     t.setAttribute('stroke', '#2b2f36');
-    t.setAttribute('stroke-width', major ? '3' : '1.4');
+    t.setAttribute('stroke-width', major ? '3.2' : '1.4');
     t.setAttribute('stroke-linecap', 'round');
     t.setAttribute('opacity', major ? '0.85' : '0.35');
     ticksG.appendChild(t);
