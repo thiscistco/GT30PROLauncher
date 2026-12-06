@@ -52,8 +52,8 @@ class ToggleView @JvmOverloads constructor(
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val h = MeasureSpec.getSize(heightMeasureSpec).takeIf { it > 0 } ?: dp(63f).toInt()
-        val w = MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: dp(108f).toInt()
+        val h = MeasureSpec.getSize(heightMeasureSpec).takeIf { it > 0 } ?: dp(47.25f).toInt()
+        val w = MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: dp(81f).toInt()
         setMeasuredDimension(w, h)
     }
 

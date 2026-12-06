@@ -3,7 +3,7 @@
      glyph siluet flat abu #8B8F98 (sampel glyph home/heart kit), knockout
      sewarna tile; monochrome penuh. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="63dp" android:height="63dp"
+    android:width="47.25dp" android:height="47.25dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
