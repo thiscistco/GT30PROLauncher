@@ -406,10 +406,10 @@
     display: flex; align-items: center; gap: 0;
     padding: 0;
     border-radius: calc(3.75 * var(--mm));
-    background: #ecedf0;
+    background: #ebecf0; /* isi menyatu bodi; alur hanya dari inner shadow vertikal (referensi) */
     box-shadow:
-      inset calc(1.05 * var(--mm)) calc(1.05 * var(--mm)) calc(1.6 * var(--mm)) rgba(150,158,175,.55),
-      inset calc(-1.05 * var(--mm)) calc(-1.05 * var(--mm)) calc(1.6 * var(--mm)) rgba(255,255,255,.95);
+      inset 0 calc(.95 * var(--mm)) calc(1.5 * var(--mm)) rgba(150,158,178,.58),
+      inset 0 calc(-.95 * var(--mm)) calc(1.5 * var(--mm)) rgba(255,255,255,.95);
   }
   /* Toggle ala kit: frame raised + channel cekung (seperti searchbar);
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
@@ -565,7 +565,7 @@
           <div class="sa-bottom">
             <div class="sa-search" role="search">
               <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
-              <button class="sa-inbtn" id="saSearchBtn" type="button" aria-label="Cari aplikasi"><svg viewBox="0 0 24 24" fill="none" stroke="#6d727c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg></button>
+              <button class="sa-inbtn" id="saSearchBtn" type="button" aria-label="Cari aplikasi"><svg viewBox="0 0 24 24" fill="none" stroke="#c4cbd9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg></button>
             </div>
             <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="knob"></span></button>
           </div>
