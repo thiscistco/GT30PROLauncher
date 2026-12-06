@@ -1,28 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ikon Jam: gaya kit neumorphic — tile raised #F7F8FB + glyph siluet
-     solid abu #8E929D (diukur dari glyph home kit referensi); detail
-     telapak tangan/tick di-knockout warna tile. Detik copper sebagai
-     aksen tunggal. -->
+<!-- Ikon Jam: gaya icon-button kit — tile raised #EBECF0 sewarna latar,
+     glyph siluet flat abu #8B8F98 (sampel glyph home/heart kit), knockout
+     sewarna tile; monochrome penuh. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="63dp" android:height="63dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#8E929D" android:strokeColor="#00000000" />
-    <!-- glyph cekung: busur dalam = warna turunan glyph (opaque), bukan overlay hitam/putih;
-         busur luar di atas tile = catch-light bibir bawah + contact-shadow bibir atas -->
-    <path android:pathData="M7.06,17.9 A17.35,17.35 0 0 1 40.94,17.9"
-        android:fillColor="#00000000" android:strokeColor="#5C5F66"
-        android:strokeWidth="2.4" android:strokeLineCap="butt" />
-    <path android:pathData="M7.06,30.1 A17.35,17.35 0 0 0 40.94,30.1"
-        android:fillColor="#00000000" android:strokeColor="#B9BBC2"
-        android:strokeWidth="2.6" android:strokeLineCap="butt" />
-    <path android:pathData="M5.07,30.89 A20.15,20.15 0 0 0 42.93,30.89"
-        android:fillColor="#00000000" android:strokeColor="#FFFFFF"
-        android:strokeAlpha="0.8" android:strokeWidth="1.4" android:strokeLineCap="butt" />
-    <path android:pathData="M5.07,17.11 A20.15,20.15 0 0 1 42.93,17.11"
-        android:fillColor="#00000000" android:strokeColor="#141821"
-        android:strokeAlpha="0.14" android:strokeWidth="1.4" android:strokeLineCap="butt" />
+        android:fillColor="#8B8F98" android:strokeColor="#00000000" />
+    <!-- gaya icon-button kit: siluet flat monochrome, tanpa busur -->
     <path android:pathData="M24,10.3 v4.2 M24,33.5 v4.2 M10.3,24 h4.2 M33.5,24 h4.2"
         android:strokeColor="#EBECF0" android:strokeWidth="2.5"
         android:fillColor="#00000000" android:strokeLineCap="round" />
@@ -32,10 +18,7 @@
     <path android:pathData="M24,24 L33.2,15.7"
         android:strokeColor="#EBECF0" android:strokeWidth="2.3"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <path android:pathData="M20.7,27.3 L30.3,17.7"
-        android:strokeColor="#B5765F" android:strokeWidth="1.5"
-        android:fillColor="#00000000" android:strokeLineCap="round" />
     <path android:pathData="M24,22.3 a1.7,1.7 0 1,1 -0.01,0"
-        android:fillColor="#B5765F" android:strokeColor="#00000000" />
+        android:fillColor="#EBECF0" android:strokeColor="#00000000" />
     </group>
 </vector>

@@ -396,8 +396,9 @@
     visibility: hidden;
   }
   .super-app.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .sa-bottom { margin-top: auto; display: flex; align-items: center; gap: calc(3 * var(--mm)); }
   .sa-search {
-    margin-top: auto;
+    flex: 1 1 auto; min-width: 0;
     height: calc(10 * var(--mm));
     display: flex; align-items: center; gap: calc(2.4 * var(--mm));
     padding: 0 calc(4 * var(--mm));
@@ -407,6 +408,34 @@
       inset calc(1.8 * var(--mm)) calc(1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(158,168,184,.65),
       inset calc(-1.8 * var(--mm)) calc(-1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(255,255,255,.95);
   }
+  /* Toggle OFF ala kit: track raised sewarna latar, knob putih di kiri; ON: track biru periwinkle */
+  .sa-toggle {
+    flex: none; position: relative; cursor: pointer;
+    width: calc(17 * var(--mm)); height: calc(10 * var(--mm));
+    border: 0; border-radius: 999px; padding: 0;
+    background: #ebecf0;
+    box-shadow:
+      calc(4 * var(--mm)) calc(5 * var(--mm)) calc(10 * var(--mm)) rgba(158,168,184,.55),
+      calc(-4 * var(--mm)) calc(-5 * var(--mm)) calc(10 * var(--mm)) rgba(255,255,255,.95),
+      inset 0 0 0 calc(.45 * var(--mm)) rgba(255,255,255,.7);
+    transition: background .18s ease, box-shadow .18s ease;
+  }
+  .sa-toggle .knob {
+    position: absolute; top: calc(1 * var(--mm)); left: calc(1 * var(--mm));
+    width: calc(8 * var(--mm)); height: calc(8 * var(--mm)); border-radius: 50%;
+    background: #f8f9fb;
+    box-shadow: calc(2 * var(--mm)) calc(3 * var(--mm)) calc(5 * var(--mm)) rgba(158,168,184,.7),
+      calc(-1 * var(--mm)) calc(-2 * var(--mm)) calc(3 * var(--mm)) rgba(255,255,255,.9);
+    transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .sa-toggle[aria-checked="true"] {
+    background: #93b9f8;
+    box-shadow:
+      inset calc(2 * var(--mm)) calc(2.6 * var(--mm)) calc(6 * var(--mm)) rgba(46,66,120,.45),
+      inset calc(-2 * var(--mm)) calc(-2.6 * var(--mm)) calc(6 * var(--mm)) rgba(255,255,255,.4),
+      0 1px 0 rgba(255,255,255,.6);
+  }
+  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(7 * var(--mm))); }
   .sa-search svg { width: calc(4 * var(--mm)); height: calc(4 * var(--mm)); flex: none; }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
@@ -518,9 +547,12 @@
         <div class="nav-line" aria-hidden="true"></div>
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
           <div class="sa-grid" id="saGrid"></div>
-          <div class="sa-search" role="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g stroke="#ffffff" stroke-opacity=".85" transform="translate(0 1.1)"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g><g stroke="#2f3542"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g></svg>
-            <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
+          <div class="sa-bottom">
+            <div class="sa-search" role="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g stroke="#ffffff" stroke-opacity=".85" transform="translate(0 1.1)"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g><g stroke="#2f3542"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></g></svg>
+              <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
+            </div>
+            <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="knob"></span></button>
           </div>
         </section>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
@@ -590,23 +622,24 @@
   document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
 
   /* Ikon Jam: gaya kit neumorphic — tile raised #F7F8FB + siluet glyph solid abu #8E929D, knockout tile, detik copper */
+  /* Ikon Jam: gaya icon-button kit — siluet flat monochrome (tanpa busur cekung); knockout sewarna tile */
   var JAM_ICON = '<svg viewBox="0 0 48 48" width="36" height="36" fill="none" aria-hidden="true">'
     + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
-    + '<circle cx="24" cy="24" r="19" fill="#8E929D"/>'
-    + '<path d="M7.06 17.9 A17.35 17.35 0 0 1 40.94 17.9" stroke="#5C5F66" stroke-width="2.4" stroke-linecap="butt"/>'
-    + '<path d="M7.06 30.1 A17.35 17.35 0 0 0 40.94 30.1" stroke="#B9BBC2" stroke-width="2.6" stroke-linecap="butt"/>'
-    + '<path d="M5.07 30.89 A20.15 20.15 0 0 0 42.93 30.89" stroke="rgba(255,255,255,0.8)" stroke-width="1.4" stroke-linecap="butt"/>'
-    + '<path d="M5.07 17.11 A20.15 20.15 0 0 1 42.93 17.11" stroke="rgba(20,24,33,0.14)" stroke-width="1.4" stroke-linecap="butt"/>'
+    + '<circle cx="24" cy="24" r="19" fill="#8B8F98"/>'
     + '<path d="M24 10.3v4.2M24 33.5v4.2M10.3 24h4.2M33.5 24h4.2" stroke="#EBECF0" stroke-width="2.5" stroke-linecap="round"/>'
     + '<path d="M24 24 L16.8 19.9" stroke="#EBECF0" stroke-width="3" stroke-linecap="round"/>'
     + '<path d="M24 24 L33.2 15.7" stroke="#EBECF0" stroke-width="2.3" stroke-linecap="round"/>'
-    + '<path d="M20.7 27.3 L30.3 17.7" stroke="#B5765F" stroke-width="1.5" stroke-linecap="round"/>'
-    + '<circle cx="24" cy="24" r="1.7" fill="#B5765F"/>'
+    + '<circle cx="24" cy="24" r="1.7" fill="#EBECF0"/>'
     + '</g>'
     + '</svg>';
   document.getElementById('saGrid').innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'
     + JAM_ICON + '</span></button>';
+  var saToggle = document.getElementById('saToggle');
+  saToggle.addEventListener('click', function () {
+    var on = saToggle.getAttribute('aria-checked') === 'true';
+    saToggle.setAttribute('aria-checked', String(!on));
+  });
   document.getElementById('saSearch').addEventListener('input', function () {
     var q = this.value.trim().toLowerCase();
     var icons = document.querySelectorAll('#saGrid .app-icon');
