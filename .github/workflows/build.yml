@@ -104,16 +104,30 @@ jobs:
 
       # Release GitHub bersifat permanen (selama repo ada): APK selalu
       # tersedia di https://github.com/thiscistco/GT30PROLauncher/releases/tag/latest
+      - name: Siapkan nama file APK dengan versi (agar tidak tertukar APK lama di Downloads)
+        run: |
+          VN=${{ steps.rel.outputs.versionName }}
+          VC=${{ steps.rel.outputs.versionCode }}
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk "dist/GT30PROLauncher-v${VN}-vc${VC}-release.apk"
+          cp app/build/outputs/apk/debug/*.apk "dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk"
+          cp app/build/outputs/apk/release/*.apk dist/app-release.apk
+          cp app/build/outputs/apk/debug/*.apk dist/app-debug.apk
+
       - name: Publish rolling "latest" prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          RS=$(sha256sum app/build/outputs/apk/release/*.apk | awk '{print $1}')
-          DS=$(sha256sum app/build/outputs/apk/debug/*.apk | awk '{print $1}')
+          VN=${{ steps.rel.outputs.versionName }}
+          VC=${{ steps.rel.outputs.versionCode }}
+          RS=$(sha256sum dist/GT30PROLauncher-v${VN}-vc${VC}-release.apk | awk '{print $1}')
+          DS=$(sha256sum dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk | awk '{print $1}')
           gh release delete latest --cleanup-tag -y || true
           gh release create latest \
             --prerelease \
-            --title "GT30 Pro Launcher — latest (v${{ steps.rel.outputs.versionName }}, versionCode ${{ steps.rel.outputs.versionCode }})" \
-            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani debug key — untuk perangkat sendiri. SHA-256 app-release.apk: $RS — SHA-256 app-debug.apk: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile app-release.apk SHA256)." \
-            app/build/outputs/apk/release/*.apk \
-            app/build/outputs/apk/debug/*.apk
+            --title "GT30 Pro Launcher — latest (v${VN}, versionCode ${VC})" \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani debug key — untuk perangkat sendiri. Nama file berisi versi: GT30PROLauncher-v${VN}-vc${VC}-release.apk (cek Settings > Apps > GT30 Pro Launcher > versionCode = ${VC}). SHA-256 release: $RS — SHA-256 debug: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile GT30PROLauncher-v${VN}-vc${VC}-release.apk SHA256)." \
+            dist/GT30PROLauncher-v${VN}-vc${VC}-release.apk \
+            dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk \
+            dist/app-release.apk \
+            dist/app-debug.apk
