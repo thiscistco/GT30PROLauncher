@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Homescreen: gradien silver seperti sisi frame GT 30 Pro
+     (atas terang #9A9BA2 chamfer -> #66676E -> bawah #3B3C43). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:startColor="#9A9BA2"
+        android:centerColor="#66676E"
+        android:endColor="#3B3C43"
+        android:angle="270" />
+</shape>

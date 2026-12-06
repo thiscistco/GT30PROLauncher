@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Bottom highlight (white edge peeking below) -->
+    <!-- Bottom highlight (tepi terang tipis di bawah) -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14dp" />
-            <solid android:color="#FFFFFF" />
+            <solid android:color="#6E6F77" />
         </shape>
     </item>
-    <!-- Top inner shadow (dark edge peeking above) -->
+    <!-- Top inner shadow (tepi gelap di atas) -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14dp" />
-            <solid android:color="#C9CCD3" />
+            <solid android:color="#17181D" />
         </shape>
     </item>
-    <!-- Channel fill, leaving 2dp of the dark/light layers visible top & bottom -->
+    <!-- Channel fill -->
     <item
         android:top="2dp" android:bottom="2dp">
         <shape android:shape="rectangle">
             <corners android:radius="12dp" />
-            <solid android:color="#E3E4EA" />
+            <solid android:color="#404147" />
         </shape>
     </item>
 </layer-list>

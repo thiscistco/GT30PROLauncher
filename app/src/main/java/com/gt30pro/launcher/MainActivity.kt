@@ -29,7 +29,7 @@ import kotlin.math.abs
 /**
  * GT30 Pro home screen + Super App.
  *
- * Homescreen is a solid #ebecf0 canvas. Swipe up opens the
+ * Homescreen adalah gradien silver (sisi frame GT 30 Pro). Swipe up membuka
  * Super App — built-in launcher apps shown as app icons. The first built-in
  * app is Jam: a full-screen neumorphic analog clock with digital time + date.
  * Swipe down / Back closes the Jam screen, then the Super App.

@@ -150,11 +150,11 @@
     bottom: calc(3.65617 * var(--mm));
     border-radius: calc(8.4 * var(--mm));
     overflow: hidden;
-    /* Homescreen terang #ebecf0 seperti di APK 1.0, grid 5 mm di atasnya. */
+    /* Homescreen: gradien silver seperti sisi frame GT 30 Pro; grid 5 mm (khusus preview) di atasnya. */
     background:
-      linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      #ebecf0;
+      linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(180deg, #9a9ba2 0%, #66676e 55%, #3b3c43 100%);
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
     background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
@@ -259,11 +259,11 @@
   .grid-bar button svg { width: 20px; height: 20px; }
 
   /* Grid 5 mm bisa disembunyikan lewat panel samping (khusus preview). */
-  html.grid-hidden .screen { background-image: none; }
+  html.grid-hidden .screen { background: linear-gradient(180deg, #9a9ba2 0%, #66676e 55%, #3b3c43 100%); }
   html.grid-hidden .super-app,
   html.grid-hidden .jam-screen {
     /* shorthand agar background-size 5 mm tidak ikut terpotong sehingga gradient dasar tidak berulang */
-    background: linear-gradient(180deg, #f3f4f8 0%, #e9eaef 100%);
+    background: linear-gradient(180deg, #9a9ba2 0%, #66676e 55%, #3b3c43 100%);
   }
 
   /* ---- Penggaris --------------------------------------------------- */
@@ -384,9 +384,9 @@
        Sisi bawah searchbar tetap di y=1. */
     padding: calc(10.7 * var(--mm)) calc(3.23486 * var(--mm)) calc(6.34383 * var(--mm)) calc(2.43486 * var(--mm));
     background:
-      linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      linear-gradient(180deg, #f3f4f8 0%, #e9eaef 100%);
+      linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(180deg, #9a9ba2 0%, #66676e 55%, #3b3c43 100%);
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
     background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
@@ -402,18 +402,19 @@
     display: flex; align-items: center; gap: calc(2.4 * var(--mm));
     padding: 0 calc(4 * var(--mm));
     border-radius: calc(2.2 * var(--mm));
-    background: #e2e3e9;
+    background: #404147;
     box-shadow:
-      inset calc(1.8 * var(--mm)) calc(1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(158,168,184,.65),
-      inset calc(-1.8 * var(--mm)) calc(-1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(255,255,255,.95);
+      inset calc(1.8 * var(--mm)) calc(1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(0,0,0,.55),
+      inset calc(-1.8 * var(--mm)) calc(-1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(255,255,255,.09),
+      0 1px 0 rgba(255,255,255,.08);
   }
   .sa-search svg { width: calc(4 * var(--mm)); height: calc(4 * var(--mm)); flex: none; }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-    font-size: calc(3.6 * var(--mm)); color: #2b2f36;
+    font-size: calc(3.6 * var(--mm)); color: #ececf0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .sa-search input::placeholder { color: #a3a8b2; }
+  .sa-search input::placeholder { color: #9fa0a9; }
   .sa-grid { display: flex; flex-wrap: wrap; gap: calc(6 * var(--mm)) calc(2.5 * var(--mm)); }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
@@ -444,9 +445,9 @@
     display: flex; flex-direction: column;
     padding: calc(7 * var(--mm)) calc(6.9 * var(--mm)) calc(7.4 * var(--mm));
     background:
-      linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      linear-gradient(180deg, #f3f4f8 0%, #e9eaef 100%);
+      linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+      linear-gradient(180deg, #9a9ba2 0%, #66676e 55%, #3b3c43 100%);
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
     background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
@@ -458,13 +459,13 @@
   .jam-back {
     width: calc(17 * var(--mm)); height: calc(17 * var(--mm)); border-radius: 50%; border: 0; background: #f2f3f7;
     display: grid; place-items: center; cursor: pointer; padding: 0;
-    box-shadow: 7px 8px 14px rgba(158,168,184,.55), -7px -8px 14px rgba(255,255,255,.95);
+    box-shadow: 6px 7px 14px rgba(0,0,0,.45), -2px -3px 8px rgba(255,255,255,.18);
   }
-  .jam-back:active { box-shadow: inset 5px 6px 12px rgba(158,168,184,.6), inset -5px -6px 12px rgba(255,255,255,.95); }
+  .jam-back:active { box-shadow: inset 5px 6px 12px rgba(80,82,92,.6), inset -5px -6px 12px rgba(255,255,255,.95); }
   .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--mm)); padding-bottom: calc(7 * var(--mm)); }
   .jam-face { width: calc(74 * var(--mm)); height: calc(74 * var(--mm)); }
-  .jam-time { font-size: calc(16.5 * var(--mm)); font-weight: 700; color: #2b2f36; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-  .jam-date { font-size: calc(4.7 * var(--mm)); color: #7b7f88; white-space: nowrap; }
+  .jam-time { font-size: calc(16.5 * var(--mm)); font-weight: 700; color: #ececf0; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .jam-date { font-size: calc(4.7 * var(--mm)); color: #a8a9af; white-space: nowrap; }
   .nav-line {
     position: absolute;
     left: 50%;
@@ -473,7 +474,7 @@
     width: calc(19 * var(--mm));
     height: calc(1.05 * var(--mm));
     border-radius: 999px;
-    background: rgba(70, 74, 84, 0.52);
+    background: rgba(235, 236, 240, 0.38);
     z-index: 5;
     pointer-events: none;
   }
@@ -519,7 +520,7 @@
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
           <div class="sa-grid" id="saGrid"></div>
           <div class="sa-search" role="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#2f3542" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#a9aab1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg>
             <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
           </div>
         </section>
@@ -534,7 +535,7 @@
                   <stop offset="0" stop-color="#f5f6f9"/><stop offset="1" stop-color="#e6e7ed"/>
                 </radialGradient>
               </defs>
-              <circle cx="100" cy="100" r="92" fill="#f2f3f7" style="filter: drop-shadow(0 10px 14px rgba(154,163,177,.55)) drop-shadow(0 -8px 12px rgba(255,255,255,.9));"/>
+              <circle cx="100" cy="100" r="92" fill="#f2f3f7" style="filter: drop-shadow(0 10px 16px rgba(0,0,0,.5));"/>
               <circle cx="100" cy="100" r="80" fill="url(#dialGrad)"/>
               <g id="jamTicks"></g>
               <circle cx="100" cy="40" r="2.6" fill="#b5765f"/>
