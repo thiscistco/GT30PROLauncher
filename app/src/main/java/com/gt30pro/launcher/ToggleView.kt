@@ -2,6 +2,7 @@ package com.gt30pro.launcher
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -41,6 +42,7 @@ class ToggleView @JvmOverloads constructor(
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
 
     init {
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
         contentDescription = "Alihkan mode"
         isClickable = true
         isFocusable = true
@@ -49,7 +51,17 @@ class ToggleView @JvmOverloads constructor(
         stateListAnimator = null
     }
 
+    private var blurred = false
+
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
+
+    private fun ensureBlur() {
+        if (blurred) return
+        blurred = true
+        val r = dp(2.3f)
+        pShadow.maskFilter = BlurMaskFilter(r, BlurMaskFilter.Blur.NORMAL)
+        pHi.maskFilter = BlurMaskFilter(r, BlurMaskFilter.Blur.NORMAL)
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val h = MeasureSpec.getSize(heightMeasureSpec).takeIf { it > 0 } ?: dp(47.25f).toInt()
@@ -58,12 +70,13 @@ class ToggleView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        ensureBlur()
         val w = width.toFloat()
         val h = height.toFloat()
         val r = h / 2f
         // ---- frame raised ----
-        canvas.drawRoundRect(RectF(0f, dp(1.5f), w, h + dp(1.5f)), r, r, pShadow)
-        canvas.drawRoundRect(RectF(0f, -dp(1.5f), w, h - dp(1.5f)), r, r, pHi)
+        canvas.drawRoundRect(RectF(0f, dp(1.4f), w, h - dp(0.1f) + dp(1.4f)), r, r, pShadow)
+        canvas.drawRoundRect(RectF(0f, -dp(1.4f), w, h + dp(0.1f) - dp(1.4f)), r, r, pHi)
         canvas.drawRoundRect(RectF(0f, 0f, w, h), r, r, pFrame)
         // ---- channel cekung ----
         val cIn = dp(8.5f)

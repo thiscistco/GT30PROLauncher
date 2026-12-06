@@ -1,14 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Searchbar: channel cekung ala kit — gradien vertikal 3 tahap
-     (atas #D8D9E0 → tengah #E7E8EC → bawah #F0F1F4) + elevasi pada
-     EditText untuk bayangan luar. Disinkronkan dengan pratinjau. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <corners android:radius="11dp" />
-    <gradient
-        android:angle="270"
-        android:startColor="#D8D9E0"
-        android:centerColor="#E7E8EC"
-        android:centerY="0.45"
-        android:endColor="#F0F1F4" />
-</shape>
+<!-- Searchbar: channel cekung ala kit - gradien vertikal 3 tahap dengan
+     pita atas gelap (#C6C8D1) dan pita bawah highlight (#FDFDFE), sudut
+     berbeda per sisi. Tanpa elevation (pratinjaun tidak punya bayangan
+     luar di batang search). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="11dp" />
+            <gradient
+                android:angle="270"
+                android:startColor="#D8D9E0"
+                android:centerColor="#E7E8EC"
+                android:centerY="0.45"
+                android:endColor="#F0F1F4" />
+        </shape>
+    </item>
+    <item android:top="0dp" android:bottom="44.75dp">
+        <shape android:shape="rectangle">
+            <corners
+                android:topLeftRadius="11dp"
+                android:topRightRadius="11dp"
+                android:bottomLeftRadius="0dp"
+                android:bottomRightRadius="0dp" />
+            <solid android:color="#C6C8D1" />
+        </shape>
+    </item>
+    <item android:top="44.75dp" android:bottom="0dp">
+        <shape android:shape="rectangle">
+            <corners
+                android:topLeftRadius="0dp"
+                android:topRightRadius="0dp"
+                android:bottomLeftRadius="11dp"
+                android:bottomRightRadius="11dp" />
+            <solid android:color="#FDFDFE" />
+        </shape>
+    </item>
+</layer-list>

@@ -61,7 +61,6 @@
                     android:layout_width="0dp"
                     android:layout_height="47.25dp"
                     android:layout_weight="1"
-                    android:elevation="3dp"
                     android:background="@drawable/bg_sa_search"
                     android:drawableStart="@drawable/ic_search"
                     android:drawablePadding="10dp"
