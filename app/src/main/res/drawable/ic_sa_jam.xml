@@ -4,14 +4,21 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="63dp" android:height="63dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <group android:scaleX="1.12" android:scaleY="1.12" android:pivotX="24" android:pivotY="24">
+    <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
     <!-- cekung: peek bawah terang & atas gelap di belakang wajah, lalu wajah menutupi tengah -->
     <path android:pathData="M24,6.6 a19,19 0 1,1 -0.01,0"
         android:fillColor="#FFFFFF" android:strokeColor="#00000000" />
     <path android:pathData="M24,3.3 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#000000" android:fillAlpha="0.30" android:strokeColor="#00000000" />
+        android:fillColor="#000000" android:fillAlpha="0.42" android:strokeColor="#00000000" />
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
         android:fillColor="#2E2E32" android:strokeColor="#00000000" />
+    <!-- bayangan sumur: busur dalam atas gelap & rim dalam bawah terang -->
+    <path android:pathData="M7.74,18.08 A17.3,17.3 0 0 1 40.26,18.08"
+        android:fillColor="#00000000" android:strokeColor="#000000"
+        android:strokeAlpha="0.38" android:strokeWidth="1.8" android:strokeLineCap="butt" />
+    <path android:pathData="M7.74,29.92 A17.3,17.3 0 0 0 40.26,29.92"
+        android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.16" android:strokeWidth="1.8" android:strokeLineCap="butt" />
     <path android:pathData="M24,24 L16.8,19.9"
         android:strokeColor="#F2F2F2" android:strokeWidth="4.6"
         android:fillColor="#00000000" android:strokeLineCap="round" />
