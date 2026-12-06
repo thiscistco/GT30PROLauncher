@@ -30,30 +30,6 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses || true
 
-      - name: Siapkan keystore release (bila secret tersedia)
-        env:
-          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE }}
-          SPASS: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          KPASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
-          KALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-        run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "Secrets keystore belum diset — release APK akan ditandatangani debug key (fallback, tidak untuk Play Store)."
-            exit 0
-          fi
-          echo "$KEYSTORE_B64" | tr -d '\r\n' | base64 -d > "$RUNNER_TEMP/release-keystore.p12"
-          if [ ! -s "$RUNNER_TEMP/release-keystore.p12" ]; then
-            echo "::error::RELEASE_KEYSTORE bukan base64 yang valid"
-            exit 1
-          fi
-          [ -n "$SPASS" ] || { echo "::error::RELEASE_STORE_PASSWORD belum diset"; exit 1; }
-          [ -n "$KPASS" ] || { echo "::error::RELEASE_KEY_PASSWORD belum diset"; exit 1; }
-          echo "GT30PRO_RELEASE_STORE_FILE=$RUNNER_TEMP/release-keystore.p12" >> "$GITHUB_ENV"
-          echo "GT30PRO_RELEASE_STORE_PASSWORD=$SPASS" >> "$GITHUB_ENV"
-          echo "GT30PRO_RELEASE_KEY_PASSWORD=$KPASS" >> "$GITHUB_ENV"
-          echo "GT30PRO_RELEASE_KEY_ALIAS=${KALIAS:-gt30prolauncher}" >> "$GITHUB_ENV"
-          echo "Keystore persisten AKTIF — APK release akan ditandatangani key yang konsisten."
-
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
@@ -124,6 +100,6 @@ jobs:
           gh release create latest \
             --prerelease \
             --title "GT30 Pro Launcher — latest (v${{ steps.rel.outputs.versionName }}, versionCode ${{ steps.rel.outputs.versionCode }})" \
-            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release memakai key persisten (secret RELEASE_KEYSTORE) bila diset, fallback debug. SHA-256 app-release.apk: $RS — SHA-256 app-debug.apk: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile app-release.apk SHA256)." \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani debug key — untuk perangkat sendiri. SHA-256 app-release.apk: $RS — SHA-256 app-debug.apk: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile app-release.apk SHA256)." \
             app/build/outputs/apk/release/*.apk \
             app/build/outputs/apk/debug/*.apk

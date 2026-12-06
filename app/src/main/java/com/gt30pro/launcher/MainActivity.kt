@@ -1,6 +1,7 @@
 package com.gt30pro.launcher
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +25,7 @@ import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.io.File
 import kotlin.math.abs
 
 /**
@@ -58,8 +60,15 @@ class MainActivity : Activity() {
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installCrashCapture()
+        val previousCrash = try {
+            File(filesDir, "crash.txt").takeIf { it.exists() && it.length() > 0 }?.readText()
+        } catch (_: Exception) {
+            null
+        }
         super.onCreate(savedInstanceState)
 
+        try {
         window.apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 setDecorFitsSystemWindows(false)
@@ -93,6 +102,71 @@ class MainActivity : Activity() {
         installSearchFilter()
         installSwipeGestures()
         uiHandler.post(clockTicker)
+        } catch (t: Throwable) {
+            try {
+                File(filesDir, "crash.txt").writeText(t.stackTraceToString())
+            } catch (_: Exception) {
+            }
+            showFatalError(t)
+            return
+        }
+        if (previousCrash != null) showPreviousCrashDialog(previousCrash)
+    }
+
+    /**
+     * Penangkap crash global: simpan stack trace ke file internal `crash.txt`
+     * lalu teruskan ke handler bawaan agar sistem tetap menampilkan "berhenti".
+     */
+    private fun installCrashCapture() {
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                val info = packageManager.getPackageInfo(packageName, 0)
+                File(filesDir, "crash.txt").writeText(
+                    "GT30 Pro Launcher v${info.versionName} (code ${info.longVersionCode})\n\n${error.stackTraceToString()}",
+                )
+            } catch (_: Exception) {
+            }
+            prev?.uncaughtException(thread, error)
+        }
+    }
+
+    /** Tampilkan crash yang tercatat sebelumnya (bila ada), lalu hapus catatannya. */
+    private fun showPreviousCrashDialog(text: String) {
+        try {
+            AlertDialog.Builder(this)
+                .setTitle("Crash terakhir tercatat")
+                .setMessage(text.take(4000))
+                .setPositiveButton("Salin & tutup") { _, _ ->
+                    try {
+                        val clip = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clip.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
+                    } catch (_: Exception) {
+                    }
+                }
+                .setOnDismissListener {
+                    try {
+                        File(filesDir, "crash.txt").delete()
+                    } catch (_: Exception) {
+                    }
+                }
+                .show()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Tampilkan kesalahan fatal di layar alih-alih menutup diam-diam. */
+    private fun showFatalError(t: Throwable) {
+        try {
+            AlertDialog.Builder(this)
+                .setTitle("Terjadi kesalahan")
+                .setMessage(t.stackTraceToString().take(4000))
+                .setPositiveButton("Tutup") { _, _ -> finish() }
+                .setOnCancelListener { finish() }
+                .show()
+        } catch (_: Exception) {
+            finish()
+        }
     }
 
     /** Sembunyikan status bar (layar penuh). Dipanggil lagi setiap window fokus. */
