@@ -21,9 +21,6 @@
     --body-4: #1f242b;
     --body-edge: rgba(255, 255, 255, 0.12);
 
-    --screen-1: #10151d;
-    --screen-2: #05070b;
-    --screen-3: #020308;
 
     --ruler: #d6b45c;
     --ruler-minor: #8f7a3f;
@@ -159,10 +156,11 @@
     bottom: calc(3.65617 * var(--mm));
     border-radius: calc(8.4 * var(--mm));
     overflow: hidden;
+    /* Homescreen terang #ebecf0 seperti di APK 1.0, grid 5 mm di atasnya. */
     background:
-      linear-gradient(rgba(214, 180, 92, 0.20) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(214, 180, 92, 0.20) 1px, transparent 1px),
-      radial-gradient(130% 90% at 30% 18%, var(--screen-1) 0%, var(--screen-2) 52%, var(--screen-3) 100%);
+      linear-gradient(rgba(35, 40, 50, 0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(35, 40, 50, 0.18) 1px, transparent 1px),
+      #ebecf0;
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     box-shadow:
       inset 0 0 0 calc(.3 * var(--mm)) rgba(0, 0, 0, 0.9),
