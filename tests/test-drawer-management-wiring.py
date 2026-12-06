@@ -27,7 +27,7 @@ assert "addItem('Folder tersembunyi','folder',samples.length,true)" in preview
 assert "matched.push(folder)" in preview, 'hidden folder stays the final item after filtered apps'
 assert 'entry.folder' in preview and 'drawer-preview-folder' in preview
 css=(r/'preview/super-app.css').read_text()
-assert '.drawer-preview-icon {color:var(--ink);}' in css  # every drawer icon shares the settings-icon ink
+assert '.drawer-preview-icon,.module-preview-icon {color:var(--ink);}' in css  # every drawer icon shares the settings-icon ink
 assert 'drawer-hidden-folder' not in preview and 'drawer-hidden-folder' not in (r/'preview/super-app.css').read_text()
 assert (r/'app/src/main/res/drawable/ic_hidden_folder.xml').exists()
 print('Drawer actions, final folder app icon, system-confirmed uninstall, private bounded image import, backup, frameless dialog/grid and accessible paging wired')

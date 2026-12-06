@@ -2203,6 +2203,8 @@
       setTimeout(tick, 1000 - (Date.now() % 1000) + 10);
     }
     tick();
+    // Shell iframe fixture API (preview/drawer-preview.js): cross-page navigation hooks.
+    window.gt30ShellNav = { openDrawer: openDrawer, openSharedSettings: openSharedSettings };
   })();
 </script>
 <script>

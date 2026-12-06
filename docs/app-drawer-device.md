@@ -11,6 +11,22 @@ dan tombol tutup ikon tanpa label di kanan atas sejajar nama aplikasi. Tombol
 iniberbayang cembung dengan cahaya kiri atas dan tetap mempunyai deskripsi
 aksesibel.
 
+Pencarian lintas halaman berlaku di kedua halaman (Super App dan App Drawer),
+ke dua arah. Saat bidang pencarian berisi teks, sebuah dropdown daftar sugesti
+tampil tepat di bawah bidang: baris pertama modul Super App yang cocok (ketuk
+membuka modul), lalu Setelan bila cocok (ketuk membuka setelan bersama), lalu
+aplikasi yang cocok (ketuk meluncurkan aplikasi). Maksimal enam baris;
+aplikasi yang labelnya sama dengan modul atau Setelan dilewati agar tidak
+dobel. Grid Super App tetap menampilkan modul dan grid App Drawer tetap
+menyaring aplikasi; dropdown tidak menggantikannya. Di Android, sugesti
+digambar native di atas shell bersama (WebView tetap tanpa JavaScript). Di
+preview browser, fixture contoh menggambar dropdown setara; aplikasi contoh
+tidak dapat diluncurkan, sehingga dari halaman Super App ketukan berpindah ke
+App Drawer dengan kueri terbawa, dan dari halaman App Drawer item cocok
+disorot di grid — hanya untuk mode preview. Daftar modul yang digunakan
+bersama didefinisikan sekali di SuperModules.java; preview browser memelihara
+daftar contoh yang setara dan harus diperbarui bila modul berubah.
+
 Daftar dimuat di background, diperbarui saat drawer dibuka atau kembali ke
 foreground dan saat aplikasi ditambah, dihapus, diganti, atau berubah. Pencarian
 menyaring nama; ketuk ikon untuk membuka. Tekan lama untuk mengganti ikon dari

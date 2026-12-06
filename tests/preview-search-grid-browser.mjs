@@ -23,8 +23,7 @@ try {
   const p=await browser.newPage();await p.setViewport({width,height});await p.goto(base+'super-app.html#light-'+mode+'-idle',{waitUntil:'load'});await p.addStyleTag({url:base+'super-app-android.css'});
   const g=await p.evaluate(()=>{let r=document.querySelector('.search-field').getBoundingClientRect();return {top:r.top,bottom:r.bottom};});
   near(g.top,9.3*width/70.66972);assert(g.top>=0 && g.bottom<=height);
-  if(mode==='super'){await p.type('#superSearchInput','tes');assert.equal(await p.$eval('#superSearchInput',e=>e.value),'tes');}
-  else assert.equal(await p.$eval('#superSearchInput',e=>getComputedStyle(e).visibility),'hidden','Android drawer uses the native search input');
+  assert.equal(await p.$eval('#superSearchInput',e=>getComputedStyle(e).visibility),'hidden','Android uses the native search input on both pages');
   await p.close();
  }
  console.log('Preview search top reflects camera center across screen top; Android content-top estimate is visible and usable');

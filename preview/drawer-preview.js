@@ -10,6 +10,17 @@
     ['Aplikasi Contoh Panjang','grid'],['Buku','book'],['Dompet','wallet'],['Kalkulator','calc'],
     ...Array.from({length:30},(_,i)=>['Contoh '+String(i+1).padStart(2,'0'),'grid'])
   ].sort((a,b)=>a[0].localeCompare(b[0],'id'));
+  // Super App modules (browser fixture). Mirrors the built-in Android modules
+  // (ModuleGridSurface / SuperModules) so search can find and open them here.
+  const modules=[
+    {id:'clock',label:'Jam Dunia',target:'openClockModule',shape:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 3"/>'},
+    {id:'calendar',label:'Kalender',target:'openCalendarModule',shape:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>'},
+    {id:'weather',label:'Cuaca',target:'superWeather',shape:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>'},
+    {id:'timetable',label:'Jadwal Mengajar',target:'openTimetableModule',shape:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'},
+    {id:'notes',label:'Catatan',target:'openNotesModule',shape:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'},
+    {id:'farm',label:'Game',target:'openFarmModule',shape:'<rect x="2.5" y="8.5" width="19" height="8" rx="4"/><path d="M8.5 12.5h4M10.5 10.5v4"/><circle cx="15.3" cy="11.3" r=".6"/><circle cx="17.4" cy="13.7" r=".6"/>'}
+  ];
+  const sampleShape={};for(const [name,shape] of samples)sampleShape[name]=shape;
   // Generic illustrations, deliberately not logos or actual installed apps.
   const shapes={
     calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>',
@@ -115,6 +126,41 @@
     samples.forEach(([name,shape],index)=>addItem(name,shape,index,false));
     addItem('Folder tersembunyi','folder',samples.length,true);
     main.insertBefore(area,main.querySelector('.shared-dock'));
+
+    // Super App module fixture: icon-only plates, like the Android native grid.
+    const modulesArea=doc.createElement('section');modulesArea.className='super-modules-area';modulesArea.setAttribute('aria-label','Modul Super App');
+    const modulesViewport=doc.createElement('div');modulesViewport.className='module-preview-list';modulesArea.appendChild(modulesViewport);
+    const modulesGrid=doc.createElement('div');modulesGrid.className='module-preview-grid';modulesGrid.setAttribute('role','list');modulesViewport.appendChild(modulesGrid);
+    const hostDocument=()=>{try{return doc.defaultView.parent && doc.defaultView.parent.document;}catch(_){return null;}};
+    const openHostTarget=id=>{const host=hostDocument();const target=host&&host.getElementById(id);if(target&&typeof target.click==='function')target.click();};
+    function svgIcon(shape,className){const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add(className||'drawer-preview-icon');svg.innerHTML=shape;return svg;}
+    for(const mod of modules){
+      const item=doc.createElement('div');item.className='module-preview-item';item.setAttribute('role','listitem');item.setAttribute('tabindex','0');item.setAttribute('aria-label',mod.label);item.title=mod.label;
+      const plate=doc.createElement('span');plate.className='module-preview-plate';plate.appendChild(svgIcon(mod.shape,'module-preview-icon'));item.appendChild(plate);
+      const activate=()=>openHostTarget(mod.target);
+      item.addEventListener('click',activate);
+      item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});
+      modulesGrid.appendChild(item);
+    }
+    main.insertBefore(modulesArea,main.querySelector('.shared-dock'));
+    function fitModules(){
+      try{
+        const vs=doc.defaultView.getComputedStyle(modulesViewport);
+        const cw=modulesViewport.clientWidth-parseFloat(vs.paddingLeft)-parseFloat(vs.paddingRight);
+        if(cw<=0)return;
+        const style=doc.defaultView.getComputedStyle(modulesGrid);
+        const first=modulesGrid.children[0];if(!first)return;
+        const plate=first.querySelector('.module-preview-plate');if(!plate)return;
+        const plateHeight=plate.offsetHeight,plateWidth=plate.offsetWidth;if(plateHeight<=0||plateWidth<=0)return;
+        const itemStyle=doc.defaultView.getComputedStyle(first);
+        const paddingTop=parseFloat(itemStyle.paddingTop)||0,paddingBottom=parseFloat(itemStyle.paddingBottom)||0;
+        const columnGap=parseFloat(style.columnGap)||0,columnWidth=parseFloat(style.gridTemplateColumns.split(' ').filter(Boolean)[0])||0;
+        const limits=dims();
+        const horizontalPlateGap=limits.columns>1?Math.max(0,columnWidth-plateWidth+columnGap):columnGap+paddingTop+paddingBottom;
+        const gap=limits.columns>1?Math.max(0,horizontalPlateGap-paddingTop-paddingBottom):columnGap;
+        if(Math.abs((parseFloat(style.rowGap)||0)-gap)>.01)modulesGrid.style.rowGap=gap+'px';
+      }catch(_){}
+    }
     function render(){
       const total=Math.max(1,Math.ceil(matched.length/capacity));page=Math.max(0,Math.min(page,total-1));
       for(const entry of entries)entry.item.hidden=true;
@@ -128,6 +174,7 @@
       return {columns,rows};
     }
     function layout(){
+      fitModules();
       const viewportStyle=doc.defaultView.getComputedStyle(viewport);
       const contentWidth=viewport.clientWidth-parseFloat(viewportStyle.paddingLeft)-parseFloat(viewportStyle.paddingRight);
       const contentHeight=viewport.clientHeight-parseFloat(viewportStyle.paddingTop)-parseFloat(viewportStyle.paddingBottom);
@@ -170,6 +217,51 @@
       try{if(doc.defaultView.parent!==doc.defaultView && doc.defaultView.parent.openSuperFromDrawer){doc.defaultView.parent.openSuperFromDrawer();return true;}}catch(ignored){}
       return false;
     }
+    // Cross-page suggestion dropdown for the shared search field (both pages).
+    const suggestions=doc.getElementById('superSuggestions');
+    const isDrawerMode=()=>/drawer/.test(doc.location.hash||'');
+    function pickApp(entry,keepQuery){
+      if(isDrawerMode()){
+        entry.item.classList.add('drawer-preview-picked');
+        entry.item.scrollIntoView({block:'nearest',behavior:'smooth'});
+        doc.defaultView.setTimeout(()=>entry.item.classList.remove('drawer-preview-picked'),1600);
+        return;
+      }
+      // The browser fixture cannot launch an example app; jump to the App
+      // Drawer with the query applied so the match stays visible.
+      const parentWindow=doc.defaultView.parent;
+      try{const nav=parentWindow && parentWindow.gt30ShellNav;if(nav && typeof nav.openDrawer==='function'){nav.openDrawer(true);return;}}catch(_){}
+    }
+    function renderSuggestions(){
+      if(!suggestions)return;
+      const query=search.value.trim().toLocaleLowerCase('id');
+      suggestions.replaceChildren();
+      if(!query){suggestions.hidden=true;return;}
+      const rows=[];
+      const usedLabels=new Set();
+      for(const mod of modules){if(mod.label.toLocaleLowerCase('id').includes(query)){rows.push({label:mod.label,shape:mod.shape,keepQuery:false,action:()=>openHostTarget(mod.target)});usedLabels.add(mod.label.toLocaleLowerCase('id'));}}
+      if('setelan'.includes(query)){rows.push({label:'Setelan',shape:shapes.gear,keepQuery:false,action:()=>{const parentWindow=doc.defaultView.parent;try{const nav=parentWindow&&parentWindow.gt30ShellNav;if(nav&&typeof nav.openSharedSettings==='function'){nav.openSharedSettings();return;}}catch(_){}const gear=doc.getElementById('openSettings');if(gear)gear.click();}});usedLabels.add('setelan');}
+      for(const entry of entries){if(entry.folder||entry.hidden)continue;const key=entry.name.toLocaleLowerCase('id');if(!key.includes(query))continue;if(usedLabels.has(key))continue;rows.push({label:entry.name,shape:shapes[sampleShape[entry.original]]||shapes.grid,keepQuery:true,action:()=>pickApp(entry,true)});}
+      const shown=rows.slice(0,6);
+      if(!shown.length){const note=doc.createElement('p');note.className='none';note.textContent='Tidak ada hasil.';suggestions.appendChild(note);}
+      else for(const row of shown){
+        const button=doc.createElement('button');button.type='button';button.setAttribute('aria-label',row.label);
+        const icon=svgIcon(row.shape,'suggestion-icon');button.appendChild(icon);
+        const text=doc.createElement('span');text.textContent=row.label;button.appendChild(text);
+        button.addEventListener('click',()=>{suggestions.hidden=true;if(!row.keepQuery){search.value='';search.dispatchEvent(new Event('input'));}row.action();});
+        suggestions.appendChild(button);
+      }
+      suggestions.hidden=false;
+    }
+    if(suggestions){
+      search.addEventListener('input',renderSuggestions);
+      search.addEventListener('keydown',e=>{
+        if(e.key!=='Escape')return;
+        if(search.value){e.stopPropagation();search.value='';search.dispatchEvent(new Event('input'));}
+        suggestions.hidden=true;
+      });
+    }
+
     grid.addEventListener('keydown',e=>{if(e.target!==grid)return;if(e.key==='ArrowLeft'){moveOrSuper(1);e.preventDefault();}else if(e.key==='ArrowRight'){moveOrSuper(-1);e.preventDefault();}});
     search.addEventListener('input',filter);
     new doc.defaultView.ResizeObserver(layout).observe(viewport);

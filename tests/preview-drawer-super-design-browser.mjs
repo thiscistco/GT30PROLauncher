@@ -18,7 +18,7 @@ try{
   const superState=await state();await page.evaluate(theme=>location.hash='#'+theme+'-drawer-idle',theme);const drawerState=await state();
   for(const key of ['bg','shadow','radius','font','fontSize','ink','placeholder'])assert.equal(drawerState[key],superState[key],key);
   for(const part of ['field','input','icon'])for(const key of ['left','top','width','height'])near(drawerState[part][key],superState[part][key],.02);
-  assert.equal(superState.visibility,'visible');assert.equal(drawerState.visibility,'hidden','only native drawer editor should be accessible');
+  assert.equal(superState.visibility,'hidden','native super editor overlays the shell field');assert.equal(drawerState.visibility,'hidden','native drawer editor overlays the shell field');
   const mm=96/25.4;
   const geom={left:5*mm,right:5*mm,newWidth:width-10*mm,height:15*mm*scale,top:0.13159809*width+(15*mm-15*mm*scale)/2,padding:(9+5.7*scale)*mm};
   near(drawerState.field.left,geom.left);near(width-(drawerState.field.left+drawerState.field.width),geom.right);near(drawerState.field.width,geom.newWidth);near(drawerState.field.height,geom.height);near(drawerState.field.top,geom.top,1.2);

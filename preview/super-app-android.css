@@ -16,3 +16,7 @@
    field and icon, while hiding the duplicate WebView input from display and
    accessibility; the native input remains the only editable control. */
 :is(#dark-drawer,#dark-drawer-idle,#light-drawer,#light-drawer-idle):target ~ .super-app-surface #superSearchInput { visibility:hidden; }
+/* Native super-page search overlays the same surface (SuperSearchSurface). */
+:is(#dark-super,#dark-super-idle,#light-super,#light-super-idle):target ~ .super-app-surface #superSearchInput { visibility:hidden; }
+
+.super-modules-area, .super-suggestions {display:none !important;}

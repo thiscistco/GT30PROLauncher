@@ -35,6 +35,8 @@ final class InstalledDrawerSurface {
     static final int PICK_ICON=7341;
     private final AppGridAdapter adapter;
     private final AppUi ui;
+    private final SearchSuggestions suggestions;
+    private java.util.List<AppInfo> displayed = java.util.Collections.emptyList();
     private boolean visible,resumed,registered,disposed;
     private int generation;
     private final BroadcastReceiver packages=new BroadcastReceiver(){
@@ -72,13 +74,27 @@ final class InstalledDrawerSurface {
         empty.setTypeface(AppUi.nunito(activity,Typeface.NORMAL));
         empty.setText("Memuat aplikasi perangkat…");empty.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         layer.addView(empty,new FrameLayout.LayoutParams(1,1));grid.setEmptyView(empty);
-        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){} public void onTextChanged(CharSequence s,int st,int before,int count){adapter.setQuery(s);grid.setSelection(0);updateEmpty();position();}public void afterTextChanged(Editable e){}});
+        suggestions=new SearchSuggestions(activity, this::openDeviceSettings);
+        suggestions.setOnPicked(this::resetQuery);
+        layer.addView(suggestions.asView(),new FrameLayout.LayoutParams(1,-2));
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int count,int after){} public void onTextChanged(CharSequence s,int st,int before,int count){adapter.setQuery(s);grid.setSelection(0);updateEmpty();suggestions.update(s);position();}public void afterTextChanged(Editable e){}});
         grid.setOnItemClickListener((parent,v,position,id)->{AppInfo app=adapter.getItem(position);if(adapter.isHiddenFolder(app)){showHidden();return;}if(!InstalledApps.launch(activity,app.component)){Toast.makeText(activity,"Aplikasi tidak tersedia.",Toast.LENGTH_SHORT).show();refresh();}});
         grid.setOnItemLongClickListener((parent,v,position,id)->{AppInfo app=adapter.getItem(position);if(adapter.isHiddenFolder(app)){showHidden();return true;}showActions(app);return true;});
         layer.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,orr,ob)->position());
         layer.post(this::position);
     }
     private int dp(float v){return Math.round(v*activity.getResources().getDisplayMetrics().density);}
+    private void openDeviceSettings(){
+        try { activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); }
+        catch (android.content.ActivityNotFoundException | SecurityException e) { toast("Pengaturan perangkat tidak tersedia."); }
+    }
+    private void resetQuery(){
+        search.setText("");
+        suggestions.hide();
+        if(search.hasFocus())search.clearFocus();
+        android.view.inputmethod.InputMethodManager imm=(android.view.inputmethod.InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if(imm!=null)imm.hideSoftInputFromWindow(search.getWindowToken(),0);
+    }
     private Set<String> favorites(){return new HashSet<>(activity.getSharedPreferences("launcher_favorites",Context.MODE_PRIVATE).getStringSet("apps",Collections.emptySet()));}
     private void position(){
         int w=layer.getWidth(),h=layer.getHeight();if(w<=0 || h<=0)return;
@@ -89,6 +105,7 @@ final class InstalledDrawerSurface {
         search.setPaddingRelative(geometry.paddingStart,0,geometry.paddingEnd,0);
         FrameLayout.LayoutParams sp=(FrameLayout.LayoutParams)search.getLayoutParams();
         if(sp.width!=geometry.width || sp.height!=geometry.height || sp.leftMargin!=geometry.left || sp.topMargin!=geometry.top){sp.width=geometry.width;sp.height=geometry.height;sp.leftMargin=geometry.left;sp.topMargin=geometry.top;search.setLayoutParams(sp);}
+        place(suggestions.asView(),geometry.left,geometry.top+geometry.height+dp(4),geometry.width,-2);
         GridGeometry.Bounds bounds=GridGeometry.area(activity,w,h);
         // The hidden folder is the final grid item, so the paged grid uses the
         // full content area without a separate button row.
@@ -233,7 +250,7 @@ final class InstalledDrawerSurface {
     }
     void setVisible(boolean show){
         if(visible==show)return;visible=show;layer.setVisibility(show?View.VISIBLE:View.GONE);
-        if(!show){generation++;adapter.setPage(0);if(search.hasFocus()){InputMethodManager imm=(InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);if(imm!=null)imm.hideSoftInputFromWindow(search.getWindowToken(),0);search.clearFocus();}}
+        if(!show){generation++;suggestions.hide();adapter.setPage(0);if(search.hasFocus()){InputMethodManager imm=(InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);if(imm!=null)imm.hideSoftInputFromWindow(search.getWindowToken(),0);search.clearFocus();}}
         else {position();if(resumed)refresh();}
     }
     void onResume(){if(disposed)return;resumed=true;
@@ -244,7 +261,7 @@ final class InstalledDrawerSurface {
         if(visible)refresh();
     }
     void onPause(){resumed=false;generation++;if(registered){try{activity.unregisterReceiver(packages);}catch(IllegalArgumentException ignored){}registered=false;}}
-    void destroy(){onPause();disposed=true;content.removeView(layer);}
+    void destroy(){onPause();disposed=true;suggestions.destroy();content.removeView(layer);}
     private void updateEmpty(){empty.setText(search.getText().length()>0?"Tidak ada aplikasi yang cocok.":"Tidak ada aplikasi yang dapat dibuka pada profil ini.");}
     private void refresh(){
         if(!visible || !resumed || disposed)return;
@@ -252,8 +269,9 @@ final class InstalledDrawerSurface {
         new Thread(()->{List<AppInfo> loaded;try{loaded=appearance.display(InstalledApps.load(activity.getApplicationContext()),false);}catch(RuntimeException e){loaded=null;}
             final List<AppInfo> result=loaded;activity.runOnUiThread(()->{
                 if(disposed || !resumed || !visible || activity.isFinishing() || activity.isDestroyed() || token!=generation)return;
-                if(result==null){adapter.setApps(Collections.emptyList());empty.setText("Daftar aplikasi tidak dapat dibaca.");return;}
-                adapter.setFavorites(favorites());adapter.setApps(result);updateEmpty();position();
+                if(result==null){displayed=Collections.emptyList();suggestions.setApps(displayed);suggestions.update(search.getText());adapter.setApps(Collections.emptyList());empty.setText("Daftar aplikasi tidak dapat dibaca.");return;}
+                displayed=result;suggestions.setApps(result);
+                adapter.setFavorites(favorites());adapter.setApps(result);updateEmpty();suggestions.update(search.getText());position();
             });
         },"installed-drawer-catalog").start();
     }

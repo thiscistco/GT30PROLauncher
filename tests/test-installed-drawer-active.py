@@ -38,9 +38,9 @@ adapter=(j/'AppGridAdapter.java').read_text()
 assert 'view.setPadding(0,0,0,0)' in adapter
 css=(r/'preview/super-app.css').read_text()
 assert 'column-gap:5mm;row-gap:5mm' in css
-assert '.drawer-preview-grid {display:grid;grid-template-columns:repeat(var(--grid-cols,6),1fr);' in css
-assert '.drawer-preview-item {box-sizing:border-box;display:flex;flex-direction:column;align-items:center;min-width:0;\n  padding:0;cursor:pointer;}' in css
-assert '.drawer-preview-plate {position:relative;width:100%;aspect-ratio:1;' in css
+assert '.drawer-preview-grid,.module-preview-grid {display:grid;grid-template-columns:repeat(var(--grid-cols,6),1fr);' in css
+assert '.drawer-preview-item,.module-preview-item {box-sizing:border-box;display:flex;flex-direction:column;align-items:center;min-width:0;\n  padding:0;cursor:pointer;}' in css
+assert '.drawer-preview-plate,.module-preview-plate {position:relative;width:100%;aspect-ratio:1;' in css
 assert 'new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)' in surface
 assert 'ic_notes_search' not in surface and 'ui.soft(search' not in surface
 adapter=(j/'AppGridAdapter.java').read_text()

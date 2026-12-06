@@ -22,27 +22,16 @@ final class ModuleGridSurface {
     private final FrameLayout layer;
     private final AppUi ui;
     private final Runnable cancelPendingSwipe;
-    private final java.util.List<Module> modules;
+    private final java.util.List<SuperModules.Module> modules;
     private int[] cells=new int[0];
     private GridGeometry.Placement placement;
     private boolean visible=true;
     private View dropIndicator;
 
-    private static final class Module {
-        final String id, label; final int icon; final Class<?> activity;
-        Module(String id,int icon,String label,Class<?> activity) { this.id=id; this.icon=icon; this.label=label; this.activity=activity; }
-    }
-
     ModuleGridSurface(Activity activity, Runnable cancelPendingSwipe) {
         this.activity=activity; this.cancelPendingSwipe=cancelPendingSwipe!=null?cancelPendingSwipe:() -> { };
         ui=new AppUi(activity,true);
-        modules=new java.util.ArrayList<>();
-        modules.add(new Module("clock",R.drawable.ic_module_clock,"Jam Dunia",ClockActivity.class));
-        modules.add(new Module("calendar",R.drawable.ic_module_calendar,"Kalender",CalendarActivity.class));
-        modules.add(new Module("weather",R.drawable.ic_weather_sun,"Cuaca",WeatherActivity.class));
-        modules.add(new Module("timetable",R.drawable.ic_module_timetable,"Jadwal Mengajar",TimeTableActivity.class));
-        modules.add(new Module("notes",R.drawable.ic_module_notes,"Catatan",NotesActivity.class));
-        modules.add(new Module("farm",R.drawable.ic_module_farm,"Game",FarmEditorActivity.class));
+        modules=new java.util.ArrayList<>(SuperModules.ALL);
         FrameLayout content=activity.findViewById(android.R.id.content);
         layer=new FrameLayout(activity); layer.setTag("module_grid"); layer.setClipChildren(false);
         content.addView(layer,new FrameLayout.LayoutParams(-1,-1));
@@ -52,18 +41,18 @@ final class ModuleGridSurface {
         outline.setStroke(dp(2), ui.ink);
         dropIndicator.setBackground(outline);
         layer.addView(dropIndicator,new FrameLayout.LayoutParams(1,1));
-        for(Module module : modules) layer.addView(createTile(module));
+        for(SuperModules.Module module : modules) layer.addView(createTile(module));
         layer.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,orr,ob) -> reposition());
         layer.post(this::reposition);
     }
 
     private int dp(float value) { return Math.round(value * activity.getResources().getDisplayMetrics().density); }
     private java.util.List<String> moduleIds() {
-        java.util.List<String> ids=new java.util.ArrayList<>(); for(Module module : modules) ids.add(module.id); return ids;
+        return SuperModules.ids();
     }
     private SharedPreferences prefs() { return activity.getSharedPreferences(PREFS,Context.MODE_PRIVATE); }
 
-    private ImageButton createTile(Module module) {
+    private ImageButton createTile(SuperModules.Module module) {
         ImageButton tile=new ImageButton(activity);
         tile.setImageResource(module.icon); tile.setColorFilter(ui.ink);
         tile.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
@@ -138,7 +127,7 @@ final class ModuleGridSurface {
         prefs().edit().putString(CELLS_KEY, ModuleCells.serialize(cells, moduleIds())).apply();
     }
 
-    private void dropAt(ImageButton tile, Module module, float layerCenterX, float layerCenterY) {
+    private void dropAt(ImageButton tile, SuperModules.Module module, float layerCenterX, float layerCenterY) {
         if(placement==null) { cancelDrag(tile); return; }
         GridGeometry.Bounds bounds=GridGeometry.area(activity, layer.getWidth(), layer.getHeight());
         int col=placement.cellColumn(layerCenterX - bounds.left), row=placement.cellRow(layerCenterY - bounds.top);
@@ -154,10 +143,10 @@ final class ModuleGridSurface {
     }
 
     private final class TileGesture implements View.OnTouchListener {
-        private final Module module; private final ImageButton tile;
+        private final SuperModules.Module module; private final ImageButton tile;
         private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
         private Runnable longPress; private float downRawX, downRawY, dragOriginX, dragOriginY; private int pointerId=-1; private boolean dragging;
-        TileGesture(Module module, ImageButton tile) { this.module=module; this.tile=tile; }
+        TileGesture(SuperModules.Module module, ImageButton tile) { this.module=module; this.tile=tile; }
         @Override public boolean onTouch(View view, MotionEvent event) {
             int action=event.getActionMasked();
             if(action==MotionEvent.ACTION_DOWN) {

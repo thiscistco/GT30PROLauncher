@@ -2,7 +2,7 @@
 """Static wiring checks; launcher catalog/UI behavior still needs Android device testing."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]; java=root/'app/src/main/java/com/gt30pro/launcher'
-superapp=(java/'SuperAppActivity.java').read_text(); drawer=(java/'AppDrawerActivity.java').read_text(); catalog=(java/'InstalledApps.java').read_text(); adapter=(java/'AppGridAdapter.java').read_text(); html=(root/'preview/index.html').read_text(); surface=(java/'ModuleGridSurface.java').read_text(); cells=(java/'ModuleCells.java').read_text(); drawer_surface=(java/'InstalledDrawerSurface.java').read_text()
+superapp=(java/'SuperAppActivity.java').read_text(); drawer=(java/'AppDrawerActivity.java').read_text(); catalog=(java/'InstalledApps.java').read_text(); adapter=(java/'AppGridAdapter.java').read_text(); html=(root/'preview/index.html').read_text(); surface=(java/'ModuleGridSurface.java').read_text(); modules_src=(java/'SuperModules.java').read_text(); cells=(java/'ModuleCells.java').read_text(); drawer_surface=(java/'InstalledDrawerSurface.java').read_text()
 assert 'InstalledApps.load(' in drawer_surface
 assert 'info.loadIcon(pm)' in catalog and 'setImageDrawable(info.icon)' in adapter
 assert 'Intent.ACTION_MAIN' in catalog and 'Intent.CATEGORY_LAUNCHER' in catalog and 'flattenToShortString()' in catalog
@@ -13,7 +13,7 @@ assert 'new ModuleGridSurface(this, this::cancelPendingSwipe)' in superapp and '
 assert 'moduleGrid.destroy()' in superapp and 'moduleGrid.onResume()' in superapp
 assert 'ACTION_DELETE' not in superapp and 'DELETE_PACKAGES' not in superapp
 for module in ('"clock",R.drawable.ic_module_clock,"Jam Dunia",ClockActivity.class','"calendar",R.drawable.ic_module_calendar,"Kalender",CalendarActivity.class','"weather",R.drawable.ic_weather_sun,"Cuaca",WeatherActivity.class','"timetable",R.drawable.ic_module_timetable,"Jadwal Mengajar",TimeTableActivity.class','"notes",R.drawable.ic_module_notes,"Catatan",NotesActivity.class','"farm",R.drawable.ic_module_farm,"Game",FarmEditorActivity.class'):
-    assert module in surface, module
+    assert module in modules_src, module
 assert 'module_cells_v1' in surface and 'ModuleCells.serialize(cells, moduleIds())' in surface and 'handle.postDelayed' not in surface
 assert 'ModuleCells.move(cells,' in surface and 'ModuleCells.resolve(' in surface
 assert 'ViewConfiguration.getLongPressTimeout()' in surface and 'setTranslationZ' in surface and 'performClick()' in surface

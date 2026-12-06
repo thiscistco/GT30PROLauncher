@@ -11,6 +11,8 @@ public class AppDrawerActivity extends PageSwipeActivity {
     private boolean rendererGone,resumed;
     private static final String SHARED_DRAWER_URL="https://super.gt30.local/super-app.html";
     private InstalledDrawerSurface installedDrawer;
+    private ModuleGridSurface moduleGrid;
+    private SuperSearchSurface searchSurface;
     private boolean drawerMode=true;
     @Override protected boolean supportsVoice() { return true; }
 
@@ -27,6 +29,8 @@ public class AppDrawerActivity extends PageSwipeActivity {
         sharedDrawer.setWebViewClient(new SharedDrawerClient()); setContentView(sharedDrawer);
         drawerMode=savedInstanceState==null || savedInstanceState.getBoolean("shared_drawer_mode",true);
         installedDrawer=new InstalledDrawerSurface(this);installedDrawer.restoreState(savedInstanceState);installedDrawer.setVisible(drawerMode);
+        moduleGrid=new ModuleGridSurface(this, this::cancelPendingSwipe);moduleGrid.setVisible(!drawerMode);
+        searchSurface=new SuperSearchSurface(this, this::openCurrentSettings);searchSurface.setVisible(!drawerMode);
         sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(false));
     }
 
@@ -36,6 +40,8 @@ public class AppDrawerActivity extends PageSwipeActivity {
     void setPage(boolean drawer,boolean animate) {
         if(drawerMode==drawer)return; drawerMode=drawer;
         if(installedDrawer!=null)installedDrawer.setVisible(drawerMode);
+        if(moduleGrid!=null)moduleGrid.setVisible(!drawerMode);
+        if(searchSurface!=null)searchSurface.setVisible(!drawerMode);
         if(sharedDrawer!=null) sharedDrawer.loadUrl(SHARED_DRAWER_URL+switchHash(animate));
     }
     @Override protected boolean isDrawerPage() { return drawerMode; }
@@ -50,6 +56,8 @@ public class AppDrawerActivity extends PageSwipeActivity {
         if(sharedDrawer!=null) sharedDrawer.onResume();
         if(sharedDrawer==null) return;
         if(installedDrawer!=null)installedDrawer.onResume();
+        if(moduleGrid!=null)moduleGrid.onResume();
+        if(searchSurface!=null)searchSurface.onResume();
     }
     private void recoverSharedDrawer() {
         if(!rendererGone || isFinishing() || isDestroyed()) return;
@@ -62,8 +70,10 @@ public class AppDrawerActivity extends PageSwipeActivity {
         });
     }
 
-    @Override protected void onPause() { resumed=false; if(installedDrawer!=null)installedDrawer.onPause(); if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
+    @Override protected void onPause() { resumed=false; if(installedDrawer!=null)installedDrawer.onPause(); if(searchSurface!=null)searchSurface.onPause(); if(sharedDrawer!=null) sharedDrawer.onPause(); super.onPause(); }
     @Override protected void onDestroy() { if(installedDrawer!=null){installedDrawer.destroy();installedDrawer=null;}
+        if(moduleGrid!=null){moduleGrid.destroy();moduleGrid=null;}
+        if(searchSurface!=null){searchSurface.destroy();searchSurface=null;}
         if(sharedDrawer!=null) { sharedDrawer.stopLoading(); android.view.ViewParent parent=sharedDrawer.getParent();
             if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedDrawer); sharedDrawer.destroy(); sharedDrawer=null; } super.onDestroy(); }
     private void openCurrentSettings() {

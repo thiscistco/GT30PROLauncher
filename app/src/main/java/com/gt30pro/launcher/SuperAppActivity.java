@@ -7,6 +7,7 @@ import android.os.Bundle;
 public class SuperAppActivity extends PageSwipeActivity {
     private AppUi ui;
     private ModuleGridSurface moduleGrid;
+    private SuperSearchSurface searchSurface;
     private boolean rendererGone,resumed;
     private InstalledDrawerSurface installedDrawer;
     private boolean drawerMode;
@@ -30,6 +31,7 @@ public class SuperAppActivity extends PageSwipeActivity {
         setContentView(sharedSuper);
         drawerMode=savedInstanceState!=null && savedInstanceState.getBoolean("shared_drawer_mode",false);
         installedDrawer=new InstalledDrawerSurface(this);installedDrawer.restoreState(savedInstanceState);installedDrawer.setVisible(drawerMode);
+        searchSurface=new SuperSearchSurface(this, this::openCurrentSettings);searchSurface.setVisible(!drawerMode);
         moduleGrid=new ModuleGridSurface(this, this::cancelPendingSwipe);moduleGrid.setVisible(!drawerMode);
         sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false));
     }
@@ -40,6 +42,7 @@ public class SuperAppActivity extends PageSwipeActivity {
     void setPage(boolean drawer,boolean animate) {
         if(drawerMode==drawer)return; drawerMode=drawer;
         if(installedDrawer!=null)installedDrawer.setVisible(drawerMode);
+        if(searchSurface!=null)searchSurface.setVisible(!drawerMode);
         if(moduleGrid!=null)moduleGrid.setVisible(!drawerMode);
         if(sharedSuper!=null) sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(animate));
     }
@@ -55,6 +58,7 @@ public class SuperAppActivity extends PageSwipeActivity {
         if(sharedSuper!=null) sharedSuper.onResume();
         if(sharedSuper==null) return;
         if(installedDrawer!=null)installedDrawer.onResume();
+        if(searchSurface!=null)searchSurface.onResume();
         if(moduleGrid!=null)moduleGrid.onResume();
     }
     private void recoverSharedSuper() {
@@ -68,8 +72,8 @@ public class SuperAppActivity extends PageSwipeActivity {
         });
     }
     @Override public void finish() { super.finish(); PageTransition.back(this); }
-    @Override protected void onPause() { resumed=false; if(installedDrawer!=null)installedDrawer.onPause(); if(sharedSuper!=null) sharedSuper.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { if(installedDrawer!=null){installedDrawer.destroy();installedDrawer=null;} if(moduleGrid!=null){moduleGrid.destroy();moduleGrid=null;} if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
+    @Override protected void onPause() { resumed=false; if(installedDrawer!=null)installedDrawer.onPause(); if(searchSurface!=null)searchSurface.onPause(); if(sharedSuper!=null) sharedSuper.onPause(); super.onPause(); }
+    @Override protected void onDestroy() { if(installedDrawer!=null){installedDrawer.destroy();installedDrawer=null;} if(searchSurface!=null){searchSurface.destroy();searchSurface=null;} if(moduleGrid!=null){moduleGrid.destroy();moduleGrid=null;} if(sharedSuper!=null) { sharedSuper.stopLoading(); android.view.ViewParent parent=sharedSuper.getParent(); if(parent instanceof android.view.ViewGroup) ((android.view.ViewGroup)parent).removeView(sharedSuper); sharedSuper.destroy(); sharedSuper=null; } super.onDestroy(); }
     private void openCurrentSettings() {
         if (!drawerMode) { startActivity(new android.content.Intent(this,LauncherSettingsActivity.class)); return; }
         try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); }
