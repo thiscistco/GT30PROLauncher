@@ -55,9 +55,11 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="47.25dp"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false"><!-- tinggi tetap 7.5mm: toggle mengukur lebih tinggi (ruang bayangan) namun menggambar overflow simetris seperti pratinjau; jangan menggembungkan baris -->
 
                 <FrameLayout
                     android:layout_width="0dp"

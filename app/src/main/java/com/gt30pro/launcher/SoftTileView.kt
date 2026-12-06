@@ -32,7 +32,7 @@ class SoftTileView @JvmOverloads constructor(
     /** Porsi ikon terhadap tile (kit: glyph selalu 50%). */
     var glyphScale: Float = 0.5f
         set(value) { field = value; invalidate() }
-    private val pad get() = mm(2f)
+    private val pad get() = mm(1.6f)
 
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(128, 80, 86, 100)

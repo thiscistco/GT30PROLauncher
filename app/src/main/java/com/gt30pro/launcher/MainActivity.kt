@@ -266,6 +266,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
                 marginEnd = mm(3f) /* 3 mm, sama dengan pratinjau */
+                marginBottom = -mm(1.6f) /* sisi bawah tile tepat di garis grid (y=2 cm) seperti pratinjau */
             }
             isClickable = true
             isFocusable = true
