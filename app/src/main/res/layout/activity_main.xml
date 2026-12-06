@@ -33,9 +33,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingTop="68dp"
-            android:paddingHorizontal="31.5dp"
-            android:paddingBottom="40dp"><!-- sisi bawah searchbar di y=1 (10 mm dari tepi bawah bodi) -->
+            android:paddingTop="67.4dp"
+            android:paddingStart="15.3dp"
+            android:paddingEnd="20.4dp"
+            android:paddingBottom="40dp"><!-- area ikon x=0.5..7, y=2.5..15 pada penggaris (diukur dari tepi bodi); searchbar bawah di y=1 -->
 
             <LinearLayout
                 android:id="@+id/superAppGrid"

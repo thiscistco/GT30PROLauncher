@@ -378,8 +378,11 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    /* Sisi bawah searchbar di y=1 pada penggaris (10 mm dari tepi bawah bodi; layar mulai 3.656 mm -> 6.344 mm di atas layar). */
-    padding: calc(8.3 * var(--mm)) calc(5 * var(--mm)) calc(6.34383 * var(--mm));
+    /* Area ikon: x=0.5–7 dan y=2.5–15 pada penggaris (diukur dari tepi bodi).
+       Layar mulai x=2.565 mm & y=3.656 mm dari bodi -> relatif layar:
+       kiri 2.4349 mm, kanan 3.2349 mm (x=7), atas 10.7 mm (y=15).
+       Sisi bawah searchbar tetap di y=1. */
+    padding: calc(10.7 * var(--mm)) calc(3.23486 * var(--mm)) calc(6.34383 * var(--mm)) calc(2.43486 * var(--mm));
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
