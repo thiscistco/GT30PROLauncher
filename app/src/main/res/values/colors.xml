@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Homescreen: gradien silver sisi frame (lihat bg_home.xml). -->
-    <!-- Super App + built-in apps: dark neumorphism di atas silver. -->
-    <color name="sa_text">#FFECECF0</color>
-    <color name="sa_muted">#FFA8A9AF</color>
+    <!-- Homescreen: gradien silver cerah (lihat bg_home.xml). -->
+    <!-- Super App + built-in apps: light neumorphism. -->
+    <color name="sa_text">#FF2B2F36</color>
+    <color name="sa_muted">#FF7B7F88</color>
     <color name="sa_card">#FFF2F3F7</color>
     <!-- Copper accent sampled from the GT 30 Pro Shadow Ash back panel (#b5765f). -->
     <color name="sa_accent">#FFB5765F</color>
