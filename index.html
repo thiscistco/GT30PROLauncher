@@ -381,7 +381,8 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    padding: calc(8.3 * var(--mm)) calc(5 * var(--mm)) calc(5 * var(--mm));
+    /* Sisi bawah searchbar di y=1 pada penggaris (10 mm dari tepi bawah bodi; layar mulai 3.656 mm -> 6.344 mm di atas layar). */
+    padding: calc(8.3 * var(--mm)) calc(5 * var(--mm)) calc(6.34383 * var(--mm));
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),

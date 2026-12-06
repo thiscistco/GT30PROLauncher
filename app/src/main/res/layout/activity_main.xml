@@ -35,7 +35,7 @@
             android:orientation="vertical"
             android:paddingTop="68dp"
             android:paddingHorizontal="31.5dp"
-            android:paddingBottom="31.5dp">
+            android:paddingBottom="40dp"><!-- sisi bawah searchbar di y=1 (10 mm dari tepi bawah bodi) -->
 
             <LinearLayout
                 android:id="@+id/superAppGrid"
