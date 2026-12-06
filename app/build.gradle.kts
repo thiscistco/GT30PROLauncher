@@ -11,13 +11,17 @@ android {
         applicationId = "com.gt30pro.launcher"
         minSdk = 28
         targetSdk = 35
-        versionCode = 35
-        versionName = "1.33"
+        versionCode = 36
+        versionName = "1.34"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Ditandatangani debug key agar langsung bisa dipasang
+            // (bukan untuk Play Store). Ganti ke upload key bila
+            // rilis resmi ke Play Store nanti.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
