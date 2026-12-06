@@ -11,8 +11,8 @@ android {
         applicationId = "com.gt30pro.launcher"
         minSdk = 28
         targetSdk = 35
-        versionCode = 58
-        versionName = "1.56"
+        versionCode = 59
+        versionName = "1.57"
     }
 
     buildTypes {

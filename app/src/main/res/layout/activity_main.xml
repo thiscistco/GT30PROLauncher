@@ -35,7 +35,7 @@
             android:orientation="vertical"
             android:paddingTop="67.4dp"
             android:paddingStart="15.3dp"
-            android:paddingEnd="20.4dp"
+            android:paddingEnd="15.3dp"
             android:paddingBottom="15.3dp"><!-- jarak bawah sebaris dengan jarak kiri searchbar ke tepi layar -->
 
             <LinearLayout
