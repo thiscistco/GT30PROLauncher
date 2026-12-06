@@ -100,7 +100,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
         findViewById<SoftTileView>(R.id.superAppSearchButton).apply {
             round = true
-            glyphScale = 0.5f
+            glyphScale = 0.52f
             setGlyph(R.drawable.ic_search)
         }
         buildBuiltInApps()

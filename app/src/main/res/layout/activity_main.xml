@@ -132,7 +132,7 @@
                 android:id="@+id/jamBackButton"
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:padding="11.5dp"
+                android:padding="11dp"
                 android:src="@drawable/ic_back"
                 android:background="@drawable/bg_round_button"
                 android:elevation="5dp"
