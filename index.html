@@ -416,21 +416,28 @@
     flex: none; position: relative; cursor: pointer;
     width: calc(12.86 * var(--mm)); height: calc(7.5 * var(--mm));
     border: 0; border-radius: 999px; padding: 0;
-    background: #d9dae0;
+    background: #f7f8fc;
     box-shadow:
-      inset calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.4 * var(--mm)) rgba(150,158,175,.5),
-      inset calc(-.9 * var(--mm)) calc(-.9 * var(--mm)) calc(1.4 * var(--mm)) rgba(255,255,255,.9);
+      calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.6 * var(--mm)) rgba(139,148,180,.55),
+      calc(-.6 * var(--mm)) calc(-.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(255,255,255,.9);
+  }
+  .sa-toggle::before { /* track cekung */
+    content: ""; position: absolute; inset: calc(.9 * var(--mm)); border-radius: 999px;
+    background: #dbdee8;
+    box-shadow:
+      inset calc(.8 * var(--mm)) calc(.8 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.5),
+      inset calc(-.8 * var(--mm)) calc(-.8 * var(--mm)) calc(1.3 * var(--mm)) rgba(255,255,255,.95);
   }
   .sa-toggle .knob {
-    position: absolute; top: calc(0.6 * var(--mm)); left: calc(0.5 * var(--mm));
-    width: calc(6.3 * var(--mm)); height: calc(6.3 * var(--mm)); border-radius: 50%;
-    background: #f8f9fb;
+    position: absolute; top: calc(1.05 * var(--mm)); left: calc(1.05 * var(--mm));
+    width: calc(5.4 * var(--mm)); height: calc(5.4 * var(--mm)); border-radius: 50%;
+    background: #fcfcfe;
     box-shadow:
-      calc(.3 * var(--mm)) calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(80,86,100,.5),
-      calc(-.15 * var(--mm)) calc(-.15 * var(--mm)) calc(.4 * var(--mm)) rgba(255,255,255,.9);
+      calc(.35 * var(--mm)) calc(.35 * var(--mm)) calc(.7 * var(--mm)) rgba(139,148,180,.55),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
     transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
   }
-  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.56 * var(--mm))); }
+  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.36 * var(--mm))); }
   .sa-inbtn {
     flex: none; width: calc(5 * var(--mm)); height: calc(5 * var(--mm));
     border: 0; border-radius: 50%; background: transparent; cursor: pointer;

@@ -260,13 +260,13 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             tag = label.lowercase(Locale.getDefault())
-            // wrap_content agar sel membungkus ikon (tidak diregangkan); jarak sel = pratinjau (16dp ~ 2.5 mm, 38dp ~ 6 mm)
+            // wrap_content agar sel membungkus ikon (tidak diregangkan); jarak sel = pratinjau (2.5 mm / 6 mm)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                marginEnd = dp(2)
-                bottomMargin = dp(16)
+                marginEnd = dp(15.75f) /* 2.5 mm, sama dengan pratinjau */
+                bottomMargin = dp(37.8f) /* 6 mm, sama dengan pratinjau */
             }
             isClickable = true
             isFocusable = true

@@ -3,7 +3,7 @@ package com.gt30pro.launcher
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
+import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -12,9 +12,9 @@ import android.util.AttributeSet
 import android.view.View
 
 /**
- * Searchbar CEKUNG ala kit neumorphism (baris 2, pil): isi flat #ECEDF0
- * + inset shadow diagonal kiri-atas (atas & kiri rgba(150,158,175,.6))
- * + inset highlight diagonal kanan-bawah (bawah & kanan rgba(255,255,255,.95)).
+ * Searchbar CEKUNG ala kit neumorphism (pil): isi flat #ECEDF0
+ * + inset shadow gaussian kiri-atas (stroke tebal ter-offset + blur,
+ *   sama seperti CSS inset box-shadow) + inset highlight kanan-bawah.
  * Tinggi 7.5 mm, ujung penuh membulat.
  */
 class SearchBarView @JvmOverloads constructor(
@@ -22,10 +22,18 @@ class SearchBarView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#ECEDF0") }
-    private val topEdge = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val leftEdge = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val bottomEdge = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rightEdge = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val darkInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(140, 150, 158, 175)
+        style = Paint.Style.STROKE
+        strokeWidth = mm(1.8f)
+        maskFilter = BlurMaskFilter(mm(1.5f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val lightInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(242, 255, 255, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = mm(1.8f)
+        maskFilter = BlurMaskFilter(mm(1.5f), BlurMaskFilter.Blur.NORMAL)
+    }
     private val clip = Path()
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
@@ -37,34 +45,17 @@ class SearchBarView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
         val r = h / 2f /* pil */
         val rect = RectF(0f, 0f, w, h)
-        val band = mm(2.1f)
-
-        topEdge.shader = LinearGradient(
-            0f, 0f, 0f, band,
-            Color.argb(153, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
-        )
-        leftEdge.shader = LinearGradient(
-            0f, 0f, band, 0f,
-            Color.argb(153, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
-        )
-        bottomEdge.shader = LinearGradient(
-            0f, h - band, 0f, h,
-            Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
-        )
-        rightEdge.shader = LinearGradient(
-            w - band, 0f, w, 0f,
-            Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
-        )
+        val d = mm(0.9f)   // offset inset (arah cahaya kiri-atas)
 
         canvas.drawRoundRect(rect, r, r, fill)
         clip.reset()
         clip.addRoundRect(rect, r, r, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
-        canvas.drawRect(0f, 0f, w, band, topEdge)
-        canvas.drawRect(0f, 0f, band, h, leftEdge)
-        canvas.drawRect(0f, h - band, w, h, bottomEdge)
-        canvas.drawRect(w - band, 0f, w, h, rightEdge)
+        // inset gelap kiri-atas (stroke ter-offset ke kanan-bawah, dipotong clip)
+        canvas.drawRoundRect(RectF(d, d, w + d, h + d), r, r, darkInset)
+        // inset terang kanan-bawah (stroke ter-offset ke kiri-atas)
+        canvas.drawRoundRect(RectF(-d, -d, w - d, h - d), r, r, lightInset)
         canvas.restore()
     }
 }

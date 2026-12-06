@@ -17,13 +17,14 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 
 /**
- * Toggle switch ala kit neumorphism — state OFF (juga gaya saat ON):
- * track flat #D9DAE0 (trough cekung halus, inset gelap di kiri-atas +
- * inset terang di kanan-bawah) dan knob putih raised #F8F9FB.
- * OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob.
+ * Toggle switch ala referensi kit neumorphism (gambar 87769282):
+ * ring pill putih raised (#F7F8FC) dengan bayangan periwinkle lembut di
+ * kanan-bawah + glow putih di kiri-atas; track cekung di dalamnya
+ * (#DBDEE8, inset gaussian gelap kiri-atas / terang kanan-bawah);
+ * knob putih raised. OFF = knob kiri, ON = knob kanan — gaya identik,
+ * hanya posisi knob.
  *
- * Tinggi frame visual 47.25 dp = 7.5 mm (bayangan knob sedikit menjorok
- * keluar, dilebihkan di bounds view).
+ * Frame visual 81 x 47.25 dp = 12.86 x 7.5 mm.
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -32,21 +33,42 @@ class ToggleView @JvmOverloads constructor(
     private var isOn = false
     private var knobProg = 0f // 0 = OFF (kiri), 1 = ON (kanan)
 
-    private val trackCol = Color.parseColor("#D9DAE0")
-    private val knobCol = Color.parseColor("#F8F9FB")
+    private val ringCol = Color.parseColor("#F7F8FC")
+    private val trackCol = Color.parseColor("#DBDEE8")
+    private val knobCol = Color.parseColor("#FCFCFE")
 
+    // ring raised (periwinkle)
+    private val pRingShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb((255 * 0.55f).toInt(), 139, 148, 180)
+        maskFilter = BlurMaskFilter(mm(1.6f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb((255 * 0.9f).toInt(), 255, 255, 255)
+        maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ringCol }
+    // track cekung: isi flat + inset gaussian (stroke ter-offset + blur, ala CSS inset)
     private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = trackCol }
-    private val pInTop = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pInLeft = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pInBottom = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pInRight = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pInsetDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb((255 * 0.5f).toInt(), 139, 148, 180)
+        style = Paint.Style.STROKE
+        strokeWidth = mm(1.5f)
+        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val pInsetLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb((255 * 0.95f).toInt(), 255, 255, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = mm(1.5f)
+        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
+    }
+    // knob putih raised
     private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(140, 80, 86, 100)
-        maskFilter = BlurMaskFilter(mm(0.6f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb((255 * 0.55f).toInt(), 139, 148, 180)
+        maskFilter = BlurMaskFilter(mm(0.7f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnobUp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(230, 255, 255, 255)
-        maskFilter = BlurMaskFilter(mm(0.4f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb((255 * 0.95f).toInt(), 255, 255, 255)
+        maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
     private val clip = Path()
@@ -64,7 +86,7 @@ class ToggleView @JvmOverloads constructor(
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
     private fun mm(v: Float): Float = dp(v * 6.3f)
 
-    private fun padDp() = mm(1f)
+    private fun padDp() = mm(2.2f)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val p = padDp()
@@ -78,44 +100,40 @@ class ToggleView @JvmOverloads constructor(
         val frame = RectF(p, p, p + fw, p + fh)
         val r = fh / 2f
 
-        // ---- track: flat trough ----
-        canvas.drawRoundRect(frame, r, r, pTrack)
-        val band = mm(1.6f)
-        pInTop.shader = LinearGradient(
-            0f, frame.top, 0f, frame.top + band,
-            Color.argb(128, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+        // ---- ring raised: bayangan periwinkle kanan-bawah + glow putih kiri-atas ----
+        canvas.drawRoundRect(
+            RectF(frame.left + mm(0.9f), frame.top + mm(0.9f), frame.right + mm(0.9f), frame.bottom + mm(0.9f)),
+            r, r, pRingShadow,
         )
-        pInLeft.shader = LinearGradient(
-            frame.left, 0f, frame.left + band, 0f,
-            Color.argb(128, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+        canvas.drawRoundRect(
+            RectF(frame.left - mm(0.6f), frame.top - mm(0.6f), frame.right - mm(0.6f), frame.bottom - mm(0.6f)),
+            r, r, pRingGlow,
         )
-        pInBottom.shader = LinearGradient(
-            0f, frame.bottom - band, 0f, frame.bottom,
-            Color.TRANSPARENT, Color.argb(235, 255, 255, 255), Shader.TileMode.CLAMP,
-        )
-        pInRight.shader = LinearGradient(
-            frame.right - band, 0f, frame.right, 0f,
-            Color.TRANSPARENT, Color.argb(235, 255, 255, 255), Shader.TileMode.CLAMP,
-        )
+        canvas.drawRoundRect(frame, r, r, pRing)
+
+        // ---- track cekung: flat + inset gaussian ----
+        val ring = mm(0.9f)
+        val track = RectF(frame.left + ring, frame.top + ring, frame.right - ring, frame.bottom - ring)
+        val tr = track.height() / 2f
+        canvas.drawRoundRect(track, tr, tr, pTrack)
+        val dOff = mm(0.8f)
         clip.reset()
-        clip.addRoundRect(frame, r, r, Path.Direction.CW)
+        clip.addRoundRect(track, tr, tr, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
-        canvas.drawRect(frame.left, frame.top, frame.right, frame.top + band, pInTop)
-        canvas.drawRect(frame.left, frame.top, frame.left + band, frame.bottom, pInLeft)
-        canvas.drawRect(frame.left, frame.bottom - band, frame.right, frame.bottom, pInBottom)
-        canvas.drawRect(frame.right - band, frame.top, frame.right, frame.bottom, pInRight)
+        canvas.drawRoundRect(RectF(track.left + dOff, track.top + dOff, track.right + dOff, track.bottom + dOff), tr, tr, pInsetDark)
+        canvas.drawRoundRect(RectF(track.left - dOff, track.top - dOff, track.right - dOff, track.bottom - dOff), tr, tr, pInsetLight)
         canvas.restore()
 
-        // ---- knob putih raised (diagonal, cahaya dari kiri-atas) ----
-        val knobR = mm(3.15f)
-        val clearance = mm(0.5f)
+        // ---- knob putih raised ----
+        val clearance = mm(0.15f)
+        val knobR = (track.height() / 2f) - clearance
         val knobY = frame.top + fh / 2f
-        val cx0 = frame.left + clearance + knobR
-        val travel = fw - 2 * clearance - 2 * knobR
+        val cx0 = track.left + clearance + knobR
+        val travel = track.width() - 2 * clearance - 2 * knobR
         val cx = cx0 + travel * knobProg
-        canvas.drawCircle(cx + mm(0.3f), knobY + mm(0.3f), knobR, pKnobDown)
-        canvas.drawCircle(cx - mm(0.15f), knobY - mm(0.15f), knobR, pKnobUp)
+        canvas.drawCircle(cx + mm(0.35f), knobY + mm(0.35f), knobR, pKnobDown)
+        canvas.drawCircle(cx - mm(0.2f), knobY - mm(0.2f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
     }
 
