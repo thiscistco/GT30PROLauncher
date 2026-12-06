@@ -9,13 +9,20 @@
     <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
         android:fillColor="#8E929D" android:strokeColor="#00000000" />
-    <!-- glyph cekung: busur rim dalam gelap di atas & terang di bawah -->
-    <path android:pathData="M7.74,18.08 A17.3,17.3 0 0 1 40.26,18.08"
-        android:fillColor="#00000000" android:strokeColor="#000000"
-        android:strokeAlpha="0.35" android:strokeWidth="2" android:strokeLineCap="butt" />
-    <path android:pathData="M7.74,29.92 A17.3,17.3 0 0 0 40.26,29.92"
+    <!-- glyph cekung: busur dalam = warna turunan glyph (opaque), bukan overlay hitam/putih;
+         busur luar di atas tile = catch-light bibir bawah + contact-shadow bibir atas -->
+    <path android:pathData="M7.06,17.9 A17.35,17.35 0 0 1 40.94,17.9"
+        android:fillColor="#00000000" android:strokeColor="#5C5F66"
+        android:strokeWidth="2.4" android:strokeLineCap="butt" />
+    <path android:pathData="M7.06,30.1 A17.35,17.35 0 0 0 40.94,30.1"
+        android:fillColor="#00000000" android:strokeColor="#B9BBC2"
+        android:strokeWidth="2.6" android:strokeLineCap="butt" />
+    <path android:pathData="M5.07,30.89 A20.15,20.15 0 0 0 42.93,30.89"
         android:fillColor="#00000000" android:strokeColor="#FFFFFF"
-        android:strokeAlpha="0.25" android:strokeWidth="2" android:strokeLineCap="butt" />
+        android:strokeAlpha="0.8" android:strokeWidth="1.4" android:strokeLineCap="butt" />
+    <path android:pathData="M5.07,17.11 A20.15,20.15 0 0 1 42.93,17.11"
+        android:fillColor="#00000000" android:strokeColor="#141821"
+        android:strokeAlpha="0.14" android:strokeWidth="1.4" android:strokeLineCap="butt" />
     <path android:pathData="M24,10.3 v4.2 M24,33.5 v4.2 M10.3,24 h4.2 M33.5,24 h4.2"
         android:strokeColor="#EBECF0" android:strokeWidth="2.5"
         android:fillColor="#00000000" android:strokeLineCap="round" />
