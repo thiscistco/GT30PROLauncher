@@ -61,6 +61,7 @@ class ToggleView @JvmOverloads constructor(
         val r = dp(2.3f)
         pShadow.maskFilter = BlurMaskFilter(r, BlurMaskFilter.Blur.NORMAL)
         pHi.maskFilter = BlurMaskFilter(r, BlurMaskFilter.Blur.NORMAL)
+        pKnobShadow.maskFilter = BlurMaskFilter(dp(1.4f), BlurMaskFilter.Blur.NORMAL)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
