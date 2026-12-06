@@ -1,45 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ikon Jam: neumorphic serba putih (monochrome) —
-     tile putih, sumur wajah kecil recessed, tick & jarum kapsul timbul putih. -->
+<!-- Ikon Jam: gaya kit neumorphic — tile raised #F7F8FB + glyph siluet
+     solid abu #8E929D (diukur dari glyph home kit referensi); detail
+     telapak tangan/tick di-knockout warna tile. Detik copper sebagai
+     aksen tunggal. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="63dp" android:height="63dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <group android:scaleX="0.6" android:scaleY="0.6" android:pivotX="24" android:pivotY="24">
-    <!-- bayangan bibir sumur (atas) di atas tile -->
-    <path android:pathData="M24,3 a21,21 0 1,1 -0.01,0"
-        android:fillColor="#000000" android:fillAlpha="0.12" android:strokeColor="#00000000" />
-    <!-- wajah: recessed, sedikit lebih gelap dari tile -->
+    <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#F0F0EF" android:strokeColor="#00000000" />
+        android:fillColor="#8E929D" android:strokeColor="#00000000" />
+    <!-- glyph cekung: busur rim dalam gelap di atas & terang di bawah -->
     <path android:pathData="M7.74,18.08 A17.3,17.3 0 0 1 40.26,18.08"
-        android:fillColor="#00000000" android:strokeColor="#3F3F46"
-        android:strokeAlpha="0.16" android:strokeWidth="3" android:strokeLineCap="butt" />
+        android:fillColor="#00000000" android:strokeColor="#000000"
+        android:strokeAlpha="0.35" android:strokeWidth="2" android:strokeLineCap="butt" />
     <path android:pathData="M7.74,29.92 A17.3,17.3 0 0 0 40.26,29.92"
         android:fillColor="#00000000" android:strokeColor="#FFFFFF"
-        android:strokeAlpha="0.9" android:strokeWidth="3" android:strokeLineCap="butt" />
-    <!-- 4 tick timbul (12/3/6/9): bayangan lalu kapsul putih -->
-    <path android:pathData="M24,11.7 V14.9 M10.6,25.1 H13.8 M34.2,25.1 H37.4 M24,35.3 V38.5"
-        android:strokeColor="#505056" android:strokeAlpha="0.3" android:strokeWidth="2.1"
+        android:strokeAlpha="0.25" android:strokeWidth="2" android:strokeLineCap="butt" />
+    <path android:pathData="M24,10.3 v4.2 M24,33.5 v4.2 M10.3,24 h4.2 M33.5,24 h4.2"
+        android:strokeColor="#F7F8FB" android:strokeWidth="2.5"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <path android:pathData="M24,10.6 V13.8 M10.6,24 H13.8 M34.2,24 H37.4 M24,34.2 V37.4"
-        android:strokeColor="#FFFFFF" android:strokeWidth="2.1"
+    <path android:pathData="M24,24 L16.8,19.9"
+        android:strokeColor="#F7F8FB" android:strokeWidth="3"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <!-- bayangan jarum -->
-    <path android:pathData="M24,25.3 L17.5,21.7"
-        android:strokeColor="#505056" android:strokeAlpha="0.32" android:strokeWidth="5"
+    <path android:pathData="M24,24 L33.2,15.7"
+        android:strokeColor="#F7F8FB" android:strokeWidth="2.3"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <path android:pathData="M24,25.3 L32.8,17.2"
-        android:strokeColor="#505056" android:strokeAlpha="0.32" android:strokeWidth="4.2"
+    <path android:pathData="M20.7,27.3 L30.3,17.7"
+        android:strokeColor="#B5765F" android:strokeWidth="1.5"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <!-- jarum timbul -->
-    <path android:pathData="M24,24 L17.5,20.4"
-        android:strokeColor="#FFFFFF" android:strokeWidth="4.4"
-        android:fillColor="#00000000" android:strokeLineCap="round" />
-    <path android:pathData="M24,24 L32.8,15.9"
-        android:strokeColor="#FFFFFF" android:strokeWidth="3.6"
-        android:fillColor="#00000000" android:strokeLineCap="round" />
-    <!-- boss -->
-    <path android:pathData="M24,21.5 a2.5,2.5 0 1,1 -0.01,0"
-        android:fillColor="#FFFFFF" android:strokeColor="#00000000" />
+    <path android:pathData="M24,22.3 a1.7,1.7 0 1,1 -0.01,0"
+        android:fillColor="#B5765F" android:strokeColor="#00000000" />
     </group>
 </vector>

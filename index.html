@@ -422,10 +422,10 @@
     padding: 0; border: 0; background: none; cursor: pointer;
   }
   .app-icon .ic {
-    width: 100%; height: 100%; border-radius: calc(2.7 * var(--mm)); background: #fbfbfb;
+    width: 100%; height: 100%; border-radius: calc(2.7 * var(--mm)); background: #f7f8fb;
     display: grid; place-items: center;
-    box-shadow: 5px 6px 12px rgba(120,124,134,.4), -5px -6px 12px rgba(255,255,255,.95),
-      inset 0 0 0 1px rgba(255,255,255,.7);
+    box-shadow: 5px 6px 12px rgba(158,168,184,.45), -5px -6px 12px rgba(255,255,255,.95),
+      inset 0 0 0 1px rgba(255,255,255,.6);
     transition: box-shadow .15s ease;
   }
   .app-icon .ic svg { width: 100%; height: 100%; }
@@ -436,8 +436,8 @@
   }
   .app-icon:active .ic {
     box-shadow:
-      inset calc(2 * var(--mm)) calc(2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(120,124,134,.55),
-      inset calc(-2 * var(--mm)) calc(-2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(255,255,255,.92);
+      inset calc(2 * var(--mm)) calc(2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(150,158,173,.75),
+      inset calc(-2 * var(--mm)) calc(-2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(255,255,255,.95);
   }
   .jam-screen {
     position: absolute; inset: 0; z-index: 3;
@@ -589,20 +589,17 @@
   }
   document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
 
-  /* Ikon Jam: neumorphic serba putih — tile putih, sumur wajah recessed kecil, tick & jarum kapsul timbul */
+  /* Ikon Jam: gaya kit neumorphic — tile raised #F7F8FB + siluet glyph solid abu #8E929D, knockout tile, detik copper */
   var JAM_ICON = '<svg viewBox="0 0 48 48" width="36" height="36" fill="none" aria-hidden="true">'
-    + '<g transform="translate(24 24) scale(0.6) translate(-24 -24)">'
-    + '<circle cx="24" cy="24" r="21" fill="rgba(0,0,0,0.12)"/>'
-    + '<circle cx="24" cy="24" r="19" fill="#F0F0EF"/>'
-    + '<path d="M7.74 18.08 A17.3 17.3 0 0 1 40.26 18.08" stroke="rgba(63,63,70,0.16)" stroke-width="3" stroke-linecap="butt"/>'
-    + '<path d="M7.74 29.92 A17.3 17.3 0 0 0 40.26 29.92" stroke="rgba(255,255,255,0.9)" stroke-width="3" stroke-linecap="butt"/>'
-    + '<path d="M24 11.7 V14.9 M10.6 25.1 H13.8 M34.2 25.1 H37.4 M24 35.3 V38.5" stroke="rgba(80,80,86,0.3)" stroke-width="2.1" stroke-linecap="round"/>'
-    + '<path d="M24 10.6 V13.8 M10.6 24 H13.8 M34.2 24 H37.4 M24 34.2 V37.4" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>'
-    + '<path d="M24 25.3 L17.5 21.7" stroke="rgba(80,80,86,0.32)" stroke-width="5" stroke-linecap="round"/>'
-    + '<path d="M24 25.3 L32.8 17.2" stroke="rgba(80,80,86,0.32)" stroke-width="4.2" stroke-linecap="round"/>'
-    + '<path d="M24 24 L17.5 20.4" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round"/>'
-    + '<path d="M24 24 L32.8 15.9" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>'
-    + '<circle cx="24" cy="24" r="2.5" fill="#FFFFFF"/>'
+    + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
+    + '<circle cx="24" cy="24" r="19" fill="#8E929D"/>'
+    + '<path d="M7.74 18.08 A17.3 17.3 0 0 1 40.26 18.08" stroke="rgba(0,0,0,0.35)" stroke-width="2" stroke-linecap="butt"/>'
+    + '<path d="M7.74 29.92 A17.3 17.3 0 0 0 40.26 29.92" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-linecap="butt"/>'
+    + '<path d="M24 10.3v4.2M24 33.5v4.2M10.3 24h4.2M33.5 24h4.2" stroke="#F7F8FB" stroke-width="2.5" stroke-linecap="round"/>'
+    + '<path d="M24 24 L16.8 19.9" stroke="#F7F8FB" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M24 24 L33.2 15.7" stroke="#F7F8FB" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<path d="M20.7 27.3 L30.3 17.7" stroke="#B5765F" stroke-width="1.5" stroke-linecap="round"/>'
+    + '<circle cx="24" cy="24" r="1.7" fill="#B5765F"/>'
     + '</g>'
     + '</svg>';
   document.getElementById('saGrid').innerHTML =

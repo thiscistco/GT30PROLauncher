@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tombol ikon Super App: raised, cream hangat (gaya neumorphic referensi). -->
+<!-- Tombol ikon Super App: raised #F7F8FB (kit neumorphic). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="17dp" />
-    <solid android:color="#FBFBFB" />
+    <solid android:color="#F7F8FB" />
 </shape>
