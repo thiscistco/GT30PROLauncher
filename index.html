@@ -156,8 +156,9 @@
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       #ebecf0;
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
-    /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
-    background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
+    /* Grid dipatok ke layar: x dari tepi kiri layar; y bergaris tiap 5 mm diukur dari tepi bawah layar
+       (157.0438 mod 5 = 2.0438). */
+    background-position: 0 calc(2.04383 * var(--mm)), 0 0, 0 0;
     box-shadow:
       inset 0 0 0 calc(.3 * var(--mm)) rgba(0, 0, 0, 0.9),
       inset 0 calc(.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(255, 255, 255, 0.04);
@@ -269,7 +270,7 @@
   /* ---- Penggaris --------------------------------------------------- */
 
   .ruler-x {
-    width: calc(75.8 * var(--mm));
+    width: calc((75.8 - 2 * 2.56514) * var(--mm)); /* lebar layar; 0 sejajar tepi kiri layar */
     margin-top: calc(2.5 * var(--mm));
     user-select: none;
   }
@@ -306,10 +307,11 @@
   .device-frame { position: relative; }
   .ruler-y {
     position: absolute;
-    top: 0;
+    top: calc(3 * var(--mm));          /* tepi atas layar */
+    bottom: calc(3.65617 * var(--mm)); /* tepi bawah layar */
     left: calc(-6.5 * var(--mm));
     width: calc(5.5 * var(--mm));
-    height: 100%;
+    height: auto;
     border-right: calc(.28 * var(--mm)) solid var(--ruler-line);
     background-image:
       repeating-linear-gradient(0deg,
@@ -339,10 +341,11 @@
 
   .ruler-y-right {
     position: absolute;
-    top: 0;
+    top: calc(3 * var(--mm));
+    bottom: calc(3.65617 * var(--mm));
     right: calc(-6.5 * var(--mm));
     width: calc(5.5 * var(--mm));
-    height: 100%;
+    height: auto;
     border-left: calc(.28 * var(--mm)) solid var(--ruler-line);
     background-image:
       repeating-linear-gradient(0deg,
@@ -378,18 +381,18 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    /* Area ikon: x=0.5–7 dan y=2.5–15 pada penggaris (diukur dari tepi bodi).
+    /* Area ikon: x=0.5–7 dan y=2.5–15 pada penggaris (sekarang diukur dari tepi layar).
        Layar mulai x=2.565 mm & y=3.656 mm dari bodi -> relatif layar:
-       kiri 2.4349 mm, kanan 3.2349 mm (x=7), atas 10.7 mm (y=15).
-       Sisi bawah searchbar tetap di y=1. */
+       kiri 2.4349 mm, kanan 3.2349 mm, atas 10.7 mm. Sisi bawah searchbar tetap di y=1. */
     padding: calc(10.7 * var(--mm)) calc(2.43486 * var(--mm)) calc(2.43486 * var(--mm)) calc(2.43486 * var(--mm));
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       #ebecf0;
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
-    /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
-    background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
+    /* Grid dipatok ke layar: x dari tepi kiri layar; y bergaris tiap 5 mm diukur dari tepi bawah layar
+       (157.0438 mod 5 = 2.0438). */
+    background-position: 0 calc(2.04383 * var(--mm)), 0 0, 0 0;
     transform: translateY(103%);
     transition: transform .38s cubic-bezier(.2, .9, .25, 1);
     pointer-events: none;
@@ -546,7 +549,7 @@
     <div class="device-frame">
     <div class="ruler-y" aria-hidden="true">
       <div class="labels">
-        <span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span>
+        <span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span>
       </div>
     </div>
 
@@ -609,7 +612,7 @@
 
     <div class="ruler-y-right" aria-hidden="true">
       <div class="labels">
-        <span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span>
+        <span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span>
       </div>
     </div>
     </div>
