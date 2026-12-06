@@ -2,37 +2,148 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/home_background">
+    android:layout_height="match_parent">
 
-    <!-- Lapisan 1: homescreen. Kosong sementara + pill penanda swipe-up. -->
+    <!-- Homescreen: solid #ebecf0, no grid. Bottom grabber opens Super App. -->
     <LinearLayout
         android:id="@+id/homeScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:background="@color/home_background"
+        android:gravity="bottom|center_horizontal">
 
         <View
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <View
+        <ImageView
             android:id="@+id/homeGrabber"
-            android:layout_width="112dp"
-            android:layout_height="7dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="18dp"
-            android:background="@drawable/bg_home_grabber"
-            android:contentDescription="Geser ke atas untuk membuka Super App" />
+            android:layout_width="58dp"
+            android:layout_height="6dp"
+            android:layout_marginBottom="14dp"
+            android:src="@drawable/bg_home_grabber"
+            android:contentDescription="Geser ke atas untuk membuka Super App"
+            android:clickable="true"
+            android:focusable="true" />
     </LinearLayout>
 
-    <!-- Lapisan 2: halaman Super App. Slide-up dari bawah saat swipe up. -->
+    <!-- Super App: built-in launcher apps shown as app icons. -->
     <FrameLayout
         android:id="@+id/superAppScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/home_background"
         android:visibility="gone"
-        android:contentDescription="Halaman Super App" />
+        android:contentDescription="Halaman Super App">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingTop="44dp"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="18dp"
+                android:layout_marginStart="4dp"
+                android:text="APLIKASI BAWAAN"
+                android:textColor="@color/sa_muted"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.18" />
+
+            <LinearLayout
+                android:id="@+id/superAppGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Geser ke bawah atau tekan kembali untuk menutup"
+                android:textSize="11sp"
+                android:textColor="@color/sa_muted" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Modul Jam: halaman penuh. -->
+    <FrameLayout
+        android:id="@+id/jamScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/home_background"
+        android:visibility="gone"
+        android:contentDescription="Jam">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingTop="30dp"
+            android:paddingHorizontal="26dp"
+            android:paddingBottom="28dp">
+
+            <ImageView
+                android:id="@+id/jamBackButton"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:padding="11dp"
+                android:src="@drawable/ic_back"
+                android:background="@drawable/bg_round_button"
+                android:elevation="5dp"
+                android:contentDescription="Kembali ke Super App"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.gt30pro.launcher.AnalogClockView
+                android:id="@+id/analogClock"
+                android:layout_width="300dp"
+                android:layout_height="300dp"
+                android:layout_gravity="center_horizontal" />
+
+            <TextView
+                android:id="@+id/digitalTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:gravity="center"
+                android:text="00:00"
+                android:textColor="@color/sa_text"
+                android:textSize="46sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.02" />
+
+            <TextView
+                android:id="@+id/dateText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center"
+                android:text="—"
+                android:textColor="@color/sa_muted"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1.15" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

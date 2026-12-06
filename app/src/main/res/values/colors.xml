@@ -2,4 +2,10 @@
 <resources>
     <!-- Solid homescreen background sampled from the neumorphic reference image (#ebecf0). -->
     <color name="home_background">#FFEBECF0</color>
+    <!-- Super App + built-in apps: light neumorphism. -->
+    <color name="sa_text">#FF2B2F36</color>
+    <color name="sa_muted">#FF7B7F88</color>
+    <color name="sa_card">#FFF2F3F7</color>
+    <!-- Copper accent sampled from the GT 30 Pro Shadow Ash back panel (#b5765f). -->
+    <color name="sa_accent">#FFB5765F</color>
 </resources>

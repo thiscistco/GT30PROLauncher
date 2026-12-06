@@ -4,28 +4,54 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 import kotlin.math.abs
 
 /**
- * GT30 Pro home screen + Super App shell.
+ * GT30 Pro home screen + Super App.
  *
- * Fase kerangka: homescreen masih kosong (latar #ebecf0 ala referensi
- * neumorfik). Swipe ke atas membuka halaman Super App — isinya belum ada,
- * akan dibangun dari awal. Swipe ke bawah atau tombol Back menutupnya.
+ * Homescreen is a solid #ebecf0 canvas. Swipe up (or tap the grabber) opens the
+ * Super App — built-in launcher apps shown as app icons. The first built-in
+ * app is Jam: a full-screen neumorphic analog clock with digital time + date.
+ * Swipe down / Back closes the Jam screen, then the Super App.
  */
 class MainActivity : Activity() {
 
     private lateinit var superAppScreen: View
+    private lateinit var jamScreen: View
+    private lateinit var digitalTime: TextView
+    private lateinit var dateText: TextView
     private var superAppOpen = false
+    private var jamOpen = false
     private var touchDownY = 0f
     private var touchDownX = 0f
     private var velocityTracker: VelocityTracker? = null
+
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val clockTicker = object : Runnable {
+        override fun run() {
+            if (jamOpen) updateDigitalTime()
+            uiHandler.postDelayed(this, 500)
+        }
+    }
+
+    private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,10 +82,64 @@ class MainActivity : Activity() {
 
         setContentView(R.layout.activity_main)
         superAppScreen = findViewById(R.id.superAppScreen)
+        jamScreen = findViewById(R.id.jamScreen)
+        digitalTime = findViewById(R.id.digitalTime)
+        dateText = findViewById(R.id.dateText)
+
+        findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
+        buildBuiltInApps()
         installSwipeGestures()
+        uiHandler.post(clockTicker)
     }
 
-    /** Swipe atas di homescreen membuka Super App; swipe bawah menutupnya. */
+    /** Super App menampilkan aplikasi bawaan launcher sebagai ikon aplikasi. */
+    private fun buildBuiltInApps() {
+        val grid = findViewById<LinearLayout>(R.id.superAppGrid)
+        grid.addView(
+            createAppIconCell(
+                iconRes = R.drawable.ic_sa_jam,
+                label = "Jam",
+            ) { openJam() },
+        )
+    }
+
+    private fun createAppIconCell(
+        iconRes: Int,
+        label: String,
+        onClick: () -> Unit,
+    ): View {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Buka $label"
+            setOnClickListener { onClick() }
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(iconRes)
+            setBackgroundResource(R.drawable.bg_app_icon)
+            elevation = dp(6).toFloat()
+            setPadding(dp(13), dp(13), dp(13), dp(13))
+            layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
+        }
+        val name = TextView(this).apply {
+            text = label
+            setTextColor(getColor(R.color.sa_text))
+            textSize = 12f
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) }
+        }
+        cell.addView(icon)
+        cell.addView(name)
+        return cell
+    }
+
+    /** Swipe atas di homescreen membuka Super App; swipe bawah menutup Jam / Super App. */
     private fun installSwipeGestures() {
         val root = findViewById<View>(R.id.homeRoot)
         root.setOnTouchListener { _, event ->
@@ -82,10 +162,12 @@ class MainActivity : Activity() {
                     val threshold = dp(72).toFloat()
                     val isVertical = abs(dy) > dp(24) && abs(dy) > abs(event.rawX - touchDownX)
                     if (isVertical) {
-                        if (!superAppOpen && (dy < -threshold || vy < -700f)) {
-                            openSuperApp()
-                        } else if (superAppOpen && (dy > threshold || vy > 700f)) {
-                            closeSuperApp()
+                        if (jamOpen) {
+                            if (dy > threshold || vy > 700f) closeJam()
+                        } else if (!superAppOpen) {
+                            if (dy < -threshold || vy < -700f) openSuperApp()
+                        } else {
+                            if (dy > threshold || vy > 700f) closeSuperApp()
                         }
                     }
                     velocityTracker?.recycle()
@@ -127,9 +209,53 @@ class MainActivity : Activity() {
             .start()
     }
 
+    private fun openJam() {
+        if (jamOpen) return
+        jamOpen = true
+        updateDigitalTime()
+        jamScreen.visibility = View.VISIBLE
+        jamScreen.post {
+            jamScreen.translationY = jamScreen.height.toFloat()
+            jamScreen.alpha = 0.9f
+            jamScreen.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(340)
+                .setInterpolator(DecelerateInterpolator(1.4f))
+                .start()
+        }
+    }
+
+    private fun closeJam() {
+        if (!jamOpen) return
+        jamOpen = false
+        jamScreen.animate()
+            .translationY(jamScreen.height.toFloat())
+            .alpha(0.9f)
+            .setDuration(240)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction { jamScreen.visibility = View.GONE }
+            .start()
+    }
+
+    private fun updateDigitalTime() {
+        val now = Calendar.getInstance().time
+        digitalTime.text = timeFormat.format(now)
+        dateText.text = dateFormat.format(now).replaceFirstChar { it.uppercase(Locale("id", "ID")) }
+    }
+
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (superAppOpen) closeSuperApp() else super.onBackPressed()
+        when {
+            jamOpen -> closeJam()
+            superAppOpen -> closeSuperApp()
+            else -> super.onBackPressed()
+        }
+    }
+
+    override fun onDestroy() {
+        uiHandler.removeCallbacks(clockTicker)
+        super.onDestroy()
     }
 
     private fun dp(value: Int): Int =

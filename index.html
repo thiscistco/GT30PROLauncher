@@ -184,7 +184,7 @@
     box-shadow:
       0 0 0 calc(.45 * var(--mm)) rgba(0, 0, 0, 0.92),
       inset 0 0 calc(.6 * var(--mm)) rgba(96, 138, 214, 0.38);
-    z-index: 3;
+    z-index: 4;
     pointer-events: none;
   }
   .punch-hole::after {
@@ -405,6 +405,51 @@
     visibility: hidden;
   }
   .super-app.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .sa-head {
+    margin: 0 0 10px 2px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: #7b7f88;
+  }
+  .sa-grid { display: flex; flex-wrap: wrap; gap: 16px 8px; }
+  .app-icon {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    width: 84px; padding: 4px 0; border: 0; background: none; cursor: pointer;
+  }
+  .app-icon .ic {
+    width: 64px; height: 64px; border-radius: 20px; background: #f2f3f7;
+    display: grid; place-items: center;
+    box-shadow: 9px 10px 16px rgba(158,168,184,.55), -9px -10px 16px rgba(255,255,255,.95),
+      inset 0 0 0 1px rgba(255,255,255,.55);
+    transition: box-shadow .15s ease;
+  }
+  .app-icon:active .ic {
+    box-shadow: inset 7px 8px 14px rgba(158,168,184,.6), inset -7px -8px 14px rgba(255,255,255,.95);
+  }
+  .app-icon .lbl { font-size: 12px; font-weight: 600; color: #3a3e46; }
+  .sa-hint-bottom { margin: auto auto 0; text-align: center; font-size: 11px; color: #7b7f88; }
+  .jam-screen {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column;
+    padding: calc(7 * var(--mm)) calc(6.9 * var(--mm)) calc(7.4 * var(--mm));
+    background:
+      linear-gradient(rgba(35, 40, 50, 0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(35, 40, 50, 0.18) 1px, transparent 1px),
+      #ebecf0;
+    background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
+    transform: translateY(103%);
+    transition: transform .34s cubic-bezier(.2, .9, .25, 1);
+    pointer-events: none; visibility: hidden;
+  }
+  .jam-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .jam-back {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; background: #f2f3f7;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    box-shadow: 7px 8px 14px rgba(158,168,184,.55), -7px -8px 14px rgba(255,255,255,.95);
+  }
+  .jam-back:active { box-shadow: inset 5px 6px 12px rgba(158,168,184,.6), inset -5px -6px 12px rgba(255,255,255,.95); }
+  .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding-bottom: 18px; }
+  .jam-face { width: 190px; height: 190px; }
+  .jam-time { font-size: 44px; font-weight: 700; color: #2b2f36; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .jam-date { font-size: 12.5px; color: #7b7f88; white-space: nowrap; }
   .unit {
     margin-top: calc(1.6 * var(--mm));
     font-size: 10px;
@@ -450,7 +495,36 @@
       <div class="screen">
         <div class="punch-hole" aria-hidden="true"></div>
         <button class="home-grabber" id="homeGrabber" type="button" aria-label="Geser ke atas untuk membuka Super App"></button>
-        <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App"></section>
+        <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
+          <p class="sa-head">APLIKASI BAWAAN</p>
+          <div class="sa-grid" id="saGrid"></div>
+          <p class="sa-hint-bottom">Geser ke bawah atau tekan Esc untuk menutup</p>
+        </section>
+        <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
+          <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+          </button>
+          <div class="jam-wrap">
+            <svg class="jam-face" id="jamClock" viewBox="0 0 200 200" role="img" aria-label="Jam analog">
+              <defs>
+                <radialGradient id="dialGrad" cx="50%" cy="42%" r="65%">
+                  <stop offset="0" stop-color="#f5f6f9"/><stop offset="1" stop-color="#e6e7ed"/>
+                </radialGradient>
+              </defs>
+              <circle cx="100" cy="100" r="92" fill="#f2f3f7" style="filter: drop-shadow(0 10px 14px rgba(154,163,177,.55)) drop-shadow(0 -8px 12px rgba(255,255,255,.9));"/>
+              <circle cx="100" cy="100" r="80" fill="url(#dialGrad)"/>
+              <g id="jamTicks"></g>
+              <circle cx="100" cy="40" r="2.6" fill="#b5765f"/>
+              <line id="jamHour" x1="100" y1="112" x2="100" y2="60" stroke="#2b2f36" stroke-width="7" stroke-linecap="round"/>
+              <line id="jamMinute" x1="100" y1="113" x2="100" y2="40" stroke="#2b2f36" stroke-width="4.6" stroke-linecap="round"/>
+              <line id="jamSecond" x1="100" y1="116" x2="100" y2="34" stroke="#b5765f" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="100" cy="100" r="5.4" fill="#2b2f36"/>
+              <circle cx="100" cy="100" r="2.4" fill="#b5765f"/>
+            </svg>
+            <div class="jam-time" id="jamTime">00:00</div>
+            <div class="jam-date" id="jamDate">—</div>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -472,7 +546,7 @@
 
 <script>
 (function () {
-  /* Super App (cermin APK) — kerangka kosong */
+  /* Super App (cermin APK) — aplikasi bawaan launcher sebagai ikon */
   var sa = document.getElementById('superAppPage');
   var grab = document.getElementById('homeGrabber');
   var saOpen = false;
@@ -484,7 +558,78 @@
     grab.style.pointerEvents = open ? 'none' : 'auto';
   }
   grab.addEventListener('click', function () { setSA(true); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setSA(false); });
+
+  /* Modul Jam (cermin APK) */
+  var jam = document.getElementById('jamScreen');
+  var jamOpen = false;
+  function setJam(open) {
+    jamOpen = open;
+    jam.classList.toggle('open', open);
+    jam.setAttribute('aria-hidden', String(!open));
+    if (open) requestAnimationFrame(jamLoop);
+  }
+  document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
+
+  var JAM_ICON = '<svg viewBox="0 0 48 48" width="36" height="36" fill="none" aria-hidden="true">'
+    + '<circle cx="24" cy="24" r="18.5" stroke="#2b2f36" stroke-width="3.1"/>'
+    + '<path d="M24 10.4v4M24 33.6v4M10.4 24h4M33.6 24h4" stroke="#2b2f36" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<path d="M24 24 L16.8 19.9" stroke="#2b2f36" stroke-width="2.7" stroke-linecap="round"/>'
+    + '<path d="M24 24 L33.2 15.7" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round"/>'
+    + '<path d="M20.7 27.3 L30.3 17.7" stroke="#b5765f" stroke-width="1.5" stroke-linecap="round"/>'
+    + '<circle cx="24" cy="24" r="1.7" fill="#b5765f"/>'
+    + '</svg>';
+  document.getElementById('saGrid').innerHTML =
+    '<button class="app-icon" id="jamAppIcon" type="button" aria-label="Buka Jam"><span class="ic">'
+    + JAM_ICON + '</span><span class="lbl">Jam</span></button>';
+  document.getElementById('jamAppIcon').addEventListener('click', function () { setJam(true); });
+
+  /* Mesin jam analog */
+  var NS = 'http://www.w3.org/2000/svg';
+  var ticksG = document.getElementById('jamTicks');
+  for (var i = 0; i < 60; i++) {
+    var major = i % 5 === 0;
+    var ang = (i * 6 - 90) * Math.PI / 180;
+    var rO = 74, rI = major ? 65 : 70;
+    var t = document.createElementNS(NS, 'line');
+    t.setAttribute('x1', (100 + Math.cos(ang) * rI).toFixed(2));
+    t.setAttribute('y1', (100 + Math.sin(ang) * rI).toFixed(2));
+    t.setAttribute('x2', (100 + Math.cos(ang) * rO).toFixed(2));
+    t.setAttribute('y2', (100 + Math.sin(ang) * rO).toFixed(2));
+    t.setAttribute('stroke', '#2b2f36');
+    t.setAttribute('stroke-width', major ? '3' : '1.4');
+    t.setAttribute('stroke-linecap', 'round');
+    t.setAttribute('opacity', major ? '0.85' : '0.35');
+    ticksG.appendChild(t);
+  }
+  var H = document.getElementById('jamHour');
+  var M = document.getElementById('jamMinute');
+  var S = document.getElementById('jamSecond');
+  var timeEl = document.getElementById('jamTime');
+  var dateEl = document.getElementById('jamDate');
+  var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function renderJam(now) {
+    var sec = now.getSeconds() + now.getMilliseconds() / 1000;
+    var min = now.getMinutes() + sec / 60;
+    var hr = (now.getHours() % 12) + min / 60;
+    H.setAttribute('transform', 'rotate(' + (hr * 30).toFixed(2) + ' 100 100)');
+    M.setAttribute('transform', 'rotate(' + (min * 6).toFixed(2) + ' 100 100)');
+    S.setAttribute('transform', 'rotate(' + (sec * 6).toFixed(2) + ' 100 100)');
+    timeEl.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    dateEl.textContent = HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear();
+  }
+  function jamLoop() {
+    if (!jamOpen) return;
+    renderJam(new Date());
+    requestAnimationFrame(jamLoop);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (jamOpen) setJam(false);
+    else setSA(false);
+  });
 
   var screenEl = document.querySelector('.screen');
   var startY = null, startX = null;
@@ -493,8 +638,9 @@
     if (startY === null) return;
     var dy = y - startY, dx = x - startX;
     if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
-      if (!saOpen && dy < -24) setSA(true);
-      else if (saOpen && dy > 24) setSA(false);
+      if (jamOpen && dy > 24) setJam(false);
+      else if (!jamOpen && !saOpen && dy < -24) setSA(true);
+      else if (!jamOpen && saOpen && dy > 24) setSA(false);
     }
     startY = null;
   }
@@ -503,7 +649,7 @@
   screenEl.addEventListener('mousedown', function (e) { down(e.clientY, e.clientX); });
   screenEl.addEventListener('mouseup', function (e) { up(e.clientY, e.clientX); });
 
-    var levels = [25, 50, 75, 100];
+  var levels = [25, 50, 75, 100];
   var index = 1;
   var out = document.getElementById('zoomValue');
   var zoomOut = document.getElementById('zoomOut');
