@@ -408,34 +408,35 @@
       inset calc(1.8 * var(--mm)) calc(1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(158,168,184,.65),
       inset calc(-1.8 * var(--mm)) calc(-1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(255,255,255,.95);
   }
-  /* Toggle OFF ala kit: track raised sewarna latar, knob putih di kiri; ON: track biru periwinkle */
+  /* Toggle ala kit: frame raised + channel cekung (seperti searchbar);
+     OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
   .sa-toggle {
     flex: none; position: relative; cursor: pointer;
     width: calc(17 * var(--mm)); height: calc(10 * var(--mm));
     border: 0; border-radius: 999px; padding: 0;
-    background: #ebecf0;
+    background: #f0f1f5;
     box-shadow:
-      calc(4 * var(--mm)) calc(5 * var(--mm)) calc(10 * var(--mm)) rgba(158,168,184,.55),
-      calc(-4 * var(--mm)) calc(-5 * var(--mm)) calc(10 * var(--mm)) rgba(255,255,255,.95),
-      inset 0 0 0 calc(.45 * var(--mm)) rgba(255,255,255,.7);
-    transition: background .18s ease, box-shadow .18s ease;
+      calc(4 * var(--mm)) calc(5 * var(--mm)) calc(9 * var(--mm)) rgba(158,168,184,.6),
+      calc(-4 * var(--mm)) calc(-5 * var(--mm)) calc(9 * var(--mm)) rgba(255,255,255,.95),
+      inset 0 0 0 calc(.5 * var(--mm)) rgba(255,255,255,.65);
+  }
+  .sa-toggle::before { /* channel cekung */
+    content: ""; position: absolute; inset: calc(1.35 * var(--mm)); border-radius: 999px;
+    background: #e2e3ea;
+    box-shadow:
+      inset calc(1.4 * var(--mm)) calc(1.4 * var(--mm)) calc(2.6 * var(--mm)) rgba(158,168,184,.7),
+      inset calc(-1.4 * var(--mm)) calc(-1.4 * var(--mm)) calc(2.6 * var(--mm)) rgba(255,255,255,.95);
   }
   .sa-toggle .knob {
-    position: absolute; top: calc(1 * var(--mm)); left: calc(1 * var(--mm));
-    width: calc(8 * var(--mm)); height: calc(8 * var(--mm)); border-radius: 50%;
+    position: absolute; top: calc(1.2 * var(--mm)); left: calc(1.3 * var(--mm));
+    width: calc(7.6 * var(--mm)); height: calc(7.6 * var(--mm)); border-radius: 50%;
     background: #f8f9fb;
-    box-shadow: calc(2 * var(--mm)) calc(3 * var(--mm)) calc(5 * var(--mm)) rgba(158,168,184,.7),
-      calc(-1 * var(--mm)) calc(-2 * var(--mm)) calc(3 * var(--mm)) rgba(255,255,255,.9);
+    box-shadow: calc(1.6 * var(--mm)) calc(2.4 * var(--mm)) calc(4.5 * var(--mm)) rgba(96,102,118,.55),
+      calc(-1.2 * var(--mm)) calc(-1.6 * var(--mm)) calc(2.4 * var(--mm)) rgba(255,255,255,.9),
+      inset 0 calc(-.8 * var(--mm)) calc(1.2 * var(--mm)) rgba(158,168,184,.35);
     transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
   }
-  .sa-toggle[aria-checked="true"] {
-    background: #93b9f8;
-    box-shadow:
-      inset calc(2 * var(--mm)) calc(2.6 * var(--mm)) calc(6 * var(--mm)) rgba(46,66,120,.45),
-      inset calc(-2 * var(--mm)) calc(-2.6 * var(--mm)) calc(6 * var(--mm)) rgba(255,255,255,.4),
-      0 1px 0 rgba(255,255,255,.6);
-  }
-  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(7 * var(--mm))); }
+  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(6.8 * var(--mm))); }
   .sa-search svg { width: calc(4 * var(--mm)); height: calc(4 * var(--mm)); flex: none; }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;

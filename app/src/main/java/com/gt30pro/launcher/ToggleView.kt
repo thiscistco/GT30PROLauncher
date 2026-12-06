@@ -13,9 +13,9 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 
 /**
- * Toggle neumorphic ala kit referensi: track raised sewarna latar (OFF,
- * knob kiri) / terisi biru periwinkle (ON, knob kanan).
- * Bayangan digambar manual agar deterministik di semua API.
+ * Toggle neumorphic ala kit referensi: frame raised + channel cekung
+ * (pola sama dengan searchbar). OFF = knob kiri, ON = knob kanan —
+ * gaya identik, hanya posisi knob yang berubah.
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -24,18 +24,20 @@ class ToggleView @JvmOverloads constructor(
     private var isOn = false
     private var knobProg = 0f // 0 = OFF (kiri), 1 = ON (kanan)
 
-    private val trackOff = Color.parseColor("#EBECF0")
-    private val trackOn = Color.parseColor("#93B9F8")
+    private val frameCol = Color.parseColor("#F0F1F5")
+    private val chanCol = Color.parseColor("#E2E3EA")
     private val knobCol = Color.parseColor("#F8F9FB")
     private val shadowCol = Color.argb(150, 96, 102, 118)
     private val hiCol = Color.argb(235, 255, 255, 255)
-    private val insetDark = Color.argb(110, 46, 66, 120)
+    private val chanShadow = Color.argb(178, 158, 168, 184)
 
     private val pShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = shadowCol }
     private val pHi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = hiCol }
-    private val pInset = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = insetDark }
-    private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pKnobShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = shadowCol }
+    private val pChanShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanShadow }
+    private val pChanHi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 255, 255, 255) }
+    private val pFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frameCol }
+    private val pChan = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanCol }
+    private val pKnobShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(140, 96, 102, 118) }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
 
     init {
@@ -55,33 +57,28 @@ class ToggleView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         val r = h / 2f
-        val inset = dp(1.2f)
-        // OFF raised: bayangan bawah + highlight atas di belakang track
-        if (knobProg < 1f) {
-            canvas.drawRoundRect(RectF(inset, inset + dp(1.6f) * (1f - knobProg), w - inset, h - inset + dp(1.6f) * (1f - knobProg)), r, r, pShadow)
-            canvas.drawRoundRect(RectF(inset, inset - dp(1.6f) * (1f - knobProg), w - inset, h - inset - dp(1.6f) * (1f - knobProg)), r, r, pHi)
-        }
-        // track dasar (OFF) lalu isi biru dengan alpha = knobProg
-        pTrack.color = trackOff
-        canvas.drawRoundRect(RectF(inset, inset, w - inset, h - inset), r, r, pTrack)
-        if (knobProg > 0f) {
-            pTrack.color = Color.argb(
-                (255 * knobProg).toInt().coerceIn(0, 255),
-                Color.red(trackOn), Color.green(trackOn), Color.blue(trackOn)
-            )
-            canvas.drawRoundRect(RectF(inset, inset, w - inset, h - inset), r, r, pTrack)
-            // inner shadow atas saat ON
-            pInset.alpha = (110 * knobProg).toInt().coerceIn(0, 255)
-            canvas.drawRoundRect(RectF(inset, inset, w - inset, inset + dp(2.4f)), r, r, pInset)
-            pInset.alpha = 110
-        }
-        // knob
-        val knobR = r - dp(2.6f)
-        val cx0 = r + dp(0.4f)
-        val cx1 = w - r - dp(0.4f)
+        // ---- frame raised ----
+        canvas.drawRoundRect(RectF(0f, dp(1.5f), w, h + dp(1.5f)), r, r, pShadow)
+        canvas.drawRoundRect(RectF(0f, -dp(1.5f), w, h - dp(1.5f)), r, r, pHi)
+        canvas.drawRoundRect(RectF(0f, 0f, w, h), r, r, pFrame)
+        // ---- channel cekung ----
+        val cIn = dp(8.5f)
+        val chan = RectF(cIn, cIn, w - cIn, h - cIn)
+        val cr = (h - 2 * cIn) / 2f
+        canvas.drawRoundRect(chan, cr, cr, pChan)
+        // inner shadow atas + inner highlight bawah (tipis)
+        canvas.save()
+        canvas.clipRect(chan)
+        canvas.drawRoundRect(RectF(cIn, cIn, w - cIn, cIn + dp(2.2f)), cr, cr, pChanShadow)
+        canvas.drawRoundRect(RectF(cIn, h - cIn - dp(2.0f), w - cIn, h - cIn), cr, cr, pChanHi)
+        canvas.restore()
+        // ---- knob raised ----
+        val knobR = (h - 2 * cIn) / 2f - dp(0.5f)
+        val cx0 = cIn + knobR + dp(1.2f)
+        val cx1 = w - cIn - knobR - dp(1.2f)
         val cx = cx0 + (cx1 - cx0) * knobProg
         val cy = h / 2f
-        canvas.drawCircle(cx, cy + dp(1.5f), knobR, pKnobShadow)
+        canvas.drawCircle(cx, cy + dp(1.6f), knobR, pKnobShadow)
         canvas.drawCircle(cx, cy, knobR, pKnob)
     }
 
