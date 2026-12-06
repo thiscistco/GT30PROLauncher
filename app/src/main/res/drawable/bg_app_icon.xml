@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tombol ikon Super App: raised #F7F8FB (kit neumorphic). -->
+<!-- Tombol ikon Super App: raised #D0D1D6 — sewarna latar (neumorphism). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="17dp" />
-    <solid android:color="#F7F8FB" />
+    <solid android:color="#D0D1D6" />
 </shape>

@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Homescreen: gradien silver cerah (pelat belakang), tanpa grid. Swipe up membuka Super App. -->
+    <!-- Homescreen: silver solid #D0D1D6 (pelat belakang), tanpa grid. Swipe up membuka Super App. -->
     <LinearLayout
         android:id="@+id/homeScreen"
         android:layout_width="match_parent"

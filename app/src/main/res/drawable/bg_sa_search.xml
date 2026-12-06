@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Bottom highlight (white edge peeking below) -->
+    <!-- Bottom highlight -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14dp" />
             <solid android:color="#FFFFFF" />
         </shape>
     </item>
-    <!-- Top inner shadow (dark edge peeking above) -->
+    <!-- Top inner shadow -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14dp" />
-            <solid android:color="#C9CCD3" />
+            <solid android:color="#B9BCC4" />
         </shape>
     </item>
-    <!-- Channel fill -->
+    <!-- Channel fill: sewarna latar -->
     <item
         android:top="2dp" android:bottom="2dp">
         <shape android:shape="rectangle">
             <corners android:radius="12dp" />
-            <solid android:color="#E3E4EA" />
+            <solid android:color="#D0D1D6" />
         </shape>
     </item>
 </layer-list>
