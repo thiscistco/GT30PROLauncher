@@ -1,6 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<View xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/home_background" />
+    android:background="@color/home_background">
+
+    <!-- Lapisan 1: homescreen. Kosong sementara + pill penanda swipe-up. -->
+    <LinearLayout
+        android:id="@+id/homeScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <View
+            android:id="@+id/homeGrabber"
+            android:layout_width="112dp"
+            android:layout_height="7dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/bg_home_grabber"
+            android:contentDescription="Geser ke atas untuk membuka Super App" />
+    </LinearLayout>
+
+    <!-- Lapisan 2: halaman Super App. Slide-up dari bawah saat swipe up. -->
+    <FrameLayout
+        android:id="@+id/superAppScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/home_background"
+        android:visibility="gone"
+        android:contentDescription="Halaman Super App">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="48dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:id="@+id/superAppTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Super App"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:textColor="@color/sa_text" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Modul bawaan launcher — menyusul satu per satu"
+                android:textSize="12.5sp"
+                android:textColor="@color/sa_muted" />
+
+            <android.widget.GridLayout
+                android:id="@+id/superAppGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:columnCount="3"
+                android:rowCount="2" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Geser ke bawah atau tekan kembali untuk menutup"
+                android:textSize="11sp"
+                android:textColor="@color/sa_muted" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
