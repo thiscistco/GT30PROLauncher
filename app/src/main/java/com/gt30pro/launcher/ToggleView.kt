@@ -2,7 +2,6 @@ package com.gt30pro.launcher
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -11,6 +10,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
 
 /**
@@ -28,21 +28,29 @@ class ToggleView @JvmOverloads constructor(
     private val frameCol = Color.parseColor("#F0F1F5")
     private val chanCol = Color.parseColor("#E2E3EA")
     private val knobCol = Color.parseColor("#F8F9FB")
-    private val shadowCol = Color.argb(150, 96, 102, 118)
-    private val hiCol = Color.argb(235, 255, 255, 255)
     private val chanShadow = Color.argb(110, 158, 168, 184)
 
-    private val pShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = shadowCol }
-    private val pHi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = hiCol }
     private val pChanShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanShadow }
     private val pChanHi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 255, 255, 255) }
     private val pFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frameCol }
     private val pChan = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanCol }
-    private val pKnobShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(140, 96, 102, 118) }
+    private val pKnobShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(140, 96, 102, 118)
+        maskFilter = android.graphics.BlurMaskFilter(dp(1.5f), android.graphics.BlurMaskFilter.Blur.NORMAL)
+    }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
 
     init {
         setLayerType(LAYER_TYPE_SOFTWARE, null)
+        // Bayangan luar lembut via elevation + outline pill (shadow manual
+        // di dalam view selalu terpotong di batas view — inilah sumber
+        // garis keras pada v1.41/v1.42).
+        elevation = dp(3.5f)
+        outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: android.graphics.Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, view.height / 2f)
+            }
+        }
         contentDescription = "Alihkan mode"
         isClickable = true
         isFocusable = true
@@ -51,18 +59,7 @@ class ToggleView @JvmOverloads constructor(
         stateListAnimator = null
     }
 
-    private var blurred = false
-
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
-
-    private fun ensureBlur() {
-        if (blurred) return
-        blurred = true
-        val r = dp(2.3f)
-        pShadow.maskFilter = BlurMaskFilter(r, BlurMaskFilter.Blur.NORMAL)
-        pHi.maskFilter = BlurMaskFilter(r, BlurMaskFilter.Blur.NORMAL)
-        pKnobShadow.maskFilter = BlurMaskFilter(dp(1.4f), BlurMaskFilter.Blur.NORMAL)
-    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val h = MeasureSpec.getSize(heightMeasureSpec).takeIf { it > 0 } ?: dp(47.25f).toInt()
@@ -71,13 +68,10 @@ class ToggleView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        ensureBlur()
         val w = width.toFloat()
         val h = height.toFloat()
         val r = h / 2f
-        // ---- frame raised ----
-        canvas.drawRoundRect(RectF(0f, dp(1.4f), w, h - dp(0.1f) + dp(1.4f)), r, r, pShadow)
-        canvas.drawRoundRect(RectF(0f, -dp(1.4f), w, h + dp(0.1f) - dp(1.4f)), r, r, pHi)
+        // ---- frame raised (bayangan luar: elevation + outline pill) ----
         canvas.drawRoundRect(RectF(0f, 0f, w, h), r, r, pFrame)
         // ---- channel cekung ----
         val cIn = dp(8.5f)

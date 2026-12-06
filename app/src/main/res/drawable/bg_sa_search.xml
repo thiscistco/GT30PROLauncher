@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Searchbar: channel cekung ala kit - gradien vertikal 3 tahap dengan
-     pita atas gelap (#C6C8D1) dan pita bawah highlight (#FDFDFE), sudut
-     berbeda per sisi. Tanpa elevation (pratinjaun tidak punya bayangan
-     luar di batang search). -->
+<!-- Searchbar: channel cekung ala kit - gradien vertikal 3 tahap +
+     bayangan dalam atas (fade gelap memudar ke bawah) dan bawah
+     (fade highlight). Sudut band mengikuti radius batang. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -15,24 +14,30 @@
                 android:endColor="#F0F1F4" />
         </shape>
     </item>
-    <item android:top="0dp" android:bottom="44.75dp">
+    <item android:top="0dp" android:bottom="42.75dp">
         <shape android:shape="rectangle">
             <corners
                 android:topLeftRadius="11dp"
                 android:topRightRadius="11dp"
                 android:bottomLeftRadius="0dp"
                 android:bottomRightRadius="0dp" />
-            <solid android:color="#C6C8D1" />
+            <gradient
+                android:angle="270"
+                android:startColor="#A9ABB6"
+                android:endColor="#00A9ABB6" />
         </shape>
     </item>
-    <item android:top="44.75dp" android:bottom="0dp">
+    <item android:top="42.75dp" android:bottom="0dp">
         <shape android:shape="rectangle">
             <corners
                 android:topLeftRadius="0dp"
                 android:topRightRadius="0dp"
                 android:bottomLeftRadius="11dp"
                 android:bottomRightRadius="11dp" />
-            <solid android:color="#FDFDFE" />
+            <gradient
+                android:angle="90"
+                android:startColor="#FFFFFF"
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
 </layer-list>
