@@ -98,11 +98,7 @@ class MainActivity : Activity() {
         dateText = findViewById(R.id.dateText)
 
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
-        findViewById<SoftTileView>(R.id.superAppSearchButton).apply {
-            round = true
-            glyphScale = 0.5f
-            setGlyph(R.drawable.ic_search)
-        }
+        // tombol cari kini di dalam searchbar (ikon magnifier, ketuk = cari aplikasi)
         buildBuiltInApps()
         installSearchFilter()
         installSwipeGestures()

@@ -70,7 +70,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                             android:background="@android:color/transparent"
-                        android:paddingHorizontal="16dp"
+                        android:paddingStart="16dp"
+                    android:paddingEnd="48dp"
                     android:hint="Cari aplikasi"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
@@ -80,19 +81,20 @@
                             android:textColorHint="#FFA3A8B2"
                         android:textSize="13sp" />
 
+                    <ImageView
+                        android:id="@+id/superAppSearchButton"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_search"
+                        android:background="@android:color/transparent"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Cari aplikasi" />
+
                 </FrameLayout>
-
-                <View
-                    android:layout_width="4dp"
-                    android:layout_height="1dp" />
-
-                <com.gt30pro.launcher.SoftTileView
-                    android:id="@+id/superAppSearchButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Cari aplikasi" />
 
                 <View
                     android:layout_width="4dp"
