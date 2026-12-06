@@ -70,9 +70,6 @@ jobs:
           gh release create latest \
             --prerelease \
             --title "GT30 Pro Launcher — latest (v${{ steps.rel.outputs.versionName }}, versionCode ${{ steps.rel.outputs.versionCode }})" \
-            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}).
-
-APK **release** ditandatangani debug key — untuk dipasang di perangkat sendiri, tidak untuk Play Store.
-APK debug untuk keperluan development." \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani debug key — untuk dipasang di perangkat sendiri, tidak untuk Play Store. APK debug untuk keperluan development." \
             app/build/outputs/apk/release/*.apk \
             app/build/outputs/apk/debug/*.apk
