@@ -400,8 +400,8 @@
   .sa-search {
     flex: 1 1 auto; min-width: 0;
     height: calc(7.5 * var(--mm));
-    display: flex; align-items: center; gap: calc(1.5 * var(--mm));
-    padding: 0 calc(3 * var(--mm));
+    display: flex; align-items: center; gap: 0;
+    padding: 0;
     border-radius: calc(3.75 * var(--mm));
     background: #ecedf0;
     box-shadow:
@@ -437,16 +437,22 @@
       calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
     transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
   }
+  .sa-toggle .knob::after { /* glyph lingkaran orange, 50% diameter knob */
+    content: ""; position: absolute; top: 25%; left: 25%; width: 50%; height: 50%;
+    border-radius: 50%; background: #f97316;
+  }
   .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.36 * var(--mm))); }
   .sa-inbtn {
-    flex: none; width: calc(5 * var(--mm)); height: calc(5 * var(--mm));
+    flex: none; width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
     border: 0; border-radius: 50%; background: transparent; cursor: pointer;
     display: grid; place-items: center; padding: 0;
+    align-self: stretch;
   }
   .sa-inbtn svg { width: 50%; height: 50%; }
   .sa-inbtn:active { background: rgba(150,158,175,.16); }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+    height: 100%; padding: 0 calc(8.89 * var(--mm)) 0 calc(3.02 * var(--mm));
     font-size: calc(3.6 * var(--mm)); color: #2b2f36;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }

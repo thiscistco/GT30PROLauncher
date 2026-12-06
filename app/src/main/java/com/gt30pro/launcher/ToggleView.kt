@@ -5,11 +5,9 @@ import android.content.Context
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
@@ -71,6 +69,10 @@ class ToggleView @JvmOverloads constructor(
         maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
+    // glyph lingkaran orange di tengah knob (50% diameter knob)
+    private val pKnobGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#F97316")
+    }
     private val clip = Path()
 
     init {
@@ -135,6 +137,8 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawCircle(cx + mm(0.35f), knobY + mm(0.35f), knobR, pKnobDown)
         canvas.drawCircle(cx - mm(0.2f), knobY - mm(0.2f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
+        // glyph lingkaran orange (50% dari diameter knob), selalu di tengah knob
+        canvas.drawCircle(cx, knobY, knobR * 0.5f, pKnobGlyph)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = when (event.action) {
