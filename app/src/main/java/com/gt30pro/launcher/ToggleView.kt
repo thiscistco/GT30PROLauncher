@@ -18,14 +18,14 @@ import android.view.animation.DecelerateInterpolator
 
 /**
  * Toggle neumorphic persis pratinjau:
- *  - frame raised #F0F1F5, radius penuh, shadow lurus ke bawah .3mm/.6mm blur
- *  - channel cekung #E2E3EA, inset .673mm, inner shadow diagonal
- *    (atas-kiri rgba(158,168,184,.7) blur 1.3mm) + inner highlight
- *    (bawah-kanan rgba(255,255,255,.95) blur 1.3mm)
- *  - knob #F8F9FB, shadow lurus ke bawah .167mm/.367mm + highlight lurus ke atas .1mm/.267mm
+ *  - frame raised #F0F1F5, radius penuh, shadow lurus ke bawah .45mm/.9mm blur
+ *  - channel cekung #E2E3EA, inset 1.01mm, inner shadow diagonal
+ *    (atas-kiri rgba(158,168,184,.7) blur 1.95mm) + inner highlight
+ *    (bawah-kanan rgba(255,255,255,.95) blur 1.95mm)
+ *  - knob #F8F9FB, shadow lurus ke bawah .25mm/.55mm + highlight lurus ke atas .15mm/.4mm
  *  - OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob.
  *
- * Semua dimensi skala 2/3 dari versi sebelumnya: frame visual 54 x 31.5 dp (5 mm).
+ * Tinggi frame visual tetap 47.25 dp = 7.5 mm.
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -40,7 +40,7 @@ class ToggleView @JvmOverloads constructor(
 
     private val pFrameShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(128, 80, 86, 100)
-        maskFilter = BlurMaskFilter(mm(0.6f), BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(mm(0.9f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frameCol }
     private val pChan = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanCol }
@@ -50,11 +50,11 @@ class ToggleView @JvmOverloads constructor(
     private val pChanRight = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(140, 96, 102, 118)
-        maskFilter = BlurMaskFilter(mm(0.367f), BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(mm(0.55f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnobUp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(230, 255, 255, 255)
-        maskFilter = BlurMaskFilter(mm(0.267f), BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(mm(0.4f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
     private val clip = Path()
@@ -72,11 +72,11 @@ class ToggleView @JvmOverloads constructor(
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
     private fun mm(v: Float): Float = dp(v * 6.3f)
 
-    private fun padDp() = mm(1.33f)
+    private fun padDp() = mm(2f)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val p = padDp()
-        setMeasuredDimension((dp(54f) + 2 * p).toInt(), (dp(31.5f) + 2 * p).toInt())
+        setMeasuredDimension((dp(81f) + 2 * p).toInt(), (dp(47.25f) + 2 * p).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -88,17 +88,17 @@ class ToggleView @JvmOverloads constructor(
 
         // ---- frame raised: shadow lurus ke bawah lalu isi ----
         canvas.drawRoundRect(
-            RectF(frame.left, frame.top + mm(0.3f), frame.right, frame.bottom + mm(0.3f)),
+            RectF(frame.left, frame.top + mm(0.45f), frame.right, frame.bottom + mm(0.45f)),
             r, r, pFrameShadow,
         )
         canvas.drawRoundRect(frame, r, r, pFrame)
 
         // ---- channel cekung ----
-        val ci = mm(0.673f)
+        val ci = mm(1.01f)
         val chan = RectF(frame.left + ci, frame.top + ci, frame.right - ci, frame.bottom - ci)
         val cr = chan.height() / 2f
         canvas.drawRoundRect(chan, cr, cr, pChan)
-        val band = mm(1.3f)
+        val band = mm(1.95f)
         pChanTop.shader = LinearGradient(
             0f, chan.top, 0f, chan.top + band,
             Color.argb(178, 158, 168, 184), Color.TRANSPARENT, Shader.TileMode.CLAMP,
@@ -126,14 +126,14 @@ class ToggleView @JvmOverloads constructor(
         canvas.restore()
 
         // ---- knob raised ----
-        val knobR = mm(1.9f)
-        val knobY = frame.top + mm(0.6f) + knobR
-        val cx0 = frame.left + mm(0.653f) + knobR
-        val cx1 = cx0 + mm(3.387f)
+        val knobR = mm(2.85f)
+        val knobY = frame.top + mm(0.9f) + knobR
+        val cx0 = frame.left + mm(0.98f) + knobR
+        val cx1 = cx0 + mm(5.08f)
         val cx = cx0 + (cx1 - cx0) * knobProg
         // shadow lurus ke bawah + highlight lurus ke atas
-        canvas.drawCircle(cx, knobY + mm(0.167f), knobR, pKnobDown)
-        canvas.drawCircle(cx, knobY - mm(0.1f), knobR, pKnobUp)
+        canvas.drawCircle(cx, knobY + mm(0.25f), knobR, pKnobDown)
+        canvas.drawCircle(cx, knobY - mm(0.15f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
     }
 

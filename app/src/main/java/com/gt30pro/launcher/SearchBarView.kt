@@ -35,7 +35,7 @@ class SearchBarView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
         val r = h / 2f /* pil */
         val rect = RectF(0f, 0f, w, h)
-        val band = mm(1.4f)
+        val band = mm(2.1f)
 
         fill.shader = LinearGradient(
             0f, 0f, 0f, h,
@@ -49,7 +49,7 @@ class SearchBarView @JvmOverloads constructor(
         )
         topShade.shader = LinearGradient(
             0f, 0f, 0f, band,
-            Color.argb(191, 120, 126, 140), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            Color.argb(204, 120, 126, 140), Color.TRANSPARENT, Shader.TileMode.CLAMP,
         )
         bottomHi.shader = LinearGradient(
             0f, h - band, 0f, h,

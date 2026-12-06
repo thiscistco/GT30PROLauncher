@@ -277,7 +277,7 @@ class MainActivity : Activity() {
             contentDescription = "Buka $label"
             setOnClickListener { onClick() }
         }
-        /* SoftTileView: bounds 31.5dp (5 mm) + ruang bayangan internal (artwork 5 x 5 mm). */
+        /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm). */
         cell.addView(SoftTileView(this, iconRes = iconRes))
         return cell
     }

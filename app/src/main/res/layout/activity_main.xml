@@ -58,7 +58,7 @@
 
                 <FrameLayout
                     android:layout_width="0dp"
-                    android:layout_height="31.5dp"
+                    android:layout_height="47.25dp"
                     android:layout_weight="1">
 
                     <com.gt30pro.launcher.SearchBarView

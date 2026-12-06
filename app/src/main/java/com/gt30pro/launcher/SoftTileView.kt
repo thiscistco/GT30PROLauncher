@@ -11,11 +11,11 @@ import android.util.AttributeSet
 import android.view.View
 
 /**
- * Tile ikon raised ala pratinjau: #EBECF0, radius 1.33mm, dengan DUA bayangan
- * lembut (shadow gelap lurus ke bawah .3mm/.6mm blur + highlight putih
- * lurus ke atas .13mm/.33mm blur). Bounds view lebih besar dari wadah visual
+ * Tile ikon raised ala pratinjau: #EBECF0, radius 2mm, dengan DUA bayangan
+ * lembut (shadow gelap lurus ke bawah .45mm/.9mm blur + highlight putih
+ * lurus ke atas .2mm/.5mm blur). Bounds view lebih besar dari wadah visual
  * (padding internal = ruang bayangan) sehingga bayangan tidak terpotong.
- * Ukuran wadah tetap 5 mm (31.5 dp); `round` membuatnya lingkaran penuh
+ * Ukuran wadah tetap 47.25 dp = 7.5 mm; `round` membuatnya lingkaran penuh
  * (tombol cari) dan `glyphScale` mengatur porsi ikon di dalam tile.
  */
 class SoftTileView @JvmOverloads constructor(
@@ -32,15 +32,15 @@ class SoftTileView @JvmOverloads constructor(
     /** Porsi ikon terhadap tile (1.05 = bleed, 0.52 = ikon tombol cari). */
     var glyphScale: Float = 1.05f
         set(value) { field = value; invalidate() }
-    private val pad get() = mm(1.33f)
+    private val pad get() = mm(2f)
 
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(128, 80, 86, 100)
-        maskFilter = BlurMaskFilter(mm(0.6f), BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(mm(0.9f), BlurMaskFilter.Blur.NORMAL)
     }
     private val highlight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(242, 255, 255, 255)
-        maskFilter = BlurMaskFilter(mm(0.33f), BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#EBECF0")
@@ -60,23 +60,23 @@ class SoftTileView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val s = (mm(5f) + 2 * pad).toInt()
+        val s = (dp(47.25f) + 2 * pad).toInt()
         setMeasuredDimension(s, s)
     }
 
     override fun onDraw(canvas: Canvas) {
         val p = pad
         val size = width.toFloat() - 2 * p
-        val r = if (round) size / 2f else mm(1.33f)
+        val r = if (round) size / 2f else mm(2f)
         val tile = RectF(p, p, p + size, p + size)
-        // shadow gelap lurus ke bawah .3mm (blur .6mm)
+        // shadow gelap lurus ke bawah .45mm (blur .9mm)
         canvas.drawRoundRect(
-            RectF(tile.left, tile.top + mm(0.3f), tile.right, tile.bottom + mm(0.3f)),
+            RectF(tile.left, tile.top + mm(0.45f), tile.right, tile.bottom + mm(0.45f)),
             r, r, shadow,
         )
-        // highlight putih lurus ke atas .13mm (blur .33mm)
+        // highlight putih lurus ke atas .2mm (blur .5mm)
         canvas.drawRoundRect(
-            RectF(tile.left, tile.top - mm(0.13f), tile.right, tile.bottom - mm(0.13f)),
+            RectF(tile.left, tile.top - mm(0.2f), tile.right, tile.bottom - mm(0.2f)),
             r, r, highlight,
         )
         // fill
