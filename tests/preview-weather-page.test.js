@@ -14,7 +14,7 @@ assert.match(controller,/WeatherForecast\.sanitized/);assert.match(controller,/h
 const activity=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/WeatherActivity.java','utf8');
 assert.match(activity,/extends SwipeBackActivity/);assert.match(activity,/supportsBottomSwipe/);assert.match(activity,/weather\.requestFromUser\(\)/);assert.match(activity,/Math\.min\(start\+24,times\.length\(\)\)/);assert.match(activity,/Math\.min\(days\.length\(\),7\)/);
 assert.match(fs.readFileSync('app/src/main/AndroidManifest.xml','utf8'),/android:name="\.WeatherActivity"\s+android:exported="false"/);
-assert.match(fs.readFileSync('app/src/main/java/com/gt30pro/launcher/SuperAppActivity.java','utf8'),/openModule\(WeatherActivity\.class\)/);
+assert.match(fs.readFileSync('app/src/main/java/com/gt30pro/launcher/ModuleGridSurface.java','utf8'),/new Module\("weather",R\.drawable\.ic_weather_sun,"Cuaca",WeatherActivity\.class\)/);
 const main=fs.readFileSync('app/src/main/java/com/gt30pro/launcher/MainActivity.java','utf8');
 assert.match(main,/weather = new WeatherController\(this, weatherBox\);[\s\S]*?weatherBox\.setOpensDetails\(true\);[\s\S]*?weatherBox\.setOnClickListener\(v -> startActivity\(new Intent\(this, WeatherActivity\.class\)\)\)/);
 console.log('Weather page: hourly selection, 7-day UI, permissions and Android navigation: OK');

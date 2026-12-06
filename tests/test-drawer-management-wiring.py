@@ -5,8 +5,8 @@ s=(j/'InstalledDrawerSurface.java').read_text(); a=(j/'DrawerAppearanceStore.jav
 for token in ('grid.setOnItemLongClickListener','showActions(app)','setHiddenFolder','isHiddenFolder(app)','ic_hidden_folder','Ganti ikon','Ikon asli','Ganti nama','Tambah favorit','Hapus favorit','Sembunyikan','Uninstall','Intent.ACTION_DELETE','Uri.fromParts("package"','Intent.ACTION_OPEN_DOCUMENT','onActivityResult','ACTION_SCROLL_FORWARD','ACTION_SCROLL_BACKWARD','showHidden()', 'appearance.hide(app.component,false)', 'appearance.display(InstalledApps.load(activity.getApplicationContext()),false)'):
  assert token in (s+(j/'AppDrawerActivity.java').read_text()+(j/'SuperAppActivity.java').read_text()),token
 assert 'VoiceToggleDrawable.drawTrack' not in s, 'switch frame around the drawer grid must be removed'
-assert 'getItem(position)' in adapter and 'SharedSearchGeometry.appButtonPixels(displayMetrics,scale)' in adapter and 'ui.appIconPlate(plate)' in adapter
-assert 'APP_BUTTON_MM=12.5f' in (j/'SharedSearchGeometry.java').read_text() and 'SEARCH_SIDE_MARGIN_MM' not in (j/'SharedSearchGeometry.java').read_text()
+assert 'getItem(position)' in adapter and 'adapter.setPlateSize(' in s and 'ui.appIconPlate(plate)' in adapter
+assert 'appButtonPixels' not in (j/'SharedSearchGeometry.java').read_text() and 'APP_BUTTON_MM' not in (j/'SharedSearchGeometry.java').read_text()
 assert 'COMPLEX_UNIT_MM' in (j/'SharedSearchGeometry.java').read_text()
 # Final-page horizontal paging continues to Super App instead of wrapping.
 assert 'direction>0 && adapter.pageIndex()>=adapter.pageCount()-1' in s
@@ -25,7 +25,9 @@ preview=(r/'preview/drawer-preview.js').read_text()
 assert 'drawer-preview-pagination' not in preview
 assert "addItem('Folder tersembunyi','folder',samples.length,true)" in preview
 assert "matched.push(folder)" in preview, 'hidden folder stays the final item after filtered apps'
-assert 'entry.folder' in preview and 'drawer-preview-folder' in (r/'preview/super-app.css').read_text()
+assert 'entry.folder' in preview and 'drawer-preview-folder' in preview
+css=(r/'preview/super-app.css').read_text()
+assert '.drawer-preview-icon {color:var(--ink);}' in css  # every drawer icon shares the settings-icon ink
 assert 'drawer-hidden-folder' not in preview and 'drawer-hidden-folder' not in (r/'preview/super-app.css').read_text()
 assert (r/'app/src/main/res/drawable/ic_hidden_folder.xml').exists()
 print('Drawer actions, final folder app icon, system-confirmed uninstall, private bounded image import, backup, frameless dialog/grid and accessible paging wired')

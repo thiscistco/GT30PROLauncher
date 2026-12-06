@@ -5,6 +5,7 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -42,6 +43,9 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
         themeChoices();
         text("Ukuran tombol, ikon, dan teks berubah bersama.");
         sizeChoices("Ukuran tombol",SharedAppearance.BUTTON);
+        numberChoices("Kolom grid",GridGeometry.COLUMNS_MIN,GridGeometry.COLUMNS_MAX,GridGeometry.COLUMNS_DEFAULT,() -> SharedAppearance.gridColumns(this),v -> SharedAppearance.setGridColumns(this,v));
+        numberChoices("Baris grid",GridGeometry.ROWS_MIN,GridGeometry.ROWS_MAX,GridGeometry.ROWS_DEFAULT,() -> SharedAppearance.gridRows(this),v -> SharedAppearance.setGridRows(this,v));
+        text("Grid berlaku untuk Super App dan App Drawer. Celah antar tombol 5 mm pada kedua sumbu. Di Super App, ikon bawaan bisa dipindah ke sel mana pun dengan tekan lama lalu seret.");
         button("Izin kunci layar double tap",() -> {
             android.content.ComponentName admin=new android.content.ComponentName(this,ScreenLockAdmin.class);
             android.app.admin.DevicePolicyManager policy=(android.app.admin.DevicePolicyManager)getSystemService(DEVICE_POLICY_SERVICE);
@@ -130,6 +134,29 @@ public final class LauncherSettingsActivity extends SwipeBackActivity {
             choice.setOnClickListener(v->{ if(!value.equals(ui.choice)) { getSharedPreferences("calendar_appearance",MODE_PRIVATE).edit().putString("theme",value).apply(); recreate(); } });
         }
         content.addView(row);
+    }
+    private void numberChoices(String label,int min,int max,int defaultValue,java.util.function.Supplier<Integer> get,java.util.function.Consumer<Integer> set) {
+        TextView heading=new TextView(this); heading.setText(label); heading.setTypeface(font,Typeface.BOLD);
+        heading.setTextColor(ui.ink); heading.setTextSize(16); heading.setPadding(0,dp(10),0,dp(4)); content.addView(heading);
+        LinearLayout row=new LinearLayout(this); row.setContentDescription(label);
+        TextView[] options=new TextView[max-min+1];
+        Runnable refresh=() -> {
+            int current=get.get();
+            for(int i=0;i<options.length;i++) {
+                int value=min+i; boolean selected=value==current; TextView b=options[i];
+                b.setSelected(selected); SettingsButtonStyle.apply(b,ui); b.setTextColor(ui.ink);
+                b.setContentDescription(label+" "+value+(selected?", dipilih":""));
+            }
+        };
+        for(int i=0;i<options.length;i++) {
+            final int value=min+i; TextView b=new TextView(this); options[i]=b;
+            b.setText(String.valueOf(value)); b.setTypeface(font,Typeface.BOLD); b.setTextSize(16); b.setGravity(Gravity.CENTER);
+            b.setClickable(true); b.setFocusable(true); b.setMinimumWidth(dp(40)); b.setMinimumHeight(dp(48)); b.setPadding(dp(6),0,dp(6),0);
+            b.setTooltipText(label+" "+value);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(44),dp(48));if(i>0)lp.leftMargin=dp(6);row.addView(b,lp);
+            b.setOnClickListener(v -> { set.accept(value); refresh.run(); });
+        }
+        content.addView(row); refresh.run();
     }
     private void sizeChoices(String label,String key) {
         TextView heading=new TextView(this); heading.setText(label); heading.setTypeface(font,Typeface.BOLD);

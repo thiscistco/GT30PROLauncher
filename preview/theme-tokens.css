@@ -7,8 +7,8 @@
     --theme-light-border:#c3c7cc;
     --theme-light-gradient-start:#f2f3f5;
     --theme-light-gradient-end:#e1e3e6;
-    --theme-light-raised-light:#ffffffff;
-    --theme-light-raised-shadow:#555f6f88;
+    --theme-light-raised-light:#ffffffb3;
+    --theme-light-raised-shadow:#00000040;
     --theme-light-inset-shadow:#5b647288;
     --theme-light-inset-light:#ffffffdd;
     --theme-dark-canvas:#292d32;
@@ -18,8 +18,8 @@
     --theme-dark-border:#535b66;
     --theme-dark-gradient-start:#3b4048;
     --theme-dark-gradient-end:#2a2e34;
-    --theme-dark-raised-light:#69758480;
-    --theme-dark-raised-shadow:#000000cc;
+    --theme-dark-raised-light:#ffffff35;
+    --theme-dark-raised-shadow:#000000b3;
     --theme-dark-inset-shadow:#000000bb;
     --theme-dark-inset-light:#69758466;
 }

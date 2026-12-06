@@ -61,17 +61,22 @@ layar/faktor font berbeda masih memerlukan pengujian perangkat Android nyata.
 
 Bingkai switch di sekeliling grid dihapus. Tombol ikon memakai pelat squircle
 timbul seperti tombol setelan, dengan bayangan terang/gelap yang sama dan bentuk
-yang mengikuti skala ukuran bersama. Bidang tombol berukuran 12,5 × 12,5 mm pada
-ukuran Sedang; glyph ikon memakai 75% dari lebar/tinggi pelat.
+yang mengikuti skala ukuran bersama. Pelat selalu persegi dan di-fit ke area
+grid bersama (v0.1.405): celah terlihat selalu 5 mm pada kedua sumbu, margin
+tepi layar 5 mm, baris pertama 5 mm di bawah searchbar dan 5 mm di atas frame
+page switch; kolom 5–8 (default 6) dan baris 7–12 (default 9) diatur di
+Setelan dan berlaku untuk Super App serta App Drawer. Glyph ikon memakai 75%
+dari lebar/tinggi pelat; ruang bayangan 10 dp di luar blok pelat menjaga
+bayangan tepi tidak terpotong.
 Pada renderer perangkat keras, bayangan digambar ke celah grid sehingga pelat
 yang terlihat tetap berukuran penuh, bukan menyusut karena ruang bayangan.
 Arah cahaya tetap dari kiri atas pada tema terang dan gelap; mode gelap memakai
 kontras yang lebih kuat agar tombol tetap terlihat cembung, bukan dibalik menjadi
 kesan cekung. Renderer perangkat lunak memakai inset sebagai cadangan.
 Android memakai `TypedValue.COMPLEX_UNIT_MM` dengan `xdpi` perangkat untuk
-ukuran fisik; preview memakai satuan CSS mm. Searchbar mengikuti tepi kiri
-visual page switch dan tepi kanan visual tombol suara (keduanya mengikuti
-skala ukuran bersama), bukan margin tepi layar tetap. Label visual dihapus, tetapi nama aksesibel dan fungsi
+ukuran fisik; preview memakai satuan CSS mm. Searchbar memakai margin tepi
+tetap 5 mm di kiri dan kanan di kedua halaman (v0.1.405), bukan lagi mengikuti
+tepi page switch/tombol suara. Label visual dihapus, tetapi nama aksesibel dan fungsi
 pencarian/penggantian nama tetap dipertahankan. Folder tersembunyi ditampilkan
 sebagai ikon aplikasi di dalam grid pada urutan paling akhir, dengan pelat dan
 glyph yang sama seperti entri aplikasi lain. Pencarian memfilternya berdasarkan

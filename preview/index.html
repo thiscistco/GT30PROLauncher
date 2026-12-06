@@ -103,7 +103,7 @@
   /* User measured the previous 75.8mm body as 50mm wide on their display.
      This unit converts nominal physical mm to the corresponding browser length;
      it is not a responsive shrink-to-fit transform. */
-  :root { --device-mm: calc(1mm * 1.516); --preview-zoom: .5;
+  :root { --grid-cols: 6; --grid-rows: 9; --device-mm: calc(1mm * 1.516); --preview-zoom: .5;
     /* Preserve the approved device geometry and lower edge. */
     --device-top-adjust: calc(52px - 4.65 * var(--device-mm));
   }
@@ -298,8 +298,8 @@
   .home-voice:focus-visible { outline:1px solid currentColor; outline-offset:1px; }
   .home-voice-icon { display:block; position:relative; width:100%; height:100%; }
   .home-voice-bar { position:absolute; inset:0; background:currentColor; transform-origin:center;
-    mask:url('assets/voice-command.svg?v=3') center/contain no-repeat;
-    -webkit-mask:url('assets/voice-command.svg?v=3') center/contain no-repeat; }
+    mask:url('assets/voice-wave.svg?v=1') center/contain no-repeat;
+    -webkit-mask:url('assets/voice-wave.svg?v=1') center/contain no-repeat; }
   .home-voice-bar:nth-child(1) { clip-path:inset(0 80% 0 0); }
   .home-voice-bar:nth-child(2) { clip-path:inset(0 60% 0 20%); }
   .home-voice-bar:nth-child(3) { clip-path:inset(0 40% 0 40%); }
@@ -318,12 +318,12 @@
    .app-voice-fab img { width:5mm; height:5mm; filter:brightness(0); }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .app-voice-fab { background:#1e1b16; border-color:#665342; color:#f7f3e8; }
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .app-voice-fab img { filter:brightness(0) invert(1); }
-  .voice-transcript { position:absolute; z-index:13; right:calc(14mm + 18px); bottom:calc(4mm + 10px); width:min(44mm, 60%); box-sizing:border-box; padding:2mm 3mm; border-radius:3mm; background:#e5e5e5; color:#242424; box-shadow:-1px -1px 2px #fff, 1px 2px 3px #5e6064aa; font:700 3mm/1.3 Nunito,sans-serif; pointer-events:none; }
+  .voice-transcript { position:absolute; z-index:13; right:calc(14mm + 18px); bottom:calc(4mm + 10px); width:min(44mm, 60%); box-sizing:border-box; padding:2mm 3mm; border-radius:3mm; background:#e5e5e5; color:#242424; box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; font:700 3mm/1.3 Nunito,sans-serif; pointer-events:none; }
   .voice-transcript[hidden] { display:none; }
   .home-voice-transcript { right:calc(50% + 40px + 5mm); bottom:calc(1.2% + 13.75px + 3mm); width:min(25mm, 30%); }
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-transcript { background:#292929; color:#eee; box-shadow:-1px -1px 2px #ffffff50, 1px 2px 3px #000e; }
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-transcript { background:#292929; color:#eee; box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; }
   /* Voice review panel: the preview is a visual simulation, never a microphone. */
-  .voice-review {box-sizing:content-box;position:absolute;z-index:15;width:calc(30mm + 8px);padding:4px;display:flex;flex-direction:row;align-items:center;gap:4px;border-radius:100px;background:#e5e5e5;box-shadow:-1px -1px 3px #fff,1px 2px 4px #5e6064aa;transform-origin:bottom center;}
+  .voice-review {box-sizing:content-box;position:absolute;z-index:15;width:calc(30mm + 8px);padding:4px;display:flex;flex-direction:row;align-items:center;gap:4px;border-radius:100px;background:#e5e5e5;box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040;transform-origin:bottom center;}
   .voice-review[hidden],.voice-review-text[hidden]{display:none!important}
   #voiceCancel { position:relative; z-index:2; }
   #voiceApprove:disabled { pointer-events:none; }
@@ -331,13 +331,13 @@
   .screen.voice-control-open #appVoiceFab { opacity:0; pointer-events:none; }
   .screen.voice-control-open #appVoiceFab img { visibility:hidden; }
   .voice-review button{flex:none;width:10mm;height:10mm;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;color:#242424;background:#e5e5e5;}
-  .voice-review button{cursor:pointer;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa}.voice-review button:active{box-shadow:inset 2px 2px 4px #5e60647a,inset -2px -2px 4px #ffffffe0}
+  .voice-review button{cursor:pointer;box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040}.voice-review button:active{box-shadow:inset 2px 2px 4px #5e60647a,inset -2px -2px 4px #ffffffe0}
   .voice-review button:focus-visible,.voice-review-text:focus-visible{outline:1px solid #9f3d12;outline-offset:2px}
   .voice-review svg{width:5mm;height:5mm;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-  .voice-review-text{transform-origin:center bottom;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-1px -1px 2px #fff,1px 2px 3px #5e6064aa;font:700 3mm/1.45 Nunito,sans-serif}
+  .voice-review-text{transform-origin:center bottom;position:absolute;z-index:15;box-sizing:border-box;resize:none;overflow:hidden;overflow-wrap:anywhere;min-height:10mm;border:0;border-radius:3mm;padding:2.5mm 3mm;background:#e5e5e5;color:#242424;box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040;font:700 3mm/1.45 Nunito,sans-serif}
   .voice-review-text::placeholder{color:#686868;opacity:1}.voice-control-open :is(.app-voice-fab,.home-voice){opacity:0;pointer-events:none}
   :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) .voice-review-text::placeholder{color:#c6beb0}
-  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(.voice-review,.voice-review button,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-1px -1px 2px #ffffff50,1px 2px 3px #000e}
+  :is(.screen:has(#superPage[data-theme="dark"]),.screen[data-voice-theme="dark"]):has(#appVoiceFab) :is(.voice-review,.voice-review button,.voice-review-text){background:#1e1b16;color:#f7f3e8;box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3}
   .voice-review button>span.calendar-action-icon{ width:5mm; height:5mm; }
   .screen #voiceApprove { color:#355d40; }
   .screen #voiceCancel { color:#803c40; }
@@ -409,15 +409,17 @@
   .settings-theme-row button { display:grid; place-items:center; width:7.62mm; height:7.62mm; padding:0; border:1px solid var(--app-border); border-radius:2.5mm; background:var(--app-control); color:var(--app-text); cursor:pointer; }
   .settings-theme-row button[aria-pressed="true"] { background:var(--app-selected); color:var(--app-selected-text); }
   .settings-theme-row button:focus-visible { outline:2px solid var(--app-accent); outline-offset:2px; }
+  .settings-grid-row { flex-wrap:wrap; }
+  .settings-grid-row button { font:800 3.4mm/1 Nunito,sans-serif; }
   .preview-settings h3 { margin:4mm 0 1mm; }
   .preview-settings p { margin:1mm 0 2mm; }
   #superSort[hidden], #superEmpty[hidden], #superStar[hidden], #superSearchField[hidden] { display:none; }
   .super-settings-icon { display:block; width:3.81mm; height:3.81mm; background:currentColor; mask:url('assets/module-settings.svg?v=1') center/contain no-repeat; -webkit-mask:url('assets/module-settings.svg?v=1') center/contain no-repeat; }
   .super-preview-hint { font-size:2.5mm; line-height:1.5; color:var(--app-muted); }
   .super-preview-hint[hidden] { display:none; }
-  .super-dock { --app-control:#e5e5e5; --app-text:#242424; --soft-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; --soft-inset:inset 2px 2px 4px #5e60647a, inset -2px -2px 4px #ffffffe0; position:absolute; z-index:12; left:calc(3mm + 10px); right:calc(3mm + 10px + 10mm + 8px); bottom:calc(3mm + 10px); padding:1mm; box-sizing:border-box; display:none; overflow-x:auto; scrollbar-width:thin; }
+  .super-dock { --app-control:#e5e5e5; --app-text:#242424; --soft-raised:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; --soft-inset:inset 2px 2px 4px #5e60647a, inset -2px -2px 4px #ffffffe0; position:absolute; z-index:12; left:calc(3mm + 10px); right:calc(3mm + 10px + 10mm + 8px); bottom:calc(3mm + 10px); padding:1mm; box-sizing:border-box; display:none; overflow-x:auto; scrollbar-width:thin; }
   .screen:has(:is(#superPage,#drawerPage):not([hidden])):not(:has(:is(#clockPage,#calendarPage,#weatherPage,#timetablePage,#notesPage,#systemPanelPreview,#previewSettings):not([hidden]))) .super-dock { display:block; }
-  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])) .super-dock { --app-control:#1e1b16; --app-text:#f7f3e8; --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])) .super-dock { --app-control:#1e1b16; --app-text:#f7f3e8; --soft-raised:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   .super-dock-row { display:flex; gap:2mm; width:max-content; padding:1mm; background:transparent; box-shadow:none; }
   .super-dock button { display:grid; place-items:center; box-sizing:border-box; flex:none; width:7.62mm; height:7.62mm; padding:1.905mm; border:0; border-radius:2.5mm; background:var(--app-control); color:var(--app-text); box-shadow:var(--soft-raised); cursor:pointer; }
   .super-dock button[aria-pressed="true"],.super-dock button:active { box-shadow:var(--soft-inset); }
@@ -446,7 +448,9 @@
   .super-dialog [hidden] { display:none; }
   .super-grid-shell { container-type:inline-size; }
   .super-grid[hidden] { display:none; }
-  .super-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: calc(100cqw / 6); container-type:inline-size; --super-plate:min(7.62mm, calc(100cqw / 6)); margin-top: 5mm; }
+  .super-grid { position:relative;container-type:inline-size;margin-top:5mm;height:var(--super-block-height, 280px); }
+  #superGrid > * { position:absolute;box-sizing:border-box;touch-action:none;margin:0;width:var(--super-plate, 40px);height:var(--super-plate, 40px); }
+  #superGrid .drop-indicator { position:absolute;box-sizing:border-box;border:2px solid var(--app-text);border-radius:25%;opacity:.65;pointer-events:none;width:var(--super-plate, 40px);height:var(--super-plate, 40px); }
   .nav-home,.nav-star,.super-star,.super-heart { display:inline-block; width:22px; height:22px; background:currentColor; mask:url('assets/notes-star.svg') center/contain no-repeat; -webkit-mask:url('assets/notes-star.svg') center/contain no-repeat; flex:none; }
   .nav-home { mask-image:url('assets/notes-home.svg'); -webkit-mask-image:url('assets/notes-home.svg'); }
   .super-star { color:var(--app-text); }
@@ -459,10 +463,9 @@
   .super-suggestions { margin:4px 0 10px; background:var(--app-card); color:var(--app-text); border-radius:12px; }
   .super-suggestions button { display:block; width:100%; text-align:left; padding:10px; border:0; background:transparent; color:inherit; cursor:pointer; }
   .super-suggestions p { padding:10px; margin:0; }
-  #superGrid > * { aspect-ratio:1; height:auto; }
   .super-grid .dragging { opacity:.45; }
   .super-page:not(:has(#previewSettings:not([hidden]))), .drawer-page { touch-action:pan-y; }
-  .super-icon-button { width: 100%; height: 12mm; display: grid; place-items: center;
+  .super-icon-button { width: 12mm; height: 12mm; display: grid; place-items: center;
     border: 0; border-radius: 3mm; background: transparent; color: #fff; cursor: pointer; }
   .super-icon-button img { display:block; width:50%; height:50%; object-fit:fill; aspect-ratio:1; }
   .super-icon-button:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
@@ -1024,17 +1027,16 @@
   #clockPage .clock-time-row .clock-control { flex:0 0 7.62mm; padding:0; }
   #clockPage .clock-time-row .clock-control .calendar-action-icon { width:3.81mm; height:3.81mm; }
   /* Opaque soft-UI surfaces: opposite raised shadows and recessed active/input states. */
-  #clockPage { --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; --clock-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa, inset 0 1px 1px #ffffff99, inset 0 -1px 1px #5e606433; --clock-button-raised-fill:linear-gradient(145deg,#ededed,#d8d8d8); --clock-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; --clock-icon-shadow:drop-shadow(1px 1px 1px #8a8c90aa) drop-shadow(-1px -1px 1px #fff); }
-  #clockPage[data-theme="dark"] { --clock-shadow-dark:#000; --clock-shadow-light:#777; --clock-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --clock-button-raised-fill:linear-gradient(145deg,#302d28,#181612); --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
+  #clockPage { --clock-shadow-dark:#5e6064; --clock-shadow-light:#fff; --clock-raised:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040, inset 0 1px 1px #ffffff99, inset 0 -1px 1px #5e606433; --clock-button-raised-fill:linear-gradient(145deg,#ededed,#d8d8d8); --clock-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; --clock-icon-shadow:drop-shadow(1px 1px 1px #8a8c90aa) drop-shadow(-1px -1px 1px #fff); }
+  #clockPage[data-theme="dark"] { --clock-shadow-dark:#000; --clock-shadow-light:#777; --clock-raised:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --clock-button-raised-fill:linear-gradient(145deg,#302d28,#181612); --clock-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; --clock-icon-shadow:drop-shadow(1px 1px 1px #000) drop-shadow(-1px -1px 1px #777); }
   /* Soft surfaces only inside launcher-owned pages, never on the homescreen. */
-  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage) { --soft-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa, inset 0 1px 1px #ffffff99, inset 0 -1px 1px #5e606433; --soft-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; }
-  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage) { --soft-raised:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040, inset 0 1px 1px #ffffff99, inset 0 -1px 1px #5e606433; --soft-inset:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; }
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage)[data-theme="dark"] { --soft-raised:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3, inset 0 1px 1px #ffffff30, inset 0 -1px 1px #0008; --soft-inset:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage) :is(.app-back,.app-theme-button,.app-theme-option,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button:not(.tt-time),.tt-add-row,#ttAddEmpty,.super-suggestions button,.settings-theme-row button) { box-shadow:var(--soft-raised); }
   :is(#superPage,#drawerPage) :is(.app-back,.app-theme-button) { background:var(--app-control); }
-  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; padding:0; margin:0; width:var(--super-plate); margin-left:calc((100cqw - var(--super-plate)) * var(--column) / max(1, var(--row-count) - 1) - 100cqw * var(--column) / 6); height:auto; min-width:0; min-height:0; aspect-ratio:1; align-self:start; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); }
-  #superPage :is(.super-icon-button,.super-weather) { position:relative; }
-  #superPage :is(.super-icon-button,.super-weather)::after { content:""; position:absolute; left:calc(100cqw * var(--column) / var(--row-count) - (100cqw - var(--super-plate)) * var(--column) / max(1, var(--row-count) - 1)); top:0; width:calc(100cqw / var(--row-count)); height:calc(100cqw / 6); }
+  #superPage :is(.super-icon-button,.super-weather) { box-sizing:border-box; padding:0; min-width:0; min-height:0; border:1px solid var(--app-border); border-radius:25%; background:var(--app-control); box-shadow:var(--soft-raised); cursor:grab; }
   #superPage :is(.super-icon-button,.super-weather):active { box-shadow:var(--soft-inset); }
+  #superPage :is(.super-icon-button,.super-weather).dragging { opacity:.75;cursor:grabbing;z-index:5; }
   :is(#superPage,#drawerPage,#notesPage,#timetablePage) :is(input:not([type="checkbox"]),textarea,select) { box-shadow:var(--soft-inset); }
   #weatherPage :is(.weather-hour,.weather-daily-row) { background:var(--app-card); border-radius:2mm; }
   #superPage .preview-settings label { display:block; padding:2mm; border-radius:2mm; background:var(--app-control); box-shadow:var(--soft-inset); }
@@ -1079,8 +1081,8 @@
 
   #timetablePage .tt-table button.tt-time { background:var(--app-control); border-color:var(--app-border); }
   /* The floating voice control uses the same light/dark shadow, preserving its shape and fill. */
-  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage):not([hidden])) .app-voice-fab { box-shadow:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; }
-  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"]:not([hidden])) .app-voice-fab { box-shadow:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; }
+  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage):not([hidden])) .app-voice-fab { box-shadow:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; }
+  .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"]:not([hidden])) .app-voice-fab { box-shadow:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; }
   .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage):not([hidden])) .app-voice-fab:active { box-shadow:inset 3px 3px 6px #5e60647a, inset -3px -3px 6px #ffffffe0; }
   .screen:has(:is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"]:not([hidden])) .app-voice-fab:active { box-shadow:inset 2px 2px 4px #000d, inset -1px -1px 3px #ffffff33; }
   #clockPage .clock-hud { box-shadow:var(--clock-inset); }
@@ -1140,8 +1142,8 @@
      Deliberately circular switches and the voice button keep their own shapes. */
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage) :is(.app-back,.app-theme-button,.app-theme-option,.super-icon-button,.super-weather,.super-search-field,.super-suggestions button,.preview-settings label,.settings-theme-row button,.notes-button,.notes-card,.notes-icon-button,.notes-section-control,.weather-summary,.weather-hour,.weather-daily-row,.weather-refresh-icon,.tt-form,.tt-table button,.tt-add-row,#ttAddEmpty,.calendar-card,.calendar-event,.calendar-icon-button,.calendar-month,.calendar-theme-button,.calendar-theme-option,.calendar-info summary,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select) { border-radius:min(25%, 3mm); }
   /* Raised buttons use outer shadows only, avoiding an inset line that resembles a frame. */
-  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage) :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; --clock-raised:-1px -1px 2px #fffffff0, 1px 2px 2px #5e6064aa; }
-  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"] :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; --clock-raised:-1px -1px 2px #ffffff50, 1px 2px 2px #000e; }
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage) :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; --clock-raised:-5px -5px 10px #ffffffb3, 5px 6px 10px #00000040; }
+  :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage)[data-theme="dark"] :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; --clock-raised:-5px -5px 10px #ffffff35, 5px 6px 10px #000000b3; }
   /* No decorative borders on launcher-owned buttons; focus and semantic markers remain. */
   :is(#superPage,#drawerPage,#weatherPage,#timetablePage,#notesPage,#calendarPage,#clockPage) :is(button,summary) { border-color:transparent !important; }
   #clockPage :is(.clock-tabs button,.clock-time-row .clock-control,.timer-preset .clock-control,.clock-alarm-add,#previewCitiesButton,#previewCitiesClose,#previewAlarmClose,#previewSoundButton,.alarm-vibrate,#previewCancelAlarm,#previewSaveAlarm,#previewTimerClose,#previewTimerEditorCancel,#previewTimerSave,#previewEditorDelete,.alarm-delete)::before,
@@ -1157,10 +1159,10 @@
   #clockPage :is(#previewAlarmForm,#previewTimerForm) .alarm-editor-scroll { border-color:transparent; border-radius:0; background:transparent; box-shadow:none; }
   /* Shared refined neumorphism for all launcher-owned modules. Geometry is unchanged. */
   :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage) { --app-bg:var(--theme-light-canvas); --app-card:var(--theme-light-card); --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --app-muted:var(--theme-light-muted); --app-border:var(--theme-light-border);
-    --pilot-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --pilot-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light);
+    --pilot-raised:-5px -5px 10px var(--theme-light-raised-light), 5px 6px 10px var(--theme-light-raised-shadow); --pilot-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light);
     --pilot-grad:linear-gradient(135deg,var(--theme-light-gradient-start),var(--theme-light-gradient-end)); }
   :is(#superPage,#weatherPage,#clockPage,#drawerPage,#timetablePage,#notesPage)[data-theme="dark"] { --app-bg:var(--theme-dark-canvas); --app-card:var(--theme-dark-card); --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --app-muted:var(--theme-dark-muted); --app-border:var(--theme-dark-border); --app-red:#ff776f;
-    --pilot-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --pilot-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light);
+    --pilot-raised:-5px -5px 10px var(--theme-dark-raised-light), 5px 6px 10px var(--theme-dark-raised-shadow); --pilot-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light);
     --pilot-grad:linear-gradient(135deg,var(--theme-dark-gradient-start),var(--theme-dark-gradient-end)); }
   :is(#superPage#superPage,#weatherPage#weatherPage) :is(.app-back,.app-theme-button,.app-theme-option,.super-icon-button,.super-weather,.weather-refresh-icon,.super-suggestions button,.settings-theme-row button) {
     background-color:var(--app-control); background-image:var(--pilot-grad); box-shadow:var(--pilot-raised); }
@@ -1174,13 +1176,13 @@
     --clock-raised:var(--pilot-raised); --clock-inset:var(--pilot-inset); --clock-button-raised-fill:var(--pilot-grad);
   }
   #calendarPage { --cal-bg:var(--theme-light-canvas); --cal-card:var(--theme-light-card); --cal-control:var(--theme-light-card); --cal-day:var(--theme-light-card); --cal-event:var(--theme-light-card); --cal-text:var(--theme-light-ink); --cal-muted:var(--theme-light-muted); --cal-border:var(--theme-light-border);
-    --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); --module-grad:linear-gradient(135deg,var(--theme-light-gradient-start),var(--theme-light-gradient-end)); }
+    --soft-raised:-5px -5px 10px var(--theme-light-raised-light), 5px 6px 10px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); --module-grad:linear-gradient(135deg,var(--theme-light-gradient-start),var(--theme-light-gradient-end)); }
   #calendarPage[data-theme="dark"] { --cal-bg:var(--theme-dark-canvas); --cal-card:var(--theme-dark-card); --cal-control:var(--theme-dark-card); --cal-day:var(--theme-dark-card); --cal-event:var(--theme-dark-card); --cal-text:var(--theme-dark-ink); --cal-muted:var(--theme-dark-muted); --cal-border:var(--theme-dark-border); --cal-today:#252a30; --cal-weekend:#ff776f;
-    --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); --module-grad:linear-gradient(135deg,var(--theme-dark-gradient-start),var(--theme-dark-gradient-end)); }
+    --soft-raised:-5px -5px 10px var(--theme-dark-raised-light), 5px 6px 10px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); --module-grad:linear-gradient(135deg,var(--theme-dark-gradient-start),var(--theme-dark-gradient-end)); }
   :is(#drawerPage,#notesPage,#timetablePage,#clockPage) :is(button,summary,.alarm-vibrate,.alarm-days label span), :is(#drawerPage,#notesPage,#timetablePage,#clockPage)[data-theme="dark"] :is(button,summary,.alarm-vibrate,.alarm-days label span) { --soft-raised:var(--pilot-raised); --clock-raised:var(--pilot-raised); }
   #clockPage#clockPage, #clockPage#clockPage[data-theme="dark"] { --clock-raised:var(--pilot-raised); --clock-inset:var(--pilot-inset); --clock-button-raised-fill:var(--pilot-grad); }
-  #calendarPage :is(button,summary) { --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); }
-  #calendarPage[data-theme="dark"] :is(button,summary) { --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); }
+  #calendarPage :is(button,summary) { --soft-raised:-5px -5px 10px var(--theme-light-raised-light), 5px 6px 10px var(--theme-light-raised-shadow); }
+  #calendarPage[data-theme="dark"] :is(button,summary) { --soft-raised:-5px -5px 10px var(--theme-dark-raised-light), 5px 6px 10px var(--theme-dark-raised-shadow); }
   :is(#drawerPage#drawerPage,#notesPage#notesPage,#timetablePage#timetablePage) :is(.app-back,.notes-button,.notes-icon-button,.notes-section-control,.tt-add-row,#ttAddEmpty,.super-icon-button) { background-color:var(--app-control); background-image:var(--pilot-grad); box-shadow:var(--pilot-raised); }
   :is(#drawerPage#drawerPage,#notesPage#notesPage,#timetablePage#timetablePage) :is(.app-back,.notes-button,.notes-icon-button,.notes-section-control,.tt-add-row,#ttAddEmpty,.super-icon-button):is(:active,[aria-pressed="true"],[aria-checked="true"],.selected) { background-image:none; box-shadow:var(--pilot-inset); }
   :is(#drawerPage,#notesPage,#timetablePage,#clockPage) :is(button,input,textarea,select):focus-visible, #calendarPage :is(button,input,textarea,select,summary):focus-visible { outline:2px solid currentColor; outline-offset:2px; }
@@ -1191,8 +1193,8 @@
   #weatherPage :is(.weather-location,.weather-status,.weather-observed) { font-size:2mm; }
   #weatherPage .weather-hour { font-size:2.05mm; }
   #weatherPage .weather-daily-row { font-size:2.2mm; }
-  .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --soft-raised:-2px -2px 4px var(--theme-light-raised-light), 2px 3px 4px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); }
-  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --soft-raised:-2px -2px 4px var(--theme-dark-raised-light), 2px 3px 5px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="light"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-light-card); --app-text:var(--theme-light-ink); --soft-raised:-5px -5px 10px var(--theme-light-raised-light), 5px 6px 10px var(--theme-light-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-light-inset-shadow), inset -3px -3px 6px var(--theme-light-inset-light); }
+  .screen:has(:is(#superPage,#drawerPage)[data-theme="dark"]:not([hidden])):not(:has(:is(#weatherPage,#clockPage,#calendarPage,#notesPage,#timetablePage,#previewSettings):not([hidden]))) .super-dock { --app-control:var(--theme-dark-card); --app-text:var(--theme-dark-ink); --soft-raised:-5px -5px 10px var(--theme-dark-raised-light), 5px 6px 10px var(--theme-dark-raised-shadow); --soft-inset:inset 3px 3px 6px var(--theme-dark-inset-shadow), inset -3px -3px 6px var(--theme-dark-inset-light); }
   /* Shared WebView header; the old list remains dormant during the rebuild.
      Start the iframe at the reflected camera center, with its bottom fixed. */
   #superPage { padding:0 !important; overflow:hidden; background:var(--theme-light-canvas); }
@@ -1519,7 +1521,7 @@
                 <button id="voiceCancel" type="button" aria-label="Batalkan dan selesaikan suara" title="Batalkan suara"><span class="calendar-action-icon voice-review-cancel" aria-hidden="true"></span></button>
                 <button id="voiceApprove" type="button" aria-label="Setujui dan selesaikan suara" title="Setujui suara"><span class="calendar-action-icon voice-review-save" aria-hidden="true"></span></button>
               </div>
-              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img class="voice-standard-icon" src="assets/voice-command.svg?v=4" alt=""><img class="voice-shared-icon" src="assets/voice-command.svg?v=4" alt=""></button>
+              <button class="app-voice-fab" id="appVoiceFab" type="button" aria-label="Buka panel suara preview" aria-controls="voiceReview" title="Panel suara · preview"><img class="voice-standard-icon" src="assets/voice-wave.svg?v=1" alt=""><img class="voice-shared-icon" src="assets/voice-wave.svg?v=1" alt=""></button>
               <div class="voice-transcript home-voice-transcript" id="homeVoiceTranscript" role="status" hidden></div>
               <button class="home-voice" id="homeVoice" type="button" aria-controls="voiceReview" aria-label="Suara preview. Ketuk atau tahan" aria-describedby="voicePreviewStatus" title="Suara preview"><span class="home-voice-icon" aria-hidden="true"><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span><span class="home-voice-bar"></span></span></button>
               <div class="clock-led" id="clockLed" role="button" tabindex="0" aria-label="Buka Jam Dunia di Super App">
@@ -1567,6 +1569,22 @@
                     <button type="button" data-size="medium" aria-label="Ukuran sedang" title="Sedang" aria-pressed="true"><span class="size-icon medium" aria-hidden="true"></span></button>
                     <button type="button" data-size="large" aria-label="Ukuran besar" title="Besar" aria-pressed="false"><span class="size-icon large" aria-hidden="true"></span></button>
                   </div><p>Ukuran tombol, ikon, dan teks berubah bersama.</p>
+                  <h3>Grid Super App &amp; App Drawer</h3>
+                  <div class="settings-theme-row settings-grid-row" role="group" aria-label="Kolom grid" data-grid="columns">
+                    <button type="button" data-value="5" aria-label="5 kolom" aria-pressed="false">5</button>
+                    <button type="button" data-value="6" aria-label="6 kolom" aria-pressed="true">6</button>
+                    <button type="button" data-value="7" aria-label="7 kolom" aria-pressed="false">7</button>
+                    <button type="button" data-value="8" aria-label="8 kolom" aria-pressed="false">8</button>
+                  </div>
+                  <div class="settings-theme-row settings-grid-row" role="group" aria-label="Baris grid" data-grid="rows">
+                    <button type="button" data-value="7" aria-label="7 baris" aria-pressed="false">7</button>
+                    <button type="button" data-value="8" aria-label="8 baris" aria-pressed="false">8</button>
+                    <button type="button" data-value="9" aria-label="9 baris" aria-pressed="true">9</button>
+                    <button type="button" data-value="10" aria-label="10 baris" aria-pressed="false">10</button>
+                    <button type="button" data-value="11" aria-label="11 baris" aria-pressed="false">11</button>
+                    <button type="button" data-value="12" aria-label="12 baris" aria-pressed="false">12</button>
+                  </div>
+                  <p>Kolom 5–8, baris 7–12. Celah antar tombol 5 mm pada kedua sumbu. Di Super App, ikon bawaan bisa dipindah ke sel mana pun dengan tekan lama lalu seret.</p>
                   <h3>Izin dan penguncian</h3><p>Hanya APK Android dapat mengelola izin dan mengunci layar; double tap memerlukan persetujuan admin perangkat.</p>
                   <h3>Voice command</h3><p>Tombol suara langsung menjalankan perintah yang dikenali tanpa kata pemicu. Selalu mendengarkan dan personalisasi suara belum tersedia. Voice typing akan dibuat sebagai aplikasi keyboard Super App.</p>
                   <h3>Output suara</h3><label><input type="checkbox" id="settingsVoiceOutput" checked> Aktifkan output suara</label>
@@ -1894,10 +1912,18 @@
       try { localStorage.setItem('gt30-shared-button-size',sharedSize); } catch (ignored) {}
       applySharedAppearance();
     });
+    function validGrid(value,min,max,fallback){ var v=parseInt(value,10); return isFinite(v)?Math.max(min,Math.min(max,v)):fallback; }
+    var gridColumns=6, gridRows=9;
+    try { gridColumns=validGrid(localStorage.getItem('gt30-shared-grid-columns'),5,8,6); gridRows=validGrid(localStorage.getItem('gt30-shared-grid-rows'),7,12,9); } catch (ignored) {}
+    var gridRowsEls=Array.from(document.querySelectorAll('.settings-grid-row'));
+    function syncGridButtons(){ gridRowsEls.forEach(function(row){ var current=row.dataset.grid==='columns'?gridColumns:gridRows; row.querySelectorAll('button[data-value]').forEach(function(b){ b.setAttribute('aria-pressed',String(parseInt(b.dataset.value,10)===current)); }); }); }
+    gridRowsEls.forEach(function(row){ row.addEventListener('click',function(event){ var b=event.target.closest('button[data-value]'); if(!b)return; var value=parseInt(b.dataset.value,10); if(row.dataset.grid==='columns'){ gridColumns=value; try { localStorage.setItem('gt30-shared-grid-columns',String(value)); } catch (ignored) {} } else { gridRows=value; try { localStorage.setItem('gt30-shared-grid-rows',String(value)); } catch (ignored) {} } syncGridButtons(); applySharedAppearance(); if(window.superArrange)window.superArrange(); }); });
+    syncGridButtons();
     function applySharedAppearance() {
-      var screen=document.querySelector('.stage .screen'); screen.dataset.buttonSize=sharedSize;
+      var screen=document.querySelector('.stage .screen'); screen.dataset.buttonSize=sharedSize; screen.dataset.gridColumns=gridColumns; screen.dataset.gridRows=gridRows;
       var farmScreen=document.getElementById('farmPhoneScreen'); if(farmScreen) farmScreen.dataset.buttonSize=sharedSize;
-      try { superSharedFrame.contentDocument.documentElement.dataset.buttonSize=sharedSize; } catch (ignored) {}
+      document.documentElement.style.setProperty('--grid-cols',gridColumns); document.documentElement.style.setProperty('--grid-rows',gridRows);
+      try { var frameDoc=superSharedFrame.contentDocument; frameDoc.documentElement.dataset.buttonSize=sharedSize; frameDoc.documentElement.dataset.gridColumns=gridColumns; frameDoc.documentElement.dataset.gridRows=gridRows; frameDoc.documentElement.style.setProperty('--grid-cols',gridColumns); frameDoc.documentElement.style.setProperty('--grid-rows',gridRows); } catch (ignored) {}
     }
     applySharedAppearance();
     function setSharedMode(drawer,animate) {
@@ -2651,7 +2677,7 @@
     updateTimerButton(); updateStopwatchButton(); updateHomeActiveClock();
   })();
 </script>
-<script src="super-reorder.js?v=6"></script>
+<script src="super-reorder.js?v=7"></script>
 <script src="super-manage.js?v=1"></script>
 <script src="super-search.js?v=2"></script>
 <script src="notes.js?v=1"></script>

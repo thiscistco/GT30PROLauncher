@@ -4,6 +4,8 @@ import android.view.View;
 /** Horizontal swipes within the page body switch the Super App / drawer pair. */
 abstract class PageSwipeActivity extends SwipeBackActivity {
     private float x,y; private long downTime; private int pointer=-1; private boolean candidate,intercepting,switchCandidate;
+    /** Drop any pending page-swipe gesture, e.g. when a module grid starts a drag. */
+    protected final void cancelPendingSwipe() { candidate=false; intercepting=false; pointer=-1; }
     protected abstract void switchPageBySwipe();
     protected abstract boolean isDrawerPage();
     protected void onPageBodySwipe(boolean left){if(left!=isDrawerPage())switchPageBySwipe();}

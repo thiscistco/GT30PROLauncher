@@ -12,6 +12,16 @@ final class PageSwitchGeometry {
         return Math.min(natural,Math.max(0f,max));
     }
     static int voiceRight(int width,float density) { return Math.round(dockAnchor(width,density)); }
+    /** Distance from the screen bottom to the top edge of the page switch frame.
+        The shared dock is anchored at dockAnchor() and center-scaled, so its
+        visual top sits half an unscaled plate plus half a scaled plate above
+        the anchor. The app/module grid reserves the last 5 mm above this line. */
+    static float frameTopFromBottom(int width,float density,float requestedScale) {
+        if (width<=0 || density<=0f) return 0f;
+        float size=15f*96f/25.4f*density;
+        float scale=Math.max(0.01f,requestedScale);
+        return dockAnchor(width,density)+size*(1f+scale)/2f;
+    }
     /** Visual left edge of the center-scaled page switch. */
     static int pageSwitchLeft(int width,float density,float requestedScale) {
         if (width<=0 || density<=0f) return 0;

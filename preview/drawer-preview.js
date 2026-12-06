@@ -97,7 +97,7 @@
       const item=doc.createElement('div');item.className='drawer-preview-item';item.setAttribute('role','listitem');item.setAttribute('tabindex','0');
       if(folder){item.classList.add('drawer-preview-folder');item.dataset.folder='true';}
       const plate=doc.createElement('span');plate.className='drawer-preview-plate';
-      const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('drawer-preview-icon','sample-color-'+(index%6));svg.innerHTML=shapes[shape];plate.appendChild(svg);
+      const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('drawer-preview-icon');svg.innerHTML=shapes[shape];plate.appendChild(svg);
       const badge=doc.createElement('span');badge.className='drawer-preview-favorite';badge.setAttribute('aria-hidden','true');plate.appendChild(badge);
       const label=doc.createElement('span');label.className='drawer-preview-label';item.append(plate,label);grid.appendChild(item);
       const entry={name,original:name,item,svg,visual:svg,label,badge,hidden:false,favorite:false,url:null,folder:!!folder};entries.push(entry);setLabel(entry);
@@ -122,26 +122,35 @@
       empty.hidden=matched.length!==0;status.textContent='Halaman '+(page+1)+' dari '+total;
       area.dataset.page=String(page+1);area.dataset.pages=String(total);area.dataset.capacity=String(capacity);
     }
+    function dims(){
+      let columns=6,rows=9;
+      try { const c=parseInt(doc.defaultView.localStorage.getItem('gt30-shared-grid-columns'),10),r=parseInt(doc.defaultView.localStorage.getItem('gt30-shared-grid-rows'),10); if(isFinite(c))columns=Math.max(5,Math.min(8,c)); if(isFinite(r))rows=Math.max(7,Math.min(12,r)); } catch (_) {}
+      return {columns,rows};
+    }
     function layout(){
-      if(!viewport.clientWidth || !viewport.clientHeight)return;
-      const style=doc.defaultView.getComputedStyle(grid),columns=style.gridTemplateColumns.split(' ').filter(Boolean).length;
+      const viewportStyle=doc.defaultView.getComputedStyle(viewport);
+      const contentWidth=viewport.clientWidth-parseFloat(viewportStyle.paddingLeft)-parseFloat(viewportStyle.paddingRight);
+      const contentHeight=viewport.clientHeight-parseFloat(viewportStyle.paddingTop)-parseFloat(viewportStyle.paddingBottom);
+      if(contentWidth<=0 || contentHeight<=0)return;
+      const limits=dims(),style=doc.defaultView.getComputedStyle(grid);
       const first=grid.children[0],itemStyle=doc.defaultView.getComputedStyle(first);
-      // Use untransformed CSS layout pixels: preview zoom scales the phone via
-      // CSS zoom, and getBoundingClientRect() would shrink the row capacity.
-      const plate=first.querySelector('.drawer-preview-plate'),plateStyle=doc.defaultView.getComputedStyle(plate);
-      const plateHeight=parseFloat(plateStyle.height),plateWidth=parseFloat(plateStyle.width);
+      // Used pixel dimensions: CSS zoom on the outer preview scales the whole
+      // phone, but the fixture works in the frame's own layout pixels.
+      const plate=first.querySelector('.drawer-preview-plate');
+      const plateHeight=plate.offsetHeight,plateWidth=plate.offsetWidth;
+      if(!itemStyle || plateHeight<=0 || plateWidth<=0)return;
       const paddingTop=parseFloat(itemStyle.paddingTop),paddingBottom=parseFloat(itemStyle.paddingBottom);
       const itemHeight=plateHeight+paddingTop+paddingBottom;
       // Stretched 1fr columns can make the horizontal plate gap wider than
       // column-gap. Give rows the same visible gap between plates.
       const columnGap=parseFloat(style.columnGap)||0,columnWidth=parseFloat(style.gridTemplateColumns.split(' ').filter(Boolean)[0])||0;
-      const horizontalPlateGap=columns>1?Math.max(0,columnWidth-plateWidth+columnGap):columnGap+paddingTop+paddingBottom;
+      const horizontalPlateGap=limits.columns>1?Math.max(0,columnWidth-plateWidth+columnGap):columnGap+paddingTop+paddingBottom;
       // Match the visible plate gaps exactly; item padding already contributes
       // to both axes, so only the grid row gap needs correcting.
-      const gap=columns>1?Math.max(0,horizontalPlateGap-paddingTop-paddingBottom):columnGap;
+      const gap=limits.columns>1?Math.max(0,horizontalPlateGap-paddingTop-paddingBottom):columnGap;
       if(Math.abs((parseFloat(style.rowGap)||0)-gap)>.01)grid.style.rowGap=gap+'px';
-      const rows=Math.max(1,Math.min(7,Math.floor((viewport.clientHeight+gap)/(itemHeight+gap))));
-      const old=page*capacity;capacity=Math.max(1,Math.min(5,columns))*rows;page=Math.floor(old/capacity);render();
+      const rows=Math.max(1,Math.min(limits.rows,Math.floor((contentHeight+gap)/(itemHeight+gap))));
+      const old=page*capacity;capacity=limits.columns*rows;page=Math.floor(old/capacity);render();
     }
     function filter(){
       const query=search.value.toLocaleLowerCase('id');
@@ -165,7 +174,7 @@
     search.addEventListener('input',filter);
     new doc.defaultView.ResizeObserver(layout).observe(viewport);
     doc.defaultView.addEventListener('hashchange',()=>doc.defaultView.requestAnimationFrame(layout));
-    new doc.defaultView.MutationObserver(()=>doc.defaultView.requestAnimationFrame(layout)).observe(doc.documentElement,{attributes:true,attributeFilter:['data-button-size']});
+    new doc.defaultView.MutationObserver(()=>doc.defaultView.requestAnimationFrame(layout)).observe(doc.documentElement,{attributes:true,attributeFilter:['data-button-size','data-grid-columns','data-grid-rows']});
     doc.drawerPreviewMove=move;doc.drawerPreviewReset=()=>{page=0;render();doc.defaultView.requestAnimationFrame(layout);};filter();
   };
 })();

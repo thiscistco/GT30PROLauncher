@@ -10,10 +10,14 @@ assert(ui.includes('android.os.Build.VERSION.SDK_INT>=28'));
 assert(ui.includes('top+safeTopInset(insets)') && ui.includes('content.setPadding(side,top,side,bottom)'));
 assert(ui.includes('row.setBaselineAligned(false)') && ui.includes('new LinearLayout.LayoutParams(-1,dp(a,48))'));
 assert(ui.includes('new android.widget.FrameLayout(activity)') && ui.includes('pageInsets(root,content,bottomDp)'));
-for(const [name,call] of [['SuperAppActivity','pageInsets(root,content,24)'],['AppDrawerActivity','pageInsets(root,content,24)'],['ClockActivity','pageInsets(root,page,16)'],['WeatherActivity','setPageContent(this,scroll,page,28)'],['CalendarActivity','setPageContent(this,scroll,page,24)'],['NotesActivity','setPageContent(this,page,page,16)'],['TimeTableActivity','setPageContent(this,page,page,12)'],['LauncherSettingsActivity','setPageContent(this,scroll,content,24)']]) {
+for(const [name,call] of [['ClockActivity','pageInsets(root,page,16)'],['WeatherActivity','setPageContent(this,scroll,page,28)'],['CalendarActivity','setPageContent(this,scroll,page,24)'],['NotesActivity','setPageContent(this,page,page,16)'],['TimeTableActivity','setPageContent(this,page,page,12)'],['LauncherSettingsActivity','setPageContent(this,scroll,content,24)']]) {
  const src=fs.readFileSync(base+name+'.java','utf8'); assert(src.includes('AppUi.'+call),name);
 }
 assert(fs.readFileSync(base+'CalendarActivity.java','utf8').includes('header(this,font,"Kalender "'));
+// Super App and App Drawer are shared-WebView shells; their pages come from preview/super-app.html.
+for(const name of ['SuperAppActivity','AppDrawerActivity']) {
+ const src=fs.readFileSync(base+name+'.java','utf8'); assert(src.includes('SharedSuperClient') || src.includes('SharedDrawerClient'),name);
+}
 assert(html.includes('.app-top, .calendar-top { height:37px; min-height:37px; flex-shrink:0; }'));
 assert(html.includes('align-items:center; height:37px; }') && html.includes('height:100%; padding-block:0; padding-inline:5.715mm 2.2225mm;'));
 assert(clock.includes('TAB_NAMES = {"Jam Dunia", "Alarm", "Timer", "Stopwatch"}'));

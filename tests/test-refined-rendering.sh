@@ -12,7 +12,7 @@ python3 - <<'PY'
 from pathlib import Path
 j=Path('app/src/main/java/com/gt30pro/launcher')
 draw=(j/'ClockSurfaceDrawable.java').read_text(); ui=(j/'AppUi.java').read_text(); cal=(j/'CalendarActivity.java').read_text(); clock=(j/'ClockActivity.java').read_text(); voice=(j/'VoiceController.java').read_text(); css=Path('preview/theme-tokens.css').read_text()
-for text in ('#f2f3f5','#e1e3e6','#3b4048','#2a2e34','#555f6f88','#69758480','#5b647288','#ffffffdd','#000000bb','#69758466'):
+for text in ('#f2f3f5','#e1e3e6','#3b4048','#2a2e34','#ffffffb3','#00000040','#ffffff35','#000000b3','#5b647288','#ffffffdd','#000000bb','#69758466'):
  assert text in css,text
 for text in ('RefinedSurfaceStyle.neutralGradient(color,dark)','RefinedSurfaceStyle.raisedLight(dark)','RefinedSurfaceStyle.raisedShadow(dark)','RefinedSurfaceStyle.insetLight(dark)','RefinedSurfaceStyle.insetShadow(dark)','canvas.isHardwareAccelerated()','ClockShadowGeometry.refinedBlur(shadowInset)','if(fill!=null && !(refined && recessed))','canvas.clipPath(clip)'):
  assert text in draw,text

@@ -88,9 +88,10 @@ final class AppUi {
         view.setBackground(states);
     }
     void softGradient(View view, int[] colors, float cornerDp) { soft(view,colors[0],false,cornerDp,colors); }
-    /** App Drawer icon buttons keep their full physical 12.5 mm plate at Medium.
-     * Their settings-strength shadows occupy the surrounding grid gap on
-     * hardware canvases instead of shrinking the visible squircle. */
+    /** App Drawer and Super App module icon buttons keep their full physical
+     * 12.5 mm plate at Medium. The shared dock-settings-button shadow occupies
+     * the surrounding grid gap on hardware canvases instead of shrinking the
+     * visible squircle. */
     void appIconPlate(View view) {
         float density=view.getResources().getDisplayMetrics().density;
         android.graphics.drawable.StateListDrawable states=new android.graphics.drawable.StateListDrawable();

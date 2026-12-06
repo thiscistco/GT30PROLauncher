@@ -7,10 +7,10 @@ ui=(j/'AppUi.java').read_text(); html=(root/'preview/index.html').read_text()
 assert 'new ClockSurfaceDrawable(density,color,dark,true,outline,cornerDp,gradient)' in ui
 assert 'View.LAYER_TYPE_NONE : View.LAYER_TYPE_SOFTWARE' in ui
 for file, values in {
-    'SuperAppActivity': ['ui.soft(superSearch,ui.card,true)','ui.soft(button,ui.control,false)','ui.soft(weatherView,ui.control,false)', 'ui.soft(filter,ui.card,true)','button.setImageTintList(null); button.clearColorFilter()', 'sortModules(moduleGrid)', 'InstalledApps.launch(this,key)'],
+    'SuperAppActivity': ['new ModuleGridSurface(this, this::cancelPendingSwipe)','setJavaScriptEnabled(false)','shared_page_surface','moduleGrid.setVisible(!drawerMode)'],
     'AppGridAdapter': ['ui.appIconPlate(plate)', 'ui.soft(plate,ui.control,false)', 'setImageDrawable(info.icon)', 'favorites.contains(info.packageName)'],
-    'AppDrawerActivity': ['ui.soft(searchBox,ui.card,true)'],
-    'LauncherSettingsActivity': ['styleSwitch(glow)','SettingsButtonStyle.apply(choice,ui)','SettingsButtonStyle.apply(b,ui)', 'choice.setSelected(active)', 'new SettingsSizeIcon'],
+    'AppDrawerActivity': ['setJavaScriptEnabled(false)','shared_page_surface','installedDrawer=new InstalledDrawerSurface(this)'],
+    'LauncherSettingsActivity': ['styleSwitch(glow)','SettingsButtonStyle.apply(choice,ui)','SettingsButtonStyle.apply(b,ui)', 'numberChoices("Kolom grid"','numberChoices("Baris grid"'],
     'NotesActivity': ['ui.soft(card,color,false)','ui.soft(e,ui.card,true)'],
     'TimeTableActivity': ['ui.soft(entry,color,false)','ui.soft(f,ui.card,true)','swatches[i].setText((i==0'],
     'WeatherActivity': ['ui.soft(top,ui.card,false)'],

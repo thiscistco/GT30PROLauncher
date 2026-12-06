@@ -9,8 +9,10 @@ policy=ET.parse(root/'app/src/main/res/xml/screen_lock_admin.xml').getroot(); as
 for text in ('public boolean onDoubleTap(MotionEvent e)', 'lockHomeScreen();', 'policy.isAdminActive(admin)', 'ACTION_ADD_DEVICE_ADMIN', 'policy.lockNow()'): assert text in main
 assert 'HomeGesture.twoFingerUp' in main and 'MotionEvent.ACTION_POINTER_UP' in main and 'AppDrawerActivity.class' in main
 assert 'home_swipe_time' not in main and 'doubleSwipeWindow' not in sup
-for text in ('sortModules(container)', 'sortModules(moduleGrid)', 'Collator.getInstance', 'params.height=cellHeight'): assert text in sup
-assert '#superGrid > * { aspect-ratio:1; height:auto; }' in html and 'super-reorder.js?v=6' in html
+surface=(java/'ModuleGridSurface.java').read_text()
+assert 'PREFS="super_app", CELLS_KEY="module_cells_v1"' in surface and 'ModuleCells.resolve(prefs().getString(CELLS_KEY,null), moduleIds(), cellCount)' in surface
+assert 'ModuleCells.move(cells,' in (java/'ModuleGridSurface.java').read_text() and 'ViewConfiguration.getLongPressTimeout()' in (java/'ModuleGridSurface.java').read_text()
+assert '#superGrid > * { position:absolute;' in html and 'super-reorder.js?v=7' in html
 for text in ('new Switch(this)', 'setOnCheckedChangeListener', 'themeChoices()', 'Mulai voice command', 'tanpa kata pemicu'): assert text in settings
 assert 'Buka chat lokal' not in settings and 'Model AI lokal' not in settings
 for f in ('backup_rules.xml','data_extraction_rules.xml'): assert 'path="ai/"' not in (root/'app/src/main/res/xml'/f).read_text()

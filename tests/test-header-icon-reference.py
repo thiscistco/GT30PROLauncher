@@ -7,8 +7,10 @@ r=Path(__file__).resolve().parents[1];sys.path.insert(0,str(r/'tools'));j=r/'app
 ui=(j/'AppUi.java').read_text();clock=(j/'ClockActivity.java').read_text();cal=(j/'CalendarActivity.java').read_text()
 assert 'setScaleType(ImageView.ScaleType.FIT_CENTER); button.setPadding(dp(a,12),dp(a,12),dp(a,12),dp(a,12))' in ui
 assert 'ImageButton back = icon(a,R.drawable.ic_calendar_back' in ui
-for name in ('SuperAppActivity.java','AppDrawerActivity.java'):
- s=(j/name).read_text();assert 'ui.icon(this,R.drawable.ic_sort_alpha' in s and 'new android.widget.LinearLayout.LayoutParams(dp(48),dp(48))' in s
+# Super App and App Drawer are shared-WebView shells; their header controls are
+# the inline line icons of the shared page, and the native drawer list sorts A-Z.
+html=(r/'preview/super-app.html').read_text()
+assert 'aria-sort' not in html  # list is always A-Z; no sort toggle button remains
 assert 'action.setScaleType(ImageView.ScaleType.FIT_CENTER); action.setPadding(dp(12),dp(12),dp(12),dp(12))' in cal
 assert 'calendarInfoButton=actionIcon(' in cal
 assert 'compactFeatureButton(choose)' in clock and 'headerActionSlot.addView(choose,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.CENTER))' in clock

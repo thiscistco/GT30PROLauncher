@@ -32,7 +32,17 @@ Area di luar ponsel pada preview Homescreen dan Super App memakai panel yang sam
 
 ## Desain dialog dan ikon seragam
 
-Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Pengecualiannya adalah mata robot pada panel review suara dan ikon tombol suara: waveform titik serta ikon mikrofon notifikasi dikembalikan ke tampilan sebelumnya; lambang launcher tetap petir garis. Super App dan App Drawer memakai tombol pelat squircle timbul **12,5 × 12,5 mm** pada ukuran Sedang dengan glyph 75% dan “Folder tersembunyi” sebagai ikon aplikasi App Drawer terakhir. Searchbar sejajar dengan batas kiri page switch dan batas kanan tombol suara, termasuk saat skala ukuran diubah.
+Seluruh dialog dan elemen buatan launcher menggunakan Nunito, ikon garis membulat, tombol cembung, dan bingkai cekung. Pengecualiannya adalah mata robot pada panel review suara; lambang launcher kini berupa roda gigi putih di atas bidang gelap dan ikon tombol suara memakai lima batang gelombang bergaris membulat yang senada. Super App dan App Drawer memakai **grid sel bersama**: pelat squircle timbul (glyph 75%), celah 5 mm pada kedua sumbu, margin tepi layar 5 mm, baris pertama persis 5 mm di bawah searchbar dan 5 mm di atas frame page switch. Kolom 5–8 (default 6) dan baris 7–12 (default 9) dapat diatur di Setelan dan berlaku untuk keduanya. Searchbar memakai margin tepi 5 mm di kiri dan kanan di kedua halaman. “Folder tersembunyi” tetap menjadi ikon terakhir di grid App Drawer.
+
+### v0.1.405
+
+Super App (grid modul native) dan App Drawer kini menatap area yang sama lewat satu geometri bersama, `GridGeometry`: pelat selalu persegi dan **di-fit** ke ruang yang tersedia—bukan angka tetap 12,5 atau 15 mm—sehingga celah terlihat selalu 5 mm, baris pertama persis 5 mm di bawah searchbar, dan 5 mm tetap dipertahankan di atas frame page switch. Bayangan terangkat pelat tepi diberi ruang 10 dp (`SHADOW_PAD`) di luar blok pelat agar tidak terpotong viewport, dan kedua permukaan mematikan `clipChildren`.
+
+Ukuran grid dapat dipilih di **Setelan → Grid Super App & App Drawer**: kolom 5–8 (default 6) dan baris 7–12 (default 9), disimpan di `shared_appearance` (`grid_columns`/`grid_rows`) dan dihormati modul grid native serta adaptor App Drawer; preview menyimpannya di `gt30-shared-grid-columns`/`gt30-shared-grid-rows`. Searchbar kembali memakai margin tepi tetap 5 mm (menggantikan tepi yang mengikuti page switch dan tombol suara pada v0.1.404).
+
+Modul Super App kini dirender native oleh `ModuleGridSurface`; ikon bawaan dapat dipindah ke sel mana pun dengan tekan lama lalu seret, dan posisinya tersimpan di preferensi (`module_cells_v1`). Layout XML `activity_super_app.xml` dan `activity_app_drawer.xml` dihapus: keduanya satu shell WebView bersama yang sama dengan preview (search, page switch segmen Super/Drawer, tombol setelan roda gigi), dengan area grid native digambar di area kosong shell tersebut.
+
+Ikon tombol suara digantikan gelombang lima batang bergaris membulat (`voice-wave.svg` di preview, `VoiceWaveDrawable` bergaris di Android) yang senada dengan roda gigi; ikon launcher juga menjadi roda gigi (adaptive icon v26+ dengan `ic_launcher_gear`, mipmap lama dibangkitkan ulang). Permukaan kontrol menaikkan bayangan terangkat ke bahasa bersama upper-left light / lower-right dark pada kedua tema. Builds v0.1.405 (versionCode 406).
 
 ### v0.1.404
 

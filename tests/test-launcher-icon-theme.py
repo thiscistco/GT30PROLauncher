@@ -33,11 +33,10 @@ assert (root/'preview/assets/module-farm.svg').read_bytes()==(root/'preview/asse
 for file,icon in [('NoteReminders.java','ic_module_notes'),('CalendarReminderReceiver.java','ic_module_calendar'),('ClockAlertReceiver.java','ic_clock_alarm'),('VoiceService.java','ic_voice_mic')]:
     text=(root/'app/src/main/java/com/gt30pro/launcher'/file).read_text()
     assert '.setSmallIcon(R.drawable.'+icon+')' in text,file
-spec=importlib.util.spec_from_file_location('launcher_icons',root/'tools/gen_icons.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+spec=importlib.util.spec_from_file_location('launcher_icons',root/'tools/generate_launcher_icon.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 for folder,size in [('mipmap-xxxhdpi',192),('mipmap-xxhdpi',144)]:
-    for name,build in [('ic_launcher',module.make_app_icon),('ic_launcher_round',module.make_round_icon)]:
-        expected=build(192)
-        if size!=192: expected=expected.resize((size,size),Image.Resampling.LANCZOS)
+    for name,round_icon in [('ic_launcher',False),('ic_launcher_round',True)]:
+        expected=module.render(size,round_icon).convert('RGBA')
         actual=Image.open(root/'app/src/main/res'/folder/(name+'.png')).convert('RGBA')
         assert actual.size==(size,size) and not ImageChops.difference(actual,expected).getbbox(),name
 print('Rounded-line icons on Android/preview, robot-eye exception, notification icons and launcher identity: OK')

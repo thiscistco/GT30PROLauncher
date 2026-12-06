@@ -13,14 +13,14 @@ import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
 /**
- * Raised squircle used by App Drawer icon buttons.
+ * Raised squircle used by App Drawer and Super App module icon buttons.
  *
- * The light stays at the upper-left in both themes. Dark mode changes the
- * shadow contrast, not its direction; reversing the two shadows would make the
- * same surface read as recessed. On hardware canvases the approved 12.5 mm
- * physical bounds remain the visible plate and shadows extend into the grid
- * gap. The
- * software fallback reserves an inset so older renderers do not clip them.
+ * The shadow recipe matches the dock settings button: a soft upper-left glow
+ * and a soft lower-right shade. The light stays at the upper-left in both
+ * themes; reversing the two shadows would make the same surface read as
+ * recessed. On hardware canvases the approved 12.5 mm physical bounds remain
+ * the visible plate and shadows extend into the grid gap. The software
+ * fallback reserves an inset so older renderers do not clip them.
  */
 final class AppIconPlateDrawable extends Drawable {
     private static final float BLUR_DP=4f, OFFSET_DP=2.5f, FALLBACK_INSET_DP=6f;
@@ -34,9 +34,9 @@ final class AppIconPlateDrawable extends Drawable {
         this.density=density;this.color=color;this.dark=dark;this.recessed=recessed;
     }
 
-    /** Match the settings-button surface: bright upper-left, deep lower-right. */
-    static int raisedLight(boolean dark) { return dark?0xAAFFFFFF:0xFFFFFFFF; }
-    static int raisedShadow(boolean dark) { return dark?0xF0000000:0xC0000000; }
+    /** Match the dock settings button: soft upper-left glow, soft lower-right shade. */
+    static int raisedLight(boolean dark) { return dark?0x35FFFFFF:0xB3FFFFFF; }
+    static int raisedShadow(boolean dark) { return dark?0xB3000000:0x40000000; }
 
     @Override public void draw(Canvas canvas) {
         Rect bounds=getBounds();

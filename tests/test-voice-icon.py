@@ -10,34 +10,33 @@ path,expected=generator.generate()
 assert path.read_text(encoding='utf8')==expected
 svg,svg_expected=generator.generate_svg()
 assert svg.read_text(encoding='utf8')==svg_expected
-assert len(generator.BARS)==5 and generator.RADIUS==.36
-bars=generator.BARS
-assert [bar[0] for bar in bars]==[1,3.5,6,8.5,11]
-assert [end-start+1 for _,start,end in bars]==[3,9,13,9,3]
-assert all(start+end==12 for _,start,end in bars)
+assert len(generator.BARS)==5 and generator.BARS==(4,8,12,16,20)
+assert generator.HALF==(1.96,5.88,8.5,5.88,1.96)
 icon=ET.parse(path).getroot()
 ns='{http://schemas.android.com/apk/res/android}'
-assert icon.get(ns+'viewportWidth')=='13' and icon.get(ns+'viewportHeight')=='13'
-assert icon.find('path').get(ns+'pathData').count('a.36,.36')==2*len(generator.points())
+assert icon.get(ns+'viewportWidth')=='24' and icon.get(ns+'viewportHeight')=='24'
+wave_path=icon.find('path')
+assert wave_path.get(ns+'strokeWidth')=='1.8' and wave_path.get(ns+'strokeLineCap')=='round' and wave_path.get(ns+'strokeLineJoin')=='round'
+assert wave_path.get(ns+'strokeColor')=='#FFFFFFFF'
+assert wave_path.get(ns+'pathData').count('M')==5
 svgroot=ET.parse(svg).getroot()
-assert svgroot.get('viewBox')=='0 0 13 13'
-circles=list(svgroot)
-assert len(circles)==37
-assert [(float(c.get('cx')),float(c.get('cy'))) for c in circles]==generator.points()
-assert all(float(c.get('r'))==.36 for c in circles)
-rounded=ET.parse(root/'preview/assets/voice-rounded.svg').getroot()
-assert rounded.get('viewBox')=='0 0 13 13'
-assert [(float(c.get('cx')),float(c.get('cy'))) for c in list(rounded)]==generator.points()
-rounded_path,rounded_expected=generator.generate_rounded_svg()
-assert rounded_path.read_text(encoding='utf8')==rounded_expected
-assert '<img class="voice-shared-icon" src="assets/voice-command.svg?v=4"' in (root/'preview/index.html').read_text()
+assert svgroot.get('viewBox')=='0 0 24 24'
+assert svgroot.get('stroke-width')=='1.8' and svgroot.get('stroke-linecap')=='round' and svgroot.get('stroke-linejoin')=='round'
+svg_children=list(svgroot)
+assert len(svg_children)==1 and svg_children[0].get('d').count('M')==5
+assert 'assets/voice-wave.svg?v=1' in (root/'preview/index.html').read_text()
+assert 'voice-command' not in (root/'preview/index.html').read_text()
+assert not list((root/'app/src/main/res/drawable').glob('ic_voice_command.xml')), 'ic_voice_command.xml should be deleted'
+assert not (root/'preview/assets/voice-command.svg').exists()
+assert not (root/'preview/assets/voice-rounded.svg').exists()
 java=root/'app/src/main/java/com/gt30pro/launcher'
 ctl=(java/'VoiceController.java').read_text(); service=(java/'VoiceService.java').read_text()
 assert 'b.setImageDrawable(new VoiceWaveDrawable(a))' in ctl
 assert ctl.count('setImageResource(R.drawable.ic_voice_review_eye)')==2
 wave=(java/'VoiceWaveDrawable.java').read_text()
 assert 'ValueAnimator.areAnimatorsEnabled()' in wave
-assert 'VoiceWaveLogic.heights' in wave and 'canvas.drawCircle' in wave and 'canvas.drawRoundRect' in wave
+assert 'void setLevel(float rms,int phase)' in wave
+assert 'canvas.drawLine' in wave and 'Paint.Style.STROKE' in wave
 assert 'public void onRmsChanged(float rms)' in service
 assert 'VoiceController.voiceLevel(rms)' in service
 assert 'handler.postDelayed(resetRms,350)' in service
@@ -59,4 +58,4 @@ assert 'VoiceController.attachFloatingButton(this)' in (java/'BottomSwipeActivit
 assert 'Gravity.BOTTOM|android.view.Gravity.RIGHT' in ctl and 'voice_fab' in ctl and 'c instanceof BottomSwipeActivity' in ctl
 assert 'margin+Math.round(10f*cssPixel)' in ctl and 'p.rightMargin=right; p.bottomMargin=bottom' in ctl
 assert 'PageSwitchGeometry.voiceRight' in ctl and 'PageSwitchGeometry.voiceBottom' in ctl
-print('Previous dot-matrix/rounded waveform voice icons and action wiring restored: OK')
+print('Gear-styled voice waveform icons and action wiring: OK')

@@ -27,6 +27,7 @@ public class AppGridAdapter extends BaseAdapter {
     private List<AppInfo> shown = new ArrayList<>();
     private AppInfo hiddenFolder;
     private String query = "";
+    private int plateSize=0;
     private int page, pageSize=Integer.MAX_VALUE;
     int pageCount(){return Math.max(1,(int)(((long)shown.size()+pageSize-1)/pageSize));}
     int pageIndex(){return page;}
@@ -36,6 +37,8 @@ public class AppGridAdapter extends BaseAdapter {
     boolean movePage(int direction){return setPage(direction>0?page+1:page-1);}
     private java.util.Set<String> favorites = new java.util.HashSet<>();
     public void setFavorites(java.util.Set<String> value) { favorites=new java.util.HashSet<>(value); notifyDataSetChanged(); }
+    /** Plate edge in pixels; fitted by the hosting grid so both axes keep an exact 5 mm gap. */
+    void setPlateSize(int pixels) { if(pixels<=0 || pixels==plateSize) return; plateSize=pixels; notifyDataSetChanged(); }
     /** Add the special folder tile at the end of the shared app grid. */
     void setHiddenFolder(android.graphics.drawable.Drawable icon) {
         AppInfo folder=new AppInfo();
@@ -97,17 +100,21 @@ public class AppGridAdapter extends BaseAdapter {
         // Render the same page-relative item used for click and long-click.
         AppInfo info = getItem(position);
         View plate=view.findViewById(R.id.icon_plate); plate.setDuplicateParentStateEnabled(true);
-        // Shared app-drawer plates use a physical 12.5 x 12.5 mm button at Medium.
-        // The glyph keeps the approved 75% proportion; shadows live in the gap.
+        // The host fits the plate to the shared grid (5 mm gap both axes);
+        // the glyph keeps the approved 75% proportion; shadows live in the reserved pad.
         if(shared)ui.appIconPlate(plate);else ui.soft(plate,ui.control,false);
         ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);
+        if(shared)icon.setColorFilter(ui.ink,android.graphics.PorterDuff.Mode.SRC_IN);
+        else icon.clearColorFilter();
         if(shared){
-            int plateSize=SharedSearchGeometry.appButtonPixels(displayMetrics,scale),padding=Math.round(plateSize*.125f);
-            ViewGroup.LayoutParams plateParams=plate.getLayoutParams();plateParams.width=plateSize;plateParams.height=plateSize;plate.setLayoutParams(plateParams);
-            ViewGroup.LayoutParams iconParams=icon.getLayoutParams();iconParams.width=plateSize;iconParams.height=plateSize;icon.setLayoutParams(iconParams);icon.setPadding(padding,padding,padding,padding);
+            int edge=plateSize>0?plateSize:Math.max(1,Math.round(12.5f*density));
+            // Glyph keeps the approved 75% proportion; button size scales the glyph only.
+            float glyph=Math.min(.92f, .75f*scale);
+            int padding=Math.round((1f-glyph)/2f*edge);
+            ViewGroup.LayoutParams plateParams=plate.getLayoutParams();plateParams.width=edge;plateParams.height=edge;plate.setLayoutParams(plateParams);
+            ViewGroup.LayoutParams iconParams=icon.getLayoutParams();iconParams.width=edge;iconParams.height=edge;icon.setLayoutParams(iconParams);icon.setPadding(padding,padding,padding,padding);
             View badge=view.findViewById(R.id.favorite_badge);ViewGroup.LayoutParams badgeParams=badge.getLayoutParams();badgeParams.width=dp(16*scale);badgeParams.height=dp(16*scale);badge.setLayoutParams(badgeParams);
-            int itemPadding=dp(DrawerGridGeometry.ITEM_PADDING_DP*scale);
-            view.setPadding(itemPadding,itemPadding,itemPadding,itemPadding);
+            view.setPadding(0,0,0,0);
         }
         TextView label = view.findViewById(R.id.label);
         label.setTypeface(font);if(shared)label.setTextSize(11*scale);

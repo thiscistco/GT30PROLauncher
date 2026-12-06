@@ -126,7 +126,7 @@ public final class VoiceOverlayService extends Service {
     private void createWindows() {
         dimensions();if(width<=0 || height<=0 || size<=0)return;
         AppUi ui=new AppUi(this,true);
-        button=new ImageButton(this);button.setImageDrawable(new VoiceWaveDrawable(this,true));button.setColorFilter(ui.ink);
+        button=new ImageButton(this);button.setImageDrawable(new VoiceWaveDrawable(this));button.setColorFilter(ui.ink);
         int inset=VoiceButtonStyle.voiceIconInset(size);button.setPadding(inset,inset,inset,inset);button.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         VoiceButtonStyle.applyVoice(button,ui);button.setContentDescription("Suara. Ketuk atau tahan. Untuk pindah, ketuk, ketuk lagi dan tahan, lalu seret.");
         button.setOnClickListener(v -> launch(false));

@@ -18,9 +18,9 @@ final class SharedDockStyles {
         try {
             String icon=SharedAppearance.choice(context,SharedAppearance.ICON);
             String font=SharedAppearance.choice(context,SharedAppearance.FONT);
-            // The stylesheet derives the searchbar edges from the page switch
-            // and voice button anchors, so only the shared size scales are
-            // injected here.
+            // The shared stylesheet keeps 5 mm screen-side margins for the
+            // search bar and the 5 mm grid gap, so only the shared size
+            // scales are injected here.
             String css="\n:root { --button-scale:"+SharedAppearance.scale(icon)+"; --icon-scale:"+SharedAppearance.scale(icon)+"; --font-scale:"+SharedAppearance.scale(font)+"; }\n";
             return new SequenceInputStream(new SequenceInputStream(base,assets.open("super-app/super-app-android.css")),new ByteArrayInputStream(css.getBytes(StandardCharsets.UTF_8)));
         }

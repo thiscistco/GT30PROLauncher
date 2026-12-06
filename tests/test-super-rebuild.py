@@ -2,9 +2,9 @@
 from pathlib import Path
 import subprocess, sys, tempfile
 r=Path(__file__).resolve().parents[1]; java=(r/'app/src/main/java/com/gt30pro/launcher/SuperAppActivity.java').read_text();html=(r/'preview/super-app.html').read_text();css=(r/'preview/super-app.css').read_text();outer=(r/'preview/index.html').read_text()
-active=java[java.index('@Override protected void onCreate'):java.index('private void createPreviousList()')]
+active=java[java.index('@Override protected void onCreate'):java.index('private String switchHash')]
 assert 'sharedSuper.loadUrl(SHARED_SUPER_URL+switchHash(false))' in active and 'setContentView(sharedSuper)' in active
-assert 'createPreviousList()' not in active and 'supportsVoice() { return true; }' in java
+assert 'supportsVoice() { return true; }' in java
 for x in ('setJavaScriptEnabled(false)','setDomStorageEnabled(false)','setAllowFileAccess(false)','setAllowContentAccess(false)','setAllowUniversalAccessFromFileURLs(false)','MIXED_CONTENT_NEVER_ALLOW','shouldOverrideUrlLoading','super.gt30.local','/super-app.html','/super-app.css','/theme-tokens.css','403,"Forbidden"'):
  assert x in java,x
 assert 'SharedSuperClient' in java and 'onDestroy()' in java and 'sharedSuper.destroy()' in java
@@ -23,8 +23,8 @@ assert 'id="openAppDrawer"' in html and 'aria-current="page"' in html and '/open
 assert '<header class="super-header">' in html
 drawer=(r/'app/src/main/java/com/gt30pro/launcher/AppDrawerActivity.java').read_text()
 drawer_html=(r/'preview/drawer.html').read_text()
-drawer_active=drawer[drawer.index('@Override protected void onCreate'):drawer.index('private void createPreviousList()')]
-assert 'setContentView(sharedDrawer)' in drawer_active and 'createPreviousList()' not in drawer_active
+drawer_active=drawer[drawer.index('@Override protected void onCreate'):drawer.index('    private String switchHash')]
+assert 'setContentView(sharedDrawer)' in drawer_active
 for x in ('supportsVoice() { return true; }','setJavaScriptEnabled(false)','setAllowFileAccess(false)','/super-app.html','/open-super','request.isForMainFrame()','403,"Forbidden"','sharedDrawer.destroy()'):
  assert x in drawer,x
 assert 'id="drawerSearchInput"' in drawer_html

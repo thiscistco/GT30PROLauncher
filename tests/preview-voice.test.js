@@ -9,7 +9,7 @@ assert.match(html,/\.home-voice\[hidden\] \{ display:none; \}/);
 assert.match(html,/\.home-voice \{[^}]*color:#ffcd6a/);
 assert.equal((html.match(/class="home-voice-bar"/g)||[]).length,5);
 assert.match(html,/prefers-reduced-motion: reduce\) \{ \.home-voice\.voice-demo \.home-voice-bar \{ animation:none;/);
-assert.match(html,/assets\/voice-command\.svg\?v=3/);
+assert.match(html,/assets\/voice-wave\.svg\?v=1/);
 assert.match(html,/<script src="voice-preview\.js\?v=32"><\/script>/);
 assert(/SpeechRecognition/.test(js));assert.match(js,/window.isSecureContext/);assert.match(js,/r.abort\(\)/);
 assert.match(html,/id="voiceApprove"/); assert.match(html,/id="voiceCancel"/); assert.doesNotMatch(html,/placeholder="berikan perintah"/i);

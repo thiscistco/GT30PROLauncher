@@ -62,11 +62,8 @@ final class InstalledDrawerSurface {
         grid=new GridView(activity){
             @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);info.setScrollable(adapter.pageCount()>1);}
             @Override public boolean performAccessibilityAction(int action,android.os.Bundle args){if(action==android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)return movePage(1);if(action==android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)return movePage(-1);return super.performAccessibilityAction(action,args);}
-        };grid.setTag("installed_drawer_grid");grid.setNumColumns(1);grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
-        float scale=SharedAppearance.iconScale(activity);
-        int gap=dp(DrawerGridGeometry.ITEM_GAP_DP*scale);
-        int initialPlate=SharedSearchGeometry.appButtonPixels(activity.getResources().getDisplayMetrics(),scale);
-        grid.setColumnWidth(Math.max(dp(48),initialPlate+dp(8*scale)));grid.setHorizontalSpacing(gap);grid.setVerticalSpacing(gap);grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
+        };grid.setTag("installed_drawer_grid");grid.setNumColumns(1);grid.setStretchMode(GridView.NO_STRETCH);
+        grid.setClipToPadding(false);grid.setSelector(android.R.color.transparent);
         adapter=new AppGridAdapter(activity,true);adapter.setTextColor(ui.ink);adapter.setFavoriteColor(ui.red);
         android.graphics.drawable.Drawable folderIcon=activity.getDrawable(R.drawable.ic_hidden_folder).mutate();folderIcon.setTint(ui.ink);
         adapter.setHiddenFolder(folderIcon);grid.setAdapter(adapter);
@@ -87,31 +84,27 @@ final class InstalledDrawerSurface {
         int w=layer.getWidth(),h=layer.getHeight();if(w<=0 || h<=0)return;
         float scale=SharedAppearance.iconScale(activity);
         DisplayMetrics metrics=activity.getResources().getDisplayMetrics();
-        float density=metrics.density;
         SharedSearchGeometry geometry=new SharedSearchGeometry(w,metrics,scale);
         search.setTextSize(geometry.textSizeSp);
         search.setPaddingRelative(geometry.paddingStart,0,geometry.paddingEnd,0);
         FrameLayout.LayoutParams sp=(FrameLayout.LayoutParams)search.getLayoutParams();
         if(sp.width!=geometry.width || sp.height!=geometry.height || sp.leftMargin!=geometry.left || sp.topMargin!=geometry.top){sp.width=geometry.width;sp.height=geometry.height;sp.leftMargin=geometry.left;sp.topMargin=geometry.top;search.setLayoutParams(sp);}
-        int searchWidth=geometry.width,margin=geometry.left,contentTop=geometry.gridTop,contentHeight=Math.max(1,h-contentTop-dp(100));
+        GridGeometry.Bounds bounds=GridGeometry.area(activity,w,h);
         // The hidden folder is the final grid item, so the paged grid uses the
         // full content area without a separate button row.
-        int inset=dp(8),gridTop=contentTop+inset,gridHeight=Math.max(1,contentHeight-2*inset),gridWidth=Math.max(1,searchWidth-2*inset);
-        int plate=SharedSearchGeometry.appButtonPixels(metrics,scale);
-        int column=Math.max(dp(48),plate+dp(8*scale));
-        int gap=dp(DrawerGridGeometry.ITEM_GAP_DP*scale),itemPadding=dp(DrawerGridGeometry.ITEM_PADDING_DP*scale);
-        int columns=DrawerGridGeometry.columns(gridWidth,column,gap);
-        if(grid.getNumColumns()!=columns)grid.setNumColumns(columns);
-        // Labels are hidden in the shared drawer, so a row is the 1.25 cm icon
-        // button plus equal item padding on both axes. Stretched columns can
-        // make the horizontal plate gap wider than the grid gap; derive the
-        // vertical grid gap so the visible distances between plates match.
-        // Sum rounded values in the adapter's order to avoid clipping row seven.
-        int rowHeight=plate+2*itemPadding;
-        int verticalGap=DrawerGridGeometry.matchingVerticalGap(gridWidth,columns,plate,itemPadding,gap);
-        if(grid.getVerticalSpacing()!=verticalGap)grid.setVerticalSpacing(verticalGap);
-        int rows=DrawerGridGeometry.rows(gridHeight,rowHeight,verticalGap);adapter.setPageSize(columns*rows);
-        place(grid,margin+inset,gridTop,gridWidth,gridHeight);place(empty,margin+inset,gridTop,gridWidth,gridHeight);
+        int columns=SharedAppearance.gridColumns(activity),rows=SharedAppearance.gridRows(activity);
+        GridGeometry.Placement placement=GridGeometry.place(bounds.width,bounds.height,columns,rows,metrics);
+        if(grid.getNumColumns()!=placement.columns)grid.setNumColumns(placement.columns);
+        if(grid.getColumnWidth()!=placement.plate)grid.setColumnWidth(placement.plate);
+        if(grid.getHorizontalSpacing()!=placement.gap)grid.setHorizontalSpacing(placement.gap);
+        if(grid.getVerticalSpacing()!=placement.gap)grid.setVerticalSpacing(placement.gap);
+        // Shadows of edge plates stay inside the reserved shadow pad, so the
+        // last column is never clipped by the list viewport.
+        grid.setPadding(placement.pad,placement.pad,placement.pad,placement.pad);
+        adapter.setPlateSize(placement.plate);
+        adapter.setPageSize(placement.cellCount());
+        int left=bounds.left+placement.left,top=bounds.top+placement.top;
+        place(grid,left,top,placement.width,placement.height);place(empty,bounds.left,bounds.top,bounds.width,bounds.height);
     }
     private void place(View view,int left,int top,int width,int height){FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)view.getLayoutParams();if(p.width!=width||p.height!=height||p.leftMargin!=left||p.topMargin!=top){p.width=width;p.height=height;p.leftMargin=left;p.topMargin=top;view.setLayoutParams(p);}}
     boolean movePage(int direction){

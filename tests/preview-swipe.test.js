@@ -25,8 +25,9 @@ elements.clockPage.hidden = true; elements.calendarPage.hidden = true; elements.
 elements.notesPage.hidden = true; elements.systemPanelPreview.hidden = true; elements.previewSettings.hidden = true; elements.timetablePage.hidden = true; elements.drawerPage.hidden = true; elements.pathDraw.hidden = true;
 const screen = new Element(), separator = new Element(), doc = new Element();
 doc.getElementById = id => elements[id];
-doc.querySelector = selector => selector === '.screen' ? screen : separator;
+doc.querySelector = selector => (selector === '.screen' || selector === '.stage .screen') ? screen : separator;
 doc.querySelectorAll = () => [];
+doc.documentElement = { style:{ setProperty() {} }, dataset:{}, clientWidth:445, clientHeight:1000 };
 vm.runInNewContext(script, { document: doc, window: {}, Date, Intl, String, MutationObserver:class { observe() {} }, setTimeout() {} });
 function swipe(x1, y1, x2, y2) {
   screen.fire('pointerdown', { isPrimary:true, button:0, pointerId:1, clientX:x1, clientY:y1 });

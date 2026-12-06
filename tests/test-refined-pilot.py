@@ -1,7 +1,7 @@
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];java=root/'app/src/main/java/com/gt30pro/launcher';ui=(java/'AppUi.java').read_text();draw=(java/'ClockSurfaceDrawable.java').read_text();css=(root/'preview/index.html').read_text();tokens=(java/'SharedThemeTokens.java').read_text();token_css=(root/'preview/theme-tokens.css').read_text()
 for name in ('SuperAppActivity','WeatherActivity'):
-    assert 'ui = new AppUi(this,true)' in (java/(name+'.java')).read_text()
+    assert 'new AppUi(this,true)' in (java/(name+'.java')).read_text()
 for name in ('ClockActivity','CalendarActivity','AppDrawerActivity','NotesActivity','TimeTableActivity','LauncherSettingsActivity'):
     assert 'new AppUi(this)' in (java/(name+'.java')).read_text()
 assert 'AppUi(Context context) { this(context, !(context instanceof MainActivity || context instanceof FarmEditorActivity)); }' in ui

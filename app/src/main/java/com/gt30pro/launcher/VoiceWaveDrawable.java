@@ -3,27 +3,29 @@ package com.gt30pro.launcher;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 
-/** Draws the same dot-matrix waveform as the static icon; only RMS changes its bars. */
+/** Animated voice waveform in the same rounded-line style as the settings gear.
+ * Five symmetric stroked bars keep the waveform silhouette; only RMS changes
+ * their heights. */
 final class VoiceWaveDrawable extends Drawable {
-    private static final float[] X={1.5f,4f,6.5f,9f,11.5f};
+    private static final float[] X={4f,8f,12f,16f,20f};
+    private static final float MAX_HALF=8.5f;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int size;
-    private final boolean rounded;
     private final float[] counts={3,9,13,9,3};
     private ValueAnimator levelAnimation;
     private int opacity=255;
-    VoiceWaveDrawable(Context context) { this(context,false); }
-    VoiceWaveDrawable(Context context,boolean rounded) {
-        this.rounded=rounded;
+    VoiceWaveDrawable(Context context) {
         size=Math.round(24*context.getResources().getDisplayMetrics().density);
-        paint.setColor(Color.WHITE);
+        paint.setColor(android.graphics.Color.WHITE);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(1.8f);
+        paint.setStrokeCap(Paint.Cap.ROUND);
     }
     void setLevel(float rms,int phase) {
         int[] target=VoiceWaveLogic.heights(rms,phase,ValueAnimator.areAnimatorsEnabled());
@@ -50,23 +52,17 @@ final class VoiceWaveDrawable extends Drawable {
     }
     @Override public void draw(Canvas canvas) {
         Rect b=getBounds(); if(b.isEmpty())return;
-        int saved=canvas.save(); canvas.translate(b.left,b.top); canvas.scale(b.width()/13f,b.height()/13f);
+        int saved=canvas.save(); canvas.translate(b.left,b.top); canvas.scale(b.width()/24f,b.height()/24f);
+        paint.setAlpha(opacity);
         for(int i=0;i<X.length;i++) {
-            if(rounded) {
-                float half=Math.min(6f,Math.max(.6f,counts[i]/2f));
-                paint.setAlpha(opacity); canvas.drawRoundRect(X[i]-.6f,6.5f-half,X[i]+.6f,6.5f+half,.6f,.6f,paint);
-                continue;
-            }
-            for(int y=0;y<13;y++) {
-                float coverage=Math.max(0f,Math.min(1f,(counts[i]-Math.abs(2*(y-6))+1f)/2f));
-                if(coverage>0f) { paint.setAlpha(Math.round(opacity*coverage)); canvas.drawCircle(X[i],y+.5f,.36f,paint); }
-            }
+            float half=Math.min(MAX_HALF, Math.max(1.96f, counts[i]/13f*MAX_HALF));
+            canvas.drawLine(X[i], 12f-half, X[i], 12f+half, paint);
         }
         paint.setAlpha(opacity); canvas.restoreToCount(saved);
     }
     @Override public int getIntrinsicWidth() { return size; }
     @Override public int getIntrinsicHeight() { return size; }
-    @Override public void setAlpha(int alpha) { opacity=alpha; paint.setAlpha(alpha); invalidateSelf(); }
+    @Override public void setAlpha(int alpha) { opacity=alpha; invalidateSelf(); }
     @Override public void setColorFilter(ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }

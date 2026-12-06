@@ -10,7 +10,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
-/** High-contrast raised plate: shadow is drawn within the unchanged touch bounds. */
+/** Raised plate matching the dock settings button; shadow is drawn within the unchanged touch bounds. */
 final class SettingsRaisedDrawable extends Drawable {
     private final float density;
     private final int color;
@@ -32,9 +32,9 @@ final class SettingsRaisedDrawable extends Drawable {
         }
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);paint.setColor(color);paint.setColorFilter(filter);
         float blur=Math.max(.5f,3.5f*density),offset=2f*density;
-        paint.setShadowLayer(blur,-offset,-offset,dark?0xAAFFFFFF:0xFFFFFFFF);
+        paint.setShadowLayer(blur,-offset,-offset,dark?0x35FFFFFF:0xB3FFFFFF);
         canvas.drawRoundRect(plate,corner,corner,paint);
-        paint.setShadowLayer(blur,offset,offset,dark?0xF0000000:0xC0000000);
+        paint.setShadowLayer(blur,offset,offset,dark?0xB3000000:0x40000000);
         canvas.drawRoundRect(plate,corner,corner,paint);
         paint.clearShadowLayer();
         int[] gradient=RefinedSurfaceStyle.neutralGradient(color,dark);

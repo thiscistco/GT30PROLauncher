@@ -10,10 +10,17 @@ for color in ('FFE5E5E5','FF000000','FF10100E','FF242424','FFF7F3E8','FFB8B8B8',
 assert 'calendar_appearance' in ui and '"system"' in ui
 assert 'Configuration.UI_MODE_NIGHT_MASK' in ui
 assert 'setContentDescription(description)' in ui and 'dp(a,48)' in ui
-for activity in ('ClockActivity','WeatherActivity','SuperAppActivity','AppDrawerActivity'):
+for activity in ('ClockActivity','WeatherActivity'):
     src=(java/(activity+'.java')).read_text()
     assert 'new AppUi(this)' in src and 'ui.header(this, font,' in src and 'ui.window(this)' in src and 'AppUi.nunito(this)' in src, activity
     assert ('extends SwipeBackActivity' in src or 'extends PageSwipeActivity' in src) and 'ui.choice.equals(current.choice)' in src, activity
+# Super App and App Drawer are shared-WebView shells: they wire the same theme
+# state and a recoverable WebView instead of a native header.
+for activity in ('SuperAppActivity','AppDrawerActivity'):
+    src=(java/(activity+'.java')).read_text()
+    assert ('new AppUi(this)' in src or 'new AppUi(this,true)' in src) and 'ui.window(this)' in src, activity
+    assert 'setJavaScriptEnabled(false)' in src and 'WebViewRecovery' in src and 'ui.choice.equals(current.choice)' in src, activity
+    assert ('extends SwipeBackActivity' in src or 'extends PageSwipeActivity' in src), activity
 assert 'AppUi palette = new AppUi(this)' in (java/'CalendarActivity.java').read_text()
 clock=(java/'ClockActivity.java').read_text()
 for word in ('clock_tab','timer_draft','ClockAlarms.schedule','showWorld','showTimer','showStopwatch','setColorFilter(ui.ink)'):
@@ -35,7 +42,7 @@ assert 'iconGlass(' not in ui and 'iconGlass(' not in clock
 for activity in ('CalendarActivity','TimeTableActivity','WeatherActivity','NotesActivity'):
     assert 'iconGlass(' not in (java/(activity+'.java')).read_text(), activity
 assert 'iconGlass(' not in (java/'SuperAppActivity.java').read_text()
-assert 'ui.soft(button,ui.control,false)' in (java/'SuperAppActivity.java').read_text()
+assert 'new ModuleGridSurface(this, this::cancelPendingSwipe)' in (java/'SuperAppActivity.java').read_text()
 assert 'soft(button,control,false)' in ui
 assert 'chooseTheme(' not in ui
 calendar=(java/'CalendarActivity.java').read_text()

@@ -27,8 +27,8 @@ files={
 static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
 static void full(Canvas.Draw d,float w,float h){check(d.r.left==0&&d.r.top==0&&d.r.right==w&&d.r.bottom==h,"full approved plate bounds");}
 public static void main(String[] args){
- check(AppIconPlateDrawable.raisedLight(false)==0xFFFFFFFF&&AppIconPlateDrawable.raisedShadow(false)==0xC0000000,"light settings contrast");
- check(AppIconPlateDrawable.raisedLight(true)==0xAAFFFFFF&&AppIconPlateDrawable.raisedShadow(true)==0xF0000000,"dark settings contrast");
+ check(AppIconPlateDrawable.raisedLight(false)==0xB3FFFFFF&&AppIconPlateDrawable.raisedShadow(false)==0x40000000,"light settings-button shadow");
+ check(AppIconPlateDrawable.raisedLight(true)==0x35FFFFFF&&AppIconPlateDrawable.raisedShadow(true)==0xB3000000,"dark settings-button shadow");
  for(float d:new float[]{.75f,1f,2f,3f})for(boolean dark:new boolean[]{false,true}){
   float size=Math.round(10f*96f/25.4f*d);AppIconPlateDrawable v=new AppIconPlateDrawable(d,dark?0xff30353c:0xffe9eaec,dark,false);v.setBounds(0,0,Math.round(size),Math.round(size));
   Canvas c=new Canvas();c.hardware=true;v.draw(c);check(c.draws.size()==3,"three raised passes");Canvas.Draw light=c.draws.get(0),shade=c.draws.get(1),plate=c.draws.get(2);

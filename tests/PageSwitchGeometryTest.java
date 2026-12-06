@@ -22,6 +22,7 @@ public final class PageSwitchGeometryTest {
         int expectedVoiceRight=Math.max(0,Math.round(bottom+(voice-Math.round(76f*density*scale))/2f));
         if(PageSwitchGeometry.pageSwitchLeft(width,density,requested)!=expectedSwitchLeft)throw new AssertionError("scaled page switch left edge");
         if(PageSwitchGeometry.voiceRight(width,density,requested)!=expectedVoiceRight)throw new AssertionError("scaled voice right edge");
+        if(Math.abs(PageSwitchGeometry.frameTopFromBottom(width,density,requested)-(bottom+size*(1f+scale)/2f))>.51f)throw new AssertionError("page switch frame top from bottom");
         if(groupRight+width*(1.25f/70.66972f)>voiceLeft+.2f*density)throw new AssertionError("scaled voice overlap");
         if(left<-.2f*density)throw new AssertionError("scaled group outside viewport");
         if(!PageSwitchGeometry.contains(left+size*scale,cy,width,height,density,requested))throw new AssertionError("scaled center");

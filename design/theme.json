@@ -2,13 +2,13 @@
   "light": {
     "canvas": "#E5E5E5", "card": "#E9EAEC", "ink": "#20242B", "muted": "#484D55", "border": "#C3C7CC",
     "gradient_start": "#F2F3F5", "gradient_end": "#E1E3E6",
-    "raised_light": "#FFFFFFFF", "raised_shadow": "#88555F6F",
+    "raised_light": "#B3FFFFFF", "raised_shadow": "#40000000",
     "inset_shadow": "#885B6472", "inset_light": "#DDFFFFFF"
   },
   "dark": {
     "canvas": "#292D32", "card": "#30353C", "ink": "#F5F6F8", "muted": "#D4D7DD", "border": "#535B66",
     "gradient_start": "#3B4048", "gradient_end": "#2A2E34",
-    "raised_light": "#80697584", "raised_shadow": "#CC000000",
+    "raised_light": "#35FFFFFF", "raised_shadow": "#B3000000",
     "inset_shadow": "#BB000000", "inset_light": "#66697584"
   }
 }

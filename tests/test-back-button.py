@@ -29,14 +29,11 @@ assert 'new AppUi(this).header(this,font,"Kalender " + selected.getYear())' in c
 ns='{http://schemas.android.com/apk/res/android}'
 vector=ET.parse(root/'app/src/main/res/drawable/ic_calendar_back.xml').getroot()
 assert vector.get(ns+'width')=='24dp' and vector.get(ns+'height')=='24dp'
-for name in ['activity_super_app.xml','activity_app_drawer.xml']:
-    layout=ET.parse(root/'app/src/main/res/layout'/name).getroot()
-    page=next(v for v in layout.iter() if v.get(ns+'id')=='@+id/content')
-    for attr,val in [('paddingStart','20dp'),('paddingTop','24dp'),('paddingEnd','20dp'),('paddingBottom','24dp')]:
-        assert page.get(ns+attr)==val, (name,attr)
+# Super App and App Drawer are hosted by the shared script-free WebView shell; the
+# native surfaces drawn on top are the module grid and the installed-app catalog.
 for name in ('SuperAppActivity','AppDrawerActivity'):
     src=(root/f'app/src/main/java/com/gt30pro/launcher/{name}.java').read_text()
-    assert 'AppUi.pageInsets(root,content,24)' in src
+    assert 'setJavaScriptEnabled(false)' in src and 'shared_page_surface' in src
 for name in ('CalendarActivity','ClockActivity','WeatherActivity'):
     src=(root/f'app/src/main/java/com/gt30pro/launcher/{name}.java').read_text()
     assert ('AppUi.setPageContent(this,scroll,page,' in src or 'AppUi.pageInsets(root,page,16)' in src), name
