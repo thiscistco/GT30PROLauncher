@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GT30 Pro — Preview Perangkat</title>
+<style>
+  :root {
+    --scale: 1.35;
+    --mm: calc(1mm * var(--scale));
+
+    --ink: #ece9e2;
+    --muted: #a49d90;
+    --page: #101216;
+    --page-deep: #05070a;
+
+    --body-1: #383d44;
+    --body-2: #20242a;
+    --body-3: #14171c;
+    --body-4: #1f242b;
+    --body-edge: rgba(255, 255, 255, 0.12);
+
+    --screen-1: #10151d;
+    --screen-2: #05070b;
+    --screen-3: #020308;
+
+    --ruler: #d6b45c;
+    --ruler-minor: #8f7a3f;
+    --ruler-line: #e6cd8f;
+
+    --btn-hi: #484e57;
+    --btn-mid: #292e35;
+    --btn-lo: #15181d;
+    --accent: #d06a3f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 30px 18px 34px;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(1200px 700px at 50% 18%, rgba(214, 180, 92, 0.05), transparent 60%),
+      radial-gradient(circle at 50% 55%, #161a20 0%, var(--page) 62%, var(--page-deep) 100%);
+  }
+
+  .caption { text-align: center; }
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    color: var(--ruler);
+    text-indent: 0.34em;
+  }
+  .caption h1 {
+    margin: 8px 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .caption p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ---- Perangkat -------------------------------------------------- */
+
+  .device-visual {
+    position: relative;
+    width: calc(100 * var(--mm));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .phone {
+    position: relative;
+    width: calc(75.8 * var(--mm));
+    height: calc(163.7 * var(--mm));
+    flex: none;
+    border-radius: calc(10.5 * var(--mm));
+    background:
+      linear-gradient(152deg, var(--body-1) 0%, var(--body-2) 26%, var(--body-3) 62%, var(--body-4) 100%);
+    box-shadow:
+      inset 0 0 0 calc(.3 * var(--mm)) var(--body-edge),
+      inset 0 0 0 calc(1 * var(--mm)) rgba(0, 0, 0, 0.55),
+      0 calc(9 * var(--mm)) calc(18 * var(--mm)) rgba(0, 0, 0, 0.62),
+      0 calc(2 * var(--mm)) calc(6 * var(--mm)) rgba(0, 0, 0, 0.45);
+  }
+
+  /* Garis antena di sisi kanan */
+  .phone::before,
+  .phone::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    right: calc(.23 * var(--mm));
+    width: calc(.49 * var(--mm));
+    height: calc(13.1 * var(--mm));
+    border-radius: calc(.5 * var(--mm));
+    background: #7d858d;
+    opacity: .55;
+    pointer-events: none;
+  }
+  .phone::before { top: calc(15 * var(--mm)); }
+  .phone::after  { bottom: calc(15 * var(--mm)); }
+
+  /* Tombol fisik di sisi kanan */
+  .side-btn {
+    position: absolute;
+    right: calc(-1.45 * var(--mm));
+    width: calc(1.7 * var(--mm));
+    border-radius: calc(.85 * var(--mm));
+    background: linear-gradient(90deg, var(--btn-hi) 0%, var(--btn-mid) 55%, var(--btn-lo) 100%);
+    box-shadow:
+      inset 0 calc(.3 * var(--mm)) calc(.3 * var(--mm)) rgba(255, 255, 255, 0.25),
+      calc(.5 * var(--mm)) calc(.7 * var(--mm)) calc(1.5 * var(--mm)) rgba(0, 0, 0, 0.5);
+    z-index: 1;
+  }
+  .vol-up   { top: calc(38.5 * var(--mm)); height: calc(13 * var(--mm)); }
+  .vol-down { top: calc(55.5 * var(--mm)); height: calc(13 * var(--mm)); }
+  .power {
+    top: calc(74 * var(--mm));
+    height: calc(11.5 * var(--mm));
+    width: calc(1.95 * var(--mm));
+  }
+  /* Aksen oranye tombol daya khas GT30 Pro */
+  .power::after {
+    content: "";
+    position: absolute;
+    top: 16%;
+    bottom: 16%;
+    right: 20%;
+    width: 28%;
+    border-radius: calc(.5 * var(--mm));
+    background: var(--accent);
+  }
+
+  /* Bezel + layar */
+  .screen {
+    position: absolute;
+    left: calc(2.56514 * var(--mm));
+    right: calc(2.56514 * var(--mm));
+    top: calc(3 * var(--mm));
+    bottom: calc(3.65617 * var(--mm));
+    border-radius: calc(8.4 * var(--mm));
+    overflow: hidden;
+    background:
+      radial-gradient(130% 90% at 30% 18%, var(--screen-1) 0%, var(--screen-2) 52%, var(--screen-3) 100%);
+    box-shadow:
+      inset 0 0 0 calc(.3 * var(--mm)) rgba(0, 0, 0, 0.9),
+      inset 0 calc(.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(255, 255, 255, 0.04);
+    z-index: 2;
+  }
+  /* Pantulan kaca halus */
+  .screen::after {
+    content: "";
+    position: absolute;
+    inset: -20% -30%;
+    background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.055) 46%, rgba(255, 255, 255, 0.11) 49%, rgba(255, 255, 255, 0.055) 52%, transparent 56%);
+    pointer-events: none;
+  }
+
+  /* Kamera punch-hole, di dalam layar, di tengah atas */
+  .punch-hole {
+    position: absolute;
+    top: calc(4.2 * var(--mm));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(3.9 * var(--mm));
+    height: calc(3.9 * var(--mm));
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #3a414c 0%, #0c0f15 55%, #04060a 100%);
+    box-shadow:
+      0 0 0 calc(.45 * var(--mm)) rgba(0, 0, 0, 0.92),
+      inset 0 0 calc(.6 * var(--mm)) rgba(96, 138, 214, 0.38);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .punch-hole::after {
+    content: "";
+    position: absolute;
+    top: 21%;
+    left: 27%;
+    width: 26%;
+    height: 26%;
+    border-radius: 50%;
+    background: rgba(152, 192, 255, 0.55);
+    filter: blur(calc(.08 * var(--mm)));
+  }
+
+  /* ---- Penggaris --------------------------------------------------- */
+
+  .ruler-x {
+    width: calc(75.8 * var(--mm));
+    margin-top: calc(2.5 * var(--mm));
+    user-select: none;
+  }
+  .ruler-x .track {
+    height: calc(2.4 * var(--mm));
+    border-bottom: calc(.28 * var(--mm)) solid var(--ruler-line);
+    background-image:
+      repeating-linear-gradient(90deg,
+        var(--ruler) 0 calc(.22 * var(--mm)),
+        transparent calc(.22 * var(--mm)) calc(10 * var(--mm))),
+      repeating-linear-gradient(90deg,
+        var(--ruler-minor) 0 calc(.18 * var(--mm)),
+        transparent calc(.18 * var(--mm)) var(--mm));
+    background-size: 100% calc(1.5 * var(--mm)), 100% calc(.8 * var(--mm));
+    background-repeat: no-repeat;
+    background-position: left bottom;
+  }
+  .ruler-x .labels {
+    display: flex;
+    font: 600 9px/1 system-ui, sans-serif;
+    color: var(--ruler);
+    padding-top: 5px;
+  }
+  .ruler-x .labels span {
+    flex: none;
+    width: calc(10 * var(--mm));
+    text-align: left;
+  }
+  .ruler-x .labels span:last-child {
+    width: auto;
+    transform: translateX(-100%);
+  }
+
+  .ruler-y {
+    position: absolute;
+    top: 0;
+    left: calc((100 - 75.8) / 2 * var(--mm) - 6.5 * var(--mm));
+    width: calc(5.5 * var(--mm));
+    height: calc(163.7 * var(--mm));
+    border-right: calc(.28 * var(--mm)) solid var(--ruler-line);
+    background-image:
+      repeating-linear-gradient(0deg,
+        var(--ruler) 0 calc(.22 * var(--mm)),
+        transparent calc(.22 * var(--mm)) calc(10 * var(--mm))),
+      repeating-linear-gradient(0deg,
+        var(--ruler-minor) 0 calc(.18 * var(--mm)),
+        transparent calc(.18 * var(--mm)) var(--mm));
+    background-size: calc(1.5 * var(--mm)) 100%, calc(.8 * var(--mm)) 100%;
+    background-repeat: no-repeat;
+    background-position: right bottom;
+    user-select: none;
+  }
+  .ruler-y .labels {
+    position: absolute;
+    inset: 0;
+    color: var(--ruler);
+    font: 600 9px/1 system-ui, sans-serif;
+    pointer-events: none;
+  }
+  .ruler-y .labels span {
+    position: absolute;
+    bottom: calc(var(--mark) * 10 * var(--mm));
+    right: calc(1.6 * var(--mm));
+    transform: translateY(50%);
+  }
+
+  .unit {
+    margin-top: calc(1.6 * var(--mm));
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <header class="caption">
+    <div class="kicker">GT30 PRO</div>
+    <h1>Preview Perangkat</h1>
+    <p>Tombol fisik · bezel · kamera punch-hole · penggaris dalam sentimeter</p>
+  </header>
+
+  <main class="device-visual" aria-label="Perangkat GT30 Pro dengan penggaris sentimeter di kiri dan bawah">
+
+    <div class="ruler-y" aria-hidden="true">
+      <div class="labels">
+        <span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span>
+      </div>
+    </div>
+
+    <div class="phone" role="img" aria-label="GT30 Pro: bodi gelap dengan tombol volume dan tombol daya aksen oranye di sisi kanan, layar punch-hole di tengah atas">
+      <div class="side-btn vol-up" aria-hidden="true"></div>
+      <div class="side-btn vol-down" aria-hidden="true"></div>
+      <div class="side-btn power" aria-hidden="true"></div>
+      <div class="screen"></div>
+      <div class="punch-hole" aria-hidden="true"></div>
+    </div>
+
+    <div class="ruler-x" aria-hidden="true">
+      <div class="track"></div>
+      <div class="labels">
+        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+      </div>
+    </div>
+    <p class="unit" aria-hidden="true">CM</p>
+  </main>
+
+</body>
+</html>

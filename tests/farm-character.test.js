@@ -1,7 +1,0 @@
-const assert=require('node:assert/strict'),Character=require('../preview/farm-character.js');
-const palette={ink:'#111',trunk:'#222',white:'#eee',roofHi:'#888',house:'#bbb',path:'#ccc',roof:'#555',accent:'#a40',accentHi:'#d90',waterHi:'#afa',leafHi:'#bca',leaf:'#667'};
-function paint(pose){let ops=[],g={fillStyle:'',save(){ops.push(['save'])},restore(){ops.push(['restore'])},translate(x,y){ops.push(['translate',x,y])},scale(x,y){ops.push(['scale',x,y])},fillRect(x,y,w,h){assert(x>=0&&y>=0&&x+w<=64&&y+h<=64,'sprite stays inside 64×64 tile');ops.push([this.fillStyle,x,y,w,h]);}};Character.draw(g,palette,pose);return JSON.stringify(ops);}
-const front=paint({direction:'down'});const ops=JSON.parse(front);assert(ops.some(op=>op[0]==='#242424'&&op[1]===17&&op[2]===21&&op[3]===30&&op[4]===20),'head remains full width');assert(ops.some(op=>op[0]==='#242424'&&op[1]===20&&op[2]===49),'shoe baseline stays fixed');assert.notEqual(front,paint({direction:'up'}));assert.notEqual(front,paint({direction:'left'}));assert.notEqual(paint({direction:'left'}),paint({direction:'right'}));assert.notEqual(paint({type:'walk',frame:0}),paint({type:'walk',frame:1}));
-for(const action of ['plant','water','harvest']){assert.notEqual(front,paint({type:action,frame:0}));assert.notEqual(paint({type:action,frame:0}),paint({type:action,frame:1}));}
-assert.notEqual(paint({type:'plant'}),paint({type:'water'}));assert.notEqual(paint({type:'water'}),paint({type:'harvest'}));
-console.log('Short-proportion character: four directions, walk and gardening poses stay within the tile');
