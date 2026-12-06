@@ -98,7 +98,11 @@ class MainActivity : Activity() {
         dateText = findViewById(R.id.dateText)
 
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
-        findViewById<SoftTileView>(R.id.superAppSearchButton).setGlyph(R.drawable.ic_search)
+        findViewById<SoftTileView>(R.id.superAppSearchButton).apply {
+            round = true
+            glyphScale = 0.52f
+            setGlyph(R.drawable.ic_search)
+        }
         buildBuiltInApps()
         installSearchFilter()
         installSwipeGestures()
@@ -273,7 +277,7 @@ class MainActivity : Activity() {
             contentDescription = "Buka $label"
             setOnClickListener { onClick() }
         }
-        /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork tetap 0.75cm). */
+        /* SoftTileView: bounds 31.5dp (5 mm) + ruang bayangan internal (artwork 5 x 5 mm). */
         cell.addView(SoftTileView(this, iconRes = iconRes))
         return cell
     }

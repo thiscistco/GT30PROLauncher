@@ -12,10 +12,10 @@ import android.util.AttributeSet
 import android.view.View
 
 /**
- * Searchbar cekung ala pratinjau: gradien vertikal
- * #d8d9e0 → #e7e8ec (45%) → #f0f1f4 + inset shadow atas
- * rgba(120,126,140,.8) memudar ke bawah + inset highlight bawah
- * rgba(255,255,255,.95) memudar ke atas.
+ * Searchbar cekung ala kit neumorphism (pil): gradien vertikal flatter
+ * #e2e3e9 → #e9eaee (45%) → #f2f3f6 + inset shadow atas
+ * rgba(120,126,140,.75) memudar ke bawah + inset highlight bawah
+ * rgba(255,255,255,.95) memudar ke atas. Tinggi 5 mm, ujung penuh membulat.
  */
 class SearchBarView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
@@ -33,23 +33,23 @@ class SearchBarView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        val r = mm(1.65f)
+        val r = h / 2f /* pil */
         val rect = RectF(0f, 0f, w, h)
-        val band = mm(2.1f)
+        val band = mm(1.4f)
 
         fill.shader = LinearGradient(
             0f, 0f, 0f, h,
             intArrayOf(
-                Color.parseColor("#D8D9E0"),
-                Color.parseColor("#E7E8EC"),
-                Color.parseColor("#F0F1F4"),
+                Color.parseColor("#E2E3E9"),
+                Color.parseColor("#E9EAEE"),
+                Color.parseColor("#F2F3F6"),
             ),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP,
         )
         topShade.shader = LinearGradient(
             0f, 0f, 0f, band,
-            Color.argb(204, 120, 126, 140), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            Color.argb(191, 120, 126, 140), Color.TRANSPARENT, Shader.TileMode.CLAMP,
         )
         bottomHi.shader = LinearGradient(
             0f, h - band, 0f, h,

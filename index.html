@@ -382,7 +382,7 @@
        Layar mulai x=2.565 mm & y=3.656 mm dari bodi -> relatif layar:
        kiri 2.4349 mm, kanan 3.2349 mm (x=7), atas 10.7 mm (y=15).
        Sisi bawah searchbar tetap di y=1. */
-    padding: calc(10.7 * var(--mm)) calc(3.23486 * var(--mm)) calc(6.34383 * var(--mm)) calc(2.43486 * var(--mm));
+    padding: calc(10.7 * var(--mm)) calc(3.23486 * var(--mm)) calc(2.43486 * var(--mm)) calc(2.43486 * var(--mm));
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
@@ -399,14 +399,14 @@
   .sa-bottom { margin-top: auto; display: flex; align-items: center; gap: calc(2.25 * var(--mm)); }
   .sa-search {
     flex: 1 1 auto; min-width: 0;
-    height: calc(7.5 * var(--mm));
+    height: calc(5 * var(--mm));
     display: flex; align-items: center; gap: calc(2 * var(--mm));
     padding: 0 calc(3 * var(--mm));
-    border-radius: calc(1.65 * var(--mm));
-    background: linear-gradient(180deg, #d8d9e0 0%, #e7e8ec 45%, #f0f1f4 100%);
+    border-radius: calc(2.5 * var(--mm));
+    background: linear-gradient(180deg, #e2e3e9 0%, #e9eaee 45%, #f2f3f6 100%);
     box-shadow:
-      inset 0 calc(1.1 * var(--mm)) calc(1.6 * var(--mm)) calc(-.8 * var(--mm)) rgba(120,126,140,.8),
-      inset 0 calc(-1.1 * var(--mm)) calc(1.6 * var(--mm)) calc(-.8 * var(--mm)) rgba(255,255,255,.95);
+      inset 0 calc(.9 * var(--mm)) calc(1.5 * var(--mm)) calc(-.7 * var(--mm)) rgba(120,126,140,.75),
+      inset 0 calc(-.9 * var(--mm)) calc(1.5 * var(--mm)) calc(-.7 * var(--mm)) rgba(255,255,255,.95);
   }
   /* Toggle ala kit: frame raised + channel cekung (seperti searchbar);
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
@@ -414,36 +414,36 @@
   button:focus-visible { outline: calc(.5 * var(--mm)) solid rgba(43,47,54,.6); outline-offset: calc(.6 * var(--mm)); }
   .sa-toggle {
     flex: none; position: relative; cursor: pointer;
-    width: calc(12.75 * var(--mm)); height: calc(7.5 * var(--mm));
+    width: calc(8.5714 * var(--mm)); height: calc(5 * var(--mm));
     border: 0; border-radius: 999px; padding: 0;
     background: #f0f1f5;
-    box-shadow: 0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5);
+    box-shadow: 0 calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(80,86,100,.5);
   }
   .sa-toggle::before { /* channel cekung */
-    content: ""; position: absolute; inset: calc(1.01 * var(--mm)); border-radius: 999px;
+    content: ""; position: absolute; inset: calc(.673 * var(--mm)); border-radius: 999px;
     background: #e2e3ea;
     box-shadow:
-      inset calc(1.05 * var(--mm)) calc(1.05 * var(--mm)) calc(1.95 * var(--mm)) rgba(158,168,184,.7),
-      inset calc(-1.05 * var(--mm)) calc(-1.05 * var(--mm)) calc(1.95 * var(--mm)) rgba(255,255,255,.95);
+      inset calc(.7 * var(--mm)) calc(.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(158,168,184,.7),
+      inset calc(-.7 * var(--mm)) calc(-.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(255,255,255,.95);
   }
   .sa-toggle .knob {
-    position: absolute; top: calc(0.9 * var(--mm)); left: calc(0.98 * var(--mm));
-    width: calc(5.7 * var(--mm)); height: calc(5.7 * var(--mm)); border-radius: 50%;
+    position: absolute; top: calc(0.6 * var(--mm)); left: calc(0.653 * var(--mm));
+    width: calc(3.8 * var(--mm)); height: calc(3.8 * var(--mm)); border-radius: 50%;
     background: #f8f9fb;
     box-shadow:
-      0 calc(.25 * var(--mm)) calc(.55 * var(--mm)) rgba(96,102,118,.55),
-      0 calc(-.15 * var(--mm)) calc(.4 * var(--mm)) rgba(255,255,255,.9);
+      0 calc(.167 * var(--mm)) calc(.367 * var(--mm)) rgba(96,102,118,.55),
+      0 calc(-.1 * var(--mm)) calc(.267 * var(--mm)) rgba(255,255,255,.9);
     transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
   }
-  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.08 * var(--mm))); }
+  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(3.387 * var(--mm))); }
   .sa-searchbtn {
-    flex: none; width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
-    border: 0; border-radius: calc(2 * var(--mm)); background: #ebecf0; cursor: pointer;
+    flex: none; width: calc(5 * var(--mm)); height: calc(5 * var(--mm));
+    border: 0; border-radius: 50%; background: #ebecf0; cursor: pointer;
     display: grid; place-items: center; padding: 0;
-    box-shadow: 0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
-      0 calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
+    box-shadow: 0 calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(80,86,100,.5),
+      0 calc(-.13 * var(--mm)) calc(.33 * var(--mm)) rgba(255,255,255,.95);
   }
-  .sa-searchbtn svg { width: 100%; height: 100%; }
+  .sa-searchbtn svg { width: 52%; height: 52%; }
   .sa-searchbtn:active {
     box-shadow: inset 0 calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(80,86,100,.45),
       inset 0 calc(-.3 * var(--mm)) calc(.6 * var(--mm)) rgba(255,255,255,.9);
@@ -457,16 +457,16 @@
   .sa-grid { display: flex; flex-wrap: wrap; gap: calc(6 * var(--mm)) calc(2.5 * var(--mm)); }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
-    /* 47.25 dp = 7.5 mm (0.75 cm) — glyph diperbesar lewat transform scale identik APK */
-    width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
+    /* 31.5 dp = 5 mm — glyph diperbesar lewat transform scale identik APK */
+    width: calc(5 * var(--mm)); height: calc(5 * var(--mm));
     padding: 0; border: 0; background: none; cursor: pointer;
   }
   .app-icon .ic {
-    width: 100%; height: 100%; border-radius: calc(2 * var(--mm)); background: #ebecf0;
+    width: 100%; height: 100%; border-radius: calc(1.33 * var(--mm)); background: #ebecf0;
     display: grid; place-items: center;
     box-shadow:
-      0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
-      0 calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
+      0 calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(80,86,100,.5),
+      0 calc(-.13 * var(--mm)) calc(.33 * var(--mm)) rgba(255,255,255,.95);
     transition: box-shadow .15s ease;
   }
   .app-icon .ic svg { width: 100%; height: 100%; }

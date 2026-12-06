@@ -36,7 +36,7 @@
             android:paddingTop="67.4dp"
             android:paddingStart="15.3dp"
             android:paddingEnd="20.4dp"
-            android:paddingBottom="40dp"><!-- area ikon x=0.5..7, y=2.5..15 pada penggaris (diukur dari tepi bodi); searchbar bawah di y=1 -->
+            android:paddingBottom="15.3dp"><!-- jarak bawah sebaris dengan jarak kiri searchbar ke tepi layar -->
 
             <LinearLayout
                 android:id="@+id/superAppGrid"
@@ -58,7 +58,7 @@
 
                 <FrameLayout
                     android:layout_width="0dp"
-                    android:layout_height="47.25dp"
+                    android:layout_height="31.5dp"
                     android:layout_weight="1">
 
                     <com.gt30pro.launcher.SearchBarView
