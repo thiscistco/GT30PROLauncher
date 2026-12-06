@@ -425,21 +425,21 @@
   }
   .sa-grid { display: flex; flex-wrap: wrap; gap: 16px 8px; }
   .app-icon {
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
-    width: 84px; padding: 4px 0; border: 0; background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    width: calc(10 * var(--mm)); height: calc(10 * var(--mm));
+    padding: 0; border: 0; background: none; cursor: pointer;
   }
   .app-icon .ic {
-    width: 64px; height: 64px; border-radius: 20px; background: #f2f3f7;
+    width: 100%; height: 100%; border-radius: calc(2.6 * var(--mm)); background: #f2f3f7;
     display: grid; place-items: center;
-    box-shadow: 9px 10px 16px rgba(158,168,184,.55), -9px -10px 16px rgba(255,255,255,.95),
+    box-shadow: 5px 6px 12px rgba(158,168,184,.55), -5px -6px 12px rgba(255,255,255,.95),
       inset 0 0 0 1px rgba(255,255,255,.55);
     transition: box-shadow .15s ease;
   }
+  .app-icon .ic svg { width: 64%; height: 64%; }
   .app-icon:active .ic {
-    box-shadow: inset 7px 8px 14px rgba(158,168,184,.6), inset -7px -8px 14px rgba(255,255,255,.95);
+    box-shadow: inset 4px 5px 10px rgba(158,168,184,.6), inset -4px -5px 10px rgba(255,255,255,.95);
   }
-  .app-icon .lbl { font-size: 12px; font-weight: 600; color: #3a3e46; }
-  .sa-hint-bottom { margin: auto auto 0; text-align: center; font-size: 11px; color: #7b7f88; }
   .jam-screen {
     position: absolute; inset: 0; z-index: 3;
     display: flex; flex-direction: column;
@@ -511,9 +511,8 @@
         <div class="punch-hole" aria-hidden="true"></div>
         <button class="home-grabber" id="homeGrabber" type="button" aria-label="Geser ke atas untuk membuka Super App"></button>
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
-          <p class="sa-head">APLIKASI BAWAAN</p>
+          <p class="sa-head">Super-App</p>
           <div class="sa-grid" id="saGrid"></div>
-          <p class="sa-hint-bottom">Geser ke bawah atau tekan kembali untuk menutup</p>
         </section>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
           <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
@@ -595,7 +594,7 @@
     + '</svg>';
   document.getElementById('saGrid').innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" aria-label="Buka Jam"><span class="ic">'
-    + JAM_ICON + '</span><span class="lbl">Jam</span></button>';
+    + JAM_ICON + '</span></button>';
   document.getElementById('jamAppIcon').addEventListener('click', function () { setJam(true); });
 
   /* Mesin jam analog */

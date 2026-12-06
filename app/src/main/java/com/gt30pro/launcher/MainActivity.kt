@@ -121,21 +121,10 @@ class MainActivity : Activity() {
             setImageResource(iconRes)
             setBackgroundResource(R.drawable.bg_app_icon)
             elevation = dp(6).toFloat()
-            setPadding(dp(13), dp(13), dp(13), dp(13))
-            layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
-        }
-        val name = TextView(this).apply {
-            text = label
-            setTextColor(getColor(R.color.sa_text))
-            textSize = 12f
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(8) }
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            layoutParams = LinearLayout.LayoutParams(dp(63), dp(63))
         }
         cell.addView(icon)
-        cell.addView(name)
         return cell
     }
 
