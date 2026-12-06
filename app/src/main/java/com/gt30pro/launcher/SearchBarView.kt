@@ -21,10 +21,16 @@ class SearchBarView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
+    init {
+        // BlurMaskFilter hanya bekerja di software layer — tanpanya inset gaussian
+        // tercetak sebagai band keras (inilah penyebab tampilan groove terlihat "hard")
+        setLayerType(LAYER_TYPE_SOFTWARE, null)
+    }
+
     // isi sama dengan latar layar — alur hanya didefinisikan inner shadow
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#EBECF0") }
     private val darkInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(150, 150, 158, 178)   // puncak bayangan ~#969EB2
+        color = Color.argb(138, 150, 158, 178)   // puncak bayangan ~#969EB2
         style = Paint.Style.STROKE
         strokeWidth = mm(1.7f)
         maskFilter = BlurMaskFilter(mm(1.6f), BlurMaskFilter.Blur.NORMAL)

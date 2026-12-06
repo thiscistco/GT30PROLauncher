@@ -41,8 +41,8 @@ class ToggleView @JvmOverloads constructor(
         maskFilter = BlurMaskFilter(mm(1.6f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.9f).toInt(), 255, 255, 255)
-        maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb((255 * 0.55f).toInt(), 255, 255, 255)
+        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ringCol }
     // track cekung: isi flat + inset gaussian (stroke ter-offset + blur, ala CSS inset)
@@ -54,18 +54,18 @@ class ToggleView @JvmOverloads constructor(
         maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pInsetLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.95f).toInt(), 255, 255, 255)
+        color = Color.argb((255 * 0.85f).toInt(), 255, 255, 255)
         style = Paint.Style.STROKE
         strokeWidth = mm(1.5f)
         maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
     }
     // knob putih raised
     private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.55f).toInt(), 139, 148, 180)
+        color = Color.argb((255 * 0.5f).toInt(), 139, 148, 180)
         maskFilter = BlurMaskFilter(mm(0.7f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnobUp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.95f).toInt(), 255, 255, 255)
+        color = Color.argb((255 * 0.8f).toInt(), 255, 255, 255)
         maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
