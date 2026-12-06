@@ -277,8 +277,8 @@ class MainActivity : Activity() {
             contentDescription = "Buka $label"
             setOnClickListener { onClick() }
         }
-        /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm). */
-        cell.addView(SoftTileView(this, iconRes = iconRes))
+        /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm); glyph ikon aplikasi 75% */
+        cell.addView(SoftTileView(this, iconRes = iconRes).apply { glyphScale = 0.75f })
         return cell
     }
 
