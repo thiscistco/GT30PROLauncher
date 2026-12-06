@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Solid homescreen background sampled from the supplied reference screenshot (#e6e6e6). -->
-    <color name="home_background">#FFE6E6E6</color>
+    <!-- Solid homescreen background sampled from the neumorphic reference image (#ebecf0). -->
+    <color name="home_background">#FFEBECF0</color>
 </resources>

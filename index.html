@@ -128,10 +128,13 @@
       calc(.5 * var(--mm)) calc(.7 * var(--mm)) calc(1.5 * var(--mm)) rgba(0, 0, 0, 0.5);
     z-index: 1;
   }
-  .vol-up   { top: calc(38.5 * var(--mm)); height: calc(13 * var(--mm)); }
-  .vol-down { top: calc(55.5 * var(--mm)); height: calc(13 * var(--mm)); }
+  /* Rocker volume menyatu: y 10-12 cm diukur dari bawah perangkat
+     (garis 0 di bawah). 163.7 - 120 = 43.7 mm dari atas bodi; tinggi 20 mm. */
+  .vol-rocker { top: calc(43.7 * var(--mm)); height: calc(20 * var(--mm)); }
   .power {
-    top: calc(74 * var(--mm));
+    /* Sisi atas tombol daya 7.5 mm di bawah sisi bawah rocker:
+       rocker bawah y = 100 mm dari bawah -> daya atas y = 92.5 mm; dari atas = 71.2 mm. */
+    top: calc(71.2 * var(--mm));
     height: calc(11.5 * var(--mm));
     width: calc(1.95 * var(--mm));
   }
@@ -170,7 +173,10 @@
   /* Kamera punch-hole, di dalam layar, di tengah atas */
   .punch-hole {
     position: absolute;
-    top: calc(5 * var(--mm));
+    /* Titik tengah lubang sejajar garis 15.5 pada penggaris (y diukur dari
+       sisi bawah perangkat, y = 0): pusat 155 mm dari bawah -> 8.7 mm dari
+       atas bodi; layar mulai di 3 mm -> 5.7 mm; tepi atas lubang 3.75 mm. */
+    top: calc(3.75 * var(--mm));
     left: 50%;
     transform: translateX(-50%);
     width: calc(3.9 * var(--mm));
@@ -263,12 +269,48 @@
     transform: translateX(-100%);
   }
 
+  .ruler-top {
+    width: calc(75.8 * var(--mm));
+    margin-bottom: calc(2.5 * var(--mm));
+    user-select: none;
+  }
+  .ruler-top .labels {
+    display: flex;
+    font: 600 9px/1 system-ui, sans-serif;
+    color: var(--ruler);
+    padding-bottom: 5px;
+  }
+  .ruler-top .labels span {
+    flex: none;
+    width: calc(10 * var(--mm));
+    text-align: left;
+  }
+  .ruler-top .labels span:last-child {
+    width: auto;
+    transform: translateX(-100%);
+  }
+  .ruler-top .track {
+    height: calc(2.4 * var(--mm));
+    border-top: calc(.28 * var(--mm)) solid var(--ruler-line);
+    background-image:
+      repeating-linear-gradient(90deg,
+        var(--ruler) 0 calc(.22 * var(--mm)),
+        transparent calc(.22 * var(--mm)) calc(10 * var(--mm))),
+      repeating-linear-gradient(90deg,
+        var(--ruler-minor) 0 calc(.18 * var(--mm)),
+        transparent calc(.18 * var(--mm)) var(--mm));
+    background-size: 100% calc(1.5 * var(--mm)), 100% calc(.8 * var(--mm));
+    background-repeat: no-repeat;
+    background-position: left top;
+  }
+
+  .device-frame { position: relative; }
   .ruler-y {
     position: absolute;
     top: 0;
-    left: calc((100 - 75.8) / 2 * var(--mm) - 6.5 * var(--mm));
+    left: calc(-6.5 * var(--mm));
     width: calc(5.5 * var(--mm));
-    height: calc(163.7 * var(--mm));
+    height: 100%;
     border-right: calc(.28 * var(--mm)) solid var(--ruler-line);
     background-image:
       repeating-linear-gradient(0deg,
@@ -296,6 +338,40 @@
     transform: translateY(50%);
   }
 
+  .ruler-y-right {
+    position: absolute;
+    top: 0;
+    right: calc(-6.5 * var(--mm));
+    width: calc(5.5 * var(--mm));
+    height: 100%;
+    border-left: calc(.28 * var(--mm)) solid var(--ruler-line);
+    background-image:
+      repeating-linear-gradient(0deg,
+        var(--ruler) 0 calc(.22 * var(--mm)),
+        transparent calc(.22 * var(--mm)) calc(10 * var(--mm))),
+      repeating-linear-gradient(0deg,
+        var(--ruler-minor) 0 calc(.18 * var(--mm)),
+        transparent calc(.18 * var(--mm)) var(--mm));
+    background-size: calc(1.5 * var(--mm)) 100%, calc(.8 * var(--mm)) 100%;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    user-select: none;
+  }
+  .ruler-y-right .labels {
+    position: absolute;
+    inset: 0;
+    color: var(--ruler);
+    font: 600 9px/1 system-ui, sans-serif;
+    pointer-events: none;
+  }
+  .ruler-y-right .labels span {
+    position: absolute;
+    bottom: calc(var(--mark) * 10 * var(--mm));
+    left: calc(1.7 * var(--mm));
+    transform: translateY(50%);
+  }
+
+  .unit-top { margin-top: 0; margin-bottom: calc(1.6 * var(--mm)); }
   .unit {
     margin-top: calc(1.6 * var(--mm));
     font-size: 10px;
@@ -319,19 +395,33 @@
     <button type="button" id="zoomIn" aria-label="Perbesar tampilan">+</button>
   </div>
 
-  <main class="device-visual" aria-label="Perangkat GT30 Pro dengan penggaris sentimeter di kiri dan bawah">
+  <main class="device-visual" aria-label="Perangkat GT30 Pro dengan penggaris sentimeter di atas, kiri, kanan dan bawah">
+    <p class="unit unit-top" aria-hidden="true">CM</p>
+    <div class="ruler-top" aria-hidden="true">
+      <div class="labels">
+        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+      </div>
+      <div class="track"></div>
+    </div>
 
+    <div class="device-frame">
     <div class="ruler-y" aria-hidden="true">
       <div class="labels">
         <span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span>
       </div>
     </div>
 
-    <div class="phone" role="img" aria-label="GT30 Pro: bodi gelap dengan tombol volume dan tombol daya aksen oranye di sisi kanan, layar punch-hole di tengah atas">
-      <div class="side-btn vol-up" aria-hidden="true"></div>
-      <div class="side-btn vol-down" aria-hidden="true"></div>
+    <div class="phone" role="img" aria-label="GT30 Pro: bodi gelap dengan rocker volume menyatu dan tombol daya aksen oranye di sisi kanan, layar punch-hole di tengah atas">
+      <div class="side-btn vol-rocker" aria-hidden="true"></div>
       <div class="side-btn power" aria-hidden="true"></div>
       <div class="screen"><div class="punch-hole" aria-hidden="true"></div></div>
+    </div>
+
+    <div class="ruler-y-right" aria-hidden="true">
+      <div class="labels">
+        <span style="--mark:0">0</span><span style="--mark:1">1</span><span style="--mark:2">2</span><span style="--mark:3">3</span><span style="--mark:4">4</span><span style="--mark:5">5</span><span style="--mark:6">6</span><span style="--mark:7">7</span><span style="--mark:8">8</span><span style="--mark:9">9</span><span style="--mark:10">10</span><span style="--mark:11">11</span><span style="--mark:12">12</span><span style="--mark:13">13</span><span style="--mark:14">14</span><span style="--mark:15">15</span><span style="--mark:16">16</span>
+      </div>
+    </div>
     </div>
 
     <div class="ruler-x" aria-hidden="true">

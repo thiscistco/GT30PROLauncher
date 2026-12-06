@@ -11,7 +11,7 @@ import android.view.WindowManager
  * GT30 Pro home screen.
  *
  * Intentionally minimal for now: edge-to-edge fullscreen with the solid
- * background sampled from the supplied reference screenshot (#e6e6e6).
+ * background sampled from the neumorphic reference image (#ebecf0).
  * App icons and the game layer arrive in later iterations.
  */
 class MainActivity : Activity() {
