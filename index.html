@@ -417,8 +417,8 @@
   .sa-grid { display: flex; flex-wrap: wrap; gap: calc(6 * var(--mm)) calc(2.5 * var(--mm)); }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
-    /* 11.34 mm = 72 dp — persis sama dengan APK */
-    width: calc(11.34 * var(--mm)); height: calc(11.34 * var(--mm));
+    /* 63 dp = 10 mm (1 cm) — glyph diperbesar lewat transform scale identik APK */
+    width: calc(10 * var(--mm)); height: calc(10 * var(--mm));
     padding: 0; border: 0; background: none; cursor: pointer;
   }
   .app-icon .ic {
@@ -591,12 +591,14 @@
 
   /* Ikon Jam: filled glyph gelap seperti referensi iOS Clock — wajah pekat, jarum kapsul putih, jarum detik copper */
   var JAM_ICON = '<svg viewBox="0 0 48 48" width="36" height="36" fill="none" aria-hidden="true">'
+    + '<g transform="translate(24 24) scale(1.12) translate(-24 -24)">'
     + '<circle cx="24" cy="24" r="19" fill="#2E2E32"/>'
     + '<path d="M24 24 L16.8 19.9" stroke="#F2F2F2" stroke-width="4.6" stroke-linecap="round"/>'
     + '<path d="M24 24 L33.2 15.7" stroke="#F2F2F2" stroke-width="3.8" stroke-linecap="round"/>'
     + '<path d="M24 13.5 V34.5" stroke="#B5765F" stroke-width="1.7" stroke-linecap="round"/>'
     + '<circle cx="24" cy="24" r="2.3" fill="#F2F2F2"/>'
     + '<circle cx="24" cy="24" r="1.15" fill="#B5765F"/>'
+    + '</g>'
     + '</svg>';
   document.getElementById('saGrid').innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'

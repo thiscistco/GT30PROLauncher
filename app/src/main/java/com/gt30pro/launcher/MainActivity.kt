@@ -168,8 +168,8 @@ class MainActivity : Activity() {
             setImageResource(iconRes)
             setBackgroundResource(R.drawable.bg_app_icon)
             elevation = dp(6).toFloat()
-            /* 72 dp = 11.34 mm — ukuran sama dengan pratinjau (11.34 mm). Tanpa padding. */
-            layoutParams = LinearLayout.LayoutParams(dp(72), dp(72))
+            /* 63 dp = 10 mm (1 cm) — artwork diperbesar lewat group scale di drawable. */
+            layoutParams = LinearLayout.LayoutParams(dp(63), dp(63))
         }
         cell.addView(icon)
         return cell
