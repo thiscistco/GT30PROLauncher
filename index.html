@@ -7,7 +7,8 @@
 <style>
   :root {
     --scale: 1.35;
-    --mm: calc(1mm * var(--scale));
+    --zoom: 0.5;
+    --mm: calc(1mm * var(--scale) * var(--zoom));
 
     --ink: #ece9e2;
     --muted: #a49d90;
@@ -156,25 +157,20 @@
     border-radius: calc(8.4 * var(--mm));
     overflow: hidden;
     background:
+      linear-gradient(rgba(214, 180, 92, 0.20) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(214, 180, 92, 0.20) 1px, transparent 1px),
       radial-gradient(130% 90% at 30% 18%, var(--screen-1) 0%, var(--screen-2) 52%, var(--screen-3) 100%);
+    background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     box-shadow:
       inset 0 0 0 calc(.3 * var(--mm)) rgba(0, 0, 0, 0.9),
       inset 0 calc(.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(255, 255, 255, 0.04);
     z-index: 2;
   }
-  /* Pantulan kaca halus */
-  .screen::after {
-    content: "";
-    position: absolute;
-    inset: -20% -30%;
-    background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.055) 46%, rgba(255, 255, 255, 0.11) 49%, rgba(255, 255, 255, 0.055) 52%, transparent 56%);
-    pointer-events: none;
-  }
 
   /* Kamera punch-hole, di dalam layar, di tengah atas */
   .punch-hole {
     position: absolute;
-    top: calc(4.2 * var(--mm));
+    top: calc(5 * var(--mm));
     left: 50%;
     transform: translateX(-50%);
     width: calc(3.9 * var(--mm));
@@ -197,6 +193,37 @@
     border-radius: 50%;
     background: rgba(152, 192, 255, 0.55);
     filter: blur(calc(.08 * var(--mm)));
+  }
+
+  /* ---- Zoom ------------------------------------------------------- */
+
+  .zoom-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: #1a1e25;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .zoom-bar button {
+    width: 34px;
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #242a33;
+    color: var(--ink);
+    font: 600 16px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .zoom-bar button:hover:not(:disabled) { background: #2c333d; }
+  .zoom-bar button:disabled { opacity: 0.32; cursor: default; }
+  .zoom-bar output {
+    min-width: 48px;
+    text-align: center;
+    font: 600 12px/1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--ruler);
   }
 
   /* ---- Penggaris --------------------------------------------------- */
@@ -286,6 +313,12 @@
     <p>Tombol fisik · bezel · kamera punch-hole · penggaris dalam sentimeter</p>
   </header>
 
+  <div class="zoom-bar" role="group" aria-label="Zoom tampilan perangkat">
+    <button type="button" id="zoomOut" aria-label="Perkecil tampilan">−</button>
+    <output id="zoomValue" aria-live="polite">50%</output>
+    <button type="button" id="zoomIn" aria-label="Perbesar tampilan">+</button>
+  </div>
+
   <main class="device-visual" aria-label="Perangkat GT30 Pro dengan penggaris sentimeter di kiri dan bawah">
 
     <div class="ruler-y" aria-hidden="true">
@@ -298,8 +331,7 @@
       <div class="side-btn vol-up" aria-hidden="true"></div>
       <div class="side-btn vol-down" aria-hidden="true"></div>
       <div class="side-btn power" aria-hidden="true"></div>
-      <div class="screen"></div>
-      <div class="punch-hole" aria-hidden="true"></div>
+      <div class="screen"><div class="punch-hole" aria-hidden="true"></div></div>
     </div>
 
     <div class="ruler-x" aria-hidden="true">
@@ -311,5 +343,24 @@
     <p class="unit" aria-hidden="true">CM</p>
   </main>
 
+<script>
+(function () {
+  var levels = [25, 50, 75, 100];
+  var index = 1;
+  var out = document.getElementById('zoomValue');
+  var zoomOut = document.getElementById('zoomOut');
+  var zoomIn = document.getElementById('zoomIn');
+  function apply() {
+    var pct = levels[index];
+    document.documentElement.style.setProperty('--zoom', String(pct / 100));
+    out.textContent = pct + '%';
+    zoomOut.disabled = index === 0;
+    zoomIn.disabled = index === levels.length - 1;
+  }
+  zoomOut.addEventListener('click', function () { if (index > 0) { index -= 1; apply(); } });
+  zoomIn.addEventListener('click', function () { if (index < levels.length - 1) { index += 1; apply(); } });
+  apply();
+})();
+</script>
 </body>
 </html>
