@@ -17,15 +17,15 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 
 /**
- * Toggle neumorphic persis pratinjau:
- *  - frame raised #F0F1F5, radius penuh, shadow lurus ke bawah .45mm/.9mm blur
- *  - channel cekung #E2E3EA, inset 1.01mm, inner shadow diagonal
- *    (atas-kiri rgba(158,168,184,.7) blur 1.95mm) + inner highlight
- *    (bawah-kanan rgba(255,255,255,.95) blur 1.95mm)
- *  - knob #F8F9FB, shadow lurus ke bawah .25mm/.55mm + highlight lurus ke atas .15mm/.4mm
- *  - OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob.
+ * Toggle switch BINGKAI ala kit neumorphism (baris 3): bingkai tipis raised
+ * #F0F1F5 dengan rim terang di kiri-atas + rim gelap di kanan-bawah; interior
+ * flat #EBECF0 (sama dengan latar) dengan bevel halus di sisi dalam bingkai.
+ * Knob CEMBUNG (baris 1) #F8F9FB. OFF = knob kiri, ON = knob kanan —
+ * gaya identik, hanya posisi knob.
  *
- * Tinggi frame visual tetap 47.25 dp = 7.5 mm.
+ * Bounds view lebih besar dari frame visual (padding internal) sehingga
+ * semua bayangan tergambar penuh (tidak terpotong). Frame visual tetap
+ * 81 x 47.25 dp.
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -35,19 +35,26 @@ class ToggleView @JvmOverloads constructor(
     private var knobProg = 0f // 0 = OFF (kiri), 1 = ON (kanan)
 
     private val frameCol = Color.parseColor("#F0F1F5")
-    private val chanCol = Color.parseColor("#E2E3EA")
+    private val innerCol = Color.parseColor("#EBECF0")
     private val knobCol = Color.parseColor("#F8F9FB")
 
+    // --- bingkai raised (baris 3): rim terang kiri-atas, rim gelap kanan-bawah
     private val pFrameShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(128, 80, 86, 100)
         maskFilter = BlurMaskFilter(mm(0.9f), BlurMaskFilter.Blur.NORMAL)
     }
+    private val pFrameHi = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(235, 255, 255, 255)
+        maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
+    }
     private val pFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frameCol }
-    private val pChan = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanCol }
-    private val pChanTop = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pChanLeft = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pChanBottom = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pChanRight = Paint(Paint.ANTI_ALIAS_FLAG)
+    // --- interior flat + bevel sisi dalam bingkai
+    private val pInner = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = innerCol }
+    private val pInTop = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pInLeft = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pInBottom = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pInRight = Paint(Paint.ANTI_ALIAS_FLAG)
+    // --- knob cembung (baris 1)
     private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(140, 96, 102, 118)
         maskFilter = BlurMaskFilter(mm(0.55f), BlurMaskFilter.Blur.NORMAL)
@@ -86,54 +93,58 @@ class ToggleView @JvmOverloads constructor(
         val frame = RectF(p, p, p + fw, p + fh)
         val r = fh / 2f
 
-        // ---- frame raised: shadow lurus ke bawah lalu isi ----
+        // ---- bingkai raised: rim terang kiri-atas + rim gelap kanan-bawah ----
         canvas.drawRoundRect(
-            RectF(frame.left, frame.top + mm(0.45f), frame.right, frame.bottom + mm(0.45f)),
+            RectF(frame.left + mm(0.45f), frame.top + mm(0.45f), frame.right + mm(0.45f), frame.bottom + mm(0.45f)),
             r, r, pFrameShadow,
+        )
+        canvas.drawRoundRect(
+            RectF(frame.left - mm(0.2f), frame.top - mm(0.2f), frame.right - mm(0.2f), frame.bottom - mm(0.2f)),
+            r, r, pFrameHi,
         )
         canvas.drawRoundRect(frame, r, r, pFrame)
 
-        // ---- channel cekung ----
-        val ci = mm(1.01f)
-        val chan = RectF(frame.left + ci, frame.top + ci, frame.right - ci, frame.bottom - ci)
-        val cr = chan.height() / 2f
-        canvas.drawRoundRect(chan, cr, cr, pChan)
-        val band = mm(1.95f)
-        pChanTop.shader = LinearGradient(
-            0f, chan.top, 0f, chan.top + band,
-            Color.argb(178, 158, 168, 184), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+        // ---- interior flat + bevel sisi dalam bingkai ----
+        val ring = mm(1.2f)
+        val inner = RectF(frame.left + ring, frame.top + ring, frame.right - ring, frame.bottom - ring)
+        val ir = inner.height() / 2f
+        canvas.drawRoundRect(inner, ir, pInner)
+        val band = mm(1.5f)
+        pInTop.shader = LinearGradient(
+            0f, inner.top, 0f, inner.top + band,
+            Color.argb(178, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
         )
-        pChanLeft.shader = LinearGradient(
-            chan.left, 0f, chan.left + band, 0f,
-            Color.argb(178, 158, 168, 184), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+        pInLeft.shader = LinearGradient(
+            inner.left, 0f, inner.left + band, 0f,
+            Color.argb(178, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
         )
-        pChanBottom.shader = LinearGradient(
-            0f, chan.bottom - band, 0f, chan.bottom,
+        pInBottom.shader = LinearGradient(
+            0f, inner.bottom - band, 0f, inner.bottom,
             Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
         )
-        pChanRight.shader = LinearGradient(
-            chan.right - band, 0f, chan.right, 0f,
+        pInRight.shader = LinearGradient(
+            inner.right - band, 0f, inner.right, 0f,
             Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
         )
         clip.reset()
-        clip.addRoundRect(chan, cr, cr, Path.Direction.CW)
+        clip.addRoundRect(inner, ir, ir, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
-        canvas.drawRect(chan.left, chan.top, chan.right, chan.top + band, pChanTop)
-        canvas.drawRect(chan.left, chan.top, chan.left + band, chan.bottom, pChanLeft)
-        canvas.drawRect(chan.left, chan.bottom - band, chan.right, chan.bottom, pChanBottom)
-        canvas.drawRect(chan.right - band, chan.top, chan.right, chan.bottom, pChanRight)
+        canvas.drawRect(inner.left, inner.top, inner.right, inner.top + band, pInTop)
+        canvas.drawRect(inner.left, inner.top, inner.left + band, inner.bottom, pInLeft)
+        canvas.drawRect(inner.left, inner.bottom - band, inner.right, inner.bottom, pInBottom)
+        canvas.drawRect(inner.right - band, inner.top, inner.right, inner.bottom, pInRight)
         canvas.restore()
 
-        // ---- knob raised ----
-        val knobR = mm(2.85f)
-        val knobY = frame.top + mm(0.9f) + knobR
-        val cx0 = frame.left + mm(0.98f) + knobR
-        val cx1 = cx0 + mm(5.08f)
-        val cx = cx0 + (cx1 - cx0) * knobProg
-        // shadow lurus ke bawah + highlight lurus ke atas
-        canvas.drawCircle(cx, knobY + mm(0.25f), knobR, pKnobDown)
-        canvas.drawCircle(cx, knobY - mm(0.15f), knobR, pKnobUp)
+        // ---- knob cembung: diagonal, cahaya dari kiri-atas ----
+        val knobR = mm(2.4f)
+        val clearance = mm(0.3f)
+        val knobY = frame.top + fh / 2f
+        val cx0 = frame.left + ring + clearance + knobR
+        val travel = fw - 2 * ring - 2 * clearance - 2 * knobR
+        val cx = cx0 + travel * knobProg
+        canvas.drawCircle(cx + mm(0.25f), knobY + mm(0.25f), knobR, pKnobDown)
+        canvas.drawCircle(cx - mm(0.15f), knobY - mm(0.15f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
     }
 

@@ -403,10 +403,10 @@
     display: flex; align-items: center; gap: calc(2 * var(--mm));
     padding: 0 calc(3 * var(--mm));
     border-radius: calc(3.75 * var(--mm));
-    background: linear-gradient(180deg, #e2e3e9 0%, #e9eaee 45%, #f2f3f6 100%);
+    background: #ecedf0;
     box-shadow:
-      inset 0 calc(1.1 * var(--mm)) calc(1.6 * var(--mm)) calc(-.8 * var(--mm)) rgba(120,126,140,.8),
-      inset 0 calc(-1.1 * var(--mm)) calc(1.6 * var(--mm)) calc(-.8 * var(--mm)) rgba(255,255,255,.95);
+      inset calc(1.05 * var(--mm)) calc(1.05 * var(--mm)) calc(1.6 * var(--mm)) rgba(150,158,175,.55),
+      inset calc(-1.05 * var(--mm)) calc(-1.05 * var(--mm)) calc(1.6 * var(--mm)) rgba(255,255,255,.95);
   }
   /* Toggle ala kit: frame raised + channel cekung (seperti searchbar);
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
@@ -417,33 +417,34 @@
     width: calc(12.75 * var(--mm)); height: calc(7.5 * var(--mm));
     border: 0; border-radius: 999px; padding: 0;
     background: #f0f1f5;
-    box-shadow: 0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5);
+    box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.92);
   }
-  .sa-toggle::before { /* channel cekung */
-    content: ""; position: absolute; inset: calc(1.01 * var(--mm)); border-radius: 999px;
-    background: #e2e3ea;
+  .sa-toggle::before { /* interior flat + bevel dalam bingkai */
+    content: ""; position: absolute; inset: calc(1.2 * var(--mm)); border-radius: 999px;
+    background: #ebecf0;
     box-shadow:
-      inset calc(1.05 * var(--mm)) calc(1.05 * var(--mm)) calc(1.95 * var(--mm)) rgba(158,168,184,.7),
-      inset calc(-1.05 * var(--mm)) calc(-1.05 * var(--mm)) calc(1.95 * var(--mm)) rgba(255,255,255,.95);
+      inset calc(.7 * var(--mm)) calc(.7 * var(--mm)) calc(1.5 * var(--mm)) rgba(150,158,175,.7),
+      inset calc(-.7 * var(--mm)) calc(-.7 * var(--mm)) calc(1.5 * var(--mm)) rgba(255,255,255,.95);
   }
   .sa-toggle .knob {
-    position: absolute; top: calc(0.9 * var(--mm)); left: calc(0.98 * var(--mm));
-    width: calc(5.7 * var(--mm)); height: calc(5.7 * var(--mm)); border-radius: 50%;
+    position: absolute; top: calc(1.35 * var(--mm)); left: calc(1.5 * var(--mm));
+    width: calc(4.8 * var(--mm)); height: calc(4.8 * var(--mm)); border-radius: 50%;
     background: #f8f9fb;
     box-shadow:
-      0 calc(.25 * var(--mm)) calc(.55 * var(--mm)) rgba(96,102,118,.55),
-      0 calc(-.15 * var(--mm)) calc(.4 * var(--mm)) rgba(255,255,255,.9);
+      calc(.25 * var(--mm)) calc(.25 * var(--mm)) calc(.55 * var(--mm)) rgba(96,102,118,.55),
+      calc(-.15 * var(--mm)) calc(-.15 * var(--mm)) calc(.4 * var(--mm)) rgba(255,255,255,.9);
     transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
   }
-  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.08 * var(--mm))); }
+  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.057 * var(--mm))); }
   .sa-searchbtn {
     flex: none; width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
     border: 0; border-radius: 50%; background: #ebecf0; cursor: pointer;
     display: grid; place-items: center; padding: 0;
-    box-shadow: 0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
-      0 calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
+    box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
   }
-  .sa-searchbtn svg { width: 52%; height: 52%; }
+  .sa-searchbtn svg { width: 50%; height: 50%; }
   .sa-searchbtn:active {
     box-shadow: inset 0 calc(.3 * var(--mm)) calc(.6 * var(--mm)) rgba(80,86,100,.45),
       inset 0 calc(-.3 * var(--mm)) calc(.6 * var(--mm)) rgba(255,255,255,.9);
@@ -465,11 +466,11 @@
     width: 100%; height: 100%; border-radius: calc(2 * var(--mm)); background: #ebecf0;
     display: grid; place-items: center;
     box-shadow:
-      0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
-      0 calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
+      calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
     transition: box-shadow .15s ease;
   }
-  .app-icon .ic svg { width: 100%; height: 100%; }
+  .app-icon .ic svg { width: 50%; height: 50%; }
   .app-icon:focus { outline: none; }
   .app-icon:focus-visible .ic {
     outline: calc(.5 * var(--mm)) solid rgba(181,118,95,.65);
@@ -493,8 +494,8 @@
   .jam-back {
     width: calc(7.3 * var(--mm)); height: calc(7.3 * var(--mm)); border-radius: 50%; border: 0; background: #f2f3f7;
     display: grid; place-items: center; cursor: pointer; padding: 0;
-    box-shadow: 0 calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
-      0 calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
+    box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
   }
   .jam-back:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
   .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(4.6 * var(--mm)); }
@@ -566,7 +567,7 @@
         </section>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
           <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
-            <svg viewBox="0 0 24 24" width="52%" height="52%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+            <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
           </button>
           <div class="jam-wrap">
             <svg class="jam-face" id="jamClock" viewBox="0 0 300 300" role="img" aria-label="Jam analog">
