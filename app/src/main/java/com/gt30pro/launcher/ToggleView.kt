@@ -108,7 +108,7 @@ class ToggleView @JvmOverloads constructor(
         val ring = mm(1.2f)
         val inner = RectF(frame.left + ring, frame.top + ring, frame.right - ring, frame.bottom - ring)
         val ir = inner.height() / 2f
-        canvas.drawRoundRect(inner, ir, pInner)
+        canvas.drawRoundRect(inner, ir, ir, pInner)
         val band = mm(1.5f)
         pInTop.shader = LinearGradient(
             0f, inner.top, 0f, inner.top + band,
