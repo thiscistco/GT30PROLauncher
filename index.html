@@ -390,7 +390,7 @@
   .home-grabber {
     position: absolute;
     left: 50%;
-    bottom: calc(2.2 * var(--mm));
+    bottom: calc(4.6 * var(--mm));
     transform: translateX(-50%);
     width: calc(15 * var(--mm));
     height: calc(1.15 * var(--mm));
@@ -439,7 +439,7 @@
   .sa-search svg { width: calc(5.8 * var(--mm)); height: calc(5.8 * var(--mm)); flex: none; }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-    font-size: calc(5.2 * var(--mm)); color: #2b2f36;
+    font-size: calc(4.2 * var(--mm)); color: #2b2f36;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   .sa-search input::placeholder { color: #8a8e98; }
@@ -484,6 +484,18 @@
   .jam-face { width: calc(74 * var(--mm)); height: calc(74 * var(--mm)); }
   .jam-time { font-size: calc(16.5 * var(--mm)); font-weight: 700; color: #2b2f36; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
   .jam-date { font-size: calc(4.7 * var(--mm)); color: #7b7f88; white-space: nowrap; }
+  .nav-line {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(0.9 * var(--mm));
+    width: calc(19 * var(--mm));
+    height: calc(0.9 * var(--mm));
+    border-radius: 999px;
+    background: rgba(70, 74, 84, 0.38);
+    z-index: 5;
+    pointer-events: none;
+  }
   .unit {
     margin-top: calc(1.6 * var(--mm));
     font-size: 10px;
@@ -530,6 +542,7 @@
       <div class="screen">
         <div class="punch-hole" aria-hidden="true"></div>
         <button class="home-grabber" id="homeGrabber" type="button" aria-label="Geser ke atas untuk membuka Super App"></button>
+        <div class="nav-line" aria-hidden="true"></div>
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
           <p class="sa-head">Super-App</p>
           <div class="sa-grid" id="saGrid"></div>
