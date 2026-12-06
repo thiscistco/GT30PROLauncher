@@ -44,7 +44,7 @@ jobs:
           echo "versionName=$VN" >> "$GITHUB_OUTPUT"
           echo "versionCode=$VC" >> "$GITHUB_OUTPUT"
 
-      - name: Verify APKs (struktur zip, manifest, signature)
+      - name: Verify APKs (struktur zip + isi wajib)
         run: |
           python3 - <<'EOF'
           import glob, hashlib, zipfile
@@ -53,13 +53,24 @@ jobs:
               z = zipfile.ZipFile(p)
               bad = z.testzip()
               names = set(z.namelist())
-              sig = [n for n in names if n.startswith('META-INF/') and (n.endswith(('.RSA', '.DSA', '.SF')))]
               need = ['AndroidManifest.xml', 'classes.dex', 'resources.arsc']
               missing = [n for n in need if n not in names]
               sha = hashlib.sha256(data).hexdigest()
-              print(f"{p}: size={len(data)} sha256={sha} zip_bad={bad} missing={missing} sig_files={len(sig)}")
-              assert zipfile.is_zipfile(p) and bad is None and not missing and sig, f"APK TIDAK VALID: {p}"
+              v1 = [n for n in names if n.startswith('META-INF/') and (n.endswith('.SF') or n.endswith('.RSA') or n.endswith('.DSA'))]
+              print(f"{p}: size={len(data)} sha256={sha} zip_bad={bad} missing={missing} v1_sig_files={len(v1)}")
+              assert zipfile.is_zipfile(p) and bad is None and not missing, f"APK RUSAK: {p}"
           EOF
+
+      - name: apksigner verify (gagalkan build bila APK tidak bertanda)
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "apksigner tidak tersedia, lewati cek signature"
+            exit 0
+          fi
+          for a in app/build/outputs/apk/*/*.apk; do
+            "$APKSIGNER" verify --print-certs "$a" || exit 1
+          done
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
