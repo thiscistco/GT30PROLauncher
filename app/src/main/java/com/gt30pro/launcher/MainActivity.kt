@@ -151,7 +151,14 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             tag = label.lowercase(Locale.getDefault())
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            // wrap_content agar sel membungkus ikon (tidak diregangkan); jarak sel = pratinjau (16dp ~ 2.5 mm, 38dp ~ 6 mm)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                marginEnd = dp(16)
+                bottomMargin = dp(38)
+            }
             isClickable = true
             isFocusable = true
             contentDescription = "Buka $label"
@@ -161,8 +168,8 @@ class MainActivity : Activity() {
             setImageResource(iconRes)
             setBackgroundResource(R.drawable.bg_app_icon)
             elevation = dp(6).toFloat()
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            layoutParams = LinearLayout.LayoutParams(dp(63), dp(63))
+            /* 72 dp = 11.34 mm — ukuran sama dengan pratinjau (11.34 mm). Tanpa padding. */
+            layoutParams = LinearLayout.LayoutParams(dp(72), dp(72))
         }
         cell.addView(icon)
         return cell

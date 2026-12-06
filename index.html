@@ -417,17 +417,18 @@
   .sa-grid { display: flex; flex-wrap: wrap; gap: calc(6 * var(--mm)) calc(2.5 * var(--mm)); }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
-    width: calc(10 * var(--mm)); height: calc(10 * var(--mm));
+    /* 11.34 mm = 72 dp — persis sama dengan APK */
+    width: calc(11.34 * var(--mm)); height: calc(11.34 * var(--mm));
     padding: 0; border: 0; background: none; cursor: pointer;
   }
   .app-icon .ic {
-    width: 100%; height: 100%; border-radius: calc(2.6 * var(--mm)); background: #f7f8fb;
+    width: 100%; height: 100%; border-radius: calc(2.7 * var(--mm)); background: #f7f8fb;
     display: grid; place-items: center;
     box-shadow: 5px 6px 12px rgba(158,168,184,.45), -5px -6px 12px rgba(255,255,255,.95),
       inset 0 0 0 1px rgba(255,255,255,.6);
     transition: box-shadow .15s ease;
   }
-  .app-icon .ic svg { width: 64%; height: 64%; }
+  .app-icon .ic svg { width: 100%; height: 100%; }
   .app-icon:focus { outline: none; }
   .app-icon:focus-visible .ic {
     outline: calc(.5 * var(--mm)) solid rgba(181,118,95,.65);

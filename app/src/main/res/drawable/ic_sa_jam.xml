@@ -2,7 +2,7 @@
 <!-- Ikon Jam: filled glyph gelap seperti referensi iOS Clock —
      wajah gelap pekat, jarum kapsul putih, jarum detik copper (aksen brand). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="40dp" android:height="40dp"
+    android:width="72dp" android:height="72dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
         android:fillColor="#2E2E32" android:strokeColor="#00000000" />
