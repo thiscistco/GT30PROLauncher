@@ -29,7 +29,7 @@ class ToggleView @JvmOverloads constructor(
     private val knobCol = Color.parseColor("#F8F9FB")
     private val shadowCol = Color.argb(150, 96, 102, 118)
     private val hiCol = Color.argb(235, 255, 255, 255)
-    private val chanShadow = Color.argb(178, 158, 168, 184)
+    private val chanShadow = Color.argb(110, 158, 168, 184)
 
     private val pShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = shadowCol }
     private val pHi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = hiCol }
@@ -73,8 +73,8 @@ class ToggleView @JvmOverloads constructor(
         // inner shadow atas + inner highlight bawah (tipis)
         canvas.save()
         canvas.clipRect(chan)
-        canvas.drawRoundRect(RectF(cIn, cIn, w - cIn, cIn + dp(2.2f)), cr, cr, pChanShadow)
-        canvas.drawRoundRect(RectF(cIn, h - cIn - dp(2.0f), w - cIn, h - cIn), cr, cr, pChanHi)
+        canvas.drawRoundRect(RectF(cIn, cIn, w - cIn, cIn + dp(1.3f)), cr, cr, pChanShadow)
+        canvas.drawRoundRect(RectF(cIn, h - cIn - dp(1.2f), w - cIn, h - cIn), cr, cr, pChanHi)
         canvas.restore()
         // ---- knob raised ----
         val knobR = (h - 2 * cIn) / 2f - dp(0.5f)
