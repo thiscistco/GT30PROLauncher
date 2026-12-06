@@ -19,10 +19,10 @@ android {
                 storeFile = file(persistentStoreFile)
                 storeType = if (persistentStoreFile.endsWith(".p12", ignoreCase = true)) "pkcs12" else "jks"
                 storePassword = System.getenv("GT30PRO_RELEASE_STORE_PASSWORD")
-                    ?: error("GT30PRO_RELEASE_STORE_PASSWORD belum diset (CI harus men-set dari secrets)")
+                    ?: throw GradleException("GT30PRO_RELEASE_STORE_PASSWORD belum diset (CI harus men-set dari secrets)")
                 keyAlias = System.getenv("GT30PRO_RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "gt30prolauncher"
                 keyPassword = System.getenv("GT30PRO_RELEASE_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
-                    ?: error("GT30PRO_RELEASE_KEY_PASSWORD belum diset (CI harus men-set dari secrets)")
+                    ?: throw GradleException("GT30PRO_RELEASE_KEY_PASSWORD belum diset (CI harus men-set dari secrets)")
             }
         }
     }
