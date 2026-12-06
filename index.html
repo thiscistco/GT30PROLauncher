@@ -148,6 +148,18 @@
     height: calc(11.5 * var(--mm));
     width: calc(1.95 * var(--mm));
   }
+  /* Garis copper tipis di tombol daya, selaras aksen backdoor (chevron/X logo). */
+  .power::after {
+    content: "";
+    position: absolute;
+    top: 18%;
+    bottom: 18%;
+    right: 30%;
+    width: 13%;
+    border-radius: calc(.4 * var(--mm));
+    background: linear-gradient(180deg, #cf8a6d 0%, #b5765f 45%, #8f5a47 100%);
+    box-shadow: 0 0 calc(.35 * var(--mm)) rgba(181, 118, 95, 0.55);
+  }
 
   /* Bezel + layar */
   .screen {
@@ -491,7 +503,7 @@
       </div>
     </div>
 
-    <div class="phone" role="img" aria-label="GT30 Pro: bodi metal silver dengan rocker volume menyatu dan tombol daya metal silver di sisi kanan, layar punch-hole di tengah atas">
+    <div class="phone" role="img" aria-label="GT30 Pro: bodi metal silver dengan rocker volume menyatu dan tombol daya metal silver bergaris copper di sisi kanan, layar punch-hole di tengah atas">
       <div class="front-glass" aria-hidden="true"></div>
       <div class="side-btn vol-rocker" aria-hidden="true"></div>
       <div class="side-btn power" aria-hidden="true"></div>
