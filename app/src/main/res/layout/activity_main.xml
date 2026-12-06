@@ -43,8 +43,8 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:paddingTop="38dp"
-            android:paddingHorizontal="32dp"
-            android:paddingBottom="32dp">
+            android:paddingHorizontal="31.5dp"
+            android:paddingBottom="31.5dp">
 
             <TextView
                 android:layout_width="match_parent"
