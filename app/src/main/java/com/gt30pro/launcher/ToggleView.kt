@@ -2,21 +2,32 @@ package com.gt30pro.launcher
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityEvent
 import android.view.View
-import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
 
 /**
- * Toggle neumorphic ala kit referensi: frame raised + channel cekung
- * (pola sama dengan searchbar). OFF = knob kiri, ON = knob kanan —
- * gaya identik, hanya posisi knob yang berubah.
+ * Toggle neumorphic persis pratinjau:
+ *  - frame raised #F0F1F5, radius penuh, shadow lurus ke bawah .45mm/.9mm blur
+ *  - channel cekung #E2E3EA, inset 1.01mm, inner shadow diagonal
+ *    (atas-kiri rgba(158,168,184,.7) blur 1.95mm) + inner highlight
+ *    (bawah-kanan rgba(255,255,255,.95) blur 1.95mm)
+ *  - knob #F8F9FB, shadow lurus ke bawah .25mm/.55mm + highlight lurus ke atas .15mm/.4mm
+ *  - OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob.
+ *
+ * Bounds view lebih besar dari frame visual (padding internal) sehingga
+ * semua bayangan tergambar penuh (tidak terpotong). Frame visual tetap
+ * 81 x 47.25 dp.
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -28,29 +39,30 @@ class ToggleView @JvmOverloads constructor(
     private val frameCol = Color.parseColor("#F0F1F5")
     private val chanCol = Color.parseColor("#E2E3EA")
     private val knobCol = Color.parseColor("#F8F9FB")
-    private val chanShadow = Color.argb(110, 158, 168, 184)
 
-    private val pChanShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanShadow }
-    private val pChanHi = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 255, 255, 255) }
+    private val pFrameShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(128, 80, 86, 100)
+        maskFilter = BlurMaskFilter(dp(3.4f), BlurMaskFilter.Blur.NORMAL)
+    }
     private val pFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frameCol }
     private val pChan = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chanCol }
-    private val pKnobShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val pChanTop = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pChanLeft = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pChanBottom = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pChanRight = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(140, 96, 102, 118)
-        maskFilter = android.graphics.BlurMaskFilter(dp(1.5f), android.graphics.BlurMaskFilter.Blur.NORMAL)
+        maskFilter = BlurMaskFilter(dp(2.1f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val pKnobUp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(230, 255, 255, 255)
+        maskFilter = BlurMaskFilter(dp(1.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
+    private val clip = Path()
 
     init {
         setLayerType(LAYER_TYPE_SOFTWARE, null)
-        // Bayangan luar lembut via elevation + outline pill (shadow manual
-        // di dalam view selalu terpotong di batas view — inilah sumber
-        // garis keras pada v1.41/v1.42).
-        elevation = dp(3.5f)
-        outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: android.graphics.Outline) {
-                outline.setRoundRect(0, 0, view.width, view.height, view.height / 2f)
-            }
-        }
         contentDescription = "Alihkan mode"
         isClickable = true
         isFocusable = true
@@ -61,37 +73,69 @@ class ToggleView @JvmOverloads constructor(
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
 
+    private fun padDp() = dp(7f)
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val h = MeasureSpec.getSize(heightMeasureSpec).takeIf { it > 0 } ?: dp(47.25f).toInt()
-        val w = MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: dp(81f).toInt()
-        setMeasuredDimension(w, h)
+        val p = padDp()
+        setMeasuredDimension((dp(81f) + 2 * p).toInt(), (dp(47.25f) + 2 * p).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val r = h / 2f
-        // ---- frame raised (bayangan luar: elevation + outline pill) ----
-        canvas.drawRoundRect(RectF(0f, 0f, w, h), r, r, pFrame)
+        val p = padDp()
+        val fw = width.toFloat() - 2 * p
+        val fh = height.toFloat() - 2 * p
+        val frame = RectF(p, p, p + fw, p + fh)
+        val r = fh / 2f
+
+        // ---- frame raised: shadow lurus ke bawah lalu isi ----
+        canvas.drawRoundRect(
+            RectF(frame.left, frame.top + dp(1.7f), frame.right, frame.bottom + dp(1.7f)),
+            r, r, pFrameShadow,
+        )
+        canvas.drawRoundRect(frame, r, r, pFrame)
+
         // ---- channel cekung ----
-        val cIn = dp(8.5f)
-        val chan = RectF(cIn, cIn, w - cIn, h - cIn)
-        val cr = (h - 2 * cIn) / 2f
+        val ci = dp(3.82f)
+        val chan = RectF(frame.left + ci, frame.top + ci, frame.right - ci, frame.bottom - ci)
+        val cr = chan.height() / 2f
         canvas.drawRoundRect(chan, cr, cr, pChan)
-        // inner shadow atas + inner highlight bawah (tipis)
+        val band = dp(11f)
+        pChanTop.shader = LinearGradient(
+            0f, chan.top, 0f, chan.top + band,
+            Color.argb(178, 158, 168, 184), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+        )
+        pChanLeft.shader = LinearGradient(
+            chan.left, 0f, chan.left + band, 0f,
+            Color.argb(178, 158, 168, 184), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+        )
+        pChanBottom.shader = LinearGradient(
+            0f, chan.bottom - band, 0f, chan.bottom,
+            Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
+        )
+        pChanRight.shader = LinearGradient(
+            chan.right - band, 0f, chan.right, 0f,
+            Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
+        )
+        clip.reset()
+        clip.addRoundRect(chan, cr, cr, Path.Direction.CW)
         canvas.save()
-        canvas.clipRect(chan)
-        canvas.drawRoundRect(RectF(cIn, cIn, w - cIn, cIn + dp(1.3f)), cr, cr, pChanShadow)
-        canvas.drawRoundRect(RectF(cIn, h - cIn - dp(1.2f), w - cIn, h - cIn), cr, cr, pChanHi)
+        canvas.clipPath(clip)
+        canvas.drawRect(chan.left, chan.top, chan.right, chan.top + band, pChanTop)
+        canvas.drawRect(chan.left, chan.top, chan.left + band, chan.bottom, pChanLeft)
+        canvas.drawRect(chan.left, chan.bottom - band, chan.right, chan.bottom, pChanBottom)
+        canvas.drawRect(chan.right - band, chan.top, chan.right, chan.bottom, pChanRight)
         canvas.restore()
+
         // ---- knob raised ----
-        val knobR = (h - 2 * cIn) / 2f - dp(0.5f)
-        val cx0 = cIn + knobR + dp(1.2f)
-        val cx1 = w - cIn - knobR - dp(1.2f)
+        val knobR = dp(10.77f)
+        val knobY = frame.top + dp(3.4f) + knobR
+        val cx0 = frame.left + dp(3.7f) + knobR
+        val cx1 = cx0 + dp(19.2f)
         val cx = cx0 + (cx1 - cx0) * knobProg
-        val cy = h / 2f
-        canvas.drawCircle(cx, cy + dp(1.6f), knobR, pKnobShadow)
-        canvas.drawCircle(cx, cy, knobR, pKnob)
+        // shadow lurus ke bawah + highlight lurus ke atas
+        canvas.drawCircle(cx, knobY + dp(0.94f), knobR, pKnobDown)
+        canvas.drawCircle(cx, knobY - dp(0.57f), knobR, pKnobUp)
+        canvas.drawCircle(cx, knobY, knobR, pKnob)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = when (event.action) {

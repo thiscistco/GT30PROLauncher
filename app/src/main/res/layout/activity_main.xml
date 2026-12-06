@@ -51,18 +51,26 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="47.25dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <EditText
-                    android:id="@+id/superAppSearch"
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="47.25dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_sa_search"
-                    android:drawableStart="@drawable/ic_search"
+                    android:layout_weight="1">
+
+                    <com.gt30pro.launcher.SearchBarView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <EditText
+                        android:id="@+id/superAppSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:drawableStart="@drawable/ic_search"
                     android:drawablePadding="10dp"
                     android:paddingHorizontal="16dp"
                     android:hint="Cari aplikasi"
@@ -71,20 +79,21 @@
                     android:maxLines="1"
                     android:singleLine="true"
                     android:textColor="@color/sa_text"
-                    android:textColorHint="#FFA3A8B2"
-                    android:textSize="10sp" />
+                        android:textColorHint="#FFA3A8B2"
+                        android:textSize="10sp" />
+
+                </FrameLayout>
 
                 <View
-                    android:layout_width="11dp"
+                    android:layout_width="3dp"
                     android:layout_height="1dp" />
 
                 <com.gt30pro.launcher.ToggleView
                     android:id="@+id/superAppToggle"
-                    android:layout_width="81dp"
-                    android:layout_height="47.25dp"
+                    android:layout_width="95dp"
+                    android:layout_height="61.25dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="@android:color/transparent"
                     android:contentDescription="Alihkan mode" />
 
             </LinearLayout>

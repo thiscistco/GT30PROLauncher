@@ -245,22 +245,16 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                marginEnd = dp(16)
-                bottomMargin = dp(38)
+                marginEnd = dp(2)
+                bottomMargin = dp(16)
             }
             isClickable = true
             isFocusable = true
             contentDescription = "Buka $label"
             setOnClickListener { onClick() }
         }
-        val icon = ImageView(this).apply {
-            setImageResource(iconRes)
-            setBackgroundResource(R.drawable.bg_app_icon)
-            elevation = dpf(4.5f)
-            /* 47.25 dp = 7.5 mm (0.75 cm) — artwork diperbesar lewat group scale di drawable. */
-            layoutParams = LinearLayout.LayoutParams(dpf(47.25f).toInt(), dpf(47.25f).toInt())
-        }
-        cell.addView(icon)
+        /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork tetap 0.75cm). */
+        cell.addView(SoftTileView(this, iconRes = iconRes))
         return cell
     }
 
@@ -384,6 +378,4 @@ class MainActivity : Activity() {
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
-    private fun dpf(value: Float): Float =
-        value * resources.displayMetrics.density
 }
