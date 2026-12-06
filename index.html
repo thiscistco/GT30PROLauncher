@@ -394,29 +394,21 @@
   .sa-search {
     margin-top: auto;
     height: calc(10 * var(--mm));
-    display: flex; align-items: stretch;
-    padding: calc(1.5 * var(--mm));
-    border-radius: calc(3 * var(--mm));
-    background: #f4f5f9;
-    box-shadow: calc(2.4 * var(--mm)) calc(2.7 * var(--mm)) calc(5.5 * var(--mm)) rgba(158,168,184,.5),
-                calc(-2.4 * var(--mm)) calc(-2.7 * var(--mm)) calc(5.5 * var(--mm)) rgba(255,255,255,.92),
-                inset 0 0 0 1px rgba(255,255,255,.65);
-  }
-  .sa-search-in {
-    flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(2.4 * var(--mm));
+    display: flex; align-items: center; gap: calc(2.4 * var(--mm));
     padding: 0 calc(4 * var(--mm));
-    border-radius: calc(2.1 * var(--mm));
-    background: linear-gradient(180deg, #d8d9df 0%, #e0e1e6 60%, #e8e9ee 100%);
-    box-shadow: inset calc(1.6 * var(--mm)) calc(1.6 * var(--mm)) calc(3.2 * var(--mm)) rgba(158,168,184,.55),
-                inset calc(-1.6 * var(--mm)) calc(-1.6 * var(--mm)) calc(3.2 * var(--mm)) rgba(255,255,255,.9);
+    border-radius: calc(2.2 * var(--mm));
+    background: #e2e3e9;
+    box-shadow:
+      inset calc(1.8 * var(--mm)) calc(1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(158,168,184,.65),
+      inset calc(-1.8 * var(--mm)) calc(-1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(255,255,255,.95);
   }
-  .sa-search svg { width: calc(3.8 * var(--mm)); height: calc(3.8 * var(--mm)); flex: none; }
+  .sa-search svg { width: calc(4 * var(--mm)); height: calc(4 * var(--mm)); flex: none; }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
     font-size: calc(3.6 * var(--mm)); color: #2b2f36;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .sa-search input::placeholder { color: #8a8e98; }
+  .sa-search input::placeholder { color: #a3a8b2; }
   .sa-grid { display: flex; flex-wrap: wrap; gap: calc(6 * var(--mm)) calc(2.5 * var(--mm)); }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
@@ -517,10 +509,8 @@
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
           <div class="sa-grid" id="saGrid"></div>
           <div class="sa-search" role="search">
-            <div class="sa-search-in">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#7b7f88" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg>
-              <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
-            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#2f3542" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg>
+            <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
           </div>
         </section>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">

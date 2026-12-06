@@ -64,7 +64,7 @@
                 android:maxLines="1"
                 android:singleLine="true"
                 android:textColor="@color/sa_text"
-                android:textColorHint="@color/sa_muted"
+                android:textColorHint="#FFA3A8B2"
                 android:textSize="10sp" />
 
         </LinearLayout>
