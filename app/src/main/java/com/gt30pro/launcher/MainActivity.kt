@@ -4,47 +4,28 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
-import android.widget.GridLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Toast
 import kotlin.math.abs
 
 /**
  * GT30 Pro home screen + Super App shell.
  *
  * Fase kerangka: homescreen masih kosong (latar #ebecf0 ala referensi
- * neumorfik). Swipe ke atas membuka halaman Super App berisi kartu-kartu
- * modul bawaan (Jam, Kalender, Catatan, Jadwal, Cuaca). Modulnya belum
- * berisi apa-apa — ketukan hanya menampilkan toast "segera hadir".
- * Integrasi lintas modul lewat satu storage internal menyusul.
+ * neumorfik). Swipe ke atas membuka halaman Super App — isinya belum ada,
+ * akan dibangun dari awal. Swipe ke bawah atau tombol Back menutupnya.
  */
 class MainActivity : Activity() {
 
     private lateinit var superAppScreen: View
-    private lateinit var homeScreen: View
     private var superAppOpen = false
     private var touchDownY = 0f
     private var touchDownX = 0f
     private var velocityTracker: VelocityTracker? = null
-
-    /** Kartu modul kerangka: nama, ikon, latar tile. */
-    private val modules = listOf(
-        Triple("Jam", R.drawable.ic_sa_clock, R.drawable.bg_sa_tile_blue),
-        Triple("Kalender", R.drawable.ic_sa_calendar, R.drawable.bg_sa_tile_amber),
-        Triple("Catatan", R.drawable.ic_sa_note, R.drawable.bg_sa_tile_green),
-        Triple("Jadwal", R.drawable.ic_sa_timetable, R.drawable.bg_sa_tile_pink),
-        Triple("Cuaca", R.drawable.ic_sa_weather, R.drawable.bg_sa_tile_sky),
-    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,64 +55,14 @@ class MainActivity : Activity() {
         }
 
         setContentView(R.layout.activity_main)
-        homeScreen = findViewById(R.id.homeScreen)
         superAppScreen = findViewById(R.id.superAppScreen)
-
-        buildModuleGrid()
         installSwipeGestures()
-    }
-
-    /** Buat kartu modul secara terprogram agar mudah ditambah/diubah. */
-    private fun buildModuleGrid() {
-        val grid = findViewById<GridLayout>(R.id.superAppGrid)
-        for ((name, iconRes, tileRes) in modules) {
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setBackgroundResource(R.drawable.bg_sa_card)
-                elevation = dp(6).toFloat()
-                val lp = GridLayout.LayoutParams(
-                    GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                    GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                ).apply {
-                    width = 0
-                    height = dp(104)
-                    setMargins(dp(6), dp(6), dp(6), dp(6))
-                }
-                layoutParams = lp
-                isClickable = true
-                isFocusable = true
-                contentDescription = "Modul $name (segera hadir)"
-                setOnClickListener {
-                    Toast.makeText(this@MainActivity, "Modul $name segera hadir", Toast.LENGTH_SHORT).show()
-                }
-            }
-
-            val tile = ImageView(this).apply {
-                setBackgroundResource(tileRes)
-                setImageResource(iconRes)
-                layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
-            }
-            val label = TextView(this).apply {
-                text = name
-                textSize = 13f
-                setTextColor(getColor(R.color.sa_text))
-                gravity = Gravity.CENTER
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(8) }
-            }
-            card.addView(tile)
-            card.addView(label)
-            grid.addView(card)
-        }
     }
 
     /** Swipe atas di homescreen membuka Super App; swipe bawah menutupnya. */
     private fun installSwipeGestures() {
         val root = findViewById<View>(R.id.homeRoot)
-        root.setOnTouchListener { view, event ->
+        root.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     touchDownY = event.rawY
@@ -164,7 +95,7 @@ class MainActivity : Activity() {
                 else -> false
             }
         }
-        // Ketuk pill grabber juga membuka Super App (membantu pengguna yang tidak tahu gestur).
+        // Ketuk pill grabber juga membuka Super App.
         findViewById<View>(R.id.homeGrabber).setOnClickListener { openSuperApp() }
     }
 

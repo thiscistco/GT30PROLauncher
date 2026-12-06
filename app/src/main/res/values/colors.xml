@@ -2,14 +2,4 @@
 <resources>
     <!-- Solid homescreen background sampled from the neumorphic reference image (#ebecf0). -->
     <color name="home_background">#FFEBECF0</color>
-
-    <!-- Super App page (neumorphic) -->
-    <color name="sa_text">#FF2B2F36</color>
-    <color name="sa_muted">#FF7B7F88</color>
-    <color name="sa_card">#FFF6F7FB</color>
-    <color name="sa_tile_blue">#FFD4E1FB</color>
-    <color name="sa_tile_amber">#FFF6E7C8</color>
-    <color name="sa_tile_green">#FFD9EFE3</color>
-    <color name="sa_tile_pink">#FFF3D8E4</color>
-    <color name="sa_tile_sky">#FFD2ECF7</color>
 </resources>

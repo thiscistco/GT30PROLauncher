@@ -34,53 +34,5 @@
         android:layout_height="match_parent"
         android:background="@color/home_background"
         android:visibility="gone"
-        android:contentDescription="Halaman Super App">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="48dp"
-            android:paddingBottom="20dp">
-
-            <TextView
-                android:id="@+id/superAppTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Super App"
-                android:textSize="26sp"
-                android:textStyle="bold"
-                android:textColor="@color/sa_text" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Modul bawaan launcher — menyusul satu per satu"
-                android:textSize="12.5sp"
-                android:textColor="@color/sa_muted" />
-
-            <android.widget.GridLayout
-                android:id="@+id/superAppGrid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:columnCount="3"
-                android:rowCount="2" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="Geser ke bawah atau tekan kembali untuk menutup"
-                android:textSize="11sp"
-                android:textColor="@color/sa_muted" />
-        </LinearLayout>
-    </FrameLayout>
+        android:contentDescription="Halaman Super App" />
 </FrameLayout>
