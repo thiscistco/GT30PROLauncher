@@ -167,9 +167,9 @@ class MainActivity : Activity() {
         val icon = ImageView(this).apply {
             setImageResource(iconRes)
             setBackgroundResource(R.drawable.bg_app_icon)
-            elevation = dp(4.5).toFloat()
+            elevation = dpf(4.5f)
             /* 47.25 dp = 7.5 mm (0.75 cm) — artwork diperbesar lewat group scale di drawable. */
-            layoutParams = LinearLayout.LayoutParams(dp(47.25), dp(47.25))
+            layoutParams = LinearLayout.LayoutParams(dpf(47.25f).toInt(), dpf(47.25f).toInt())
         }
         cell.addView(icon)
         return cell
@@ -294,4 +294,7 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
+
+    private fun dpf(value: Float): Float =
+        value * resources.displayMetrics.density
 }
