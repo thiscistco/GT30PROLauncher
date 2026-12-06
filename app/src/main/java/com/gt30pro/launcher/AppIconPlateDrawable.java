@@ -23,7 +23,7 @@ import android.graphics.drawable.Drawable;
  * fallback reserves an inset so older renderers do not clip them.
  */
 final class AppIconPlateDrawable extends Drawable {
-    private static final float BLUR_DP=4f, OFFSET_DP=2.5f, FALLBACK_INSET_DP=6f;
+    private static final float BLUR_DP=10f, LIGHT_OFFSET_DP=5f, SHADOW_OFFSET_X_DP=5f, SHADOW_OFFSET_Y_DP=6f, RECESSED_OFFSET_DP=2.5f, FALLBACK_INSET_DP=6f;
     private final float density;
     private final int color;
     private final boolean dark,recessed;
@@ -57,16 +57,19 @@ final class AppIconPlateDrawable extends Drawable {
 
     private void drawRaised(Canvas canvas,RectF plate,float rx,float ry,boolean overflow) {
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);paint.setColor(color);paint.setColorFilter(filter);
-        float blur=BLUR_DP*density,offset=OFFSET_DP*density;
+        // Match the preview --raised shadow exactly: -5/-5 light, +5/+6 shade, 10 blur.
+        float blur=BLUR_DP*density,lightOffset=LIGHT_OFFSET_DP*density,shadowOffsetX=SHADOW_OFFSET_X_DP*density,shadowOffsetY=SHADOW_OFFSET_Y_DP*density;
         if(!overflow) {
             // Keep the complete two-sigma falloff inside the software bitmap.
             float available=Math.min(plate.width(),plate.height())*.15f;
             blur=Math.min(blur,Math.max(.5f,available*.6f));
-            offset=Math.min(offset,Math.max(.5f,available*.35f));
+            lightOffset=Math.min(lightOffset,Math.max(.5f,available*.35f));
+            shadowOffsetX=Math.min(shadowOffsetX,Math.max(.5f,available*.35f));
+            shadowOffsetY=Math.min(shadowOffsetY,Math.max(.5f,available*.35f));
         }
-        paint.setShadowLayer(blur,-offset,-offset,raisedLight(dark));
+        paint.setShadowLayer(blur,-lightOffset,-lightOffset,raisedLight(dark));
         canvas.drawRoundRect(plate,rx,ry,paint);
-        paint.setShadowLayer(blur,offset,offset,raisedShadow(dark));
+        paint.setShadowLayer(blur,shadowOffsetX,shadowOffsetY,raisedShadow(dark));
         canvas.drawRoundRect(plate,rx,ry,paint);
         paint.clearShadowLayer();
         int[] gradient=RefinedSurfaceStyle.neutralGradient(color,dark);
@@ -83,7 +86,7 @@ final class AppIconPlateDrawable extends Drawable {
         paint.setColor(color);canvas.drawRoundRect(plate,rx,ry,paint);
         Path clip=new Path();clip.addRoundRect(plate,rx,ry,Path.Direction.CW);
         int save=canvas.save();canvas.clipPath(clip);
-        float blur=Math.max(1f,BLUR_DP*density),offset=OFFSET_DP*density;
+        float blur=Math.max(1f,BLUR_DP*density),offset=RECESSED_OFFSET_DP*density;
         Path hole=new Path();hole.setFillType(Path.FillType.EVEN_ODD);
         float extra=blur*4f+offset;
         hole.addRect(plate.left-extra,plate.top-extra,plate.right+extra,plate.bottom+extra,Path.Direction.CW);

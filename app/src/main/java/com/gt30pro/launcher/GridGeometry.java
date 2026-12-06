@@ -20,7 +20,7 @@ final class GridGeometry {
     static final int COLUMNS_MIN=5, COLUMNS_MAX=8, COLUMNS_DEFAULT=6;
     static final int ROWS_MIN=7, ROWS_MAX=12, ROWS_DEFAULT=9;
     /** Shadow room extending beyond the plate block on every side (dp). */
-    static final float SHADOW_PAD_DP=10f;
+    static final float SHADOW_PAD_DP=16f;
 
     private GridGeometry() { }
 

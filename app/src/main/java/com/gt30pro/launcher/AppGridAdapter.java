@@ -104,7 +104,9 @@ public class AppGridAdapter extends BaseAdapter {
         // the glyph keeps the approved 75% proportion; shadows live in the reserved pad.
         if(shared)ui.appIconPlate(plate);else ui.soft(plate,ui.control,false);
         ImageView icon=view.findViewById(R.id.icon);icon.setImageDrawable(info.icon);
-        if(shared)icon.setColorFilter(ui.ink,android.graphics.PorterDuff.Mode.SRC_IN);
+        // Third-party app icons keep their original images; only the
+        // launcher-made hidden-folder glyph is tinted to the theme ink.
+        if(shared){ if(isHiddenFolder(info))icon.setColorFilter(ui.ink,android.graphics.PorterDuff.Mode.SRC_IN); else icon.clearColorFilter(); }
         else icon.clearColorFilter();
         if(shared){
             int edge=plateSize>0?plateSize:Math.max(1,Math.round(12.5f*density));

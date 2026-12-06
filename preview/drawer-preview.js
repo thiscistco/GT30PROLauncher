@@ -12,13 +12,15 @@
   ].sort((a,b)=>a[0].localeCompare(b[0],'id'));
   // Super App modules (browser fixture). Mirrors the built-in Android modules
   // (ModuleGridSurface / SuperModules) so search can find and open them here.
+  // Same artwork the Android native grid draws (res/drawable/ic_module_*.xml,
+  // ic_weather_sun.xml), stroke-only line glyphs tinted with the theme ink.
   const modules=[
-    {id:'clock',label:'Jam Dunia',target:'openClockModule',shape:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 3"/>'},
-    {id:'calendar',label:'Kalender',target:'openCalendarModule',shape:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>'},
-    {id:'weather',label:'Cuaca',target:'superWeather',shape:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>'},
-    {id:'timetable',label:'Jadwal Mengajar',target:'openTimetableModule',shape:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'},
-    {id:'notes',label:'Catatan',target:'openNotesModule',shape:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'},
-    {id:'farm',label:'Game',target:'openFarmModule',shape:'<rect x="2.5" y="8.5" width="19" height="8" rx="4"/><path d="M8.5 12.5h4M10.5 10.5v4"/><circle cx="15.3" cy="11.3" r=".6"/><circle cx="17.4" cy="13.7" r=".6"/>'}
+    {id:'clock',label:'Jam Dunia',target:'openClockModule',shape:'<path d="M2,12a10,10 0 1,0 20,0a10,10 0 1,0 -20,0Z"/><path d="M12 6v6l4 2"/>'},
+    {id:'calendar',label:'Kalender',target:'openCalendarModule',shape:'<path d="M8 2v4"/><path d="M16 2v4"/><path d="M5,4h14a2,2 0 0,1 2,2v14a2,2 0 0,1 -2,2h-14a2,2 0 0,1 -2,-2v-14a2,2 0 0,1 2,-2Z"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>'},
+    {id:'weather',label:'Cuaca',target:'superWeather',shape:'<path d="M8,12a4,4 0 1,0 8,0a4,4 0 1,0 -8,0Z"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'},
+    {id:'timetable',label:'Jadwal Mengajar',target:'openTimetableModule',shape:'<path d="M5,4h14a2,2 0 0,1 2,2v14a2,2 0 0,1 -2,2h-14a2,2 0 0,1 -2,-2v-14a2,2 0 0,1 2,-2Z"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/>'},
+    {id:'notes',label:'Catatan',target:'openNotesModule',shape:'<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>'},
+    {id:'farm',label:'Game',target:'openFarmModule',shape:'<path d="M6,11L10,11"/><path d="M8,9L8,13"/><path d="M15,12L15.01,12"/><path d="M18,10L18.01,10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>'}
   ];
   const sampleShape={};for(const [name,shape] of samples)sampleShape[name]=shape;
   // Generic illustrations, deliberately not logos or actual installed apps.

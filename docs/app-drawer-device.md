@@ -82,8 +82,9 @@ grid bersama (v0.1.405): celah terlihat selalu 5 mm pada kedua sumbu, margin
 tepi layar 5 mm, baris pertama 5 mm di bawah searchbar dan 5 mm di atas frame
 page switch; kolom 5–8 (default 6) dan baris 7–12 (default 9) diatur di
 Setelan dan berlaku untuk Super App serta App Drawer. Glyph ikon memakai 75%
-dari lebar/tinggi pelat; ruang bayangan 10 dp di luar blok pelat menjaga
+dari lebar/tinggi pelat; ruang bayangan 16 dp di luar blok pelat menjaga
 bayangan tepi tidak terpotong.
+Ikon modul Super App memakai glyph garis yang sama persis dengan resource Android (ic_module_*, ic_weather_sun), tinta tema, sekitar 56% dari pelat seperti padding 22% di Android; ikon aplikasi pihak ketiga tidak diganti warnanya dan memakai gambar aslinya, hanya glyph folder tersembunyi yang memakai tinta tema. Pelat Android memakai blur 10 dp dengan offset −5/−5 dp (cahaya) dan +5/+6 dp (bayangan), menyamai --raised di preview; ruang bayangan 16 dp di luar blok pelat menjaga bayangan tepi tidak terpotong.
 Pada renderer perangkat keras, bayangan digambar ke celah grid sehingga pelat
 yang terlihat tetap berukuran penuh, bukan menyusut karena ruang bayangan.
 Arah cahaya tetap dari kiri atas pada tema terang dan gelap; mode gelap memakai

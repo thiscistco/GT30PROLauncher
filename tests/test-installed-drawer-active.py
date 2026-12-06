@@ -46,6 +46,7 @@ assert 'ic_notes_search' not in surface and 'ui.soft(search' not in surface
 adapter=(j/'AppGridAdapter.java').read_text()
 assert 'font = AppUi.nunito(context)' in adapter and 'SharedAppearance.iconScale(context)' in adapter
 assert 'setImageDrawable(info.icon)' in adapter and 'setQuery(CharSequence value)' in adapter
-# Every drawer icon renders in the single theme ink, like the settings glyph.
-assert 'icon.setColorFilter(ui.ink,android.graphics.PorterDuff.Mode.SRC_IN)' in adapter
+# Third-party app icons keep their original images; only the launcher folder glyph uses the theme ink.
+assert 'if(isHiddenFolder(info))icon.setColorFilter(ui.ink,android.graphics.PorterDuff.Mode.SRC_IN); else icon.clearColorFilter();' in adapter
+assert 'else icon.clearColorFilter();' in adapter
 print('Both active shared pages bind native launcher catalog, search, launch, refresh and cleanup; browser notice and WebView isolation OK')
