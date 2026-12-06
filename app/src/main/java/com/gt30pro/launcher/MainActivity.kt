@@ -265,8 +265,8 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
-                marginEnd = dp(15.75f) /* 2.5 mm, sama dengan pratinjau */
-                bottomMargin = dp(37.8f) /* 6 mm, sama dengan pratinjau */
+                marginEnd = mm(2.5f) /* 2.5 mm, sama dengan pratinjau */
+                bottomMargin = mm(6f) /* 6 mm, sama dengan pratinjau */
             }
             isClickable = true
             isFocusable = true
@@ -394,6 +394,9 @@ class MainActivity : Activity() {
         uiHandler.removeCallbacks(clockTicker)
         super.onDestroy()
     }
+
+    private fun mm(value: Float): Int =
+        (value * 6.3f * resources.displayMetrics.density).toInt()
 
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
