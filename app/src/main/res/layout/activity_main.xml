@@ -33,16 +33,17 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingTop="67.4dp"
-            android:paddingStart="15.3dp"
-            android:paddingEnd="15.3dp"
-            android:paddingBottom="15.3dp"><!-- jarak bawah sebaris dengan jarak kiri searchbar ke tepi layar -->
+            android:paddingTop="75.9dp"
+            android:paddingStart="31.5dp"
+            android:paddingEnd="35.7dp"
+            android:paddingBottom="39.4dp"><!-- area ikon: x=0.5..6.5cm, y=2..14.5cm (diukur dari tepi layar); searchbar kiri x=0.5cm & switch kanan x=6.5cm, keduanya berpusat di y=1cm -->
 
             <LinearLayout
                 android:id="@+id/superAppGrid"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal" />
+                android:layout_height="787.5dp"
+                android:orientation="horizontal"
+                android:gravity="bottom" />
 
             <View
                 android:layout_width="match_parent"
