@@ -34,7 +34,7 @@
         android:id="@+id/superAppScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/home_background"
+        android:background="@drawable/bg_super_app"
         android:visibility="gone"
         android:contentDescription="Halaman Super App">
 
@@ -42,20 +42,9 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingTop="38dp"
+            android:paddingTop="68dp"
             android:paddingHorizontal="31.5dp"
             android:paddingBottom="31.5dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="30dp"
-                android:layout_marginStart="5dp"
-                android:text="Super-App"
-                android:textColor="@color/sa_muted"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1" />
 
             <LinearLayout
                 android:id="@+id/superAppGrid"
@@ -73,6 +62,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:layout_marginTop="16dp"
+                android:elevation="3dp"
                 android:background="@drawable/bg_sa_search"
                 android:drawableStart="@drawable/ic_search"
                 android:drawablePadding="10dp"
@@ -84,7 +74,7 @@
                 android:singleLine="true"
                 android:textColor="@color/sa_text"
                 android:textColorHint="@color/sa_muted"
-                android:textSize="12sp" />
+                android:textSize="10sp" />
 
         </LinearLayout>
     </FrameLayout>
@@ -94,7 +84,7 @@
         android:id="@+id/jamScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/home_background"
+        android:background="@drawable/bg_super_app"
         android:visibility="gone"
         android:contentDescription="Jam">
 
