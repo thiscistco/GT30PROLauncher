@@ -42,20 +42,20 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingTop="44dp"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="16dp">
+            android:paddingTop="38dp"
+            android:paddingHorizontal="32dp"
+            android:paddingBottom="32dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="18dp"
-                android:layout_marginStart="4dp"
+                android:layout_marginBottom="30dp"
+                android:layout_marginStart="5dp"
                 android:text="Super-App"
                 android:textColor="@color/sa_muted"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.18" />
+                android:letterSpacing="0.1" />
 
             <LinearLayout
                 android:id="@+id/superAppGrid"
@@ -67,6 +67,24 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/superAppSearch"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_sa_search"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="10dp"
+                android:paddingHorizontal="16dp"
+                android:hint="Cari aplikasi"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:singleLine="true"
+                android:textColor="@color/sa_text"
+                android:textColorHint="@color/sa_muted"
+                android:textSize="14sp" />
 
         </LinearLayout>
     </FrameLayout>
