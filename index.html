@@ -410,6 +410,8 @@
   }
   /* Toggle ala kit: frame raised + channel cekung (seperti searchbar);
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
+  .sa-toggle:focus { outline: none; }
+  button:focus-visible { outline: calc(.5 * var(--mm)) solid rgba(43,47,54,.6); outline-offset: calc(.6 * var(--mm)); }
   .sa-toggle {
     flex: none; position: relative; cursor: pointer;
     width: calc(17 * var(--mm)); height: calc(10 * var(--mm));

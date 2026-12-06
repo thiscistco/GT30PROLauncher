@@ -43,6 +43,10 @@ class ToggleView @JvmOverloads constructor(
     init {
         contentDescription = "Alihkan mode"
         isClickable = true
+        isFocusable = true
+        background = null
+        foreground = null
+        stateListAnimator = null
     }
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density

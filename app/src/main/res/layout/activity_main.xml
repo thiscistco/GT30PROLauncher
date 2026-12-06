@@ -83,6 +83,9 @@
                     android:id="@+id/superAppToggle"
                     android:layout_width="108dp"
                     android:layout_height="63dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@android:color/transparent"
                     android:contentDescription="Alihkan mode" />
 
             </LinearLayout>
