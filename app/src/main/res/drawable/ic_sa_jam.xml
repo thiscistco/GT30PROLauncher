@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ikon Jam: filled glyph (solid silhouette) satu warna navy + jarum detik copper.
+<!-- Ikon Jam: filled glyph (solid silhouette) abu gelap seperti glyph "icon home" pada kit referensi (#8E929D) + jarum detik copper.
      Jarum & penanda dilukis dengan warna isi well bg_app_icon (#F7F8FB) = knockout. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="40dp" android:height="40dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#2F3542" android:strokeColor="#00000000" />
+        android:fillColor="#8E929D" android:strokeColor="#00000000" />
     <!-- glyph cekung: busur rim dalam gelap di atas & terang di bawah -->
     <path android:pathData="M8.75,18.46 A16.2,16.2 0 0 1 39.25,18.46"
         android:fillColor="#00000000" android:strokeColor="#000000"
