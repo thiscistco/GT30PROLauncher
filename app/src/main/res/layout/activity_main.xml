@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Homescreen: silver solid #D0D1D6 (pelat belakang), tanpa grid. Swipe up membuka Super App. -->
+    <!-- Homescreen: solid #EBECF0 (kit neumorphic), tanpa grid. Swipe up membuka Super App. -->
     <LinearLayout
         android:id="@+id/homeScreen"
         android:layout_width="match_parent"

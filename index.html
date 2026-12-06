@@ -150,11 +150,11 @@
     bottom: calc(3.65617 * var(--mm));
     border-radius: calc(8.4 * var(--mm));
     overflow: hidden;
-    /* Homescreen: silver solid #D0D1D6 (pelat belakang GT 30 Pro); grid 5 mm (khusus preview) di atasnya. */
+    /* Homescreen: solid #EBECF0 (referensi kit neumorphic); grid 5 mm (khusus preview) di atasnya. */
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      #d0d1d6;
+      #ebecf0;
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
     background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
@@ -259,11 +259,11 @@
   .grid-bar button svg { width: 20px; height: 20px; }
 
   /* Grid 5 mm bisa disembunyikan lewat panel samping (khusus preview). */
-  html.grid-hidden .screen { background: #d0d1d6; }
+  html.grid-hidden .screen { background: #ebecf0; }
   html.grid-hidden .super-app,
   html.grid-hidden .jam-screen {
     /* shorthand agar background-size 5 mm tidak ikut terpotong sehingga gradient dasar tidak berulang */
-    background: #d0d1d6;
+    background: #ebecf0;
   }
 
   /* ---- Penggaris --------------------------------------------------- */
@@ -386,7 +386,7 @@
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      #d0d1d6;
+      #ebecf0;
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
     background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
@@ -402,9 +402,9 @@
     display: flex; align-items: center; gap: calc(2.4 * var(--mm));
     padding: 0 calc(4 * var(--mm));
     border-radius: calc(2.2 * var(--mm));
-    background: #d0d1d6;
+    background: #e3e4ea;
     box-shadow:
-      inset calc(1.8 * var(--mm)) calc(1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(139,143,153,.7),
+      inset calc(1.8 * var(--mm)) calc(1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(158,168,184,.65),
       inset calc(-1.8 * var(--mm)) calc(-1.8 * var(--mm)) calc(3.6 * var(--mm)) rgba(255,255,255,.95);
   }
   .sa-search svg { width: calc(4 * var(--mm)); height: calc(4 * var(--mm)); flex: none; }
@@ -413,7 +413,7 @@
     font-size: calc(3.6 * var(--mm)); color: #2b2f36;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .sa-search input::placeholder { color: #83848d; }
+  .sa-search input::placeholder { color: #a3a8b2; }
   .sa-grid { display: flex; flex-wrap: wrap; gap: calc(6 * var(--mm)) calc(2.5 * var(--mm)); }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
@@ -422,10 +422,10 @@
     padding: 0; border: 0; background: none; cursor: pointer;
   }
   .app-icon .ic {
-    width: 100%; height: 100%; border-radius: calc(2.7 * var(--mm)); background: #d0d1d6;
+    width: 100%; height: 100%; border-radius: calc(2.7 * var(--mm)); background: #ebecf0;
     display: grid; place-items: center;
-    box-shadow: 5px 6px 12px rgba(143,145,154,.55), -5px -6px 12px rgba(255,255,255,.92),
-      inset 0 0 0 1px rgba(255,255,255,.5);
+    box-shadow: 5px 6px 12px rgba(158,168,184,.5), -5px -6px 12px rgba(255,255,255,.95),
+      inset 0 0 0 1px rgba(255,255,255,.6);
     transition: box-shadow .15s ease;
   }
   .app-icon .ic svg { width: 100%; height: 100%; }
@@ -436,8 +436,8 @@
   }
   .app-icon:active .ic {
     box-shadow:
-      inset calc(2 * var(--mm)) calc(2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(143,145,154,.75),
-      inset calc(-2 * var(--mm)) calc(-2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(255,255,255,.92);
+      inset calc(2 * var(--mm)) calc(2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(158,168,184,.7),
+      inset calc(-2 * var(--mm)) calc(-2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(255,255,255,.95);
   }
   .jam-screen {
     position: absolute; inset: 0; z-index: 3;
@@ -446,7 +446,7 @@
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
-      #d0d1d6;
+      #ebecf0;
     background-size: calc(5 * var(--mm)) calc(5 * var(--mm)), calc(5 * var(--mm)) calc(5 * var(--mm)), 100% 100%;
     /* Grid dipatok ke origin penggaris (x dari tepi kiri bodi, y dari sisi bawah bodi), bukan sudut layar. */
     background-position: 0 calc(.7 * var(--mm)), calc(-2.56514 * var(--mm)) 0, 0 0;
@@ -592,12 +592,12 @@
   /* Ikon Jam: gaya kit neumorphic — tile raised #F7F8FB + siluet glyph solid abu #8E929D, knockout tile, detik copper */
   var JAM_ICON = '<svg viewBox="0 0 48 48" width="36" height="36" fill="none" aria-hidden="true">'
     + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
-    + '<circle cx="24" cy="24" r="19" fill="#171A20"/>'
-    + '<path d="M7.74 18.08 A17.3 17.3 0 0 1 40.26 18.08" stroke="rgba(0,0,0,0.55)" stroke-width="2" stroke-linecap="butt"/>'
-    + '<path d="M7.74 29.92 A17.3 17.3 0 0 0 40.26 29.92" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="butt"/>'
-    + '<path d="M24 10.3v4.2M24 33.5v4.2M10.3 24h4.2M33.5 24h4.2" stroke="#D0D1D6" stroke-width="2.5" stroke-linecap="round"/>'
-    + '<path d="M24 24 L16.8 19.9" stroke="#D0D1D6" stroke-width="3" stroke-linecap="round"/>'
-    + '<path d="M24 24 L33.2 15.7" stroke="#D0D1D6" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<circle cx="24" cy="24" r="19" fill="#8E929D"/>'
+    + '<path d="M7.74 18.08 A17.3 17.3 0 0 1 40.26 18.08" stroke="rgba(0,0,0,0.35)" stroke-width="2" stroke-linecap="butt"/>'
+    + '<path d="M7.74 29.92 A17.3 17.3 0 0 0 40.26 29.92" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-linecap="butt"/>'
+    + '<path d="M24 10.3v4.2M24 33.5v4.2M10.3 24h4.2M33.5 24h4.2" stroke="#EBECF0" stroke-width="2.5" stroke-linecap="round"/>'
+    + '<path d="M24 24 L16.8 19.9" stroke="#EBECF0" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M24 24 L33.2 15.7" stroke="#EBECF0" stroke-width="2.3" stroke-linecap="round"/>'
     + '<path d="M20.7 27.3 L30.3 17.7" stroke="#B5765F" stroke-width="1.5" stroke-linecap="round"/>'
     + '<circle cx="24" cy="24" r="1.7" fill="#B5765F"/>'
     + '</g>'
