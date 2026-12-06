@@ -36,10 +36,11 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Ditandatangani debug key agar langsung bisa dipasang
-            // (bukan untuk Play Store). Ganti ke upload key bila
-            // rilis resmi ke Play Store nanti.
-            signingConfig = signingConfigs.getByName("debug")
+            // Key persisten dari secrets CI bila tersedia; fallback debug
+            // (bukan untuk Play Store). Update mulus antar-versi hanya
+            // jika ditandatangani key yang SAMA terus-menerus.
+            signingConfig = signingConfigs.findByName("releasePersistent")
+                ?: signingConfigs.getByName("debug")
         }
     }
 
