@@ -195,13 +195,18 @@
     filter: blur(calc(.08 * var(--mm)));
   }
 
-  /* ---- Zoom ------------------------------------------------------- */
+  /* ---- Panel samping (zoom + grid) -------------------------------- */
 
-  .zoom-bar {
-    position: fixed;
+  .side-panel {
+    position: absolute;
     left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 0; /* disetel JS agar sejajar sisi atas perangkat */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10;
+  }
+  .zoom-bar {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -211,7 +216,6 @@
     background: #ffffff;
     border: 1px solid rgba(20, 22, 26, 0.14);
     box-shadow: 0 2px 10px rgba(20, 22, 26, 0.08);
-    z-index: 10;
   }
   .zoom-bar button {
     width: 34px;
@@ -231,6 +235,35 @@
     font: 600 12px/1 system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
     color: var(--ruler);
+  }
+
+  .grid-bar {
+    display: flex;
+    padding: 6px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(20, 22, 26, 0.14);
+    box-shadow: 0 2px 10px rgba(20, 22, 26, 0.08);
+  }
+  .grid-bar button {
+    width: 44px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    border: 1px solid rgba(20, 22, 26, 0.22);
+    background: #f4f4f6;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .grid-bar button:hover { background: #e8e8ec; }
+  .grid-bar button[aria-pressed="true"] { background: #b5765f; border-color: #8f5a47; color: #ffffff; }
+  .grid-bar button svg { width: 20px; height: 20px; }
+
+  /* Grid 5 mm bisa disembunyikan lewat panel samping (khusus preview). */
+  html.grid-hidden .screen { background-image: none; }
+  html.grid-hidden .super-app,
+  html.grid-hidden .jam-screen {
+    /* shorthand agar background-size 5 mm tidak ikut terpotong sehingga gradient dasar tidak berulang */
+    background: linear-gradient(180deg, #f3f4f8 0%, #e9eaef 100%);
   }
 
   /* ---- Penggaris --------------------------------------------------- */
@@ -268,41 +301,6 @@
   .ruler-x .labels span:last-child {
     width: auto;
     transform: translateX(-100%);
-  }
-
-  .ruler-top {
-    width: calc(75.8 * var(--mm));
-    margin-bottom: calc(2.5 * var(--mm));
-    user-select: none;
-  }
-  .ruler-top .labels {
-    display: flex;
-    font: 600 9px/1 system-ui, sans-serif;
-    color: var(--ruler);
-    padding-bottom: 5px;
-  }
-  .ruler-top .labels span {
-    flex: none;
-    width: calc(10 * var(--mm));
-    text-align: left;
-  }
-  .ruler-top .labels span:last-child {
-    width: auto;
-    transform: translateX(-100%);
-  }
-  .ruler-top .track {
-    height: calc(2.4 * var(--mm));
-    border-top: calc(.28 * var(--mm)) solid var(--ruler-line);
-    background-image:
-      repeating-linear-gradient(90deg,
-        var(--ruler) 0 calc(.22 * var(--mm)),
-        transparent calc(.22 * var(--mm)) calc(10 * var(--mm))),
-      repeating-linear-gradient(90deg,
-        var(--ruler-minor) 0 calc(.18 * var(--mm)),
-        transparent calc(.18 * var(--mm)) var(--mm));
-    background-size: 100% calc(1.5 * var(--mm)), 100% calc(.8 * var(--mm));
-    background-repeat: no-repeat;
-    background-position: left top;
   }
 
   .device-frame { position: relative; }
@@ -372,7 +370,6 @@
     transform: translateY(50%);
   }
 
-  .unit-top { margin-top: 0; margin-bottom: calc(1.6 * var(--mm)); }
 
   /* ---- Super App (cermin APK) -------------------------------------- */
   .super-app {
@@ -484,21 +481,20 @@
 </head>
 <body>
 
-  <div class="zoom-bar" role="group" aria-label="Zoom tampilan perangkat">
-    <button type="button" id="zoomOut" aria-label="Perkecil tampilan">−</button>
-    <output id="zoomValue" aria-live="polite">50%</output>
-    <button type="button" id="zoomIn" aria-label="Perbesar tampilan">+</button>
+  <div class="side-panel" id="sidePanel">
+    <div class="zoom-bar" role="group" aria-label="Zoom tampilan perangkat">
+      <button type="button" id="zoomOut" aria-label="Perkecil tampilan">−</button>
+      <output id="zoomValue" aria-live="polite">50%</output>
+      <button type="button" id="zoomIn" aria-label="Perbesar tampilan">+</button>
+    </div>
+    <div class="grid-bar" role="group" aria-label="Grid">
+      <button type="button" id="gridToggle" aria-pressed="true" aria-label="Sembunyikan grid" title="Tampilkan / sembunyikan grid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.33h16M4 14.67h16M9.33 4v16M14.67 4v16"/></svg>
+      </button>
+    </div>
   </div>
 
-  <main class="device-visual" aria-label="Perangkat GT30 Pro dengan penggaris sentimeter di atas, kiri, kanan dan bawah">
-    <p class="unit unit-top" aria-hidden="true">CM</p>
-    <div class="ruler-top" aria-hidden="true">
-      <div class="labels">
-        <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
-      </div>
-      <div class="track"></div>
-    </div>
-
+  <main class="device-visual" aria-label="Perangkat GT30 Pro dengan penggaris sentimeter di kiri, kanan dan bawah">
     <div class="device-frame">
     <div class="ruler-y" aria-hidden="true">
       <div class="labels">
@@ -685,9 +681,27 @@
     zoomOut.disabled = index === 0;
     zoomIn.disabled = index === levels.length - 1;
   }
-  zoomOut.addEventListener('click', function () { if (index > 0) { index -= 1; apply(); } });
-  zoomIn.addEventListener('click', function () { if (index < levels.length - 1) { index += 1; apply(); } });
+  zoomOut.addEventListener('click', function () { if (index > 0) { index -= 1; apply(); alignSidePanel(); } });
+  zoomIn.addEventListener('click', function () { if (index < levels.length - 1) { index += 1; apply(); alignSidePanel(); } });
   apply();
+
+  /* Panel samping sejajar sisi atas perangkat */
+  var sidePanel = document.getElementById('sidePanel');
+  var frameEl = document.querySelector('.device-frame');
+  function alignSidePanel() {
+    var docTop = frameEl.getBoundingClientRect().top + window.scrollY;
+    sidePanel.style.top = docTop + 'px';
+  }
+  window.addEventListener('resize', alignSidePanel);
+  alignSidePanel();
+
+  /* Tampilkan / sembunyikan grid 5 mm (khusus preview) */
+  var gridToggle = document.getElementById('gridToggle');
+  gridToggle.addEventListener('click', function () {
+    var hidden = document.documentElement.classList.toggle('grid-hidden');
+    gridToggle.setAttribute('aria-pressed', String(!hidden));
+    gridToggle.setAttribute('aria-label', hidden ? 'Tampilkan grid' : 'Sembunyikan grid');
+  });
 })();
 </script>
 </body>
