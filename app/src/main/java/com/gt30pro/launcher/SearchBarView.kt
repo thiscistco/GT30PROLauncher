@@ -12,18 +12,20 @@ import android.util.AttributeSet
 import android.view.View
 
 /**
- * Searchbar cekung ala kit neumorphism (pil): gradien vertikal flatter
- * #e2e3e9 → #e9eaee (45%) → #f2f3f6 + inset shadow atas
- * rgba(120,126,140,.75) memudar ke bawah + inset highlight bawah
- * rgba(255,255,255,.95) memudar ke atas. Tinggi 5 mm, ujung penuh membulat.
+ * Searchbar CEKUNG ala kit neumorphism (baris 2, pil): isi flat #ECEDF0
+ * + inset shadow diagonal kiri-atas (atas & kiri rgba(150,158,175,.6))
+ * + inset highlight diagonal kanan-bawah (bawah & kanan rgba(255,255,255,.95)).
+ * Tinggi 7.5 mm, ujung penuh membulat.
  */
 class SearchBarView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val topShade = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val bottomHi = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#ECEDF0") }
+    private val topEdge = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val leftEdge = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bottomEdge = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rightEdge = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
@@ -37,22 +39,20 @@ class SearchBarView @JvmOverloads constructor(
         val rect = RectF(0f, 0f, w, h)
         val band = mm(2.1f)
 
-        fill.shader = LinearGradient(
-            0f, 0f, 0f, h,
-            intArrayOf(
-                Color.parseColor("#E2E3E9"),
-                Color.parseColor("#E9EAEE"),
-                Color.parseColor("#F2F3F6"),
-            ),
-            floatArrayOf(0f, 0.45f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        topShade.shader = LinearGradient(
+        topEdge.shader = LinearGradient(
             0f, 0f, 0f, band,
-            Color.argb(204, 120, 126, 140), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+            Color.argb(153, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
         )
-        bottomHi.shader = LinearGradient(
+        leftEdge.shader = LinearGradient(
+            0f, 0f, band, 0f,
+            Color.argb(153, 150, 158, 175), Color.TRANSPARENT, Shader.TileMode.CLAMP,
+        )
+        bottomEdge.shader = LinearGradient(
             0f, h - band, 0f, h,
+            Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
+        )
+        rightEdge.shader = LinearGradient(
+            w - band, 0f, w, 0f,
             Color.TRANSPARENT, Color.argb(242, 255, 255, 255), Shader.TileMode.CLAMP,
         )
 
@@ -61,8 +61,10 @@ class SearchBarView @JvmOverloads constructor(
         clip.addRoundRect(rect, r, r, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
-        canvas.drawRect(0f, 0f, w, band, topShade)
-        canvas.drawRect(0f, h - band, w, h, bottomHi)
+        canvas.drawRect(0f, 0f, w, band, topEdge)
+        canvas.drawRect(0f, 0f, band, h, leftEdge)
+        canvas.drawRect(0f, h - band, w, h, bottomEdge)
+        canvas.drawRect(w - band, 0f, w, h, rightEdge)
         canvas.restore()
     }
 }
