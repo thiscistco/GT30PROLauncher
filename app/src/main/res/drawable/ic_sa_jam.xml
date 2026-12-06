@@ -1,19 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ikon Jam: filled glyph (solid silhouette) satu warna navy + jarum detik copper.
-     Jarum & penanda dilukis dengan warna isi well bg_app_icon (#E3E4EA) = knockout. -->
+     Jarum & penanda dilukis dengan warna isi well bg_app_icon (#F7F8FB) = knockout. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="40dp" android:height="40dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
         android:fillColor="#2F3542" android:strokeColor="#00000000" />
+    <!-- glyph cekung: busur rim dalam gelap di atas & terang di bawah -->
+    <path android:pathData="M8.75,18.46 A16.2,16.2 0 0 1 39.25,18.46"
+        android:fillColor="#00000000" android:strokeColor="#000000"
+        android:strokeAlpha="0.45" android:strokeWidth="2.2" android:strokeLineCap="round" />
+    <path android:pathData="M8.75,29.54 A16.2,16.2 0 0 0 39.25,29.54"
+        android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.38" android:strokeWidth="2.2" android:strokeLineCap="round" />
     <path android:pathData="M24,10.3 v4.2 M24,33.5 v4.2 M10.3,24 h4.2 M33.5,24 h4.2"
-        android:strokeColor="#E3E4EA" android:strokeWidth="2.5"
+        android:strokeColor="#F7F8FB" android:strokeWidth="2.5"
         android:fillColor="#00000000" android:strokeLineCap="round" />
     <path android:pathData="M24,24 L16.8,19.9"
-        android:strokeColor="#E3E4EA" android:strokeWidth="3"
+        android:strokeColor="#F7F8FB" android:strokeWidth="3"
         android:fillColor="#00000000" android:strokeLineCap="round" />
     <path android:pathData="M24,24 L33.2,15.7"
-        android:strokeColor="#E3E4EA" android:strokeWidth="2.3"
+        android:strokeColor="#F7F8FB" android:strokeWidth="2.3"
         android:fillColor="#00000000" android:strokeLineCap="round" />
     <path android:pathData="M20.7,27.3 L30.3,17.7"
         android:strokeColor="#B5765F" android:strokeWidth="1.5"

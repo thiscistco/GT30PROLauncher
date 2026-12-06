@@ -160,6 +160,7 @@ class MainActivity : Activity() {
         val icon = ImageView(this).apply {
             setImageResource(iconRes)
             setBackgroundResource(R.drawable.bg_app_icon)
+            elevation = dp(6).toFloat()
             setPadding(dp(12), dp(12), dp(12), dp(12))
             layoutParams = LinearLayout.LayoutParams(dp(63), dp(63))
         }
