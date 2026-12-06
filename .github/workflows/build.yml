@@ -44,6 +44,23 @@ jobs:
           echo "versionName=$VN" >> "$GITHUB_OUTPUT"
           echo "versionCode=$VC" >> "$GITHUB_OUTPUT"
 
+      - name: Verify APKs (struktur zip, manifest, signature)
+        run: |
+          python3 - <<'EOF'
+          import glob, hashlib, zipfile
+          for p in sorted(glob.glob('app/build/outputs/apk/*/*.apk')):
+              data = open(p, 'rb').read()
+              z = zipfile.ZipFile(p)
+              bad = z.testzip()
+              names = set(z.namelist())
+              sig = [n for n in names if n.startswith('META-INF/') and (n.endswith(('.RSA', '.DSA', '.SF')))]
+              need = ['AndroidManifest.xml', 'classes.dex', 'resources.arsc']
+              missing = [n for n in need if n not in names]
+              sha = hashlib.sha256(data).hexdigest()
+              print(f"{p}: size={len(data)} sha256={sha} zip_bad={bad} missing={missing} sig_files={len(sig)}")
+              assert zipfile.is_zipfile(p) and bad is None and not missing and sig, f"APK TIDAK VALID: {p}"
+          EOF
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -66,10 +83,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          RS=$(sha256sum app/build/outputs/apk/release/*.apk | awk '{print $1}')
+          DS=$(sha256sum app/build/outputs/apk/debug/*.apk | awk '{print $1}')
           gh release delete latest --cleanup-tag -y || true
           gh release create latest \
             --prerelease \
             --title "GT30 Pro Launcher — latest (v${{ steps.rel.outputs.versionName }}, versionCode ${{ steps.rel.outputs.versionCode }})" \
-            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani debug key — untuk dipasang di perangkat sendiri, tidak untuk Play Store. APK debug untuk keperluan development." \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani debug key — untuk perangkat sendiri. SHA-256 app-release.apk: $RS — SHA-256 app-debug.apk: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile app-release.apk SHA256)." \
             app/build/outputs/apk/release/*.apk \
             app/build/outputs/apk/debug/*.apk
