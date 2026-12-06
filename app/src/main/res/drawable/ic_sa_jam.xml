@@ -1,46 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ikon Jam: gaya neumorphic cream embossed — tile cream, wajah "sumur" taupe
-     cekung, jarum kapsul cream timbul, jarum detik copper. -->
+<!-- Ikon Jam: neumorphic serba putih (monochrome) —
+     tile putih, sumur wajah kecil recessed, tick & jarum kapsul timbul putih. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="63dp" android:height="63dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
-    <!-- peek cekung: rim bawah terang & rim atas gelap -->
-    <path android:pathData="M24,6.6 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#F7F4EA" android:strokeColor="#00000000" />
-    <path android:pathData="M24,3.3 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#1F1A14" android:fillAlpha="0.38" android:strokeColor="#00000000" />
+    <group android:scaleX="0.6" android:scaleY="0.6" android:pivotX="24" android:pivotY="24">
+    <!-- bayangan bibir sumur (atas) di atas tile -->
+    <path android:pathData="M24,3 a21,21 0 1,1 -0.01,0"
+        android:fillColor="#000000" android:fillAlpha="0.12" android:strokeColor="#00000000" />
+    <!-- wajah: recessed, sedikit lebih gelap dari tile -->
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#B3A18E" android:strokeColor="#00000000" />
-    <!-- busur dalam sumur -->
+        android:fillColor="#F0F0EF" android:strokeColor="#00000000" />
     <path android:pathData="M7.74,18.08 A17.3,17.3 0 0 1 40.26,18.08"
-        android:fillColor="#00000000" android:strokeColor="#241E17"
-        android:strokeAlpha="0.45" android:strokeWidth="2.5" android:strokeLineCap="butt" />
+        android:fillColor="#00000000" android:strokeColor="#3F3F46"
+        android:strokeAlpha="0.16" android:strokeWidth="3" android:strokeLineCap="butt" />
     <path android:pathData="M7.74,29.92 A17.3,17.3 0 0 0 40.26,29.92"
-        android:fillColor="#00000000" android:strokeColor="#F6F1E6"
-        android:strokeAlpha="0.55" android:strokeWidth="2.5" android:strokeLineCap="butt" />
-    <!-- bayangan jarum (offset +1,+1.4) -->
-    <path android:pathData="M25,25.4 L17.8,21.3"
-        android:strokeColor="#1E1912" android:strokeAlpha="0.5" android:strokeWidth="5.8"
+        android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.9" android:strokeWidth="3" android:strokeLineCap="butt" />
+    <!-- 4 tick timbul (12/3/6/9): bayangan lalu kapsul putih -->
+    <path android:pathData="M24,11.7 V14.9 M10.6,25.1 H13.8 M34.2,25.1 H37.4 M24,35.3 V38.5"
+        android:strokeColor="#505056" android:strokeAlpha="0.3" android:strokeWidth="2.1"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <path android:pathData="M25,25.4 L34.2,17.1"
-        android:strokeColor="#1E1912" android:strokeAlpha="0.5" android:strokeWidth="5.1"
+    <path android:pathData="M24,10.6 V13.8 M10.6,24 H13.8 M34.2,24 H37.4 M24,34.2 V37.4"
+        android:strokeColor="#FFFFFF" android:strokeWidth="2.1"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <!-- jarum kapsul cream -->
-    <path android:pathData="M24,24 L16.8,19.9"
-        android:strokeColor="#EDE7DB" android:strokeWidth="5.2"
+    <!-- bayangan jarum -->
+    <path android:pathData="M24,25.3 L17.5,21.7"
+        android:strokeColor="#505056" android:strokeAlpha="0.32" android:strokeWidth="5"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <path android:pathData="M24,24 L33.2,15.7"
-        android:strokeColor="#EDE7DB" android:strokeWidth="4.6"
+    <path android:pathData="M24,25.3 L32.8,17.2"
+        android:strokeColor="#505056" android:strokeAlpha="0.32" android:strokeWidth="4.2"
         android:fillColor="#00000000" android:strokeLineCap="round" />
-    <!-- jarum detik copper (diagonal kiri-bawah) -->
-    <path android:pathData="M27,20.4 L16.9,34.3"
-        android:strokeColor="#B5765F" android:strokeWidth="1.9"
+    <!-- jarum timbul -->
+    <path android:pathData="M24,24 L17.5,20.4"
+        android:strokeColor="#FFFFFF" android:strokeWidth="4.4"
+        android:fillColor="#00000000" android:strokeLineCap="round" />
+    <path android:pathData="M24,24 L32.8,15.9"
+        android:strokeColor="#FFFFFF" android:strokeWidth="3.6"
         android:fillColor="#00000000" android:strokeLineCap="round" />
     <!-- boss -->
-    <path android:pathData="M24,20.9 a3.1,3.1 0 1,1 -0.01,0"
-        android:fillColor="#EDE7DB" android:strokeColor="#00000000" />
-    <path android:pathData="M24,22 a2,2 0 1,1 -0.01,0"
-        android:fillColor="#B5765F" android:strokeColor="#00000000" />
+    <path android:pathData="M24,21.5 a2.5,2.5 0 1,1 -0.01,0"
+        android:fillColor="#FFFFFF" android:strokeColor="#00000000" />
     </group>
 </vector>
