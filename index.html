@@ -373,20 +373,6 @@
   .unit-top { margin-top: 0; margin-bottom: calc(1.6 * var(--mm)); }
 
   /* ---- Super App (cermin APK) -------------------------------------- */
-  .home-grabber {
-    position: absolute;
-    left: 50%;
-    bottom: calc(4.6 * var(--mm));
-    transform: translateX(-50%);
-    width: calc(15 * var(--mm));
-    height: calc(1.15 * var(--mm));
-    border-radius: 999px;
-    border: 0;
-    background: #c6cad4;
-    z-index: 2;
-    cursor: pointer;
-    padding: 0;
-  }
   .super-app {
     position: absolute;
     inset: 0;
@@ -527,7 +513,6 @@
       <div class="side-btn power" aria-hidden="true"></div>
       <div class="screen">
         <div class="punch-hole" aria-hidden="true"></div>
-        <button class="home-grabber" id="homeGrabber" type="button" aria-label="Geser ke atas untuk membuka Super App"></button>
         <div class="nav-line" aria-hidden="true"></div>
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
           <div class="sa-grid" id="saGrid"></div>
@@ -586,16 +571,12 @@
 (function () {
   /* Super App (cermin APK) — aplikasi bawaan launcher sebagai ikon */
   var sa = document.getElementById('superAppPage');
-  var grab = document.getElementById('homeGrabber');
   var saOpen = false;
   function setSA(open) {
     saOpen = open;
     sa.classList.toggle('open', open);
     sa.setAttribute('aria-hidden', String(!open));
-    grab.style.opacity = open ? '0' : '1';
-    grab.style.pointerEvents = open ? 'none' : 'auto';
   }
-  grab.addEventListener('click', function () { setSA(true); });
 
   /* Modul Jam (cermin APK) */
   var jam = document.getElementById('jamScreen');

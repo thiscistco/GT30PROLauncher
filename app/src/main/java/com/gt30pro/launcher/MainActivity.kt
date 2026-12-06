@@ -29,7 +29,7 @@ import kotlin.math.abs
 /**
  * GT30 Pro home screen + Super App.
  *
- * Homescreen is a solid #ebecf0 canvas. Swipe up (or tap the grabber) opens the
+ * Homescreen is a solid #ebecf0 canvas. Swipe up opens the
  * Super App — built-in launcher apps shown as app icons. The first built-in
  * app is Jam: a full-screen neumorphic analog clock with digital time + date.
  * Swipe down / Back closes the Jam screen, then the Super App.
@@ -206,8 +206,6 @@ class MainActivity : Activity() {
                 else -> false
             }
         }
-        // Ketuk pill grabber juga membuka Super App.
-        findViewById<View>(R.id.homeGrabber).setOnClickListener { openSuperApp() }
     }
 
     private fun openSuperApp() {

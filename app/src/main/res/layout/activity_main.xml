@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Homescreen: solid #ebecf0, no grid. Bottom grabber opens Super App. -->
+    <!-- Homescreen: solid #ebecf0, no grid. Swipe up opens Super App. -->
     <LinearLayout
         android:id="@+id/homeScreen"
         android:layout_width="match_parent"
@@ -18,15 +18,6 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <ImageView
-            android:id="@+id/homeGrabber"
-            android:layout_width="58dp"
-            android:layout_height="6dp"
-            android:layout_marginBottom="14dp"
-            android:src="@drawable/bg_home_grabber"
-            android:contentDescription="Geser ke atas untuk membuka Super App"
-            android:clickable="true"
-            android:focusable="true" />
     </LinearLayout>
 
     <!-- Super App: built-in launcher apps shown as app icons. -->
