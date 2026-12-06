@@ -33,27 +33,29 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingTop="75.9dp"
             android:paddingStart="31.5dp"
             android:paddingEnd="35.7dp"
-            android:paddingBottom="39.4dp"><!-- area ikon: x=0.5..6.5cm, y=2..14.5cm (diukur dari tepi layar); searchbar kiri x=0.5cm & switch kanan x=6.5cm, keduanya berpusat di y=1cm -->
+            android:paddingBottom="39.4dp"><!-- bar bawah y=1cm; area ikon: x=0.5..6.5cm, y=2..14.5cm -->
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="75.9dp" /><!-- topi area ikon: y=14.5cm -->
 
             <LinearLayout
                 android:id="@+id/superAppGrid"
                 android:layout_width="match_parent"
-                android:layout_height="787.5dp"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:orientation="horizontal"
-                android:gravity="bottom" />
+                android:gravity="bottom" /><!-- fleksibel: ikon menempel bawah (y=2cm); tidak akan mendorong bar keluar layar di perangkat mana pun -->
 
             <View
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="39.4dp" /><!-- jarak ikon (y=2) ke atas bar (6.25mm) -->
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 

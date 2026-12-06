@@ -381,9 +381,9 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    /* Area ikon: x 0.5..6.5 cm (kanan layar 6.5 cm), y 2..14.5 cm (dari tepi bawah layar).
-       Searchbar sisi kiri x=0.5 cm, switch sisi kanan x=6.5 cm, keduanya berpusat di y=1 cm. */
-    padding: calc(12.0438 * var(--mm)) calc(5.6739 * var(--mm)) calc(6.25 * var(--mm)) calc(5 * var(--mm));
+    /* Area ikon: x 0.5..6.5 cm, y 2..14.5 cm; searchbar sisi kiri x=0.5 cm,
+       switch sisi kanan x=6.5 cm, keduanya berpusat di y=1 cm. */
+    padding: 0 calc(5.6739 * var(--mm)) calc(6.25 * var(--mm)) calc(5 * var(--mm));
     background:
       linear-gradient(rgba(35, 40, 50, 0.12) 1px, transparent 1px),
       linear-gradient(90deg, rgba(35, 40, 50, 0.12) 1px, transparent 1px),
@@ -398,7 +398,7 @@
     visibility: hidden;
   }
   .super-app.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  .sa-bottom { margin-top: auto; display: flex; align-items: center; gap: calc(2.25 * var(--mm)); }
+  .sa-bottom { flex: none; display: flex; align-items: center; gap: calc(2.25 * var(--mm)); margin-top: calc(6.25 * var(--mm)); }
   .sa-search {
     flex: 1 1 auto; min-width: 0;
     height: calc(7.5 * var(--mm));
@@ -459,7 +459,7 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   .sa-search input::placeholder { color: #a3a8b2; }
-  .sa-grid { display: flex; flex-wrap: wrap; gap: calc(5.5556 * var(--mm)) calc(3 * var(--mm)); width: calc(60 * var(--mm)); height: calc(125 * var(--mm)); align-content: flex-end; align-self: flex-start; }
+  .sa-grid { flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; gap: calc(5.5556 * var(--mm)) calc(3 * var(--mm)); width: calc(60 * var(--mm)); align-content: flex-end; align-self: flex-start; border-top: calc(12.0438 * var(--mm)) solid transparent; }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
     /* 47.25 dp = 7.5 mm (0.75 cm) — glyph diperbesar lewat transform scale identik APK */
