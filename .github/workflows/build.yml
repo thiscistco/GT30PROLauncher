@@ -7,6 +7,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   assemble:
     runs-on: ubuntu-latest
@@ -33,12 +36,21 @@ jobs:
       - name: Build release APK
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
+      - name: Compute release info
+        id: rel
+        run: |
+          VN=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          VC=$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts)
+          echo "versionName=$VN" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$VC" >> "$GITHUB_OUTPUT"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: gt30pro-launcher-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 400
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
@@ -46,3 +58,21 @@ jobs:
           name: gt30pro-launcher-release
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+          retention-days: 400
+
+      # Release GitHub bersifat permanen (selama repo ada): APK selalu
+      # tersedia di https://github.com/thiscistco/GT30PROLauncher/releases/tag/latest
+      - name: Publish rolling "latest" prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest \
+            --prerelease \
+            --title "GT30 Pro Launcher — latest (v${{ steps.rel.outputs.versionName }}, versionCode ${{ steps.rel.outputs.versionCode }})" \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}).
+
+APK **release** ditandatangani debug key — untuk dipasang di perangkat sendiri, tidak untuk Play Store.
+APK debug untuk keperluan development." \
+            app/build/outputs/apk/release/*.apk \
+            app/build/outputs/apk/debug/*.apk
