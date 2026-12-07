@@ -25,7 +25,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.text.TextUtils
 import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -287,7 +286,7 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
             // ruang bayangan ikon: jangan taruh tile menempel di tepi bawah pager
-            setPadding(0, 0, 0, mm(1.6f))
+            setPadding(mm(0.6f), 0, mm(0.6f), mm(1.6f))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -404,7 +403,7 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.parseColor("#EBECF0"))
                 clipChildren = false
                 clipToPadding = false
-                setPadding(0, 0, 0, mm(1.6f))
+                setPadding(mm(0.6f), 0, mm(0.6f), mm(1.6f))
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -437,7 +436,7 @@ class MainActivity : Activity() {
         layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     }
 
-    /** Sel App Drawer: tile raised (ikon asli aplikasi) + label nama aplikasi. */
+    /** Sel App Drawer: tile raised (ikon asli aplikasi), tanpa label teks. */
     private fun createDrawerIconCell(app: DrawerApp): View {
         val cell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -454,18 +453,6 @@ class MainActivity : Activity() {
         cell.addView(SoftTileView(this).apply {
             glyphScale = 0.75f
             setGlyphDrawable(app.icon)
-        })
-        cell.addView(TextView(this).apply {
-            text = app.label
-            textSize = 11f
-            setTextColor(Color.parseColor("#2B2F36"))
-            gravity = Gravity.CENTER
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = mm(0.8f) }
         })
         filterCells.add(cell)
         return cell
