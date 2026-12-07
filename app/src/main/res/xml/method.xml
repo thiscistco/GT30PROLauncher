@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- android.view.im: diparse InputMethodInfo — root WAJIB <input-method>.
+     supportsSwitchingToNextInputMethod (dibaca dari SINI, bukan manifest)
+     menampilkan tombol "keyboard berikutnya" di bilah navigasi. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
-    android:settingsActivity="com.gt30pro.launcher.MainActivity" />
+    android:settingsActivity="com.gt30pro.launcher.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true" />

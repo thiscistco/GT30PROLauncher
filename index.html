@@ -620,6 +620,27 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .gtk-tabs { display: flex; gap: calc(2 * var(--mm)); margin: calc(1 * var(--mm)) 0 calc(1.4 * var(--mm)); border-bottom: 1px solid #d8d9e0; flex: none; }
+  .gtk-tab { border: 0; background: transparent; font: 700 calc(2.15 * var(--mm))/1.2 system-ui, sans-serif; color: #7b7f88; padding: calc(1 * var(--mm)) calc(2.4 * var(--mm)) calc(1 * var(--mm)); border-bottom: calc(.45 * var(--mm)) solid transparent; cursor: pointer; }
+  .gtk-tab.on { color: #2b2f36; border-bottom-color: #b5765f; }
+  .gtk-kbd { background: #e2e3e9; border-radius: calc(3 * var(--mm)); padding: calc(1.6 * var(--mm)) calc(1.2 * var(--mm)) calc(1.6 * var(--mm)); margin-top: calc(1.6 * var(--mm)); }
+  .gtk-kbd textarea { width: 100%; box-sizing: border-box; height: calc(11.5 * var(--mm)); border: 1px solid #d8d9e0; border-radius: calc(2.4 * var(--mm)); background: #ffffff; padding: calc(1.4 * var(--mm)) calc(1.8 * var(--mm)); font: 14px system-ui, sans-serif; color: #2b2f36; resize: none; outline: none; margin-bottom: calc(1.2 * var(--mm)); }
+  .gtk-kbd textarea:focus { border-color: #b5765f; }
+  .gtk-suggest { display: flex; height: calc(6.6 * var(--mm)); align-items: center; border-bottom: 1px solid #d0d1d9; margin-bottom: calc(1.2 * var(--mm)); }
+  .gtk-sug { flex: 1; height: 100%; border: 0; background: transparent; font: 600 calc(2.35 * var(--mm))/1 system-ui, sans-serif; color: #2b2f36; border-right: 1px solid #d0d1d9; cursor: pointer; overflow: hidden; }
+  .gtk-sug:last-child { border-right: 0; }
+  .gtk-sug:active { background: #d8d9e0; }
+  .gtk-keys { display: flex; flex-direction: column; gap: calc(1.2 * var(--mm)); height: calc(30 * var(--mm)); }
+  .gtk-row { flex: 1; display: flex; gap: calc(1.2 * var(--mm)); }
+  .gtk-key { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #ffffff; border: 1px solid #d8d9e0; border-radius: calc(2 * var(--mm)); cursor: pointer; line-height: 1; user-select: none; -webkit-user-select: none; touch-action: manipulation; padding: 0; }
+  .gtk-key:active { background: #eceef4; }
+  .gtk-key .k { font: 700 calc(3.4 * var(--mm))/1.1 system-ui, sans-serif; color: #2b2f36; }
+  .gtk-key .s { font: 600 calc(1.5 * var(--mm))/1.1 system-ui, sans-serif; color: #7b7f88; margin-top: calc(.6 * var(--mm)); }
+  .gtk-key-func { background: #e3e4ea; }
+  .gtk-key-accent { background: #b5765f; border-color: #b5765f; }
+  .gtk-key-accent .k, .gtk-key-accent .s { color: #ffffff; }
+  .gtk-key-wide { flex: 2; }
+  .gtk-kb-clear { border: 0; background: transparent; color: #c0504d; font: 700 calc(2 * var(--mm))/1.2 system-ui, sans-serif; margin-top: calc(1 * var(--mm)); cursor: pointer; padding: calc(.8 * var(--mm)) calc(1.2 * var(--mm)); }
   .pop-dim { position: absolute; inset: 0; z-index: 6; background: rgba(20,22,30,.28); display: none; }
   .pop-dim.open { display: block; }
   .app-popup {
@@ -751,7 +772,7 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.113 (115)</p>
+          <p class="settings-value" id="settingsVersion">1.114 (116)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -838,6 +859,11 @@
           <button class="jam-back" id="gtkBack" type="button" aria-label="Kembali ke Super App">
             <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
           </button>
+          <div class="gtk-tabs" role="tablist" aria-label="GTKeyboard">
+            <button class="gtk-tab on" id="gtkTabManage" type="button" role="tab">Kelola</button>
+            <button class="gtk-tab" id="gtkTabTry" type="button" role="tab">Coba keyboard</button>
+          </div>
+          <div id="gtkPaneManage">
           <div style="display:flex;align-items:center;gap:16px;margin:16px 0 16px">
             <span id="gtkBigIcon" aria-hidden="true"></span>
             <div>
@@ -853,6 +879,44 @@
           <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">Bar saran 3 kandidat; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Kapital otomatis</p><p class="perm-desc">Huruf besar di awal kalimat.</p></div><button class="mini-toggle on" id="gtkAutoCapsToggle" type="button" role="switch" aria-checked="true" aria-label="Kapital otomatis"><span class="mini-knob"></span></button></div>
           <p class="perm-desc" style="margin-top:14px">Kamus: wordfreq (id), CC BY-SA · tahan tuts = angka · jeda ketuk 650 ms menutup multi-tap</p>
+          </div>
+          <div id="gtkPaneTry" hidden>
+            <div class="gtk-kbd" style="margin-top:2px">
+              <textarea id="gtkKbField" rows="2" placeholder="Ketik di sini…" aria-label="Coba ketik"></textarea>
+              <div class="gtk-suggest" aria-label="Saran kata">
+                <button type="button" class="gtk-sug" data-i="0"></button>
+                <button type="button" class="gtk-sug" data-i="1"></button>
+                <button type="button" class="gtk-sug" data-i="2"></button>
+              </div>
+              <div class="gtk-keys">
+                <div class="gtk-row">
+                  <button type="button" class="gtk-key" data-k="1"><span class="k">1</span><span class="s">.,?!</span></button>
+                  <button type="button" class="gtk-key" data-k="2"><span class="k">2</span><span class="s">abc</span></button>
+                  <button type="button" class="gtk-key" data-k="3"><span class="k">3</span><span class="s">def</span></button>
+                  <button type="button" class="gtk-key gtk-key-func" data-k="backspace" aria-label="Hapus"><span class="k" style="font-size:calc(3.6*var(--mm))">⌫</span></button>
+                </div>
+                <div class="gtk-row">
+                  <button type="button" class="gtk-key" data-k="4"><span class="k">4</span><span class="s">ghi</span></button>
+                  <button type="button" class="gtk-key" data-k="5"><span class="k">5</span><span class="s">jkl</span></button>
+                  <button type="button" class="gtk-key" data-k="6"><span class="k">6</span><span class="s">mno</span></button>
+                  <button type="button" class="gtk-key gtk-key-func" data-k="enter" aria-label="Enter"><span class="k">⏎</span></button>
+                </div>
+                <div class="gtk-row">
+                  <button type="button" class="gtk-key" data-k="7"><span class="k">7</span><span class="s">pqrs</span></button>
+                  <button type="button" class="gtk-key" data-k="8"><span class="k">8</span><span class="s">tuv</span></button>
+                  <button type="button" class="gtk-key" data-k="9"><span class="k">9</span><span class="s">wxyz</span></button>
+                  <button type="button" class="gtk-key gtk-key-accent" data-k="mic" aria-label="Voice typing"><span class="k" style="font-size:calc(3.8*var(--mm))">🎤</span></button>
+                </div>
+                <div class="gtk-row">
+                  <button type="button" class="gtk-key gtk-key-func" data-k="shift" id="gtkKbShift" aria-label="Kapital"><span class="k" id="gtkKbShiftLabel">⇧</span></button>
+                  <button type="button" class="gtk-key gtk-key-wide" data-k="0"><span class="k">0</span><span class="s">spasi</span></button>
+                  <button type="button" class="gtk-key" data-k="dot"><span class="k">.</span></button>
+                </div>
+              </div>
+              <button type="button" class="gtk-kb-clear" id="gtkKbClear">Bersihkan</button>
+              <p class="perm-desc" style="margin-top:4px">Kamus mini demo (±150 kata paling sering). Multi-tap aktif; bar saran &amp; spasi = komit saran teratas. Kamus penuh ±31 ribu kata tersedia di APK.</p>
+            </div>
+          </div>
         </section>
       </div>
     </div>
@@ -894,7 +958,7 @@
     if (open) requestAnimationFrame(jamLoop);
   }
   document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
-  /* Modul GTKeyboard (cermin APK v1.113) */
+  /* Modul GTKeyboard (cermin APK v1.114) */
   var gtk = document.getElementById('gtkScreen');
   var gtkOpen = false;
   function setGtk(open) {
@@ -902,7 +966,105 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
+  /* Tab Kelola | Coba keyboard */
+  var gtkTabManage = document.getElementById('gtkTabManage');
+  var gtkTabTry = document.getElementById('gtkTabTry');
+  var gtkPaneManage = document.getElementById('gtkPaneManage');
+  var gtkPaneTry = document.getElementById('gtkPaneTry');
+  function gtkSwitchTab(which) {
+    gtkTabManage.classList.toggle('on', which === 'manage');
+    gtkTabTry.classList.toggle('on', which === 'try');
+    gtkPaneManage.hidden = which !== 'manage';
+    gtkPaneTry.hidden = which !== 'try';
+    if (which === 'try') { var f = document.getElementById('gtkKbField'); if (f) f.focus(); }
+  }
+  gtkTabManage.addEventListener('click', function () { gtkSwitchTab('manage'); });
+  gtkTabTry.addEventListener('click', function () { gtkSwitchTab('try'); });
   document.getElementById('gtkBack').addEventListener('click', function () { setGtk(false); });
+  /* GTKeyboard interaktif di preview: multi-tap + kamus mini demo */
+  (function () {
+    var field = document.getElementById('gtkKbField');
+    if (!field) return;
+    var SIG = {a:'2',b:'2',c:'2',d:'3',e:'3',f:'3',g:'4',h:'4',i:'4',j:'5',k:'5',l:'5',m:'6',n:'6',o:'6',p:'7',q:'7',r:'7',s:'7',t:'8',u:'8',v:'8',w:'9',x:'9',y:'9',z:'9'};
+    function signature(w) { var o = ''; w = String(w).toLowerCase(); for (var i = 0; i < w.length; i++) o += SIG[w[i]] || w[i]; return o; }
+    var WORDS = ['yang','di','dan','dengan','saya','tidak','untuk','pada','adalah','ini','dari','dalam','akan','ke','juga','bisa','ada','mereka','dia','ia','kami','kita','kamu','anda','saya','terima','kasih','selamat','pagi','siang','sore','malam','nama','rumah','kerja','hari','waktu','jam','menit','minggu','bulan','tahun','baik','baru','banyak','sedikit','sama','benar','salah','senang','sedih','marah','tolong','bantu','cari','buka','tutup','kirim','terima','semoga','amin','indonesia','jakarta','surabaya','bandung','semarang','yogyakarta','medan','halo','apa','bagaimana','kapan','dimana','kenapa','mau','sudah','belum','lebih','sangat','sekali','saja','seperti','karena','tetapi','atau','jika','kalau','bukan','iya','mobil','motor','pesan','chat','makan','minum','jalan','sekolah','kantor','sehat','lama','mudah','sulit','besar','kecil','banyak','murah','mahal','cepat','lambat','turun','naik','masuk','keluar','ambil','taruh','tanya','jawab','baca','tulis','dengar','lihat','mulai','selesai','tunggu','bentar','lagi','besok','kemarin','sekarang','ini','itu','sini','situ','mana','siapa','berapa','makanan','minuman','air','nasi','ayam','ikan','sayur','buah','telur','roti','susu','teh','kopi','gula','garam','teman','keluarga','orang','anak','ayah','ibu','kakak','adik','kakek','nenek'];
+    var CYCLES = {'1':'.,?!:;1','2':'abc2','3':'def3','4':'ghi4','5':'jkl5','6':'mno6','7':'pqrs7','8':'tuv8','9':'wxyz9'};
+    var sugBtns = Array.prototype.slice.call(document.querySelectorAll('.gtk-sug'));
+    var shiftLabel = document.getElementById('gtkKbShiftLabel');
+    var committed = '', digits = '', literal = '', pendingKey = '', pendingIdx = 0, pendingActive = false, lastTap = 0, caps = 2;
+    var TAP_TIMEOUT = 650;
+    function suggestions() {
+      if (!digits) return [];
+      var sig = digits, out = [];
+      for (var i = 0; i < WORDS.length && out.length < 3; i++) {
+        if (signature(WORDS[i]) === sig && out.indexOf(WORDS[i]) === -1) out.push(WORDS[i]);
+      }
+      return out;
+    }
+    function capitalize(w) { return caps > 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
+    function render() {
+      var s = suggestions();
+      var preview = literal ? literal : (s[0] ? capitalize(s[0]) : digits);
+      field.value = committed + preview;
+      for (var i = 0; i < 3; i++) sugBtns[i].textContent = s[i] ? capitalize(s[i]) : '';
+      shiftLabel.textContent = caps === 2 ? '⇪' : '⇧';
+      shiftLabel.style.color = caps > 0 ? '#b5765f' : '#2b2f36';
+    }
+    function clearWord() { digits = ''; literal = ''; pendingActive = false; }
+    function commitSuggestion(word) {
+      committed += capitalize(word) + ' ';
+      if (caps === 1) caps = 0;
+      clearWord(); render();
+    }
+    function handleDigit(key) {
+      var now = Date.now();
+      if (pendingActive && pendingKey === key && now - lastTap <= TAP_TIMEOUT) {
+        var cycle = CYCLES[key];
+        pendingIdx = (pendingIdx + 1) % cycle.length;
+        literal = literal.slice(0, -1) + (caps > 0 ? cycle[pendingIdx].toUpperCase() : cycle[pendingIdx]);
+      } else {
+        pendingKey = key; pendingIdx = 0; pendingActive = true;
+        digits += key;
+        literal += caps > 0 ? CYCLES[key][0].toUpperCase() : CYCLES[key][0];
+        if (caps === 1) caps = 0;
+      }
+      lastTap = now;
+      clearTimeout(window.__gtkTapTimer);
+      window.__gtkTapTimer = setTimeout(function () { pendingActive = false; }, TAP_TIMEOUT);
+      render();
+    }
+    function onKey(k) {
+      if (CYCLES[k]) return handleDigit(k);
+      var s = suggestions();
+      if (k === 'shift') { caps = (caps + 1) % 3; render(); return; }
+      if (k === 'backspace') {
+        if (literal) { literal = literal.slice(0, -1); digits = digits.slice(0, -1); pendingActive = false; }
+        else if (committed) committed = committed.slice(0, -1);
+        render(); return;
+      }
+      if (k === 'enter') { committed += '\n'; clearWord(); render(); return; }
+      if (k === 'mic') { flashToast('Voice typing hanya di perangkat — buka APK GTKeyboard'); return; }
+      if (k === 'dot') {
+        if (s.length) { committed += capitalize(s[0]) + '. '; caps = 1; clearWord(); }
+        else { literal += '.'; pendingActive = false; }
+        render(); return;
+      }
+      if (k === '0') { /* spasi */
+        if (s.length) { commitSuggestion(s[0]); return; }
+        if (literal) { committed += literal + ' '; if (/\.$/.test(literal)) caps = 1; else if (caps === 1) caps = 0; clearWord(); render(); return; }
+        committed += ' '; render(); return;
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.gtk-key'), function (btn) {
+      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); onKey(btn.getAttribute('data-k')); });
+      btn.addEventListener('click', function (e) { e.preventDefault(); });
+    });
+    sugBtns.forEach(function (btn) {
+      btn.addEventListener('pointerdown', function (e) { e.preventDefault(); if (btn.textContent) commitSuggestion(btn.textContent); });
+    });
+    document.getElementById('gtkKbClear').addEventListener('click', function () { committed = ''; clearWord(); render(); field.focus(); });
+    render();
+  })();
   var gtkDefault = document.getElementById('gtkDefaultAction');
   gtkDefault.addEventListener('click', function () {
     var st = document.getElementById('gtkInfoStatus');

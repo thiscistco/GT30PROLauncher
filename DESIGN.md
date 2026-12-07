@@ -234,3 +234,19 @@ memasang versi baru harus **uninstall versi lama dulu**.
   Aktifkan/Jadikan default, toggle Voice typing/Saran kata/Kapital otomatis.
   Catatan jujur: preview adalah mock statis — "Jadikan default" hanya mengubah status
   visual, bukan memilih keyboard sungguhan.
+
+## GTKeyboard v1.114 (tab Coba keyboard di preview + perbaikan IME)
+
+- Preview: layar GTKeyboard kini bertab — **Kelola** (status/pengaturan seperti v1.113)
+  dan **Coba keyboard**: keyboard T9 interaktif di dalam mock (multi-tap 650 ms, kapital,
+  spasi/titik, bar saran 3 kandidat, kamus mini demo ±150 kata tersering). Kamus mini =
+  demonstrasi; kamus penuh ±31 ribu kata hanya di APK. 🎤 di preview = toast saja.
+- APK: `supportsSwitchingToNextInputMethod="true"` DIPINDAH ke `res/xml/method.xml` —
+  AOSP membaca atribut itu dari meta-data `<input-method>`, BUKAN dari manifest;
+  tombol "pilih keyboard berikutnya" di bilah navigasi kini berfungsi.
+  (Atribut manifest dibiarkan — sah di schema, tidak dipakai parser.)
+- Catatan diagnosis (belum dikonfirmasi di perangkat): deklarasi IME sudah mengikuti
+  aturan parse AOSP (root <input-method>, meta-data android.view.im, permission
+  BIND_INPUT_METHOD, android:exported, label+icon). Bila GTKeyboard tidak muncul di
+  "On-screen keyboard / Kelola keyboard", kemungkinan: package belum rescan (reinstall),
+  pembatalan pada dialog peringatan keyboard, atau jalur setelan OEM (XOS) yang berbeda.
