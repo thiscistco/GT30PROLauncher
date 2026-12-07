@@ -18,6 +18,9 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
   inset box-shadow pada pratinjau — samakan nilainya.
 - Grid/ruler hanya untuk pratinjau (tidak ada di APK).
 - ON switch = OFF hanya knob geser (gaya identik); tidak ada fungsi bisnis.
+- Glyph orange di knob = 25% diameter knob. Glyph mode di sisi kosong track:
+  OFF (knob kiri) = ikon app drawer (grid 3×3) di kanan;
+  ON (knob kanan) = bintang super app di kiri. Keduanya #8B94B4.
 
 ## Instalasi di perangkat uji
 Setiap build CI memakai debug keystore baru → beda signature. Untuk

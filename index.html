@@ -418,6 +418,14 @@
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
   .sa-toggle:focus { outline: none; }
   button:focus-visible { outline: calc(.5 * var(--mm)) solid rgba(43,47,54,.6); outline-offset: calc(.6 * var(--mm)); }
+  /* Glyph mode di sisi track yang kosong (berlawanan knob):
+     knob kiri (OFF) -> ikon app drawer di kanan; knob kanan (ON) -> bintang super app di kiri */
+  .tk { position: absolute; top: 50%; width: calc(2.7 * var(--mm)); height: calc(2.7 * var(--mm)); transform: translateY(-50%); display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .18s ease; }
+  .tk svg { width: 100%; height: 100%; }
+  .tk-app { left: calc(7.76 * var(--mm)); }   /* pusat x = 9,11 mm (posisi knob kanan) */
+  .tk-star { left: calc(2.4 * var(--mm)); }   /* pusat x = 3,75 mm (posisi knob kiri) */
+  .sa-toggle[aria-checked="false"] .tk-app { opacity: 1; }
+  .sa-toggle[aria-checked="true"] .tk-star { opacity: 1; }
   .sa-toggle {
     flex: none; position: relative; cursor: pointer;
     width: calc(12.86 * var(--mm)); height: calc(7.5 * var(--mm));
@@ -443,8 +451,8 @@
       calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
     transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
   }
-  .sa-toggle .knob::after { /* glyph lingkaran orange, 50% diameter knob */
-    content: ""; position: absolute; top: 25%; left: 25%; width: 50%; height: 50%;
+  .sa-toggle .knob::after { /* glyph lingkaran orange, 25% diameter knob */
+    content: ""; position: absolute; top: 37.5%; left: 37.5%; width: 25%; height: 25%;
     border-radius: 50%; background: #f97316;
   }
   .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.36 * var(--mm))); }
@@ -577,7 +585,7 @@
               <input id="saSearch" type="text" placeholder="Cari aplikasi" autocomplete="off" aria-label="Cari aplikasi">
               <button class="sa-inbtn" id="saSearchBtn" type="button" aria-label="Cari aplikasi"><svg viewBox="0 0 24 24" fill="none" stroke="#c4cbd9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg></button>
             </div>
-            <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="knob"></span></button>
+            <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="tk tk-app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><circle cx="5.5" cy="5.5" r="1.75"/><circle cx="12" cy="5.5" r="1.75"/><circle cx="18.5" cy="5.5" r="1.75"/><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/><circle cx="5.5" cy="18.5" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/><circle cx="18.5" cy="18.5" r="1.75"/></svg></span><span class="tk tk-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><path d="M12 2 L14.47 8.60 L21.51 8.91 L15.99 13.30 L17.88 20.09 L12 16.2 L6.12 20.09 L8.01 13.30 L2.49 8.91 L9.53 8.60 Z"/></svg></span><span class="knob"></span></button>
           </div>
         </section>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">

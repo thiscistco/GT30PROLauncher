@@ -69,11 +69,16 @@ class ToggleView @JvmOverloads constructor(
         maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
-    // glyph lingkaran orange di tengah knob (50% diameter knob)
+    // glyph lingkaran orange di tengah knob (25% diameter knob)
     private val pKnobGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#F97316")
     }
+    // glyph mode di sisi kosong track (app drawer saat OFF, bintang super app saat ON)
+    private val pGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#8B94B4")
+    }
     private val clip = Path()
+    private val star = Path()
 
     init {
         setLayerType(LAYER_TYPE_SOFTWARE, null)
@@ -137,8 +142,40 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawCircle(cx + mm(0.35f), knobY + mm(0.35f), knobR, pKnobDown)
         canvas.drawCircle(cx - mm(0.2f), knobY - mm(0.2f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
-        // glyph lingkaran orange (50% dari diameter knob), selalu di tengah knob
-        canvas.drawCircle(cx, knobY, knobR * 0.5f, pKnobGlyph)
+        // glyph mode di sisi track yang kosong (berlawanan arah knob):
+        // OFF (knob kiri) -> ikon app drawer di kanan; ON (knob kanan) -> bintang super app di kiri
+        if (isOn) {
+            drawStarGlyph(canvas, cx0, knobY)
+        } else {
+            drawAppDrawerGlyph(canvas, cx0 + travel, knobY)
+        }
+        // glyph lingkaran orange (25% dari diameter knob), selalu di tengah knob
+        canvas.drawCircle(cx, knobY, knobR * 0.25f, pKnobGlyph)
+    }
+
+    // Ikon app drawer: grid titik 3×3
+    private fun drawAppDrawerGlyph(canvas: Canvas, cx: Float, cy: Float) {
+        val gap = mm(0.85f)
+        val dot = mm(0.32f)
+        for (row in -1..1) for (col in -1..1) {
+            canvas.drawCircle(cx + col * gap, cy + row * gap, dot, pGlyph)
+        }
+    }
+
+    // Ikon super app: bintang 5 sudut
+    private fun drawStarGlyph(canvas: Canvas, cx: Float, cy: Float) {
+        val outer = mm(1.25f)
+        val inner = mm(0.52f)
+        star.reset()
+        for (i in 0 until 10) {
+            val radius = if (i % 2 == 0) outer else inner
+            val angle = Math.toRadians((-90 + i * 36).toDouble())
+            val x = cx + (radius * Math.cos(angle)).toFloat()
+            val y = cy + (radius * Math.sin(angle)).toFloat()
+            if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
+        }
+        star.close()
+        canvas.drawPath(star, pGlyph)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = when (event.action) {
