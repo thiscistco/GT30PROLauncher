@@ -1053,21 +1053,41 @@
                             android:textColor="@color/sa_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
-                    <TextView
-                        android:id="@+id/t9KeyboardAction"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="2dp"
-                        android:paddingTop="8dp"
-                        android:paddingBottom="8dp"
-                        android:text="Aktifkan"
-                        android:textColor="#FFB5765F"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                        android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/t9KeyboardDefault"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="2dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
+                            android:text="Jadikan default"
+                            android:textColor="#FFB5765F"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                        <TextView
+                            android:id="@+id/t9KeyboardAction"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="2dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
+                            android:text="Aktifkan"
+                            android:textColor="#FFB5765F"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <View

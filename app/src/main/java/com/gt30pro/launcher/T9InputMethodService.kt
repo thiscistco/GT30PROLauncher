@@ -43,6 +43,11 @@ class T9InputMethodService : InputMethodService() {
             '8' to "tuv8", '9' to "wxyz9",
         )
 
+        const val T9_PREFS = "t9_prefs"
+        const val KEY_VOICE_BUTTON = "voice_button"
+        const val KEY_SUGGESTIONS = "suggestions"
+        const val KEY_AUTO_CAPS = "auto_caps"
+
         private const val KEY_SHIFT = "SHIFT"
         private const val KEY_BACKSPACE = "BACKSPACE"
         private const val KEY_ENTER = "ENTER"
@@ -92,6 +97,18 @@ class T9InputMethodService : InputMethodService() {
     private val handler = Handler(Looper.getMainLooper())
     private val pendingTimeout = Runnable { pendingActive = false }
 
+    private fun keyboardPrefs() = applicationContext.getSharedPreferences(T9_PREFS, android.content.Context.MODE_PRIVATE)
+    private fun suggestionsEnabled(): Boolean = keyboardPrefs().getBoolean(KEY_SUGGESTIONS, true)
+    private fun voiceButtonEnabled(): Boolean = keyboardPrefs().getBoolean(KEY_VOICE_BUTTON, true)
+    private fun autoCapsEnabled(): Boolean = keyboardPrefs().getBoolean(KEY_AUTO_CAPS, true)
+
+    private fun applyVoiceButtonVisibility() {
+        try {
+            micKey.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         T9Dictionary.ensureLoaded(applicationContext ?: this)
@@ -118,6 +135,7 @@ class T9InputMethodService : InputMethodService() {
             }
         }
         padView.setOnTouchListener { _, event -> handlePadTouch(event) }
+        applyVoiceButtonVisibility()
         return root
     }
 
@@ -125,11 +143,16 @@ class T9InputMethodService : InputMethodService() {
         super.onStartInputView(editorInfo, restarting)
         cancelPending()
         digits.clear(); literal.clear()
+        applyVoiceButtonVisibility()
         refreshSuggestions()
-        capsState = try {
-            val before = currentInputConnection?.getTextBeforeCursor(2, 0)?.toString()
-            if (before == null || before.isEmpty() || before.endsWith(". ") || before.endsWith("! ") || before.endsWith("? ")) 1 else 0
-        } catch (_: Exception) { 0 }
+        capsState = if (autoCapsEnabled()) {
+            try {
+                val before = currentInputConnection?.getTextBeforeCursor(2, 0)?.toString()
+                if (before == null || before.isEmpty() || before.endsWith(". ") || before.endsWith("! ") || before.endsWith("? ")) 1 else 0
+            } catch (_: Exception) { 0 }
+        } else {
+            0
+        }
         updateShiftLabel()
     }
 
@@ -265,7 +288,7 @@ class T9InputMethodService : InputMethodService() {
         if (capsState > 0) word.replaceFirstChar { it.uppercaseChar() } else word
 
     private fun refreshSuggestions() {
-        val candidates = if (digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
+        val candidates = if (suggestionsEnabled() && digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
         for (i in 0 until 3) {
             suggestViews[i].text = candidates.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
         }
@@ -280,7 +303,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun capsAfter(text: String) {
         val t = text.trimEnd()
-        capsState = if (t.endsWith('.') || t.endsWith('!') || t.endsWith('?')) 1 else 0
+        capsState = if (autoCapsEnabled() && (t.endsWith('.') || t.endsWith('!') || t.endsWith('?'))) 1 else 0
         updateShiftLabel()
     }
 
@@ -296,7 +319,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun onSpace() {
         cancelPending()
-        val candidates = if (digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
+        val candidates = if (suggestionsEnabled() && digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
         when {
             candidates.isNotEmpty() -> commitWord(candidates.first(), trailingSpace = true)
             literal.isNotEmpty() -> {
@@ -312,7 +335,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun onDot() {
         cancelPending()
-        val candidates = if (digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
+        val candidates = if (suggestionsEnabled() && digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
         if (candidates.isNotEmpty()) {
             val word = wordForDisplay(candidates.first())
             currentInputConnection?.commitText("$word. ", 1)
@@ -359,7 +382,7 @@ class T9InputMethodService : InputMethodService() {
         }
         digits.clear(); literal.clear()
         digits.append(seq)
-        val candidates = T9Dictionary.suggestions(seq, 3)
+        val candidates = if (suggestionsEnabled()) T9Dictionary.suggestions(seq, 3) else emptyList()
         for (i in 0 until 3) {
             suggestViews[i].text = candidates.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
         }

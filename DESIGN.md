@@ -203,3 +203,20 @@ memasang versi baru harus **uninstall versi lama dulu**.
 - Di luar jangkauan v1.111 (jujur): tidak ada koreksi otomatis/typo recovery yang cerdas,
   tidak ada saklar bahasa Inggris, tidak ada gesture geometri seperti SlideIT asli, belum
   ada pengujian di perangkat nyata. Pengguna keyboard lama mungkin perlu adaptasi.
+
+## Aplikasi Keyboard T9 v1.112 (ikon + set default perangkat)
+
+- Ikon aplikasi: `T9KeyboardActivity` (MAIN/LAUNCHER, `@drawable/ic_t9` — squircle gelap
+  #14171C + grid titik 10-key; titik kanan-bawah copper #B5765F = voice). Muncul sebagai
+  "Keyboard T9" di drawer/grid; membuka layar: info keyboard, status (belum/terpasang/aktif),
+  tombol **Aktifkan keyboard** (Settings.ACTION_INPUT_METHOD_SETTINGS) dan
+  **Jadikan default** (`InputMethodManager.showInputMethodPicker()` — API publik,
+  tanpa izin apa pun; membuka pemilih IME sistem; pengguna tetap yang memilih).
+- Pengaturan keyboard di dalam layar: toggle Voice typing, Saran kata (bar 3 kandidat),
+  Kapital otomatis — disimpan di SharedPreferences `t9_prefs` dan **dibaca langsung oleh
+  T9InputMethodService** (voice_button → mic disembunyikan; suggestions → prediksi nonaktif;
+  auto_caps → tanpa kapital otomatis awal kalimat/akhir kalimat).
+- Pengaturan launcher → Keyboard T9 kini dua aksi: **Jadikan default** (pemilih IME)
+  dan **Aktifkan** (setelan enable) — sesuai permintaan: fitur set-default di Pengaturan.
+- Jujur: tidak ada aplikasi pihak ketiga/system yang bisa MEMAKSA keyboard default;
+  pemilihan akhir selalu oleh pengguna di pemilih sistem atau setelan keyboard.

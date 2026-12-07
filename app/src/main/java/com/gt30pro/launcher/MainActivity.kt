@@ -1867,6 +1867,17 @@ class MainActivity : Activity() {
         uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
     }
 
+    private fun openT9KeyboardDefault() {
+        try {
+            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.showInputMethodPicker()
+        } catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } catch (_: Exception) {}
+            Toast.makeText(this, "Pilih 'GT30 Pro — Keyboard T9' di daftar keyboard", Toast.LENGTH_LONG).show()
+        }
+        uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
+    }
+
     private fun refreshVoiceMatchSection() {
         refreshT9KeyboardSection()
         val enrolled = VoiceMatch.isEnrolled(this)
@@ -2096,6 +2107,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
         // Keyboard T9
         findViewById<TextView>(R.id.t9KeyboardAction).setOnClickListener { openT9KeyboardSettings() }
+        findViewById<TextView>(R.id.t9KeyboardDefault).setOnClickListener { openT9KeyboardDefault() }
         refreshVoiceMatchSection()
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {

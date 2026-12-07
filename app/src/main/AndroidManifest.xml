@@ -40,6 +40,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Ikon aplikasi Keyboard T9: info + setelan keyboard + jadikan default perangkat -->
+        <activity
+            android:name=".T9KeyboardActivity"
+            android:exported="true"
+            android:icon="@drawable/ic_t9"
+            android:label="Keyboard T9"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <receiver
             android:name=".AdminReceiver"
             android:permission="android.permission.BIND_DEVICE_ADMIN"

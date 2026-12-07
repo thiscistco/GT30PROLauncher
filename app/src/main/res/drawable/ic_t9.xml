@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon Keyboard T9: squircle gelap + grid titik 10-key; titik kanan-bawah: aksen copper (voice) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M22,8 H86 A14,14 0 0 1 100,22 V86 A14,14 0 0 1 86,100 H22 A14,14 0 0 1 8,86 V22 A14,14 0 0 1 22,8 Z" android:fillColor="#FF14171C" />
+    <path android:pathData="M 32 26 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 54 26 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 76 26 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 32 44 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 54 44 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 76 44 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 32 62 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 54 62 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 76 62 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 32 82 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 54 82 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFF3E8DC" />
+    <path android:pathData="M 76 82 m -6.2 0 a 6.2 6.2 0 1 0 12.4 0 a 6.2 6.2 0 1 0 -12.4 0 z" android:fillColor="#FFB5765F" />
+</vector>
