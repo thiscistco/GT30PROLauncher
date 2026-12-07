@@ -493,7 +493,47 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   .sa-search input::placeholder { color: #a3a8b2; }
-  .sa-grid { flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; gap: calc(5.5556 * var(--mm)) calc(3 * var(--mm)); width: calc(60 * var(--mm)); align-content: flex-end; align-self: flex-start; border-top: calc(12.0438 * var(--mm)) solid transparent; }
+  /* Area ikon multi-halaman (cermin APK HorizontalPagerView, loop sirkular):
+     halaman 0 = Super App (ikon bawaan), halaman 1..N = App Drawer 5x5 */
+  .sa-pager {
+    flex: 1 1 auto; min-height: 0; align-self: stretch; position: relative;
+    overflow: hidden; touch-action: pan-y;
+    border-top: calc(12.0438 * var(--mm)) solid transparent; box-sizing: border-box;
+  }
+  .sa-track { display: flex; height: 100%; will-change: transform; }
+  .sa-page { flex: 0 0 100%; height: 100%; }
+  .sa-page-super {
+    display: flex; flex-wrap: wrap; gap: calc(5.5556 * var(--mm)) calc(3 * var(--mm));
+    align-content: flex-end; align-self: flex-start; width: calc(60 * var(--mm));
+    box-sizing: border-box;
+  }
+  .sa-page-drawer {
+    display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr;
+    align-items: center; padding: calc(1 * var(--mm)) 0 0; box-sizing: border-box;
+  }
+  .d-app { display: flex; flex-direction: column; align-items: center; gap: calc(1 * var(--mm)); border: 0; background: none; cursor: pointer; padding: 0; min-width: 0; }
+  .d-app .d-tile {
+    width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
+    border-radius: calc(2 * var(--mm)); background: #ebecf0; display: grid; place-items: center;
+    box-shadow:
+      calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.5),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
+  }
+  .d-app .d-glyph {
+    width: 75%; height: 75%; border-radius: calc(1.5 * var(--mm));
+    display: grid; place-items: center; color: #fff;
+    font: 600 calc(2.7 * var(--mm))/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .d-app .d-label {
+    font-size: calc(1.9 * var(--mm)); color: #2b2f36; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .d-app:active .d-tile {
+    box-shadow:
+      inset calc(2 * var(--mm)) calc(2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(158,168,184,.7),
+      inset calc(-2 * var(--mm)) calc(-2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(255,255,255,.95);
+  }
   .app-icon {
     display: flex; align-items: center; justify-content: center;
     /* 47.25 dp = 7.5 mm (0.75 cm) — glyph diperbesar lewat transform scale identik APK */
@@ -594,7 +634,13 @@
         <div class="punch-hole" aria-hidden="true"></div>
         <div class="nav-line" aria-hidden="true"></div>
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
-          <div class="sa-grid" id="saGrid"></div>
+          <div class="sa-pager" id="saPager" aria-label="Halaman Super App dan App Drawer">
+            <div class="sa-track" id="saTrack">
+              <section class="sa-page sa-page-super" aria-label="Super App"></section>
+              <section class="sa-page sa-page-drawer" id="saDrawerPage1" aria-label="App Drawer halaman 1"></section>
+              <section class="sa-page sa-page-drawer" id="saDrawerPage2" aria-label="App Drawer halaman 2"></section>
+            </div>
+          </div>
           <div class="sa-bottom">
             <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="tk tk-app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><circle cx="5.5" cy="5.5" r="1.75"/><circle cx="12" cy="5.5" r="1.75"/><circle cx="18.5" cy="5.5" r="1.75"/><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/><circle cx="5.5" cy="18.5" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/><circle cx="18.5" cy="18.5" r="1.75"/></svg></span><span class="tk tk-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><path d="M12 2 L14.47 8.60 L21.51 8.91 L15.99 13.30 L17.88 20.09 L12 16.2 L6.12 20.09 L8.01 13.30 L2.49 8.91 L9.53 8.60 Z"/></svg></span><span class="knob"></span></button>
             <button class="sa-gear" id="saGear" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="#8B94B4" aria-hidden="true"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button>
@@ -693,17 +739,111 @@
     + '<circle cx="24" cy="24" r="1.7" fill="#EBECF0"/>'
     + '</g>'
     + '</svg>';
-  document.getElementById('saGrid').innerHTML =
+  /* Halaman Super App: ikon Jam (seperti APK) */
+  var superPage = document.querySelector('.sa-page-super');
+  superPage.innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'
     + JAM_ICON + '</span></button>';
+
+  /* App Drawer (cermin APK): aplikasi terpasang, dipaginasi 5x5, loop sirkular */
+  var MOCK_APPS = [
+    ['Telepon',210],['Pesan',150],['Kontak',35],['Kamera',265],['Galeri',320],
+    ['Musik',340],['Browser',205],['Maps',110],['Email',0],['Kalender',50],
+    ['Kalkulator',230],['File',30],['Setelan',220],['Catatan',45],['Cuaca',195],
+    ['Rekam',275],['Senter',55],['Buku',160],['Podcast',290],['Stream',350],
+    ['Kesehatan',130],['Tips',80],['Terjemahan',170],['Dokumen',215],['Lembar',95],
+    ['Slide',15],['Pembayaran',140],['Dompet',25],['Perjalanan',245],['Game',300]
+  ];
+  function mockAppHTML(app) {
+    var name = app[0], hue = app[1];
+    var letter = name.charAt(0).toUpperCase();
+    var glyph = '<span class="d-glyph" style="background:hsl(' + hue + ',38%,52%)">' + letter + '</span>';
+    return '<button class="d-app" type="button" data-name="' + name.toLowerCase()
+      + '" aria-label="Buka ' + name + '"><span class="d-tile">' + glyph + '</span>'
+      + '<span class="d-label">' + name + '</span></button>';
+  }
+  var perPage = 25;
+  var drawerPages = [document.getElementById('saDrawerPage1'), document.getElementById('saDrawerPage2')];
+  for (var p = 0; p < drawerPages.length; p++) {
+    var slice = MOCK_APPS.slice(p * perPage, (p + 1) * perPage);
+    drawerPages[p].innerHTML = slice.map(mockAppHTML).join('');
+  }
+
+  /* Pager circular: [clone halaman terakhir][halaman logis][clone halaman pertama] */
+  var pager = document.getElementById('saPager');
+  var track = document.getElementById('saTrack');
+  var pages = Array.prototype.slice.call(track.children);
+  var firstClone = pages[0].cloneNode(true);
+  var lastClone = pages[pages.length - 1].cloneNode(true);
+  [firstClone, lastClone].forEach(function (clone) {
+    var withId = clone.querySelectorAll('[id]');
+    for (var i = 0; i < withId.length; i++) withId[i].removeAttribute('id');
+    if (clone.removeAttribute) clone.removeAttribute('id');
+  });
+  track.insertBefore(lastClone, track.firstChild);
+  track.appendChild(firstClone);
+  var total = track.children.length;   // N + 2
+  var logical = 1;                     // posisi track (0 dan total-1 = clone)
+  var logicalPage = 0;                 // index logis 0..N-1
+  function pageWidth() { return pager.clientWidth; }
+  function applyTrack(animate) {
+    track.style.transition = animate ? 'transform .32s cubic-bezier(.2,.9,.25,1)' : 'none';
+    track.style.transform = 'translateX(' + (-logical * pageWidth()) + 'px)';
+  }
+  function syncKnob() {
+    saToggle.setAttribute('aria-checked', String(logicalPage !== 0));
+  }
+  function goToLogical(idx, animate) {
+    var n = pages.length;
+    logicalPage = ((idx % n) + n) % n;
+    logical = logicalPage + 1;
+    applyTrack(animate);
+    syncKnob();
+  }
+  track.addEventListener('transitionend', function () {
+    if (logical === 0) { logical = pages.length; applyTrack(false); }
+    else if (logical === total - 1) { logical = 1; applyTrack(false); }
+  });
+  window.addEventListener('resize', function () { applyTrack(false); });
+
   var saToggle = document.getElementById('saToggle');
   saToggle.addEventListener('click', function () {
     var on = saToggle.getAttribute('aria-checked') === 'true';
-    saToggle.setAttribute('aria-checked', String(!on));
+    goToLogical(on ? 0 : 1, true);
   });
+
+  /* Geser horizontal = ganti halaman (loop sirkular) */
+  var dragStartX = null, dragDX = 0, dragging = false;
+  pager.addEventListener('pointerdown', function (e) {
+    dragStartX = e.clientX; dragDX = 0; dragging = true;
+    pager.setPointerCapture(e.pointerId);
+    track.style.transition = 'none';
+  });
+  pager.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    dragDX = e.clientX - dragStartX;
+    track.style.transform = 'translateX(' + (-logical * pageWidth() + dragDX) + 'px)';
+  });
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    var w = pageWidth();
+    if (Math.abs(dragDX) > w * 0.18) {
+      logical += (dragDX < 0 ? 1 : -1);
+      var n = pages.length;
+      logicalPage = ((logical - 1) % n + n) % n;
+      applyTrack(true);
+      syncKnob();
+    } else {
+      applyTrack(true);
+    }
+  }
+  pager.addEventListener('pointerup', endDrag);
+  pager.addEventListener('pointercancel', endDrag);
+
   function applyAppFilter() {
     var q = document.getElementById('saSearch').value.trim().toLowerCase();
-    var icons = document.querySelectorAll('#saGrid .app-icon');
+    var icons = document.querySelectorAll('.sa-track .app-icon, .sa-track .d-app');
     for (var j = 0; j < icons.length; j++) {
       var name = (icons[j].getAttribute('data-name') || '');
       icons[j].style.display = (!q || name.indexOf(q) !== -1) ? '' : 'none';
@@ -713,7 +853,30 @@
   document.getElementById('saSearch').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') applyAppFilter();
   });
-  document.getElementById('jamAppIcon').addEventListener('click', function () { setJam(true); });
+  track.addEventListener('click', function (e) {
+    var btn = e.target.closest('.app-icon, .d-app');
+    if (!btn) return;
+    if (Math.abs(dragDX) > 8) return; /* abaikan tap setelah drag */
+    if (btn.id === 'jamAppIcon' || btn.getAttribute('data-name') === 'jam') { setJam(true); return; }
+    var q = (btn.getAttribute('aria-label') || '').replace(/^Buka\s*/, '');
+    if (q) flashToast('Membuka ' + q + '…');
+  });
+  function flashToast(msg) {
+    var t = document.getElementById('saToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'saToast';
+      t.setAttribute('role', 'status');
+      t.style.cssText = 'position:absolute;left:50%;bottom:calc(16*var(--mm));transform:translateX(-50%);background:#2b2f36;color:#fff;padding:calc(1.6*var(--mm)) calc(3*var(--mm));border-radius:calc(2*var(--mm));font-size:calc(2.1*var(--mm));opacity:0;transition:opacity .18s ease;pointer-events:none;z-index:5;font-family:system-ui,sans-serif';
+      pager.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    setTimeout(function () { t.style.opacity = '0'; }, 1200);
+  }
+
+  applyTrack(false);
+  syncKnob();
 
   /* Mesin jam analog */
   var NS = 'http://www.w3.org/2000/svg';

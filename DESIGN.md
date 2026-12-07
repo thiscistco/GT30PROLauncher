@@ -26,6 +26,7 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Jarak visual semua elemen = 2,25 mm di Android & pratinjau; di Android: gear marginStart −6dp (kompensasi pad kanan ToggleView 20,16dp), search bar & voice marginStart 2,25mm, ToggleView marginStart −20,16dp agar ring flush tepi kiri area bar.
 - Tombol raised (bg_round_button): pressed = inset (@drawable/bg_round_button_pressed) + ripple borderless + animator @animator/btn_press (sink scale 0.94). Berlaku utk tombol gear, back Jam, tombol cari (search bar) & tombol voice.
 - Font search bar = 16sp (~2,6mm).
+- ON switch / knob + halaman (v1.79): knob KIRI = halaman Super App (ikon bawaan, satu baris menempel bawah), knob KANAN = App Drawer (aplikasi terpasang perangkat, grid 5×5 per halaman, tile raised + label nama, ikon asli aplikasi, urut A–Z, launcher ini sendiri tidak ditampilkan). Ketuk switch = pindah ke halaman terkait; geser horizontal di area ikon = ganti halaman (loop sirkular kedua arah — swipe kiri dari halaman terakhir App Drawer kembali ke Super App); knob selalu sinkron dengan halaman. Pencarian memfilter semua ikon di semua halaman. App Drawer tidak menampilkan page indicator.
 - Tombol voice command 1x1 cm (63dp) di kanan tombol setting; glyph waveform 5 pill bars #8B94B4 (sesuai gambar referensi).
 - Ikon Jam tanpa garis knockout 12/3/6/9 (siluet penuh + jarum saja).
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.

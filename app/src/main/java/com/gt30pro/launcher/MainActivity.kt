@@ -21,6 +21,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.inputmethod.EditorInfo
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.drawable.Drawable
+import android.text.TextUtils
+import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -28,11 +33,15 @@ import java.io.File
 import kotlin.math.abs
 
 /**
- * GT30 Pro home screen + Super App.
+ * GT30 Pro home screen + Super App + App Drawer.
  *
  * Homescreen adalah solid #EBECF0 (referensi kit neumorphic). Swipe up membuka
  * Super App — built-in launcher apps shown as app icons. The first built-in
  * app is Jam: a full-screen neumorphic analog clock with digital time + date.
+ * Tombol switch di bar bawah: knob KIRI = halaman Super App, knob KANAN = halaman
+ * App Drawer (daftar aplikasi terpasang di perangkat, dipaginasi 5x5 per halaman).
+ * Geser horizontal di area ikon mengganti halaman / posisi knob; loop sirkular —
+ * swipe kiri dari halaman terakhir App Drawer kembali ke halaman Super App.
  * Swipe down / Back closes the Jam screen, then the Super App.
  */
 class MainActivity : Activity() {
@@ -43,6 +52,8 @@ class MainActivity : Activity() {
     private lateinit var dateText: TextView
     private var superAppOpen = false
     private var jamOpen = false
+    private var pagerSyncing = false
+    private val filterCells = mutableListOf<View>()
     private var touchDownY = 0f
     private var touchDownX = 0f
     private var velocityTracker: VelocityTracker? = null
@@ -56,6 +67,8 @@ class MainActivity : Activity() {
     }
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val DRAWER_COLS = 5
+    private val DRAWER_ROWS = 5
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,7 +122,8 @@ class MainActivity : Activity() {
 
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
         // tombol cari kini di dalam searchbar (ikon magnifier, ketuk = cari aplikasi)
-        buildBuiltInApps()
+        buildPagerPages()
+        wireSwitchAndPager()
         installSearchFilter()
         installSwipeGestures()
         uiHandler.post(clockTicker)
@@ -229,14 +243,12 @@ class MainActivity : Activity() {
      * (ikon kaca pembesar) atau tombol "Search" di keyboard.
      */
     private fun installSearchFilter() {
-        val grid = findViewById<LinearLayout>(R.id.superAppGrid)
         val input = findViewById<EditText>(R.id.superAppSearch)
         val apply = {
             val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
-            for (i in 0 until grid.childCount) {
-                val child = grid.getChildAt(i)
-                val name = (child.tag as? String).orEmpty()
-                child.visibility = if (q.isEmpty() || name.contains(q)) View.VISIBLE else View.GONE
+            for (cell in filterCells) {
+                val name = (cell.tag as? String).orEmpty()
+                cell.visibility = if (q.isEmpty() || name.contains(q)) View.VISIBLE else View.GONE
             }
         }
         findViewById<View>(R.id.superAppSearchButton).setOnClickListener { apply() }
@@ -250,15 +262,176 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Super App menampilkan aplikasi bawaan launcher sebagai ikon aplikasi. */
-    private fun buildBuiltInApps() {
-        val grid = findViewById<LinearLayout>(R.id.superAppGrid)
-        grid.addView(
+    private data class DrawerApp(val label: String, val pkg: String, val act: String, val icon: Drawable)
+
+    /** Halaman 0 = Super App (ikon bawaan); halaman 1..N = App Drawer (aplikasi terpasang). */
+    private fun buildPagerPages() {
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        pager.addView(buildSuperAppPage())
+        for (page in buildDrawerPages()) {
+            pager.addView(page)
+        }
+    }
+
+    /** Halaman Super App: satu baris ikon bawaan, menempel di bawah (sama seperti sebelumnya). */
+    private fun buildSuperAppPage(): View {
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        }
+        page.addView(
             createAppIconCell(
                 iconRes = R.drawable.ic_sa_jam,
                 label = "Jam",
             ) { openJam() },
         )
+        return page
+    }
+
+    /** Sinkron dua arah: tap switch <-> halaman pager (loop kedua arah). */
+    private fun wireSwitchAndPager() {
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        val toggle = findViewById<ToggleView>(R.id.superAppToggle)
+        pager.setOnPageChangeListener { page ->
+            if (pagerSyncing) return@setOnPageChangeListener
+            pagerSyncing = true
+            toggle.setSwitchState(page != 0, true)
+            pagerSyncing = false
+        }
+        toggle.setOnSwitchListener { on ->
+            if (pagerSyncing) return@setOnSwitchListener
+            pagerSyncing = true
+            pager.setPage(if (on) 1 else 0)
+            pagerSyncing = false
+        }
+        // Area kosong pager: swipe bawah menutup Super App (sama seperti area lain)
+        pager.setOnVerticalSwipeListener { dy, vy ->
+            val threshold = dp(72).toFloat()
+            if (dy > threshold || vy > 700f) closeSuperApp()
+        }
+    }
+
+    /** Daftar aplikasi LAUNCHER terpasang (mengecualikan launcher ini sendiri), dipaginasi 5x5. */
+    private fun buildDrawerPages(): List<View> {
+        val apps = try {
+            val pm = packageManager
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(intent, 0)
+                .asSequence()
+                .filter { it.activityInfo?.packageName != packageName }
+                .mapNotNull { ri ->
+                    val ai = ri.activityInfo ?: return@mapNotNull null
+                    val label = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
+                    DrawerApp(label, ai.packageName, ai.name, ri.loadIcon(pm))
+                }
+                .sortedBy { it.label.lowercase(Locale.getDefault()) }
+                .toList()
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (apps.isEmpty()) {
+            val page = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+            }
+            page.addView(TextView(this).apply {
+                text = "Tidak ada aplikasi terpasang"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 13f
+                gravity = Gravity.CENTER
+            })
+            return listOf(page)
+        }
+        val perPage = DRAWER_COLS * DRAWER_ROWS
+        return apps.chunked(perPage).map { chunk ->
+            val page = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+                setPadding(0, mm(1f), 0, 0)
+            }
+            val rows = (chunk.size + DRAWER_COLS - 1) / DRAWER_COLS
+            for (r in 0 until DRAWER_ROWS) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        0,
+                        1f,
+                    )
+                }
+                if (r < rows) {
+                    val rowApps = chunk.drop(r * DRAWER_COLS).take(DRAWER_COLS)
+                    rowApps.forEach { row.addView(createDrawerIconCell(it)) }
+                    repeat(DRAWER_COLS - rowApps.size) {
+                        row.addView(createEmptyDrawerCell())
+                    }
+                }
+                page.addView(row)
+            }
+            page
+        }
+    }
+
+    private fun createEmptyDrawerCell(): View = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    }
+
+    /** Sel App Drawer: tile raised (ikon asli aplikasi) + label nama aplikasi. */
+    private fun createDrawerIconCell(app: DrawerApp): View {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            tag = app.label.lowercase(Locale.getDefault())
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Buka ${app.label}"
+            setOnClickListener { launchDrawerApp(app) }
+        }
+        cell.addView(SoftTileView(this).apply {
+            glyphScale = 0.75f
+            setGlyphDrawable(app.icon)
+        })
+        cell.addView(TextView(this).apply {
+            text = app.label
+            textSize = 11f
+            setTextColor(Color.parseColor("#2B2F36"))
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = mm(0.8f) }
+        })
+        filterCells.add(cell)
+        return cell
+    }
+
+    private fun launchDrawerApp(app: DrawerApp) {
+        try {
+            startActivity(
+                Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setComponent(ComponentName(app.pkg, app.act))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
+            )
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat membuka ${app.label}", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun createAppIconCell(
@@ -283,6 +456,7 @@ class MainActivity : Activity() {
             contentDescription = "Buka $label"
             setOnClickListener { onClick() }
         }
+        filterCells.add(cell)
         /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm); glyph ikon aplikasi 75% */
         cell.addView(SoftTileView(this, iconRes = iconRes).apply { glyphScale = 0.75f })
         return cell

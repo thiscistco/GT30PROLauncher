@@ -1,0 +1,254 @@
+package com.gt30pro.launcher
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.VelocityTracker
+import android.view.ViewConfiguration
+import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
+import kotlin.math.abs
+
+/**
+ * Pager horizontal CIRCULAR tanpa library.
+ *
+ * Anak-anak = halaman logis (0 = Super App, 1..N = halaman App Drawer).
+ * Posisi dihitung dari `offset` (kontinu, TIDAK dibatasi) dengan rumus wrap,
+ * sehingga dari halaman terakhir bisa langsung kembali ke halaman pertama
+ * (loop) dan geser ke arah sebaliknya juga melingkar.
+ *
+ * Model sentuhan (satu aliran per gestur):
+ * - DOWN pada IKON (anak clickable): anak yang menerima; pager mencuri aliran
+ *   lewat onInterceptTouchEvent bila drag horizontal melewati slop (anak dapat CANCEL).
+ * - DOWN pada area KOSONG (tidak ada anak yang mengambil): pager sendiri yang
+ *   menerima aliran; arah ditentukan di MOVE —
+ *     horizontal -> ganti halaman (follow finger), snap + wrap;
+ *     vertical   -> diteruskan sebagai callback `onVerticalSwipe` (mis. swipe bawah tutup Super App).
+ * - Tap pada area kosong: tidak melakukan apa-apa.
+ */
+class HorizontalPagerView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0,
+) : ViewGroup(context, attrs, defStyleAttr) {
+
+    /** Index halaman logis 0-based. */
+    var pageIndex: Int = 0
+        private set
+
+    val pageCount: Int
+        get() = childCount
+
+    private var offset = 0f
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var startOffset = 0f
+    private var mode = MODE_IDLE
+    private var tracker: VelocityTracker? = null
+    private var animator: ValueAnimator? = null
+    private var pageListener: ((Int) -> Unit)? = null
+    private var verticalSwipeListener: ((dy: Float, velocityY: Float) -> Unit)? = null
+
+    fun setOnPageChangeListener(l: ((Int) -> Unit)?) {
+        pageListener = l
+    }
+
+    /** Callback swipe VERTIKAL yang berawal di area kosong pager (mis. tutup Super App). */
+    fun setOnVerticalSwipeListener(l: ((dy: Float, velocityY: Float) -> Unit)?) {
+        verticalSwipeListener = l
+    }
+
+    /** Ke halaman logis (0..pageCount-1); arah putaran dipilih yang terdekat (loop). */
+    fun setPage(logicalIndex: Int, animate: Boolean = true) {
+        if (pageCount == 0) return
+        val w = width
+        if (w <= 0) {
+            pageIndex = ((logicalIndex % pageCount) + pageCount) % pageCount
+            return
+        }
+        val n = pageCount.toFloat()
+        val base = (offset - logicalIndex * w) / (n * w)
+        val nearest = Math.round(base).toFloat()
+        animateOffsetTo(logicalIndex * w + nearest * n * w, animate)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        setMeasuredDimension(w, h)
+        val exactW = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY)
+        val exactH = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY)
+        for (i in 0 until childCount) {
+            getChildAt(i).measure(exactW, exactH)
+        }
+        positionChildren()
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        positionChildren()
+    }
+
+    private fun positionChildren() {
+        val w = width
+        if (w <= 0 || childCount == 0) return
+        val total = childCount * w.toFloat()
+        for (i in 0 until childCount) {
+            var dx = i * w - offset
+            dx %= total
+            if (dx > total / 2f) dx -= total
+            if (dx < -total / 2f) dx += total
+            val left = dx.toInt()
+            getChildAt(i).layout(left, 0, left + w, height)
+        }
+    }
+
+    private fun setOffset(value: Float) {
+        offset = value
+        positionChildren()
+    }
+
+    private fun beginGesture(ev: MotionEvent) {
+        downX = ev.x
+        downY = ev.y
+        startOffset = offset
+        mode = MODE_PENDING
+        tracker?.recycle()
+        tracker = VelocityTracker.obtain().apply { addMovement(ev) }
+    }
+
+    private fun recycleTracker() {
+        tracker?.recycle()
+        tracker = null
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                beginGesture(ev)
+                return false // beri kesempatan anak menerima; area kosong akan kembali ke onTouchEvent
+            }
+            MotionEvent.ACTION_MOVE -> {
+                tracker?.addMovement(ev)
+                val dx = ev.x - downX
+                val dy = ev.y - downY
+                if (mode == MODE_PENDING && abs(dx) > slop && abs(dx) > abs(dy) * 1.2f) {
+                    mode = MODE_HORIZONTAL
+                    animator?.cancel()
+                    return true // anak menerima ACTION_CANCEL; pager mengambil alih
+                }
+                return mode == MODE_HORIZONTAL
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                mode = MODE_IDLE
+                recycleTracker()
+                return false
+            }
+            else -> return mode == MODE_HORIZONTAL
+        }
+    }
+
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        val w = width
+        if (w <= 0 || childCount == 0) return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                // Tidak ada anak yang menerima: area kosong — pager memegang aliran.
+                if (mode == MODE_IDLE || mode == MODE_PENDING) beginGesture(ev)
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                tracker?.addMovement(ev)
+                if (mode == MODE_PENDING) {
+                    val dx = ev.x - downX
+                    val dy = ev.y - downY
+                    if (abs(dx) > slop && abs(dx) > abs(dy) * 1.2f) {
+                        mode = MODE_HORIZONTAL
+                        animator?.cancel()
+                    } else if (abs(dy) > slop && abs(dy) > abs(dx) * 1.2f) {
+                        mode = MODE_VERTICAL
+                    }
+                }
+                if (mode == MODE_HORIZONTAL) {
+                    setOffset(startOffset - (ev.x - downX))
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                tracker?.apply { addMovement(ev); computeCurrentVelocity(1000) }
+                val vx = tracker?.xVelocity ?: 0f
+                val vy = tracker?.yVelocity ?: 0f
+                recycleTracker()
+                val dx = ev.x - downX
+                val dy = ev.y - downY
+                when (mode) {
+                    MODE_HORIZONTAL -> {
+                        val startPage = Math.round(startOffset / w)
+                        val swipeLeft = (abs(vx) > 800f && vx < 0) || (abs(vx) <= 800f && dx < -w * 0.22f)
+                        val swipeRight = (abs(vx) > 800f && vx > 0) || (abs(vx) <= 800f && dx > w * 0.22f)
+                        val target = when {
+                            swipeLeft -> startPage + 1
+                            swipeRight -> startPage - 1
+                            else -> Math.round(offset / w)
+                        }
+                        animateOffsetTo(target * w.toFloat(), true)
+                    }
+                    MODE_VERTICAL -> verticalSwipeListener?.invoke(dy, vy)
+                    else -> Unit // tap di area kosong: abaikan
+                }
+                mode = MODE_IDLE
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                recycleTracker()
+                if (mode == MODE_HORIZONTAL) {
+                    settleNormalized(Math.round(offset / w) * w.toFloat())
+                }
+                mode = MODE_IDLE
+                return true
+            }
+            else -> return true
+        }
+    }
+
+    private fun animateOffsetTo(target: Float, animate: Boolean) {
+        animator?.cancel()
+        if (!animate) {
+            settleNormalized(target)
+            return
+        }
+        val from = offset
+        val pages = abs(target - from) / width.coerceAtLeast(1).toFloat()
+        animator = ValueAnimator.ofFloat(from, target).apply {
+            duration = (200 + 120 * pages).coerceAtMost(400).toLong()
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { setOffset(it.animatedValue as Float) }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    settleNormalized(target)
+                }
+            })
+            start()
+        }
+    }
+
+    private fun settleNormalized(target: Float) {
+        val n = pageCount
+        if (n == 0) return
+        val total = n * width.toFloat()
+        var normalized = target % total
+        if (normalized < 0) normalized += total
+        setOffset(normalized)
+        val logical = (Math.round(normalized / width) % n).toInt()
+        pageIndex = logical
+        pageListener?.invoke(logical) // idempotent di pemanggil
+    }
+
+    private companion object {
+        const val MODE_IDLE = 0
+        const val MODE_PENDING = 1
+        const val MODE_HORIZONTAL = 2
+        const val MODE_VERTICAL = 3
+    }
+}

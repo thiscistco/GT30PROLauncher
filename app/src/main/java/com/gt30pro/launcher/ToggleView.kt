@@ -30,6 +30,7 @@ class ToggleView @JvmOverloads constructor(
 
     private var isOn = false
     private var knobProg = 0f // 0 = OFF (kiri), 1 = ON (kanan)
+    private var switchListener: ((Boolean) -> Unit)? = null
 
     private val ringCol = Color.parseColor("#F7F8FC")
     private val trackCol = Color.parseColor("#DBDEE8")
@@ -188,9 +189,28 @@ class ToggleView @JvmOverloads constructor(
         else -> super.onTouchEvent(event)
     }
 
-    fun toggle() {
-        isOn = !isOn
-        val target = if (isOn) 1f else 0f
+    /** Daftarkan listener perubahan state (page sync). Dipanggil setelah tap maupun setSwitchState. */
+    fun setOnSwitchListener(listener: ((Boolean) -> Unit)?) {
+        switchListener = listener
+    }
+
+    /**
+     * Set state switch secara programmatik (dipanggil saat halaman berganti via swipe).
+     * Listener (sinkronisasi halaman) dipanggil SEKALIGUS, bukan menunggu animasi knob.
+     * Bila state tidak berubah, tidak ada apa-apa yang dipicu.
+     */
+    fun setSwitchState(on: Boolean, animate: Boolean = true) {
+        if (on == isOn) {
+            return
+        }
+        isOn = on
+        val target = if (on) 1f else 0f
+        if (!animate) {
+            knobProg = target
+            invalidate()
+            switchListener?.invoke(isOn)
+            return
+        }
         ValueAnimator.ofFloat(knobProg, target).apply {
             duration = 180
             interpolator = DecelerateInterpolator(1.6f)
@@ -200,8 +220,11 @@ class ToggleView @JvmOverloads constructor(
             }
             start()
         }
+        switchListener?.invoke(isOn)
         sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_CLICKED)
     }
+
+    fun toggle() = setSwitchState(!isOn, true)
 
     override fun performClick(): Boolean {
         super.performClick()

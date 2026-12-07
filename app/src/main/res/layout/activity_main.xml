@@ -50,13 +50,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="75.9dp" /><!-- topi area ikon: y=14.5cm -->
 
-            <LinearLayout
-                android:id="@+id/superAppGrid"
+            <!-- Area ikon multi-halaman: halaman 0 = Super App (ikon bawaan launcher),
+                 halaman 1..N = App Drawer (aplikasi terpasang). Geser horizontal = ganti halaman / knob. -->
+            <com.gt30pro.launcher.HorizontalPagerView
+                android:id="@+id/superAppPager"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
-                android:orientation="horizontal"
-                android:gravity="bottom" /><!-- fleksibel: ikon menempel bawah (y=2cm); tidak akan mendorong bar keluar layar di perangkat mana pun -->
+                android:layout_weight="1" />
 
             <View
                 android:layout_width="match_parent"

@@ -59,6 +59,11 @@ class SoftTileView @JvmOverloads constructor(
         invalidate()
     }
 
+    fun setGlyphDrawable(drawable: Drawable?) {
+        glyph = drawable
+        invalidate()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val s = (dp(47.25f) + 2 * pad).toInt()
         setMeasuredDimension(s, s)
