@@ -221,7 +221,7 @@ class HorizontalPagerView @JvmOverloads constructor(
         val from = offset
         val pages = abs(target - from) / width.coerceAtLeast(1).toFloat()
         animator = ValueAnimator.ofFloat(from, target).apply {
-            duration = (200 + 120 * pages).coerceAtMost(400).toLong()
+            duration = (200f + 120f * pages).coerceAtMost(400f).toLong()
             interpolator = AccelerateDecelerateInterpolator()
             addUpdateListener { setOffset(it.animatedValue as Float) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
