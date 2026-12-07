@@ -32,11 +32,11 @@ import android.view.animation.OvershootInterpolator
  *
  * Ketuk wajah kapan pun = hentikan sesi suara (animasi membalik lalu hilang).
  * View sengaja lebih besar dari area visual (margin negatif di XML) agar shadow
- * ring switch tidak ter-clip oleh software layer. Area visual ring tetap 47.25dp.
+ * ring switch tidak ter-clip oleh software layer.
  *
- * Mulut digambar DI LUAR bingkai: melayang di atas tepi bawah layar (y = 0,25 cm
- * dari bawah), terpisah dari pill — disiapkan untuk animasi gerakan mulut
- * ("talking") saat wajah membalas perintah suara.
+ * Mata = ukuran tombol suara (47,25dp); bingkai MENYESUAIKAN (lebih tinggi dari
+ * baris bar, ter-tengah pada garis tengah bar). Mulut digambar DI LUAR bingkai:
+ * melayang di atas tepi bawah layar (y = 0,25 cm), siap untuk animasi lip-sync.
  */
 class VoiceFaceView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
@@ -234,21 +234,27 @@ class VoiceFaceView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         val horPad = dp(14f)
-        val trackH = dp(47.25f)
-        // top ter-ANGKUR (bukan auto-tengah): marginTop=-14dp di XML, jadi bingkai selalu sejajar baris bar,
-        // terlepas dari tinggi view (yang dilebihkan ke bawah untuk mulut)
-        val top = dp(14f)
-        val rFull = trackH / 2f
+        val marginTop = dp(23f)                  // == -marginTop XML: ruang shadow di atas bingkai besar
+        val barRowH = dp(47.25f)
+        val barCenter = marginTop + barRowH / 2f          // garis tengah baris bar
+        val containerBottom = marginTop + barRowH         // tepi bawah baris bar
         val ringInset = mm(0.55f) // bingkai disamakan dengan switch/searchbar (v1.105)
         val clearance = mm(0.55f)
         val dOff = mm(0.7f)
+        // mata = ukuran tombol suara; bingkai menyesuaikan (v1.107)
+        val eyeD = dp(47.25f)
+        val channelH = eyeD + 2 * clearance
+        val frameH = channelH + 2 * ringInset
+        val frameTop = barCenter - frameH / 2f            // bingkai ter-tengah pada baris bar
+        val frameBottom = frameTop + frameH
+        val rFull = frameH / 2f
         val ease = frameP.coerceIn(0f, 1f)
 
         // ---- bingkai (frame): start menutupi persis tombol suara, melebar ke kiri ----
         val finalLeft = horPad
-        val collapsedLeft = w - horPad - trackH        // lebar pill == tinggi (lingkaran) di atas tombol suara
+        val collapsedLeft = w - horPad - frameH        // lebar pill == tinggi (lingkaran) di atas tombol suara
         val frameLeft = collapsedLeft + (finalLeft - collapsedLeft) * ease
-        val frame = RectF(frameLeft, top, w - horPad, top + trackH)
+        val frame = RectF(frameLeft, frameTop, w - horPad, frameBottom)
 
         // ring RAISED switch
         canvas.drawRoundRect(
@@ -282,12 +288,11 @@ class VoiceFaceView @JvmOverloads constructor(
         )
         canvas.restore()
 
-        // ---- mata: DI DALAM bingkai (ter-clip ke channel) ----
-        val eyeR = cr - clearance
-        val cy = top + trackH / 2f
-        val rightCx = w - horPad - dp(47.25f) / 2f      // overlay di atas tombol suara
-        val leftFinalCx = channel.left + mm(0.3f) + eyeR
-        val leftCx = rightCx + (leftFinalCx - rightCx) * ease
+        // ---- mata: DI DALAM bingkai (ter-clip ke channel); mata = ukuran tombol suara ----
+        val eyeR = eyeD / 2f
+        val cy = barCenter
+        val rightCx = channel.right - eyeR              // overlay di atas tombol suara (menempel tepi kanan channel)
+        val leftCx = rightCx + (channel.left + eyeR - rightCx) * ease
 
         canvas.save()
         clip.reset()
@@ -299,7 +304,6 @@ class VoiceFaceView @JvmOverloads constructor(
 
         // ---- mulut: DI LUAR bingkai — melayang y = 0,25 cm di atas tepi bawah layar ----
         if (mouthP > 0.01f) {
-            val containerBottom = top + trackH                       // tepi bawah bingkai == tepi bawah baris bar (view)
             val mouthY = containerBottom + dp(23.65f)                // 0,25 cm di atas tepi bawah layar (melayang di bawah bingkai)
             val mcx = w / 2f
             val halfLen = dp(13.5f) * mouthP.coerceIn(0f, 1f)

@@ -160,16 +160,15 @@
             </LinearLayout>
 
                 <!-- Wajah suara: overlay di atas seluruh bar (menutupi switch..voice).
-                     Area visual ring 47.25dp di tengah view 75.25dp (margin negatif) agar shadow switch utuh;
-                     margin horizontal -14dp agar ujung pill tidak ter-clip software layer.
-                     Saat sesi suara aktif: pill membentang dari tepi kiri switch ke atas tombol suara;
-                     2 mata (di dalam bingkai, ter-clip) + mulut garis tebal di tengah bingkai.
+                     Mata = ukuran tombol suara (47.25dp); BINGKAI MENYESUAIKAN (lebih tinggi dari baris bar,
+                     ter-tengah pada garis tengah bar) — view 100dp dengan marginTop -23dp agar shadow bingkai
+                     besar tetap utuh di dalam software layer; margin horizontal -14dp.
                      Ketuk wajah = hentikan sesi suara. -->
                 <com.gt30pro.launcher.VoiceFaceView
                     android:id="@+id/voiceFace"
                     android:layout_width="match_parent"
-                    android:layout_height="100.25dp"
-                    android:layout_marginTop="-14dp"
+                    android:layout_height="100dp"
+                    android:layout_marginTop="-23dp"
                     android:layout_marginStart="-14dp"
                     android:layout_marginEnd="-14dp"
                     android:visibility="gone"
