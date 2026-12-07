@@ -116,6 +116,15 @@ class HorizontalPagerView @JvmOverloads constructor(
     private fun positionChildren() {
         val w = width
         if (w <= 0 || childCount == 0) return
+        // Penyembuh mandiri: pada posisi DIAM (tidak ada drag, tidak ada animasi),
+        // offset harus selalu kelipatan lebar halaman. Tap di searchbar/knob tidak
+        // melewati pager, jadi potongan animasi bisa tertinggal selamanya — tutup di sini.
+        if (mode == MODE_IDLE && animator?.isRunning != true && childCount > 0) {
+            val snapped = Math.round(offset / w.toFloat()) * w.toFloat()
+            if (abs(offset - snapped) > 0.5f) {
+                settleNormalized(snapped)
+            }
+        }
         val total = childCount * w.toFloat()
         for (i in 0 until childCount) {
             var dx = i * w - offset
