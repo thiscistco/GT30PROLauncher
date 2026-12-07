@@ -67,7 +67,7 @@ class MainActivity : Activity() {
     }
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    private val DRAWER_COLS = 4
+    private val DRAWER_COLS = 5
     private val DRAWER_ROWS = 10
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 

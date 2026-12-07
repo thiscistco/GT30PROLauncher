@@ -35,7 +35,9 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Halaman pager (Super App & App Drawer) OPAQUE #EBECF0; sel & baris grid tidak meng-clip (clipChildren=false) agar shadow tile tidak terpotong di tepi sel/baris; pager sendiri tetap meng-clip (true) supaya ikon tidak tembus ke halaman lain.
 - Grid App Drawer di-anchor ke BAWAH (Gravity.BOTTOM + tinggi baris WRAP_CONTENT sesuai ikon), identik dengan halaman Super App; padding bawah halaman 1.6mm = ruang shadow. Margin bawah negatif sel Jam dihapus (penyebab shadow terpotong lurus di tepi pager).
 - Ikon App Drawer TANPA label teks (hanya tile glyph, seperti ikon Super App). Halaman pager diberi padding horizontal 1.2mm + clipChildren=true di level halaman sebagai batas akhir shadow (bayangan kolom tepi tidak menyentuh garis potong; tidak tembus ke halaman lain).
-- Grid App Drawer 4 kolom x 10 baris per halaman (40 aplikasi/halaman). Placeholder searchbar = "cari".
+- Grid App Drawer 5 kolom x 10 baris per halaman (50 aplikasi/halaman). Placeholder searchbar = "cari".
+- Pager: Activity memakai configChanges tanpa recreate, sehingga lebar bisa berubah tanpa onCreate; HorizontalPagerView kini renormalisasi offset ke halaman logis aktif pada setiap onMeasure (lebar berubah) dan men-settle snap yang tersisa saat DOWN — perbaikan untuk ikon halaman tetangga terlihat dari kedua tepi pada posisi diam.
+- Preview (index.html) disejajarkan: grid drawer bottom-anchored 5 kolom tanpa label, placeholder "cari".
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji

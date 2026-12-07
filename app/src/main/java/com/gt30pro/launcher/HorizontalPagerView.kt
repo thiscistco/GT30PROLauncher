@@ -42,6 +42,28 @@ class HorizontalPagerView @JvmOverloads constructor(
 
     private var offset = 0f
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
+    private var lastWidth = 0
+
+    /** Activity di-launcher ini TIDAK dibuat ulang saat config berubah (configChanges).
+     *  Bila lebar berubah, offset (dalam px lama) tidak lagi kelipatan lebar halaman dan
+     *  halaman tetangga bisa terlihat dari kedua tepi — renormalisasi ke halaman logis aktif. */
+    private fun renormalizeForWidth(w: Int) {
+        if (w > 0 && w != lastWidth) {
+            lastWidth = w
+            if (childCount > 0) {
+                offset = pageIndex.toFloat() * w
+                animator?.cancel()
+            }
+        }
+    }
+
+    private fun settleOnTouchDown() {
+        if (animator?.isRunning == true) {
+            animator?.cancel()
+            if (width > 0 && childCount > 0) settleNormalized(Math.round(offset / width.toFloat()) * width.toFloat())
+        }
+    }
+
     private var downX = 0f
     private var downY = 0f
     private var startOffset = 0f
@@ -77,6 +99,7 @@ class HorizontalPagerView @JvmOverloads constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
+        renormalizeForWidth(w)
         setMeasuredDimension(w, h)
         val exactW = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY)
         val exactH = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY)
@@ -126,6 +149,7 @@ class HorizontalPagerView @JvmOverloads constructor(
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                settleOnTouchDown()
                 beginGesture(ev)
                 return false // beri kesempatan anak menerima; area kosong akan kembali ke onTouchEvent
             }
@@ -155,6 +179,7 @@ class HorizontalPagerView @JvmOverloads constructor(
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 // Tidak ada anak yang menerima: area kosong — pager memegang aliran.
+                settleOnTouchDown()
                 if (mode == MODE_IDLE || mode == MODE_PENDING) beginGesture(ev)
                 return true
             }
