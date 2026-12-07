@@ -567,6 +567,20 @@
     pointer-events: none; visibility: hidden;
   }
   .jam-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .settings-screen {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column;
+    padding: calc(4.7625 * var(--mm)) calc(4.1275 * var(--mm)) calc(4.445 * var(--mm));
+    background: #ebecf0;
+    transform: translateY(103%);
+    transition: transform .34s cubic-bezier(.2, .9, .25, 1);
+    pointer-events: none; visibility: hidden;
+  }
+  .settings-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .settings-title { margin-top: calc(3.6 * var(--mm)); font: 700 calc(3.8 * var(--mm))/1.2 system-ui, sans-serif; color: #2b2f36; }
+  .settings-label { margin-top: calc(4.2 * var(--mm)); font: 700 calc(2.4 * var(--mm))/1.3 system-ui, sans-serif; color: #2b2f36; }
+  .settings-value { margin-top: calc(.3 * var(--mm)); font: 400 calc(2.1 * var(--mm))/1.3 system-ui, sans-serif; color: #7b7f88; }
+  .settings-divider { margin: calc(2.9 * var(--mm)) 0; height: 1px; background: #e0e1e8; }
   .jam-back {
     width: calc(7.3 * var(--mm)); height: calc(7.3 * var(--mm)); border-radius: 50%; border: 0; background: #f2f3f7;
     display: grid; place-items: center; cursor: pointer; padding: 0;
@@ -646,8 +660,19 @@
               <input id="saSearch" type="text" placeholder="cari" autocomplete="off" aria-label="cari">
               <button class="sa-inbtn" id="saSearchBtn" type="button" aria-label="cari"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M21 21 L15.8 15.8"/></svg></button>
             </div>
-            <button class="sa-voice" id="saVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
+            <button class="sa-voice" id="saVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
           </div>
+        </section>
+        <section class="settings-screen" id="settingsScreen" aria-hidden="true" aria-label="Pengaturan Launcher">
+          <button class="jam-back" id="settingsBack" type="button" aria-label="Kembali ke Super App">
+            <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+          </button>
+          <h1 class="settings-title">Pengaturan Launcher</h1>
+          <p class="settings-label">Versi aplikasi</p>
+          <p class="settings-value" id="settingsVersion">1.89 (91)</p>
+          <div class="settings-divider"></div>
+          <p class="settings-label">Tentang</p>
+          <p class="settings-value">GT30 Pro Launcher — layar utama GT 30 Pro: Super App dan App Drawer.</p>
         </section>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
           <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
@@ -726,6 +751,17 @@
     if (open) requestAnimationFrame(jamLoop);
   }
   document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
+  /* Modul Pengaturan Launcher (cermin APK) */
+  var settings = document.getElementById('settingsScreen');
+  function setSettings(open) {
+    settings.classList.toggle('open', open);
+    settings.setAttribute('aria-hidden', String(!open));
+  }
+  document.getElementById('settingsBack').addEventListener('click', function () { setSettings(false); });
+  document.getElementById('saGear').addEventListener('click', function () {
+    if (logicalPage === 0) setSettings(true);
+    else flashToast('Membuka Pengaturan perangkat…');
+  });
 
   /* Ikon Jam: gaya kit neumorphic — tile raised #F7F8FB + siluet glyph solid abu #8E929D, knockout tile, detik copper */
   /* Ikon Jam: gaya icon-button kit — siluet flat monochrome (tanpa busur cekung); knockout sewarna tile */
@@ -839,14 +875,24 @@
   pager.addEventListener('pointercancel', endDrag);
 
   function applyAppFilter() {
-    var q = document.getElementById('saSearch').value.trim().toLowerCase();
+    var inputEl = document.getElementById('saSearch');
+    var q = inputEl.value.trim().toLowerCase();
     var icons = document.querySelectorAll('.sa-track .app-icon, .sa-track .d-app');
+    var visible = 0, firstMatch = null;
     for (var j = 0; j < icons.length; j++) {
       var name = (icons[j].getAttribute('data-name') || '');
-      icons[j].style.display = (!q || name.indexOf(q) !== -1) ? '' : 'none';
+      var match = !q || name.indexOf(q) !== -1;
+      icons[j].style.display = match ? '' : 'none';
+      if (match) { visible++; if (!firstMatch) firstMatch = { el: icons[j], name: name }; }
+    }
+    if (q && visible === 1 && firstMatch) {
+      inputEl.value = '';
+      applyAppFilter();
+      flashToast('Membuka ' + firstMatch.name + '…');
     }
   }
   document.getElementById('saSearchBtn').addEventListener('click', applyAppFilter);
+  document.getElementById('saSearch').addEventListener('input', applyAppFilter);
   document.getElementById('saSearch').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') applyAppFilter();
   });

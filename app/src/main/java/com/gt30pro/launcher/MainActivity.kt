@@ -26,6 +26,8 @@ import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.widget.Toast
+import android.text.TextWatcher
+import android.provider.Settings
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -52,8 +54,10 @@ class MainActivity : Activity() {
     private lateinit var dateText: TextView
     private var superAppOpen = false
     private var jamOpen = false
+    private var settingsOpen = false
     private var pagerSyncing = false
-    private val filterCells = mutableListOf<View>()
+    private data class SearchEntry(val view: View, val nameLower: String, val open: () -> Unit)
+    private val searchEntries = mutableListOf<SearchEntry>()
     private var touchDownY = 0f
     private var touchDownX = 0f
     private var velocityTracker: VelocityTracker? = null
@@ -125,6 +129,18 @@ class MainActivity : Activity() {
         dateText = findViewById(R.id.dateText)
 
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
+        findViewById<View>(R.id.settingsBackButton).setOnClickListener { closeSettings() }
+        // Gear: halaman Super App -> Pengaturan Launcher; halaman App Drawer -> Pengaturan perangkat
+        findViewById<View>(R.id.superAppSettings).setOnClickListener {
+            val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+            if (pager.pageIndex == 0) openSettings() else openDeviceSettings()
+        }
+        try {
+            val pi = packageManager.getPackageInfo(packageName, 0)
+            findViewById<android.widget.TextView>(R.id.settingsVersionText).text =
+                "${pi.versionName} (${pi.longVersionCode})"
+        } catch (_: Exception) {
+        }
         // tombol cari kini di dalam searchbar (ikon magnifier, ketuk = cari aplikasi)
         buildPagerPages()
         wireSwitchAndPager()
@@ -243,18 +259,36 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Cari aplikasi berdasarkan teks di bar: ditekan tombol cari
-     * (ikon kaca pembesar) atau tombol "Search" di keyboard.
+     * Pencarian LANGSUNG saat mengetik (tanpa tombol cari): grid menyaring
+     * aplikasi yang cocok di halaman yang sedang terbuka. Jika hanya satu
+     * aplikasi cocok, aplikasi itu langsung dibuka. Jika input kosong,
+     * semua aplikasi ditampilkan kembali sesuai halaman yang terbuka.
+     * Tombol cari / tombol Search di keyboard tetap berfungsi sama.
      */
     private fun installSearchFilter() {
         val input = findViewById<EditText>(R.id.superAppSearch)
         val apply = {
             val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
-            for (cell in filterCells) {
-                val name = (cell.tag as? String).orEmpty()
-                cell.visibility = if (q.isEmpty() || name.contains(q)) View.VISIBLE else View.GONE
+            var visible = 0
+            var single: SearchEntry? = null
+            for (entry in searchEntries) {
+                val match = q.isEmpty() || entry.nameLower.contains(q)
+                entry.view.visibility = if (match) View.VISIBLE else View.GONE
+                if (match) {
+                    visible++
+                    if (single == null) single = entry
+                }
+            }
+            if (q.isNotEmpty() && visible == 1) {
+                input.text?.clear() // jangan buka otomatis lagi saat kembali ke launcher
+                single?.open?.invoke()
             }
         }
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { apply() }
+        })
         findViewById<View>(R.id.superAppSearchButton).setOnClickListener { apply() }
         input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -311,6 +345,7 @@ class MainActivity : Activity() {
             R.id.superAppSearchButton,
             R.id.superAppVoice,
             R.id.jamBackButton,
+            R.id.settingsBackButton,
         )
         for (id in raisedIds) {
             val v = findViewById<View>(id)
@@ -459,7 +494,7 @@ class MainActivity : Activity() {
             glyphScale = 0.75f
             setGlyphDrawable(app.icon)
         })
-        filterCells.add(cell)
+        searchEntries.add(SearchEntry(cell, app.label.lowercase(Locale.getDefault())) { launchDrawerApp(app) })
         return cell
     }
 
@@ -499,7 +534,7 @@ class MainActivity : Activity() {
             contentDescription = "Buka $label"
             setOnClickListener { onClick() }
         }
-        filterCells.add(cell)
+        searchEntries.add(SearchEntry(cell, label.lowercase(Locale.getDefault())) { onClick() })
         /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm); glyph ikon aplikasi 75% */
         cell.addView(SoftTileView(this, iconRes = iconRes).apply { glyphScale = 0.75f })
         return cell
@@ -528,8 +563,10 @@ class MainActivity : Activity() {
                     val threshold = dp(72).toFloat()
                     val isVertical = abs(dy) > dp(24) && abs(dy) > abs(event.rawX - touchDownX)
                     if (isVertical) {
-                        if (jamOpen) {
+                                if (jamOpen) {
                             if (dy > threshold || vy > 700f) closeJam()
+                        } else if (settingsOpen) {
+                            if (dy > threshold || vy > 700f) closeSettings()
                         } else if (!superAppOpen) {
                             if (dy < -threshold || vy < -700f) openSuperApp()
                         } else {
@@ -573,6 +610,46 @@ class MainActivity : Activity() {
             .start()
     }
 
+    /** Gear di halaman App Drawer: buka Pengaturan perangkat. */
+    private fun openDeviceSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat membuka Pengaturan perangkat", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Gear di halaman Super App: buka Pengaturan Launcher. */
+    private fun openSettings() {
+        if (settingsOpen) return
+        settingsOpen = true
+        val settingsScreen = findViewById<View>(R.id.settingsScreen)
+        settingsScreen.visibility = View.VISIBLE
+        settingsScreen.post {
+            settingsScreen.translationY = settingsScreen.height.toFloat()
+            settingsScreen.alpha = 0.9f
+            settingsScreen.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(340)
+                .setInterpolator(DecelerateInterpolator(1.4f))
+                .start()
+        }
+    }
+
+    private fun closeSettings() {
+        if (!settingsOpen) return
+        settingsOpen = false
+        val settingsScreen = findViewById<View>(R.id.settingsScreen)
+        settingsScreen.animate()
+            .translationY(settingsScreen.height.toFloat())
+            .alpha(0.9f)
+            .setDuration(240)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction { settingsScreen.visibility = View.GONE }
+            .start()
+    }
+
     private fun openJam() {
         if (jamOpen) return
         jamOpen = true
@@ -612,6 +689,7 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         when {
             jamOpen -> closeJam()
+            settingsOpen -> closeSettings()
             superAppOpen -> closeSuperApp()
             else -> super.onBackPressed()
         }

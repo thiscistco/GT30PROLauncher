@@ -37,7 +37,9 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Ikon App Drawer TANPA label teks (hanya tile glyph, seperti ikon Super App). Halaman pager diberi padding horizontal 1.2mm + clipChildren=true di level halaman sebagai batas akhir shadow (bayangan kolom tepi tidak menyentuh garis potong; tidak tembus ke halaman lain).
 - Grid App Drawer 5 kolom x 10 baris per halaman (50 aplikasi/halaman). Placeholder searchbar = "cari".
 - Pager: Activity memakai configChanges tanpa recreate, sehingga lebar bisa berubah tanpa onCreate. HorizontalPagerView menyembuhkan offset pada setiap posisi diam. Selain itu, hanya HALAMAN AKTIF yang digambar pada posisi diam (tetangga di-GONE; dilampirkan kembali hanya selama drag/animasi) — tepi kiri/kanan dijamin bersih apa pun kondisi window/perangkat.
-- Preview (index.html) disejajarkan: grid drawer bottom-anchored 5 kolom tanpa label, placeholder "cari".
+- Preview (index.html) disejajarkan: grid drawer bottom-anchored 5 kolom tanpa label, placeholder "cari"; ikon voice dikembalikan ke stroke 2.3; halaman Pengaturan Launcher + pencarian langsung (live) ditambahkan.
+- Pencarian LANGSUNG saat mengetik (tanpa tombol cari): grid memfilter aplikasi cocok pada halaman terbuka; jika hanya satu cocok, aplikasi itu langsung dibuka; jika kosong, semua aplikasi tampil sesuai halaman. Tombol cari/Search tetap ada.
+- Gear: halaman Super App -> Pengaturan Launcher (halaman penuh baru: versi + tentang); halaman App Drawer -> android.provider.Settings.ACTION_SETTINGS.
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji
