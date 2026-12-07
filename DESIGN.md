@@ -28,7 +28,9 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Font search bar = 16sp (~2,6mm).
 - ON switch / knob + halaman (v1.79): knob KIRI = halaman Super App (ikon bawaan, satu baris menempel bawah), knob KANAN = App Drawer (aplikasi terpasang perangkat, grid 5×5 per halaman, tile raised + label nama, ikon asli aplikasi, urut A–Z, launcher ini sendiri tidak ditampilkan). Ketuk switch = pindah ke halaman terkait; geser horizontal di area ikon = ganti halaman (loop sirkular kedua arah — swipe kiri dari halaman terakhir App Drawer kembali ke Super App); knob selalu sinkron dengan halaman. Pencarian memfilter semua ikon di semua halaman. App Drawer tidak menampilkan page indicator.
 - Tombol voice command 1x1 cm (63dp) di kanan tombol setting; glyph waveform 5 pill bars #8B94B4 (sesuai gambar referensi).
-- Ikon Jam tanpa garis knockout 12/3/6/9 (siluet penuh + jarum saja).
+- Ikon Jam tanpa garis knockout 12/3/6/9 (siluet penuh + jarum saja). Glyph Jam = #8B94B4 (sama dengan glyph gear).
+- Tombol cari = lingkaran raised, ukuran disamakan dengan knob switch: 5,4 mm = 34 dp (padding 8,5dp, glyph 50%).
+- Ketebalan glyph ic_search & ic_voice = 3,6 unit (viewBox 24) — sama dengan tebal dinding glyph gear (diukur dari geometri Material settings: lubang r=3,6; sisi luar valley r=7,2 → wall 3,6).
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji

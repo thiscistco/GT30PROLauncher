@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ikon Jam: gaya icon-button kit — tile raised #EBECF0 sewarna latar,
-     glyph siluet flat abu #8B8F98 (sampel glyph home/heart kit), knockout
+     glyph siluet flat #8B94B4 (sama dengan glyph gear), knockout
      sewarna tile; monochrome penuh. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="47.25dp" android:height="47.25dp"
     android:viewportWidth="48" android:viewportHeight="48">
     <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
     <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
-        android:fillColor="#8B8F98" android:strokeColor="#00000000" />
+        android:fillColor="#8B94B4" android:strokeColor="#00000000" />
     <!-- gaya icon-button kit: siluet flat monochrome, tanpa busur; tanpa tick 12/3/6/9 -->
     <path android:pathData="M24,24 L16.8,19.9"
         android:strokeColor="#EBECF0" android:strokeWidth="3"

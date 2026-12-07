@@ -126,11 +126,12 @@
                             android:textColorHint="#FFA3A8B2"
                         android:textSize="16sp" />
 
+                    <!-- Tombol cari: lingkaran raised, ukuran disamakan dengan knob switch (5.4mm = 34dp) -->
                     <ImageView
                         android:id="@+id/superAppSearchButton"
-                        android:layout_width="47.25dp"
-                        android:layout_height="47.25dp"
-                        android:padding="12dp"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:padding="8.5dp"
                         android:src="@drawable/ic_search"
                         android:background="@drawable/bg_round_button"
                         android:foreground="?android:attr/selectableItemBackgroundBorderless"
