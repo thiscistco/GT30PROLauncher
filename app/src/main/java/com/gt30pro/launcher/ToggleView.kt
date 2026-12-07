@@ -15,12 +15,14 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.animation.DecelerateInterpolator
 
 /**
- * Toggle ON/OFF tanpa glyph (dua varian):
- * - Varian PENUH (default, bar bawah Super App / App Drawer — "dikembalikan", v1.98):
- *   ring RAISED #F7F8FC (bayangan periwinkle kanan-bawah + glow putih kiri-atas),
- *   channel CEKUNG #DBDEE8 (OFF) / #B5765F (ON), knob putih raised.
- * - Varian COMPACT (`compact = true`, halaman Pengaturan): tanpa ring, ukuran kecil
- *   agar pas di baris pengaturan; ON #B5765F yang sama.
+ * Toggle dua varian:
+ * - Varian PENUH (default, bar bawah Super App / App Drawer — v1.99, "dikembalikan"):
+ *   desain toggle kit asli: ring RAISED #F7F8FC, channel CEKUNG #DBDEE8 (selalu abu),
+ *   knob putih raised dengan titik oranye (25% diameter); glyph di sisi track yang kosong —
+ *   OFF (knob kiri) menampilkan bintang Super App di kanan, ON (knob kanan) menampilkan
+ *   grid titik App Drawer di kiri.
+ * - Varian COMPACT (`compact = true`, halaman Pengaturan): tanpa ring, ukuran kecil,
+ *   channel ON terracotta #B5765F, tanpa glyph — dipertahankan seperti v1.98.
  * Frame varian penuh 81 x 47.25 dp = 12.86 x 7.5 mm; compact 54 x 26 dp.
  */
 class ToggleView @JvmOverloads constructor(
@@ -73,6 +75,10 @@ class ToggleView @JvmOverloads constructor(
         maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pTrackOn = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#B5765F") }
+    // ---- glyph (hanya varian penuh) ----
+    private val pKnobGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F97316") }
+    private val pGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#8B94B4") }
+    private val star = Path()
     // ---- knob putih raised ----
     private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb((255 * 0.45f).toInt(), 60, 50, 40)
@@ -134,8 +140,8 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawRoundRect(RectF(track.left - dOff, track.top - dOff, track.right - dOff, track.bottom - dOff), tr, tr, pInsetLight)
         canvas.restore()
 
-        // ---- channel ON (fill aksen, alpha sesuai progres knob) ----
-        if (knobProg > 0f) {
+        // ---- channel ON (fill aksen, alpha sesuai progres knob) — hanya varian COMPACT ----
+        if (compact && knobProg > 0f) {
             pTrackOn.alpha = (knobProg * 255f).toInt().coerceIn(0, 255)
             canvas.drawRoundRect(track, tr, tr, pTrackOn)
         }
@@ -150,6 +156,41 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawCircle(cx + mm(0.3f), knobY + mm(0.35f), knobR, pKnobDown)
         canvas.drawCircle(cx - mm(0.18f), knobY - mm(0.2f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
+        if (!compact) {
+            // glyph di sisi track yang kosong (berlawanan arah knob) — seperti toggle kit asli
+            if (isOn) {
+                drawAppDrawerGlyph(canvas, cx0, knobY)
+            } else {
+                drawStarGlyph(canvas, cx0 + travel, knobY)
+            }
+            // glyph titik oranye (25% dari diameter knob), selalu di tengah knob
+            canvas.drawCircle(cx, knobY, knobR * 0.25f, pKnobGlyph)
+        }
+    }
+
+    // Ikon app drawer: grid titik 3×3
+    private fun drawAppDrawerGlyph(canvas: Canvas, cx: Float, cy: Float) {
+        val gap = mm(0.85f)
+        val dot = mm(0.32f)
+        for (row in -1..1) for (col in -1..1) {
+            canvas.drawCircle(cx + col * gap, cy + row * gap, dot, pGlyph)
+        }
+    }
+
+    // Ikon super app: bintang 5 sudut
+    private fun drawStarGlyph(canvas: Canvas, cx: Float, cy: Float) {
+        val outer = mm(1.25f)
+        val inner = mm(0.52f)
+        star.reset()
+        for (i in 0 until 10) {
+            val radius = if (i % 2 == 0) outer else inner
+            val angle = Math.toRadians((-90 + i * 36).toDouble())
+            val x = cx + (radius * Math.cos(angle)).toFloat()
+            val y = cy + (radius * Math.sin(angle)).toFloat()
+            if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
+        }
+        star.close()
+        canvas.drawPath(star, pGlyph)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = when (event.action) {
