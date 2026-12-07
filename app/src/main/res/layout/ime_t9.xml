@@ -131,7 +131,7 @@
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="wxyz" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/t9KeyMic" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_accent_bg" android:orientation="vertical" android:gravity="center">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" android:colorFilter="#FFFFFFFF" />
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" android:tint="#FFFFFFFF" />
                 </LinearLayout>
             </LinearLayout>
 
