@@ -31,7 +31,7 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Ikon Jam tanpa garis knockout 12/3/6/9 (siluet penuh + jarum saja). Glyph Jam = #8B94B4 (sama dengan glyph gear).
 - Tombol cari = lingkaran raised, ukuran disamakan dengan knob switch: 5,4 mm = 34 dp (padding 8,5dp, glyph 50%).
 - Ketebalan glyph ic_search & ic_voice = 3,6 unit (viewBox 24) — sama dengan tebal dinding glyph gear (diukur dari geometri Material settings: lubang r=3,6; sisi luar valley r=7,2 → wall 3,6).
-- bg_round_button / bg_round_button_pressed = oval solid sederhana (tanpa layer-list/gradient) — lebih tahan di perangkat yang bermasalah dengan resource kompleks.
+- Background tombol raised & homescreen/super app tidak lagi memakai file drawable/animator (oval raised dibuat dari GradientDrawable di kode, background layar = literal hex #EBECF0). Efek terpencet (sink scale) dipasang dari kode. Alasan: file drawable/selector di APK ini gagal dimuat di perangkat pengguna (Resources$NotFoundException walau file ada di rilis) — semakin sedikit file resource, semakin kecil kemungkinan gagal.
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Homescreen: gradien silver cerah (lihat bg_home.xml). -->
+    <!-- Homescreen: #EBECF0 (background layar dipasang sebagai literal hex di layout). -->
     <!-- Super App + built-in apps: light neumorphism. -->
     <color name="sa_text">#FF2B2F36</color>
     <color name="sa_muted">#FF7B7F88</color>

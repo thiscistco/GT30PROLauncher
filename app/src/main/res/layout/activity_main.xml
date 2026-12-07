@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="@drawable/bg_home"
+        android:background="#EBECF0"
         android:gravity="bottom|center_horizontal">
 
         <View
@@ -27,7 +27,7 @@
         android:id="@+id/superAppScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_super_app"
+        android:background="#EBECF0"
         android:visibility="gone"
         android:contentDescription="Halaman Super App"
         android:clipChildren="false"
@@ -90,9 +90,7 @@
                     android:layout_marginStart="-6dp"
                     android:padding="12dp"
                     android:src="@drawable/ic_settings"
-                    android:background="@drawable/bg_round_button"
                     android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                    android:stateListAnimator="@animator/btn_press"
                     android:elevation="5dp"
                     android:clickable="true"
                     android:focusable="true"
@@ -126,16 +124,15 @@
                             android:textColorHint="#FFA3A8B2"
                         android:textSize="16sp" />
 
-                    <!-- Tombol cari: lingkaran raised, ukuran disamakan dengan knob switch (5.4mm = 34dp) -->
+                    <!-- Tombol cari: lingkaran raised, ukuran disamakan dengan knob switch (5.4mm = 34dp).
+                         Background & animasi terpencet dipasang dari kode (tanpa file drawable/animator). -->
                     <ImageView
                         android:id="@+id/superAppSearchButton"
                         android:layout_width="34dp"
                         android:layout_height="34dp"
                         android:padding="8.5dp"
                         android:src="@drawable/ic_search"
-                        android:background="@drawable/bg_round_button"
                         android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                        android:stateListAnimator="@animator/btn_press"
                         android:layout_gravity="end|center_vertical"
                         android:layout_marginEnd="0dp"
                         android:elevation="5dp"
@@ -153,9 +150,7 @@
                     android:layout_marginStart="2.25mm"
                     android:padding="15dp"
                     android:src="@drawable/ic_voice"
-                    android:background="@drawable/bg_round_button"
                     android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                    android:stateListAnimator="@animator/btn_press"
                     android:elevation="5dp"
                     android:clickable="true"
                     android:focusable="true"
@@ -177,7 +172,7 @@
         android:id="@+id/jamScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_super_app"
+        android:background="#EBECF0"
         android:visibility="gone"
         android:contentDescription="Jam"
         android:clipChildren="false"
@@ -199,9 +194,7 @@
                 android:layout_height="46dp"
                 android:padding="11.5dp"
                 android:src="@drawable/ic_back"
-                android:background="@drawable/bg_round_button"
                 android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                android:stateListAnimator="@animator/btn_press"
                 android:elevation="5dp"
                 android:contentDescription="Kembali ke Super App"
                 android:clickable="true"

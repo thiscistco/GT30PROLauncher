@@ -24,6 +24,7 @@ import android.view.inputmethod.EditorInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.widget.Toast
 import java.text.SimpleDateFormat
@@ -115,6 +116,10 @@ class MainActivity : Activity() {
             insets
         }
         applySystemBars()
+        // Tombol raised: background oval & animasi terpencet dipasang dari KODE
+        // (bukan file resource) agar tetap tampil walau file drawable/animator di APK
+        // tidak bisa dibaca pada sebagian perangkat.
+        applyRaisedButtonStyle()
         superAppScreen = findViewById(R.id.superAppScreen)
         jamScreen = findViewById(R.id.jamScreen)
         digitalTime = findViewById(R.id.digitalTime)
@@ -290,6 +295,36 @@ class MainActivity : Activity() {
             ) { openJam() },
         )
         return page
+    }
+
+    /** Oval raised #F2F3F7 + animasi sink (scale) saat terpencet — semuanya lewat kode. */
+    private fun applyRaisedButtonStyle() {
+        val raisedIds = intArrayOf(
+            R.id.superAppSettings,
+            R.id.superAppSearchButton,
+            R.id.superAppVoice,
+            R.id.jamBackButton,
+        )
+        for (id in raisedIds) {
+            val v = findViewById<View>(id)
+            v.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#F2F3F7"))
+            }
+            v.setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        view.animate().scaleX(0.94f).scaleY(0.94f).setDuration(90).start()
+                        false
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        view.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+                        false
+                    }
+                    else -> false
+                }
+            }
+        }
     }
 
     /** Sinkron dua arah: tap switch <-> halaman pager (loop kedua arah). */
