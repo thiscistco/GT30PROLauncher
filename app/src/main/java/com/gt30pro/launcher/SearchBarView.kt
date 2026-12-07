@@ -61,12 +61,17 @@ class SearchBarView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
+        // View SENGAJA lebih besar dari area visual (margin negatif di XML): software layer
+        // meng-clip drawing ke bounds view — shadow harus muat DI DALAMNYA.
+        val horPad = mm(2.3f)    // muat shadow ring .9mm + blur 1.3mm (13.9dp)
+        val trackH = dp(47.25f).toFloat()   // area visual ring tetap 7.5mm
         val ringPad = mm(0.55f)  // tebal ring RAISED — lebih tipis dari ring switch (0.85mm)
         val d = mm(0.7f)         // offset inset channel — identik dOff switch (0.7mm)
-        val rFull = h / 2f
+        val top = (h - trackH) / 2f
+        val rFull = trackH / 2f
 
         // ---- ring RAISED tipis (shadow kanan-bawah + glow kiri-atas + ring fill) ----
-        val ringRect = RectF(0f, 0f, w, h)
+        val ringRect = RectF(horPad, top, w - horPad, top + trackH)
         canvas.drawRoundRect(
             RectF(ringRect.left + mm(0.9f), ringRect.top + mm(0.9f), ringRect.right + mm(0.9f), ringRect.bottom + mm(0.9f)),
             rFull, rFull, pRingShadow,

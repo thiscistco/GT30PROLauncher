@@ -107,9 +107,14 @@
                     android:clipChildren="false"
                     android:clipToPadding="false">
 
+                    <!-- View dibuat lebih besar dari area visual (layout margin negatif) agar
+                         shadow ring RAISED muat di dalam bounds; area visual ring tetap 7.5mm di tengah -->
                     <com.gt30pro.launcher.SearchBarView
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
+                        android:layout_height="75.25dp"
+                        android:layout_marginTop="-14dp"
+                        android:layout_marginStart="-14dp"
+                        android:layout_marginEnd="-14dp" />
 
                     <EditText
                         android:id="@+id/superAppSearch"
