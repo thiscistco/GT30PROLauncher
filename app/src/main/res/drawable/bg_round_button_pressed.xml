@@ -1,27 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tampilan inset (terpencet): isi lebih gelap + tepi atas gelap / tepi bawah terang -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="oval">
-            <solid android:color="#E7E8EC" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="oval">
-            <gradient
-                android:type="linear"
-                android:angle="270"
-                android:startColor="#382C2F36"
-                android:endColor="#00383020" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="oval">
-            <gradient
-                android:type="linear"
-                android:angle="90"
-                android:startColor="#38FFFFFF"
-                android:endColor="#00383020" />
-        </shape>
-    </item>
-</layer-list>
+<!-- Tampilan inset (terpencet): oval solid lebih gelap — tanpa gradient/layer-list -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#E7E8EC" />
+</shape>
