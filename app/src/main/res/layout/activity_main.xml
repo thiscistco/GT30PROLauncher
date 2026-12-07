@@ -51,12 +51,15 @@
                 android:layout_height="75.9dp" /><!-- topi area ikon: y=14.5cm -->
 
             <!-- Area ikon multi-halaman: halaman 0 = Super App (ikon bawaan launcher),
-                 halaman 1..N = App Drawer (aplikasi terpasang). Geser horizontal = ganti halaman / knob. -->
+                 halaman 1..N = App Drawer (aplikasi terpasang). Geser horizontal = ganti halaman / knob.
+                 Halaman OPAQUE + pager meng-clip children => ikon tidak tembus ke halaman lain. -->
             <com.gt30pro.launcher.HorizontalPagerView
                 android:id="@+id/superAppPager"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:clipChildren="true"
+                android:clipToPadding="true" />
 
             <View
                 android:layout_width="match_parent"

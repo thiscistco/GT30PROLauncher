@@ -283,6 +283,11 @@ class MainActivity : Activity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.BOTTOM
+            setBackgroundColor(Color.parseColor("#EBECF0"))
+            clipChildren = false
+            clipToPadding = false
+            // ruang bayangan ikon: jangan taruh tile menempel di tepi bawah pager
+            setPadding(0, 0, 0, mm(1.6f))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -373,6 +378,9 @@ class MainActivity : Activity() {
             val page = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                setBackgroundColor(Color.parseColor("#EBECF0"))
+                clipChildren = false
+                clipToPadding = false
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -388,31 +396,36 @@ class MainActivity : Activity() {
         }
         val perPage = DRAWER_COLS * DRAWER_ROWS
         return apps.chunked(perPage).map { chunk ->
+            // Grid di-anchor ke bawah (sama seperti halaman Super App) agar posisi ikon
+            // identik saat berpindah halaman; tinggi baris mengikuti ikon, bukan diregangkan.
             val page = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
+                gravity = Gravity.BOTTOM
+                setBackgroundColor(Color.parseColor("#EBECF0"))
+                clipChildren = false
+                clipToPadding = false
+                setPadding(0, 0, 0, mm(1.6f))
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 )
-                setPadding(0, mm(1f), 0, 0)
             }
             val rows = (chunk.size + DRAWER_COLS - 1) / DRAWER_COLS
-            for (r in 0 until DRAWER_ROWS) {
+            for (r in 0 until rows) {
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
+                    clipChildren = false
+                    clipToPadding = false
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        0,
-                        1f,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
                     )
                 }
-                if (r < rows) {
-                    val rowApps = chunk.drop(r * DRAWER_COLS).take(DRAWER_COLS)
-                    rowApps.forEach { row.addView(createDrawerIconCell(it)) }
-                    repeat(DRAWER_COLS - rowApps.size) {
-                        row.addView(createEmptyDrawerCell())
-                    }
+                val rowApps = chunk.drop(r * DRAWER_COLS).take(DRAWER_COLS)
+                rowApps.forEach { row.addView(createDrawerIconCell(it)) }
+                repeat(DRAWER_COLS - rowApps.size) {
+                    row.addView(createEmptyDrawerCell())
                 }
                 page.addView(row)
             }
@@ -429,6 +442,8 @@ class MainActivity : Activity() {
         val cell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
+            clipChildren = false
+            clipToPadding = false
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             tag = app.label.lowercase(Locale.getDefault())
             isClickable = true
@@ -477,6 +492,8 @@ class MainActivity : Activity() {
         val cell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
+            clipChildren = false
+            clipToPadding = false
             tag = label.lowercase(Locale.getDefault())
             // wrap_content agar sel membungkus ikon; pitch 10.5 mm (6 kolom pas 0.5..6.5 cm di area 60 mm)
             layoutParams = LinearLayout.LayoutParams(
@@ -484,7 +501,6 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply {
                 marginEnd = mm(3f) /* 3 mm, sama dengan pratinjau */
-                bottomMargin = -mm(1.6f) /* sisi bawah tile tepat di garis grid (y=2 cm) seperti pratinjau */
             }
             isClickable = true
             isFocusable = true

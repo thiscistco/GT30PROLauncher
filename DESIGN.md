@@ -32,6 +32,8 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Tombol cari = lingkaran raised, ukuran disamakan dengan knob switch: 5,4 mm = 34 dp (padding 8,5dp, glyph 50%).
 - Ketebalan glyph ic_search & ic_voice = 3,6 unit (viewBox 24) — sama dengan tebal dinding glyph gear (diukur dari geometri Material settings: lubang r=3,6; sisi luar valley r=7,2 → wall 3,6).
 - Background tombol raised & homescreen/super app tidak lagi memakai file drawable/animator (oval raised dibuat dari GradientDrawable di kode, background layar = literal hex #EBECF0). Efek terpencet (sink scale) dipasang dari kode. Alasan: file drawable/selector di APK ini gagal dimuat di perangkat pengguna (Resources$NotFoundException walau file ada di rilis) — semakin sedikit file resource, semakin kecil kemungkinan gagal.
+- Halaman pager (Super App & App Drawer) OPAQUE #EBECF0; sel & baris grid tidak meng-clip (clipChildren=false) agar shadow tile tidak terpotong di tepi sel/baris; pager sendiri tetap meng-clip (true) supaya ikon tidak tembus ke halaman lain.
+- Grid App Drawer di-anchor ke BAWAH (Gravity.BOTTOM + tinggi baris WRAP_CONTENT sesuai ikon), identik dengan halaman Super App; padding bawah halaman 1.6mm = ruang shadow. Margin bawah negatif sel Jam dihapus (penyebab shadow terpotong lurus di tepi pager).
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji
