@@ -80,8 +80,14 @@ class MainActivity : Activity() {
     }
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    private val DRAWER_COLS = 5
-    private val DRAWER_ROWS = 10
+    private val gridPrefs by lazy { getSharedPreferences("launcher_settings", MODE_PRIVATE) }
+
+    private fun gridCols(): Int = gridPrefs.getInt("drawer_cols", 5).coerceIn(3, 7)
+    private fun gridRows(): Int = gridPrefs.getInt("drawer_rows", 10).coerceIn(2, 10)
+    private fun setGridCols(v: Int) = gridPrefs.edit().putInt("drawer_cols", v.coerceIn(3, 7)).apply()
+    private fun setGridRows(v: Int) = gridPrefs.edit().putInt("drawer_rows", v.coerceIn(2, 10)).apply()
+    private fun doubleTapLockEnabled(): Boolean = gridPrefs.getBoolean("double_tap_lock", true)
+    private fun autoOpenSingleEnabled(): Boolean = gridPrefs.getBoolean("auto_open_single", true)
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -151,6 +157,7 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
         }
         refreshHiddenAppsSection()
+        initSettingsControls()
         findViewById<HorizontalPagerView>(R.id.superAppPager).setOnDoubleTapListener {
             if (superAppOpen) lockScreen()
         }
@@ -268,7 +275,10 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideStatusBar()
+        if (hasFocus) {
+            hideStatusBar()
+            if (settingsOpen) refreshPermissionsSection()
+        }
     }
 
     /**
@@ -292,7 +302,7 @@ class MainActivity : Activity() {
                     if (single == null) single = entry
                 }
             }
-            if (q.isNotEmpty() && visible == 1) {
+            if (q.isNotEmpty() && visible == 1 && autoOpenSingleEnabled()) {
                 input.text?.clear() // jangan buka otomatis lagi saat kembali ke launcher
                 single?.open?.invoke()
             }
@@ -443,7 +453,9 @@ class MainActivity : Activity() {
             })
             return listOf(page)
         }
-        val perPage = DRAWER_COLS * DRAWER_ROWS
+        val cols = gridCols()
+        val rowsPerPage = gridRows()
+        val perPage = cols * rowsPerPage
         return apps.chunked(perPage).map { chunk ->
             // Grid di-anchor ke bawah (sama seperti halaman Super App) agar posisi ikon
             // identik saat berpindah halaman; tinggi baris mengikuti ikon, bukan diregangkan.
@@ -461,7 +473,7 @@ class MainActivity : Activity() {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                 )
             }
-            val rows = (chunk.size + DRAWER_COLS - 1) / DRAWER_COLS
+            val rows = (chunk.size + cols - 1) / cols
             for (r in 0 until rows) {
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -473,7 +485,7 @@ class MainActivity : Activity() {
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                     )
                 }
-                val rowApps = chunk.drop(r * DRAWER_COLS).take(DRAWER_COLS)
+                val rowApps = chunk.drop(r * cols).take(cols)
                 rowApps.forEachIndexed { i, app ->
                     if (i > 0) row.addView(createRowSpacer())
                     row.addView(createDrawerIconCell(app))
@@ -618,6 +630,83 @@ class MainActivity : Activity() {
                 setPadding(mm(1.6f), mm(0.4f), 0, mm(0.4f))
             })
             container.addView(row)
+        }
+    }
+
+    // ===== Pengaturan: izin & persetujuan, grid, fitur =====
+
+    private fun refreshPermissionsSection() {
+        val status = findViewById<TextView>(R.id.permAdminStatus)
+        val action = findViewById<TextView>(R.id.permAdminAction)
+        if (adminActive()) {
+            status.text = "Status: Aktif"
+            status.setTextColor(Color.parseColor("#FF4E8B5E"))
+            action.text = "Kelola"
+        } else {
+            status.text = "Status: Belum aktif (double tap meminta aktivasi)"
+            status.setTextColor(Color.parseColor("#8B909E"))
+            action.text = "Aktifkan"
+        }
+    }
+
+    private fun updateGridDisplay() {
+        findViewById<TextView>(R.id.colsValue).text = gridCols().toString()
+        findViewById<TextView>(R.id.rowsValue).text = gridRows().toString()
+    }
+
+    private fun initSettingsControls() {
+        // izin admin
+        findViewById<TextView>(R.id.permAdminAction).setOnClickListener {
+            if (adminActive()) openDeviceSecurity() else requestAdmin()
+        }
+        findViewById<TextView>(R.id.permSystemButton).setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+                )
+            } catch (_: Exception) {
+                openDeviceSettings()
+            }
+        }
+        refreshPermissionsSection()
+        // grid kolom/baris
+        findViewById<TextView>(R.id.colsMinus).setOnClickListener {
+            setGridCols(gridCols() - 1); updateGridDisplay(); rebuildDrawer()
+        }
+        findViewById<TextView>(R.id.colsPlus).setOnClickListener {
+            setGridCols(gridCols() + 1); updateGridDisplay(); rebuildDrawer()
+        }
+        findViewById<TextView>(R.id.rowsMinus).setOnClickListener {
+            setGridRows(gridRows() - 1); updateGridDisplay(); rebuildDrawer()
+        }
+        findViewById<TextView>(R.id.rowsPlus).setOnClickListener {
+            setGridRows(gridRows() + 1); updateGridDisplay(); rebuildDrawer()
+        }
+        updateGridDisplay()
+        // toggle double tap kunci layar
+        val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
+        lockToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("double_tap_lock", on).apply() }
+        lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
+        // toggle auto-buka hasil tunggal
+        val autoToggle = findViewById<ToggleView>(R.id.autoOpenToggle)
+        autoToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("auto_open_single", on).apply() }
+        autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
+        // reset ikon kustom
+        findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Reset ikon kustom")
+                .setMessage("Semua ikon aplikasi yang diganti akan kembali ke ikon bawaan. Lanjutkan?")
+                .setPositiveButton("Reset") { _, _ ->
+                    try {
+                        iconDir.listFiles()?.forEach { f -> runCatching { f.delete() } }
+                        rebuildDrawer()
+                        Toast.makeText(this, "Ikon kustom direset", Toast.LENGTH_SHORT).show()
+                    } catch (_: Exception) {
+                        Toast.makeText(this, "Gagal mereset ikon", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("Batal", null)
+                .show()
         }
     }
 
@@ -779,19 +868,19 @@ class MainActivity : Activity() {
 
     // ===== Double tap = kunci layar =====
 
-    private fun lockScreen() {
-        val dpm = getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
-        val admin = ComponentName(this, AdminReceiver::class.java)
-        if (dpm.isAdminActive(admin)) {
-            try {
-                dpm.lockNow()
-            } catch (_: Exception) {
-            }
-            return
-        }
+    private fun adminComponent() = ComponentName(this, AdminReceiver::class.java)
+
+    private fun adminActive(): Boolean = try {
+        (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager)
+            .isAdminActive(adminComponent())
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun requestAdmin() {
         try {
             val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
+                .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent())
                 .putExtra(
                     android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
                     "GT30 Pro Launcher butuh akses admin untuk mengunci layar (double tap). Kebijakan yang diminta hanya: kunci layar. Tidak ada data yang dihapus.",
@@ -800,6 +889,26 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             Toast.makeText(this, "Tidak dapat mengaktifkan admin", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun openDeviceSecurity() {
+        try {
+            startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+        } catch (_: Exception) {
+            openDeviceSettings()
+        }
+    }
+
+    private fun lockScreen() {
+        if (!doubleTapLockEnabled()) return
+        if (adminActive()) {
+            try {
+                (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager).lockNow()
+            } catch (_: Exception) {
+            }
+            return
+        }
+        requestAdmin()
     }
 
     private fun createAppIconCell(
@@ -930,6 +1039,12 @@ class MainActivity : Activity() {
     private fun openSettings() {
         if (settingsOpen) return
         settingsOpen = true
+        refreshPermissionsSection()
+        updateGridDisplay()
+        val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
+        lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
+        val autoToggle = findViewById<ToggleView>(R.id.autoOpenToggle)
+        autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.visibility = View.VISIBLE
         settingsScreen.post {
