@@ -28,14 +28,14 @@ class SearchBarView @JvmOverloads constructor(
         setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
-    // ring RAISED tipis (#F7F8FC) — bingkai searchbar (lebih tipis dari ring switch)
+    // ring RAISED (#F7F8FC) — shadow & glow identik dengan ring switch (v1.99); tebal ring tetap 0.55mm
     private val pRingShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(115, 139, 148, 180)   // periwinkle, alpha .45
-        maskFilter = BlurMaskFilter(mm(0.8f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb(153, 139, 148, 180)   // periwinkle, alpha .6 — sama dengan switch pRingShadow
+        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(153, 255, 255, 255)   // glow putih, alpha .6
-        maskFilter = BlurMaskFilter(mm(0.6f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb(115, 255, 255, 255)   // glow putih, alpha .45 — sama dengan switch pRingGlow
+        maskFilter = BlurMaskFilter(mm(1.1f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F7F8FC") }
     // channel CEKUNG: isi #DBDEE8 (identik track switch OFF)
@@ -43,13 +43,13 @@ class SearchBarView @JvmOverloads constructor(
     private val darkInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(102, 139, 148, 180)   // identik ToggleView pInsetDark (alpha .4)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.4f)
+        strokeWidth = mm(1.3f)                   // identik switch (stroke 1.3mm)
         maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val lightInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(178, 255, 255, 255)   // identik ToggleView pInsetLight (alpha .7)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.4f)
+        strokeWidth = mm(1.3f)                   // identik switch (stroke 1.3mm)
         maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val clip = Path()
@@ -62,17 +62,17 @@ class SearchBarView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         val ringPad = mm(0.55f)  // tebal ring RAISED — lebih tipis dari ring switch (0.85mm)
-        val d = mm(0.85f)        // offset inset channel (vertikal saja, cahaya dari atas)
+        val d = mm(0.7f)         // offset inset channel — identik dOff switch (0.7mm)
         val rFull = h / 2f
 
         // ---- ring RAISED tipis (shadow kanan-bawah + glow kiri-atas + ring fill) ----
         val ringRect = RectF(0f, 0f, w, h)
         canvas.drawRoundRect(
-            RectF(ringRect.left + mm(0.45f), ringRect.top + mm(0.45f), ringRect.right + mm(0.45f), ringRect.bottom + mm(0.45f)),
+            RectF(ringRect.left + mm(0.9f), ringRect.top + mm(0.9f), ringRect.right + mm(0.9f), ringRect.bottom + mm(0.9f)),
             rFull, rFull, pRingShadow,
         )
         canvas.drawRoundRect(
-            RectF(ringRect.left - mm(0.3f), ringRect.top - mm(0.3f), ringRect.right - mm(0.3f), ringRect.bottom - mm(0.3f)),
+            RectF(ringRect.left - mm(0.6f), ringRect.top - mm(0.6f), ringRect.right - mm(0.6f), ringRect.bottom - mm(0.6f)),
             rFull, rFull, pRingGlow,
         )
         canvas.drawRoundRect(ringRect, rFull, rFull, pRing)
