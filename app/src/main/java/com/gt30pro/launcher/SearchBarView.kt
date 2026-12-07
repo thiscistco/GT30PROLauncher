@@ -82,8 +82,9 @@ class SearchBarView @JvmOverloads constructor(
         )
         canvas.drawRoundRect(ringRect, rFull, rFull, pRing)
 
-        // ---- channel CEKUNG ----
-        val rect = RectF(ringPad, ringPad, w - ringPad, h - ringPad)
+        // ---- channel CEKUNG (mengikuti ringRect, bukan seluruh bounds view!) ----
+        val rect = RectF(ringRect.left + ringPad, ringRect.top + ringPad,
+                         ringRect.right - ringPad, ringRect.bottom - ringPad)
         val r = rect.height() / 2f
         canvas.drawRoundRect(rect, r, r, fill)
         clip.reset()
