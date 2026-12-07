@@ -40,6 +40,8 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Preview (index.html) disejajarkan: grid drawer bottom-anchored 5 kolom tanpa label, placeholder "cari"; ikon voice dikembalikan ke stroke 2.3; halaman Pengaturan Launcher + pencarian langsung (live) ditambahkan.
 - Pencarian LANGSUNG saat mengetik (tanpa tombol cari): grid memfilter aplikasi cocok pada halaman terbuka; jika hanya satu cocok, aplikasi itu langsung dibuka; jika kosong, semua aplikasi tampil sesuai halaman. Tombol cari/Search tetap ada.
 - Gear: halaman Super App -> Pengaturan Launcher (halaman penuh baru: versi + tentang); halaman App Drawer -> android.provider.Settings.ACTION_SETTINGS.
+- Tombol cari di searchbar dihapus (pencarian sudah live); padding input simetris 19dp. Back saat fokus di searchbar = lepas fokus + sembunyikan keyboard (bukan menutup layar).
+- Grid ikon aplikasi FLUSH ke tepi kiri/kanan area ikon (sejajar sisi kiri switch & sisi kanan voice command) — halaman pager tanpa padding horizontal; jarak antar kolom dibagi rata lewat spacer berbobot sama (tepi rata, gap sama besar).
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji

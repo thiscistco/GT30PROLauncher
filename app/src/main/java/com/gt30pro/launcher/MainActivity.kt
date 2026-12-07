@@ -289,7 +289,6 @@ class MainActivity : Activity() {
             override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
             override fun afterTextChanged(s: android.text.Editable?) { apply() }
         })
-        findViewById<View>(R.id.superAppSearchButton).setOnClickListener { apply() }
         input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 apply()
@@ -319,11 +318,11 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.parseColor("#EBECF0"))
             clipChildren = false
             clipToPadding = false
-            // ruang bayangan ikon: jangan taruh tile menempel di tepi bawah pager
+            // ruang bayangan ikon di tepi bawah (atas-bawah) saja; horizontal flush (sejajar switch & voice)
             // clip di level halaman = batas akhir shadow (tidak tembus ke halaman lain)
             clipChildren = true
             clipToPadding = true
-            setPadding(mm(1.2f), 0, mm(1.2f), mm(2f))
+            setPadding(0, 0, 0, mm(2f))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -342,7 +341,6 @@ class MainActivity : Activity() {
     private fun applyRaisedButtonStyle() {
         val raisedIds = intArrayOf(
             R.id.superAppSettings,
-            R.id.superAppSearchButton,
             R.id.superAppVoice,
             R.id.jamBackButton,
             R.id.settingsBackButton,
@@ -441,7 +439,7 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.parseColor("#EBECF0"))
                 clipChildren = false
                 clipToPadding = false
-                setPadding(mm(1.2f), 0, mm(1.2f), mm(2f))
+                setPadding(0, 0, 0, mm(2f))
                 clipChildren = true
                 clipToPadding = true
                 layoutParams = ViewGroup.LayoutParams(
@@ -462,9 +460,9 @@ class MainActivity : Activity() {
                     )
                 }
                 val rowApps = chunk.drop(r * DRAWER_COLS).take(DRAWER_COLS)
-                rowApps.forEach { row.addView(createDrawerIconCell(it)) }
-                repeat(DRAWER_COLS - rowApps.size) {
-                    row.addView(createEmptyDrawerCell())
+                rowApps.forEachIndexed { i, app ->
+                    if (i > 0) row.addView(createRowSpacer())
+                    row.addView(createDrawerIconCell(app))
                 }
                 page.addView(row)
             }
@@ -472,8 +470,8 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun createEmptyDrawerCell(): View = View(this).apply {
-        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    private fun createRowSpacer(): View = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
     }
 
     /** Sel App Drawer: tile raised (ikon asli aplikasi), tanpa label teks. */
@@ -483,7 +481,10 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             clipChildren = false
             clipToPadding = false
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
             tag = app.label.lowercase(Locale.getDefault())
             isClickable = true
             isFocusable = true
@@ -687,6 +688,17 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
+        // Jika kursor di searchbar: back = lepaskan fokus (bukan menutup layar)
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        if (input.hasFocus()) {
+            input.clearFocus()
+            try {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                imm.hideSoftInputFromWindow(input.windowToken, 0)
+            } catch (_: Exception) {
+            }
+            return
+        }
         when {
             jamOpen -> closeJam()
             settingsOpen -> closeSettings()
