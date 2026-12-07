@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.inputmethod.EditorInfo
 import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
