@@ -73,7 +73,9 @@
                 <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="47.25dp"
-                    android:layout_weight="1">
+                    android:layout_weight="1"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
                     <com.gt30pro.launcher.SearchBarView
                         android:layout_width="match_parent"
@@ -93,7 +95,7 @@
                     android:singleLine="true"
                     android:textColor="@color/sa_text"
                             android:textColorHint="#FFA3A8B2"
-                        android:textSize="22sp" />
+                        android:textSize="16sp" />
 
                     <ImageView
                         android:id="@+id/superAppSearchButton"
@@ -101,9 +103,12 @@
                         android:layout_height="47.25dp"
                         android:padding="12dp"
                         android:src="@drawable/ic_search"
-                        android:background="@android:color/transparent"
+                        android:background="@drawable/bg_round_button"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                        android:stateListAnimator="@animator/btn_press"
                         android:layout_gravity="end|center_vertical"
                         android:layout_marginEnd="0dp"
+                        android:elevation="5dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="Cari aplikasi" />
@@ -139,6 +144,22 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:contentDescription="Pengaturan" />
+
+                <!-- Tombol voice command 1 x 1 cm (63dp) disebelah kanan tombol setting; glyph waveform sesuai gambar -->
+                <ImageView
+                    android:id="@+id/superAppVoice"
+                    android:layout_width="63dp"
+                    android:layout_height="63dp"
+                    android:layout_marginStart="2.25mm"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_voice"
+                    android:background="@drawable/bg_round_button"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:stateListAnimator="@animator/btn_press"
+                    android:elevation="5dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Perintah suara" />
 
             </LinearLayout>
 

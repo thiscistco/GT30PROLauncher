@@ -23,7 +23,10 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
   ON (knob kanan) = ikon app drawer (grid 3×3) di kiri. Keduanya #8B94B4.
 - Tombol pengaturan (gear) di kanan switch: lingkaran raised #F2F3F7, glyph #8B94B4; baru tampilan (belum ada fungsi).
 - Jarak visual pill search ↔ ring switch dan ring switch ↔ gear = 2,25 mm (14,16dp) di Android & pratinjau; di Android dikompensasi marginStart −6dp karena ToggleView punya pad internal 20,16dp untuk bayangan.
-- Tombol raised (bg_round_button): pressed = inset (@drawable/bg_round_button_pressed) + ripple borderless + animator @animator/btn_press (sink scale 0.94). Berlaku utk tombol gear & tombol back Jam.
+- Tombol raised (bg_round_button): pressed = inset (@drawable/bg_round_button_pressed) + ripple borderless + animator @animator/btn_press (sink scale 0.94). Berlaku utk tombol gear, back Jam, tombol cari (search bar) & tombol voice.
+- Font search bar = 16sp (~2,6mm).
+- Tombol voice command 1x1 cm (63dp) di kanan tombol setting; glyph waveform 5 pill bars #8B94B4 (sesuai gambar referensi).
+- Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji
 Setiap build CI memakai debug keystore baru → beda signature. Untuk
