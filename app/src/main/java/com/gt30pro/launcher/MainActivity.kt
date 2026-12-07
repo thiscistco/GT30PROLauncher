@@ -425,7 +425,8 @@ class MainActivity : Activity() {
                 .filter { it.activityInfo?.packageName !in hiddenApps() }
                 .mapNotNull { ri ->
                     val ai = ri.activityInfo ?: return@mapNotNull null
-                    val label = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
+                    val sysLabel = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
+                    val label = customLabel(ai.packageName) ?: sysLabel
                     DrawerApp(label, ai.packageName, ai.name, ri.loadIcon(pm))
                 }
                 .sortedBy { it.label.lowercase(Locale.getDefault()) }
@@ -543,7 +544,18 @@ class MainActivity : Activity() {
         }
     }
 
-    // ===== Persistensi ikon kustom & aplikasi tersembunyi =====
+    // ===== Persistensi ikon kustom, nama kustom & aplikasi tersembunyi =====
+
+    private val labelPrefs by lazy { getSharedPreferences("custom_labels", MODE_PRIVATE) }
+
+    private fun customLabel(pkg: String): String? =
+        labelPrefs.getString(pkg, null)?.takeIf { it.isNotBlank() }
+
+    private fun setCustomLabel(pkg: String, label: String?) {
+        labelPrefs.edit().apply {
+            if (label.isNullOrBlank()) remove(pkg) else putString(pkg, label.take(48))
+        }.apply()
+    }
 
     private val hiddenPrefs by lazy { getSharedPreferences("hidden_apps", MODE_PRIVATE) }
 
@@ -722,7 +734,7 @@ class MainActivity : Activity() {
         dim.setBackgroundColor(Color.argb(70, 20, 22, 30))
         dim.setOnClickListener { hideAppPopup() }
         root.addView(dim)
-        // kartu raised (rounded, #F2F3F7, elevation)
+        // kartu raised (rounded, #F2F3F7, elevation) — lebar tetap ringkas, tengah
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = android.graphics.drawable.GradientDrawable().apply {
@@ -732,34 +744,79 @@ class MainActivity : Activity() {
             }
             elevation = dp(16).toFloat()
             layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
+                mm(54f),
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER,
-            ).apply {
-                marginStart = mm(2.6f)
-                marginEnd = mm(2.6f)
-            }
+            )
             setPadding(mm(1.4f), mm(1.4f), mm(1.4f), mm(1.2f))
         }
-        // header: ikon + nama aplikasi
+        // header: ikon (TAP TAHAN = ubah ikon) + nama aplikasi + glyph pensil (ubah nama)
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(mm(0.6f), 0, mm(0.6f), mm(0.8f))
-            addView(SoftTileView(this@MainActivity).apply {
+            val iconCell = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                clipChildren = false
+                isLongClickable = true
+                contentDescription = "Tahan untuk ubah ikon ${app.label}"
+                setOnLongClickListener {
+                    hideAppPopup()
+                    startEditIcon(app.pkg)
+                    true
+                }
+            }
+            iconCell.addView(SoftTileView(this@MainActivity).apply {
                 glyphScale = 0.75f
                 setGlyphDrawable(iconFor(app))
             })
-            addView(TextView(this@MainActivity).apply {
-                text = app.label
-                setTextColor(Color.parseColor("#2B2F36"))
-                textSize = 16.5f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                maxLines = 2
-                ellipsize = android.text.TextUtils.TruncateAt.END
+            addView(iconCell)
+            // kolom nama + petunjuk aksi
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                     marginStart = mm(1.6f)
                 }
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(TextView(this@MainActivity).apply {
+                        text = app.label
+                        setTextColor(Color.parseColor("#2B2F36"))
+                        textSize = 16.5f
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        gravity = Gravity.CENTER_VERTICAL
+                        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    })
+                    addView(ImageView(this@MainActivity).apply {
+                        setImageResource(R.drawable.ic_pencil)
+                        contentDescription = "Ubah nama aplikasi"
+                        isClickable = true
+                        isFocusable = true
+                        background = rippleBackground()
+                        setPadding(mm(0.7f), mm(0.7f), mm(0.7f), mm(0.7f))
+                        layoutParams = LinearLayout.LayoutParams(mm(4.4f), mm(4.4f)).apply {
+                            marginStart = mm(0.8f)
+                        }
+                        setOnClickListener {
+                            hideAppPopup()
+                            startRenameApp(app)
+                        }
+                    })
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = "Tahan ikon: ubah icon"
+                    setTextColor(Color.parseColor("#A3A8B2"))
+                    textSize = 10.5f
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        topMargin = mm(0.3f)
+                    }
+                })
             })
         })
         card.addView(View(this).apply {
@@ -768,10 +825,9 @@ class MainActivity : Activity() {
             }
             setBackgroundColor(Color.parseColor("#E2E3EA"))
         })
-        addPopupRow(card, "Edit icon") { hideAppPopup(); startEditIcon(app.pkg) }
-        addPopupRow(card, "Hide app") { hideAppPopup(); hideApp(app.pkg) }
-        addPopupRow(card, "App info") { hideAppPopup(); openAppInfo(app.pkg) }
-        addPopupRow(card, "Uninstall") { hideAppPopup(); requestUninstall(app) }
+        addPopupRow(card, R.drawable.ic_hide, "Hide app") { hideAppPopup(); hideApp(app.pkg) }
+        addPopupRow(card, R.drawable.ic_info, "App info") { hideAppPopup(); openAppInfo(app.pkg) }
+        addPopupRow(card, R.drawable.ic_trash, "Uninstall") { hideAppPopup(); requestUninstall(app) }
         root.addView(card)
         popupDim = dim
         popupCard = card
@@ -780,27 +836,68 @@ class MainActivity : Activity() {
         card.animate().translationY(0f).alpha(1f).setDuration(160).start()
     }
 
-    private fun addPopupRow(card: LinearLayout, label: String, onClick: () -> Unit) {
+    private fun rippleBackground(): android.graphics.drawable.Drawable? {
         val attrs = intArrayOf(android.R.attr.selectableItemBackgroundBorderless)
         val ta = obtainStyledAttributes(attrs)
         val ripple = ta.getDrawable(0)
         ta.recycle()
+        return ripple
+    }
+
+    private fun addPopupRow(card: LinearLayout, glyphRes: Int, label: String, onClick: () -> Unit) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             isFocusable = true
-            background = ripple
-            setPadding(mm(0.6f), mm(1.15f), mm(0.6f), mm(1.15f))
+            background = rippleBackground()
+            setPadding(mm(0.6f), mm(1.05f), mm(0.6f), mm(1.05f))
             contentDescription = label
             setOnClickListener { onClick() }
         }
+        row.addView(ImageView(this).apply {
+            setImageResource(glyphRes)
+            layoutParams = LinearLayout.LayoutParams(mm(4.6f), mm(4.6f)).apply {
+                marginEnd = mm(1.8f)
+            }
+        })
         row.addView(TextView(this).apply {
             text = label
             setTextColor(Color.parseColor("#2B2F36"))
             textSize = 14.5f
         })
         card.addView(row)
+    }
+
+    private fun startRenameApp(app: DrawerApp) {
+        val input = EditText(this).apply {
+            setText(app.label)
+            setSelection(text.length)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            singleLine = true
+            maxLines = 1
+        }
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(mm(2.4f), mm(0.8f), mm(2.4f), 0)
+            addView(input)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Ubah nama aplikasi")
+            .setView(container)
+            .setPositiveButton("Simpan") { _, _ ->
+                val t = input.text?.toString()?.trim().orEmpty()
+                setCustomLabel(app.pkg, t.ifBlank { null })
+                rebuildDrawer()
+                Toast.makeText(this, if (t.isBlank()) "Nama dikembalikan ke bawaan" else "Nama aplikasi diubah", Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton("Kembalikan ke bawaan") { _, _ ->
+                setCustomLabel(app.pkg, null)
+                rebuildDrawer()
+                Toast.makeText(this, "Nama dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun hideAppPopup() {

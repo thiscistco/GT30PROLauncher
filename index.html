@@ -570,7 +570,7 @@
   .pop-dim.open { display: block; }
   .app-popup {
     position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -46%);
-    min-width: calc(64 * var(--mm)); max-width: calc(88 * var(--mm));
+    width: calc(54 * var(--mm));
     background: #f2f3f7; border-radius: calc(3.2 * var(--mm));
     box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
       calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
@@ -580,9 +580,15 @@
   .app-popup.open { display: flex; transform: translate(-50%, -50%); opacity: 1; }
   .pop-head { display: flex; align-items: center; gap: calc(1.6 * var(--mm)); padding: calc(.4 * var(--mm)) calc(.6 * var(--mm)) calc(1.2 * var(--mm)); }
   .pop-icon { width: calc(9.45 * var(--mm)); height: calc(9.45 * var(--mm)); border-radius: calc(2 * var(--mm)); background: #f2f3f7; display: grid; place-items: center; box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45), calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9); }
-  .pop-name { font: 700 calc(2.6 * var(--mm))/1.3 system-ui, sans-serif; color: #2b2f36; }
+  .pop-namecol { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .pop-namerow { display: flex; align-items: center; gap: calc(.8 * var(--mm)); }
+  .pop-name { font: 700 calc(2.6 * var(--mm))/1.3 system-ui, sans-serif; color: #2b2f36; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pop-hint { font: 400 calc(1.65 * var(--mm))/1.3 system-ui, sans-serif; color: #a3a8b2; margin-top: calc(.3 * var(--mm)); }
+  .pop-icon-btn { border: 0; background: transparent; padding: 0; cursor: pointer; }
+  .pop-pencil { border: 0; background: transparent; width: calc(4.4 * var(--mm)); height: calc(4.4 * var(--mm)); padding: calc(.7 * var(--mm)); flex: 0 0 auto; cursor: pointer; border-radius: 50%; }
+  .pop-glyph { width: calc(4.6 * var(--mm)); height: calc(4.6 * var(--mm)); margin-right: calc(1.8 * var(--mm)); flex: 0 0 auto; }
   .pop-divider { height: 1px; background: #e2e3ea; margin: calc(.4 * var(--mm)) 0; }
-  .pop-row { border: 0; background: transparent; text-align: left; font: 400 calc(2.3 * var(--mm))/1.2 system-ui, sans-serif; color: #2b2f36; padding: calc(1.15 * var(--mm)) calc(.6 * var(--mm)); border-radius: calc(1.6 * var(--mm)); cursor: pointer; }
+  .pop-row { border: 0; background: transparent; text-align: left; display: flex; align-items: center; font: 400 calc(2.3 * var(--mm))/1.2 system-ui, sans-serif; color: #2b2f36; padding: calc(1.05 * var(--mm)) calc(.6 * var(--mm)); border-radius: calc(1.6 * var(--mm)); cursor: pointer; }
   .pop-row:active { box-shadow: inset 4px 5px 12px rgba(139,143,153,.65), inset -4px -5px 12px rgba(255,255,255,.95); }
   .hidden-empty { margin-top: calc(.9 * var(--mm)); font: 400 calc(2.1 * var(--mm))/1.4 system-ui, sans-serif; color: #8b909e; }
   .perm-row, .feat-row { display: flex; align-items: center; gap: calc(1.6 * var(--mm)); padding: calc(1 * var(--mm)) 0; }
@@ -690,7 +696,7 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.92 (94)</p>
+          <p class="settings-value" id="settingsVersion">1.93 (95)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -711,14 +717,19 @@
         <div class="pop-dim" id="appPopupDim" aria-hidden="true"></div>
         <div class="app-popup" id="appPopup" role="menu" aria-hidden="true" aria-label="Aksi aplikasi">
           <div class="pop-head">
-            <span class="pop-icon"><span class="d-glyph" id="popGlyph" style="background:hsl(205,38%,52%)">?</span></span>
-            <span class="pop-name" id="popName">Aplikasi</span>
+            <button class="pop-icon-btn" id="popIconBtn" type="button" aria-label="Tahan untuk ubah ikon"><span class="pop-icon"><span class="d-glyph" id="popGlyph" style="background:hsl(205,38%,52%)">?</span></span></button>
+            <span class="pop-namecol">
+              <span class="pop-namerow">
+                <span class="pop-name" id="popName">Aplikasi</span>
+                <button class="pop-pencil" id="popRename" type="button" aria-label="Ubah nama aplikasi"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="#b5765f" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25z M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+              </span>
+              <span class="pop-hint">Tahan ikon: ubah icon</span>
+            </span>
           </div>
           <div class="pop-divider"></div>
-          <button class="pop-row" type="button" data-action="edit">Edit icon</button>
-          <button class="pop-row" type="button" data-action="hide">Hide app</button>
-          <button class="pop-row" type="button" data-action="info">App info</button>
-          <button class="pop-row" type="button" data-action="uninstall">Uninstall</button>
+          <button class="pop-row" type="button" data-action="hide"><svg class="pop-glyph" viewBox="0 0 24 24" fill="#8b94b4" aria-hidden="true"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l3.28 3.28C2.61 8.6 1.19 10.68.2 13c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l3.12 3.12 1.41-1.41L3.41 2.86 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>Hide app</button>
+          <button class="pop-row" type="button" data-action="info"><svg class="pop-glyph" viewBox="0 0 24 24" fill="#8b94b4" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>App info</button>
+          <button class="pop-row" type="button" data-action="uninstall"><svg class="pop-glyph" viewBox="0 0 24 24" fill="#8b94b4" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>Uninstall</button>
         </div>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
           <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
@@ -968,6 +979,7 @@
   var appPopupDim = document.getElementById('appPopupDim');
   var popGlyph = document.getElementById('popGlyph');
   var popName = document.getElementById('popName');
+  var popName2 = document.getElementById('popName');
   var popTarget = null;
   function openAppPopup(btn) {
     popTarget = btn;
@@ -988,12 +1000,37 @@
       var action = row.getAttribute('data-action');
       var name = popTarget ? (popTarget.getAttribute('data-name') || 'aplikasi') : 'aplikasi';
       if (action === 'hide' && popTarget) { popTarget.remove(); flashToast('Menyembunyikan ' + name + '…'); }
-      else if (action === 'edit') flashToast('Ubah ikon ' + name + '…');
       else if (action === 'info') flashToast('Membuka info ' + name + '…');
       else if (action === 'uninstall') flashToast('Menghapus ' + name + '…');
       closeAppPopup();
     });
   });
+  /* Pensil = ubah nama (prompt sederhana); tahan ikon di header = ubah ikon */
+  var popRename = document.getElementById('popRename');
+  if (popRename) popRename.addEventListener('click', function () {
+    var current = popName2.textContent;
+    var next = window.prompt('Ubah nama aplikasi', current);
+    if (next === null) return;
+    next = next.trim();
+    popName2.textContent = next === '' ? current : next;
+    flashToast(next === '' ? 'Nama dikembalikan ke bawaan' : 'Nama aplikasi diubah');
+  });
+  var popIconBtn = document.getElementById('popIconBtn');
+  if (popIconBtn) {
+    var iconHold = null;
+    var iconFired = false;
+    var startIconHold = function () {
+      iconFired = false;
+      clearTimeout(iconHold);
+      iconHold = setTimeout(function () { iconFired = true; flashToast('Ubah ikon ' + popName2.textContent + '…'); }, 520);
+    };
+    var cancelIconHold = function () { clearTimeout(iconHold); };
+    popIconBtn.addEventListener('pointerdown', startIconHold);
+    popIconBtn.addEventListener('pointerup', cancelIconHold);
+    popIconBtn.addEventListener('pointerleave', cancelIconHold);
+    popIconBtn.addEventListener('click', function () { if (iconFired) { iconFired = false; } });
+  }
+
   var lpTimer = null;
   function startLongPress(e) {
     var btn = e.target.closest('.app-icon, .d-app');
