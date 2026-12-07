@@ -22,6 +22,7 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
   OFF (knob kiri) = bintang super app di kanan;
   ON (knob kanan) = ikon app drawer (grid 3×3) di kiri. Keduanya #8B94B4.
 - Tombol pengaturan (gear) di kanan switch: lingkaran raised #F2F3F7, glyph #8B94B4; baru tampilan (belum ada fungsi).
+- Jarak visual pill search ↔ ring switch dan ring switch ↔ gear = 2,25 mm (14,16dp) di Android & pratinjau; di Android dikompensasi marginStart −6dp karena ToggleView punya pad internal 20,16dp untuk bayangan.
 
 ## Instalasi di perangkat uji
 Setiap build CI memakai debug keystore baru → beda signature. Untuk

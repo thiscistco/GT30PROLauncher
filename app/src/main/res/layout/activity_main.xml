@@ -110,27 +110,26 @@
 
                 </FrameLayout>
 
-                <View
-                    android:layout_width="14dp"
-                    android:layout_height="1dp" />
-
+                <!-- Jarak VISUAL pill search <-> ring switch = 2,25 mm (sama pratinjau):
+                     ToggleView punya pad internal 20,16dp (ruang bayangan) yang tidak bisa dikurangi,
+                     jadi kompensasi dengan marginStart -6dp (20,16 - 6 = 14,16dp = 2,25mm).
+                     6dp yang saling tumpang-tindih hanyalah area pad transparan kedua view. -->
                 <com.gt30pro.launcher.ToggleView
                     android:id="@+id/superAppToggle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="-6dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:contentDescription="Alihkan mode" />
 
-                <View
-                    android:layout_width="14dp"
-                    android:layout_height="1dp" />
-
+                <!-- Jarak VISUAL ring switch <-> gear = 2,25 mm; marginStart -6dp kompensasi pad kanan (sama seperti di atas) -->
                 <!-- Tombol pengaturan: lingkaran raised #F2F3F7 + gear #8B94B4 (baru tampilan; belum ada fungsi) -->
                 <ImageView
                     android:id="@+id/superAppSettings"
                     android:layout_width="47.25dp"
                     android:layout_height="47.25dp"
+                    android:layout_marginStart="-6dp"
                     android:padding="12dp"
                     android:src="@drawable/ic_settings"
                     android:background="@drawable/bg_round_button"
