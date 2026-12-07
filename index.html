@@ -739,7 +739,7 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.109 (111)</p>
+          <p class="settings-value" id="settingsVersion">1.110 (112)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -756,6 +756,12 @@
           <div class="feat-row"><div><p class="perm-title">Auto-buka hasil pencarian tunggal</p><p class="perm-desc">Saat hanya ada 1 aplikasi cocok di pencarian, langsung buka.</p></div><button class="mini-toggle on" id="autoOpenToggle" type="button" role="switch" aria-checked="true" aria-label="Auto-buka hasil tunggal"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Keluaran suara</p><p class="perm-desc">Matikan untuk dijawab dengan teks di layar, tanpa suara.</p></div><button class="mini-toggle on" id="voiceOutputToggle" type="button" role="switch" aria-checked="true" aria-label="Keluaran suara"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Tombol mata melayang</p><p class="perm-desc">Selama mengontrol aplikasi lain, tombol mata mengambang; ketuk = hentikan sesi suara. Butuh izin &quot;Tampil di atas aplikasi lain&quot;.</p><p class="perm-status"><button class="perm-action" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="eyeOverlayToggle" type="button" role="switch" aria-checked="true" aria-label="Tombol mata melayang"><span class="mini-knob"></span></button></div>
+          <div class="settings-divider"></div>
+          <p class="settings-label">Suara saya</p>
+          <div class="feat-row"><div><p class="perm-title">Voice Match</p><p class="perm-desc">Hanya suara Anda yang menjalankan perintah; suara orang lain diabaikan sunyi. Dikelola di perangkat (tanpa internet).</p></div><button class="mini-toggle on" id="voiceMatchToggle" type="button" role="switch" aria-checked="true" aria-label="Voice Match"><span class="mini-knob"></span></button></div>
+          <p class="perm-status" style="margin:2px 0 0" id="voiceMatchStatus">Belum dilatih — ketuk Latih (6 rekaman)</p>
+          <div style="display:flex;gap:14px;margin:2px 0 0"><button class="perm-action" type="button" data-toast="Membuka latihan Voice Match…">Latih suara</button><button class="perm-action" id="voiceMatchClear" type="button" data-toast="Menghapus template suara…" style="color:#C0504D">Hapus</button></div>
+          <div class="feat-row"><div><p class="perm-title">Asisten digital</p><p class="perm-desc">GT30 Pro Launcher sebagai asisten digital: tahan tombol Home / gesture asisten perangkat untuk langsung membuka sesi suara.</p><p class="perm-status" id="assistantStatus">Status: Belum dipilih</p></div><button class="perm-action" id="assistantAction" type="button" data-toast="Membuka Pengaturan asisten digital…">Jadikan</button></div>
           <div class="feat-row"><div><p class="perm-title">Reset ikon kustom</p><p class="perm-desc">Kembalikan semua ikon aplikasi yang diganti ke ikon bawaan.</p></div><button class="perm-action" id="resetIcons" type="button">Reset</button></div>
           <div class="settings-divider"></div>
           <p class="settings-label">Aplikasi tersembunyi</p>

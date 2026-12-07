@@ -154,3 +154,31 @@ memasang versi baru harus **uninstall versi lama dulu**.
 - Keluaran suara OFF: mode teks tetap berjalan lintas aplikasi (jawaban = Toast saat di aplikasi lain; kartu saat launcher
   terlihat). Sesi lintas aplikasi tanpa izin aksesibilitas: klik/back/home/baca-lintas-aplikasi meminta aktivasi layanan
   (+ langsung membuka Pengaturan Aksesibilitas).
+
+## Voice Match & Asisten Digital v1.110 (verifikasi suara on-device + aktivasi gesture)
+
+- **Voice Match** (Pengaturan → Suara saya): enrollment 6 rekaman kalimat latihan
+  ("Hadir, ini suara saya."); fitur MFCC 13 → (mean, std) = 26-dimensi per sampel, disimpan di
+  SharedPreferences + salinan biner (voice_match.bin); TIDAK pernah keluar dari perangkat.
+  Verifikasi tiap perintah: PCM capture PARALEL dengan SpeechRecognizer (AudioSource.MIC);
+  trim ke hening → MFCC → cosine vs sampel enrollment (ambil terbaik) → gerbang ambang
+  hasil kalibrasi enrollment (mean antar-pasangan − 0,20 margin, dibatasi 0,45..0,85).
+  Suara tidak cocok → perintah DIABAIKAN SUNYI (ekspresi marah ±1,4 dtk, tanpa TTS), mic re-arm.
+- Sinkronisasi mic: SpeechRecognizer menangkap di proses layanan sistem; PcmCapture paralel
+  di proses kita. Bila perangkat menolak dua pembaca mic sekaligus → verifikasi dilewati sesi
+  ini + toast sekali (tidak memblokir perintah).
+- Ambang MIN_RMS 0,0045 (hening lolos ke pengenalan); utterance <550 md lewat (dianggap lolos).
+- **Asisten digital**: GT30VoiceInteractionService + GT30VoiceInteractionSessionService +
+  stub GT30RecognitionService (WAJIB: voice-interaction-service.xml menuntut atribut
+  sessionService & recognitionService; stub tidak mendaftarkan intent-filter STT,
+  BIND_RECOGNITION_SERVICE). Aktivasi: RoleManager ROLE_ASSISTANT (Android 10+) — jadikan
+  default asisten → tahan Home/gesture asisten membuka sesi suara di layar mana pun
+  (session.onShow → startActivity MainActivity dengan EXTRA_START_VOICE → onVoiceButtonTapped).
+  Fallback bila RoleManager tidak tersedia: Settings.ACTION_VOICE_INPUT_SETTINGS →
+  ACTION_SETTINGS + panduan.
+- Pengaturan → Suara saya: toggle Voice Match (`voice_match`, default ON), status
+  ("Terdaftar (n rekaman)" / "Belum dilatih"), tombol Latih (overlay enrollment, mic
+  2,3 dtk per sampel, progress "Rekaman k dari 6"), tombol Hapus (dengan konfirmasi),
+  baris Asisten digital (status Aktif/Belum dipilih + tombol Jadikan/Kelola).
+- Jujur: ini penyaring, BUKAN setingkat Voice Match Google (itu tertutup). Di keramaian
+  akurasi turun; tanpa sidik suara komersial (SDK pihak ketiga) tidak ada jaminan penuh.

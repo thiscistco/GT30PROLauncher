@@ -92,7 +92,18 @@ class MainActivity : Activity() {
             stopVoiceSession()
         }
     }
+
+    // --- Voice Match (verifikasi suara pembicara, on-device) ---
+    private var pcmCapture: PcmCapture? = null
+    private var voiceMatchUnavailableNotified = false
+    private var vmDim: View? = null
+    private var vmCard: LinearLayout? = null
+    private var vmStatusText: TextView? = null
+    private var vmMicButton: View? = null
+    private var vmSessionCount = 0
+    private var vmBusy = false
     private var pendingVoicePermission = false
+    private var pendingVoiceMatchTraining = false
     private var drawerPageLabels: List<List<String>> = emptyList()
     private var popupDim: View? = null
     private var popupCard: View? = null
@@ -251,6 +262,10 @@ class MainActivity : Activity() {
         digitalTime = findViewById(R.id.digitalTime)
         dateText = findViewById(R.id.dateText)
 
+        if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
+            intent.removeExtra(EXTRA_START_VOICE)
+            uiHandler.post { uiHandler.postDelayed({ if (!voiceActive) onVoiceButtonTapped() }, 350) }
+        }
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
         findViewById<View>(R.id.settingsBackButton).setOnClickListener { closeSettings() }
         // Gear: halaman Super App -> Pengaturan Launcher; halaman App Drawer -> Pengaturan perangkat
@@ -392,10 +407,20 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
+            intent.removeExtra(EXTRA_START_VOICE)
+            uiHandler.post { if (!voiceActive) onVoiceButtonTapped() }
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         launcherVisible = true
         updateEyeOverlay()
+        if (settingsOpen) refreshVoiceMatchSection()
     }
 
     override fun onStop() {
@@ -419,6 +444,41 @@ class MainActivity : Activity() {
     /** Mulai mendengar lagi (sesi suara "menempel" sampai ditutup/diam). */
     private fun rearmSoon(delayMs: Long = 320L) {
         uiHandler.postDelayed({ if (voiceActive) startListening() }, delayMs)
+    }
+
+    private fun voiceMatchEnabled(): Boolean = gridPrefs.getBoolean("voice_match", true)
+
+    /** Capture PCM paralel untuk verifikasi suara (dilewati bila mic tidak bisa dibuka ganda). */
+    private fun startVoiceMatchCapture() {
+        discardVoiceMatchCapture()
+        if (!voiceMatchEnabled() || !VoiceMatch.isEnrolled(this)) return
+        val cap = PcmCapture()
+        if (cap.start()) {
+            pcmCapture = cap
+        } else if (!voiceMatchUnavailableNotified) {
+            voiceMatchUnavailableNotified = true
+            Toast.makeText(this, "Verifikasi suara nonaktif sesi ini (mic dipakai pengenalan)", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Hentikan capture & kembalikan PCM (atau null). */
+    private fun takeVoiceMatchCapture(): FloatArray? {
+        val cap = pcmCapture ?: return null
+        pcmCapture = null
+        return cap.stop()
+    }
+
+    private fun discardVoiceMatchCapture() {
+        pcmCapture?.stop()
+        pcmCapture = null
+    }
+
+    /** Suara tidak cocok → tolak sunyi, tampilkan ekspresi marah sejenak, lalu dengar lagi. */
+    private fun rejectByVoiceMatch() {
+        val face = findViewById<VoiceFaceView>(R.id.voiceFace)
+        face.setExpression(VoiceFaceView.EXPR_ANGRY)
+        uiHandler.postDelayed({ if (voiceActive) face.setExpression(VoiceFaceView.EXPR_LISTENING) }, 1400L)
+        rearmSoon(1500L)
     }
 
     private fun updateEyeOverlay() {
@@ -1100,6 +1160,7 @@ class MainActivity : Activity() {
     }
 
     private fun startListening() {
+        startVoiceMatchCapture()
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             say("Pengenalan suara tidak tersedia di perangkat ini")
             return
@@ -1130,6 +1191,7 @@ class MainActivity : Activity() {
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Koneksi bermasalah, coba lagi"
                     else -> "Pengenalan suara gagal (kode $error)"
                 }
+                discardVoiceMatchCapture()
                 silenceStrikes += 1
                 scheduleIdleTimer()
                 if (silenceStrikes >= 3) {
@@ -1148,6 +1210,11 @@ class MainActivity : Activity() {
             override fun onResults(results: android.os.Bundle?) {
                 silenceStrikes = 0
                 scheduleIdleTimer()
+                val pcm = takeVoiceMatchCapture()
+                if (!VoiceMatch.verify(this@MainActivity, pcm)) {
+                    rejectByVoiceMatch()
+                    return
+                }
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                 handleVoiceCommand(matches.firstOrNull().orEmpty())
             }
@@ -1187,6 +1254,7 @@ class MainActivity : Activity() {
         uiHandler.removeCallbacks(idleRunnable)
         silenceStrikes = 0
         pendingStopAfterAnswer = false
+        discardVoiceMatchCapture()
         removeEyeOverlay()
         findViewById<VoiceFaceView>(R.id.voiceFace).exit()
     }
@@ -1629,6 +1697,200 @@ class MainActivity : Activity() {
 
     // ===== Pengaturan: izin & persetujuan, grid, fitur =====
 
+    // ===== Voice Match: latihan & status (Pengaturan → Suara saya) =====
+
+    private fun openVoiceMatchTraining() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingVoiceMatchTraining = true
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_RECORD_AUDIO)
+            return
+        }
+        dismissVoiceMatchTraining()
+        vmSessionCount = 0
+        vmBusy = false
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        val dim = View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            setBackgroundColor(Color.argb(80, 18, 20, 28))
+            setOnClickListener { dismissVoiceMatchTraining() }
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val lp = FrameLayout.LayoutParams(
+                (resources.displayMetrics.widthPixels * 0.86f).toInt(),
+                FrameLayout.LayoutParams.WRAP_CONTENT)
+            lp.gravity = Gravity.CENTER
+            layoutParams = lp
+            val pad = mm(5.2f)
+            setPadding(pad, (pad * 0.85f).toInt(), pad, (pad * 0.75f).toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(4.6f).toFloat()
+            }
+            elevation = dp(10).toFloat()
+        }
+        val title = TextView(this).apply {
+            text = "Latih suara saya"
+            setTextColor(Color.parseColor("#FF8B94B4"))
+            textSize = 11f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            letterSpacing = 0.08f
+        }
+        val instruction = TextView(this).apply {
+            text = "Ucapkan dengan wajar: \"Hadir, ini suara saya.\" Ketuk mikrofon sebanyak 6 kali. Template tidak pernah meninggalkan perangkat."
+            setTextColor(Color.parseColor("#FF333947"))
+            textSize = 13.5f
+            setPadding(0, mm(1.8f), 0, 0)
+            setLineSpacing(mm(1.1f).toFloat(), 1.0f)
+        }
+        val status = TextView(this).apply {
+            text = "Rekaman 0 dari 6"
+            setTextColor(Color.parseColor("#FF8B94B4"))
+            textSize = 12f
+            setPadding(0, mm(2.0f), 0, 0)
+        }
+        val micSize = mm(15.5f)
+        val mic = ImageView(this).apply {
+            setImageResource(R.drawable.ic_voice)
+            setColorFilter(Color.parseColor("#FF8B94B4"))
+            layoutParams = LinearLayout.LayoutParams(micSize, micSize).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = mm(2.6f); bottomMargin = mm(2.2f)
+            }
+            val padBox = mm(2.6f)
+            setPadding(padBox, padBox, padBox, padBox)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#DBDEE8"))
+            }
+            elevation = dp(6).toFloat()
+            contentDescription = "Rekam contoh suara"
+            isClickable = true; isFocusable = true
+            setOnClickListener { vmRecordOnce() }
+        }
+        val cancel = TextView(this).apply {
+            text = "Batal"
+            setTextColor(Color.parseColor("#FFC0504D"))
+            textSize = 13f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { gravity = Gravity.END }
+            setPadding(mm(3f), mm(1.5f), mm(1f), mm(1.5f))
+            isClickable = true; isFocusable = true
+            setOnClickListener { dismissVoiceMatchTraining() }
+        }
+        card.addView(title); card.addView(instruction); card.addView(status); card.addView(mic); card.addView(cancel)
+        root.addView(dim); root.addView(card)
+        vmDim = dim; vmCard = card; vmStatusText = status; vmMicButton = mic
+        card.alpha = 0f; card.scaleX = 0.92f; card.scaleY = 0.92f
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220L).start()
+    }
+
+    private fun vmRecordOnce() {
+        if (vmBusy) return
+        vmBusy = true
+        val status = vmStatusText
+        status?.text = "Merekam… bicara sekarang"
+        val cap = PcmCapture()
+        if (!cap.start()) {
+            status?.text = "Mikrofon dipakai aplikasi lain — tutup aplikasi lain lalu coba lagi"
+            vmBusy = false
+            return
+        }
+        uiHandler.postDelayed({
+            val pcm = cap.stop()
+            val ok = VoiceMatch.addSample(this, pcm)
+            if (!ok) {
+                status?.text = "Kurang jelas — ketuk mikrofon untuk coba lagi"
+                vmBusy = false
+                return@postDelayed
+            }
+            vmSessionCount += 1
+            if (vmSessionCount >= 6) {
+                status?.text = "Tersimpan ✓ — verifikasi suara aktif"
+                uiHandler.postDelayed({
+                    dismissVoiceMatchTraining()
+                    refreshVoiceMatchSection()
+                }, 1200L)
+            } else {
+                status?.text = "Rekaman $vmSessionCount dari 6 — lanjutkan"
+                vmBusy = false
+            }
+        }, VM_RECORD_MS)
+    }
+
+    private fun dismissVoiceMatchTraining() {
+        val card = vmCard ?: return
+        vmBusy = false
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        try {
+            root.removeView(card)
+            vmDim?.let { root.removeView(it) }
+        } catch (_: Exception) {
+        }
+        vmCard = null; vmDim = null; vmStatusText = null; vmMicButton = null
+        refreshVoiceMatchSection()
+    }
+
+    private fun refreshVoiceMatchSection() {
+        val enrolled = VoiceMatch.isEnrolled(this)
+        val statusView = findViewById<TextView>(R.id.voiceMatchStatus)
+        val clearBtn = findViewById<TextView>(R.id.voiceMatchClear)
+        if (statusView != null) {
+            statusView.text = if (enrolled) {
+                "Terdaftar (${VoiceMatch.enrolledCount(this)} rekaman) — suara lain akan diabaikan sunyi"
+            } else {
+                "Belum dilatih — ketuk Latih (6 rekaman)"
+            }
+        }
+        if (clearBtn != null) clearBtn.visibility = if (enrolled) View.VISIBLE else View.GONE
+        val vmToggle = findViewById<ToggleView>(R.id.voiceMatchToggle)
+        vmToggle?.setSwitchState(voiceMatchEnabled(), animate = false)
+        val aStatus = findViewById<TextView>(R.id.assistantStatus)
+        val aAction = findViewById<TextView>(R.id.assistantAction)
+        if (aStatus != null && aAction != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
+                    val rm = getSystemService(android.app.role.RoleManager::class.java)
+                    val held = rm?.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT) == true
+                    aStatus.text = if (held) "Status: Aktif (tahan Home / gesture asisten)" else "Status: Belum dipilih"
+                    aStatus.setTextColor(Color.parseColor(if (held) "#FF4E8B5E" else "#8B909E"))
+                    aAction.text = if (held) "Kelola" else "Jadikan"
+                } catch (_: Exception) {
+                    aStatus.text = "Status: —"
+                }
+            } else {
+                aStatus.text = "Status: tidak tersedia (butuh Android 10+)"
+            }
+        }
+    }
+
+    private fun requestAssistantRole() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val rm = getSystemService(android.app.role.RoleManager::class.java)
+                if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_ASSISTANT)) {
+                    startActivity(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_ASSISTANT))
+                    uiHandler.postDelayed({ if (settingsOpen) refreshVoiceMatchSection() }, 2500L)
+                    return
+                }
+            } catch (_: Exception) {
+            }
+        }
+        try {
+            startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+            }
+        }
+        Toast.makeText(this, "Pilih 'Asisten digital' → GT30 Pro Launcher", Toast.LENGTH_LONG).show()
+    }
+
     private fun refreshPermissionsSection() {
         val status = findViewById<TextView>(R.id.permAdminStatus)
         val action = findViewById<TextView>(R.id.permAdminAction)
@@ -1783,6 +2045,23 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
             }
         }
+        // Voice Match: toggle, latihan, hapus
+        val vmToggle = findViewById<ToggleView>(R.id.voiceMatchToggle)
+        vmToggle.compact = true
+        vmToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("voice_match", on).apply() }
+        vmToggle.setSwitchState(voiceMatchEnabled(), animate = false)
+        findViewById<TextView>(R.id.voiceMatchTrain).setOnClickListener { openVoiceMatchTraining() }
+        findViewById<TextView>(R.id.voiceMatchClear).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Hapus template suara?")
+                .setMessage("Perintah suara tidak lagi memfilter suara Anda. Lanjutkan?")
+                .setPositiveButton("Hapus") { _, _ -> VoiceMatch.clear(this); refreshVoiceMatchSection() }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+        // Asisten digital
+        findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
+        refreshVoiceMatchSection()
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
             AlertDialog.Builder(this)
@@ -2110,12 +2389,21 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQ_RECORD_AUDIO) return
-        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED && pendingVoicePermission) {
+        val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        if (granted && pendingVoicePermission) {
             pendingVoicePermission = false
             beginVoiceSession()
-        } else {
+            return
+        }
+        if (granted && pendingVoiceMatchTraining) {
+            pendingVoiceMatchTraining = false
+            openVoiceMatchTraining()
+            return
+        }
+        if (pendingVoicePermission || pendingVoiceMatchTraining) {
             pendingVoicePermission = false
-            Toast.makeText(this, "Izin mikrofon diperlukan untuk perintah suara", Toast.LENGTH_LONG).show()
+            pendingVoiceMatchTraining = false
+            Toast.makeText(this, "Izin mikrofon diperlukan", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -2326,6 +2614,7 @@ class MainActivity : Activity() {
         voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
         val eyeToggle = findViewById<ToggleView>(R.id.eyeOverlayToggle)
         eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
+        refreshVoiceMatchSection()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.visibility = View.VISIBLE
         settingsScreen.post {
@@ -2343,6 +2632,7 @@ class MainActivity : Activity() {
     private fun closeSettings() {
         if (!settingsOpen) return
         settingsOpen = false
+        dismissVoiceMatchTraining()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.animate()
             .translationY(settingsScreen.height.toFloat())
@@ -2412,6 +2702,9 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(clockTicker)
+        discardVoiceMatchCapture()
+        dismissVoiceMatchTraining()
+        removeEyeOverlay()
         try {
             speechRecognizer?.cancel()
             speechRecognizer?.destroy()
@@ -2428,10 +2721,12 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private companion object {
+    companion object {
         const val REQ_PICK_ICON = 7701
         const val REQ_DEFAULT_HOME = 7702
         const val REQ_RECORD_AUDIO = 7703
+        const val EXTRA_START_VOICE = "extra_start_voice"
+        private const val VM_RECORD_MS = 2300L
     }
 
     private fun mm(value: Float): Int =

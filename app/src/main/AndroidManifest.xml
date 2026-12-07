@@ -50,6 +50,35 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+        <!-- Asisten digital resmi: tahan Home / gesture asisten membuka sesi suara launcher -->
+        <service
+            android:name=".GT30VoiceInteractionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:label="GT30 Pro Launcher — Asisten suara">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+            <meta-data android:name="android.voice_interaction"
+                android:resource="@xml/voice_interaction_service" />
+        </service>
+        <!-- Stub RecognitionService: WAJIB ada karena voice-interaction-service.xml mewajibkan
+             atribut recognitionService. Sesi suara TIDAK memakainya (pengenalan suara berjalan
+             di MainActivity lewat SpeechRecognizer); stub ini tidak mendaftarkan intent-filter
+             STT, hanya diperlukan agar binding asisten valid. -->
+        <service
+            android:name=".GT30RecognitionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_RECOGNITION_SERVICE" />
+        <service
+            android:name=".GT30VoiceInteractionSessionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_SESSION"
+            android:label="GT30 Pro Launcher — Asisten suara">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionSessionService" />
+            </intent-filter>
+        </service>
         <service
             android:name=".VoiceAccessibilityService"
             android:exported="true"
