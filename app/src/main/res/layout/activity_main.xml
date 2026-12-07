@@ -161,13 +161,13 @@
 
                 <!-- Wajah suara: overlay di atas seluruh bar (menutupi switch..voice).
                      Mata = ukuran tombol suara (47.25dp); BINGKAI MENYESUAIKAN (lebih tinggi dari baris bar,
-                     ter-tengah pada garis tengah bar) — view 100dp dengan marginTop -23dp agar shadow bingkai
-                     besar tetap utuh di dalam software layer; margin horizontal -14dp.
+                     ter-tengah pada garis tengah bar) — view 124dp dengan marginTop -23dp agar shadow bingkai
+                     besar dan mulut viseme di bawah frame tetap utuh di dalam software layer; margin horizontal -14dp.
                      Ketuk wajah = hentikan sesi suara. -->
                 <com.gt30pro.launcher.VoiceFaceView
                     android:id="@+id/voiceFace"
                     android:layout_width="match_parent"
-                    android:layout_height="100dp"
+                    android:layout_height="124dp"
                     android:layout_marginTop="-23dp"
                     android:layout_marginStart="-14dp"
                     android:layout_marginEnd="-14dp"
@@ -735,6 +735,44 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="Auto-buka hasil pencarian tunggal" />
+                </LinearLayout>
+
+                <!-- Toggle keluaran suara: nonaktif = jawaban ditampilkan sebagai teks, tanpa TTS -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Keluaran suara"
+                            android:textColor="@color/sa_text"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="Matikan untuk dijawab dengan teks di layar, tanpa suara."
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.gt30pro.launcher.ToggleView
+                        android:id="@+id/voiceOutputToggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Keluaran suara" />
                 </LinearLayout>
 
                 <!-- Reset ikon kustom -->

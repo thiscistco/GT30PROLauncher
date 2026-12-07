@@ -106,3 +106,28 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 ## Instalasi di perangkat uji
 Setiap build CI memakai debug keystore baru → beda signature. Untuk
 memasang versi baru harus **uninstall versi lama dulu**.
+
+## Wajah suara v1.108 (voice output + ekspresi mata + lip-sync viseme)
+
+- Pengaturan baru di Pengaturan Launcher → Fitur: **"Keluaran suara"** (toggle, `voice_output`,
+  default ON). Bila dimatikan, jawaban TIDAK dibacakan TTS — jawaban ditampilkan sebagai **kartu teks**
+  neumorphic di tengah layar (ketuk kartu/wajah/di mana pun = tutup kartu & hentikan sesi; otomatis
+  berhenti setelah 14 dtk). Palet kartu: #F2F3F7, radius 4,6mm, judul "Jawaban" periwinkle, isi teks #333947.
+- **Ekspresi mata dari konteks jawaban** (aturan kata kunci lokal, offline & deterministik):
+  mengandung "?" → bingung (pupil asimetris + alis kanan terangkat); error serius
+  ("gagal (kode…", "tidak tersedia…", "izin mikrofon", "tidak diizinkan") → marah (alis ujung dalam turun,
+  pupil 0,35×); "maaf/tidak ditemukan/tidak ada/bermasalah/tidak bisa/tidak dikenali/tidak mendengar/
+  tidak dapat" → sedih (pupil turun + alis ujung dalam terangkat); mengandung "!" atau "wah/wow/hebat/
+  mantap/keren" → kaget (mata & pupil membesar); "membuka/berhasil/selamat/tentu/siap/baik" → senang
+  (mata tertutup busur "^^"); selain itu → netral. Mendengarkan tetap EXPR_LISTENING (pupil berdenyut).
+- **Mulut viseme mengikuti kata yang diucapkan**: 10 bentuk viseme palet launcher (outline #8B94B4,
+  interior #332B31, gigi #EFEBDF, lidah #A96A5E): SILENT (garis), A (a), E (e/i), O (o/u), BCD
+  (p b m c d, bibir tertutup), GKNI (g k n s z x, celah gigi), FVY (f v y j), QWY (q w, bulat besar),
+  TH (t h, mulut lebar terbuka), R (r, persegi), L (l, terbuka + lidah). Tiap viseme berubah memicu
+  pop elastis (0,62→1,16→1, ~175 dtk) agar terasa menggigit.
+- **Penyuapan viseme**: TTS `UtteranceProgressListener.onRangeStart` (minSdk 28 > API 26) memetakan
+  rentang karakter → viseme pertama yang bukan SILENT; bila engine tidak mengirim event dalam 800 mdtk
+  sejak onStart, ticker viseme cadangan (~118 mdtk/viseme, urutan karakter) berjalan hingga teks habis.
+  Mulut tetap DI LUAR bingkai (y = 0,25 cm di atas tepi bawah layar). View VoiceFaceView kini 124dp
+  (marginTop -23dp) agar viseme terbesar (A) tidak ter-clip software layer.
+- index.html & versi di-sync (1.108/110); pengaturan di pratinjau web ikut bertambah satu baris feat.

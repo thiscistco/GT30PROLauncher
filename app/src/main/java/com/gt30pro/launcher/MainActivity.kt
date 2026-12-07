@@ -74,6 +74,11 @@ class MainActivity : Activity() {
     private var ttsReady = false
     private var speechRecognizer: SpeechRecognizer? = null
     private var voiceActive = false
+    // --- lip-sync & ekspresi wajah suara ---
+    private var currentUtterance: String? = null
+    private var rangeStartSeen = false          // engine TTS mengirim onRangeStart?
+    private var visemeFeed: Runnable? = null    // ticker viseme cadangan (tanpa onRangeStart)
+    private var answerCardView: View? = null    // kartu jawaban teks (Keluaran suara = nonaktif)
     private var pendingVoicePermission = false
     private var drawerPageLabels: List<List<String>> = emptyList()
     private var popupDim: View? = null
@@ -101,6 +106,83 @@ class MainActivity : Activity() {
     private fun setGridRows(v: Int) = gridPrefs.edit().putInt("drawer_rows", v.coerceIn(2, 10)).apply()
     private fun doubleTapLockEnabled(): Boolean = gridPrefs.getBoolean("double_tap_lock", true)
     private fun autoOpenSingleEnabled(): Boolean = gridPrefs.getBoolean("auto_open_single", true)
+    private fun voiceOutputEnabled(): Boolean = gridPrefs.getBoolean("voice_output", true)
+
+    /** Ekspresi mata dari konteks teks jawaban — aturan kata kunci lokal (deterministik, offline). */
+    private fun faceExpressionFor(text: String): Int {
+        val t = text.lowercase(Locale("in", "ID"))
+        return when {
+            t.contains("?") -> VoiceFaceView.EXPR_CONFUSED
+            listOf(
+                "gagal (kode", "tidak tersedia", "izin mikrofon", "tidak diizinkan",
+            ).any { t.contains(it) } -> VoiceFaceView.EXPR_ANGRY              // error serius / tegas
+            listOf(
+                "maaf", "tidak ditemukan", "tidak ada", "bermasalah", "tidak bisa",
+                "tidak dikenali", "tidak mendengar", "tidak dapat", "tidak membaca", "tidak bisa",
+            ).any { t.contains(it) } -> VoiceFaceView.EXPR_SAD                // menyesal / gagal ringan
+            t.contains("!") ||
+                listOf("wah", "wow", "hebat", "mantap", "keren").any { t.contains(it) } ->
+                VoiceFaceView.EXPR_SURPRISED                                    // kaget
+            listOf(
+                "membuka", "berhasil", "selamat", "tentu", "siap", "baik",
+            ).any { t.contains(it) } -> VoiceFaceView.EXPR_HAPPY              // senang
+            else -> VoiceFaceView.EXPR_NEUTRAL
+        }
+    }
+
+    /** Viseme untuk satu karakter (peta fonem Indonesia — bentuk mengikuti peta viseme wajah). */
+    private fun visemeForChar(c: Char): Int = when (Character.toLowerCase(c)) {
+        'a' -> VoiceFaceView.VISEME_A
+        'e', 'i', 'é' -> VoiceFaceView.VISEME_E
+        'o', 'u' -> VoiceFaceView.VISEME_O
+        'b', 'c', 'd', 'p', 'm' -> VoiceFaceView.VISEME_BCD
+        'g', 'k', 'n', 's', 'z', 'x' -> VoiceFaceView.VISEME_GKNI
+        'f', 'v', 'y', 'j' -> VoiceFaceView.VISEME_FVY
+        'q', 'w' -> VoiceFaceView.VISEME_QWY
+        't', 'h' -> VoiceFaceView.VISEME_TH
+        'r' -> VoiceFaceView.VISEME_R
+        'l' -> VoiceFaceView.VISEME_L
+        else -> VoiceFaceView.VISEME_SILENT
+    }
+
+    /** Bentuk mulut untuk rentang teks (tanpa viseme SILENT bila ada viseme suara). */
+    private fun visemeForRange(text: String, from: Int, to: Int): Int {
+        val s = from.coerceIn(0, text.length)
+        val e = to.coerceIn(s, text.length)
+        for (i in s until e) {
+            val v = visemeForChar(text[i])
+            if (v != VoiceFaceView.VISEME_SILENT) return v
+        }
+        return VoiceFaceView.VISEME_SILENT
+    }
+
+    /** Render berputar: ucapkan viseme satu per satu bila engine tidak mengirim onRangeStart. */
+    private fun startVisemeFallback(text: String) {
+        stopVisemeFallback()
+        val seq = text.map { visemeForChar(it) }.filter { it != VoiceFaceView.VISEME_SILENT }
+        if (seq.isEmpty()) return
+        val face = findViewById<VoiceFaceView>(R.id.voiceFace)
+        var i = 0
+        val tick = object : Runnable {
+            override fun run() {
+                if (i >= seq.size) {
+                    face.setViseme(VoiceFaceView.VISEME_SILENT)
+                    return
+                }
+                face.setViseme(seq[i])
+                i++
+                uiHandler.postDelayed(this, 118L)
+            }
+        }
+        visemeFeed = tick
+        uiHandler.postDelayed(tick, 60L)
+    }
+
+    private fun stopVisemeFallback() {
+        visemeFeed?.let { uiHandler.removeCallbacks(it) }
+        visemeFeed = null
+    }
+
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -966,6 +1048,9 @@ class MainActivity : Activity() {
     private fun stopVoiceSession() {
         if (!voiceActive) return
         voiceActive = false
+        stopVisemeFallback()
+        currentUtterance = null
+        dismissAnswerCard()
         try {
             speechRecognizer?.cancel()
             speechRecognizer?.destroy()
@@ -1110,19 +1195,94 @@ class MainActivity : Activity() {
         else -> "Layar utama. Geser ke atas untuk membuka Super App."
     }
 
-    /** Ucapkan teks lewat TTS (fallback toast bila engine belum siap). */
+    /** Ucapkan teks lewat TTS (bila Keluaran suara nonaktif/gagal: tampilkan kartu teks). */
     private fun say(text: String) {
+        val face = findViewById<VoiceFaceView>(R.id.voiceFace)
+        face.setExpression(faceExpressionFor(text))
+        currentUtterance = text
+        rangeStartSeen = false
         ensureTts()
         val engine = tts
-        if (engine != null && ttsReady) {
+        if (voiceOutputEnabled() && engine != null && ttsReady) {
             try {
                 engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gt30_voice")
                 return
             } catch (_: Exception) {
             }
         }
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
-        uiHandler.postDelayed({ if (voiceActive) stopVoiceSession() }, 900)
+        // Mode teks: wajah tetap tampil dengan ekspresi konteks; jawaban tampil sebagai kartu.
+        face.setViseme(VoiceFaceView.VISEME_SILENT)
+        showAnswerCard(text)
+        uiHandler.postDelayed({ if (voiceActive) stopVoiceSession() }, 14000L)
+    }
+
+    /** Kartu jawaban teks (dipakai saat Keluaran suara nonaktif / TTS tidak tersedia). */
+    private fun showAnswerCard(text: String) {
+        dismissAnswerCard()
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        val dim = View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            setBackgroundColor(Color.argb(80, 18, 20, 28))
+            setOnClickListener { dismissAnswerCard(); if (voiceActive) stopVoiceSession() }
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val lp = FrameLayout.LayoutParams(
+                (resources.displayMetrics.widthPixels * 0.84f).toInt(),
+                FrameLayout.LayoutParams.WRAP_CONTENT)
+            lp.gravity = Gravity.CENTER
+            layoutParams = lp
+            val pad = mm(5.2f)
+            setPadding(pad, (pad * 0.8f).toInt(), pad, (pad * 0.7f).toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(4.6f).toFloat()
+            }
+            elevation = dp(10).toFloat()
+            setOnClickListener { dismissAnswerCard(); if (voiceActive) stopVoiceSession() }
+            contentDescription = "Jawaban. Ketuk untuk menutup."
+        }
+        val title = TextView(this).apply {
+            this.text = "Jawaban"
+            setTextColor(Color.parseColor("#FF8B94B4"))
+            textSize = 11f
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            letterSpacing = 0.08f
+        }
+        val body = TextView(this).apply {
+            this.text = text
+            setTextColor(Color.parseColor("#FF333947"))
+            textSize = 15f
+            setLineSpacing(mm(1.1f).toFloat(), 1.0f)
+            setPadding(0, mm(1.6f).toInt(), 0, 0)
+        }
+        val hint = TextView(this).apply {
+            this.text = "Ketuk di mana pun untuk menutup"
+            setTextColor(Color.parseColor("#FFA3A8B2"))
+            textSize = 10.5f
+            setPadding(0, mm(2.0f).toInt(), 0, 0)
+        }
+        card.addView(title); card.addView(body); card.addView(hint)
+        root.addView(dim); root.addView(card)
+        answerCardView = card
+        card.tag = dim
+        card.alpha = 0f
+        card.scaleX = 0.92f; card.scaleY = 0.92f
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220L).start()
+    }
+
+    private fun dismissAnswerCard() {
+        val card = answerCardView ?: return
+        answerCardView = null
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        val dim = card.tag as? View
+        try {
+            root.removeView(card)
+            if (dim != null) root.removeView(dim)
+        } catch (_: Exception) {
+        }
     }
 
     private fun ensureTts() {
@@ -1135,12 +1295,36 @@ class MainActivity : Activity() {
                 }
                 ttsReady = true
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {}
+                    override fun onStart(utteranceId: String?) {
+                        if (utteranceId != "gt30_voice") return
+                        // Bila 800 ms kemudian belum ada event onRangeStart, pakai ticker viseme estimasi.
+                        uiHandler.postDelayed({
+                            if (!rangeStartSeen && voiceActive) {
+                                currentUtterance?.let { startVisemeFallback(it) }
+                            }
+                        }, 800L)
+                    }
+                    override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frameRate: Int) {
+                        if (utteranceId != "gt30_voice") return
+                        rangeStartSeen = true
+                        stopVisemeFallback()
+                        val text = currentUtterance ?: return
+                        val vis = visemeForRange(text, start, end)
+                        uiHandler.post { findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(vis) }
+                    }
                     override fun onDone(utteranceId: String?) {
-                        uiHandler.post { if (voiceActive) stopVoiceSession() }
+                        stopVisemeFallback()
+                        uiHandler.post {
+                            findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
+                            if (voiceActive) stopVoiceSession()
+                        }
                     }
                     override fun onError(utteranceId: String?) {
-                        uiHandler.post { if (voiceActive) stopVoiceSession() }
+                        stopVisemeFallback()
+                        uiHandler.post {
+                            findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
+                            if (voiceActive) stopVoiceSession()
+                        }
                     }
                 })
             }
@@ -1309,6 +1493,11 @@ class MainActivity : Activity() {
         autoToggle.compact = true
         autoToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("auto_open_single", on).apply() }
         autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
+        // toggle keluaran suara: nonaktif = jawaban dijawab dengan kartu teks
+        val voiceToggle = findViewById<ToggleView>(R.id.voiceOutputToggle)
+        voiceToggle.compact = true
+        voiceToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("voice_output", on).apply() }
+        voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
             AlertDialog.Builder(this)
@@ -1848,6 +2037,8 @@ class MainActivity : Activity() {
         lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
         val autoToggle = findViewById<ToggleView>(R.id.autoOpenToggle)
         autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
+        val voiceToggle = findViewById<ToggleView>(R.id.voiceOutputToggle)
+        voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.visibility = View.VISIBLE
         settingsScreen.post {
