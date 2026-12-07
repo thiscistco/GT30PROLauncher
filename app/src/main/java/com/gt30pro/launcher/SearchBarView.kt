@@ -95,6 +95,10 @@ class SearchBarView @JvmOverloads constructor(
         canvas.drawRoundRect(RectF(rect.left, rect.top + d, rect.right, rect.bottom + d), r, r, darkInset)
         // inset terang sepanjang tepi bawah (stroke ter-offset ke atas)
         canvas.drawRoundRect(RectF(rect.left, rect.top - d, rect.right, rect.bottom - d), r, r, lightInset)
+        // inset penuh DIAGONAL (saran v1.106, khusus searchbar): sisi kiri gelap, sisi kanan cerah —
+        // sudut kiri-atas gelap menyambung, sudut kanan-bawah cerah menyambung (cahaya dari kiri-atas)
+        canvas.drawRoundRect(RectF(rect.left + d, rect.top, rect.right + d, rect.bottom), r, r, darkInset)
+        canvas.drawRoundRect(RectF(rect.left - d, rect.top, rect.right - d, rect.bottom), r, r, lightInset)
         canvas.restore()
     }
 }

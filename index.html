@@ -435,13 +435,14 @@
   .face-eye-r { right: calc(1.4 * var(--mm)); left: auto; }
   .face-eye-l { left: calc(100% - calc(6.1 * var(--mm))); }
   .sa-face.listening .face-eye-l { left: calc(1.15 * var(--mm)); }
+  /* mulut DI LUAR bingkai: melayang ~0,25 cm di atas tepi bawah layar (v1.106) */
   .face-mouth {
-    position: absolute; top: 50%; left: 50%; width: calc(2.7 * var(--mm)); height: calc(.75 * var(--mm));
-    border-radius: 999px; background: #8b94b4; z-index: 1;
-    transform: translate(-50%, -50%) scaleX(.15); opacity: 0;
+    position: absolute; top: calc(100% + 2.36 * var(--mm)); left: 50%; width: calc(2.7 * var(--mm)); height: calc(.75 * var(--mm));
+    border-radius: 999px; background: #8b94b4; z-index: 6;
+    transform: translate(-50%, 0) scaleX(.15); opacity: 0;
     transition: transform .34s cubic-bezier(.2,1.6,.4,1) .46s, opacity .3s ease .46s;
   }
-  .sa-face.listening .face-mouth { transform: translate(-50%, -50%) scaleX(1); opacity: 1; }
+  .sa-face.listening .face-mouth { transform: translate(-50%, 0) scaleX(1); opacity: 1; }
   .sa-search {
     flex: 1 1 auto; min-width: 0;
     height: calc(7.5 * var(--mm));
@@ -738,7 +739,7 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.105 (107)</p>
+          <p class="settings-value" id="settingsVersion">1.106 (108)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>

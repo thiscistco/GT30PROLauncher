@@ -344,10 +344,13 @@ class MainActivity : Activity() {
     private fun buildPagerPages() {
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         iconCells.clear()
+        iconCells.clear()
+        currentBuildPage = 0
         pager.addView(buildSuperAppPage())
-        for (page in buildDrawerPages()) {
+        buildDrawerPages().forEachIndexed { idx, page ->
             pager.addView(page)
         }
+        currentBuildPage = 0
     }
 
     private data class SuperAppItem(val key: String, val iconRes: Int, val label: String)
@@ -512,7 +515,8 @@ class MainActivity : Activity() {
         val rowsPerPage = gridRows()
         val perPage = cols * rowsPerPage
         drawerPageLabels = apps.chunked(perPage).map { chunk -> chunk.map { it.label } }
-        return apps.chunked(perPage).map { chunk ->
+        return apps.chunked(perPage).mapIndexed { pageIdx, chunk ->
+            currentBuildPage = pageIdx + 1   // 1..N (0 = Super App)
             // Grid diisi dari BARIS ATAS ke bawah (sesuai permintaan: urutan mulai baris pertama/paling atas);
             // tinggi baris mengikuti ikon, bukan diregangkan.
             val page = LinearLayout(this).apply {
@@ -610,15 +614,18 @@ class MainActivity : Activity() {
     private fun orderIndex(order: List<String>, key: String): Int =
         order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it }
 
-    private data class IconCellRef(val cell: View, val scope: String, val key: String)
+    private data class IconCellRef(val cell: View, val scope: String, val key: String, val page: Int)
     private val iconCells = mutableListOf<IconCellRef>()
+    // halaman yang sedang dibangun (0 = Super App, 1..N = App Drawer) — dipakai tag page pada IconCellRef
+    private var currentBuildPage = 0
 
     private fun findDropTarget(dragged: View, scope: String, key: String, rawX: Float, rawY: Float): IconCellRef? {
         var best: IconCellRef? = null
         var bestDist = Float.MAX_VALUE
         val loc = IntArray(2)
+        val currentPage = findViewById<HorizontalPagerView>(R.id.superAppPager).pageIndex
         for (ref in iconCells) {
-            if (ref.scope != scope || ref.key == key || ref.cell === dragged) continue
+            if (ref.scope != scope || ref.key == key || ref.cell === dragged || ref.page != currentPage) continue
             ref.cell.getLocationOnScreen(loc)
             val cx = loc[0] + ref.cell.width / 2f
             val cy = loc[1] + ref.cell.height / 2f
@@ -637,7 +644,10 @@ class MainActivity : Activity() {
         if (targetKey !in list) list.add(targetKey)
         val i = list.indexOf(draggedKey); val j = list.indexOf(targetKey)
         if (i < 0 || j < 0) return
-        val tmp = list[i]; list[i] = list[j]; list[j] = tmp
+        // INSERT: ikon yang dipindahkan mengambil posisi target; ikon di antaranya bergeser satu slot.
+        // Bukan SWAP — posisi ikon lain tidak dipertukarkan.
+        list.removeAt(i)
+        list.add(j.coerceIn(0, list.size), draggedKey)
         saveOrder(if (scope == "drawer") "drawer_order" else "super_order", list)
         rebuildDrawer()
     }
@@ -650,7 +660,7 @@ class MainActivity : Activity() {
         onClick: () -> Unit,
         onLongPress: (() -> Unit)?,
     ) {
-        iconCells.add(IconCellRef(cell, scope, key))
+        iconCells.add(IconCellRef(cell, scope, key, currentBuildPage))
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         var downX = 0f
         var downY = 0f
@@ -658,12 +668,21 @@ class MainActivity : Activity() {
         var dragging = false
         var lp: Runnable? = null
         var highlight: View? = null
+        var edgeDir = 0
+        var edgeRunnable: Runnable? = null
 
         fun cancelLp() {
             lp?.let { uiHandler.removeCallbacks(it) }
             lp = null
         }
+        fun cancelEdgeSwitch() {
+            edgeRunnable?.let { uiHandler.removeCallbacks(it) }
+            edgeRunnable = null
+            edgeDir = 0
+        }
+
         fun resetVisuals() {
+            cancelEdgeSwitch()
             cell.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start()
             cell.translationX = 0f
             cell.translationY = 0f
@@ -704,6 +723,31 @@ class MainActivity : Activity() {
                     if (dragging) {
                         v.translationX = dx
                         v.translationY = dy
+                        // Auto pindah halaman: tahan di tepi kiri/kanan pager ~750ms (hanya App Drawer)
+                        if (scope == "drawer") {
+                            val pagerW = (pager.width.takeIf { it > 0 }
+                                ?: resources.displayMetrics.widthPixels).toFloat()
+                            val edgeBand = dp(36).toFloat()
+                            val dir = when {
+                                event.rawX < edgeBand -> -1
+                                event.rawX > pagerW - edgeBand -> 1
+                                else -> 0
+                            }
+                            if (dir == 0) {
+                                cancelEdgeSwitch()
+                            } else if (edgeDir != dir || edgeRunnable == null) {
+                                cancelEdgeSwitch()
+                                edgeDir = dir
+                                val r = Runnable {
+                                    edgeRunnable = null
+                                    edgeDir = 0
+                                    val p = pager.pageIndex + dir
+                                    if (p in 0 until pager.pageCount) pager.setPage(p)
+                                }
+                                edgeRunnable = r
+                                uiHandler.postDelayed(r, 750)
+                            }
+                        }
                         val target = findDropTarget(v, scope, key, event.rawX, event.rawY)
                         if (target?.cell !== highlight) {
                             highlight?.let { it.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start() }

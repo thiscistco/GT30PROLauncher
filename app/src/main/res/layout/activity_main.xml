@@ -41,14 +41,14 @@
             android:paddingEnd="35.7dp"
             android:paddingBottom="39.4dp"
             android:clipToPadding="false"
-            android:clipChildren="false"><!-- bar bawah y=1cm; area ikon: x=0.5..6.5cm, y=2..14.5cm -->
+            android:clipChildren="false"><!-- bar bawah y~1cm; area ikon: x=0.5..6.5cm, y=1.75..14.75cm -->
             <!-- clipChildren=false: induk JANGAN meng-clip seluruh subtree baris bar ke batas baris
                  (itu penyebab bayangan toggle/searchbar terpotong lurus di batas baris ~6.25mm) -->
             <!-- clipToPadding=false: bayangan toggle (overflow ke area padding bawah) tidak boleh terpotong di garis padding -->
 
             <View
                 android:layout_width="match_parent"
-                android:layout_height="75.9dp" /><!-- topi area ikon: y=14.5cm -->
+                android:layout_height="60.15dp" /><!-- topi area ikon: y=14.75cm (0,25cm lebih tinggi dari sebelumnya) -->
 
             <!-- Area ikon multi-halaman: halaman 0 = Super App (ikon bawaan launcher),
                  halaman 1..N = App Drawer (aplikasi terpasang). Geser horizontal = ganti halaman / knob.
@@ -63,7 +63,7 @@
 
             <View
                 android:layout_width="match_parent"
-                android:layout_height="39.4dp" /><!-- jarak ikon (y=2) ke atas bar (6.25mm) -->
+                android:layout_height="23.65dp" /><!-- jarak ikon (y=1.75) ke atas bar -->
 
             <!-- Kontainer bar bawah: baris tombol + overlay wajah suara (VoiceFaceView) di atasnya -->
             <FrameLayout
@@ -168,7 +168,7 @@
                 <com.gt30pro.launcher.VoiceFaceView
                     android:id="@+id/voiceFace"
                     android:layout_width="match_parent"
-                    android:layout_height="75.25dp"
+                    android:layout_height="100.25dp"
                     android:layout_marginTop="-14dp"
                     android:layout_marginStart="-14dp"
                     android:layout_marginEnd="-14dp"

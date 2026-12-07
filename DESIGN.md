@@ -51,6 +51,19 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Switch bar bawah (v1.98, "dikembalikan"): ring RAISED #F7F8FC (bayangan periwinkle kanan-bawah alpha .6 + glow putih kiri-atas alpha .45, seperti toggle kit) menyelubungi channel cekung #DBDEE8 (OFF) / #B5765F (ON) + knob putih raised; tanpa glyph. Halaman Pengaturan memakai varian COMPACT (`compact=true`): tanpa ring, 54x26 dp track — terlihat kecil pas di baris. ToggleView kini satu kelas dengan dua varian; compact diatur dari kode (initSettingsControls).
 - Searchbar (v1.103): FIX BUG "searchbar lebih tinggi" — channel CEKUNG (#DBDEE8) sejak v1.101 masih digambar selebar/setinggi SELURUH bounds view (RectF(ringPad..w-ringPad, ringPad..h-ringPad)), bukan mengikuti ringRect — sehingga menggelembung jauh di atas/bawah ring (dan melebar melewati ring). Channel kini dihitung dari ringRect+ringPad. Selain itu bleed vertikal dikembalikan ke 14dp (shadow .9mm+blur 1.3mm = ~14dp harus muat; v1.102 10dp akan memotong shadow lagi). Semua elemen visual searchbar (ring, channel, inset) kini persis 47.25dp == tinggi tombol lain.
 - Searchbar (v1.102): tinggi VISUAL ring = 47.25dp, sama persis dengan tombol lain (switch/gear/voice) — dan ruang shadow vertikal diperkecil (75.25dp/−14dp → 67.25dp/−10dp; bleed 10dp/sisi) agar searchbar tidak terasa lebih tinggi dari tombol lain (keluhan pengguna). Horizontal bleed tetap 14dp (shadow menyamping penuh).
+- Searchbar inset (v1.106): sisi kiri channel kini gelap & sisi kanan cerah (stroke horizontal offset
+  Arah kit: cahaya dari kiri-atas) — sudut kiri-atas gelap menyambung, sudut kanan-bawah cerah menyambung,
+  sesuai saran pengguna untuk searchbar saja (switch tetap inset vertikal). Mudah dikembalikan bila tidak cocok.
+- Area grid (v1.106): area ikon Super App & App Drawer kini y=1.75..14.75 (skala cm kit, dari bawah):
+  topi atas 75.9dp->60.15dp, spacer bawah 39.4dp->23.65dp. Alur tetap (keputusan pengguna): App Drawer
+  top-fill seperti v1.96, Super App menempel bawah; hanya areanya yang diperluas.
+- Reorder ikon (v1.106): pemindahan ikon kini INSERT (dragged mengambil posisi target, ikon di antaranya
+  geser satu slot) — bukan SWAP. Lintas halaman: tahan di tepi kiri/kanan pager ~750ms saat drag -> pindah
+  halaman (hanya lingkup drawer); target drop hanya sel di halaman yang sedang terlihat (page ter-tag di
+  IconCellRef); scope super<->drawer tetap terkunci (tidak bisa saling pindah).
+- Wajah suara (v1.106): mulut dipindah ke LUAR bingkai — melayang di atas tepi bawah layar (y=0.25cm),
+  disiapkan untuk animasi gerakan mulut saat membalas perintah (belum ada lip-sync). Face view diperbesar ke
+  100.25dp (anchor top=14dp tetap -> bingkai sejajar bar); mulut digambar setelah clip selesai.
 - Switch & searchbar (v1.105): bingkai switch (ring RAISED varian penuh) kini 0.55mm — sama persis dengan
   bingkai searchbar (sebelumnya 0.85mm; dikonfirmasi lewat screenshot pengguna: band putih ring switch ~1.5x searchbar).
   Channel membesar mengikuti ring lebih tipis (knob formula clearance 0.55mm tetap -> knob ~33.4dp); shadow/inset/warna

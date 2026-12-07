@@ -33,6 +33,10 @@ import android.view.animation.OvershootInterpolator
  * Ketuk wajah kapan pun = hentikan sesi suara (animasi membalik lalu hilang).
  * View sengaja lebih besar dari area visual (margin negatif di XML) agar shadow
  * ring switch tidak ter-clip oleh software layer. Area visual ring tetap 47.25dp.
+ *
+ * Mulut digambar DI LUAR bingkai: melayang di atas tepi bawah layar (y = 0,25 cm
+ * dari bawah), terpisah dari pill — disiapkan untuk animasi gerakan mulut
+ * ("talking") saat wajah membalas perintah suara.
  */
 class VoiceFaceView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
@@ -231,7 +235,9 @@ class VoiceFaceView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
         val horPad = dp(14f)
         val trackH = dp(47.25f)
-        val top = (h - trackH) / 2f
+        // top ter-ANGKUR (bukan auto-tengah): marginTop=-14dp di XML, jadi bingkai selalu sejajar baris bar,
+        // terlepas dari tinggi view (yang dilebihkan ke bawah untuk mulut)
+        val top = dp(14f)
         val rFull = trackH / 2f
         val ringInset = mm(0.55f) // bingkai disamakan dengan switch/searchbar (v1.105)
         val clearance = mm(0.55f)
@@ -276,7 +282,7 @@ class VoiceFaceView @JvmOverloads constructor(
         )
         canvas.restore()
 
-        // ---- mata & mulut: DI DALAM bingkai (ter-clip ke channel) ----
+        // ---- mata: DI DALAM bingkai (ter-clip ke channel) ----
         val eyeR = cr - clearance
         val cy = top + trackH / 2f
         val rightCx = w - horPad - dp(47.25f) / 2f      // overlay di atas tombol suara
@@ -287,19 +293,20 @@ class VoiceFaceView @JvmOverloads constructor(
         clip.reset()
         clip.addRoundRect(channel, cr, cr, Path.Direction.CW)
         canvas.clipPath(clip)
-
         drawEye(canvas, leftCx, cy, eyeR)
         drawEye(canvas, rightCx, cy, eyeR)
+        canvas.restore()
 
-        // mulut: garis agak tebal di tengah bingkai
+        // ---- mulut: DI LUAR bingkai — melayang y = 0,25 cm di atas tepi bawah layar ----
         if (mouthP > 0.01f) {
-            val mcx = (channel.left + channel.right) / 2f
+            val containerBottom = top + trackH                       // tepi bawah bingkai == tepi bawah baris bar (view)
+            val mouthY = containerBottom + dp(23.65f)                // 0,25 cm di atas tepi bawah layar (melayang di bawah bingkai)
+            val mcx = w / 2f
             val halfLen = dp(13.5f) * mouthP.coerceIn(0f, 1f)
             pMouth.alpha = (255 * mouthP.coerceIn(0f, 1f)).toInt()
-            canvas.drawLine(mcx - halfLen, cy, mcx + halfLen, cy, pMouth)
+            canvas.drawLine(mcx - halfLen, mouthY, mcx + halfLen, mouthY, pMouth)
             pMouth.alpha = 255
         }
-        canvas.restore()
     }
 
     private fun drawEye(canvas: Canvas, cx: Float, cy: Float, r: Float) {
