@@ -111,6 +111,7 @@ class HorizontalPagerView @JvmOverloads constructor(
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         positionChildren()
+        updatePageVisibility()
     }
 
     private fun positionChildren() {
@@ -169,6 +170,7 @@ class HorizontalPagerView @JvmOverloads constructor(
                 if (mode == MODE_PENDING && abs(dx) > slop && abs(dx) > abs(dy) * 1.2f) {
                     mode = MODE_HORIZONTAL
                     animator?.cancel()
+                    updatePageVisibility() // lampirkan tetangga untuk geser
                     return true // anak menerima ACTION_CANCEL; pager mengambil alih
                 }
                 return mode == MODE_HORIZONTAL
@@ -200,6 +202,7 @@ class HorizontalPagerView @JvmOverloads constructor(
                     if (abs(dx) > slop && abs(dx) > abs(dy) * 1.2f) {
                         mode = MODE_HORIZONTAL
                         animator?.cancel()
+                        updatePageVisibility() // lampirkan tetangga untuk geser
                     } else if (abs(dy) > slop && abs(dy) > abs(dx) * 1.2f) {
                         mode = MODE_VERTICAL
                     }
@@ -226,7 +229,8 @@ class HorizontalPagerView @JvmOverloads constructor(
                             swipeRight -> startPage - 1
                             else -> Math.round(offset / w)
                         }
-                        animateOffsetTo(target * w.toFloat(), true)
+                        updatePageVisibility() // animasi snap: tetangga tetap digambar selama transisi
+        animateOffsetTo(target * w.toFloat(), true)
                     }
                     MODE_VERTICAL -> verticalSwipeListener?.invoke(dy, vy)
                     else -> Unit // tap di area kosong: abaikan
@@ -248,6 +252,7 @@ class HorizontalPagerView @JvmOverloads constructor(
 
     private fun animateOffsetTo(target: Float, animate: Boolean) {
         animator?.cancel()
+        updatePageVisibility() // pastikan tetangga digambar selama animasi
         if (!animate) {
             settleNormalized(target)
             return
@@ -276,7 +281,22 @@ class HorizontalPagerView @JvmOverloads constructor(
         setOffset(normalized)
         val logical = (Math.round(normalized / width) % n).toInt()
         pageIndex = logical
+        updatePageVisibility()
         pageListener?.invoke(logical) // idempotent di pemanggil
+    }
+
+    /**
+     * Hanya halaman AKTIF yang digambar saat posisi diam. Halaman tetangga di-GONE,
+     * sehingga mustahil tampak dari tepi layar — apa pun kondisi window/perangkat.
+     * Saat drag atau animasi berjalan, semua halaman dilampirkan agar geser terasa utuh,
+     * lalu dilepas lagi saat diam.
+     */
+    private fun updatePageVisibility() {
+        val idle = mode == MODE_IDLE && animator?.isRunning != true
+        for (i in 0 until childCount) {
+            val shouldShow = !idle || i == pageIndex
+            getChildAt(i).visibility = if (shouldShow) VISIBLE else GONE
+        }
     }
 
     private companion object {
