@@ -131,3 +131,26 @@ memasang versi baru harus **uninstall versi lama dulu**.
   Mulut tetap DI LUAR bingkai (y = 0,25 cm di atas tepi bawah layar). View VoiceFaceView kini 124dp
   (marginTop -23dp) agar viseme terbesar (A) tidak ter-clip software layer.
 - index.html & versi di-sync (1.108/110); pengaturan di pratinjau web ikut bertambah satu baris feat.
+
+## Integrasi suara lintas aplikasi v1.109 (baca & klik layar, sesi menempel, tombol mata melayang)
+
+- Sesi suara kini MENEMPEL sampai ditutup: jawaban tidak mengakhiri sesi; mic di-rearm ~320ms setelah TTS selesai.
+  Berhenti lewat: perintah "berhenti"/"selesai"/"keluar"/"matikan", ketukan wajah suara, ketukan tombol mata melayang,
+  3× gagal dengar beruntun, atau diam 45 detik. Tampilan jawaban saat launcher tidak terlihat = Toast (kartu teks
+  hanya bisa tampil di dalam launcher).
+- Tombol mata melayang (EyeOverlayView, 62dp): muncul di atas jendela aplikasi lain hanya saat sesi suara aktif dan
+  launcher di latar; ketuk = hentikan sesi. Butuh izin SYSTEM_ALERT_WINDOW ("Tampil di atas aplikasi lain" — pintasan
+  ada di Pengaturan → Fitur, toggle `eye_overlay` default ON) + sesi tetap hidup karena proses launcher tertahan
+  (bound accessibility service). Bila izin tidak diberikan: tidak ada overlay, sesi bisa dihentikan dengan "berhenti".
+- Perintah suara baru/diperbarui: "klik|ketuk|tekan|pencet|sentuh [tombol] <teks>" → ACTION_CLICK pada node klik paling
+  cocok (teks/contentDescription; ancestor clickable maks 8 tingkat; skor exact 100 / prefix 80 / contains 65), konfirmasi
+  "Mengklik <label>"; "kembali"/"tutup" → GLOBAL_ACTION_BACK; "beranda"/"home"/"layar utama" → GLOBAL_ACTION_HOME;
+  "jam berapa"/"pukul berapa"; "tanggal berapa"/"hari apa"; "tutup jam"; "tutup pengaturan"; "buka jam"; "buka super app";
+  "buka pengaturan [launcher|perangkat|android|sistem|setelan …]"; "cari <teks>" (hanya dari Super App);
+  "berhenti" mengucapkan "Sesi suara dihentikan" lalu menutup sesi. "baca layar" kini membaca RINGKASAN native saat
+  launcher di depan, dan dump jendela aktif (ScreenActionBridge.dumpText, fresh) di aplikasi lain.
+- VoiceAccessibilityService kini juga mengeklik: ScreenActionBridge (click/back/home/dumpText); layanan diberi label
+  "Baca & klik layar"; deskripsi Play/aksesibilitas & salinan Pengaturan → Fitur diperbarui sesuai (dulunya "hanya membaca").
+- Keluaran suara OFF: mode teks tetap berjalan lintas aplikasi (jawaban = Toast saat di aplikasi lain; kartu saat launcher
+  terlihat). Sesi lintas aplikasi tanpa izin aksesibilitas: klik/back/home/baca-lintas-aplikasi meminta aktivasi layanan
+  (+ langsung membuka Pengaturan Aksesibilitas).

@@ -79,6 +79,19 @@ class MainActivity : Activity() {
     private var rangeStartSeen = false          // engine TTS mengirim onRangeStart?
     private var visemeFeed: Runnable? = null    // ticker viseme cadangan (tanpa onRangeStart)
     private var answerCardView: View? = null    // kartu jawaban teks (Keluaran suara = nonaktif)
+
+    // --- sesi suara lintas aplikasi ---
+    private var launcherVisible = true
+    private var silenceStrikes = 0
+    private var pendingStopAfterAnswer = false
+    private var overlayHintShown = false
+    private var eyeOverlayView: View? = null
+    private val idleRunnable = Runnable {
+        if (voiceActive) {
+            Toast.makeText(this@MainActivity, "Sesi suara berakhir", Toast.LENGTH_SHORT).show()
+            stopVoiceSession()
+        }
+    }
     private var pendingVoicePermission = false
     private var drawerPageLabels: List<List<String>> = emptyList()
     private var popupDim: View? = null
@@ -124,7 +137,7 @@ class MainActivity : Activity() {
                 listOf("wah", "wow", "hebat", "mantap", "keren").any { t.contains(it) } ->
                 VoiceFaceView.EXPR_SURPRISED                                    // kaget
             listOf(
-                "membuka", "berhasil", "selamat", "tentu", "siap", "baik",
+                "membuka", "berhasil", "selamat", "tentu", "siap", "baik", "mengklik",
             ).any { t.contains(it) } -> VoiceFaceView.EXPR_HAPPY              // senang
             else -> VoiceFaceView.EXPR_NEUTRAL
         }
@@ -376,6 +389,91 @@ class MainActivity : Activity() {
         if (hasFocus) {
             hideStatusBar()
             if (settingsOpen) refreshPermissionsSection()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        launcherVisible = true
+        updateEyeOverlay()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        launcherVisible = false
+        updateEyeOverlay()
+    }
+
+    private fun eyeOverlayEnabled(): Boolean = gridPrefs.getBoolean("eye_overlay", true)
+    private fun canDrawOverlaysCompat(): Boolean = try {
+        Settings.canDrawOverlays(this)
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun scheduleIdleTimer() {
+        uiHandler.removeCallbacks(idleRunnable)
+        if (voiceActive) uiHandler.postDelayed(idleRunnable, 45_000L)
+    }
+
+    /** Mulai mendengar lagi (sesi suara "menempel" sampai ditutup/diam). */
+    private fun rearmSoon(delayMs: Long = 320L) {
+        uiHandler.postDelayed({ if (voiceActive) startListening() }, delayMs)
+    }
+
+    private fun updateEyeOverlay() {
+        val want = voiceActive && !launcherVisible && eyeOverlayEnabled()
+        if (want && !canDrawOverlaysCompat()) {
+            if (!overlayHintShown) {
+                overlayHintShown = true
+                uiHandler.post {
+                    Toast.makeText(
+                        this,
+                        "Ucapkan \"berhenti\" untuk mengakhiri sesi, atau aktifkan 'Tampil di atas aplikasi lain' untuk tombol mata melayang",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
+        if (want && canDrawOverlaysCompat()) showEyeOverlay() else removeEyeOverlay()
+    }
+
+    private fun showEyeOverlay() {
+        if (eyeOverlayView != null) return
+        val wm = getSystemService(WINDOW_SERVICE) as? WindowManager ?: return
+        val view = EyeOverlayView(this).apply {
+            onTap = {
+                uiHandler.post {
+                    Toast.makeText(this@MainActivity, "Sesi suara dihentikan", Toast.LENGTH_SHORT).show()
+                    stopVoiceSession()
+                }
+            }
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            android.graphics.PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.END
+            x = mm(3.2f)
+            y = mm(10.5f)
+        }
+        try {
+            wm.addView(view, params)
+            eyeOverlayView = view
+        } catch (_: Exception) {
+            eyeOverlayView = null
+        }
+    }
+
+    private fun removeEyeOverlay() {
+        val view = eyeOverlayView ?: return
+        eyeOverlayView = null
+        try {
+            (getSystemService(WINDOW_SERVICE) as? WindowManager)?.removeView(view)
+        } catch (_: Exception) {
         }
     }
 
@@ -986,6 +1084,9 @@ class MainActivity : Activity() {
     /** Mulai sesi suara: tampilkan wajah suara (animasi) lalu mulai mendengar. */
     private fun beginVoiceSession() {
         voiceActive = true
+        silenceStrikes = 0
+        pendingStopAfterAnswer = false
+        overlayHintShown = false
         // keyboard tidak boleh tampil saat wajah suara aktif
         try {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
@@ -993,6 +1094,8 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
         }
         findViewById<VoiceFaceView>(R.id.voiceFace).enter()
+        scheduleIdleTimer()
+        updateEyeOverlay()
         startListening()
     }
 
@@ -1010,10 +1113,15 @@ class MainActivity : Activity() {
         speechRecognizer = recognizer
         recognizer.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: android.os.Bundle?) {}
-            override fun onBeginningOfSpeech() {}
+            override fun onBeginningOfSpeech() {
+                silenceStrikes = 0
+                scheduleIdleTimer()
+            }
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() {}
+            override fun onEndOfSpeech() {
+                scheduleIdleTimer()
+            }
             override fun onError(error: Int) {
                 val message = when (error) {
                     SpeechRecognizer.ERROR_NO_MATCH -> "Maaf, perintah tidak dikenali"
@@ -1022,9 +1130,24 @@ class MainActivity : Activity() {
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Koneksi bermasalah, coba lagi"
                     else -> "Pengenalan suara gagal (kode $error)"
                 }
-                say(message)
+                silenceStrikes += 1
+                scheduleIdleTimer()
+                if (silenceStrikes >= 3) {
+                    if (!launcherVisible) {
+                        Toast.makeText(this@MainActivity, "Sesi suara berakhir (3x gagal dengar)", Toast.LENGTH_SHORT).show()
+                    }
+                    stopVoiceSession()
+                    return
+                }
+                if (error != SpeechRecognizer.ERROR_NO_MATCH && error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                    say(message)          // jawaban dibacakan/kartu, lalu re-arm di onDone
+                } else {
+                    rearmSoon(380L)       // hening/tidak cocok: diam sebentar lalu dengar lagi
+                }
             }
             override fun onResults(results: android.os.Bundle?) {
+                silenceStrikes = 0
+                scheduleIdleTimer()
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                 handleVoiceCommand(matches.firstOrNull().orEmpty())
             }
@@ -1061,6 +1184,10 @@ class MainActivity : Activity() {
             tts?.stop()
         } catch (_: Exception) {
         }
+        uiHandler.removeCallbacks(idleRunnable)
+        silenceStrikes = 0
+        pendingStopAfterAnswer = false
+        removeEyeOverlay()
         findViewById<VoiceFaceView>(R.id.voiceFace).exit()
     }
 
@@ -1077,9 +1204,76 @@ class MainActivity : Activity() {
             say("Maaf, saya tidak mendengar apa pun")
             return
         }
+        // Perintah: hentikan sesi
+        if (cmd == "berhenti" || cmd == "selesai" || cmd == "keluar" || cmd == "matikan" ||
+            cmd == "stop" || cmd == "matikan suara" || cmd == "tutup sesi"
+        ) {
+            pendingStopAfterAnswer = true
+            say("Sesi suara dihentikan")
+            return
+        }
         // Perintah: baca layar
         if (cmd.contains("baca")) {
             readScreenAloud()
+            return
+        }
+        // Perintah: klik/ketuk/tekan/pencet/sentuh [tombol] <label> — semua layar (di semua aplikasi)
+        val clickMatch = Regex("^(klik|ketuk|tekan|pencet|sentuh)(\\s+tombol)?\\s+(.{2,})$").find(cmd)
+        if (clickMatch != null) {
+            voiceClick(clickMatch.groupValues[3].trim())
+            return
+        }
+        // Perintah modul: tutup Jam / Pengaturan
+        if (cmd == "tutup jam") {
+            if (jamOpen) { closeJam(); say("Jam ditutup") } else say("Jam tidak sedang dibuka")
+            return
+        }
+        if (cmd == "tutup pengaturan") {
+            if (settingsOpen) { closeSettings(); say("Pengaturan ditutup") } else say("Pengaturan tidak sedang dibuka")
+            return
+        }
+        // Navigasi global (butuh aksesibilitas untuk aplikasi lain)
+        if (cmd == "kembali" || cmd == "back" || cmd == "tutup") {
+            globalBackCommand()
+            return
+        }
+        if (cmd == "beranda" || cmd == "home" || cmd == "homescreen" || cmd == "layar utama") {
+            globalHomeCommand()
+            return
+        }
+        // Waktu & tanggal (di mana pun)
+        if (cmd.contains("jam berapa") || cmd.contains("pukul berapa")) {
+            val now = Calendar.getInstance()
+            val t = SimpleDateFormat("HH.mm", Locale("in", "ID")).format(now.time)
+            say("Sekarang pukul $t")
+            return
+        }
+        if (cmd.contains("tanggal berapa") || cmd.contains("hari apa") || cmd == "tanggal" || cmd == "hari ini") {
+            say(dateFormat.format(Calendar.getInstance().time))
+            return
+        }
+        // Buka modul/halaman launcher
+        if (cmd == "buka jam" || cmd == "buka aplikasi jam" || cmd == "buka modul jam") {
+            say("Membuka Jam"); openJam(); return
+        }
+        if (cmd == "buka super app" || cmd == "buka halaman super app") {
+            say("Membuka Super App"); openSuperApp(); return
+        }
+        if (cmd == "buka pengaturan" || cmd == "buka pengaturan launcher" || cmd == "buka setelan" || cmd == "buka setelan launcher" || cmd == "pengaturan") {
+            say("Membuka Pengaturan Launcher"); openSettings(); return
+        }
+        if (cmd == "buka pengaturan perangkat" || cmd == "buka pengaturan android" || cmd == "buka pengaturan sistem" ||
+            cmd == "buka setelan android" || cmd == "buka setelan sistem" || cmd == "buka setelan perangkat"
+        ) {
+            say("Membuka Pengaturan perangkat"); openDeviceSettings(); return
+        }
+        // Cari aplikasi
+        if (cmd == "cari") {
+            say("Cari aplikasi apa?")
+            return
+        }
+        if (cmd.startsWith("cari ")) {
+            voiceSearch(cmd.removePrefix("cari ").trim())
             return
         }
         // Perintah: buka aplikasi
@@ -1149,21 +1343,76 @@ class MainActivity : Activity() {
         return label to action
     }
 
-    /** Bacakan isi layar saat ini (Super App / Jam / App Drawer / Pengaturan / home). */
-    private fun readScreenAloud() {
-        val text = currentScreenText()
-        if (text.isNotBlank()) {
-            say(text)
+    /** Jalankan aksi AccessibilityService lewat bridge; false bila layanan nonaktif. */
+    private fun voiceClick(query: String) {
+        if (!accessibilityEnabled()) {
+            say("Untuk mengeklik lewat suara, aktifkan layanan aksesibilitas GT30 Pro Launcher di Pengaturan")
+            uiHandler.postDelayed({ openAccessibilitySettings() }, 1600)
             return
         }
-        // Di luar launcher: andalkan layanan aksesibilitas (bila diaktifkan pengguna)
-        val cached = if (accessibilityEnabled()) ScreenTextBridge.freshText(15000L) else null
-        if (!cached.isNullOrBlank()) {
-            say(cached)
+        Thread {
+            val clicked = ScreenActionBridge.click(query)
+            uiHandler.post {
+                if (clicked != null) say("Mengklik $clicked") else say("Tombol $query tidak ditemukan di layar")
+            }
+        }.start()
+    }
+
+    private fun globalBackCommand() {
+        if (!accessibilityEnabled()) {
+            when {
+                jamOpen -> closeJam()
+                settingsOpen -> closeSettings()
+                superAppOpen -> closeSuperApp()
+                else -> say("Untuk perintah kembali di aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher")
+            }
+            return
+        }
+        if (!ScreenActionBridge.globalBack()) say("Tidak bisa kembali")
+    }
+
+    private fun globalHomeCommand() {
+        if (!accessibilityEnabled()) {
+            say("Untuk perintah ini di aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher")
+            return
+        }
+        if (!ScreenActionBridge.globalHome()) say("Tidak bisa ke beranda")
+    }
+
+    private fun voiceSearch(query: String) {
+        if (query.isBlank()) {
+            say("Cari aplikasi apa?")
+            return
+        }
+        if (!launcherVisible) {
+            say("Pencarian tersedia saat halaman Super App terbuka")
+            return
+        }
+        openSuperApp()
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        input.setText(query)
+        input.setSelection(query.length)
+        say("Mencari $query")
+    }
+
+    /** Bacakan isi layar saat ini (Super App / Jam / Pengaturan / home; di aplikasi lain lewat aksesibilitas). */
+    private fun readScreenAloud() {
+        if (launcherVisible) {
+            say(currentScreenText())
+            return
+        }
+        // Lintas aplikasi: teks jendela aktif lewat aksesibilitas (fallback cache event)
+        val fresh = if (accessibilityEnabled()) {
+            ScreenActionBridge.dumpText() ?: ScreenTextBridge.freshText(15000L)
+        } else {
+            null
+        }
+        if (!fresh.isNullOrBlank()) {
+            say(fresh)
             return
         }
         if (!accessibilityEnabled()) {
-            say("Untuk membaca layar aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher di Pengaturan")
+            say("Untuk membaca layar di aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher di Pengaturan")
             uiHandler.postDelayed({ openAccessibilitySettings() }, 1600)
             return
         }
@@ -1210,10 +1459,20 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
             }
         }
-        // Mode teks: wajah tetap tampil dengan ekspresi konteks; jawaban tampil sebagai kartu.
+        // Mode teks: wajah tetap tampil dengan ekspresi konteks; jawaban tampil sebagai kartu/toast.
         face.setViseme(VoiceFaceView.VISEME_SILENT)
-        showAnswerCard(text)
-        uiHandler.postDelayed({ if (voiceActive) stopVoiceSession() }, 14000L)
+        if (launcherVisible) {
+            showAnswerCard(text)
+        } else {
+            Toast.makeText(this, text.take(320), Toast.LENGTH_LONG).show()
+        }
+        if (pendingStopAfterAnswer) {
+            pendingStopAfterAnswer = false
+            stopVoiceSession()
+            return
+        }
+        scheduleIdleTimer()
+        rearmSoon(450L)
     }
 
     /** Kartu jawaban teks (dipakai saat Keluaran suara nonaktif / TTS tidak tersedia). */
@@ -1224,7 +1483,7 @@ class MainActivity : Activity() {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
             setBackgroundColor(Color.argb(80, 18, 20, 28))
-            setOnClickListener { dismissAnswerCard(); if (voiceActive) stopVoiceSession() }
+            setOnClickListener { dismissAnswerCard() }
         }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1241,7 +1500,7 @@ class MainActivity : Activity() {
                 cornerRadius = mm(4.6f).toFloat()
             }
             elevation = dp(10).toFloat()
-            setOnClickListener { dismissAnswerCard(); if (voiceActive) stopVoiceSession() }
+            setOnClickListener { dismissAnswerCard() }
             contentDescription = "Jawaban. Ketuk untuk menutup."
         }
         val title = TextView(this).apply {
@@ -1316,14 +1575,26 @@ class MainActivity : Activity() {
                         stopVisemeFallback()
                         uiHandler.post {
                             findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
-                            if (voiceActive) stopVoiceSession()
+                            if (pendingStopAfterAnswer) {
+                                pendingStopAfterAnswer = false
+                                stopVoiceSession()
+                                return@post
+                            }
+                            scheduleIdleTimer()
+                            if (voiceActive) rearmSoon(320L)
                         }
                     }
                     override fun onError(utteranceId: String?) {
                         stopVisemeFallback()
                         uiHandler.post {
                             findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
-                            if (voiceActive) stopVoiceSession()
+                            if (pendingStopAfterAnswer) {
+                                pendingStopAfterAnswer = false
+                                stopVoiceSession()
+                                return@post
+                            }
+                            scheduleIdleTimer()
+                            if (voiceActive) rearmSoon(320L)
                         }
                     }
                 })
@@ -1498,6 +1769,20 @@ class MainActivity : Activity() {
         voiceToggle.compact = true
         voiceToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("voice_output", on).apply() }
         voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
+        // toggle tombol mata melayang + pintasan izin overlay
+        val eyeToggle = findViewById<ToggleView>(R.id.eyeOverlayToggle)
+        eyeToggle.compact = true
+        eyeToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("eye_overlay", on).apply() }
+        eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
+        findViewById<TextView>(R.id.overlayPermissionAction).setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
+            }
+        }
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
             AlertDialog.Builder(this)
@@ -2039,6 +2324,8 @@ class MainActivity : Activity() {
         autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
         val voiceToggle = findViewById<ToggleView>(R.id.voiceOutputToggle)
         voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
+        val eyeToggle = findViewById<ToggleView>(R.id.eyeOverlayToggle)
+        eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.visibility = View.VISIBLE
         settingsScreen.post {

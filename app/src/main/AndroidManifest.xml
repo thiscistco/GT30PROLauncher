@@ -11,6 +11,10 @@
     <!-- Mikrofon untuk perintah suara (hanya saat sesi suara aktif). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Tombol mata melayang (overlay di atas aplikasi lain) selama sesi suara lintas aplikasi;
+         pengguna menyetujuinya secara sadar lewat Pengaturan (Tampil di atas aplikasi lain). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <!-- A launcher declares itself with CATEGORY_HOME; it replaces the stock home screen. -->
     <application
         android:label="GT30 Pro Launcher"
@@ -50,7 +54,7 @@
             android:name=".VoiceAccessibilityService"
             android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:label="GT30 Pro Launcher — Baca layar">
+            android:label="GT30 Pro Launcher — Baca &amp; klik layar">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>

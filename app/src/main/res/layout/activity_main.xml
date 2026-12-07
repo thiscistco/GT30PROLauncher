@@ -454,14 +454,14 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Baca layar (Aksesibilitas)"
+                            android:text="Baca &amp; klik layar (Aksesibilitas)"
                             android:textColor="@color/sa_text"
                             android:textSize="14sp" />
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:text="Opsional: mengizinkan perintah suara &quot;baca layar&quot; membacakan teks di aplikasi lain. Tidak mengubah apa pun; hanya membaca. Layar Super App (Jam, App Drawer) tetap bisa dibacakan tanpa izin ini."
+                            android:text="Diperlukan untuk perintah suara &quot;baca layar&quot; dan &quot;klik/ketuk/tekan tombol &lt;teks&gt;&quot; — di Super App maupun aplikasi lain. Layanan ini membaca &amp; mengeklik elemen yang Anda sebut; tidak ada aksi lain. Bisa dimatikan kapan saja."
                             android:textColor="@color/sa_muted"
                             android:textSize="12sp" />
                         <TextView
@@ -773,6 +773,59 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="Keluaran suara" />
+                </LinearLayout>
+
+                <!-- Toggle tombol mata melayang (kontrol lintas aplikasi: ketuk = hentikan sesi suara) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tombol mata melayang"
+                            android:textColor="@color/sa_text"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="Selama mengontrol aplikasi lain, tombol mata mengambang di atas aplikasi; ketuk = hentikan sesi suara. Butuh izin &quot;Tampil di atas aplikasi lain&quot;."
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                        <TextView
+                            android:id="@+id/overlayPermissionAction"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
+                            android:paddingEnd="10dp"
+                            android:text="Izinkan tampil di atas aplikasi lain"
+                            android:textColor="#FFB5765F"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                    </LinearLayout>
+                    <com.gt30pro.launcher.ToggleView
+                        android:id="@+id/eyeOverlayToggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Tombol mata melayang" />
                 </LinearLayout>
 
                 <!-- Reset ikon kustom -->
