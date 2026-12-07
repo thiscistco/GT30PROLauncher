@@ -2,7 +2,9 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <!-- Homescreen: solid #EBECF0 (kit neumorphic), tanpa grid. Swipe up membuka Super App. -->
     <LinearLayout
@@ -27,7 +29,9 @@
         android:layout_height="match_parent"
         android:background="@drawable/bg_super_app"
         android:visibility="gone"
-        android:contentDescription="Halaman Super App">
+        android:contentDescription="Halaman Super App"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -36,7 +40,10 @@
             android:paddingStart="31.5dp"
             android:paddingEnd="35.7dp"
             android:paddingBottom="39.4dp"
-            android:clipToPadding="false"><!-- bar bawah y=1cm; area ikon: x=0.5..6.5cm, y=2..14.5cm -->
+            android:clipToPadding="false"
+            android:clipChildren="false"><!-- bar bawah y=1cm; area ikon: x=0.5..6.5cm, y=2..14.5cm -->
+            <!-- clipChildren=false: induk JANGAN meng-clip seluruh subtree baris bar ke batas baris
+                 (itu penyebab bayangan toggle/searchbar terpotong lurus di batas baris ~6.25mm) -->
             <!-- clipToPadding=false: bayangan toggle (overflow ke area padding bawah) tidak boleh terpotong di garis padding -->
 
             <View
@@ -127,7 +134,9 @@
         android:layout_height="match_parent"
         android:background="@drawable/bg_super_app"
         android:visibility="gone"
-        android:contentDescription="Jam">
+        android:contentDescription="Jam"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -135,7 +144,9 @@
             android:orientation="vertical"
             android:paddingTop="30dp"
             android:paddingHorizontal="26dp"
-            android:paddingBottom="28dp">
+            android:paddingBottom="28dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
             <ImageView
                 android:id="@+id/jamBackButton"
