@@ -1018,6 +1018,58 @@
                         android:foreground="?android:attr/selectableItemBackgroundBorderless" />
                 </LinearLayout>
 
+                <!-- Keyboard T9: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Keyboard T9"
+                            android:textColor="@color/sa_text"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="10-key ala Nokia dengan slide-tap, prediksi Bahasa Indonesia, dan voice typing — terpasang di super app ini, tidak butuh aplikasi keyboard lain."
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                        <TextView
+                            android:id="@+id/t9KeyboardStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Status: —"
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/t9KeyboardAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="2dp"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp"
+                        android:text="Aktifkan"
+                        android:textColor="#FFB5765F"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                </LinearLayout>
+
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"

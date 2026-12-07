@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keyboard T9: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing.
+     Light neumorphism; tuts ditangani overlay transparan (lihat T9InputMethodService). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="252dp"
+    android:orientation="vertical"
+    android:background="#FFE2E3E9"
+    android:paddingStart="6dp"
+    android:paddingEnd="6dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="6dp">
+
+    <!-- bar saran kata -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/t9Suggest1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text=""
+            android:textColor="@color/sa_text"
+            android:textSize="15sp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground" />
+        <View android:layout_width="1dp" android:layout_height="18dp" android:background="#FFD0D1D9" />
+        <TextView
+            android:id="@+id/t9Suggest2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text=""
+            android:textColor="@color/sa_text"
+            android:textSize="15sp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground" />
+        <View android:layout_width="1dp" android:layout_height="18dp" android:background="#FFD0D1D9" />
+        <TextView
+            android:id="@+id/t9Suggest3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text=""
+            android:textColor="@color/sa_text"
+            android:textSize="15sp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground" />
+    </LinearLayout>
+
+    <!-- status voice typing -->
+    <TextView
+        android:id="@+id/t9Status"
+        android:layout_width="match_parent"
+        android:layout_height="14dp"
+        android:gravity="center"
+        android:text=""
+        android:textColor="@color/sa_muted"
+        android:textSize="10sp" />
+
+    <FrameLayout
+        android:id="@+id/t9Pad"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- baris 1 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/t9Key1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=".,?!" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9Key2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="abc" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9Key3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="def" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9KeyBackspace" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_func_bg" android:orientation="vertical" android:gravity="center">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_backspace" android:contentDescription="Hapus" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- baris 2 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/t9Key4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="4" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ghi" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9Key5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="jkl" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9Key6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="mno" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9KeyEnter" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_func_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⏎" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- baris 3 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/t9Key7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="pqrs" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9Key8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="tuv" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9Key9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="9" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="wxyz" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9KeyMic" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_accent_bg" android:orientation="vertical" android:gravity="center">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" android:colorFilter="#FFFFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- baris 4 -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/t9KeyShift" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_func_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:id="@+id/t9KeyShiftLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⇧" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9Key0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/sa_text" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="spasi" android:textColor="@color/sa_muted" android:textSize="10sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/t9KeyDot" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/t9_key_bg" android:orientation="vertical" android:gravity="center">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="." android:textColor="@color/sa_text" android:textSize="22sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- overlay transparan: multi-tap / slide-tap / long-press angka -->
+        <View
+            android:id="@+id/t9TouchOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent" />
+    </FrameLayout>
+</LinearLayout>

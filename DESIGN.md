@@ -182,3 +182,24 @@ memasang versi baru harus **uninstall versi lama dulu**.
   baris Asisten digital (status Aktif/Belum dipilih + tombol Jadikan/Kelola).
 - Jujur: ini penyaring, BUKAN setingkat Voice Match Google (itu tertutup). Di keramaian
   akurasi turun; tanpa sidik suara komersial (SDK pihak ketiga) tidak ada jaminan penuh.
+
+## Keyboard T9 v1.111 (10-key ala Nokia + slide-tap + voice typing)
+
+- Modul IME di APK yang sama: `T9InputMethodService` (`android.permission.BIND_INPUT_METHOD`,
+  `android.view.im` meta-data → `res/xml/method.xml`), diaktifkan lewat Pengaturan →
+  Suara saya/…→ "Keyboard T9" (Pengaturan > Bahasa & masukan > Keyboard), lalu dipilih manual.
+- Layout `ime_t9.xml`: bar saran 3 kata, tuts 0–9 (dengan huruf abc–wxyz), baris fungsi
+  (⇧ kapital/caps-lock, 0 = spasi, . titik, ⌫ hapus, ⏎ enter, 🎤 mic), light neumorphism,
+  tuts ditangani overlay transparan `t9TouchOverlay` (multi-tap / tahan = angka / slide-tap).
+- Kamus: `assets/t9_id.txt` — ±31 ribu kata Bahasa Indonesia, terurut frekuensi
+  (wordfreq id; © Robyn Speer & kontributor, CC BY-SA 4.0). Dipetakan ke signature T9
+  (a–c=2 … w–z=9) → `HashMap<signature, List<kata>>`; lookup O(1). Hanya dimuat sekali.
+- Slide-tap: encoder menyimpan URUTAN tuts yang disentuh (bukan geometri piksel — pendekatan
+  standar 10-key); dekode = lookup signature → kandidat terurut frekuensi; spasi = komit
+  saran pertama. Multi-tap: ketuk berulang (siklus + digit di akhir, mis. "abc2"), jeda
+  650 ms menutup sesi multi-tap; tahan tuts >450 ms memasukkan angka.
+- Voice typing 🎤: SpeechRecognizer (language id-ID, partial results) → teks mengalir ke
+  kolom aktif; dikte TIDAK digerbangi Voice Match (ini ketikan, bukan perintah asisten).
+- Di luar jangkauan v1.111 (jujur): tidak ada koreksi otomatis/typo recovery yang cerdas,
+  tidak ada saklar bahasa Inggris, tidak ada gesture geometri seperti SlideIT asli, belum
+  ada pengujian di perangkat nyata. Pengguna keyboard lama mungkin perlu adaptasi.

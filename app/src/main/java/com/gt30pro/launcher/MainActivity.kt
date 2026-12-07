@@ -1835,7 +1835,40 @@ class MainActivity : Activity() {
         refreshVoiceMatchSection()
     }
 
+    private fun refreshT9KeyboardSection() {
+        val status = findViewById<TextView>(R.id.t9KeyboardStatus) ?: return
+        val action = findViewById<TextView>(R.id.t9KeyboardAction) ?: return
+        try {
+            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            val enabled = imm.enabledInputMethodList.any { it.packageName == packageName }
+            val current = try {
+                Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+            } catch (_: Exception) { null }
+            val selected = current != null && current.contains(packageName)
+            status.text = when {
+                selected -> "Status: Aktif — dipakai sebagai keyboard"
+                enabled -> "Status: Terpasang — belum dipilih"
+                else -> "Status: Belum diaktifkan"
+            }
+            status.setTextColor(Color.parseColor(if (selected) "#FF4E8B5E" else "#8B909E"))
+            action.text = if (selected || enabled) "Kelola" else "Aktifkan"
+        } catch (_: Exception) {
+            status.text = "Status: tidak terbaca"
+        }
+    }
+
+    private fun openT9KeyboardSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+        } catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
+        }
+        Toast.makeText(this, "Aktifkan lalu pilih 'GT30 Pro — Keyboard T9'", Toast.LENGTH_LONG).show()
+        uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
+    }
+
     private fun refreshVoiceMatchSection() {
+        refreshT9KeyboardSection()
         val enrolled = VoiceMatch.isEnrolled(this)
         val statusView = findViewById<TextView>(R.id.voiceMatchStatus)
         val clearBtn = findViewById<TextView>(R.id.voiceMatchClear)
@@ -2061,6 +2094,8 @@ class MainActivity : Activity() {
         }
         // Asisten digital
         findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
+        // Keyboard T9
+        findViewById<TextView>(R.id.t9KeyboardAction).setOnClickListener { openT9KeyboardSettings() }
         refreshVoiceMatchSection()
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
