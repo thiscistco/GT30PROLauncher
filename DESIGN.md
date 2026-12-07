@@ -26,6 +26,7 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Tombol raised (bg_round_button): pressed = inset (@drawable/bg_round_button_pressed) + ripple borderless + animator @animator/btn_press (sink scale 0.94). Berlaku utk tombol gear, back Jam, tombol cari (search bar) & tombol voice.
 - Font search bar = 16sp (~2,6mm).
 - Tombol voice command 1x1 cm (63dp) di kanan tombol setting; glyph waveform 5 pill bars #8B94B4 (sesuai gambar referensi).
+- Ikon Jam tanpa garis knockout 12/3/6/9 (siluet penuh + jarum saja).
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji
