@@ -82,13 +82,23 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         // Angkat konten ke atas keyboard (keyboard tidak menutupi searchbar/switch)
         findViewById<View>(R.id.homeRoot).setOnApplyWindowInsetsListener { v, insets ->
+            // PENTING: hanya beri padding bila keyboard BENAR-BENAR terlihat.
+            // ROM tertentu melaporkan ime() != 0 walaupun keyboard tertutup,
+            // sehingga tinggi konten menjadi lebih pendek dari layar dan
+            // semua bayangan di dalam jendela terpotong di garis tepi jendela.
+            val imeVisible = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.isVisible(WindowInsets.Type.ime())
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetBottom > 0
+            }
             val imeBottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 insets.getInsets(WindowInsets.Type.ime()).bottom
             } else {
                 @Suppress("DEPRECATION")
                 insets.systemWindowInsetBottom
             }
-            v.setPadding(0, 0, 0, imeBottom)
+            v.setPadding(0, 0, 0, if (imeVisible) imeBottom else 0)
             insets
         }
         applySystemBars()

@@ -11,17 +11,32 @@ android {
         applicationId = "com.gt30pro.launcher"
         minSdk = 28
         targetSdk = 35
-        versionCode = 70
-        versionName = "1.68"
+        versionCode = 71
+        versionName = "1.69"
+    }
+
+    // Kunci rilis tetap dari secret repo (LAUNCHER_KEYSTORE_B64 dkk) bila tersedia,
+    // agar update bisa langsung dipasang di atas versi lama. Bila tidak ada (fork/CI lain),
+    // fallback ke debug key seperti biasa.
+    val keystorePath = System.getenv("LAUNCHER_KEYSTORE_PATH")
+    if (!keystorePath.isNullOrBlank()) {
+        signingConfigs {
+            create("launcher") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("LAUNCHER_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LAUNCHER_KEY_ALIAS")
+                keyPassword = System.getenv("LAUNCHER_KEY_PASSWORD")
+                storeType = "JKS"
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Ditandatangani debug key agar langsung bisa dipasang
-            // (bukan untuk Play Store). Ganti ke upload key bila
-            // rilis resmi ke Play Store nanti.
-            signingConfig = signingConfigs.getByName("debug")
+            // Ditandatangani kunci tetap repo bila LAUNCHER_KEYSTORE_* disediakan CI;
+            // kalau tidak, fallback ke debug key (bukan untuk Play Store).
+            signingConfig = if (!keystorePath.isNullOrBlank()) signingConfigs.getByName("launcher") else signingConfigs.getByName("debug")
         }
     }
 

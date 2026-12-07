@@ -47,7 +47,23 @@ jobs:
             exit $code
           fi
 
+      - name: Decode keystore rilis tetap (bila secret LAUNCHER_KEYSTORE_B64 ada)
+        env:
+          LAUNCHER_KEYSTORE_B64: ${{ secrets.LAUNCHER_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$LAUNCHER_KEYSTORE_B64" ]; then
+            printf '%s' "$LAUNCHER_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/launcher-release.jks"
+            echo "LAUNCHER_KEYSTORE_PATH=$RUNNER_TEMP/launcher-release.jks" >> "$GITHUB_ENV"
+            echo "Keystore rilis tetap aktif — release APK ditandatangani kunci repo (update in-place bisa)."
+          else
+            echo "Secret LAUNCHER_KEYSTORE_B64 tidak tersedia — release APK memakai debug key seperti biasa."
+          fi
+
       - name: Build release APK
+        env:
+          LAUNCHER_KEYSTORE_PASSWORD: ${{ secrets.LAUNCHER_KEYSTORE_PASSWORD }}
+          LAUNCHER_KEY_ALIAS: ${{ secrets.LAUNCHER_KEY_ALIAS }}
+          LAUNCHER_KEY_PASSWORD: ${{ secrets.LAUNCHER_KEY_PASSWORD }}
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Compute release info
@@ -126,7 +142,7 @@ jobs:
           gh release create latest \
             --prerelease \
             --title "GT30 Pro Launcher — latest (v${VN}, versionCode ${VC})" \
-            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani debug key — untuk perangkat sendiri. Nama file berisi versi: GT30PROLauncher-v${VN}-vc${VC}-release.apk (cek Settings > Apps > GT30 Pro Launcher > versionCode = ${VC}). SHA-256 release: $RS — SHA-256 debug: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile GT30PROLauncher-v${VN}-vc${VC}-release.apk SHA256)." \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani kunci tetap repo (LAUNCHER_KEYSTORE_*) bila secret tersedia, sehingga update bisa dipasang di atas versi lama tanpa uninstall; bila tidak ada, memakai debug key. Nama file berisi versi: GT30PROLauncher-v${VN}-vc${VC}-release.apk (cek Settings > Apps > GT30 Pro Launcher > versionCode = ${VC}). SHA-256 release: $RS — SHA-256 debug: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile GT30PROLauncher-v${VN}-vc${VC}-release.apk SHA256)." \
             dist/GT30PROLauncher-v${VN}-vc${VC}-release.apk \
             dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk \
             dist/app-release.apk \
