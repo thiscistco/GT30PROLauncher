@@ -419,13 +419,13 @@
   .sa-toggle:focus { outline: none; }
   button:focus-visible { outline: calc(.5 * var(--mm)) solid rgba(43,47,54,.6); outline-offset: calc(.6 * var(--mm)); }
   /* Glyph mode di sisi track yang kosong (berlawanan knob):
-     knob kiri (OFF) -> ikon app drawer di kanan; knob kanan (ON) -> bintang super app di kiri */
+     knob kiri (OFF) -> bintang super app di kanan; knob kanan (ON) -> ikon app drawer di kiri */
   .tk { position: absolute; top: 50%; width: calc(2.7 * var(--mm)); height: calc(2.7 * var(--mm)); transform: translateY(-50%); display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .18s ease; }
   .tk svg { width: 100%; height: 100%; }
-  .tk-app { left: calc(7.76 * var(--mm)); }   /* pusat x = 9,11 mm (posisi knob kanan) */
-  .tk-star { left: calc(2.4 * var(--mm)); }   /* pusat x = 3,75 mm (posisi knob kiri) */
-  .sa-toggle[aria-checked="false"] .tk-app { opacity: 1; }
-  .sa-toggle[aria-checked="true"] .tk-star { opacity: 1; }
+  .tk-app { left: calc(2.4 * var(--mm)); }    /* sisi kiri (pusat x = 3,75 mm) — tampil saat knob kanan (ON) */
+  .tk-star { left: calc(7.76 * var(--mm)); }  /* sisi kanan (pusat x = 9,11 mm) — tampil saat knob kiri (OFF) */
+  .sa-toggle[aria-checked="false"] .tk-star { opacity: 1; }
+  .sa-toggle[aria-checked="true"] .tk-app { opacity: 1; }
   .sa-toggle {
     flex: none; position: relative; cursor: pointer;
     width: calc(12.86 * var(--mm)); height: calc(7.5 * var(--mm));

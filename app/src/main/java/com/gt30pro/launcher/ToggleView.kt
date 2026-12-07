@@ -143,11 +143,11 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawCircle(cx - mm(0.2f), knobY - mm(0.2f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
         // glyph mode di sisi track yang kosong (berlawanan arah knob):
-        // OFF (knob kiri) -> ikon app drawer di kanan; ON (knob kanan) -> bintang super app di kiri
+        // OFF (knob kiri) -> bintang super app di kanan; ON (knob kanan) -> ikon app drawer di kiri
         if (isOn) {
-            drawStarGlyph(canvas, cx0, knobY)
+            drawAppDrawerGlyph(canvas, cx0, knobY)
         } else {
-            drawAppDrawerGlyph(canvas, cx0 + travel, knobY)
+            drawStarGlyph(canvas, cx0 + travel, knobY)
         }
         // glyph lingkaran orange (25% dari diameter knob), selalu di tengah knob
         canvas.drawCircle(cx, knobY, knobR * 0.25f, pKnobGlyph)
