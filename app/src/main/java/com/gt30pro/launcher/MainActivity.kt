@@ -67,8 +67,8 @@ class MainActivity : Activity() {
     }
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    private val DRAWER_COLS = 5
-    private val DRAWER_ROWS = 5
+    private val DRAWER_COLS = 4
+    private val DRAWER_ROWS = 10
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -286,7 +286,10 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
             // ruang bayangan ikon: jangan taruh tile menempel di tepi bawah pager
-            setPadding(mm(0.6f), 0, mm(0.6f), mm(1.6f))
+            // clip di level halaman = batas akhir shadow (tidak tembus ke halaman lain)
+            clipChildren = true
+            clipToPadding = true
+            setPadding(mm(1.2f), 0, mm(1.2f), mm(2f))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -403,7 +406,9 @@ class MainActivity : Activity() {
                 setBackgroundColor(Color.parseColor("#EBECF0"))
                 clipChildren = false
                 clipToPadding = false
-                setPadding(mm(0.6f), 0, mm(0.6f), mm(1.6f))
+                setPadding(mm(1.2f), 0, mm(1.2f), mm(2f))
+                clipChildren = true
+                clipToPadding = true
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT,

@@ -118,7 +118,7 @@
                             android:background="@android:color/transparent"
                         android:paddingStart="19dp"
                     android:paddingEnd="56dp"
-                    android:hint="Cari aplikasi"
+                    android:hint="cari"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
                     android:maxLines="1"
