@@ -233,7 +233,7 @@ class VoiceFaceView @JvmOverloads constructor(
         val trackH = dp(47.25f)
         val top = (h - trackH) / 2f
         val rFull = trackH / 2f
-        val ringInset = mm(0.85f)
+        val ringInset = mm(0.55f) // bingkai disamakan dengan switch/searchbar (v1.105)
         val clearance = mm(0.55f)
         val dOff = mm(0.7f)
         val ease = frameP.coerceIn(0f, 1f)

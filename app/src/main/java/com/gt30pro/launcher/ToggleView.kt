@@ -48,7 +48,7 @@ class ToggleView @JvmOverloads constructor(
     private fun trackW() = if (compact) dp(54f) else dp(81f)
     private fun trackH() = if (compact) dp(26f) else dp(47.25f)
     private fun pad() = if (compact) mm(2.0f) else mm(3.2f)
-    private fun ringInset() = mm(0.85f) // tebal ring varian penuh
+    private fun ringInset() = mm(0.55f) // tebal ring varian penuh — disamakan dengan bingkai searchbar (v1.105)
 
     // ---- ring RAISED (varian penuh) ----
     private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F7F8FC") }
