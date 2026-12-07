@@ -361,12 +361,27 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
         }
-        for (item in superAppItems()) {
-            page.addView(createAppIconCell(item.iconRes, item.label, item.key) {
-                when (item.key) {
-                    "jam" -> openJam()
-                }
-            })
+        val cols = gridCols()
+        for (chunk in superAppItems().chunked(cols)) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                clipChildren = false
+                clipToPadding = false
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            chunk.forEachIndexed { i, item ->
+                if (i > 0) row.addView(createRowSpacer())
+                row.addView(createAppIconCell(item.iconRes, item.label, item.key) {
+                    when (item.key) {
+                        "jam" -> openJam()
+                    }
+                })
+            }
+            page.addView(row)
         }
         return page
     }
@@ -480,15 +495,15 @@ class MainActivity : Activity() {
         val rowsPerPage = gridRows()
         val perPage = cols * rowsPerPage
         return apps.chunked(perPage).map { chunk ->
-            // Grid di-anchor ke bawah (sama seperti halaman Super App) agar posisi ikon
-            // identik saat berpindah halaman; tinggi baris mengikuti ikon, bukan diregangkan.
+            // Grid diisi dari BARIS ATAS ke bawah (sesuai permintaan: urutan mulai baris pertama/paling atas);
+            // tinggi baris mengikuti ikon, bukan diregangkan.
             val page = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.BOTTOM
+                gravity = Gravity.TOP
                 setBackgroundColor(Color.parseColor("#EBECF0"))
                 clipChildren = false
                 clipToPadding = false
-                setPadding(0, 0, 0, mm(2f))
+                setPadding(0, mm(2f), 0, 0)
                 clipChildren = true
                 clipToPadding = true
                 layoutParams = ViewGroup.LayoutParams(
@@ -1334,13 +1349,11 @@ class MainActivity : Activity() {
             clipChildren = false
             clipToPadding = false
             tag = label.lowercase(Locale.getDefault())
-            // wrap_content agar sel membungkus ikon; pitch 10.5 mm (6 kolom pas 0.5..6.5 cm di area 60 mm)
+            // wrap_content agar sel membungkus ikon; jarak kolom diatur spacer (flush dua tepi)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply {
-                marginEnd = mm(3f) /* 3 mm, sama dengan pratinjau */
-            }
+            )
             contentDescription = "Buka $label"
         }
         searchEntries.add(SearchEntry(cell, label.lowercase(Locale.getDefault())) { onClick() })
