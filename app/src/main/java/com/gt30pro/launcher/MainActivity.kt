@@ -31,6 +31,11 @@ import android.text.TextWatcher
 import android.provider.Settings
 import android.net.Uri
 import android.os.SystemClock
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -63,6 +68,13 @@ class MainActivity : Activity() {
     private var lastBlankTapX = 0f
     private var lastBlankTapY = 0f
     private var editingIconPkg: String? = null
+    // Perintah suara
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var voiceActive = false
+    private var pendingVoicePermission = false
+    private var drawerPageLabels: List<List<String>> = emptyList()
     private var popupDim: View? = null
     private var popupCard: View? = null
     private data class SearchEntry(val view: View, val nameLower: String, val open: () -> Unit)
@@ -166,6 +178,9 @@ class MainActivity : Activity() {
         wireSwitchAndPager()
         installSearchFilter()
         installSwipeGestures()
+        findViewById<View>(R.id.superAppVoice).setOnClickListener { onVoiceButtonTapped() }
+        findViewById<VoiceFaceView>(R.id.voiceFace).onFaceTap = { stopVoiceSession() }
+        ensureTts()
         uiHandler.post(clockTicker)
         } catch (t: Throwable) {
             try {
@@ -489,11 +504,13 @@ class MainActivity : Activity() {
                 textSize = 13f
                 gravity = Gravity.CENTER
             })
+            drawerPageLabels = emptyList()
             return listOf(page)
         }
         val cols = gridCols()
         val rowsPerPage = gridRows()
         val perPage = cols * rowsPerPage
+        drawerPageLabels = apps.chunked(perPage).map { chunk -> chunk.map { it.label } }
         return apps.chunked(perPage).map { chunk ->
             // Grid diisi dari BARIS ATAS ke bawah (sesuai permintaan: urutan mulai baris pertama/paling atas);
             // tinggi baris mengikuti ikon, bukan diregangkan.
@@ -824,6 +841,292 @@ class MainActivity : Activity() {
         }
     }
 
+    // ===== Perintah suara (tombol suara di bar bawah) =====
+
+    private fun onVoiceButtonTapped() {
+        if (voiceActive) {
+            stopVoiceSession()
+            return
+        }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingVoicePermission = true
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_RECORD_AUDIO)
+            return
+        }
+        beginVoiceSession()
+    }
+
+    /** Mulai sesi suara: tampilkan wajah suara (animasi) lalu mulai mendengar. */
+    private fun beginVoiceSession() {
+        voiceActive = true
+        // keyboard tidak boleh tampil saat wajah suara aktif
+        try {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+        } catch (_: Exception) {
+        }
+        findViewById<VoiceFaceView>(R.id.voiceFace).enter()
+        startListening()
+    }
+
+    private fun startListening() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            say("Pengenalan suara tidak tersedia di perangkat ini")
+            return
+        }
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        speechRecognizer = recognizer
+        recognizer.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: android.os.Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) {
+                val message = when (error) {
+                    SpeechRecognizer.ERROR_NO_MATCH -> "Maaf, perintah tidak dikenali"
+                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Tidak ada suara yang terdengar"
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Izin mikrofon belum diberikan"
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Koneksi bermasalah, coba lagi"
+                    else -> "Pengenalan suara gagal (kode $error)"
+                }
+                say(message)
+            }
+            override fun onResults(results: android.os.Bundle?) {
+                val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                handleVoiceCommand(matches.firstOrNull().orEmpty())
+            }
+            override fun onPartialResults(partialResults: android.os.Bundle?) {}
+            override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        }
+        try {
+            recognizer.startListening(intent)
+        } catch (_: Exception) {
+            say("Pengenalan suara tidak bisa dimulai")
+        }
+    }
+
+    /** Hentikan sesi suara: batalkan pendengaran, kembalikan bar bawah. */
+    private fun stopVoiceSession() {
+        if (!voiceActive) return
+        voiceActive = false
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        speechRecognizer = null
+        try {
+            tts?.stop()
+        } catch (_: Exception) {
+        }
+        findViewById<VoiceFaceView>(R.id.voiceFace).exit()
+    }
+
+    private fun normalizeVoice(s: String): String =
+        s.lowercase(Locale.getDefault())
+            .replace(Regex("[\\p{Punct}]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    /** Jalankan perintah suara hasil pengenalan. */
+    private fun handleVoiceCommand(raw: String) {
+        val cmd = normalizeVoice(raw)
+        if (cmd.isEmpty()) {
+            say("Maaf, saya tidak mendengar apa pun")
+            return
+        }
+        // Perintah: baca layar
+        if (cmd.contains("baca")) {
+            readScreenAloud()
+            return
+        }
+        // Perintah: buka aplikasi
+        val cleaned = cmd
+            .removePrefix("tolong ")
+            .removePrefix("buka aplikasi ")
+            .removePrefix("buka ")
+            .removePrefix("bukakan ")
+            .removePrefix("jalankan ")
+            .removePrefix("tampilkan ")
+            .removePrefix("aplikasi ")
+            .trim()
+        if (cleaned.isEmpty()) {
+            say("Aplikasi apa yang ingin dibuka?")
+            return
+        }
+        val match = matchAppForVoice(cleaned)
+        if (match != null) {
+            say("Membuka ${match.first}")
+            match.second()
+            return
+        }
+        say("Aplikasi $cleaned tidak ditemukan")
+    }
+
+    /** Cocokkan nama aplikasi (built-in Super App + semua aplikasi terpasang). */
+    private fun matchAppForVoice(query: String): Pair<String, () -> Unit>? {
+        fun scoreOf(label: String): Int {
+            val n = normalizeVoice(label)
+            if (n.isEmpty()) return 0
+            return when {
+                n == query -> 4
+                n.startsWith(query) -> 3
+                n.contains(query) -> 2
+                query.length >= 3 && query.contains(n) -> 1
+                else -> 0
+            }
+        }
+        val candidates = mutableListOf<Triple<String, String, Int>>() // label, aksiKey, skor
+        for (item in superAppItems()) {
+            val sc = scoreOf(item.label)
+            if (sc > 0) candidates += Triple(item.label, "builtin:${item.key}", sc)
+        }
+        val apps = computeDrawerApps()
+        for (app in apps) {
+            val sc = scoreOf(app.label)
+            if (sc > 0) candidates += Triple(app.label, "pkg:${app.pkg}|${app.act}", sc)
+        }
+        if (candidates.isEmpty()) return null
+        val bestScore = candidates.maxOf { it.third }
+        val best = candidates.filter { it.third == bestScore }.minByOrNull { it.first.length }!!
+        val label = best.first
+        val action: () -> Unit =
+            if (best.second.startsWith("builtin:")) {
+                when (best.second.removePrefix("builtin:")) {
+                    "jam" -> ({ openJam() })
+                    else -> ({})
+                }
+            } else {
+                val raw = best.second.removePrefix("pkg:")
+                val sep = raw.indexOf('|')
+                val pkg = raw.substring(0, sep)
+                val act = raw.substring(sep + 1)
+                val app = apps.firstOrNull { it.pkg == pkg && it.act == act }
+                ({ app?.let { launchDrawerApp(it) } })
+            }
+        return label to action
+    }
+
+    /** Bacakan isi layar saat ini (Super App / Jam / App Drawer / Pengaturan / home). */
+    private fun readScreenAloud() {
+        val text = currentScreenText()
+        if (text.isNotBlank()) {
+            say(text)
+            return
+        }
+        // Di luar launcher: andalkan layanan aksesibilitas (bila diaktifkan pengguna)
+        val cached = if (accessibilityEnabled()) ScreenTextBridge.freshText(15000L) else null
+        if (!cached.isNullOrBlank()) {
+            say(cached)
+            return
+        }
+        if (!accessibilityEnabled()) {
+            say("Untuk membaca layar aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher di Pengaturan")
+            uiHandler.postDelayed({ openAccessibilitySettings() }, 1600)
+            return
+        }
+        say("Tidak ada teks yang bisa dibaca di layar")
+    }
+
+    /** Ringkasan teks layar launcher saat ini (dibacakan TTS). */
+    private fun currentScreenText(): String = when {
+        jamOpen -> {
+            val now = Calendar.getInstance()
+            val time = SimpleDateFormat("HH mm", Locale("in", "ID")).format(now.time)
+            "Sekarang pukul $time. ${dateFormat.format(now.time)}"
+        }
+        settingsOpen ->
+            "Pengaturan Launcher. Di sini ada versi aplikasi, izin dan persetujuan, tampilan App Drawer, serta aplikasi tersembunyi."
+        superAppOpen -> {
+            val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+            if (pager.pageIndex == 0) {
+                "Halaman Super App. Berisi aplikasi bawaan: Jam. Geser ke kiri untuk membuka App Drawer."
+            } else {
+                val labels = drawerPageLabels.getOrNull(pager.pageIndex - 1).orEmpty()
+                if (labels.isEmpty()) {
+                    "Halaman App Drawer ${pager.pageIndex}. Tidak ada aplikasi."
+                } else {
+                    "Halaman App Drawer ${pager.pageIndex}. Berisi: ${labels.joinToString(", ")}"
+                }
+            }
+        }
+        else -> "Layar utama. Geser ke atas untuk membuka Super App."
+    }
+
+    /** Ucapkan teks lewat TTS (fallback toast bila engine belum siap). */
+    private fun say(text: String) {
+        ensureTts()
+        val engine = tts
+        if (engine != null && ttsReady) {
+            try {
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gt30_voice")
+                return
+            } catch (_: Exception) {
+            }
+        }
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+        uiHandler.postDelayed({ if (voiceActive) stopVoiceSession() }, 900)
+    }
+
+    private fun ensureTts() {
+        if (tts != null) return
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                try {
+                    tts?.language = Locale("in", "ID")
+                } catch (_: Exception) {
+                }
+                ttsReady = true
+                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        uiHandler.post { if (voiceActive) stopVoiceSession() }
+                    }
+                    override fun onError(utteranceId: String?) {
+                        uiHandler.post { if (voiceActive) stopVoiceSession() }
+                    }
+                })
+            }
+        }
+    }
+
+    /** Apakah layanan aksesibilitas baca-layar pengguna aktif? */
+    private fun accessibilityEnabled(): Boolean {
+        return try {
+            val enabled = Settings.Secure.getString(
+                contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            ) ?: return false
+            val component = "$packageName/${VoiceAccessibilityService::class.java.name}"
+            enabled.split(':').any { it.equals(component, ignoreCase = true) || it.equals("$packageName/.VoiceAccessibilityService", ignoreCase = true) }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     // ===== Pengaturan: izin & persetujuan, grid, fitur =====
 
     private fun refreshPermissionsSection() {
@@ -848,6 +1151,17 @@ class MainActivity : Activity() {
             dStatus.text = "Status: Belum default"
             dStatus.setTextColor(Color.parseColor("#8B909E"))
             dAction.text = "Jadikan"
+        }
+        val aStatus = findViewById<TextView>(R.id.permAccStatus)
+        val aAction = findViewById<TextView>(R.id.permAccAction)
+        if (accessibilityEnabled()) {
+            aStatus.text = "Status: Aktif"
+            aStatus.setTextColor(Color.parseColor("#FF4E8B5E"))
+            aAction.text = "Kelola"
+        } else {
+            aStatus.text = "Status: Belum aktif (opsional)"
+            aStatus.setTextColor(Color.parseColor("#8B909E"))
+            aAction.text = "Aktifkan"
         }
     }
 
@@ -912,6 +1226,9 @@ class MainActivity : Activity() {
         }
         findViewById<TextView>(R.id.defaultLauncherAction).setOnClickListener {
             openDefaultLauncherSettings()
+        }
+        findViewById<TextView>(R.id.permAccAction).setOnClickListener {
+            openAccessibilitySettings()
         }
         findViewById<TextView>(R.id.permSystemButton).setOnClickListener {
             try {
@@ -1267,6 +1584,22 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_RECORD_AUDIO) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED && pendingVoicePermission) {
+            pendingVoicePermission = false
+            beginVoiceSession()
+        } else {
+            pendingVoicePermission = false
+            Toast.makeText(this, "Izin mikrofon diperlukan untuk perintah suara", Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_DEFAULT_HOME) {
@@ -1546,6 +1879,7 @@ class MainActivity : Activity() {
             return
         }
         when {
+            voiceActive -> stopVoiceSession()
             jamOpen -> closeJam()
             settingsOpen -> closeSettings()
             superAppOpen -> closeSuperApp()
@@ -1555,12 +1889,26 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(clockTicker)
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        speechRecognizer = null
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
+        tts = null
+        ttsReady = false
         super.onDestroy()
     }
 
     private companion object {
         const val REQ_PICK_ICON = 7701
         const val REQ_DEFAULT_HOME = 7702
+        const val REQ_RECORD_AUDIO = 7703
     }
 
     private fun mm(value: Float): Int =

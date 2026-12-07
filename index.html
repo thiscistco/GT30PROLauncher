@@ -402,7 +402,46 @@
     visibility: hidden;
   }
   .super-app.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  .sa-bottom { flex: none; display: flex; align-items: center; gap: calc(2.25 * var(--mm)); margin-top: calc(6.25 * var(--mm)); }
+  .sa-bottom { flex: none; display: flex; align-items: center; gap: calc(2.25 * var(--mm)); margin-top: calc(6.25 * var(--mm)); position: relative; }
+  /* Wajah suara (mode perintah suara): pill ala switch menutupi seluruh bar;
+     muncul dari atas tombol suara, memanjang ke kiri; 2 mata + mulut garis tebal */
+  .sa-face {
+    position: absolute; top: 0; right: 0; height: calc(7.5 * var(--mm)); z-index: 6;
+    width: calc(7.5 * var(--mm)); border: 0; border-radius: 999px; padding: 0; cursor: pointer;
+    background: #f7f8fc; opacity: 0; visibility: hidden;
+    box-shadow:
+      calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.6),
+      calc(-.6 * var(--mm)) calc(-.6 * var(--mm)) calc(1.1 * var(--mm)) rgba(255,255,255,.8);
+    transition: width .43s cubic-bezier(.2,.9,.25,1), opacity .12s ease, visibility .12s;
+  }
+  .sa-face::before {
+    content: ""; position: absolute; inset: calc(.85 * var(--mm)); border-radius: 999px; background: #dbdee8;
+    box-shadow:
+      inset calc(.7 * var(--mm)) calc(.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.45),
+      inset calc(-.7 * var(--mm)) calc(-.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(255,255,255,.95);
+  }
+  .sa-face.listening { width: 100%; opacity: 1; visibility: visible; }
+  .face-eye {
+    position: absolute; top: 50%; width: calc(4.7 * var(--mm)); height: calc(4.7 * var(--mm)); border-radius: 50%;
+    background: #fcfcfe; z-index: 1;
+    box-shadow: 0 calc(.3 * var(--mm)) calc(.8 * var(--mm)) rgba(60,50,40,.4), calc(-.18 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.7);
+    transform: translateY(-50%) scale(.35); opacity: 0;
+    transition: left .43s cubic-bezier(.2,.9,.25,1), transform .21s cubic-bezier(.2,1.6,.4,1) .1s, opacity .18s ease .1s;
+    overflow: hidden;
+  }
+  .face-eye::after { content: ""; position: absolute; top: 28%; left: 28%; width: 44%; height: 44%; border-radius: 50%; background: #2b2f36; }
+  .sa-face.listening .face-eye { transform: translateY(-50%) scale(1); opacity: 1; }
+  /* mata kanan: overlay di atas tombol suara (diam); mata kiri: geser ke kiri sampai sejajar sisi kiri switch */
+  .face-eye-r { right: calc(1.4 * var(--mm)); left: auto; }
+  .face-eye-l { left: calc(100% - calc(6.1 * var(--mm))); }
+  .sa-face.listening .face-eye-l { left: calc(1.15 * var(--mm)); }
+  .face-mouth {
+    position: absolute; top: 50%; left: 50%; width: calc(2.7 * var(--mm)); height: calc(.75 * var(--mm));
+    border-radius: 999px; background: #8b94b4; z-index: 1;
+    transform: translate(-50%, -50%) scaleX(.15); opacity: 0;
+    transition: transform .34s cubic-bezier(.2,1.6,.4,1) .46s, opacity .3s ease .46s;
+  }
+  .sa-face.listening .face-mouth { transform: translate(-50%, -50%) scaleX(1); opacity: 1; }
   .sa-search {
     flex: 1 1 auto; min-width: 0;
     height: calc(7.5 * var(--mm));
@@ -690,6 +729,7 @@
               <input id="saSearch" type="text" placeholder="cari" autocomplete="off" aria-label="cari">
             </div>
             <button class="sa-voice" id="saVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
+            <button class="sa-face" id="voiceFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
           </div>
         </section>
         <section class="settings-screen" id="settingsScreen" aria-hidden="true" aria-label="Pengaturan Launcher">
@@ -698,11 +738,12 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.103 (105)</p>
+          <p class="settings-value" id="settingsVersion">1.104 (106)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
           <div class="perm-row"><div><p class="perm-title">Launcher default</p><p class="perm-desc">Jadikan GT30 Pro Launcher sebagai layar utama (tombol Home) perangkat.</p><p class="perm-status" id="defaultLauncherStatus">Status: Belum default</p></div><button class="perm-action" id="defaultLauncherAction" type="button">Jadikan</button></div>
+          <div class="perm-row"><div><p class="perm-title">Baca layar (Aksesibilitas)</p><p class="perm-desc">Opsional: perintah suara &quot;baca layar&quot; membacakan teks di aplikasi lain. Layar Super App (Jam, App Drawer) tetap bisa dibacakan tanpa izin ini.</p><p class="perm-status">Status: Belum aktif (opsional)</p></div><button class="perm-action" type="button" data-toast="Membuka Pengaturan Aksesibilitas…">Aktifkan</button></div>
           <div class="perm-row"><div><p class="perm-title">Izin aplikasi launcher</p><p class="perm-desc">Ganti ikon disimpan lokal (tanpa izin); uninstall &amp; App info lewat dialog sistem. Semua izin lain di Pengaturan Android.</p></div><button class="perm-action" type="button" data-toast="Membuka Pengaturan Android…">Buka</button></div>
           <div class="settings-divider"></div>
           <p class="settings-label">Tampilan App Drawer</p>
@@ -817,6 +858,14 @@
     settings.classList.toggle('open', open);
     settings.setAttribute('aria-hidden', String(!open));
   }
+  /* Tombol suara (cermin APK v1.104): ketuk = masuk mode perintah suara — wajah suara muncul; ketuk wajah = berhenti */
+  var voiceFace = document.getElementById('voiceFace');
+  document.getElementById('saVoice').addEventListener('click', function () {
+    voiceFace.classList.toggle('listening');
+    if (voiceFace.classList.contains('listening')) flashToast('Mendengarkan… \'buka <aplikasi>\' atau \'baca layar\'');
+  });
+  voiceFace.addEventListener('click', function () { voiceFace.classList.remove('listening'); });
+
   document.getElementById('settingsBack').addEventListener('click', function () { setSettings(false); });
   document.getElementById('saGear').addEventListener('click', function () {
     if (logicalPage === 0) setSettings(true);

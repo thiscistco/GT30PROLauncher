@@ -65,7 +65,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="39.4dp" /><!-- jarak ikon (y=2) ke atas bar (6.25mm) -->
 
+            <!-- Kontainer bar bawah: baris tombol + overlay wajah suara (VoiceFaceView) di atasnya -->
+            <FrameLayout
+                android:id="@+id/barContainer"
+                android:layout_width="match_parent"
+                android:layout_height="47.25dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
             <LinearLayout
+                android:id="@+id/superAppBar"
                 android:layout_width="match_parent"
                 android:layout_height="47.25dp"
                 android:orientation="horizontal"
@@ -148,13 +157,26 @@
                     android:focusable="true"
                     android:contentDescription="Perintah suara" />
 
-
-
-
-
-
-
             </LinearLayout>
+
+                <!-- Wajah suara: overlay di atas seluruh bar (menutupi switch..voice).
+                     Area visual ring 47.25dp di tengah view 75.25dp (margin negatif) agar shadow switch utuh;
+                     margin horizontal -14dp agar ujung pill tidak ter-clip software layer.
+                     Saat sesi suara aktif: pill membentang dari tepi kiri switch ke atas tombol suara;
+                     2 mata (di dalam bingkai, ter-clip) + mulut garis tebal di tengah bingkai.
+                     Ketuk wajah = hentikan sesi suara. -->
+                <com.gt30pro.launcher.VoiceFaceView
+                    android:id="@+id/voiceFace"
+                    android:layout_width="match_parent"
+                    android:layout_height="75.25dp"
+                    android:layout_marginTop="-14dp"
+                    android:layout_marginStart="-14dp"
+                    android:layout_marginEnd="-14dp"
+                    android:visibility="gone"
+                    android:clipChildren="false"
+                    android:clipToPadding="false" />
+
+            </FrameLayout>
 
         </LinearLayout>
     </FrameLayout>
@@ -409,6 +431,58 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="8dp"
                         android:text="Jadikan"
+                        android:textColor="#FFB5765F"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                </LinearLayout>
+
+                <!-- Baca layar (Accessibility) — untuk perintah suara "baca layar" di aplikasi lain -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Baca layar (Aksesibilitas)"
+                            android:textColor="@color/sa_text"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="Opsional: mengizinkan perintah suara &quot;baca layar&quot; membacakan teks di aplikasi lain. Tidak mengubah apa pun; hanya membaca. Layar Super App (Jam, App Drawer) tetap bisa dibacakan tanpa izin ini."
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                        <TextView
+                            android:id="@+id/permAccStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Status: —"
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/permAccAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="2dp"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp"
+                        android:text="Aktifkan"
                         android:textColor="#FFB5765F"
                         android:textSize="13sp"
                         android:textStyle="bold"

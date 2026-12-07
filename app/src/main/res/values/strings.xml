@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_desc">GT30 Pro Launcher membaca teks yang tampil di layar agar perintah suara &quot;baca layar&quot; dapat membacakannya dengan suara. Layanan ini tidak mengubah, menekan, atau mengirim apa pun — hanya membaca. Bisa dimatikan kapan saja di Pengaturan &gt; Aksesibilitas.</string>
+</resources>

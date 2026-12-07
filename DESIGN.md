@@ -51,6 +51,23 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Switch bar bawah (v1.98, "dikembalikan"): ring RAISED #F7F8FC (bayangan periwinkle kanan-bawah alpha .6 + glow putih kiri-atas alpha .45, seperti toggle kit) menyelubungi channel cekung #DBDEE8 (OFF) / #B5765F (ON) + knob putih raised; tanpa glyph. Halaman Pengaturan memakai varian COMPACT (`compact=true`): tanpa ring, 54x26 dp track — terlihat kecil pas di baris. ToggleView kini satu kelas dengan dua varian; compact diatur dari kode (initSettingsControls).
 - Searchbar (v1.103): FIX BUG "searchbar lebih tinggi" — channel CEKUNG (#DBDEE8) sejak v1.101 masih digambar selebar/setinggi SELURUH bounds view (RectF(ringPad..w-ringPad, ringPad..h-ringPad)), bukan mengikuti ringRect — sehingga menggelembung jauh di atas/bawah ring (dan melebar melewati ring). Channel kini dihitung dari ringRect+ringPad. Selain itu bleed vertikal dikembalikan ke 14dp (shadow .9mm+blur 1.3mm = ~14dp harus muat; v1.102 10dp akan memotong shadow lagi). Semua elemen visual searchbar (ring, channel, inset) kini persis 47.25dp == tinggi tombol lain.
 - Searchbar (v1.102): tinggi VISUAL ring = 47.25dp, sama persis dengan tombol lain (switch/gear/voice) — dan ruang shadow vertikal diperkecil (75.25dp/−14dp → 67.25dp/−10dp; bleed 10dp/sisi) agar searchbar tidak terasa lebih tinggi dari tombol lain (keluhan pengguna). Horizontal bleed tetap 14dp (shadow menyamping penuh).
+- Perintah suara + Wajah Suara (v1.104): tombol suara di bar bawah kini fungsional. Ketuk tombol =
+  muncul WAJAH SUARA yang menutupi seluruh bar: pill switch RAISED melebar dari atas tombol suara sampai
+  tepi kiri switch (lebar animasi 430ms, Decelerate), 2 mata = knob putih raised + pupil #2B2F36 (scale pop-in
+  Overshoot), mata kiri bergeser ke kiri sampai sisi kirinya nyaris sejajar tepi kiri switch, mata kanan diam
+  menutupi tombol suara; keduanya TER-CLIP di dalam channel bingkai; garis "mulut" #8B94B4 tebal (0.75mm,
+  round cap) membentang di tengah bingkai (Overshoot). Ketuk wajah = sesi berhenti (animasi membalik).
+  Implementasi: VoiceFaceView.kt (software layer, margin negatif 14dp; ring/channel identik switch kit),
+  bar bawah dibungkus FrameLayout barContainer.
+- Perintah suara (isi): SpeechRecognizer (id-ID) + TextToSpeech (id-ID). "Buka <aplikasi>" membuka aplikasi
+  terpasang (pencocokan label: exact > startsWith > contains; built-in Super App "Jam" diutamakan).
+  "Baca layar" membacakan isi layar saat ini: Jam (waktu+tanggal), Super App (daftar aplikasi bawaan),
+  App Drawer (label aplikasi per halaman; dipetakan lewat drawerPageLabels saat build), Pengaturan Launcher,
+  atau homescreen. Untuk aplikasi LAIN: VoiceAccessibilityService (opsional, di Pengaturan > Izin & persetujuan >
+  "Baca layar (Aksesibilitas)") menyimpan teks jendela aktif; tanpa izin ini baca layar hanya untuk launcher.
+  RECORD_AUDIO diminta saat pertama ketuk; tanpa izin, sesi tidak dimulai.
+- Keterbatasan jujur: SpeechRecognizer biasanya butuh koneksi (tergantung engine di perangkat); hasil pengenalan
+  bisa salah; aplikasi lain hanya bisa dibaca bila layanan aksesibilitas diaktifkan pengguna secara sadar.
 - Searchbar (v1.101): shadow ring tidak lagi terpotong — software layer (BlurMaskFilter) ter-clip ke bounds view, jadi SearchBarView dibuat LEBIH BESAR dari area visual via layout margin negatif di XML (+14dp horizontal masing-masing sisi; tinggi 75.25dp dengan marginTop −14dp), ring visual tetap 7.5mm di tengah, horPad 2.3mm memuat shadow .9mm+blur 1.3mm sepenuhnya. Stack clip false sudah ada di semua induk (FrameLayout searchbar, bar bawah, superAppScreen, homeRoot).
 - Searchbar (v1.100): shadow ring & channel disamakan persis dengan switch kit v1.99 (ring shadow offset .9mm/blur 1.3mm alpha .6 periwinkle; glow .6mm/1.1mm alpha .45; inset stroke .7mm offset, stroke 1.3mm) — tebal ring tetap 0.55mm (permintaan: hanya shadow yang disesuaikan).
 - Switch bar bawah (v1.99): dikembalikan ke desain toggle kit ASLI (referensi Screenshot_20261207-102230/110031): ring RAISED #F7F8FC, channel CEKUNG selalu #DBDEE8 (tanpa warna ON), knob putih raised + titik oranye 25%, glyph sisi track kosong — OFF = bintang Super App di kanan, ON = grid titik App Drawer di kiri. Varian COMPACT (Pengaturan) TIDAK berubah (terracotta ON, tanpa ring/glyph) — sesuai instruksi pengguna.
