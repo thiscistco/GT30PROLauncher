@@ -409,10 +409,10 @@
     display: flex; align-items: center; gap: 0;
     padding: 0;
     border-radius: calc(3.75 * var(--mm));
-    background: #ebecf0; /* isi menyatu bodi; alur hanya dari inner shadow vertikal (referensi) */
+    background: #dbdee8; /* Opsi 1: isi = track switch OFF — bingkai searchbar identik dengan switch */
     box-shadow:
-      inset 0 calc(.95 * var(--mm)) calc(1.5 * var(--mm)) rgba(150,158,178,.58),
-      inset 0 calc(-.95 * var(--mm)) calc(1.5 * var(--mm)) rgba(255,255,255,.95);
+      inset calc(.4 * var(--mm)) calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(139,148,180,.5),
+      inset calc(-.4 * var(--mm)) calc(-.5 * var(--mm)) calc(1 * var(--mm)) rgba(255,255,255,.95);
   }
   /* Toggle ala kit: frame raised + channel cekung (seperti searchbar);
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
@@ -449,14 +449,14 @@
   .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(6.26 * var(--mm))); }
   /* Tombol voice command 1 x 1 cm di kanan tombol setting; glyph waveform (sesuai gambar referensi) */
   .sa-voice {
-    flex: none; width: calc(10 * var(--mm)); height: calc(10 * var(--mm));
+    flex: none; width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
     border: 0; border-radius: 50%; background: #f2f3f7; cursor: pointer; padding: 0;
     display: grid; place-items: center;
     box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
       calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
   }
   .sa-voice:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
-  .sa-voice svg { width: 52%; height: 52%; }
+  .sa-voice svg { width: 55%; height: 55%; }
   .sa-search input {
     flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
     height: 100%; padding: 0 calc(3.02 * var(--mm));
@@ -471,8 +471,9 @@
     overflow: hidden; touch-action: pan-y;
     border-top: calc(12.0438 * var(--mm)) solid transparent; box-sizing: border-box;
   }
-  .sa-track { display: flex; height: 100%; will-change: transform; }
-  .sa-page { flex: 0 0 100%; height: 100%; }
+  .sa-track { display: block; position: relative; height: 100%; }
+  .sa-page { position: absolute; inset: 0; height: 100%; opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility .28s; pointer-events: none; }
+  .sa-page.active { opacity: 1; visibility: visible; pointer-events: auto; }
   .sa-page-super {
     display: flex; flex-wrap: wrap; gap: calc(5.5556 * var(--mm)) calc(3 * var(--mm));
     align-content: flex-end; align-self: flex-start; width: calc(60 * var(--mm));
@@ -677,7 +678,7 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.96 (98)</p>
+          <p class="settings-value" id="settingsVersion">1.97 (99)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -841,42 +842,24 @@
     drawerPages[p].innerHTML = slice.map(mockAppHTML).join('');
   }
 
-  /* Pager circular: [clone halaman terakhir][halaman logis][clone halaman pertama] */
+  /* Pager FADE: semua halaman menumpuk di posisi yang sama; pergantian = crossfade (cermin APK; loop dengan modulo) */
   var pager = document.getElementById('saPager');
   var track = document.getElementById('saTrack');
   var pages = Array.prototype.slice.call(track.children);
-  var firstClone = pages[0].cloneNode(true);
-  var lastClone = pages[pages.length - 1].cloneNode(true);
-  [firstClone, lastClone].forEach(function (clone) {
-    var withId = clone.querySelectorAll('[id]');
-    for (var i = 0; i < withId.length; i++) withId[i].removeAttribute('id');
-    if (clone.removeAttribute) clone.removeAttribute('id');
-  });
-  track.insertBefore(lastClone, track.firstChild);
-  track.appendChild(firstClone);
-  var total = track.children.length;   // N + 2
-  var logical = 1;                     // posisi track (0 dan total-1 = clone)
-  var logicalPage = 0;                 // index logis 0..N-1
-  function pageWidth() { return pager.clientWidth; }
-  function applyTrack(animate) {
-    track.style.transition = animate ? 'transform .32s cubic-bezier(.2,.9,.25,1)' : 'none';
-    track.style.transform = 'translateX(' + (-logical * pageWidth()) + 'px)';
+  var logicalPage = 0;
+  function applyTrack() {
+    for (var i = 0; i < pages.length; i++) pages[i].classList.toggle('active', i === logicalPage);
   }
   function syncKnob() {
     saToggle.setAttribute('aria-checked', String(logicalPage !== 0));
   }
-  function goToLogical(idx, animate) {
+  function goToLogical(idx) {
     var n = pages.length;
     logicalPage = ((idx % n) + n) % n;
-    logical = logicalPage + 1;
-    applyTrack(animate);
+    applyTrack();
     syncKnob();
   }
-  track.addEventListener('transitionend', function () {
-    if (logical === 0) { logical = pages.length; applyTrack(false); }
-    else if (logical === total - 1) { logical = 1; applyTrack(false); }
-  });
-  window.addEventListener('resize', function () { applyTrack(false); });
+  applyTrack();
 
   var saToggle = document.getElementById('saToggle');
   saToggle.addEventListener('click', function () {
@@ -889,25 +872,20 @@
   pager.addEventListener('pointerdown', function (e) {
     dragStartX = e.clientX; dragDX = 0; dragging = true;
     pager.setPointerCapture(e.pointerId);
-    track.style.transition = 'none';
   });
   pager.addEventListener('pointermove', function (e) {
     if (!dragging) return;
     dragDX = e.clientX - dragStartX;
-    track.style.transform = 'translateX(' + (-logical * pageWidth() + dragDX) + 'px)';
   });
   function endDrag() {
     if (!dragging) return;
     dragging = false;
-    var w = pageWidth();
+    var w = pager.clientWidth;
     if (Math.abs(dragDX) > w * 0.18) {
-      logical += (dragDX < 0 ? 1 : -1);
       var n = pages.length;
-      logicalPage = ((logical - 1) % n + n) % n;
-      applyTrack(true);
+      logicalPage = ((logicalPage + (dragDX < 0 ? 1 : -1)) % n + n) % n;
+      applyTrack();
       syncKnob();
-    } else {
-      applyTrack(true);
     }
   }
   pager.addEventListener('pointerup', endDrag);

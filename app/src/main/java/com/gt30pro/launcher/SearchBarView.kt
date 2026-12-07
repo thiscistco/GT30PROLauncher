@@ -27,19 +27,19 @@ class SearchBarView @JvmOverloads constructor(
         setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
-    // isi sama dengan latar layar — alur hanya didefinisikan inner shadow
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#EBECF0") }
+    // Opsi 1: isi searchbar = track switch OFF (#DBDEE8) — bingkai searchbar identik dengan bingkai switch
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DBDEE8") }
     private val darkInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(120, 150, 158, 178)   // puncak bayangan ~#969EB2
+        color = Color.argb(102, 139, 148, 180)   // identik ToggleView pInsetDark (alpha .4)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.5f)
-        maskFilter = BlurMaskFilter(mm(1.6f), BlurMaskFilter.Blur.NORMAL)
+        strokeWidth = mm(1.4f)
+        maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val lightInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(242, 255, 255, 255)
+        color = Color.argb(178, 255, 255, 255)   // identik ToggleView pInsetLight (alpha .7)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.7f)
-        maskFilter = BlurMaskFilter(mm(1.6f), BlurMaskFilter.Blur.NORMAL)
+        strokeWidth = mm(1.4f)
+        maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val clip = Path()
 

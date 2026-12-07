@@ -12,12 +12,14 @@ import android.os.SystemClock
 import kotlin.math.abs
 
 /**
- * Pager horizontal CIRCULAR tanpa library.
+ * Pager FADE sirkular tanpa library (v1.97; sebelumnya geser horizontal).
  *
  * Anak-anak = halaman logis (0 = Super App, 1..N = halaman App Drawer).
- * Posisi dihitung dari `offset` (kontinu, TIDAK dibatasi) dengan rumus wrap,
+ * Semua halaman dilayout di posisi yang sama; yang ditampilkan dihitung dari
+ * `offset` (kontinu, TIDAK dibatasi) dengan rumus wrap sebagai crossfade alpha,
  * sehingga dari halaman terakhir bisa langsung kembali ke halaman pertama
- * (loop) dan geser ke arah sebaliknya juga melingkar.
+ * (loop) dan geser ke arah sebaliknya juga melingkar — tanpa ikon setengah
+ * terlihat di tepi layar.
  *
  * Model sentuhan (satu aliran per gestur):
  * - DOWN pada IKON (anak clickable): anak yang menerima; pager mencuri aliran
@@ -127,6 +129,13 @@ class HorizontalPagerView @JvmOverloads constructor(
         updatePageVisibility()
     }
 
+    /**
+     * Transisi FADE, bukan geser: semua halaman dilayout di posisi yang sama;
+     * alpha tiap halaman dihitung dari jarak wrap-nya terhadap `offset` (dalam halaman).
+     * Halaman induk (Super App / App Drawer) memudar — ikon TIDAK PERNAH terlihat setengah
+     * di tepi layar saat berganti halaman (keluhan: ikon di sisi kiri/kanan saat slide).
+     * Loop sirkular, snap, & deteksi double-tap/swipe vertikal tidak berubah.
+     */
     private fun positionChildren() {
         val w = width
         if (w <= 0 || childCount == 0) return
@@ -139,14 +148,25 @@ class HorizontalPagerView @JvmOverloads constructor(
                 settleNormalized(snapped)
             }
         }
+        val idle = mode == MODE_IDLE && animator?.isRunning != true
         val total = childCount * w.toFloat()
         for (i in 0 until childCount) {
-            var dx = i * w - offset
-            dx %= total
-            if (dx > total / 2f) dx -= total
-            if (dx < -total / 2f) dx += total
-            val left = dx.toInt()
-            getChildAt(i).layout(left, 0, left + w, height)
+            val child = getChildAt(i)
+            child.layout(0, 0, w, height)
+            var raw = offset - i * w.toFloat()
+            raw %= total
+            if (raw > total / 2f) raw -= total
+            if (raw < -total / 2f) raw += total
+            val distPages = abs(raw) / w.toFloat()
+            val alpha = (1f - distPages).coerceIn(0f, 1f)
+            if (idle) {
+                val show = i == pageIndex
+                child.visibility = if (show) VISIBLE else GONE
+                child.alpha = if (show) 1f else 0f
+            } else {
+                child.visibility = if (alpha <= 0.01f) GONE else VISIBLE
+                child.alpha = alpha
+            }
         }
     }
 
