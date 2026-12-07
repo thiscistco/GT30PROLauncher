@@ -51,7 +51,9 @@
 
 
   /* ---- Perangkat -------------------------------------------------- */
-
+  /* Bodi GT 30 Pro (X6873): 163,7 × 75,8 × 7,99 mm — spesifikasi resmi Infinix.
+     Layar 6,78″ AMOLED 1224×2720 @ ~440 ppi → 70,67 × 157,04 mm
+     (1224 × 25,4/440 = 70,6697 mm; 2720 × 25,4/440 = 157,0438 mm). */
   .device-visual {
     position: relative;
     width: calc(100 * var(--mm));
@@ -142,6 +144,8 @@
   }
 
   /* Bezel + layar */
+  /* Bezel: kiri/kanan = (75,8 − 70,6697)/2 = 2,56514 mm; atas 3 mm; bawah = 157,0438 − (163,7 − 3) → 3,65617 mm;
+     screen-to-body ≈ 89,5% (konsisten dengan GSMArena ~89,4%). */
   .screen {
     position: absolute;
     left: calc(2.56514 * var(--mm));
@@ -527,6 +531,13 @@
     color: var(--muted);
     text-align: center;
   }
+  .spec {
+    margin: -14px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-align: center;
+  }
 </style>
 </head>
 <body>
@@ -623,6 +634,7 @@
       </div>
     </div>
     <p class="unit" aria-hidden="true">CM</p>
+    <p class="spec">GT 30 Pro — 163,7 × 75,8 × 7,99 mm &middot; layar 6,78&Prime; 1224 × 2720 (~440 ppi = 70,67 × 157,04 mm)</p>
   </main>
 
 <script>
