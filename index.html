@@ -418,14 +418,6 @@
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
   .sa-toggle:focus { outline: none; }
   button:focus-visible { outline: calc(.5 * var(--mm)) solid rgba(43,47,54,.6); outline-offset: calc(.6 * var(--mm)); }
-  /* Glyph mode di sisi track yang kosong (berlawanan knob):
-     knob kiri (OFF) -> bintang super app di kanan; knob kanan (ON) -> ikon app drawer di kiri */
-  .tk { position: absolute; top: 50%; width: calc(2.7 * var(--mm)); height: calc(2.7 * var(--mm)); transform: translateY(-50%); display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .18s ease; }
-  .tk svg { width: 100%; height: 100%; }
-  .tk-app { left: calc(2.4 * var(--mm)); }    /* sisi kiri (pusat x = 3,75 mm) — tampil saat knob kanan (ON) */
-  .tk-star { left: calc(7.76 * var(--mm)); }  /* sisi kanan (pusat x = 9,11 mm) — tampil saat knob kiri (OFF) */
-  .sa-toggle[aria-checked="false"] .tk-star { opacity: 1; }
-  .sa-toggle[aria-checked="true"] .tk-app { opacity: 1; }
   /* Tombol pengaturan: lingkaran raised #f2f3f7 + gear #8B94B4 (cermin APK; baru tampilan) */
   .sa-gear {
     flex: none; width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
@@ -436,36 +428,25 @@
   }
   .sa-gear:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
   .sa-gear svg { width: 55%; height: 55%; }
+  /* Switch standar on/off: track OFF #dbdee8 cekung lembut, ON #b5765f; knob putih raised */
   .sa-toggle {
     flex: none; position: relative; cursor: pointer;
-    width: calc(12.86 * var(--mm)); height: calc(7.5 * var(--mm));
+    width: calc(12.86 * var(--mm)); height: calc(6.6 * var(--mm));
     border: 0; border-radius: 999px; padding: 0;
-    background: #f7f8fc;
-    box-shadow:
-      calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.6 * var(--mm)) rgba(139,148,180,.55),
-      calc(-.6 * var(--mm)) calc(-.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(255,255,255,.9);
-  }
-  .sa-toggle::before { /* track cekung */
-    content: ""; position: absolute; inset: calc(.9 * var(--mm)); border-radius: 999px;
     background: #dbdee8;
-    box-shadow:
-      inset calc(.8 * var(--mm)) calc(.8 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.5),
-      inset calc(-.8 * var(--mm)) calc(-.8 * var(--mm)) calc(1.3 * var(--mm)) rgba(255,255,255,.95);
+    box-shadow: inset calc(.4 * var(--mm)) calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(139,148,180,.5),
+      inset calc(-.4 * var(--mm)) calc(-.5 * var(--mm)) calc(1 * var(--mm)) rgba(255,255,255,.95);
+    transition: background .18s ease;
   }
+  .sa-toggle[aria-checked="true"] { background: #b5765f; box-shadow: none; }
   .sa-toggle .knob {
-    position: absolute; top: calc(1.05 * var(--mm)); left: calc(1.05 * var(--mm));
-    width: calc(5.4 * var(--mm)); height: calc(5.4 * var(--mm)); border-radius: 50%;
+    position: absolute; top: calc(.55 * var(--mm)); left: calc(.55 * var(--mm));
+    width: calc(5.5 * var(--mm)); height: calc(5.5 * var(--mm)); border-radius: 50%;
     background: #fcfcfe;
-    box-shadow:
-      calc(.35 * var(--mm)) calc(.35 * var(--mm)) calc(.7 * var(--mm)) rgba(139,148,180,.55),
-      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.95);
-    transition: transform .18s cubic-bezier(.2,.9,.3,1.2);
+    box-shadow: 0 calc(.3 * var(--mm)) calc(.8 * var(--mm)) rgba(60,50,40,.4);
+    transition: transform .18s cubic-bezier(.2,.9,.3,1.15);
   }
-  .sa-toggle .knob::after { /* glyph lingkaran orange, 25% diameter knob */
-    content: ""; position: absolute; top: 37.5%; left: 37.5%; width: 25%; height: 25%;
-    border-radius: 50%; background: #f97316;
-  }
-  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.36 * var(--mm))); }
+  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(6.26 * var(--mm))); }
   /* Tombol voice command 1 x 1 cm di kanan tombol setting; glyph waveform (sesuai gambar referensi) */
   .sa-voice {
     flex: none; width: calc(10 * var(--mm)); height: calc(10 * var(--mm));
@@ -682,7 +663,7 @@
             </div>
           </div>
           <div class="sa-bottom">
-            <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="tk tk-app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><circle cx="5.5" cy="5.5" r="1.75"/><circle cx="12" cy="5.5" r="1.75"/><circle cx="18.5" cy="5.5" r="1.75"/><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/><circle cx="5.5" cy="18.5" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/><circle cx="18.5" cy="18.5" r="1.75"/></svg></span><span class="tk tk-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><path d="M12 2 L14.47 8.60 L21.51 8.91 L15.99 13.30 L17.88 20.09 L12 16.2 L6.12 20.09 L8.01 13.30 L2.49 8.91 L9.53 8.60 Z"/></svg></span><span class="knob"></span></button>
+            <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="knob"></span></button>
             <button class="sa-gear" id="saGear" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="#8B94B4" aria-hidden="true"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button>
             <div class="sa-search" role="search">
               <input id="saSearch" type="text" placeholder="cari" autocomplete="off" aria-label="cari">
@@ -696,10 +677,11 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.93 (95)</p>
+          <p class="settings-value" id="settingsVersion">1.95 (97)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
+          <div class="perm-row"><div><p class="perm-title">Launcher default</p><p class="perm-desc">Jadikan GT30 Pro Launcher sebagai layar utama (tombol Home) perangkat.</p><p class="perm-status" id="defaultLauncherStatus">Status: Belum default</p></div><button class="perm-action" id="defaultLauncherAction" type="button">Jadikan</button></div>
           <div class="perm-row"><div><p class="perm-title">Izin aplikasi launcher</p><p class="perm-desc">Ganti ikon disimpan lokal (tanpa izin); uninstall &amp; App info lewat dialog sistem. Semua izin lain di Pengaturan Android.</p></div><button class="perm-action" type="button" data-toast="Membuka Pengaturan Android…">Buka</button></div>
           <div class="settings-divider"></div>
           <p class="settings-label">Tampilan App Drawer</p>
@@ -1075,6 +1057,14 @@
     st.textContent = on ? 'Status: Aktif' : 'Status: Belum aktif (double tap meminta aktivasi)';
     permAction.textContent = on ? 'Kelola' : 'Aktifkan';
     flashToast(on ? 'Device Admin diaktifkan' : 'Membuka pengaturan admin…');
+  });
+  var defaultLauncherAction = document.getElementById('defaultLauncherAction');
+  if (defaultLauncherAction) defaultLauncherAction.addEventListener('click', function () {
+    var st = document.getElementById('defaultLauncherStatus');
+    var on = st.classList.toggle('on');
+    st.textContent = on ? 'Status: Default (layar utama perangkat)' : 'Status: Belum default';
+    defaultLauncherAction.textContent = on ? 'Kelola' : 'Jadikan';
+    flashToast(on ? 'GT30 Pro Launcher dijadikan layar utama' : 'Membuka pengaturan launcher default…');
   });
   document.querySelectorAll('[data-toast]').forEach(function (b) {
     b.addEventListener('click', function () { flashToast(b.getAttribute('data-toast')); });

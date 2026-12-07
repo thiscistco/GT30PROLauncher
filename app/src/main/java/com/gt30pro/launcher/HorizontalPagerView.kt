@@ -65,6 +65,9 @@ class HorizontalPagerView @JvmOverloads constructor(
         }
     }
 
+    /** Saat true, pager TIDAK mencuri gestur (dipakai drag & drop ikon). */
+    var lockTouch: Boolean = false
+
     private var downX = 0f
     private var downY = 0f
     private var startOffset = 0f
@@ -167,6 +170,7 @@ class HorizontalPagerView @JvmOverloads constructor(
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        if (lockTouch) return false
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 settleOnTouchDown()
@@ -195,6 +199,7 @@ class HorizontalPagerView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(ev: MotionEvent): Boolean {
+        if (lockTouch) return false
         val w = width
         if (w <= 0 || childCount == 0) return false
         when (ev.actionMasked) {

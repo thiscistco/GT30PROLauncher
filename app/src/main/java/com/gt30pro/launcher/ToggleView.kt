@@ -1,7 +1,7 @@
 package com.gt30pro.launcher
 
-import android.animation.ValueAnimator
 import android.content.Context
+import android.animation.ValueAnimator
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,19 +10,15 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
-import android.view.accessibility.AccessibilityEvent
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
 import android.view.animation.DecelerateInterpolator
 
 /**
- * Toggle switch ala referensi kit neumorphism (gambar 87769282):
- * ring pill putih raised (#F7F8FC) dengan bayangan periwinkle lembut di
- * kanan-bawah + glow putih di kiri-atas; track cekung di dalamnya
- * (#DBDEE8, inset gaussian gelap kiri-atas / terang kanan-bawah);
- * knob putih raised. OFF = knob kiri, ON = knob kanan — gaya identik,
- * hanya posisi knob.
- *
- * Frame visual 81 x 47.25 dp = 12.86 x 7.5 mm.
+ * Toggle switch standar ON/OFF (tanpa glyph ikon):
+ * track pill OFF = #DBDEE8 (cekung lembut), ON = #B5765F (aksen launcher),
+ * knob putih raised bergeser ke sisi aktif dengan animasi.
+ * Frame visual 81 x 47.25 dp = 12.86 x 7.5 mm (sama seperti sebelumnya).
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -32,54 +28,33 @@ class ToggleView @JvmOverloads constructor(
     private var knobProg = 0f // 0 = OFF (kiri), 1 = ON (kanan)
     private var switchListener: ((Boolean) -> Unit)? = null
 
-    private val ringCol = Color.parseColor("#F7F8FC")
-    private val trackCol = Color.parseColor("#DBDEE8")
-    private val knobCol = Color.parseColor("#FCFCFE")
-
-    // ring raised (periwinkle)
-    private val pRingShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.6f).toInt(), 139, 148, 180)
-        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
-    }
-    private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.45f).toInt(), 255, 255, 255)
-        maskFilter = BlurMaskFilter(mm(1.1f), BlurMaskFilter.Blur.NORMAL)
-    }
-    private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ringCol }
-    // track cekung: isi flat + inset gaussian (stroke ter-offset + blur, ala CSS inset)
-    private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = trackCol }
+    // track OFF: isian cekung
+    private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DBDEE8") }
     private val pInsetDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.5f).toInt(), 139, 148, 180)
+        color = Color.argb((255 * 0.4f).toInt(), 139, 148, 180)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.5f)
-        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
+        strokeWidth = mm(1.4f)
+        maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pInsetLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.85f).toInt(), 255, 255, 255)
+        color = Color.argb((255 * 0.7f).toInt(), 255, 255, 255)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.5f)
-        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
+        strokeWidth = mm(1.4f)
+        maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
+    // track ON: aksen launcher fill penuh (seperti switch standar)
+    private val pTrackOn = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#B5765F") }
     // knob putih raised
     private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb((255 * 0.5f).toInt(), 139, 148, 180)
+        color = Color.argb((255 * 0.45f).toInt(), 60, 50, 40)
         maskFilter = BlurMaskFilter(mm(0.7f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pKnobUp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb((255 * 0.7f).toInt(), 255, 255, 255)
         maskFilter = BlurMaskFilter(mm(0.5f), BlurMaskFilter.Blur.NORMAL)
     }
-    private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = knobCol }
-    // glyph lingkaran orange di tengah knob (25% diameter knob)
-    private val pKnobGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#F97316")
-    }
-    // glyph mode di sisi kosong track (app drawer saat OFF, bintang super app saat ON)
-    private val pGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#8B94B4")
-    }
+    private val pKnob = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FCFCFE") }
     private val clip = Path()
-    private val star = Path()
 
     init {
         setLayerType(LAYER_TYPE_SOFTWARE, null)
@@ -94,35 +69,21 @@ class ToggleView @JvmOverloads constructor(
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
     private fun mm(v: Float): Float = dp(v * 6.3f)
 
-    private fun padDp() = mm(3.2f)
+    private fun pad() = mm(3.2f)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val p = padDp()
+        val p = pad()
         setMeasuredDimension((dp(81f) + 2 * p).toInt(), (dp(47.25f) + 2 * p).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
-        val p = padDp()
+        val p = pad()
         val fw = width.toFloat() - 2 * p
         val fh = height.toFloat() - 2 * p
-        val frame = RectF(p, p, p + fw, p + fh)
-        val r = fh / 2f
-
-        // ---- ring raised: bayangan periwinkle kanan-bawah + glow putih kiri-atas ----
-        canvas.drawRoundRect(
-            RectF(frame.left + mm(0.9f), frame.top + mm(0.9f), frame.right + mm(0.9f), frame.bottom + mm(0.9f)),
-            r, r, pRingShadow,
-        )
-        canvas.drawRoundRect(
-            RectF(frame.left - mm(0.6f), frame.top - mm(0.6f), frame.right - mm(0.6f), frame.bottom - mm(0.6f)),
-            r, r, pRingGlow,
-        )
-        canvas.drawRoundRect(frame, r, r, pRing)
-
-        // ---- track cekung: flat + inset gaussian ----
-        val ring = mm(0.9f)
-        val track = RectF(frame.left + ring, frame.top + ring, frame.right - ring, frame.bottom - ring)
+        val track = RectF(p, p + fh * 0.06f, p + fw, p + fh * 0.94f)
         val tr = track.height() / 2f
+
+        // track OFF (cekung) lalu track ON (fill aksen, alpha sesuai progres knob)
         canvas.drawRoundRect(track, tr, tr, pTrack)
         val dOff = mm(0.8f)
         clip.reset()
@@ -133,50 +94,21 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawRoundRect(RectF(track.left - dOff, track.top - dOff, track.right - dOff, track.bottom - dOff), tr, tr, pInsetLight)
         canvas.restore()
 
+        if (knobProg > 0f) {
+            pTrackOn.alpha = (knobProg * 255f).toInt().coerceIn(0, 255)
+            canvas.drawRoundRect(track, tr, tr, pTrackOn)
+        }
+
         // ---- knob putih raised ----
-        val clearance = mm(0.15f)
+        val clearance = mm(0.55f)
         val knobR = (track.height() / 2f) - clearance
-        val knobY = frame.top + fh / 2f
+        val knobY = track.centerY()
         val cx0 = track.left + clearance + knobR
         val travel = track.width() - 2 * clearance - 2 * knobR
         val cx = cx0 + travel * knobProg
-        canvas.drawCircle(cx + mm(0.35f), knobY + mm(0.35f), knobR, pKnobDown)
-        canvas.drawCircle(cx - mm(0.2f), knobY - mm(0.2f), knobR, pKnobUp)
+        canvas.drawCircle(cx + mm(0.3f), knobY + mm(0.35f), knobR, pKnobDown)
+        canvas.drawCircle(cx - mm(0.18f), knobY - mm(0.2f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
-        // glyph mode di sisi track yang kosong (berlawanan arah knob):
-        // OFF (knob kiri) -> bintang super app di kanan; ON (knob kanan) -> ikon app drawer di kiri
-        if (isOn) {
-            drawAppDrawerGlyph(canvas, cx0, knobY)
-        } else {
-            drawStarGlyph(canvas, cx0 + travel, knobY)
-        }
-        // glyph lingkaran orange (25% dari diameter knob), selalu di tengah knob
-        canvas.drawCircle(cx, knobY, knobR * 0.25f, pKnobGlyph)
-    }
-
-    // Ikon app drawer: grid titik 3×3
-    private fun drawAppDrawerGlyph(canvas: Canvas, cx: Float, cy: Float) {
-        val gap = mm(0.85f)
-        val dot = mm(0.32f)
-        for (row in -1..1) for (col in -1..1) {
-            canvas.drawCircle(cx + col * gap, cy + row * gap, dot, pGlyph)
-        }
-    }
-
-    // Ikon super app: bintang 5 sudut
-    private fun drawStarGlyph(canvas: Canvas, cx: Float, cy: Float) {
-        val outer = mm(1.25f)
-        val inner = mm(0.52f)
-        star.reset()
-        for (i in 0 until 10) {
-            val radius = if (i % 2 == 0) outer else inner
-            val angle = Math.toRadians((-90 + i * 36).toDouble())
-            val x = cx + (radius * Math.cos(angle)).toFloat()
-            val y = cy + (radius * Math.sin(angle)).toFloat()
-            if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
-        }
-        star.close()
-        canvas.drawPath(star, pGlyph)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean = when (event.action) {

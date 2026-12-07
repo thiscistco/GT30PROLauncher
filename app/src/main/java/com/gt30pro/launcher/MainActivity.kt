@@ -327,10 +327,20 @@ class MainActivity : Activity() {
     /** Halaman 0 = Super App (ikon bawaan); halaman 1..N = App Drawer (aplikasi terpasang). */
     private fun buildPagerPages() {
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        iconCells.clear()
         pager.addView(buildSuperAppPage())
         for (page in buildDrawerPages()) {
             pager.addView(page)
         }
+    }
+
+    private data class SuperAppItem(val key: String, val iconRes: Int, val label: String)
+
+    private fun superAppItems(): List<SuperAppItem> {
+        val items = listOf(SuperAppItem("jam", R.drawable.ic_sa_jam, "Jam"))
+        val saved = loadOrder("super_order")
+        if (saved.isEmpty()) return items
+        return items.sortedWith(compareBy({ orderIndex(saved, it.key) }, { it.label }))
     }
 
     /** Halaman Super App: satu baris ikon bawaan, menempel di bawah (sama seperti sebelumnya). */
@@ -351,12 +361,13 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
         }
-        page.addView(
-            createAppIconCell(
-                iconRes = R.drawable.ic_sa_jam,
-                label = "Jam",
-            ) { openJam() },
-        )
+        for (item in superAppItems()) {
+            page.addView(createAppIconCell(item.iconRes, item.label, item.key) {
+                when (item.key) {
+                    "jam" -> openJam()
+                }
+            })
+        }
         return page
     }
 
@@ -414,12 +425,13 @@ class MainActivity : Activity() {
     }
 
     /** Daftar aplikasi LAUNCHER terpasang (mengecualikan launcher ini sendiri), dipaginasi 5x5. */
-    private fun buildDrawerPages(): List<View> {
-        val apps = try {
+    /** Daftar aplikasi drawer (tersortir mengikuti urutan kustom drag & drop, lalu alfabet). */
+    private fun computeDrawerApps(): List<DrawerApp> {
+        return try {
             val pm = packageManager
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             @Suppress("DEPRECATION")
-            pm.queryIntentActivities(intent, 0)
+            val list = pm.queryIntentActivities(intent, 0)
                 .asSequence()
                 .filter { it.activityInfo?.packageName != packageName }
                 .filter { it.activityInfo?.packageName !in hiddenApps() }
@@ -429,11 +441,21 @@ class MainActivity : Activity() {
                     val label = customLabel(ai.packageName) ?: sysLabel
                     DrawerApp(label, ai.packageName, ai.name, ri.loadIcon(pm))
                 }
-                .sortedBy { it.label.lowercase(Locale.getDefault()) }
                 .toList()
+            val saved = loadOrder("drawer_order")
+            list.sortedWith(
+                compareBy(
+                    { orderIndex(saved, it.pkg) },
+                    { it.label.lowercase(Locale.getDefault()) },
+                )
+            )
         } catch (_: Exception) {
             emptyList()
         }
+    }
+
+    private fun buildDrawerPages(): List<View> {
+        val apps = computeDrawerApps()
         if (apps.isEmpty()) {
             val page = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -516,18 +538,13 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
             contentDescription = "Buka ${app.label}"
-            setOnClickListener { launchDrawerApp(app) }
         }
         cell.addView(SoftTileView(this).apply {
             glyphScale = 0.75f
             setGlyphDrawable(iconFor(app))
         })
-        cell.isLongClickable = true
-        cell.setOnLongClickListener {
-            showAppPopup(app)
-            true
-        }
         searchEntries.add(SearchEntry(cell, app.label.lowercase(Locale.getDefault())) { launchDrawerApp(app) })
+        attachIconReorder(cell, "drawer", app.pkg, { launchDrawerApp(app) }, { showAppPopup(app) })
         return cell
     }
 
@@ -545,6 +562,153 @@ class MainActivity : Activity() {
     }
 
     // ===== Persistensi ikon kustom, nama kustom & aplikasi tersembunyi =====
+
+    // ===== Urutan ikon (drag & drop) =====
+
+    private val orderPrefs by lazy { getSharedPreferences("app_order", MODE_PRIVATE) }
+
+    private fun loadOrder(key: String): List<String> =
+        orderPrefs.getString(key, "")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
+    private fun saveOrder(key: String, order: List<String>) {
+        orderPrefs.edit().putString(key, order.joinToString(",")).apply()
+    }
+
+    private fun orderIndex(order: List<String>, key: String): Int =
+        order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it }
+
+    private data class IconCellRef(val cell: View, val scope: String, val key: String)
+    private val iconCells = mutableListOf<IconCellRef>()
+
+    private fun findDropTarget(dragged: View, scope: String, key: String, rawX: Float, rawY: Float): IconCellRef? {
+        var best: IconCellRef? = null
+        var bestDist = Float.MAX_VALUE
+        val loc = IntArray(2)
+        for (ref in iconCells) {
+            if (ref.scope != scope || ref.key == key || ref.cell === dragged) continue
+            ref.cell.getLocationOnScreen(loc)
+            val cx = loc[0] + ref.cell.width / 2f
+            val cy = loc[1] + ref.cell.height / 2f
+            val d = kotlin.math.hypot((cx - rawX).toDouble(), (cy - rawY).toDouble()).toFloat()
+            if (d < bestDist) { bestDist = d; best = ref }
+        }
+        return if (bestDist < dp(52).toFloat()) best else null
+    }
+
+    private fun reorderIcons(scope: String, draggedKey: String, targetKey: String) {
+        val current = if (scope == "drawer") computeDrawerApps().map { it.pkg }
+                      else superAppItems().map { it.key }
+        val list = current.toMutableList()
+        // simpan juga key yang belum tercantum (mis. app baru) agar urutan stabil
+        if (draggedKey !in list) list.add(draggedKey)
+        if (targetKey !in list) list.add(targetKey)
+        val i = list.indexOf(draggedKey); val j = list.indexOf(targetKey)
+        if (i < 0 || j < 0) return
+        val tmp = list[i]; list[i] = list[j]; list[j] = tmp
+        saveOrder(if (scope == "drawer") "drawer_order" else "super_order", list)
+        rebuildDrawer()
+    }
+
+    /** Pasang interaksi ikon: tap = buka, tahan+geser = drag & drop urutkan, tahan diam = long-press aksi. */
+    private fun attachIconReorder(
+        cell: View,
+        scope: String,
+        key: String,
+        onClick: () -> Unit,
+        onLongPress: (() -> Unit)?,
+    ) {
+        iconCells.add(IconCellRef(cell, scope, key))
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        var downX = 0f
+        var downY = 0f
+        var armed = false
+        var dragging = false
+        var lp: Runnable? = null
+        var highlight: View? = null
+
+        fun cancelLp() {
+            lp?.let { uiHandler.removeCallbacks(it) }
+            lp = null
+        }
+        fun resetVisuals() {
+            cell.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start()
+            cell.translationX = 0f
+            cell.translationY = 0f
+            cell.translationZ = 0f
+            highlight?.let { it.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start() }
+            highlight = null
+        }
+
+        cell.isClickable = true
+        cell.isFocusable = true
+        cell.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX; downY = event.rawY
+                    armed = false; dragging = false
+                    val r = Runnable {
+                        armed = true
+                        v.animate().scaleX(1.12f).scaleY(1.12f).alpha(0.92f).setDuration(140).start()
+                        v.translationZ = dp(8).toFloat()
+                    }
+                    lp = r
+                    uiHandler.postDelayed(r, 420)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downX
+                    val dy = event.rawY - downY
+                    if (!dragging) {
+                        if (armed) {
+                            if (abs(dx) > dp(6) || abs(dy) > dp(6)) {
+                                dragging = true
+                                pager.lockTouch = true
+                            }
+                        } else if (abs(dx) > dp(10) || abs(dy) > dp(10)) {
+                            cancelLp()
+                        }
+                    }
+                    if (dragging) {
+                        v.translationX = dx
+                        v.translationY = dy
+                        val target = findDropTarget(v, scope, key, event.rawX, event.rawY)
+                        if (target?.cell !== highlight) {
+                            highlight?.let { it.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start() }
+                            highlight = target?.cell
+                            target?.cell?.let {
+                                it.animate().scaleX(1.1f).scaleY(1.1f).alpha(0.7f).setDuration(120).start()
+                            }
+                        }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    cancelLp()
+                    val wasDragging = dragging
+                    val wasArmed = armed
+                    dragging = false
+                    armed = false
+                    pager.lockTouch = false
+                    val isUp = event.actionMasked == MotionEvent.ACTION_UP
+                    if (isUp && wasDragging) {
+                        val target = findDropTarget(v, scope, key, event.rawX, event.rawY)
+                        resetVisuals()
+                        if (target != null && target.key != key) reorderIcons(scope, key, target.key)
+                    } else if (isUp && wasArmed) {
+                        resetVisuals()
+                        onLongPress?.invoke()
+                    } else if (isUp && abs(event.rawX - downX) < dp(10) && abs(event.rawY - downY) < dp(10)) {
+                        resetVisuals()
+                        onClick()
+                    } else {
+                        resetVisuals()
+                    }
+                    true
+                }
+                else -> true
+            }
+        }
+    }
 
     private val labelPrefs by lazy { getSharedPreferences("custom_labels", MODE_PRIVATE) }
 
@@ -659,6 +823,66 @@ class MainActivity : Activity() {
             status.setTextColor(Color.parseColor("#8B909E"))
             action.text = "Aktifkan"
         }
+        val dStatus = findViewById<TextView>(R.id.defaultLauncherStatus)
+        val dAction = findViewById<TextView>(R.id.defaultLauncherAction)
+        if (isDefaultLauncher()) {
+            dStatus.text = "Status: Default (layar utama perangkat)"
+            dStatus.setTextColor(Color.parseColor("#FF4E8B5E"))
+            dAction.text = "Kelola"
+        } else {
+            dStatus.text = "Status: Belum default"
+            dStatus.setTextColor(Color.parseColor("#8B909E"))
+            dAction.text = "Jadikan"
+        }
+    }
+
+    private fun isDefaultLauncher(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val rm = getSystemService(android.app.role.RoleManager::class.java)
+                if (rm != null) return rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)
+            } catch (_: Exception) {
+            }
+        }
+        return try {
+            @Suppress("DEPRECATION")
+            val res = packageManager.resolveActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY,
+            )
+            res?.activityInfo?.packageName == packageName
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openDefaultLauncherSettings() {
+        if (isDefaultLauncher()) {
+            try {
+                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+            } catch (_: Exception) {
+                openDeviceSettings()
+            }
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val rm = getSystemService(android.app.role.RoleManager::class.java)
+                if (rm != null) {
+                    startActivityForResult(
+                        rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME),
+                        REQ_DEFAULT_HOME,
+                    )
+                    return
+                }
+            } catch (_: Exception) {
+            }
+        }
+        try {
+            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+        } catch (_: Exception) {
+            openDeviceSettings()
+        }
     }
 
     private fun updateGridDisplay() {
@@ -670,6 +894,9 @@ class MainActivity : Activity() {
         // izin admin
         findViewById<TextView>(R.id.permAdminAction).setOnClickListener {
             if (adminActive()) openDeviceSecurity() else requestAdmin()
+        }
+        findViewById<TextView>(R.id.defaultLauncherAction).setOnClickListener {
+            openDefaultLauncherSettings()
         }
         findViewById<TextView>(R.id.permSystemButton).setOnClickListener {
             try {
@@ -1025,6 +1252,11 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_DEFAULT_HOME) {
+            // pengguna kembali dari pemilihan role HOME (atau halaman pengaturan)
+            refreshPermissionsSection()
+            return
+        }
         if (requestCode != REQ_PICK_ICON) return
         val pkg = editingIconPkg
         editingIconPkg = null
@@ -1093,6 +1325,7 @@ class MainActivity : Activity() {
     private fun createAppIconCell(
         iconRes: Int,
         label: String,
+        key: String,
         onClick: () -> Unit,
     ): View {
         val cell = LinearLayout(this).apply {
@@ -1108,14 +1341,12 @@ class MainActivity : Activity() {
             ).apply {
                 marginEnd = mm(3f) /* 3 mm, sama dengan pratinjau */
             }
-            isClickable = true
-            isFocusable = true
             contentDescription = "Buka $label"
-            setOnClickListener { onClick() }
         }
         searchEntries.add(SearchEntry(cell, label.lowercase(Locale.getDefault())) { onClick() })
         /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm); glyph ikon aplikasi 75% */
         cell.addView(SoftTileView(this, iconRes = iconRes).apply { glyphScale = 0.75f })
+        attachIconReorder(cell, "super", key, onClick, null)
         return cell
     }
 
@@ -1314,6 +1545,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQ_PICK_ICON = 7701
+        const val REQ_DEFAULT_HOME = 7702
     }
 
     private fun mm(value: Float): Int =
