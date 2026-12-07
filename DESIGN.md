@@ -250,3 +250,12 @@ memasang versi baru harus **uninstall versi lama dulu**.
   BIND_INPUT_METHOD, android:exported, label+icon). Bila GTKeyboard tidak muncul di
   "On-screen keyboard / Kelola keyboard", kemungkinan: package belum rescan (reinstall),
   pembatalan pada dialog peringatan keyboard, atau jalur setelan OEM (XOS) yang berbeda.
+
+## GTKeyboard v1.115 (ikon muncul di Super App & App Drawer)
+
+- Bug: drawer menyembunyikan SELURUH package kita (`computeDrawerApps` memfilter
+  `packageName == packageName`), jadi ikon GTKeyboard tak pernah tampil.
+- Perbaikan: filter kini hanya mengecualikan `MainActivity`; GTKeyboard (dan aktivitas
+  LAUNCHER lain dalam package) muncul di drawer dengan label dari manifest.
+- Super App: item bawaan "GTKeyboard" (ic_t9) — ketuk membuka layar T9KeyboardActivity
+  (Intent ke aktivitas dalam package, tanpa extras).

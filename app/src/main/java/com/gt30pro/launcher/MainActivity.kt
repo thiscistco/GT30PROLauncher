@@ -596,7 +596,10 @@ class MainActivity : Activity() {
     private data class SuperAppItem(val key: String, val iconRes: Int, val label: String)
 
     private fun superAppItems(): List<SuperAppItem> {
-        val items = listOf(SuperAppItem("jam", R.drawable.ic_sa_jam, "Jam"))
+        val items = listOf(
+            SuperAppItem("jam", R.drawable.ic_sa_jam, "Jam"),
+            SuperAppItem("gtkeyboard", R.drawable.ic_t9, "GTKeyboard"),
+        )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
         return items.sortedWith(compareBy({ orderIndex(saved, it.key) }, { it.label }))
@@ -637,6 +640,7 @@ class MainActivity : Activity() {
                 row.addView(createAppIconCell(item.iconRes, item.label, item.key) {
                     when (item.key) {
                         "jam" -> openJam()
+                        "gtkeyboard" -> openGtKeyboard()
                     }
                 })
             }
@@ -707,7 +711,7 @@ class MainActivity : Activity() {
             @Suppress("DEPRECATION")
             val list = pm.queryIntentActivities(intent, 0)
                 .asSequence()
-                .filter { it.activityInfo?.packageName != packageName }
+                .filter { it.activityInfo?.packageName != packageName || it.activityInfo?.name != MainActivity::class.java.name }
                 .filter { it.activityInfo?.packageName !in hiddenApps() }
                 .mapNotNull { ri ->
                     val ai = ri.activityInfo ?: return@mapNotNull null
@@ -2688,6 +2692,14 @@ class MainActivity : Activity() {
             .setInterpolator(AccelerateInterpolator(1.3f))
             .withEndAction { settingsScreen.visibility = View.GONE }
             .start()
+    }
+
+    private fun openGtKeyboard() {
+        try {
+            startActivity(Intent(this, T9KeyboardActivity::class.java))
+        } catch (_: Exception) {
+            Toast.makeText(this, "GTKeyboard tidak dapat dibuka", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun openJam() {
