@@ -874,7 +874,6 @@ class MainActivity : Activity() {
             setText(app.label)
             setSelection(text.length)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            singleLine = true
             maxLines = 1
         }
         val container = LinearLayout(this).apply {
