@@ -122,6 +122,23 @@
                     android:focusable="true"
                     android:contentDescription="Alihkan mode" />
 
+                <View
+                    android:layout_width="14dp"
+                    android:layout_height="1dp" />
+
+                <!-- Tombol pengaturan: lingkaran raised #F2F3F7 + gear #8B94B4 (baru tampilan; belum ada fungsi) -->
+                <ImageView
+                    android:id="@+id/superAppSettings"
+                    android:layout_width="47.25dp"
+                    android:layout_height="47.25dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_settings"
+                    android:background="@drawable/bg_round_button"
+                    android:elevation="5dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Pengaturan" />
+
             </LinearLayout>
 
         </LinearLayout>

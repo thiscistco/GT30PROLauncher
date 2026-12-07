@@ -21,6 +21,7 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Glyph orange di knob = 25% diameter knob. Glyph mode di sisi kosong track:
   OFF (knob kiri) = bintang super app di kanan;
   ON (knob kanan) = ikon app drawer (grid 3×3) di kiri. Keduanya #8B94B4.
+- Tombol pengaturan (gear) di kanan switch: lingkaran raised #F2F3F7, glyph #8B94B4; baru tampilan (belum ada fungsi).
 
 ## Instalasi di perangkat uji
 Setiap build CI memakai debug keystore baru → beda signature. Untuk
