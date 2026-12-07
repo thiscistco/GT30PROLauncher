@@ -11,7 +11,7 @@ import android.widget.TextView
 import android.view.inputmethod.InputMethodManager
 
 /**
- * Layar aplikasi Keyboard T9 — ikon di grid/drawer launcher.
+ * Layar aplikasi GTKeyboard — ikon di grid/drawer launcher.
  * Menampilkan info keyboard, status terpasang/dipilih, tombol "Aktifkan" &
  * "Jadikan default", dan pengaturan tombol (voice, saran kata, kapital otomatis).
  *
@@ -71,7 +71,7 @@ class T9KeyboardActivity : Activity() {
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
             findViewById<TextView>(R.id.t9CreditText).text =
-                "GT30 Pro Launcher v${info.versionName} (VC${info.longVersionCode}) — Modul Keyboard T9"
+                "GT30 Pro Launcher v${info.versionName} (VC${info.longVersionCode}) — GTKeyboard"
         } catch (_: Exception) {
         }
     }
@@ -109,7 +109,7 @@ class T9KeyboardActivity : Activity() {
                 enableButton.text = "Kelola keyboard"
             }
             else -> {
-                statusText.text = "Status: Belum diaktifkan — ketuk Aktifkan lalu pilih GT30 Pro — Keyboard T9"
+                statusText.text = "Status: Belum diaktifkan — ketuk Aktifkan lalu pilih GTKeyboard"
                 statusText.setTextColor(Color.parseColor("#FF8B909E"))
                 enableButton.text = "Aktifkan keyboard"
             }

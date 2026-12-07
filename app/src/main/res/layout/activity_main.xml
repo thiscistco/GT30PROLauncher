@@ -1018,7 +1018,7 @@
                         android:foreground="?android:attr/selectableItemBackgroundBorderless" />
                 </LinearLayout>
 
-                <!-- Keyboard T9: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing -->
+                <!-- GTKeyboard: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1034,7 +1034,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Keyboard T9"
+                            android:text="GTKeyboard"
                             android:textColor="@color/sa_text"
                             android:textSize="14sp" />
                         <TextView

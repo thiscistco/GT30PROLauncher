@@ -40,12 +40,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Ikon aplikasi Keyboard T9: info + setelan keyboard + jadikan default perangkat -->
+        <!-- Ikon aplikasi GTKeyboard: info + setelan keyboard + jadikan default perangkat -->
         <activity
             android:name=".T9KeyboardActivity"
             android:exported="true"
             android:icon="@drawable/ic_t9"
-            android:label="Keyboard T9"
+            android:label="GTKeyboard"
             android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -82,13 +82,13 @@
             android:name=".GT30RecognitionService"
             android:exported="true"
             android:permission="android.permission.BIND_RECOGNITION_SERVICE" />
-        <!-- Keyboard T9: 10-key ala Nokia, slide-tap + prediksi Bahasa Indonesia + voice typing -->
+        <!-- GTKeyboard: 10-key ala Nokia, slide-tap + prediksi Bahasa Indonesia + voice typing -->
         <service
             android:name=".T9InputMethodService"
             android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:supportsSwitchingToNextInputMethod="true"
-            android:label="GT30 Pro — Keyboard T9"
+            android:label="GTKeyboard"
             android:icon="@drawable/ic_voice">
             <meta-data android:name="android.view.im" android:resource="@xml/method" />
         </service>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Keyboard T9: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing.
+<!-- GTKeyboard: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing.
      Light neumorphism; tuts ditangani overlay transparan (lihat T9InputMethodService). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"

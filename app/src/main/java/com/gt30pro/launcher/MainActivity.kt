@@ -1863,7 +1863,7 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
         }
-        Toast.makeText(this, "Aktifkan lalu pilih 'GT30 Pro — Keyboard T9'", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Aktifkan lalu pilih 'GTKeyboard'", Toast.LENGTH_LONG).show()
         uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
     }
 
@@ -1873,7 +1873,7 @@ class MainActivity : Activity() {
             imm.showInputMethodPicker()
         } catch (_: Exception) {
             try { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } catch (_: Exception) {}
-            Toast.makeText(this, "Pilih 'GT30 Pro — Keyboard T9' di daftar keyboard", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Pilih 'GTKeyboard' di daftar keyboard", Toast.LENGTH_LONG).show()
         }
         uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
     }
@@ -2105,7 +2105,7 @@ class MainActivity : Activity() {
         }
         // Asisten digital
         findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
-        // Keyboard T9
+        // GTKeyboard
         findViewById<TextView>(R.id.t9KeyboardAction).setOnClickListener { openT9KeyboardSettings() }
         findViewById<TextView>(R.id.t9KeyboardDefault).setOnClickListener { openT9KeyboardDefault() }
         refreshVoiceMatchSection()

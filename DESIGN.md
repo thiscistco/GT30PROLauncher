@@ -183,11 +183,11 @@ memasang versi baru harus **uninstall versi lama dulu**.
 - Jujur: ini penyaring, BUKAN setingkat Voice Match Google (itu tertutup). Di keramaian
   akurasi turun; tanpa sidik suara komersial (SDK pihak ketiga) tidak ada jaminan penuh.
 
-## Keyboard T9 v1.111 (10-key ala Nokia + slide-tap + voice typing)
+## GTKeyboard (dulu "Keyboard T9") v1.111 (10-key ala Nokia + slide-tap + voice typing)
 
 - Modul IME di APK yang sama: `T9InputMethodService` (`android.permission.BIND_INPUT_METHOD`,
   `android.view.im` meta-data → `res/xml/method.xml`), diaktifkan lewat Pengaturan →
-  Suara saya/…→ "Keyboard T9" (Pengaturan > Bahasa & masukan > Keyboard), lalu dipilih manual.
+  Suara saya/…→ "GTKeyboard" (Pengaturan > Bahasa & masukan > Keyboard), lalu dipilih manual.
 - Layout `ime_t9.xml`: bar saran 3 kata, tuts 0–9 (dengan huruf abc–wxyz), baris fungsi
   (⇧ kapital/caps-lock, 0 = spasi, . titik, ⌫ hapus, ⏎ enter, 🎤 mic), light neumorphism,
   tuts ditangani overlay transparan `t9TouchOverlay` (multi-tap / tahan = angka / slide-tap).
@@ -204,11 +204,11 @@ memasang versi baru harus **uninstall versi lama dulu**.
   tidak ada saklar bahasa Inggris, tidak ada gesture geometri seperti SlideIT asli, belum
   ada pengujian di perangkat nyata. Pengguna keyboard lama mungkin perlu adaptasi.
 
-## Aplikasi Keyboard T9 v1.112 (ikon + set default perangkat)
+## Aplikasi GTKeyboard v1.112 (ikon + set default perangkat)
 
 - Ikon aplikasi: `T9KeyboardActivity` (MAIN/LAUNCHER, `@drawable/ic_t9` — squircle gelap
   #14171C + grid titik 10-key; titik kanan-bawah copper #B5765F = voice). Muncul sebagai
-  "Keyboard T9" di drawer/grid; membuka layar: info keyboard, status (belum/terpasang/aktif),
+  "GTKeyboard" di drawer/grid; membuka layar: info keyboard, status (belum/terpasang/aktif),
   tombol **Aktifkan keyboard** (Settings.ACTION_INPUT_METHOD_SETTINGS) dan
   **Jadikan default** (`InputMethodManager.showInputMethodPicker()` — API publik,
   tanpa izin apa pun; membuka pemilih IME sistem; pengguna tetap yang memilih).
@@ -216,7 +216,21 @@ memasang versi baru harus **uninstall versi lama dulu**.
   Kapital otomatis — disimpan di SharedPreferences `t9_prefs` dan **dibaca langsung oleh
   T9InputMethodService** (voice_button → mic disembunyikan; suggestions → prediksi nonaktif;
   auto_caps → tanpa kapital otomatis awal kalimat/akhir kalimat).
-- Pengaturan launcher → Keyboard T9 kini dua aksi: **Jadikan default** (pemilih IME)
+- Pengaturan launcher → GTKeyboard kini dua aksi: **Jadikan default** (pemilih IME)
   dan **Aktifkan** (setelan enable) — sesuai permintaan: fitur set-default di Pengaturan.
 - Jujur: tidak ada aplikasi pihak ketiga/system yang bisa MEMAKSA keyboard default;
   pemilihan akhir selalu oleh pengguna di pemilih sistem atau setelan keyboard.
+
+## GTKeyboard v1.113 (ganti nama dari "Keyboard T9" + tampil di preview)
+
+- Semua label yang DILIHAT PENGGUNA berubah menjadi **GTKeyboard**: label ikon aplikasi,
+  label IME (muncul di daftar keyboard sistem), label layanan, status/toast, teks Pengaturan
+  launcher & toasts, dan index.html. Identifier internal (nama file, id, kelas R,
+  `t9_prefs`, `assets/t9_id.txt`) sengaja TIDAK diubah agar tidak memutus preferensi
+  dan state terpasang di perangkat pengguna.
+- Preview (index.html) kini menampilkan GTKeyboard: ikon di halaman Super App (di samping
+  Jam) dan tile "G" di App Drawer; ketuk membuka layar GTKeyboard di dalam mock (slide-up
+  ala Jam): info, status (berubah jadi Aktif setelah "Jadikan default"), tombol
+  Aktifkan/Jadikan default, toggle Voice typing/Saran kata/Kapital otomatis.
+  Catatan jujur: preview adalah mock statis — "Jadikan default" hanya mengubah status
+  visual, bukan memilih keyboard sungguhan.

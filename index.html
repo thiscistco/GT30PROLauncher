@@ -266,7 +266,8 @@
   /* Grid 5 mm bisa disembunyikan lewat panel samping (khusus preview). */
   html.grid-hidden .screen { background: #ebecf0; }
   html.grid-hidden .super-app,
-  html.grid-hidden .jam-screen {
+  html.grid-hidden .jam-screen,
+  html.grid-hidden .gtk-screen {
     /* shorthand agar background-size 5 mm tidak ikut terpotong sehingga gradient dasar tidak berulang */
     background: #ebecf0;
   }
@@ -608,6 +609,17 @@
     pointer-events: none; visibility: hidden;
   }
   .settings-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .gtk-screen {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column;
+    padding: calc(4.7625 * var(--mm)) calc(4.1275 * var(--mm)) calc(4.445 * var(--mm));
+    background: #ebecf0;
+    transform: translateY(103%);
+    transition: transform .34s cubic-bezier(.2, .9, .25, 1);
+    pointer-events: none; visibility: hidden;
+    overflow-y: auto;
+  }
+  .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
   .pop-dim { position: absolute; inset: 0; z-index: 6; background: rgba(20,22,30,.28); display: none; }
   .pop-dim.open { display: block; }
   .app-popup {
@@ -739,7 +751,7 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.112 (114)</p>
+          <p class="settings-value" id="settingsVersion">1.113 (115)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -762,7 +774,7 @@
           <p class="perm-status" style="margin:2px 0 0" id="voiceMatchStatus">Belum dilatih — ketuk Latih (6 rekaman)</p>
           <div style="display:flex;gap:14px;margin:2px 0 0"><button class="perm-action" type="button" data-toast="Membuka latihan Voice Match…">Latih suara</button><button class="perm-action" id="voiceMatchClear" type="button" data-toast="Menghapus template suara…" style="color:#C0504D">Hapus</button></div>
           <div class="feat-row"><div><p class="perm-title">Asisten digital</p><p class="perm-desc">GT30 Pro Launcher sebagai asisten digital: tahan tombol Home / gesture asisten perangkat untuk langsung membuka sesi suara.</p><p class="perm-status" id="assistantStatus">Status: Belum dipilih</p></div><button class="perm-action" id="assistantAction" type="button" data-toast="Membuka Pengaturan asisten digital…">Jadikan</button></div>
-          <div class="feat-row"><div><p class="perm-title">Keyboard T9</p><p class="perm-desc">10-key ala Nokia: slide-tap + multi-tap, prediksi Bahasa Indonesia (±31 ribu kata), dan tombol voice typing 🎤 — keyboard bawaan super app.</p><p class="perm-status" id="t9KeyboardStatus">Status: Belum diaktifkan</p></div><div style="display:flex;flex-direction:column"><button class="perm-action" id="t9KeyboardDefault" type="button" data-toast="Membuka pemilih keyboard…">Jadikan default</button><button class="perm-action" id="t9KeyboardAction" type="button" data-toast="Membuka setelan Keyboard…">Aktifkan</button></div></div>
+          <div class="feat-row"><div><p class="perm-title">GTKeyboard</p><p class="perm-desc">10-key ala Nokia: slide-tap + multi-tap, prediksi Bahasa Indonesia (±31 ribu kata), dan tombol voice typing 🎤 — keyboard bawaan super app.</p><p class="perm-status" id="t9KeyboardStatus">Status: Belum diaktifkan</p></div><div style="display:flex;flex-direction:column"><button class="perm-action" id="t9KeyboardDefault" type="button" data-toast="Membuka pemilih keyboard…">Jadikan default</button><button class="perm-action" id="t9KeyboardAction" type="button" data-toast="Membuka setelan keyboard…">Aktifkan</button></div></div>
           <div class="feat-row"><div><p class="perm-title">Reset ikon kustom</p><p class="perm-desc">Kembalikan semua ikon aplikasi yang diganti ke ikon bawaan.</p></div><button class="perm-action" id="resetIcons" type="button">Reset</button></div>
           <div class="settings-divider"></div>
           <p class="settings-label">Aplikasi tersembunyi</p>
@@ -822,6 +834,26 @@
             <div class="jam-date" id="jamDate">—</div>
           </div>
         </section>
+        <section class="gtk-screen" id="gtkScreen" aria-hidden="true" aria-label="GTKeyboard">
+          <button class="jam-back" id="gtkBack" type="button" aria-label="Kembali ke Super App">
+            <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+          </button>
+          <div style="display:flex;align-items:center;gap:16px;margin:16px 0 16px">
+            <span id="gtkBigIcon" aria-hidden="true"></span>
+            <div>
+              <p class="settings-title" style="font-size:26px;margin:0">GTKeyboard</p>
+              <p class="perm-desc" style="margin-top:2px">10-key ala Nokia — bawaan Super App</p>
+            </div>
+          </div>
+          <p class="perm-desc">Slide-tap, multi-tap, prediksi Bahasa Indonesia (±31 ribu kata), dan voice typing 🎤 — tanpa keyboard tambahan.</p>
+          <div class="feat-row" style="margin-top:12px"><div><p class="perm-title">Status</p><p class="perm-desc">Terpasang; pemilihan default wajib dipilih Anda di sistem.</p><p class="perm-status" id="gtkInfoStatus">Status: Belum diaktifkan</p></div><button class="perm-action" id="gtkEnableAction" type="button" data-toast="Membuka setelan keyboard…" style="margin-left:0">Aktifkan</button></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="perm-action" id="gtkDefaultAction" type="button" style="margin-left:0">Jadikan default</button></div>
+          <p class="settings-label" style="margin-top:16px">Pengaturan keyboard</p>
+          <div class="feat-row"><div><p class="perm-title">Voice typing 🎤</p><p class="perm-desc">Tombol mikrofon; dikte Bahasa Indonesia, tanpa gerbang Voice Match.</p></div><button class="mini-toggle on" id="gtkVoiceToggle" type="button" role="switch" aria-checked="true" aria-label="Voice typing"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">Bar saran 3 kandidat; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Kapital otomatis</p><p class="perm-desc">Huruf besar di awal kalimat.</p></div><button class="mini-toggle on" id="gtkAutoCapsToggle" type="button" role="switch" aria-checked="true" aria-label="Kapital otomatis"><span class="mini-knob"></span></button></div>
+          <p class="perm-desc" style="margin-top:14px">Kamus: wordfreq (id), CC BY-SA · tahan tuts = angka · jeda ketuk 650 ms menutup multi-tap</p>
+        </section>
       </div>
     </div>
 
@@ -862,6 +894,23 @@
     if (open) requestAnimationFrame(jamLoop);
   }
   document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
+  /* Modul GTKeyboard (cermin APK v1.113) */
+  var gtk = document.getElementById('gtkScreen');
+  var gtkOpen = false;
+  function setGtk(open) {
+    gtkOpen = open;
+    gtk.classList.toggle('open', open);
+    gtk.setAttribute('aria-hidden', String(!open));
+  }
+  document.getElementById('gtkBack').addEventListener('click', function () { setGtk(false); });
+  var gtkDefault = document.getElementById('gtkDefaultAction');
+  gtkDefault.addEventListener('click', function () {
+    var st = document.getElementById('gtkInfoStatus');
+    var on = st.classList.toggle('on');
+    st.textContent = on ? 'Status: Aktif — dipakai sebagai keyboard perangkat' : 'Status: Belum dipilih sebagai keyboard default';
+    gtkDefault.textContent = on ? 'Kelola' : 'Jadikan default';
+    flashToast(on ? 'GTKeyboard dijadikan keyboard default' : 'Membuka pemilih keyboard…');
+  });
   /* Modul Pengaturan Launcher (cermin APK) */
   var settings = document.getElementById('settingsScreen');
   function setSettings(open) {
@@ -892,11 +941,22 @@
     + '<circle cx="24" cy="24" r="1.7" fill="#EBECF0"/>'
     + '</g>'
     + '</svg>';
-  /* Halaman Super App: ikon Jam (seperti APK) */
+  /* Ikon GTKeyboard: grid titik 10-key di squircle gelap; titik kanan-bawah copper = voice */
+  var GTKEYBOARD_ICON = '<svg viewBox="0 0 108 108" width="27" height="27" aria-hidden="true">'
+    + '<path d="M22,8 H86 A14,14 0 0,1 100,22 V86 A14,14 0 0,1 86,100 H22 A14,14 0 0,1 8,86 V22 A14,14 0 0,1 22,8 Z" fill="#14171C"/>'
+    + '<circle cx="32" cy="26" r="6.2" fill="#F3E8DC"/><circle cx="54" cy="26" r="6.2" fill="#F3E8DC"/><circle cx="76" cy="26" r="6.2" fill="#F3E8DC"/>'
+    + '<circle cx="32" cy="44" r="6.2" fill="#F3E8DC"/><circle cx="54" cy="44" r="6.2" fill="#F3E8DC"/><circle cx="76" cy="44" r="6.2" fill="#F3E8DC"/>'
+    + '<circle cx="32" cy="62" r="6.2" fill="#F3E8DC"/><circle cx="54" cy="62" r="6.2" fill="#F3E8DC"/><circle cx="76" cy="62" r="6.2" fill="#F3E8DC"/>'
+    + '<circle cx="32" cy="82" r="6.2" fill="#F3E8DC"/><circle cx="54" cy="82" r="6.2" fill="#F3E8DC"/><circle cx="76" cy="82" r="6.2" fill="#B5765F"/>'
+    + '</svg>';
+  document.getElementById('gtkBigIcon').innerHTML = GTKEYBOARD_ICON.replace('width="27" height="27"', 'width="64" height="64"');
+  /* Halaman Super App: ikon Jam + GTKeyboard (seperti APK) */
   var superPage = document.querySelector('.sa-page-super');
   superPage.innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'
-    + JAM_ICON + '</span></button>';
+    + JAM_ICON + '</span></button>'
+    + '<button class="app-icon" id="gtkAppIcon" type="button" data-name="gtkeyboard" aria-label="Buka GTKeyboard"><span class="ic">'
+    + GTKEYBOARD_ICON + '</span></button>';
 
   /* App Drawer (cermin APK): aplikasi terpasang, dipaginasi 5x5, loop sirkular */
   var MOCK_APPS = [
@@ -905,7 +965,7 @@
     ['Kalkulator',230],['File',30],['Setelan',220],['Catatan',45],['Cuaca',195],
     ['Rekam',275],['Senter',55],['Buku',160],['Podcast',290],['Stream',350],
     ['Kesehatan',130],['Tips',80],['Terjemahan',170],['Dokumen',215],['Lembar',95],
-    ['Slide',15],['Pembayaran',140],['Dompet',25],['Perjalanan',245],['Game',300]
+    ['Slide',15],['Pembayaran',140],['Dompet',25],['Perjalanan',245],['Game',300],['GTKeyboard',25]
   ];
   function mockAppHTML(app) {
     var name = app[0], hue = app[1];
@@ -996,6 +1056,7 @@
     if (!btn) return;
     if (Math.abs(dragDX) > 8) return; /* abaikan tap setelah drag */
     if (btn.id === 'jamAppIcon' || btn.getAttribute('data-name') === 'jam') { setJam(true); return; }
+    if (btn.id === 'gtkAppIcon' || btn.getAttribute('data-name') === 'gtkeyboard') { setGtk(true); return; }
     var q = (btn.getAttribute('aria-label') || '').replace(/^Buka\s*/, '');
     if (q) flashToast('Membuka ' + q + '…');
   });
@@ -1177,6 +1238,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (jamOpen) setJam(false);
+    else if (gtkOpen) setGtk(false);
     else setSA(false);
   });
 
@@ -1188,8 +1250,9 @@
     var dy = y - startY, dx = x - startX;
     if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
       if (jamOpen && dy > 24) setJam(false);
-      else if (!jamOpen && !saOpen && dy < -24) setSA(true);
-      else if (!jamOpen && saOpen && dy > 24) setSA(false);
+      else if (gtkOpen && dy > 24) setGtk(false);
+      else if (!jamOpen && !gtkOpen && !saOpen && dy < -24) setSA(true);
+      else if (!jamOpen && !gtkOpen && saOpen && dy > 24) setSA(false);
     }
     startY = null;
   }

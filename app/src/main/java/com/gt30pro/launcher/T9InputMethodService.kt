@@ -16,7 +16,7 @@ import android.widget.TextView
 import kotlin.math.abs
 
 /**
- * Keyboard T9 — 10-key ala Nokia untuk GT30 Pro Launcher (super app).
+ * GTKeyboard — 10-key ala Nokia untuk GT30 Pro Launcher (super app).
  *
  * - Ketuk: multi-tap (tekan berulang utk a→b→c…; 1 = ".,?!:;1"; tahan tuts angka = angka)
  * - Geser (slide-tap): dekode urutan tuts -> kamus Bahasa Indonesia (wordfreq, CC BY-SA)
