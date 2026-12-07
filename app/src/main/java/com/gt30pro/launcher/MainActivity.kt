@@ -28,6 +28,8 @@ import android.graphics.drawable.GradientDrawable
 import android.widget.Toast
 import android.text.TextWatcher
 import android.provider.Settings
+import android.net.Uri
+import android.os.SystemClock
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -56,6 +58,12 @@ class MainActivity : Activity() {
     private var jamOpen = false
     private var settingsOpen = false
     private var pagerSyncing = false
+    private var lastBlankTapTime = 0L
+    private var lastBlankTapX = 0f
+    private var lastBlankTapY = 0f
+    private var editingIconPkg: String? = null
+    private var popupDim: View? = null
+    private var popupCard: View? = null
     private data class SearchEntry(val view: View, val nameLower: String, val open: () -> Unit)
     private val searchEntries = mutableListOf<SearchEntry>()
     private var touchDownY = 0f
@@ -140,6 +148,10 @@ class MainActivity : Activity() {
             findViewById<android.widget.TextView>(R.id.settingsVersionText).text =
                 "${pi.versionName} (${pi.longVersionCode})"
         } catch (_: Exception) {
+        }
+        refreshHiddenAppsSection()
+        findViewById<HorizontalPagerView>(R.id.superAppPager).setOnDoubleTapListener {
+            if (superAppOpen) lockScreen()
         }
         // tombol cari kini di dalam searchbar (ikon magnifier, ketuk = cari aplikasi)
         buildPagerPages()
@@ -399,6 +411,7 @@ class MainActivity : Activity() {
             pm.queryIntentActivities(intent, 0)
                 .asSequence()
                 .filter { it.activityInfo?.packageName != packageName }
+                .filter { it.activityInfo?.packageName !in hiddenApps() }
                 .mapNotNull { ri ->
                     val ai = ri.activityInfo ?: return@mapNotNull null
                     val label = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
@@ -493,8 +506,13 @@ class MainActivity : Activity() {
         }
         cell.addView(SoftTileView(this).apply {
             glyphScale = 0.75f
-            setGlyphDrawable(app.icon)
+            setGlyphDrawable(iconFor(app))
         })
+        cell.isLongClickable = true
+        cell.setOnLongClickListener {
+            showAppPopup(app)
+            true
+        }
         searchEntries.add(SearchEntry(cell, app.label.lowercase(Locale.getDefault())) { launchDrawerApp(app) })
         return cell
     }
@@ -509,6 +527,277 @@ class MainActivity : Activity() {
             )
         } catch (_: Exception) {
             Toast.makeText(this, "Tidak dapat membuka ${app.label}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // ===== Persistensi ikon kustom & aplikasi tersembunyi =====
+
+    private val hiddenPrefs by lazy { getSharedPreferences("hidden_apps", MODE_PRIVATE) }
+
+    private fun hiddenApps(): Set<String> =
+        hiddenPrefs.getStringSet("pkgs", emptySet()) ?: emptySet()
+
+    private fun setHiddenApps(value: Set<String>) {
+        hiddenPrefs.edit().putStringSet("pkgs", value).apply()
+    }
+
+    private val iconDir by lazy { java.io.File(filesDir, "icons").apply { mkdirs() } }
+
+    private fun customIconFile(pkg: String) =
+        java.io.File(iconDir, pkg.replace(Regex("[^A-Za-z0-9_.-]"), "_") + ".png")
+
+    /** Ikon aplikasi: pakai ikon kustom bila ada, kalau tidak pakai ikon bawaan. */
+    private fun iconFor(app: DrawerApp): Drawable {
+        val f = customIconFile(app.pkg)
+        if (f.exists()) {
+            try {
+                val bmp = android.graphics.BitmapFactory.decodeFile(f.absolutePath)
+                if (bmp != null) return android.graphics.drawable.BitmapDrawable(resources, bmp)
+            } catch (_: Exception) {
+            }
+        }
+        return app.icon
+    }
+
+    /** Bangun ulang seluruh isi pager (Super App + App Drawer), mempertahankan halaman aktif. */
+    private fun rebuildDrawer() {
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        val keep = pager.pageIndex
+        pager.removeAllViews()
+        searchEntries.clear()
+        buildPagerPages()
+        val target = keep.coerceIn(0, pager.pageCount - 1)
+        pager.setPage(target, animate = false)
+        refreshHiddenAppsSection()
+    }
+
+    /** Daftar aplikasi tersembunyi di Pengaturan Launcher (untuk menampilkan kembali). */
+    private fun refreshHiddenAppsSection() {
+        val container = findViewById<LinearLayout>(R.id.hiddenAppsList)
+        container.removeAllViews()
+        val hidden = hiddenApps().toList().sorted()
+        if (hidden.isEmpty()) {
+            container.addView(TextView(this).apply {
+                text = "Tidak ada aplikasi tersembunyi"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 13f
+            })
+            return
+        }
+        val pm = packageManager
+        for (pkg in hidden) {
+            val label: String = try {
+                val ai = pm.getApplicationInfo(pkg, 0)
+                pm.getApplicationLabel(ai)?.toString()?.trim().orEmpty().ifEmpty { pkg }
+            } catch (_: Exception) {
+                pkg
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                isFocusable = true
+                setPadding(0, mm(0.7f), 0, mm(0.7f))
+                setOnClickListener {
+                    setHiddenApps(hiddenApps() - pkg)
+                    rebuildDrawer()
+                }
+            }
+            row.addView(TextView(this).apply {
+                text = label
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 14f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(this).apply {
+                text = "Tampilkan"
+                setTextColor(Color.parseColor("#FFB5765F"))
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(mm(1.6f), mm(0.4f), 0, mm(0.4f))
+            })
+            container.addView(row)
+        }
+    }
+
+    // ===== Popup aksi aplikasi (neumorphism) =====
+
+    private fun showAppPopup(app: DrawerApp) {
+        hideAppPopup()
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        // latar redup
+        val dim = View(this)
+        dim.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        dim.setBackgroundColor(Color.argb(70, 20, 22, 30))
+        dim.setOnClickListener { hideAppPopup() }
+        root.addView(dim)
+        // kartu raised (rounded, #F2F3F7, elevation)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(3.2f).toFloat()
+            }
+            elevation = dp(16).toFloat()
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER,
+            ).apply {
+                marginStart = mm(2.6f)
+                marginEnd = mm(2.6f)
+            }
+            setPadding(mm(1.4f), mm(1.4f), mm(1.4f), mm(1.2f))
+        }
+        // header: ikon + nama aplikasi
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(mm(0.6f), 0, mm(0.6f), mm(0.8f))
+            addView(SoftTileView(this@MainActivity).apply {
+                glyphScale = 0.75f
+                setGlyphDrawable(iconFor(app))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = app.label
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 16.5f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = mm(1.6f)
+                }
+            })
+        })
+        card.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply {
+                topMargin = mm(0.4f); bottomMargin = mm(0.4f)
+            }
+            setBackgroundColor(Color.parseColor("#E2E3EA"))
+        })
+        addPopupRow(card, "Edit icon") { hideAppPopup(); startEditIcon(app.pkg) }
+        addPopupRow(card, "Hide app") { hideAppPopup(); hideApp(app.pkg) }
+        addPopupRow(card, "App info") { hideAppPopup(); openAppInfo(app.pkg) }
+        addPopupRow(card, "Uninstall") { hideAppPopup(); requestUninstall(app) }
+        root.addView(card)
+        popupDim = dim
+        popupCard = card
+        card.translationY = mm(2.2f).toFloat()
+        card.alpha = 0f
+        card.animate().translationY(0f).alpha(1f).setDuration(160).start()
+    }
+
+    private fun addPopupRow(card: LinearLayout, label: String, onClick: () -> Unit) {
+        val attrs = intArrayOf(android.R.attr.selectableItemBackgroundBorderless)
+        val ta = obtainStyledAttributes(attrs)
+        val ripple = ta.getDrawable(0)
+        ta.recycle()
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            background = ripple
+            setPadding(mm(0.6f), mm(1.15f), mm(0.6f), mm(1.15f))
+            contentDescription = label
+            setOnClickListener { onClick() }
+        }
+        row.addView(TextView(this).apply {
+            text = label
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 14.5f
+        })
+        card.addView(row)
+    }
+
+    private fun hideAppPopup() {
+        popupDim?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        popupCard?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        popupDim = null
+        popupCard = null
+    }
+
+    private fun hideApp(pkg: String) {
+        setHiddenApps(hiddenApps() + pkg)
+        rebuildDrawer()
+    }
+
+    private fun openAppInfo(pkg: String) {
+        try {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)),
+            )
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat membuka info aplikasi", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun requestUninstall(app: DrawerApp) {
+        try {
+            startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.pkg}")))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat menghapus ${app.label}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun startEditIcon(pkg: String) {
+        editingIconPkg = pkg
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), REQ_PICK_ICON)
+        } catch (_: Exception) {
+            editingIconPkg = null
+            Toast.makeText(this, "Tidak ada aplikasi galeri", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PICK_ICON) return
+        val pkg = editingIconPkg
+        editingIconPkg = null
+        if (resultCode != RESULT_OK || pkg.isNullOrBlank()) return
+        val uri = data?.data ?: return
+        try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                val bmp = android.graphics.BitmapFactory.decodeStream(input) ?: return
+                val tmp = java.io.File(iconDir, "tmp_upload.png")
+                java.io.FileOutputStream(tmp).use { f ->
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f)
+                }
+                tmp.renameTo(customIconFile(pkg))
+            }
+            rebuildDrawer()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Gagal menyimpan ikon", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // ===== Double tap = kunci layar =====
+
+    private fun lockScreen() {
+        val dpm = getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+        val admin = ComponentName(this, AdminReceiver::class.java)
+        if (dpm.isAdminActive(admin)) {
+            try {
+                dpm.lockNow()
+            } catch (_: Exception) {
+            }
+            return
+        }
+        try {
+            val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
+                .putExtra(
+                    android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    "GT30 Pro Launcher butuh akses admin untuk mengunci layar (double tap). Kebijakan yang diminta hanya: kunci layar. Tidak ada data yang dihapus.",
+                )
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat mengaktifkan admin", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -563,6 +852,22 @@ class MainActivity : Activity() {
                     val vy = velocityTracker?.yVelocity ?: 0f
                     val threshold = dp(72).toFloat()
                     val isVertical = abs(dy) > dp(24) && abs(dy) > abs(event.rawX - touchDownX)
+                    if (!isVertical && event.actionMasked == MotionEvent.ACTION_UP) {
+                        // double-tap di area kosong homescreen = kunci layar
+                        if (!jamOpen && !settingsOpen && !superAppOpen) {
+                            val now = SystemClock.uptimeMillis()
+                            val dxT = event.rawX - lastBlankTapX
+                            val dyT = event.rawY - lastBlankTapY
+                            if (now - lastBlankTapTime < 320 && abs(dxT) < dp(24) && abs(dyT) < dp(24)) {
+                                lastBlankTapTime = 0L
+                                lockScreen()
+                            } else {
+                                lastBlankTapTime = now
+                                lastBlankTapX = event.rawX
+                                lastBlankTapY = event.rawY
+                            }
+                        }
+                    }
                     if (isVertical) {
                                 if (jamOpen) {
                             if (dy > threshold || vy > 700f) closeJam()
@@ -710,6 +1015,10 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         uiHandler.removeCallbacks(clockTicker)
         super.onDestroy()
+    }
+
+    private companion object {
+        const val REQ_PICK_ICON = 7701
     }
 
     private fun mm(value: Float): Int =

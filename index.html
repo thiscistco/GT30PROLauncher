@@ -566,6 +566,25 @@
     pointer-events: none; visibility: hidden;
   }
   .settings-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .pop-dim { position: absolute; inset: 0; z-index: 6; background: rgba(20,22,30,.28); display: none; }
+  .pop-dim.open { display: block; }
+  .app-popup {
+    position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -46%);
+    min-width: calc(64 * var(--mm)); max-width: calc(88 * var(--mm));
+    background: #f2f3f7; border-radius: calc(3.2 * var(--mm));
+    box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
+    padding: calc(1.4 * var(--mm)); display: none; flex-direction: column;
+    transition: transform .16s ease, opacity .16s ease; opacity: 0;
+  }
+  .app-popup.open { display: flex; transform: translate(-50%, -50%); opacity: 1; }
+  .pop-head { display: flex; align-items: center; gap: calc(1.6 * var(--mm)); padding: calc(.4 * var(--mm)) calc(.6 * var(--mm)) calc(1.2 * var(--mm)); }
+  .pop-icon { width: calc(9.45 * var(--mm)); height: calc(9.45 * var(--mm)); border-radius: calc(2 * var(--mm)); background: #f2f3f7; display: grid; place-items: center; box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45), calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9); }
+  .pop-name { font: 700 calc(2.6 * var(--mm))/1.3 system-ui, sans-serif; color: #2b2f36; }
+  .pop-divider { height: 1px; background: #e2e3ea; margin: calc(.4 * var(--mm)) 0; }
+  .pop-row { border: 0; background: transparent; text-align: left; font: 400 calc(2.3 * var(--mm))/1.2 system-ui, sans-serif; color: #2b2f36; padding: calc(1.15 * var(--mm)) calc(.6 * var(--mm)); border-radius: calc(1.6 * var(--mm)); cursor: pointer; }
+  .pop-row:active { box-shadow: inset 4px 5px 12px rgba(139,143,153,.65), inset -4px -5px 12px rgba(255,255,255,.95); }
+  .hidden-empty { margin-top: calc(.9 * var(--mm)); font: 400 calc(2.1 * var(--mm))/1.4 system-ui, sans-serif; color: #8b909e; }
   .settings-title { margin-top: calc(3.6 * var(--mm)); font: 700 calc(3.8 * var(--mm))/1.2 system-ui, sans-serif; color: #2b2f36; }
   .settings-label { margin-top: calc(4.2 * var(--mm)); font: 700 calc(2.4 * var(--mm))/1.3 system-ui, sans-serif; color: #2b2f36; }
   .settings-value { margin-top: calc(.3 * var(--mm)); font: 400 calc(2.1 * var(--mm))/1.3 system-ui, sans-serif; color: #7b7f88; }
@@ -661,7 +680,21 @@
           <div class="settings-divider"></div>
           <p class="settings-label">Tentang</p>
           <p class="settings-value">GT30 Pro Launcher — layar utama GT 30 Pro: Super App dan App Drawer.</p>
+          <p class="settings-label">Aplikasi tersembunyi</p>
+          <p class="hidden-empty">Tidak ada aplikasi tersembunyi</p>
         </section>
+        <div class="pop-dim" id="appPopupDim" aria-hidden="true"></div>
+        <div class="app-popup" id="appPopup" role="menu" aria-hidden="true" aria-label="Aksi aplikasi">
+          <div class="pop-head">
+            <span class="pop-icon"><span class="d-glyph" id="popGlyph" style="background:hsl(205,38%,52%)">?</span></span>
+            <span class="pop-name" id="popName">Aplikasi</span>
+          </div>
+          <div class="pop-divider"></div>
+          <button class="pop-row" type="button" data-action="edit">Edit icon</button>
+          <button class="pop-row" type="button" data-action="hide">Hide app</button>
+          <button class="pop-row" type="button" data-action="info">App info</button>
+          <button class="pop-row" type="button" data-action="uninstall">Uninstall</button>
+        </div>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
           <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
             <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
@@ -904,6 +937,57 @@
     t.style.opacity = '1';
     setTimeout(function () { t.style.opacity = '0'; }, 1200);
   }
+
+  /* Popup aksi aplikasi (cermin APK; buka dengan tahan lama / klik kanan) */
+  var appPopup = document.getElementById('appPopup');
+  var appPopupDim = document.getElementById('appPopupDim');
+  var popGlyph = document.getElementById('popGlyph');
+  var popName = document.getElementById('popName');
+  var popTarget = null;
+  function openAppPopup(btn) {
+    popTarget = btn;
+    var name = btn.getAttribute('data-name') || btn.getAttribute('aria-label') || 'Aplikasi';
+    popName.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    popGlyph.textContent = name.charAt(0).toUpperCase();
+    appPopup.classList.add('open'); appPopup.setAttribute('aria-hidden', 'false');
+    appPopupDim.classList.add('open'); appPopupDim.setAttribute('aria-hidden', 'false');
+  }
+  function closeAppPopup() {
+    popTarget = null;
+    appPopup.classList.remove('open'); appPopup.setAttribute('aria-hidden', 'true');
+    appPopupDim.classList.remove('open'); appPopupDim.setAttribute('aria-hidden', 'true');
+  }
+  appPopupDim.addEventListener('click', closeAppPopup);
+  appPopup.querySelectorAll('.pop-row').forEach(function (row) {
+    row.addEventListener('click', function () {
+      var action = row.getAttribute('data-action');
+      var name = popTarget ? (popTarget.getAttribute('data-name') || 'aplikasi') : 'aplikasi';
+      if (action === 'hide' && popTarget) { popTarget.remove(); flashToast('Menyembunyikan ' + name + '…'); }
+      else if (action === 'edit') flashToast('Ubah ikon ' + name + '…');
+      else if (action === 'info') flashToast('Membuka info ' + name + '…');
+      else if (action === 'uninstall') flashToast('Menghapus ' + name + '…');
+      closeAppPopup();
+    });
+  });
+  var lpTimer = null;
+  function startLongPress(e) {
+    var btn = e.target.closest('.app-icon, .d-app');
+    if (!btn) return;
+    clearTimeout(lpTimer);
+    var sx = e.clientX, sy = e.clientY;
+    lpTimer = setTimeout(function () { openAppPopup(btn); }, 550);
+    var cancel = function (ev) {
+      if (!ev || Math.abs((ev.clientX || sx) - sx) > 9 || Math.abs((ev.clientY || sy) - sy) > 9) clearTimeout(lpTimer);
+    };
+    document.addEventListener('pointermove', cancel, { once: true });
+    document.addEventListener('pointerup', function () { clearTimeout(lpTimer); }, { once: true });
+    document.addEventListener('pointercancel', function () { clearTimeout(lpTimer); }, { once: true });
+  }
+  document.getElementById('saTrack').addEventListener('pointerdown', startLongPress);
+  document.getElementById('saTrack').addEventListener('contextmenu', function (e) {
+    var btn = e.target.closest('.app-icon, .d-app');
+    if (btn) { e.preventDefault(); openAppPopup(btn); }
+  });
 
   applyTrack(false);
   syncKnob();

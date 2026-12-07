@@ -307,6 +307,21 @@
                 android:text="GT30 Pro Launcher — layar utama GT 30 Pro: Super App dan App Drawer."
                 android:textColor="@color/sa_muted"
                 android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:text="Aplikasi tersembunyi"
+                android:textColor="@color/sa_text"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <LinearLayout
+                android:id="@+id/hiddenAppsList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

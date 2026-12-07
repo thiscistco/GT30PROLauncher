@@ -42,6 +42,8 @@ Android (`app/src/main/res/...` + `ToggleView.kt`), bukan sebaliknya.**
 - Gear: halaman Super App -> Pengaturan Launcher (halaman penuh baru: versi + tentang); halaman App Drawer -> android.provider.Settings.ACTION_SETTINGS.
 - Tombol cari di searchbar dihapus (pencarian sudah live); padding input simetris 19dp. Back saat fokus di searchbar = lepas fokus + sembunyikan keyboard (bukan menutup layar).
 - Grid ikon aplikasi FLUSH ke tepi kiri/kanan area ikon (sejajar sisi kiri switch & sisi kanan voice command) — halaman pager tanpa padding horizontal; jarak antar kolom dibagi rata lewat spacer berbobot sama (tepi rata, gap sama besar).
+- Double tap di area kosong homescreen maupun Super App = kunci layar (Device Admin force-lock; admin diaktifkan pengguna sekali via prompt sistem; tidak ada data yang diakses/dihapus).
+- Long-press ikon aplikasi di App Drawer membuka popup neumorphism (#F2F3F7 rounded, elevation): nama aplikasi, Edit icon (pilih gambar dari galeri — tersimpan lokal, menimpa ikon bawaan), Hide app (persisten; kembali lewat Pengaturan Launcher > Aplikasi tersembunyi), App info (ACTION_APPLICATION_DETAILS_SETTINGS), Uninstall (ACTION_DELETE).
 - Tombol cari di search bar = raised #F2F3F7 (timbul), glyph #8B94B4.
 
 ## Instalasi di perangkat uji

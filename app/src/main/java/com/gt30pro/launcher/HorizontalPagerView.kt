@@ -8,6 +8,7 @@ import android.view.VelocityTracker
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.os.SystemClock
 import kotlin.math.abs
 
 /**
@@ -72,6 +73,10 @@ class HorizontalPagerView @JvmOverloads constructor(
     private var animator: ValueAnimator? = null
     private var pageListener: ((Int) -> Unit)? = null
     private var verticalSwipeListener: ((dy: Float, velocityY: Float) -> Unit)? = null
+    private var doubleTapListener: (() -> Unit)? = null
+    private var lastTapTime = 0L
+    private var lastTapX = 0f
+    private var lastTapY = 0f
 
     fun setOnPageChangeListener(l: ((Int) -> Unit)?) {
         pageListener = l
@@ -80,6 +85,11 @@ class HorizontalPagerView @JvmOverloads constructor(
     /** Callback swipe VERTIKAL yang berawal di area kosong pager (mis. tutup Super App). */
     fun setOnVerticalSwipeListener(l: ((dy: Float, velocityY: Float) -> Unit)?) {
         verticalSwipeListener = l
+    }
+
+    /** Callback DOUBLE-TAP pada area kosong pager (mis. kunci layar). */
+    fun setOnDoubleTapListener(l: (() -> Unit)?) {
+        doubleTapListener = l
     }
 
     /** Ke halaman logis (0..pageCount-1); arah putaran dipilih yang terdekat (loop). */
@@ -233,7 +243,19 @@ class HorizontalPagerView @JvmOverloads constructor(
         animateOffsetTo(target * w.toFloat(), true)
                     }
                     MODE_VERTICAL -> verticalSwipeListener?.invoke(dy, vy)
-                    else -> Unit // tap di area kosong: abaikan
+                    else -> { // tap di area kosong: deteksi double-tap
+                        val now = SystemClock.uptimeMillis()
+                        val dxT = ev.x - lastTapX
+                        val dyT = ev.y - lastTapY
+                        if (now - lastTapTime < 320 && kotlin.math.abs(dxT) < slop * 2 && kotlin.math.abs(dyT) < slop * 2) {
+                            lastTapTime = 0L
+                            doubleTapListener?.invoke()
+                        } else {
+                            lastTapTime = now
+                            lastTapX = ev.x
+                            lastTapY = ev.y
+                        }
+                    }
                 }
                 mode = MODE_IDLE
                 return true
