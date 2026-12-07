@@ -939,10 +939,12 @@ class MainActivity : Activity() {
         updateGridDisplay()
         // toggle double tap kunci layar
         val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
+        lockToggle.compact = true
         lockToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("double_tap_lock", on).apply() }
         lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
         // toggle auto-buka hasil tunggal
         val autoToggle = findViewById<ToggleView>(R.id.autoOpenToggle)
+        autoToggle.compact = true
         autoToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("auto_open_single", on).apply() }
         autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
         // reset ikon kustom

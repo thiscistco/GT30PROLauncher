@@ -409,10 +409,11 @@
     display: flex; align-items: center; gap: 0;
     padding: 0;
     border-radius: calc(3.75 * var(--mm));
-    background: #dbdee8; /* Opsi 1: isi = track switch OFF — bingkai searchbar identik dengan switch */
+    background: #f7f8fc; /* Opsi 2 (v1.98): ring RAISED tipis menyelubungi channel cekung #dbdee8 */
+    padding: calc(.55 * var(--mm));
     box-shadow:
-      inset calc(.4 * var(--mm)) calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(139,148,180,.5),
-      inset calc(-.4 * var(--mm)) calc(-.5 * var(--mm)) calc(1 * var(--mm)) rgba(255,255,255,.95);
+      calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.8 * var(--mm)) rgba(139,148,180,.45),
+      calc(-.3 * var(--mm)) calc(-.3 * var(--mm)) calc(.6 * var(--mm)) rgba(255,255,255,.75);
   }
   /* Toggle ala kit: frame raised + channel cekung (seperti searchbar);
      OFF = knob kiri, ON = knob kanan — gaya identik, hanya posisi knob */
@@ -428,25 +429,34 @@
   }
   .sa-gear:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
   .sa-gear svg { width: 55%; height: 55%; }
-  /* Switch standar on/off: track OFF #dbdee8 cekung lembut, ON #b5765f; knob putih raised */
+  /* Switch bar bawah dikembalikan (v1.98): ring RAISED #f7f8fc (bayangan periwinkle kanan-bawah + glow putih kiri-atas) + channel cekung #dbdee8 / ON #b5765f; knob putih raised; tanpa glyph */
   .sa-toggle {
     flex: none; position: relative; cursor: pointer;
-    width: calc(12.86 * var(--mm)); height: calc(6.6 * var(--mm));
+    width: calc(12.86 * var(--mm)); height: calc(7.5 * var(--mm));
     border: 0; border-radius: 999px; padding: 0;
+    background: #f7f8fc;
+    box-shadow:
+      calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.6 * var(--mm)) rgba(139,148,180,.6),
+      calc(-.6 * var(--mm)) calc(-.6 * var(--mm)) calc(1.2 * var(--mm)) rgba(255,255,255,.8);
+  }
+  .sa-toggle::before {
+    content: ""; position: absolute; inset: calc(.85 * var(--mm)); border-radius: 999px;
     background: #dbdee8;
-    box-shadow: inset calc(.4 * var(--mm)) calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(139,148,180,.5),
-      inset calc(-.4 * var(--mm)) calc(-.5 * var(--mm)) calc(1 * var(--mm)) rgba(255,255,255,.95);
+    box-shadow:
+      inset calc(.7 * var(--mm)) calc(.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.45),
+      inset calc(-.7 * var(--mm)) calc(-.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(255,255,255,.95);
     transition: background .18s ease;
   }
-  .sa-toggle[aria-checked="true"] { background: #b5765f; box-shadow: none; }
+  .sa-toggle[aria-checked="true"]::before { background: #b5765f; box-shadow: none; }
   .sa-toggle .knob {
-    position: absolute; top: calc(.55 * var(--mm)); left: calc(.55 * var(--mm));
-    width: calc(5.5 * var(--mm)); height: calc(5.5 * var(--mm)); border-radius: 50%;
+    position: absolute; top: calc(1.15 * var(--mm)); left: calc(1.15 * var(--mm));
+    width: calc(5.2 * var(--mm)); height: calc(5.2 * var(--mm)); border-radius: 50%;
     background: #fcfcfe;
     box-shadow: 0 calc(.3 * var(--mm)) calc(.8 * var(--mm)) rgba(60,50,40,.4);
     transition: transform .18s cubic-bezier(.2,.9,.3,1.15);
+    z-index: 1;
   }
-  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(6.26 * var(--mm))); }
+  .sa-toggle[aria-checked="true"] .knob { transform: translateX(calc(5.36 * var(--mm))); }
   /* Tombol voice command 1 x 1 cm di kanan tombol setting; glyph waveform (sesuai gambar referensi) */
   .sa-voice {
     flex: none; width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm));
@@ -458,8 +468,11 @@
   .sa-voice:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
   .sa-voice svg { width: 55%; height: 55%; }
   .sa-search input {
-    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-    height: 100%; padding: 0 calc(3.02 * var(--mm));
+    flex: 1; min-width: 0; border: 0; outline: 0; background: #dbdee8; border-radius: 999px;
+    height: 100%; padding: 0 calc(2.5 * var(--mm));
+    box-shadow:
+      inset calc(.4 * var(--mm)) calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(139,148,180,.5),
+      inset calc(-.4 * var(--mm)) calc(-.5 * var(--mm)) calc(1 * var(--mm)) rgba(255,255,255,.95);
     font-size: calc(2.6 * var(--mm)); color: #2b2f36;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -678,7 +691,7 @@
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.97 (99)</p>
+          <p class="settings-value" id="settingsVersion">1.98 (100)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>

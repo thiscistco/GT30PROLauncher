@@ -15,10 +15,13 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.animation.DecelerateInterpolator
 
 /**
- * Toggle switch standar ON/OFF (tanpa glyph ikon):
- * track pill OFF = #DBDEE8 (cekung lembut), ON = #B5765F (aksen launcher),
- * knob putih raised bergeser ke sisi aktif dengan animasi.
- * Frame visual 81 x 47.25 dp = 12.86 x 7.5 mm (sama seperti sebelumnya).
+ * Toggle ON/OFF tanpa glyph (dua varian):
+ * - Varian PENUH (default, bar bawah Super App / App Drawer — "dikembalikan", v1.98):
+ *   ring RAISED #F7F8FC (bayangan periwinkle kanan-bawah + glow putih kiri-atas),
+ *   channel CEKUNG #DBDEE8 (OFF) / #B5765F (ON), knob putih raised.
+ * - Varian COMPACT (`compact = true`, halaman Pengaturan): tanpa ring, ukuran kecil
+ *   agar pas di baris pengaturan; ON #B5765F yang sama.
+ * Frame varian penuh 81 x 47.25 dp = 12.86 x 7.5 mm; compact 54 x 26 dp.
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -28,23 +31,49 @@ class ToggleView @JvmOverloads constructor(
     private var knobProg = 0f // 0 = OFF (kiri), 1 = ON (kanan)
     private var switchListener: ((Boolean) -> Unit)? = null
 
-    // track OFF: isian cekung
+    /** true = varian kecil untuk Pengaturan; false = varian penuh bar bawah (default). */
+    var compact: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                requestLayout()
+                invalidate()
+            }
+        }
+
+    private fun dp(v: Float): Float = v * resources.displayMetrics.density
+    private fun mm(v: Float): Float = dp(v * 6.3f)
+    private fun trackW() = if (compact) dp(54f) else dp(81f)
+    private fun trackH() = if (compact) dp(26f) else dp(47.25f)
+    private fun pad() = if (compact) mm(2.0f) else mm(3.2f)
+    private fun ringInset() = mm(0.85f) // tebal ring varian penuh
+
+    // ---- ring RAISED (varian penuh) ----
+    private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F7F8FC") }
+    private val pRingShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(153, 139, 148, 180)  // periwinkle, alpha .6
+        maskFilter = BlurMaskFilter(mm(1.3f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(115, 255, 255, 255)  // glow putih, alpha .45
+        maskFilter = BlurMaskFilter(mm(1.1f), BlurMaskFilter.Blur.NORMAL)
+    }
+    // ---- channel CEKUNG ----
     private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DBDEE8") }
     private val pInsetDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb((255 * 0.4f).toInt(), 139, 148, 180)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.4f)
+        strokeWidth = mm(1.3f)
         maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pInsetLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb((255 * 0.7f).toInt(), 255, 255, 255)
         style = Paint.Style.STROKE
-        strokeWidth = mm(1.4f)
+        strokeWidth = mm(1.3f)
         maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
-    // track ON: aksen launcher fill penuh (seperti switch standar)
     private val pTrackOn = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#B5765F") }
-    // knob putih raised
+    // ---- knob putih raised ----
     private val pKnobDown = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb((255 * 0.45f).toInt(), 60, 50, 40)
         maskFilter = BlurMaskFilter(mm(0.7f), BlurMaskFilter.Blur.NORMAL)
@@ -66,26 +95,37 @@ class ToggleView @JvmOverloads constructor(
         stateListAnimator = null
     }
 
-    private fun dp(v: Float): Float = v * resources.displayMetrics.density
-    private fun mm(v: Float): Float = dp(v * 6.3f)
-
-    private fun pad() = mm(3.2f)
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val p = pad()
-        setMeasuredDimension((dp(81f) + 2 * p).toInt(), (dp(47.25f) + 2 * p).toInt())
+        setMeasuredDimension((trackW() + 2 * p).toInt(), (trackH() + 2 * p).toInt())
     }
 
     override fun onDraw(canvas: Canvas) {
         val p = pad()
         val fw = width.toFloat() - 2 * p
         val fh = height.toFloat() - 2 * p
-        val track = RectF(p, p + fh * 0.06f, p + fw, p + fh * 0.94f)
+
+        // ---- ring RAISED (hanya varian penuh) ----
+        var track = RectF(p, p + fh * 0.06f, p + fw, p + fh * 0.94f)
+        if (!compact) {
+            val frame = RectF(p, p, p + fw, p + fh)
+            val fr = fh / 2f
+            canvas.drawRoundRect(
+                RectF(frame.left + mm(0.9f), frame.top + mm(0.9f), frame.right + mm(0.9f), frame.bottom + mm(0.9f)),
+                fr, fr, pRingShadow,
+            )
+            canvas.drawRoundRect(
+                RectF(frame.left - mm(0.6f), frame.top - mm(0.6f), frame.right - mm(0.6f), frame.bottom - mm(0.6f)),
+                fr, fr, pRingGlow,
+            )
+            canvas.drawRoundRect(frame, fr, fr, pRing)
+            track = RectF(frame.left + ringInset(), frame.top + ringInset(), frame.right - ringInset(), frame.bottom - ringInset())
+        }
         val tr = track.height() / 2f
 
-        // track OFF (cekung) lalu track ON (fill aksen, alpha sesuai progres knob)
+        // ---- channel OFF (cekung) ----
         canvas.drawRoundRect(track, tr, tr, pTrack)
-        val dOff = mm(0.8f)
+        val dOff = mm(0.7f)
         clip.reset()
         clip.addRoundRect(track, tr, tr, Path.Direction.CW)
         canvas.save()
@@ -94,6 +134,7 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawRoundRect(RectF(track.left - dOff, track.top - dOff, track.right - dOff, track.bottom - dOff), tr, tr, pInsetLight)
         canvas.restore()
 
+        // ---- channel ON (fill aksen, alpha sesuai progres knob) ----
         if (knobProg > 0f) {
             pTrackOn.alpha = (knobProg * 255f).toInt().coerceIn(0, 255)
             canvas.drawRoundRect(track, tr, tr, pTrackOn)
@@ -121,14 +162,13 @@ class ToggleView @JvmOverloads constructor(
         else -> super.onTouchEvent(event)
     }
 
-    /** Daftarkan listener perubahan state (page sync). Dipanggil setelah tap maupun setSwitchState. */
+    /** Daftarkan listener perubahan state. Dipanggil setelah tap maupun setSwitchState. */
     fun setOnSwitchListener(listener: ((Boolean) -> Unit)?) {
         switchListener = listener
     }
 
     /**
-     * Set state switch secara programmatik (dipanggil saat halaman berganti via swipe).
-     * Listener (sinkronisasi halaman) dipanggil SEKALIGUS, bukan menunggu animasi knob.
+     * Set state switch secara programmatik. Listener dipanggil SEKALIGUS.
      * Bila state tidak berubah, tidak ada apa-apa yang dipicu.
      */
     fun setSwitchState(on: Boolean, animate: Boolean = true) {

@@ -1,9 +1,9 @@
 package com.gt30pro.launcher
 
 import android.content.Context
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.BlurMaskFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -11,10 +11,11 @@ import android.util.AttributeSet
 import android.view.View
 
 /**
- * Searchbar CEKUNG ala kit referensi (gambar bbca9a4f): alur (groove)
- * menyatu dengan latar — isi sama persis dengan bodi, kedalaman hanya
- * dari inset gaussian: gelap sepanjang tepi ATAS (cahaya dari atas) +
- * highlight sepanjang tepi BAWAH, ter-offset vertikal saja.
+ * Searchbar ala kit neumorphism (Opsi 2, v1.98 — diminta pengguna):
+ * pil RAISED tipis — ring luar #F7F8FC dengan bayangan periwinkle tipis kanan-bawah
+ * + glow putih kiri-atas (bingkai lebih tipis dari ring switch), di dalamnya channel
+ * CEKUNG (#DBDEE8, identik track switch) dengan inset gaussian seperti biasa:
+ * gelap sepanjang tepi ATAS + highlight tepi BAWAH, ter-offset vertikal saja.
  * Tinggi 7.5 mm, ujung penuh membulat.
  */
 class SearchBarView @JvmOverloads constructor(
@@ -27,7 +28,17 @@ class SearchBarView @JvmOverloads constructor(
         setLayerType(LAYER_TYPE_SOFTWARE, null)
     }
 
-    // Opsi 1: isi searchbar = track switch OFF (#DBDEE8) — bingkai searchbar identik dengan bingkai switch
+    // ring RAISED tipis (#F7F8FC) — bingkai searchbar (lebih tipis dari ring switch)
+    private val pRingShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(115, 139, 148, 180)   // periwinkle, alpha .45
+        maskFilter = BlurMaskFilter(mm(0.8f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(153, 255, 255, 255)   // glow putih, alpha .6
+        maskFilter = BlurMaskFilter(mm(0.6f), BlurMaskFilter.Blur.NORMAL)
+    }
+    private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F7F8FC") }
+    // channel CEKUNG: isi #DBDEE8 (identik track switch OFF)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DBDEE8") }
     private val darkInset = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(102, 139, 148, 180)   // identik ToggleView pInsetDark (alpha .4)
@@ -50,19 +61,34 @@ class SearchBarView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        val r = h / 2f /* pil */
-        val rect = RectF(0f, 0f, w, h)
-        val d = mm(0.85f)  // offset inset (vertikal saja, cahaya dari atas)
+        val ringPad = mm(0.55f)  // tebal ring RAISED — lebih tipis dari ring switch (0.85mm)
+        val d = mm(0.85f)        // offset inset channel (vertikal saja, cahaya dari atas)
+        val rFull = h / 2f
 
+        // ---- ring RAISED tipis (shadow kanan-bawah + glow kiri-atas + ring fill) ----
+        val ringRect = RectF(0f, 0f, w, h)
+        canvas.drawRoundRect(
+            RectF(ringRect.left + mm(0.45f), ringRect.top + mm(0.45f), ringRect.right + mm(0.45f), ringRect.bottom + mm(0.45f)),
+            rFull, rFull, pRingShadow,
+        )
+        canvas.drawRoundRect(
+            RectF(ringRect.left - mm(0.3f), ringRect.top - mm(0.3f), ringRect.right - mm(0.3f), ringRect.bottom - mm(0.3f)),
+            rFull, rFull, pRingGlow,
+        )
+        canvas.drawRoundRect(ringRect, rFull, rFull, pRing)
+
+        // ---- channel CEKUNG ----
+        val rect = RectF(ringPad, ringPad, w - ringPad, h - ringPad)
+        val r = rect.height() / 2f
         canvas.drawRoundRect(rect, r, r, fill)
         clip.reset()
         clip.addRoundRect(rect, r, r, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
         // inset gelap sepanjang tepi atas (stroke ter-offset ke bawah, dipotong clip)
-        canvas.drawRoundRect(RectF(0f, d, w, h + d), r, r, darkInset)
+        canvas.drawRoundRect(RectF(rect.left, rect.top + d, rect.right, rect.bottom + d), r, r, darkInset)
         // inset terang sepanjang tepi bawah (stroke ter-offset ke atas)
-        canvas.drawRoundRect(RectF(0f, -d, w, h - d), r, r, lightInset)
+        canvas.drawRoundRect(RectF(rect.left, rect.top - d, rect.right, rect.bottom - d), r, r, lightInset)
         canvas.restore()
     }
 }
