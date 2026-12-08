@@ -17,6 +17,9 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.GridLayout
@@ -725,6 +728,7 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun replaceLastWith(replacement: String?) {
+        flushComposing()
         try { currentInputConnection?.deleteSurroundingText(1, 0) } catch (_: Exception) {}
         if (replacement != null) commitDirect(replacement)
     }
@@ -766,6 +770,27 @@ class T9InputMethodService : InputMethodService() {
     private fun wordForDisplay(word: String): String =
         if (capsState > 0) word.replaceFirstChar { it.uppercase()[0] } else word
 
+    /** Akhiran prediksi (kandidat terpilih) setelah huruf yang sudah diketik; "" bila tidak cocok. */
+    private fun ghostSuffix(top: String?): String {
+        if (top.isNullOrEmpty() || literal.isEmpty()) return ""
+        val candidate = wordForDisplay(top)
+        val lit = literal.toString()
+        return if (candidate.length > lit.length && candidate.lowercase().startsWith(lit.lowercase())) candidate.substring(lit.length) else ""
+    }
+
+    /** Teks komposing: huruf ketikan normal + akhiran prediksi berwarna abu-abu muda. */
+    private fun composingPreview(top: String?): CharSequence {
+        val lit = literal.toString()
+        val ghost = ghostSuffix(top)
+        if (ghost.isEmpty()) return lit
+        val spannable = SpannableString(lit + ghost)
+        try {
+            spannable.setSpan(ForegroundColorSpan(0xFF9AA0A6.toInt()), lit.length, lit.length + ghost.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        } catch (_: Exception) {
+        }
+        return spannable
+    }
+
     /** Glyph '#' oranye saat kapital (shift/caps lock) aktif. */
     private fun updateHashCapsStyle() {
         val root: View = try { contentRoot } catch (_: Exception) { return }
@@ -794,9 +819,10 @@ class T9InputMethodService : InputMethodService() {
             suggestViews[i].text = candidateList.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
             suggestViews[i].setTextColor(if (i == candidateIndex && i < candidateList.size) 0xFFFFA03C.toInt() else 0xFFE3E2DE.toInt())
         }
-        val preview = when {
-            literal.isNotEmpty() -> literal.toString()
-            candidateList.isNotEmpty() -> wordForDisplay(candidateList[candidateIndex])
+        val topCandidate = candidateList.getOrNull(candidateIndex)
+        val preview: CharSequence = when {
+            literal.isNotEmpty() -> composingPreview(topCandidate)
+            candidateList.isNotEmpty() -> wordForDisplay(topCandidate ?: "")
             digits.isNotEmpty() -> digits.toString()
             else -> ""
         }
@@ -813,7 +839,7 @@ class T9InputMethodService : InputMethodService() {
         for (i in 0 until CANDIDATE_COUNT) {
             suggestViews[i].setTextColor(if (i == candidateIndex) 0xFFFFA03C.toInt() else 0xFFE3E2DE.toInt())
         }
-        val preview = if (literal.isNotEmpty()) literal.toString() else wordForDisplay(candidateList[candidateIndex])
+        val preview: CharSequence = if (literal.isNotEmpty()) composingPreview(candidateList.getOrNull(candidateIndex)) else wordForDisplay(candidateList[candidateIndex])
         try { currentInputConnection?.setComposingText(preview, 1) } catch (_: Exception) {}
     }
 
@@ -1518,8 +1544,36 @@ class T9InputMethodService : InputMethodService() {
 
     // ================= haptik & suara klik =================
 
+    private fun vibrator(): android.os.Vibrator? = try {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    /**
+     * Getar langsung lewat Vibrator API (butuh izin VIBRATE) — tidak bergantung pada
+     * setelan "touch feedback" sistem, berbeda dengan View.performHapticFeedback.
+     */
     private fun tick(view: View, strong: Boolean = false) {
         if (!hapticEnabled()) return
+        val vib = vibrator()
+        if (vib != null && vib.hasVibrator()) {
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(if (strong) 25L else 10L, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vib.vibrate(if (strong) 25L else 10L)
+                }
+                return
+            } catch (_: Exception) {
+            }
+        }
         try {
             view.performHapticFeedback(if (strong) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.KEYBOARD_TAP)
         } catch (_: Exception) {

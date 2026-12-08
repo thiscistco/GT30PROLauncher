@@ -839,3 +839,25 @@ Permintaan: "Kenapa haptic feedback belum ada? saran atau prediksi belum ada."
   asset ter-commit dan terpaket, toggle Saran kata default ON, store t9_prefs sama
   dengan Setelan). Pertanyaan terbuka untuk user: muncul strip 3 kandidat di layar?
   device ≤ v1.135? apakah mode voice/digitMode aktif? Lihat balasan.
+
+## GTKeyboard v1.140 (getar via Vibrator API; prediksi = teks hantu inline di kolom teks)
+
+Permintaan: haptic masih belum terasa & tambahkan ke pengaturan keyboard; prediksi belum
+muncul di perangkat (v1.139) → tampilkan sebagai teks hantu di kolom teks.
+
+1. Haptic: mesin getar diganti dari `View.performHapticFeedback` (bergantung setelan
+   touch feedback sistem — pada perangkat ini tidak menghasilkan getaran) ke **Vibrator
+   API** (izin `VIBRATE` ditambahkan): one-shot 10ms (ringan) / 25ms (kuat: hold &
+   ketuk saran), API 26+ `VibrationEffect`, API 31+ `VibratorManager`, fallback
+   performHapticFeedback bila Vibrator gagal. Toggle "Umpan balik haptik" sudah tersedia
+   di Setelan GTKeyboard (default ON) — tidak ditambah lagi, karena toggle bukan
+   masalahnya.
+2. Prediksi inline (teks hantu): teks komposing = huruf ketikan (warna normal) +
+   akhiran kandidat terpilih (warna **abu-abu muda #9AA0A6**, Spannable
+   ForegroundColorSpan) — terlihat langsung di kolom teks saat mengetik. Kompatibel
+   dengan backspace/NAV (flush saat gesek mengkomit huruf tanpa akhiran hantu) dan
+   spasi komit kandidat. Kandidat tetap seperti sebelumnya (strip 3 + learning).
+3. `replaceLastWith`: deleSurroundingText kini SETELAH flush komposing — akhiran
+   hantu tidak lagi ikut terhapus (urutan sebelumnya salah sejak teks hantu ada).
+4. Pratinjau: ghost inline tidak direplikasi (textarea tidak bisa menampilkan dua warna);
+   pratinjau tetap menampilkan prediksi di strip saran.
