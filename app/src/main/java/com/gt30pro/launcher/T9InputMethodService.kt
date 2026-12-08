@@ -1612,7 +1612,7 @@ class T9InputMethodService : InputMethodService() {
         s = s.replace(Regex(" {2,}"), " ")
         // kapital setelah akhir kalimat & di awal teks
         s = s.replace(Regex("([.!?])\\s+([a-zà-ÿ])")) { m ->
-            m.groupValues[1] + " " + m.groupValues[2].uppercaseChar()
+            m.groupValues[1] + " " + m.groupValues[2].uppercase()
         }
         s = s.trim()
         if (s.isNotEmpty()) s = s.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
