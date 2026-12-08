@@ -6,13 +6,13 @@
      Interaksi di-handle di T9InputMethodService (overlay per-tuts, bukan multi-tap). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="292dp"
+    android:layout_height="wrap_content"
     android:background="@android:color/transparent">
 
     <LinearLayout
         android:id="@+id/kbdBody"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
         android:layout_marginEnd="6dp"
         android:layout_marginTop="4dp"
@@ -28,8 +28,7 @@
         <LinearLayout
             android:id="@+id/kbdTray"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/gta_tray_bg"
             android:padding="2.5dp">
@@ -37,8 +36,7 @@
             <!-- ===== baris 1: layar + 1 2 3 ⌫ ===== -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="64dp"
                 android:orientation="horizontal">
                 <com.gt30pro.launcher.SwipeDownFrameLayout
                     android:id="@+id/kbdScreen"
@@ -196,8 +194,7 @@
             <!-- ===== baris 2: VOICE + 4 5 6 0 ===== -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="64dp"
                 android:orientation="horizontal">
                 <LinearLayout
                     android:id="@+id/kbdVoice"
@@ -270,8 +267,7 @@
             <!-- ===== baris 3: NAV * 7 8 9 # ===== -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="64dp"
                 android:orientation="horizontal">
                 <LinearLayout
                     android:id="@+id/kbdNav"
@@ -374,7 +370,7 @@
                     android:text="field"
                     android:fontFamily="@font/nunito_semibold"
                     android:textColor="#FF54514B"
-                    android:textSize="7.5sp" />
+                    android:textSize="6sp" />
             </FrameLayout>
             <TextView
                 android:layout_width="wrap_content"

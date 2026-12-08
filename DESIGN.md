@@ -469,3 +469,23 @@ Permintaan: tombol keyboard di preview hanya menampilkan desain keyboard.
 - Tutup: klik latar redup / tombol kembali / Escape / tombol toggle itu lagi
   (aria-pressed oranye #F97316 saat aktif).
 - Tidak ada perubahan Android pada build ini selain versionCode/versionName.
+
+## GTKeyboard v1.124 (keypad persegi, label field 1 kolom)
+
+Permintaan: keypad jadi persegi dengan rounded kecil; tinggi voice key = keypad lain;
+tuts (lingkaran di tengah keypad) dipertahankan; label `field` di bingkai bawah
+diperkecil agar muat 1 kolom. (Terminologi user: keypad = tombol, tuts = lingkaran.)
+
+- Keypad persegi: lebar keypad = 1/6 lebar konten baki, tinggi = lebarnya.
+  Layar & voice = 2 unit (tinggi otomatis sama dengan keypad 1 unit). Android:
+  `squarifyKeys()` dipanggil di akhir `applyLayoutOptions()` (mengikuti lebar
+  aktual: penuh / satu tangan 80%), men-set tinggi baris = unit px, dan tinggi
+  FrameLayout/body/tray = wrap_content (tinggi keyboard = isi, tak lagi 292dp).
+  XML rows jadi fallback 64dp. Preview: `aspect-ratio: 1/1` (voice & layar 2/1),
+  tinggi baris tetap dihapus.
+- Rounded kecil: radius tuts keypad 13dp → 5dp (preview 1.9mm → .8mm).
+- Lingkaran (tuts) tetap 38dp — tidak disentuh.
+- Label `field` di bingkai bawah diperkecil: 7.5sp → 6sp (preview 1.25mm → .92mm,
+  letter-spacing 1.5px → .7px) agar muat 1 kolom.
+- Catatan: bila voice key disembunyikan lewat setelan (voice typing off), baris 2
+  hanya berisi 4 keypad yang meregang — keypad tidak lagi persegi (limitasi weight).

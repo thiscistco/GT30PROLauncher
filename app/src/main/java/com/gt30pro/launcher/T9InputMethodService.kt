@@ -1015,6 +1015,38 @@ class T9InputMethodService : InputMethodService() {
         if (isNewView && prefs().getBoolean(KEY_FLIP, false)) {
             flipHorizontalRows(root)
         }
+        squarifyKeys(root)
+    }
+
+    /**
+     * Persegi (v1.124): lebar tiap keypad = 1/6 lebar konten baki; layar & voice = 2 unit.
+     * Tinggi tiap keypad = lebarnya (dihitung dari lebar nyata yang dipakai applyLayoutOptions),
+     * sehingga Voice key = tinggi keypad lain, dan tinggi total keyboard = isi (bukan 292dp).
+     */
+    private fun squarifyKeys(root: View) {
+        val tray = root.findViewById<LinearLayout>(R.id.kbdTray) ?: return
+        val screenW = resources.displayMetrics.widthPixels
+        // satu tangan: applyLayoutOptions mengganti lebar body jadi 80% & membuang margin asal
+        val bodyW = if (oneHandMode() != 0) (screenW * 0.8f).toInt() else screenW - dp(12)
+        val contentW = bodyW - dp(18) - dp(5) // padding body + padding baki
+        val unit = (contentW - dp(12)) / 6 + dp(2) // +2dp, mengompensasi margin 1dp tiap sisi tuts
+        for (i in 0 until tray.childCount) {
+            val row = tray.getChildAt(i)
+            val lp = row.layoutParams as? LinearLayout.LayoutParams ?: continue
+            lp.height = unit
+            lp.weight = 0f
+            row.layoutParams = lp
+        }
+        val trayLp = tray.layoutParams as LinearLayout.LayoutParams
+        trayLp.height = LinearLayout.LayoutParams.WRAP_CONTENT
+        trayLp.weight = 0f
+        tray.layoutParams = trayLp
+        val body = root.findViewById<View>(R.id.kbdBody)
+        if (body != null) {
+            val bodyLp = body.layoutParams as FrameLayout.LayoutParams
+            bodyLp.height = FrameLayout.LayoutParams.WRAP_CONTENT
+            body.layoutParams = bodyLp
+        }
     }
 
     /** Balik tata letak horizontal (layar, voice, NAV) ke sisi kanan untuk tangan kiri. */
