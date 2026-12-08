@@ -781,3 +781,22 @@ perubahan kode; user mungkin menguji build lama.
    diperkaya 28 kata (baju, bangun, bahasa, …), tetap terurut frekuensi.
    Catatan: ketikan "ba" default menampilkan baru/bahasa/barat (paling sering di wordfreq);
    "baju" naik setelah dipilih beberapa kali (learned freq).
+
+## GTKeyboard v1.137 (gesek bawah 2-9 = tambahan huruf; rail 123/ABC/Sym untuk ketikan biasa)
+
+Permintaan: (1) v1.135 gesek bawah hanya MENGGANTI huruf terakhir (tidak menambah) —
+perbaiki; (2) rail 123/ABC/Sym sebelumnya hanya untuk voice typing, sekarang juga untuk
+ketikan biasa.
+
+1. Gesek bawah pada tuts 2–9 = MENAMBAH huruf (seperti ketuk, bukan mengganti):
+   7 → q, 9 → x, lainnya → huruf tengah (2–6, 8). Tap 2x (mengganti huruf ke huruf kedua)
+   tetap berfungsi seperti semula. Popup gesek bawah tidak berubah.
+2. Rail 123/ABC/Sym kini juga mengatur mode KETIKAN, selain mode konversi voice:
+   - 123 → mode angka (digitMode=true, sama dengan # gesek atas); panel ditutup.
+   - ABC → mode huruf (digitMode=false); panel ditutup.
+   - Sym → digitMode=false + buka/tutup panel Simbol (toggle).
+   - Highlight rail terpadu dengan prioritas: digitMode > panel Simbol terbuka > voiceMode
+     (jadi status tampil konsisten; voice normalization tidak berubah).
+   - Disinkronkan dari: setVoiceMode, toggleDigitMode, showPanel, hidePanel,
+     dan render() di pratinjau.
+   Catatan: ketik Simbol tetap melalui panel (ketuk simbol = sisip; ABC/2x-tap tutup).

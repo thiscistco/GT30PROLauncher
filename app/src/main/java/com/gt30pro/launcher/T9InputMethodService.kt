@@ -680,7 +680,7 @@ class T9InputMethodService : InputMethodService() {
                     1 -> typeLetter(d, map.first())
                     2 -> typeLetter(d, map.last())
                     3 -> commitDirect(key)
-                    4 -> if (key == "7") upgradeLiteralLast('q') else if (key == "9") upgradeLiteralLast('x') else typeLetter(d, map[1])
+                    4 -> if (key == "7") typeLetter(d, 'q') else if (key == "9") typeLetter(d, 'x') else typeLetter(d, map[1])
                     else -> Unit
                 }
             }
@@ -977,6 +977,7 @@ class T9InputMethodService : InputMethodService() {
         }
         showTempMessage(if (digitMode) "Mode angka 123" else "Mode huruf")
         refreshSuggestions(resetIndex = true)
+        updateVoiceModeRail()
     }
 
 
@@ -1000,12 +1001,14 @@ class T9InputMethodService : InputMethodService() {
             else -> buildMenuGrid()
         }
         panel.visibility = View.VISIBLE
+        updateVoiceModeRail()
     }
 
     private fun hidePanel() {
         if (!::panel.isInitialized) return
         panel.visibility = View.GONE
         panelMode = 0
+        updateVoiceModeRail()
     }
 
     private fun gridCellParams(span: Int, weight: Float): GridLayout.LayoutParams {
@@ -1755,9 +1758,19 @@ class T9InputMethodService : InputMethodService() {
         else -> "Huruf"
     }
 
-    /** Ganti mode konversi voice (rail di kanan layar). Bila ada teks pending, teks dinormalisasi ulang. */
+    /** Rail 123/ABC/Sym: mode konversi voice DAN mode ketikan (123=angka, ABC=huruf, Sym=panel Simbol). */
     private fun setVoiceMode(mode: Int) {
         prefs().edit().putInt(KEY_VOICE_MODE, mode.coerceIn(0, 2)).apply()
+        // efek ketikan biasa: selaras dengan rail
+        when (mode) {
+            1 -> { if (!digitMode) toggleDigitMode() else hidePanel() }
+            0 -> { if (digitMode) toggleDigitMode() else hidePanel() }
+            else -> {
+                if (digitMode) toggleDigitMode()
+                val panelVisible = try { panel.visibility == View.VISIBLE } catch (_: Exception) { false }
+                if (panelVisible && panelMode == 1) hidePanel() else showPanel(1)
+            }
+        }
         updateVoiceModeRail()
         val raw = pendingVoiceRaw
         if (raw != null && pendingVoiceText != null) {
@@ -1776,7 +1789,12 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun updateVoiceModeRail() {
-        val mode = voiceMode()
+        val panelSym = try { panel.visibility == View.VISIBLE && panelMode == 1 } catch (_: Exception) { false }
+        val display = when {
+            digitMode -> 1
+            panelSym -> 2
+            else -> voiceMode()
+        }
         fun style(tv: TextView?, active: Boolean) {
             if (tv == null) return
             if (active) {
@@ -1787,9 +1805,9 @@ class T9InputMethodService : InputMethodService() {
                 tv.setTextColor(0xFF8F8E8A.toInt())
             }
         }
-        style(voiceMode123, mode == 1)
-        style(voiceModeAbc, mode == 0)
-        style(voiceModeSym, mode == 2)
+        style(voiceMode123, display == 1)
+        style(voiceModeAbc, display == 0)
+        style(voiceModeSym, display == 2)
     }
 
     // ================= voice: masuk otomatis (hitung mundur) =================

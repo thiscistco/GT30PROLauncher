@@ -1003,7 +1003,7 @@
                       <div class="gta-micstatus" id="gtaMicStatus" hidden></div>
                       <canvas class="gta-voicewave" id="gtaVoiceWave" hidden></canvas>
                       <div class="gta-voicecap" id="gtaVoiceCaption" hidden></div>
-                      <div class="gta-moderail" id="gtaVoiceModeRail" role="group" aria-label="Mode konversi voice">
+                      <div class="gta-moderail" id="gtaVoiceModeRail" role="group" aria-label="Mode voice &amp; ketikan: 123 angka, ABC huruf, Sym panel Simbol">
                         <button type="button" class="gta-modchip" id="gtaVoiceMode123" aria-pressed="false">123</button>
                         <button type="button" class="gta-modchip on" id="gtaVoiceModeAbc" aria-pressed="true">ABC</button>
                         <button type="button" class="gta-modchip" id="gtaVoiceModeSym" aria-pressed="false">Sym</button>
@@ -1048,7 +1048,7 @@
               <div class="gta-popup" id="gtaPopup" hidden></div>
             </div>
             <button type="button" class="gta-kb-clear" id="gtkKbClear">Bersihkan</button>
-            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = ketuk 2x (7 = Q, 9 = X) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 5 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
+            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 5 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
         <div class="kbd-overlay" id="kbdOverlay" aria-hidden="true" role="dialog" aria-label="Pratinjau keyboard GT-30PRO">
@@ -1229,7 +1229,7 @@
       var s = suggestions();
       var preview = literal ? literal : (s[candidateIndex] ? capitalizeFirst(s[candidateIndex]) : digits);
       field.value = committed + preview;
-      updateHashUI();
+      updateHashUI(); updateRailUI();
       for (var i = 0; i < 3; i++) {
         els.sugs[i].textContent = s[i] ? capitalizeFirst(s[i]) : '';
         els.sugs[i].classList.toggle('sel', !!s[i] && i === candidateIndex);
@@ -1521,7 +1521,7 @@
       if (dir === 1) typeLetter(key, map.charAt(0));
       else if (dir === 2) typeLetter(key, map.charAt(map.length - 1));
       else if (dir === 3) { committed += key; render(); }
-      else if (dir === 4) { if (key === '7') upgradeLiteralLast('q'); else if (key === '9') upgradeLiteralLast('x'); else typeLetter(key, map.charAt(1)); }
+      else if (dir === 4) { if (key === '7') typeLetter(key, 'q'); else if (key === '9') typeLetter(key, 'x'); else typeLetter(key, map.charAt(1)); }
     }
 
     /* ---------- hold (tahan) ---------- */
@@ -1668,8 +1668,9 @@
       }, 1000);
       voiceAutoTimer = setTimeout(function () { voiceCommitPending(true); }, voiceAutoSec * 1000);
     }
-    function voiceSetMode(mode) {
-      voiceMode = mode;
+    function updateRailUI() {
+      var symbolsOpen = !els.panel.hidden && els.panel.dataset.mode === 'symbols';
+      var mode = symbolsOpen ? 2 : (digitMode ? 1 : (voiceMode === 2 ? 2 : voiceMode === 1 ? 1 : 0));
       [['gtaVoiceMode123', 1], ['gtaVoiceModeAbc', 0], ['gtaVoiceModeSym', 2]].forEach(function (pair) {
         var el = document.getElementById(pair[0]);
         if (!el) return;
@@ -1677,6 +1678,18 @@
         el.classList.toggle('on', on);
         el.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+    }
+    function voiceSetMode(mode) {
+      voiceMode = mode;
+      // efek juga ke ketikan biasa: 123 = mode angka, ABC = mode huruf, Sym = panel Simbol
+      if (mode === 1) { digitMode = true; clearWord(); }
+      else if (mode === 0) { digitMode = false; }
+      else {
+        digitMode = false;
+        if (!els.panel.hidden && els.panel.dataset.mode === 'symbols') hidePanel();
+        else openPanel('symbols');
+      }
+      updateRailUI();
       if (voicePendingRaw !== null && voicePending) {
         voicePending = normalizeVoiceCommands(voicePendingRaw, mode);
         voicePendingShow(voiceAutoLeft > 0 ? voicePending + '\n(masuk otomatis ' + voiceAutoLeft + ')' : voicePending);
@@ -1799,6 +1812,7 @@
       return b;
     }
     function openPanel(mode) {
+      els.panel.dataset.mode = mode;
       els.panelGrid.innerHTML = '';
       els.panelGrid.classList.toggle('menu', mode === 'menu');
       if (mode === 'symbols') {
@@ -1816,7 +1830,7 @@
       els.panel.hidden = false;
       els.quick.hidden = true;
     }
-    function hidePanel() { els.panel.hidden = true; }
+    function hidePanel() { els.panel.hidden = true; updateRailUI(); }
     function togglePanel(mode) { if (!els.panel.hidden && els.panel.dataset.mode === mode) hidePanel(); else openPanel(mode); els.panel.dataset.mode = mode; }
     els.panelClose.addEventListener('click', function () { hidePanel(); });
 
