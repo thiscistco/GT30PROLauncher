@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bodi GTKeyboard: aluminium disikat (gradient vertikal terang) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#FFE9E9ED" android:endColor="#FFC7C8CE" android:angle="90" />
+    <corners android:radius="18dp" />
+</shape>

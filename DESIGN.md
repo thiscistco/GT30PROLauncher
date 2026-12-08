@@ -259,3 +259,60 @@ memasang versi baru harus **uninstall versi lama dulu**.
   LAUNCHER lain dalam package) muncul di drawer dengan label dari manifest.
 - Super App: item bawaan "GTKeyboard" (ic_t9) — ketuk membuka layar T9KeyboardActivity
   (Intent ke aktivitas dalam package, tanpa extras).
+
+## GTKeyboard v1.116 (keyboard GT-30PRO — redesain total dari citra referensi pengguna)
+
+Pengguna melampirkan gambar keyboard perangkat keras retro ("GT-30PRO": bodi aluminium
+brushed, bezel FIELD + tulisan GT-30PRO + grille speaker + lubang mic, baki hitam,
+layar hitam kiri-atas, tombol oranye, tuts pelat gading dengan tombol bundar) dan
+mendikte peta gestur lengkap. v1.116 mengimplementasikan persis itu.
+
+### Tata letak (APK)
+- Bodi aluminium (`gta_body_bg` gradient + bezel bawah: badge FIELD, teks GT-30PRO,
+  grille 5 slot, lubang mic), baki near-black (`gta_tray_bg`).
+- Baris 1: **layar hitam** (mode abc/Abc/ABC/123 + 3 saran kata + status mic) + tuts
+  1 2 3 ⌫; Baris 2: **tombol oranye voice** (span 2) + 4 5 6 0; Baris 3:
+  **NAV 4 arah** + ✳ * 7 8 9 #. Tuts = pelat gading rounded-square, tombol bundar
+  timbul (gradient `gta_key_*_bg`). Tidak ada tombol tambahan; semua setelan lewat tahan.
+- Layar hitam = `SwipeDownFrameLayout` (intercept swipe vertikal tanpa menelan tap tombol saran):
+  **gesek bawah = laci aksi cepat** (Setelan / Clipboard / Ganti keyboard); tap saran = sisipkan kata.
+
+### Peta gestur (ambang 18 dp, kalibrasi di Setelan; gesek = 1/2/3/4 = kiri/kanan/atas/bawah)
+- Tuts 2–9 (kecuali 7/9): kiri = huruf 1, ketuk = tengah, kanan = huruf terakhir,
+  **atas/tahan = angka**, bawah = KAPITAL huruf tengah. 7 & 9 (4 huruf):
+  kiri P/W, ketuk Q/X, ketuk 2x R/Y, kanan S/Z, atas/tahan angka.
+- 1: kiri `.`, ketuk `,`, 2x `?`, kanan `!`, atas/tahan `1`.
+- 0: ketuk = spasi, 2x = Enter/baris baru, kiri/kanan `+`, atas/tahan `0`.
+- ✳: ketuk = panel Simbol, 2x / atas = panel Emoji, kiri/kanan = ganti kata saran aktif
+  (predik), tap saat panel terbuka = kembali, tahan = menu cepat (Setelan / Satu tangan /
+  Bahasa dikte).
+- #: ketuk = Shift 1 huruf, 2x = Caps Lock, atas = kunci mode angka 123,
+  tahan 1 dtk = Setelan keyboard. (User minta rekomendasi → dipilih versi "layar sentuh"
+  dari dua versi spesifikasi yang bertentangan; toggle auto-prediksi tetap ada di layar Setelan.)
+- ⌫: ketuk = 1 char, kiri = hapus kata, tahan = hapus berulang.
+- Oranye: ketuk = mulai/stop voice typing, tahan ≥320 ms = push-to-talk (lepas = kirim).
+- NAV: seret = trackpad kursor (per 20 dp; saat mode pilih, Shift dikirim → memperluas
+  seleksi), ketuk = mode pilih, 2x = pilih kata (offset dari buffer penuh, dok ≤100k char).
+- Popup kandidat melayang di atas tuts selama gestur (huruf yang akan tersisipkan, live);
+  haptik KEYBOARD_TAP saat ambang tercapai (opsional); bunyi klik mekanikal berbeda
+  ketuk vs gesek (opsional, default mati).
+- Double-tap: diimplementasikan sebagai "eskalasi" (aksi ketuk pertama berlaku langsung,
+  ketuk kedua dalam jendela menggantikan/meningkatkan — mis. q→r, `,`→`?`, spasi→Enter),
+  sehingga TIDAK ada latensi tap tambahan.
+
+### Setelan (layar GTKeyboard — bagian "GT-30PRO")
+Haptik (default nyala) · Klik tuts mekanikal (default mati) · Balik tata letak tangan kiri
+(baris di-reverse programatik: layar+oranye+NAV pindah ke kanan) · Satu tangan
+(Nonaktif/Kiri/Kanan = lebar 80%, rata tepi) · Jarak gesek 12–30 dp · Kecepatan
+double-tap 180–500 ms · Bahasa dikte (id-ID ⇄ en-US, via menu cepat ✳ tahan; kamus tetap
+Bahasa Indonesia saja — jujur). Pengaturan di-recreate saat keyboard dibuka kembali;
+satu tangan bisa diganti live dari menu cepat.
+
+### Jujur / belum ada
+Belum diuji di perangkat nyata (CI = build saja). Dikte bergantung SpeechRecognizer id-ID
+setempat. Decoder T9 adalah pencocokan urutan tuts (bukan SlideIT geometri). Clipboard di
+laci hanya bekerja bila keyboard = IME default (batasan Android 10+). Pilih kata NAV pakai
+setSelection pada offset dokumen (dok >100k karakter bisa meleset). Emoji/simbol di panel
+adalah set bawaan (40 simbol, 40 emoji) — bukan seluruh Unicode. Preview (index.html) =
+cermin manual: panel Simbol/Emoji/laci/menu ada di kedua sisi; audio klik di preview =
+WebAudio bip; haptik preview = navigator.vibrate; voice typing di preview = simulasi UI saja.

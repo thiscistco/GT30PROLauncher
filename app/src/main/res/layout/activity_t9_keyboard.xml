@@ -75,7 +75,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Slide-tap, multi-tap, prediksi Bahasa Indonesia (±31 ribu kata), dan voice typing 🎤 — terpasang di launcher, tanpa keyboard tambahan."
+                android:text="GT-30PRO: gestur gesek/ketuk per tuts, prediksi Bahasa Indonesia (±31 ribu kata), panel Simbol &amp; Emoji, voice typing 🎤 — terpasang di launcher, tanpa keyboard tambahan."
                 android:textColor="@color/sa_text"
                 android:textSize="13sp" />
             <TextView
@@ -185,11 +185,160 @@
             </LinearLayout>
         </LinearLayout>
 
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="GT-30PRO"
+            android:textColor="@color/sa_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/sa_card_bg"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Umpan balik haptik" android:textColor="@color/sa_text" android:textSize="14sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Getar ringan saat ambang gesek tercapai." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                </LinearLayout>
+                <com.gt30pro.launcher.ToggleView
+                    android:id="@+id/t9HapticToggle"
+                    android:layout_width="54dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Klik tuts mekanikal" android:textColor="@color/sa_text" android:textSize="14sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bunyi klik berbeda untuk ketuk dan gesek." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                </LinearLayout>
+                <com.gt30pro.launcher.ToggleView
+                    android:id="@+id/t9ClickToggle"
+                    android:layout_width="54dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Balik tata letak (tangan kiri)" android:textColor="@color/sa_text" android:textSize="14sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Layar hitam, tombol oranye, dan NAV pindah ke sisi kanan." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                </LinearLayout>
+                <com.gt30pro.launcher.ToggleView
+                    android:id="@+id/t9FlipToggle"
+                    android:layout_width="54dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Satu tangan" android:textColor="@color/sa_text" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Perkecil lebar keyboard agar mudah dijangkau satu jempol." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
+                    <TextView
+                        android:id="@+id/t9OneHandOff"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="Nonaktif"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                    <View android:layout_width="8dp" android:layout_height="1dp" />
+                    <TextView
+                        android:id="@+id/t9OneHandLeft"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="Kiri"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                    <View android:layout_width="8dp" android:layout_height="1dp" />
+                    <TextView
+                        android:id="@+id/t9OneHandRight"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="Kanan"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Jarak gesek (dp)" android:textColor="@color/sa_text" android:textSize="14sp" />
+                    <TextView android:id="@+id/t9SwipeValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18 dp" android:textColor="@color/sa_muted" android:textSize="12sp" />
+                </LinearLayout>
+                <SeekBar
+                    android:id="@+id/t9SwipeSeek"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="18"
+                    android:layout_marginTop="2dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Seberapa jauh jari harus digeser sebelum dianggap gesekan (12–30 dp)." android:textColor="@color/sa_muted" android:textSize="10sp" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Kecepatan double-tap (ms)" android:textColor="@color/sa_text" android:textSize="14sp" />
+                    <TextView android:id="@+id/t9DoubleTapValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="320 ms" android:textColor="@color/sa_muted" android:textSize="12sp" />
+                </LinearLayout>
+                <SeekBar
+                    android:id="@+id/t9DoubleTapSeek"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="320"
+                    android:layout_marginTop="2dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Jeda maksimal dua ketukan agar dihitung satu aksi double-tap (180–500 ms)." android:textColor="@color/sa_muted" android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Perubahan tata letak (flip / satu tangan) berlaku saat keyboard dibuka kembali."
+            android:textColor="@color/sa_muted"
+            android:textSize="10sp" />
+
         <View android:layout_width="match_parent" android:layout_height="18dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Kamus: wordfreq (id), CC BY-SA · tahan tuts = angka · jeda ketuk 650 ms menutup multi-tap"
+            android:text="Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik"
             android:textColor="@color/sa_muted"
             android:textSize="10sp" />
         <TextView

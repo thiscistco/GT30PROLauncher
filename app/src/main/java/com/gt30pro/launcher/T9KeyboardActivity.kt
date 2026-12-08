@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.view.View
 import android.widget.TextView
 import android.view.inputmethod.InputMethodManager
+import android.widget.SeekBar
 
 /**
  * Layar aplikasi GTKeyboard — ikon di grid/drawer launcher.
@@ -26,6 +27,12 @@ class T9KeyboardActivity : Activity() {
         const val KEY_VOICE = "voice_button"
         const val KEY_SUGGEST = "suggestions"
         const val KEY_AUTOCAPS = "auto_caps"
+        const val KEY_HAPTIC = "haptic"
+        const val KEY_KEYCLICK = "key_click"
+        const val KEY_FLIP = "flip_layout"
+        const val KEY_ONE_HAND = "one_hand"
+        const val KEY_SWIPE_SLOP_DP = "swipe_slop_dp"
+        const val KEY_DOUBLE_TAP_MS = "double_tap_ms"
     }
 
     private lateinit var statusText: TextView
@@ -34,6 +41,16 @@ class T9KeyboardActivity : Activity() {
     private lateinit var voiceToggle: ToggleView
     private lateinit var suggestToggle: ToggleView
     private lateinit var autoCapsToggle: ToggleView
+    private lateinit var hapticToggle: ToggleView
+    private lateinit var clickToggle: ToggleView
+    private lateinit var flipToggle: ToggleView
+    private lateinit var oneHandOff: TextView
+    private lateinit var oneHandLeft: TextView
+    private lateinit var oneHandRight: TextView
+    private lateinit var swipeSeek: SeekBar
+    private lateinit var swipeValue: TextView
+    private lateinit var doubleTapSeek: SeekBar
+    private lateinit var doubleTapValue: TextView
 
     private fun prefs() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -68,6 +85,55 @@ class T9KeyboardActivity : Activity() {
         suggestToggle.setSwitchState(prefs().getBoolean(KEY_SUGGEST, true), animate = false)
         autoCapsToggle.setSwitchState(prefs().getBoolean(KEY_AUTOCAPS, true), animate = false)
 
+        hapticToggle = findViewById(R.id.t9HapticToggle)
+        clickToggle = findViewById(R.id.t9ClickToggle)
+        flipToggle = findViewById(R.id.t9FlipToggle)
+        listOf(hapticToggle, clickToggle, flipToggle).forEach { it.compact = true }
+        hapticToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_HAPTIC, on).apply() }
+        clickToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_KEYCLICK, on).apply() }
+        flipToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_FLIP, on).apply() }
+        hapticToggle.setSwitchState(prefs().getBoolean(KEY_HAPTIC, true), animate = false)
+        clickToggle.setSwitchState(prefs().getBoolean(KEY_KEYCLICK, false), animate = false)
+        flipToggle.setSwitchState(prefs().getBoolean(KEY_FLIP, false), animate = false)
+
+        oneHandOff = findViewById(R.id.t9OneHandOff)
+        oneHandLeft = findViewById(R.id.t9OneHandLeft)
+        oneHandRight = findViewById(R.id.t9OneHandRight)
+        oneHandOff.setOnClickListener { setOneHand(0) }
+        oneHandLeft.setOnClickListener { setOneHand(1) }
+        oneHandRight.setOnClickListener { setOneHand(2) }
+        updateOneHandChips()
+
+        swipeSeek = findViewById(R.id.t9SwipeSeek)
+        swipeValue = findViewById(R.id.t9SwipeValue)
+        val swipeDp = prefs().getInt(KEY_SWIPE_SLOP_DP, 18).coerceIn(12, 30)
+        swipeSeek.progress = swipeDp - 12
+        swipeValue.text = "$swipeDp dp"
+        swipeSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                val value = 12 + progress
+                swipeValue.text = "$value dp"
+                if (fromUser) prefs().edit().putInt(KEY_SWIPE_SLOP_DP, value).apply()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar) {}
+        })
+
+        doubleTapSeek = findViewById(R.id.t9DoubleTapSeek)
+        doubleTapValue = findViewById(R.id.t9DoubleTapValue)
+        val doubleTapMs = prefs().getInt(KEY_DOUBLE_TAP_MS, 320).coerceIn(180, 500)
+        doubleTapSeek.progress = doubleTapMs - 180
+        doubleTapValue.text = "$doubleTapMs ms"
+        doubleTapSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                val value = 180 + progress
+                doubleTapValue.text = "$value ms"
+                if (fromUser) prefs().edit().putInt(KEY_DOUBLE_TAP_MS, value).apply()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar) {}
+        })
+
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
             findViewById<TextView>(R.id.t9CreditText).text =
@@ -79,6 +145,21 @@ class T9KeyboardActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshStatus()
+    }
+
+    private fun setOneHand(mode: Int) {
+        prefs().edit().putInt(KEY_ONE_HAND, mode).apply()
+        updateOneHandChips()
+    }
+
+    private fun updateOneHandChips() {
+        val mode = prefs().getInt(KEY_ONE_HAND, 0)
+        val chips = listOf(oneHandOff, oneHandLeft, oneHandRight)
+        chips.forEachIndexed { index, chip ->
+            val selected = index == mode
+            chip.setBackgroundResource(if (selected) R.drawable.gta_key_orange_bg else R.drawable.gta_chip_off)
+            chip.setTextColor(if (selected) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
+        }
     }
 
     private fun imeState(): Int {

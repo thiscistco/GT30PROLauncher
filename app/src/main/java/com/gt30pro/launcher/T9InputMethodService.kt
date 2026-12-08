@@ -1,113 +1,182 @@
 package com.gt30pro.launcher
 
+import android.content.Context
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.FrameLayout
+import android.widget.GridLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.abs
 
 /**
- * GTKeyboard — 10-key ala Nokia untuk GT30 Pro Launcher (super app).
+ * GTKeyboard — keyboard GT-30PRO (v1.116).
  *
- * - Ketuk: multi-tap (tekan berulang utk a→b→c…; 1 = ".,?!:;1"; tahan tuts angka = angka)
- * - Geser (slide-tap): dekode urutan tuts -> kamus Bahasa Indonesia (wordfreq, CC BY-SA)
- * - Bar saran: 3 kandidat kata tercocok (spasi = komit saran teratas)
- * - 🎤: voice typing (SpeechRecognizer id-ID) — BUKAN perintah, tidak digerbangi Voice Match
+ * Tata letak 10-key retro pada bodi aluminium; layar hitam menampilkan
+ * mode huruf (abc/Abc/ABC/123), 2–3 saran kata Bahasa Indonesia, dan status mic.
  *
- * Catatan: decoder slide memakai URUTAN tuts yang disentuh (bukan geometri piksel) —
- * lazim untuk 10-key, cukup akurat, dan tidak membutuhkan model STT tambahan.
+ * Gestur tuts (ambang gesek ~18dp, bisa dikalibrasi di Setelan):
+ * - Tuts 2–9 (3 huruf, mis. 2=ABC): gesek KIRI = huruf 1, KETUK = huruf tengah,
+ *   gesek KANAN = huruf terakhir, gesek ATAS / TAHAN = angka, gesek BAWAH = kapital huruf tengah.
+ * - Tuts 7 & 9 (4 huruf): KIRI = 1 (P/W), KETUK = 2 (Q/X), KETUK 2x = 3 (R/Y),
+ *   KANAN = 4 (S/Z), ATAS/TAHAN = angka.
+ * - Tuts 1: kiri = '.', ketuk = ',', ketuk 2x = '?', kanan = '!', atas/tahan = '1'.
+ * - Tuts 0: ketuk = spasi, ketuk 2x = Enter/baris baru, kiri/kanan = '+', atas/tahan = '0'.
+ * - Tuts *: ketuk = panel Simbol, ketuk 2x / gesek atas = panel Emoji,
+ *   gesek kiri/kanan = ganti kata saran (mode predik), ketuk saat panel terbuka = kembali,
+ *   tahan = menu cepat (Setelan / Satu tangan / Bahasa dikte).
+ * - Tuts #: ketuk = Shift 1 huruf, ketuk 2x = Caps Lock, gesek atas = kunci mode 123,
+ *   tahan 1 detik = Setelan keyboard.
+ * - ⌫: ketuk = hapus 1 karakter, gesek kiri = hapus kata, tahan = hapus berulang.
+ * - Tombol oranye: ketuk = mulai/stop voice typing, tahan = push-to-talk (lepas = kirim).
+ * - NAV: seret = trackpad kursor (tahan Shift otomatis saat mode pilih), ketuk = masuk/keluar
+ *   mode pilih, ketuk 2x = pilih kata.
+ * - Layar hitam: gesek bawah = laci aksi cepat (Setelan / Clipboard / Ganti keyboard).
+ *
+ * Kamus: Bahasa Indonesia saja (wordfreq, CC BY-SA) — lihat T9Dictionary.kt.
  */
 class T9InputMethodService : InputMethodService() {
 
     companion object {
-        private const val MULTI_TAP_TIMEOUT_MS = 650L
-        private const val LONG_PRESS_DIGIT_MS = 450L
-        private const val SWIPE_SLOP_DP = 22f
-
-        private fun isLetterToken(token: String): Boolean =
-            token.length == 1 && token[0] in '1'..'9'
-
-        private val CYCLES: Map<Char, String> = mapOf(
-            '1' to ".,?!:;1",
-            '2' to "abc2", '3' to "def3", '4' to "ghi4",
-            '5' to "jkl5", '6' to "mno6", '7' to "pqrs7",
-            '8' to "tuv8", '9' to "wxyz9",
-        )
-
         const val T9_PREFS = "t9_prefs"
         const val KEY_VOICE_BUTTON = "voice_button"
         const val KEY_SUGGESTIONS = "suggestions"
         const val KEY_AUTO_CAPS = "auto_caps"
+        const val KEY_HAPTIC = "haptic"
+        const val KEY_KEYCLICK = "key_click"
+        const val KEY_FLIP = "flip_layout"
+        const val KEY_ONE_HAND = "one_hand" // 0 nonaktif, 1 kiri, 2 kanan
+        const val KEY_SWIPE_SLOP_DP = "swipe_slop_dp"
+        const val KEY_DOUBLE_TAP_MS = "double_tap_ms"
+        const val KEY_DICTATION_LANG = "dictation_lang"
 
-        private const val KEY_SHIFT = "SHIFT"
-        private const val KEY_BACKSPACE = "BACKSPACE"
-        private const val KEY_ENTER = "ENTER"
-        private const val KEY_MIC = "MIC"
-        private const val KEY_ZERO = "0"
-        private const val KEY_DOT = "DOT"
+        private const val DEFAULT_SLOP_DP = 18
+        private const val DEFAULT_DOUBLE_TAP_MS = 320
+        private const val HOLD_MS = 450L
+        private const val BACKSPACE_REPEAT_MS = 68L
+        private const val VOICE_HOLD_MS = 320L
+        private const val VOICE_TIMEOUT_MS = 6000L
+        private const val CANDIDATE_COUNT = 3
+        private const val NAV_STEP_DP = 20f
 
-        // token tuts -> id view di ime_t9.xml
-        private val KEY_VIEW_IDS = mapOf(
-            "1" to R.id.t9Key1, "2" to R.id.t9Key2, "3" to R.id.t9Key3,
-            "4" to R.id.t9Key4, "5" to R.id.t9Key5, "6" to R.id.t9Key6,
-            "7" to R.id.t9Key7, "8" to R.id.t9Key8, "9" to R.id.t9Key9,
-            "0" to R.id.t9Key0, "DOT" to R.id.t9KeyDot,
-            KEY_SHIFT to R.id.t9KeyShift, KEY_BACKSPACE to R.id.t9KeyBackspace,
-            KEY_ENTER to R.id.t9KeyEnter, KEY_MIC to R.id.t9KeyMic,
+        private val LETTER_KEYS: Map<Char, String> = mapOf(
+            '2' to "abc", '3' to "def", '4' to "ghi", '5' to "jkl", '6' to "mno",
+            '7' to "pqrs", '8' to "tuv", '9' to "wxyz",
+        )
+        private val WORD_BREAKS = charArrayOf(' ', '\n', '.', '!', '?', ',', ';', ':', '(', ')', '"', '\'', '/', '-')
+        private val SYMBOLS = listOf(
+            "@", "$", "%", "&", "*", "(", ")", "-",
+            "+", "=", "/", "\\", ":", ";", "\"", "'",
+            "<", ">", "[", "]", "{", "}", "_", "^",
+            "€", "£", "¥", "~", "`", "|", "§", "°",
+            "±", "×", "÷", "…", "©", "®", "™", "•",
+        )
+        private val EMOJIS = listOf(
+            "😀", "😂", "🙂", "😉", "😊", "😍", "😘", "😜",
+            "🤪", "🤔", "🤨", "😐", "😴", "😎", "🤓", "🥳",
+            "😢", "😭", "😤", "😡", "🤯", "😱", "🥺", "😮",
+            "🤗", "😏", "😇", "🙄", "👍", "👎", "👏", "🙌",
+            "🙏", "💪", "🤝", "✌️", "🤞", "👋", "✋", "🫶",
         )
     }
 
-    private lateinit var suggestViews: List<TextView>
-    private lateinit var statusView: TextView
-    private lateinit var shiftLabel: TextView
-    private lateinit var micKey: View
-    private lateinit var padView: View
     private lateinit var contentRoot: View
+    private lateinit var suggestViews: List<TextView>
+    private lateinit var modeView: TextView
+    private lateinit var micStatusView: TextView
+    private lateinit var popupView: TextView
+    private lateinit var panel: FrameLayout
+    private lateinit var panelTitle: TextView
+    private lateinit var panelClose: TextView
+    private lateinit var panelGrid: GridLayout
+    private lateinit var quickBar: LinearLayout
+    private var micKey: View? = null
 
-    // status kata yang sedang diketik
+    private val handler = Handler(Looper.getMainLooper())
+
+    // state input
     private val digits = StringBuilder()
     private val literal = StringBuilder()
-    private var pendingKey: Char = '0'
-    private var pendingCycle = 0
-    private var pendingActive = false
-    private var lastTapMs = 0L
-    private var capsState = 0 // 0 mati, 1 sekali kapital, 2 caps lock
+    private var capsState = 0 // 0 mati, 1 shift 1 huruf, 2 caps lock
+    private var digitMode = false
+    private var candidateIndex = 0
+    private var candidateList: List<String> = emptyList()
+    private var lastTypedDefault: Char? = null
 
-    // state geser/slide
-    private var swipeMode = false
-    private var downTimeMs = 0L
-    private var downRawX = 0f
-    private var downRawY = 0f
-    private var downKey: String? = null
-    private val swipeSeq = StringBuilder()
+    // state gesture (per tuts)
+    private var gestureDir = 0 // 0 none, 1 kiri, 2 kanan, 3 atas, 4 bawah
+    private var downX = 0f
+    private var downY = 0f
+    private var lastMoveX = 0f
+    private var lastMoveY = 0f
+    private var navAccX = 0f
+    private var navAccY = 0f
+    private var holdFired = false
+    private var holdView: View? = null
+    private var holdAction: (() -> Unit)? = null
+    private var selectionMode = false
+    private var panelMode = 0 // 0 tertutup, 1 simbol, 2 emoji, 3 menu
+
+    // double-tap
+    private var lastTapKey: String? = null
+    private var lastTapTime = 0L
+
+    private val holdRunnable = Runnable {
+        holdFired = true
+        holdView?.let { tick(it, strong = true) }
+        holdAction?.invoke()
+    }
+    private val backspaceRepeat = object : Runnable {
+        override fun run() {
+            performBackspaceDelete()
+            handler.postDelayed(this, BACKSPACE_REPEAT_MS)
+        }
+    }
+    private val tempMessageRunnable = Runnable { hideMicStatus() }
+    private val voiceTimeoutRunnable = Runnable {
+        if (listening) {
+            cancelDictation()
+            showTempMessage("Voice timeout — coba lagi")
+        }
+    }
 
     // voice typing
     private var dictation: SpeechRecognizer? = null
     private var listening = false
+    private var voiceDownTime = 0L
+    private var voiceWasListening = false
 
-    private val handler = Handler(Looper.getMainLooper())
-    private val pendingTimeout = Runnable { pendingActive = false }
+    private var toneGen: ToneGenerator? = null
 
-    private fun keyboardPrefs() = applicationContext.getSharedPreferences(T9_PREFS, android.content.Context.MODE_PRIVATE)
-    private fun suggestionsEnabled(): Boolean = keyboardPrefs().getBoolean(KEY_SUGGESTIONS, true)
-    private fun voiceButtonEnabled(): Boolean = keyboardPrefs().getBoolean(KEY_VOICE_BUTTON, true)
-    private fun autoCapsEnabled(): Boolean = keyboardPrefs().getBoolean(KEY_AUTO_CAPS, true)
+    private fun prefs() = applicationContext.getSharedPreferences(T9_PREFS, Context.MODE_PRIVATE)
+    private fun suggestionsEnabled() = prefs().getBoolean(KEY_SUGGESTIONS, true)
+    private fun voiceButtonEnabled() = prefs().getBoolean(KEY_VOICE_BUTTON, true)
+    private fun autoCapsEnabled() = prefs().getBoolean(KEY_AUTO_CAPS, true)
+    private fun hapticEnabled() = prefs().getBoolean(KEY_HAPTIC, true)
+    private fun keyClickEnabled() = prefs().getBoolean(KEY_KEYCLICK, false)
+    private fun swipeSlopPx() =
+        prefs().getInt(KEY_SWIPE_SLOP_DP, DEFAULT_SLOP_DP).coerceIn(12, 30) * resources.displayMetrics.density
+    private fun doubleTapMs() =
+        prefs().getInt(KEY_DOUBLE_TAP_MS, DEFAULT_DOUBLE_TAP_MS).toLong().coerceIn(180L, 500L)
+    private fun dictationLang() = prefs().getString(KEY_DICTATION_LANG, "id-ID") ?: "id-ID"
+    private fun oneHandMode() = prefs().getInt(KEY_ONE_HAND, 0).coerceIn(0, 2)
 
-    private fun applyVoiceButtonVisibility() {
-        try {
-            micKey.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
-        } catch (_: Exception) {
-        }
-    }
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     override fun onCreate() {
         super.onCreate()
@@ -118,48 +187,101 @@ class T9InputMethodService : InputMethodService() {
         val inflater = LayoutInflater.from(this)
         val root = inflater.inflate(R.layout.ime_t9, null)
         contentRoot = root
+
         suggestViews = listOf(
-            root.findViewById(R.id.t9Suggest1),
-            root.findViewById(R.id.t9Suggest2),
-            root.findViewById(R.id.t9Suggest3),
+            root.findViewById(R.id.kbdSug1),
+            root.findViewById(R.id.kbdSug2),
+            root.findViewById(R.id.kbdSug3),
         )
-        statusView = root.findViewById(R.id.t9Status)
-        shiftLabel = root.findViewById(R.id.t9KeyShiftLabel)
-        micKey = root.findViewById(R.id.t9KeyMic)
-        padView = root.findViewById(R.id.t9TouchOverlay)
+        modeView = root.findViewById(R.id.kbdMode)
+        micStatusView = root.findViewById(R.id.kbdMicStatus)
+        popupView = root.findViewById(R.id.kbdPopup)
+        panel = root.findViewById(R.id.kbdPanel)
+        panelTitle = root.findViewById(R.id.kbdPanelTitle)
+        panelClose = root.findViewById(R.id.kbdPanelClose)
+        panelGrid = root.findViewById(R.id.kbdPanelGrid)
+        quickBar = root.findViewById(R.id.kbdQuickBar)
+        micKey = root.findViewById(R.id.kbdVoice)
 
         suggestViews.forEach { sv ->
             sv.setOnClickListener {
                 val word = sv.text?.toString().orEmpty()
-                if (word.isNotEmpty()) commitWord(word)
+                if (word.isNotEmpty()) commitWord(word, trailingSpace = true)
             }
         }
-        padView.setOnTouchListener { _, event -> handlePadTouch(event) }
-        applyVoiceButtonVisibility()
+
+        setupKey(root, R.id.kbdKey1, "1")
+        setupKey(root, R.id.kbdKey2, "2")
+        setupKey(root, R.id.kbdKey3, "3")
+        setupKey(root, R.id.kbdKey4, "4")
+        setupKey(root, R.id.kbdKey5, "5")
+        setupKey(root, R.id.kbdKey6, "6")
+        setupKey(root, R.id.kbdKey7, "7")
+        setupKey(root, R.id.kbdKey8, "8")
+        setupKey(root, R.id.kbdKey9, "9")
+        setupKey(root, R.id.kbdKey0, "0")
+        setupKey(root, R.id.kbdKeyStar, "STAR")
+        setupKey(root, R.id.kbdKeyHash, "HASH")
+        setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
+        setupKey(root, R.id.kbdNav, "NAV")
+        root.findViewById<View>(R.id.kbdVoice).setOnTouchListener { v, ev -> handleVoiceTouch(v, ev) }
+
+        val screen = root.findViewById<SwipeDownFrameLayout>(R.id.kbdScreen)
+        screen.onSwipeDown = { toggleQuickBar() }
+        screen.onSwipeUp = { hideQuickBar() }
+
+        panelClose.setOnClickListener { hidePanel() }
+        root.findViewById<View>(R.id.kbdQuickSettings).setOnClickListener {
+            hideQuickBar(); openKeyboardSettings()
+        }
+        root.findViewById<View>(R.id.kbdQuickClipboard).setOnClickListener {
+            hideQuickBar(); pasteFromClipboard()
+        }
+        root.findViewById<View>(R.id.kbdQuickSwitch).setOnClickListener {
+            hideQuickBar(); switchKeyboard()
+        }
+
+        applyLayoutOptions(root, isNewView = true)
+        micKey?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
+
+        updateModeLabel()
+        refreshSuggestions(resetIndex = true)
         return root
     }
 
     override fun onStartInputView(editorInfo: EditorInfo, restarting: Boolean) {
         super.onStartInputView(editorInfo, restarting)
-        cancelPending()
-        digits.clear(); literal.clear()
-        applyVoiceButtonVisibility()
-        refreshSuggestions()
+        digits.clear()
+        literal.clear()
+        digitMode = false
+        selectionMode = false
+        hidePanel()
+        hideQuickBar()
+        lastTapKey = null
+        micKey?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
         capsState = if (autoCapsEnabled()) {
             try {
                 val before = currentInputConnection?.getTextBeforeCursor(2, 0)?.toString()
-                if (before == null || before.isEmpty() || before.endsWith(". ") || before.endsWith("! ") || before.endsWith("? ")) 1 else 0
+                if (before == null || before.isEmpty() ||
+                    before.endsWith(". ") || before.endsWith("! ") || before.endsWith("? ") ||
+                    before.endsWith("\n")
+                ) 1 else 0
             } catch (_: Exception) { 0 }
         } else {
             0
         }
-        updateShiftLabel()
+        updateModeLabel()
+        refreshSuggestions(resetIndex = true)
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         cancelDictation()
-        cancelPending()
-        digits.clear(); literal.clear()
+        hidePanel()
+        hideQuickBar()
+        digits.clear()
+        literal.clear()
+        digitMode = false
+        selectionMode = false
         super.onFinishInputView(finishingInput)
     }
 
@@ -167,252 +289,852 @@ class T9InputMethodService : InputMethodService() {
         cancelDictation()
         dictation?.destroy()
         dictation = null
+        try { toneGen?.release() } catch (_: Exception) {}
+        toneGen = null
         super.onDestroy()
     }
 
-    // ---------- sentuhan pad: tap / long-press angka / slide ----------
+    // ================= gestur per tuts =================
 
-    private fun handlePadTouch(event: MotionEvent): Boolean {
-        val slopPx = SWIPE_SLOP_DP * resources.displayMetrics.density
-        when (event.action) {
-            MotionEvent.ACTION_DOWN -> {
-                swipeMode = false
-                downTimeMs = System.currentTimeMillis()
-                downRawX = event.rawX; downRawY = event.rawY
-                downKey = hitTest(event.rawX, event.rawY)
-                swipeSeq.clear()
-                downKey?.let { if (isLetterToken(it)) swipeSeq.append(it) }
-                return true
-            }
-            MotionEvent.ACTION_MOVE -> {
-                val dx = abs(event.rawX - downRawX); val dy = abs(event.rawY - downRawY)
-                if (!swipeMode && (dx > slopPx || dy > slopPx)) swipeMode = true
-                if (swipeMode) {
-                    val k = hitTest(event.rawX, event.rawY)
-                    if (k != null && isLetterToken(k)) {
-                        if (swipeSeq.isEmpty() || swipeSeq.last() != k[0]) swipeSeq.append(k)
+    private fun setupKey(root: View, id: Int, key: String) {
+        root.findViewById<View>(id).setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = ev.rawX
+                    downY = ev.rawY
+                    lastMoveX = ev.rawX
+                    lastMoveY = ev.rawY
+                    gestureDir = 0
+                    navAccX = 0f
+                    navAccY = 0f
+                    holdFired = false
+                    armHold(key, v)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (holdFired) return@setOnTouchListener true
+                    val slop = swipeSlopPx()
+                    if (gestureDir == 0) {
+                        val dx = ev.rawX - downX
+                        val dy = ev.rawY - downY
+                        if (abs(dx) > slop || abs(dy) > slop) {
+                            gestureDir = when {
+                                abs(dx) >= abs(dy) -> if (dx < 0) 1 else 2
+                                else -> if (dy < 0) 3 else 4
+                            }
+                            tick(v)
+                            playTone(swipe = true)
+                        }
                     }
+                    if (key == "NAV") {
+                        val stepPx = NAV_STEP_DP * resources.displayMetrics.density
+                        navAccX += ev.rawX - lastMoveX
+                        navAccY += ev.rawY - lastMoveY
+                        navStep(stepPx)
+                    } else if (gestureDir != 0) {
+                        updatePopup(v, key, gestureDir)
+                    }
+                    lastMoveX = ev.rawX
+                    lastMoveY = ev.rawY
+                    true
                 }
-                return true
-            }
-            MotionEvent.ACTION_UP -> {
-                if (swipeMode) {
-                    val seq = swipeSeq.toString()
-                    if (seq.length >= 2) decodeSwipe(seq)
-                    swipeMode = false
-                    swipeSeq.clear()
-                    return true
-                }
-                val k = hitTest(event.rawX, event.rawY)
-                if (k != null && k == downKey) {
-                    val held = System.currentTimeMillis() - downTimeMs
-                    if (held >= LONG_PRESS_DIGIT_MS && isLetterToken(k)) {
-                        // tahan tuts = angka
-                        literal.append(k)
-                        refreshSuggestions()
+                MotionEvent.ACTION_UP -> {
+                    handler.removeCallbacks(holdRunnable)
+                    if (key == "BACKSPACE" && holdFired) {
+                        stopBackspaceRepeat()
+                        hidePopup()
+                        return@setOnTouchListener true
+                    }
+                    if (holdFired) {
+                        hidePopup()
+                        return@setOnTouchListener true
+                    }
+                    playTone(swipe = false)
+                    if (key != "NAV" && gestureDir != 0) {
+                        performDirectional(key, gestureDir)
+                    } else if (key == "NAV" && (abs(ev.rawX - downX) > swipeSlopPx() || abs(ev.rawY - downY) > swipeSlopPx())) {
+                        // trackpad, bukan tap — gesture sudah ditangani di MOVE
                     } else {
-                        onKeyToken(k)
+                        performTap(key)
                     }
+                    gestureDir = 0
+                    hidePopup()
+                    true
                 }
-                return true
+                MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(holdRunnable)
+                    stopBackspaceRepeat()
+                    gestureDir = 0
+                    hidePopup()
+                    true
+                }
+                else -> true
             }
-            MotionEvent.ACTION_CANCEL -> {
-                swipeMode = false; swipeSeq.clear(); return true
-            }
-        }
-        return true
-    }
-
-    private fun hitTest(rawX: Float, rawY: Float): String? {
-        val location = IntArray(2)
-        for ((token, viewId) in KEY_VIEW_IDS) {
-            val view = contentRoot.findViewById<View>(viewId) ?: continue
-            view.getLocationOnScreen(location)
-            if (rawX >= location[0] && rawX < location[0] + view.width &&
-                rawY >= location[1] && rawY < location[1] + view.height) {
-                return token
-            }
-        }
-        return null
-    }
-
-    // ---------- logika tuts ----------
-
-    private fun onKeyToken(token: String) {
-        when (token) {
-            KEY_SHIFT -> { capsState = (capsState + 1) % 3; updateShiftLabel(); refreshSuggestions() }
-            KEY_BACKSPACE -> onBackspace()
-            KEY_ENTER -> onEnter()
-            KEY_MIC -> toggleDictation()
-            KEY_ZERO -> onSpace()
-            KEY_DOT -> onDot()
-            else -> if (isLetterToken(token)) onLetterKey(token[0])
         }
     }
 
-    private fun onLetterKey(key: Char) {
+    private fun armHold(key: String, view: View) {
+        holdView = view
+        holdAction = when (key) {
+            "1" -> ({ commitDirect("1") })
+            "0" -> ({ commitDirect("0") })
+            "2", "3", "4", "5", "6", "7", "8", "9" -> ({ commitDirect(key) })
+            "BACKSPACE" -> ({
+                performBackspaceDelete()
+                handler.postDelayed(backspaceRepeat, BACKSPACE_REPEAT_MS)
+            })
+            "STAR" -> ({ showPanel(3) })
+            "HASH" -> ({ openKeyboardSettings() })
+            else -> null
+        }
+        val holdDelay = if (key == "HASH") 1000L else HOLD_MS
+        if (holdAction != null) handler.postDelayed(holdRunnable, holdDelay)
+    }
+
+    private fun stopBackspaceRepeat() {
+        handler.removeCallbacks(backspaceRepeat)
+    }
+
+    private fun navStep(stepPx: Float) {
+        while (navAccX >= stepPx) { sendDpad(KeyEvent.KEYCODE_DPAD_RIGHT, selectionMode); navAccX -= stepPx }
+        while (navAccX <= -stepPx) { sendDpad(KeyEvent.KEYCODE_DPAD_LEFT, selectionMode); navAccX += stepPx }
+        while (navAccY >= stepPx) { sendDpad(KeyEvent.KEYCODE_DPAD_DOWN, selectionMode); navAccY -= stepPx }
+        while (navAccY <= -stepPx) { sendDpad(KeyEvent.KEYCODE_DPAD_UP, selectionMode); navAccY += stepPx }
+    }
+
+    private fun sendDpad(keyCode: Int, shift: Boolean) {
+        val ic = currentInputConnection ?: return
+        val meta = if (shift) KeyEvent.META_SHIFT_ON else 0
+        try {
+            val now = System.currentTimeMillis()
+            ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0, meta))
+            ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0, meta))
+        } catch (_: Exception) {
+        }
+    }
+
+    // ================= popup pratinjau =================
+
+    private fun popupCandidate(key: String, dir: Int): String? = when (key) {
+        "1" -> when (dir) { 1 -> "."; 2 -> "!"; 3 -> "1"; else -> null }
+        "0" -> when (dir) { 1 -> "+"; 2 -> "+"; 3 -> "0"; else -> null }
+        "STAR" -> when (dir) { 1 -> "◀"; 2 -> "▶"; 3 -> "😀"; else -> null }
+        "HASH" -> when (dir) { 3 -> if (digitMode) "abc" else "123"; else -> null }
+        "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; else -> null }
+        "NAV" -> null
+        else -> {
+            val map = LETTER_KEYS[key[0]] ?: return null
+            if (digitMode) return if (dir == 3) key else null
+            when (dir) {
+                1 -> map.first().toString()
+                2 -> map.last().toString()
+                3 -> key
+                4 -> map[1].uppercaseChar().toString()
+                else -> null
+            }
+        }
+    }
+
+    private fun updatePopup(view: View, key: String, dir: Int) {
+        val text = popupCandidate(key, dir) ?: run { hidePopup(); return }
+        val shown = if (capsState > 0 && text.length == 1 && text[0].isLetter()) text.uppercase() else text
+        popupView.text = shown
+        popupView.visibility = View.VISIBLE
+        val rootLoc = IntArray(2)
+        val viewLoc = IntArray(2)
+        contentRoot.getLocationOnScreen(rootLoc)
+        view.getLocationOnScreen(viewLoc)
+        popupView.measure(
+            View.MeasureSpec.makeMeasureSpec(dp(120), View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(dp(60), View.MeasureSpec.AT_MOST),
+        )
+        val lp = popupView.layoutParams as FrameLayout.LayoutParams
+        val centered = viewLoc[0] - rootLoc[0] + (view.width - popupView.measuredWidth) / 2
+        val maxStart = (contentRoot.width - popupView.measuredWidth).coerceAtLeast(0)
+        lp.leftMargin = centered.coerceIn(0, maxStart)
+        lp.topMargin = (viewLoc[1] - rootLoc[1] - popupView.measuredHeight - dp(8)).coerceAtLeast(0)
+        popupView.layoutParams = lp
+    }
+
+    private fun hidePopup() {
+        popupView.visibility = View.GONE
+    }
+
+    // ================= aksi tuts =================
+
+    private fun performTap(key: String) {
+        when (key) {
+            "1" -> registerDoubleTap(key,
+                single = { insertPunctuation(",") },
+                double = { replaceLastWith("?") })
+            "0" -> registerDoubleTap(key,
+                single = { onSpaceKey() },
+                double = { replaceLastWith(null); onEnterKey() })
+            "7" -> if (digitMode) commitDirect("7") else registerDoubleTap(key,
+                single = { typeLetter('7', 'q') },
+                double = { upgradeLiteralLast('r') })
+            "9" -> if (digitMode) commitDirect("9") else registerDoubleTap(key,
+                single = { typeLetter('9', 'x') },
+                double = { upgradeLiteralLast('y') })
+            "STAR" -> registerDoubleTap(key,
+                single = { togglePanel(1) },
+                double = { togglePanel(2) })
+            "HASH" -> registerDoubleTap(key,
+                single = { cycleShiftTap() },
+                double = { toggleCapsLock() })
+            "NAV" -> registerDoubleTap(key,
+                single = { toggleSelectionMode() },
+                double = { selectCurrentWord() })
+            "BACKSPACE" -> performBackspaceDelete()
+            else -> {
+                val d = key[0]
+                if (digitMode) { commitDirect(key); return }
+                val map = LETTER_KEYS[d] ?: return
+                typeLetter(d, map[1])
+            }
+        }
+    }
+
+    private fun performDirectional(key: String, dir: Int) {
+        when (key) {
+            "1" -> when (dir) {
+                1 -> insertPunctuation(".")
+                2 -> insertPunctuation("!")
+                3 -> commitDirect("1")
+                else -> Unit
+            }
+            "0" -> when (dir) {
+                1, 2 -> insertPunctuation("+")
+                3 -> commitDirect("0")
+                else -> Unit
+            }
+            "STAR" -> when (dir) {
+                1 -> cycleCandidate(-1)
+                2 -> cycleCandidate(1)
+                3 -> togglePanel(2)
+                else -> Unit
+            }
+            "HASH" -> if (dir == 3) toggleDigitMode()
+            "BACKSPACE" -> if (dir == 1) deleteWord()
+            "NAV" -> Unit // trackpad ditangani di ACTION_MOVE
+            else -> {
+                val d = key[0]
+                if (digitMode) { if (dir == 3) commitDirect(key); return }
+                val map = LETTER_KEYS[d] ?: return
+                when (dir) {
+                    1 -> typeLetter(d, map.first())
+                    2 -> typeLetter(d, map.last())
+                    3 -> commitDirect(key)
+                    4 -> typeLetter(d, map[1].uppercaseChar(), forceUpper = true)
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    private fun registerDoubleTap(key: String, single: () -> Unit, double: () -> Unit) {
         val now = System.currentTimeMillis()
-        if (pendingActive && pendingKey == key && now - lastTapMs <= MULTI_TAP_TIMEOUT_MS) {
-            val cycle = CYCLES.getValue(key)
-            pendingCycle = (pendingCycle + 1) % cycle.length
-            literal.setCharAt(literal.length - 1, cased(cycle[pendingCycle]))
+        if (lastTapKey == key && now - lastTapTime <= doubleTapMs()) {
+            lastTapKey = null
+            lastTapTime = 0L
+            double()
         } else {
-            digits.append(key)
-            pendingKey = key; pendingCycle = 0; pendingActive = true
-            literal.append(cased(CYCLES.getValue(key)[0]))
-            if (capsState == 1) { capsState = 0; updateShiftLabel() }
+            lastTapKey = key
+            lastTapTime = now
+            single()
         }
-        lastTapMs = now
-        schedulePendingTimeout()
-        refreshSuggestions()
     }
 
-    private fun cased(c: Char): Char = if (capsState > 0) c.uppercaseChar() else c
-
-    private fun updateShiftLabel() {
-        shiftLabel.text = if (capsState == 2) "⇪" else "⇧"
-        shiftLabel.setTextColor(if (capsState > 0) 0xFFB5765F.toInt() else 0xFF2B2F36.toInt())
+    private fun casedChar(c: Char, forceUpper: Boolean = false): Char {
+        return if (forceUpper || capsState > 0) c.uppercaseChar() else c
     }
 
-    private fun schedulePendingTimeout() {
-        handler.removeCallbacks(pendingTimeout)
-        handler.postDelayed(pendingTimeout, MULTI_TAP_TIMEOUT_MS)
+    private fun typeLetter(d: Char, c: Char, forceUpper: Boolean = false) {
+        val out = casedChar(c, forceUpper)
+        digits.append(d)
+        literal.append(out)
+        lastTypedDefault = c
+        if (capsState == 1) capsState = 0
+        updateModeLabel()
+        refreshSuggestions(resetIndex = true)
     }
 
-    private fun cancelPending() {
-        pendingActive = false
-        handler.removeCallbacks(pendingTimeout)
+    private fun upgradeLiteralLast(c: Char) {
+        if (literal.isNotEmpty()) {
+            val cur = literal[literal.length - 1]
+            literal.setCharAt(literal.length - 1, if (cur.isUpperCase()) c.uppercaseChar() else c)
+            refreshSuggestions(resetIndex = false)
+        }
+    }
+
+    private fun replaceLastWith(replacement: String?) {
+        try { currentInputConnection?.deleteSurroundingText(1, 0) } catch (_: Exception) {}
+        if (replacement != null) commitDirect(replacement)
+    }
+
+    private fun insertPunctuation(p: String) {
+        flushComposing()
+        commitDirect(p)
+        if (autoCapsEnabled() && (p == "." || p == "!" || p == "?")) {
+            capsState = 1
+        }
+        updateModeLabel()
+    }
+
+    private fun commitDirect(text: String) {
+        try { currentInputConnection?.commitText(text, 1) } catch (_: Exception) {}
+        lastTypedDefault = null
+        refreshSuggestions(resetIndex = true)
+    }
+
+    private fun flushComposing() {
+        if (literal.isNotEmpty()) {
+            try { currentInputConnection?.commitText(literal.toString(), 1) } catch (_: Exception) {}
+        }
+        digits.clear()
+        literal.clear()
+        candidateIndex = 0
+        candidateList = emptyList()
+    }
+
+    private fun clearComposing() {
+        digits.clear()
+        literal.clear()
+        candidateIndex = 0
+        candidateList = emptyList()
+        try { currentInputConnection?.setComposingText("", 1) } catch (_: Exception) {}
+        refreshSuggestions(resetIndex = true)
     }
 
     private fun wordForDisplay(word: String): String =
         if (capsState > 0) word.replaceFirstChar { it.uppercaseChar() } else word
 
-    private fun refreshSuggestions() {
-        val candidates = if (suggestionsEnabled() && digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
-        for (i in 0 until 3) {
-            suggestViews[i].text = candidates.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
+    private fun refreshSuggestions(resetIndex: Boolean) {
+        if (resetIndex) candidateIndex = 0
+        candidateList = if (suggestionsEnabled() && digits.isNotEmpty() && !digitMode) {
+            T9Dictionary.suggestions(digits.toString(), CANDIDATE_COUNT)
+        } else {
+            emptyList()
+        }
+        for (i in 0 until CANDIDATE_COUNT) {
+            suggestViews[i].text = candidateList.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
+            suggestViews[i].setTextColor(if (i == candidateIndex && i < candidateList.size) 0xFFF97316.toInt() else 0xFFEDEDEF.toInt())
         }
         val preview = when {
             literal.isNotEmpty() -> literal.toString()
-            candidates.isNotEmpty() -> candidates.first()
+            candidateList.isNotEmpty() -> wordForDisplay(candidateList[candidateIndex])
             digits.isNotEmpty() -> digits.toString()
             else -> ""
         }
         try { currentInputConnection?.setComposingText(preview, 1) } catch (_: Exception) {}
     }
 
-    private fun capsAfter(text: String) {
-        val t = text.trimEnd()
-        capsState = if (autoCapsEnabled() && (t.endsWith('.') || t.endsWith('!') || t.endsWith('?'))) 1 else 0
-        updateShiftLabel()
+    private fun cycleCandidate(step: Int) {
+        if (candidateList.isEmpty()) {
+            showTempMessage("Tidak ada saran kata")
+            return
+        }
+        candidateIndex = ((candidateIndex + step) % candidateList.size + candidateList.size) % candidateList.size
+        for (i in 0 until CANDIDATE_COUNT) {
+            suggestViews[i].setTextColor(if (i == candidateIndex) 0xFFF97316.toInt() else 0xFFEDEDEF.toInt())
+        }
+        val preview = if (literal.isNotEmpty()) literal.toString() else wordForDisplay(candidateList[candidateIndex])
+        try { currentInputConnection?.setComposingText(preview, 1) } catch (_: Exception) {}
     }
 
-    private fun commitWord(word: String, trailingSpace: Boolean = true) {
-        cancelPending()
+    private fun commitWord(word: String, trailingSpace: Boolean) {
         val out = wordForDisplay(word) + if (trailingSpace) " " else ""
-        currentInputConnection?.commitText(out, 1)
-        digits.clear(); literal.clear()
+        digits.clear()
+        literal.clear()
+        candidateIndex = 0
+        candidateList = emptyList()
+        lastTypedDefault = null
+        try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
         if (capsState == 1) capsState = 0
-        updateShiftLabel()
-        refreshSuggestions()
+        updateModeLabel()
+        refreshSuggestions(resetIndex = true)
     }
 
-    private fun onSpace() {
-        cancelPending()
-        val candidates = if (suggestionsEnabled() && digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
-        when {
-            candidates.isNotEmpty() -> commitWord(candidates.first(), trailingSpace = true)
-            literal.isNotEmpty() -> {
-                val text = literal.toString()
-                currentInputConnection?.commitText("$text ", 1)
-                digits.clear(); literal.clear()
-                capsAfter("$text ")
-                refreshSuggestions()
+    private fun onSpaceKey() {
+        if (digitMode) { commitDirect(" ") ; return }
+        if (digits.isNotEmpty()) {
+            val word = candidateList.getOrNull(candidateIndex)
+            if (!word.isNullOrEmpty()) {
+                commitWord(word, trailingSpace = true)
+                return
             }
-            else -> currentInputConnection?.commitText(" ", 1)
         }
+        flushComposing()
+        commitDirect(" ")
     }
 
-    private fun onDot() {
-        cancelPending()
-        val candidates = if (suggestionsEnabled() && digits.isNotEmpty()) T9Dictionary.suggestions(digits.toString(), 3) else emptyList()
-        if (candidates.isNotEmpty()) {
-            val word = wordForDisplay(candidates.first())
-            currentInputConnection?.commitText("$word. ", 1)
-            digits.clear(); literal.clear()
-            capsState = 1; updateShiftLabel()
-            refreshSuggestions()
-        } else {
-            literal.append('.')
-            refreshSuggestions()
-        }
-    }
-
-    private fun onBackspace() {
-        cancelDictation()
-        if (digits.isNotEmpty() || literal.isNotEmpty()) {
-            if (digits.isNotEmpty()) digits.deleteCharAt(digits.length - 1)
-            if (literal.isNotEmpty()) literal.deleteCharAt(literal.length - 1)
-            pendingActive = false
-            refreshSuggestions()
-        } else {
-            currentInputConnection?.deleteSurroundingText(1, 0)
-        }
-    }
-
-    private fun onEnter() {
-        cancelPending()
+    private fun onEnterKey() {
+        flushComposing()
         val action = currentInputEditorInfo?.imeOptions ?: 0
         val editorAction = action and EditorInfo.IME_MASK_ACTION
         if (editorAction != EditorInfo.IME_ACTION_NONE && editorAction != EditorInfo.IME_ACTION_UNSPECIFIED) {
-            if (currentInputConnection?.performEditorAction(editorAction) != true) {
-                currentInputConnection?.commitText("\n", 1)
+            val ok = try {
+                currentInputConnection?.performEditorAction(editorAction) ?: false
+            } catch (_: Exception) { false }
+            if (!ok) {
+                try { currentInputConnection?.commitText("\n", 1) } catch (_: Exception) {}
             }
         } else {
-            currentInputConnection?.commitText("\n", 1)
+            try { currentInputConnection?.commitText("\n", 1) } catch (_: Exception) {}
         }
+        refreshSuggestions(resetIndex = true)
     }
 
-    private fun decodeSwipe(seq: String) {
-        // finalisasi literal yang sedang diketik dulu
+    private fun performBackspaceDelete() {
         if (literal.isNotEmpty()) {
-            val text = literal.toString()
-            currentInputConnection?.commitText("$text ", 1)
-            literal.clear(); digits.clear()
+            literal.deleteCharAt(literal.length - 1)
+            if (digits.isNotEmpty()) digits.deleteCharAt(digits.length - 1)
+            lastTypedDefault = null
+            refreshSuggestions(resetIndex = false)
+            return
         }
-        digits.clear(); literal.clear()
-        digits.append(seq)
-        val candidates = if (suggestionsEnabled()) T9Dictionary.suggestions(seq, 3) else emptyList()
-        for (i in 0 until 3) {
-            suggestViews[i].text = candidates.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
+        if (digits.isNotEmpty()) {
+            digits.deleteCharAt(digits.length - 1)
+            refreshSuggestions(resetIndex = false)
+            return
         }
-        val preview = candidates.firstOrNull() ?: seq
-        try { currentInputConnection?.setComposingText(preview, 1) } catch (_: Exception) {}
-        if (candidates.isEmpty()) statusView.text = "Tidak ada kata cocok" else statusView.text = ""
+        try { currentInputConnection?.deleteSurroundingText(1, 0) } catch (_: Exception) {}
     }
 
-    // ---------- voice typing ----------
-
-    private fun toggleDictation() {
-        if (listening) { cancelDictation(); return }
+    private fun deleteWord() {
+        if (literal.isNotEmpty() || digits.isNotEmpty()) {
+            clearComposing()
+            showTempMessage("Kata dihapus")
+            return
+        }
         try {
-            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                statusView.text = "Voice typing tidak tersedia di perangkat ini"
+            val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString() ?: return
+            val trimmed = before.trimEnd()
+            val lastBreak = trimmed.lastIndexOfAny(WORD_BREAKS)
+            val start = if (lastBreak < 0) 0 else lastBreak + 1
+            val count = (trimmed.length - start).coerceAtLeast(1) + (before.length - trimmed.length)
+            currentInputConnection?.deleteSurroundingText(count, 0)
+        } catch (_: Exception) {
+        }
+    }
+
+    // ================= shift / mode angka =================
+
+    private fun cycleShiftTap() {
+        capsState = when (capsState) {
+            2 -> 0
+            1 -> 0
+            else -> 1
+        }
+        updateModeLabel()
+        refreshSuggestions(resetIndex = false)
+    }
+
+    private fun toggleCapsLock() {
+        capsState = if (capsState == 2) 0 else 2
+        updateModeLabel()
+        refreshSuggestions(resetIndex = false)
+    }
+
+    private fun toggleDigitMode() {
+        digitMode = !digitMode
+        if (digitMode) {
+            digits.clear()
+            literal.clear()
+        }
+        updateModeLabel()
+        showTempMessage(if (digitMode) "Mode angka 123" else "Mode huruf")
+        refreshSuggestions(resetIndex = true)
+    }
+
+    private fun updateModeLabel() {
+        modeView.text = when {
+            digitMode -> "123"
+            capsState == 2 -> "ABC"
+            capsState == 1 -> "Abc"
+            else -> "abc"
+        }
+    }
+
+    // ================= panel simbol / emoji / menu =================
+
+    private fun togglePanel(mode: Int) {
+        if (panel.visibility == View.VISIBLE && panelMode == mode) {
+            hidePanel()
+        } else {
+            showPanel(mode)
+        }
+    }
+
+    private fun showPanel(mode: Int) {
+        panelMode = mode
+        panelGrid.removeAllViews()
+        hideQuickBar()
+        when (mode) {
+            1 -> buildSymbolGrid()
+            2 -> buildEmojiGrid()
+            else -> buildMenuGrid()
+        }
+        panel.visibility = View.VISIBLE
+    }
+
+    private fun hidePanel() {
+        if (!::panel.isInitialized) return
+        panel.visibility = View.GONE
+        panelMode = 0
+    }
+
+    private fun gridCellParams(span: Int, weight: Float): GridLayout.LayoutParams {
+        val colSpec = GridLayout.spec(GridLayout.UNDEFINED, span, weight)
+        val rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1f)
+        return GridLayout.LayoutParams(colSpec, rowSpec)
+    }
+
+    private fun buildSymbolGrid() {
+        panelTitle.text = "Simbol"
+        panelGrid.columnCount = 8
+        panelGrid.rowCount = (SYMBOLS.size + 7) / 8
+        SYMBOLS.forEach { sym ->
+            val tv = TextView(this)
+            tv.text = sym
+            tv.gravity = Gravity.CENTER
+            tv.setTextColor(0xFFEDEDEF.toInt())
+            tv.textSize = 17f
+            tv.setPadding(0, dp(8), 0, dp(8))
+            tv.isClickable = true
+            tv.setOnClickListener {
+                tick(it)
+                flushComposing()
+                commitDirect(sym)
+            }
+            tv.layoutParams = gridCellParams(1, 1f)
+            panelGrid.addView(tv)
+        }
+    }
+
+    private fun buildEmojiGrid() {
+        panelTitle.text = "Emoji"
+        panelGrid.columnCount = 8
+        panelGrid.rowCount = (EMOJIS.size + 7) / 8
+        EMOJIS.forEach { emoji ->
+            val tv = TextView(this)
+            tv.text = emoji
+            tv.gravity = Gravity.CENTER
+            tv.textSize = 22f
+            tv.setPadding(0, dp(6), 0, dp(6))
+            tv.isClickable = true
+            tv.setOnClickListener {
+                tick(it)
+                flushComposing()
+                commitDirect(emoji)
+            }
+            tv.layoutParams = gridCellParams(1, 1f)
+            panelGrid.addView(tv)
+        }
+    }
+
+    private fun buildMenuGrid() {
+        panelTitle.text = "Menu cepat"
+        panelGrid.columnCount = 1
+        panelGrid.rowCount = 3
+        val widthPx = if (contentRoot.width > 0) contentRoot.width - dp(24) else resources.displayMetrics.widthPixels - dp(24)
+        val items = listOf(
+            Triple("⚙  Setelan keyboard", {
+                hidePanel()
+                openKeyboardSettings()
+            }, ""),
+            Triple("🤏  Satu tangan: " + oneHandLabel(), {
+                cycleOneHand()
+                applyLayoutOptions(contentRoot)
+                showPanel(3)
+            }, ""),
+            Triple("🌐  Bahasa dikte: " + dictationLangLabel(), {
+                toggleDictationLang()
+                showPanel(3)
+            }, ""),
+        )
+        items.forEach { (label, action, _) ->
+            val tv = TextView(this)
+            tv.text = label
+            tv.gravity = Gravity.CENTER_VERTICAL
+            tv.setTextColor(0xFFEDEDEF.toInt())
+            tv.textSize = 15f
+            tv.setPadding(dp(14), dp(14), dp(14), dp(14))
+            tv.isClickable = true
+            tv.setOnClickListener {
+                tick(it)
+                action()
+            }
+            tv.layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED, 1, 1f),
+                GridLayout.spec(GridLayout.UNDEFINED, 1, 1f),
+            ).apply { width = widthPx }
+            panelGrid.addView(tv)
+        }
+    }
+
+    private fun oneHandLabel(): String = when (oneHandMode()) {
+        1 -> "kiri"
+        2 -> "kanan"
+        else -> "nonaktif"
+    }
+
+    private fun dictationLangLabel(): String =
+        if (dictationLang() == "id-ID") "Indonesia" else "English (US)"
+
+    private fun cycleOneHand() {
+        val next = (oneHandMode() + 1) % 3
+        prefs().edit().putInt(KEY_ONE_HAND, next).apply()
+        showTempMessage(
+            when (next) {
+                1 -> "Satu tangan: kiri"
+                2 -> "Satu tangan: kanan"
+                else -> "Satu tangan nonaktif"
+            }
+        )
+    }
+
+    private fun toggleDictationLang() {
+        val next = if (dictationLang() == "id-ID") "en-US" else "id-ID"
+        prefs().edit().putString(KEY_DICTATION_LANG, next).apply()
+        showTempMessage("Bahasa dikte: " + dictationLangLabel())
+    }
+
+    // ================= laci aksi cepat =================
+
+    private fun toggleQuickBar() {
+        if (!::quickBar.isInitialized) return
+        quickBar.visibility = if (quickBar.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+    }
+
+    private fun hideQuickBar() {
+        if (!::quickBar.isInitialized) return
+        quickBar.visibility = View.GONE
+    }
+
+    private fun pasteFromClipboard() {
+        try {
+            val cm = applicationContext.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+            val text = cm?.primaryClip
+                ?.takeIf { it.itemCount > 0 }
+                ?.getItemAt(0)
+                ?.coerceToText(applicationContext)
+                ?.toString()
+                ?.trim()
+            if (text.isNullOrEmpty()) {
+                showTempMessage("Clipboard kosong")
                 return
             }
+            flushComposing()
+            currentInputConnection?.commitText(text, 1)
+            showTempMessage("Clipboard disisipkan")
+        } catch (_: Exception) {
+            showTempMessage("Clipboard tidak tersedia")
+        }
+    }
+
+    private fun switchKeyboard() {
+        try {
+            val imm = applicationContext.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+            imm?.showInputMethodPicker()
+        } catch (_: Exception) {
+            try {
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: Exception) {
+                showTempMessage("Tidak bisa membuka pemilih keyboard")
+            }
+        }
+    }
+
+    private fun openKeyboardSettings() {
+        try {
+            startActivity(
+                Intent(this, T9KeyboardActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) {
+            showTempMessage("Tidak bisa membuka Setelan")
+        }
+    }
+
+    // ================= layout opsional (tangan kiri / satu tangan) =================
+
+    private fun applyLayoutOptions(root: View, isNewView: Boolean = false) {
+        val body = root.findViewById<LinearLayout>(R.id.kbdBody)
+        val oneHand = oneHandMode()
+        if (oneHand != 0) {
+            val screenW = resources.displayMetrics.widthPixels
+            val lp = FrameLayout.LayoutParams((screenW * 0.80f).toInt(), FrameLayout.LayoutParams.MATCH_PARENT)
+            lp.gravity = if (oneHand == 1) Gravity.START else Gravity.END
+            body.layoutParams = lp
+        } else {
+            body.layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            )
+        }
+        if (isNewView && prefs().getBoolean(KEY_FLIP, false)) {
+            flipHorizontalRows(root)
+        }
+    }
+
+    /** Balik tata letak horizontal (layar, voice, NAV) ke sisi kanan untuk tangan kiri. */
+    private fun flipHorizontalRows(view: View) {
+        if (view is LinearLayout && view.orientation == LinearLayout.HORIZONTAL) {
+            val count = view.childCount
+            if (count > 1) {
+                val children = (0 until count).map { view.getChildAt(it) }
+                view.removeAllViews()
+                for (i in children.indices.reversed()) {
+                    view.addView(children[i])
+                }
+            }
+            return
+        }
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                flipHorizontalRows(view.getChildAt(i))
+            }
+        }
+    }
+
+    // ================= NAV: pilih kata & mode pilih =================
+
+    private fun toggleSelectionMode() {
+        selectionMode = !selectionMode
+        showTempMessage(if (selectionMode) "Mode pilih — seret NAV untuk memilih" else "Mode pilih nonaktif")
+    }
+
+    private fun selectCurrentWord() {
+        val ic = currentInputConnection ?: return
+        try {
+            val before = ic.getTextBeforeCursor(100_000, 0)?.toString() ?: ""
+            val after = ic.getTextAfterCursor(100_000, 0)?.toString() ?: ""
+            val sel = ic.getSelectedText(0)
+            if (!sel.isNullOrEmpty()) {
+                val end = before.length + sel.length
+                ic.setSelection(end, end)
+                selectionMode = false
+                showTempMessage("Pilihan dibatalkan")
+                return
+            }
+            if (before.isEmpty() && after.isEmpty()) return
+            val lastBreak = before.lastIndexOfAny(WORD_BREAKS)
+            val wordStart = if (lastBreak < 0) 0 else lastBreak + 1
+            val breakAfter = after.indexOfAny(WORD_BREAKS)
+            val wordEndRel = if (breakAfter < 0) after.length else breakAfter
+            val start = wordStart
+            val end = before.length + wordEndRel
+            if (start < end) {
+                ic.setSelection(start, end)
+                selectionMode = true
+                showTempMessage("Kata dipilih — seret NAV untuk memperluas")
+            }
+        } catch (_: Exception) {
+            showTempMessage("Tidak bisa memilih kata")
+        }
+    }
+
+    // ================= haptik & suara klik =================
+
+    private fun tick(view: View, strong: Boolean = false) {
+        if (!hapticEnabled()) return
+        try {
+            view.performHapticFeedback(if (strong) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.KEYBOARD_TAP)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun playTone(swipe: Boolean) {
+        if (!keyClickEnabled()) return
+        try {
+            val tg = toneGen ?: ToneGenerator(AudioManager.STREAM_MUSIC, 55).also { toneGen = it }
+            tg.startTone(if (swipe) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_BEEP, 22)
+        } catch (_: Exception) {
+        }
+    }
+
+    // ================= status kecil di layar hitam =================
+
+    private fun showTempMessage(message: String) {
+        if (listening) return
+        micStatusView.text = message
+        micStatusView.setTextColor(0xFFF97316.toInt())
+        micStatusView.visibility = View.VISIBLE
+        handler.removeCallbacks(tempMessageRunnable)
+        handler.postDelayed(tempMessageRunnable, 3800)
+    }
+
+    private fun hideMicStatus() {
+        micStatusView.visibility = View.GONE
+        micStatusView.text = ""
+    }
+
+    private fun setMicListening(listeningNow: Boolean) {
+        listening = listeningNow
+        micStatusView.text = if (listeningNow) "Mendengarkan… (ketuk oranye utk stop)" else ""
+        if (listeningNow) {
+            micStatusView.setTextColor(0xFFF97316.toInt())
+            micStatusView.visibility = View.VISIBLE
+        } else {
+            hideMicStatus()
+        }
+    }
+
+    // ================= voice typing =================
+
+    private fun handleVoiceTouch(v: View, ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                voiceDownTime = System.currentTimeMillis()
+                voiceWasListening = listening
+                if (!listening) startDictation()
+                tick(v)
+                true
+            }
+            MotionEvent.ACTION_UP -> {
+                val held = System.currentTimeMillis() - voiceDownTime
+                if (held >= VOICE_HOLD_MS) {
+                    if (listening) stopDictationAndCommit()
+                } else {
+                    if (voiceWasListening) stopDictationAndCommit()
+                    // jika baru mulai, biarkan mendengarkan sampai ketuk lagi / timeout
+                }
+                true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                if (listening) stopDictationAndCommit()
+                true
+            }
+            else -> true
+        }
+    }
+
+    private fun startDictation() {
+        try {
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                showTempMessage("Voice typing tidak tersedia di perangkat ini")
+                return
+            }
+            flushComposing()
             dictation?.destroy()
             val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
             dictation = recognizer
             recognizer.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
-                    statusView.text = "Mendengarkan… (ketuk 🎤 lagi utk batal)"
+                    setMicListening(true)
                 }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
-                override fun onEndOfSpeech() { statusView.text = "Memproses…" }
+                override fun onEndOfSpeech() {
+                    micStatusView.text = "Memproses…"
+                }
                 override fun onError(error: Int) {
-                    statusView.text = when (error) {
+                    val msg = when (error) {
                         SpeechRecognizer.ERROR_NO_MATCH -> "Tidak ada kata terdeteksi"
                         SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Waktu habis — coba lagi"
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Izin mikrofon belum diberikan"
@@ -421,50 +1143,61 @@ class T9InputMethodService : InputMethodService() {
                         else -> "Voice gagal (kode $error)"
                     }
                     finishDictation()
+                    showTempMessage(msg)
                 }
                 override fun onResults(results: Bundle?) {
-                    val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
+                    val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull()?.trim().orEmpty()
                     if (text.isNotEmpty()) {
                         val out = if (capsState > 0) text.replaceFirstChar { it.uppercaseChar() } else text
-                        currentInputConnection?.commitText(out, 1)
-                        if (capsState == 1) { capsState = 0; updateShiftLabel() }
+                        try { currentInputConnection?.commitText("$out ", 1) } catch (_: Exception) {}
+                        if (capsState == 1) capsState = 0
+                        updateModeLabel()
                     }
-                    statusView.text = ""
                     finishDictation()
                 }
                 override fun onPartialResults(partialResults: Bundle?) {
-                    partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
-                        try { currentInputConnection?.setComposingText(it, 1) } catch (_: Exception) {}
-                    }
+                    partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull()?.let {
+                            micStatusView.text = it
+                        }
                 }
                 override fun onEvent(eventType: Int, params: Bundle?) {}
             })
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, dictationLang())
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             }
             recognizer.startListening(intent)
-            listening = true
-            micKey.setBackgroundColor(0xFF8F5B49.toInt())
-        } catch (e: Exception) {
-            statusView.text = "Voice typing tidak tersedia"
+            setMicListening(true)
+            handler.removeCallbacks(voiceTimeoutRunnable)
+            handler.postDelayed(voiceTimeoutRunnable, VOICE_TIMEOUT_MS)
+        } catch (_: Exception) {
             finishDictation()
+            showTempMessage("Voice typing tidak tersedia")
         }
     }
 
+    private fun stopDictationAndCommit() {
+        handler.removeCallbacks(voiceTimeoutRunnable)
+        try { dictation?.stopListening() } catch (_: Exception) { finishDictation() }
+        micStatusView.text = "Memproses…"
+    }
+
     private fun cancelDictation() {
+        handler.removeCallbacks(voiceTimeoutRunnable)
         if (!listening && dictation == null) return
         try { dictation?.cancel() } catch (_: Exception) {}
-        statusView.text = ""
         finishDictation()
     }
 
     private fun finishDictation() {
         listening = false
+        handler.removeCallbacks(voiceTimeoutRunnable)
         try { dictation?.destroy() } catch (_: Exception) {}
         dictation = null
-        try { micKey.setBackgroundResource(R.drawable.t9_key_accent_bg) } catch (_: Exception) {}
+        hideMicStatus()
     }
 }
