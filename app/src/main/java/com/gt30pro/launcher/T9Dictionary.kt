@@ -48,8 +48,9 @@ object T9Dictionary {
                 sigToWords.clear()
                 wordsInOrder.clear()
                 for ((sig, words) in acc) sigToWords[sig] = words.toList()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 // Fail-soft: saran kosong, keyboard tetap jalan (multi-tap/voice).
+                android.util.Log.w("T9Dictionary", "kamus T9 gagal dimuat — saran akan kosong", e)
                 sigToWords.clear()
                 wordsInOrder.clear()
             }

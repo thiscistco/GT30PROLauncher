@@ -822,3 +822,20 @@ kata belum muncul di layar keyboard?; (3) tahan NAV = buka pengaturan keyboard.
    ditampilkan sebagai teks komposing). Butuh jawaban user untuk memilih perbaikan.
 3. Tahan NAV (tanpa gesek, gestureDir==0) = buka Setelan GTKeyboard (`openKeyboardSettings()`);
    saat NAV digesek, NAV tetap mode kursor. Pratinjau: ketuk tab manajemen + toast.
+
+## GTKeyboard v1.139 (getar pada ketukan tuts; log bila kamus gagal muat)
+
+Permintaan: "Kenapa haptic feedback belum ada? saran atau prediksi belum ada."
+
+- Haptic: APK hanya memicu `tick()` saat gesek/tahan/ketuk saran — getar TIDAK pernah
+  terjadi pada ketukan tuts biasa. Sekarang ACTION_UP pada jalur tap memanggil `tick(v)`.
+  Pratinjau: `haptic(false)` juga dipanggil pada jalur performTap (sebelumnya hanya
+  gesek/tahan). Catatan: di pratinjau, getar butuh `navigator.vibrate` — tersedia di
+  browser mobile; di desktop/artifact tidak berbunyi/bergetar (diabaikan diam-diam).
+- Kamus gagal muat: `T9Dictionary.ensureLoaded` kini menulis logcat WARNING
+  ("T9Dictionary: kamus T9 gagal dimuat") bila `assets/t9_id.txt` tidak bisa dibuka —
+  rute paling mungkin penyebab strip saran selalu kosong di perangkat tertentu.
+- Analisis jalur saran APK tidak menemukan bug (kode prefix-match v1.136 benar,
+  asset ter-commit dan terpaket, toggle Saran kata default ON, store t9_prefs sama
+  dengan Setelan). Pertanyaan terbuka untuk user: muncul strip 3 kandidat di layar?
+  device ≤ v1.135? apakah mode voice/digitMode aktif? Lihat balasan.

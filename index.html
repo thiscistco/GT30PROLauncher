@@ -1787,7 +1787,7 @@
         clickSound(false);
         if (dir !== 0 && key !== 'nav') performDirectional(key, dir);
         else if (key === 'nav' && moved) { if (selectionMode && dir) navSelectionGesture(dir); /* selain itu: trackpad */ }
-        else performTap(key);
+        else { haptic(false); performTap(key); }
         hidePopup(); gesture = null;
       });
       btn.addEventListener('pointercancel', function () {

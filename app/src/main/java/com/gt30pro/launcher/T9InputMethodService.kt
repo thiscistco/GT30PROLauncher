@@ -482,6 +482,7 @@ class T9InputMethodService : InputMethodService() {
                         }
                         // trackpad, bukan tap — gesture sudah ditangani di MOVE
                     } else {
+                        tick(v)
                         performTap(key)
                     }
                     gestureDir = 0
