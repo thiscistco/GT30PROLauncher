@@ -290,6 +290,21 @@
   .kbd-bar button[aria-pressed="true"] { background: #f97316; border-color: #c2410c; color: #ffffff; }
   .kbd-bar button svg { width: 20px; height: 20px; }
 
+  /* Pratinjau keyboard saja (tombol di bawah tombol grid) — ala IME di atas aplikasi redup */
+  .kbd-overlay { position: absolute; inset: 0; z-index: 5; visibility: hidden; pointer-events: none; }
+  .kbd-overlay.open { visibility: visible; pointer-events: auto; }
+  .kbd-overlay-backdrop { position: absolute; inset: 0; background: rgba(10, 10, 13, 0.58); border: 0; padding: 0; cursor: pointer; }
+  .kbd-overlay-field {
+    position: absolute; left: 9%; right: 9%; top: calc(13 * var(--mm));
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: calc(1.4 * var(--mm)); padding: calc(1.1 * var(--mm)) calc(1.6 * var(--mm));
+    min-height: calc(4.6 * var(--mm));
+  }
+  .kbd-overlay-field-text { display: block; font: 400 calc(1.9 * var(--mm))/1.45 'Nunito Sans', system-ui, sans-serif; color: #f2f2f4; white-space: pre-wrap; word-break: break-word; }
+  .kbd-overlay-field-text.is-empty { color: rgba(255, 255, 255, 0.42); }
+  .kbd-overlay-slot { position: absolute; left: 0; right: 0; bottom: calc(1.2 * var(--mm)); }
+  .kbd-overlay-slot .gta-kbd { margin-top: 0; }
+
   /* Grid 5 mm bisa disembunyikan lewat panel samping (khusus preview). */
   html.grid-hidden .screen { background: #ebecf0; }
   html.grid-hidden .super-app,
@@ -1018,6 +1033,11 @@
             <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = kapital · # = Shift, 2x caps lock, gesek atas = 123 · NAV: seret = kursor, 2x = pilih kata · gesek bawah di layar = laci. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
+        <div class="kbd-overlay" id="kbdOverlay" aria-hidden="true" role="dialog" aria-label="Pratinjau keyboard GT-30PRO">
+          <button class="kbd-overlay-backdrop" id="kbdOverlayBackdrop" type="button" aria-label="Tutup pratinjau keyboard"></button>
+          <div class="kbd-overlay-field" id="kbdOverlayField"><span class="kbd-overlay-field-text is-empty" id="kbdOverlayFieldText">Ketik di sini…</span></div>
+          <div class="kbd-overlay-slot" id="kbdOverlaySlot"></div>
+        </div>
       </div>
     </div>
 
@@ -1082,11 +1102,35 @@
   gtkTabTry.addEventListener('click', function () { gtkSwitchTab('try'); });
   document.getElementById('gtkBack').addEventListener('click', function () { setGtk(false); syncKbdPreviewToggle(); });
   var kbdPreviewBtn = document.getElementById('kbdPreviewToggle');
-  function syncKbdPreviewToggle() { if (kbdPreviewBtn) kbdPreviewBtn.setAttribute('aria-pressed', String(gtkOpen)); }
-  if (kbdPreviewBtn) kbdPreviewBtn.addEventListener('click', function () {
-    if (gtkOpen) { setGtk(false); syncKbdPreviewToggle(); return; }
-    setGtk(true); gtkSwitchTab('try'); syncKbdPreviewToggle();
-  });
+  var kbdOverlay = document.getElementById('kbdOverlay');
+  var kbdOverlaySlot = document.getElementById('kbdOverlaySlot');
+  var kbdOverlayField = document.getElementById('gtkKbField');
+  var kbdOverlayFieldText = document.getElementById('kbdOverlayFieldText');
+  var kbdLive = document.getElementById('gtaKbd');
+  var kbdLiveHome = kbdLive ? kbdLive.parentNode : null;
+  var kbdOverlayOpen = false;
+  var kbdOverlayTimer = null;
+  function syncKbdOverlayField() {
+    if (!kbdOverlayFieldText || !kbdOverlayField) return;
+    var v = kbdOverlayField.value;
+    kbdOverlayFieldText.textContent = v || 'Ketik di sini…';
+    kbdOverlayFieldText.classList.toggle('is-empty', !v);
+  }
+  function syncKbdPreviewToggle() { if (kbdPreviewBtn) kbdPreviewBtn.setAttribute('aria-pressed', String(kbdOverlayOpen)); }
+  function setKbdOverlay(open) {
+    if (!kbdOverlay || !kbdLive || !kbdLiveHome) return;
+    kbdOverlayOpen = open;
+    if (open) { kbdOverlaySlot.appendChild(kbdLive); }
+    else { kbdLiveHome.appendChild(kbdLive); }
+    kbdOverlay.classList.toggle('open', open);
+    kbdOverlay.setAttribute('aria-hidden', String(!open));
+    if (open) { syncKbdOverlayField(); if (kbdOverlayTimer) clearInterval(kbdOverlayTimer); kbdOverlayTimer = setInterval(syncKbdOverlayField, 140); }
+    else if (kbdOverlayTimer) { clearInterval(kbdOverlayTimer); kbdOverlayTimer = null; }
+    syncKbdPreviewToggle();
+  }
+  if (kbdPreviewBtn) kbdPreviewBtn.addEventListener('click', function () { setKbdOverlay(!kbdOverlayOpen); });
+  var kbdOverlayBackdrop = document.getElementById('kbdOverlayBackdrop');
+  if (kbdOverlayBackdrop) kbdOverlayBackdrop.addEventListener('click', function () { setKbdOverlay(false); });
   /* GTKeyboard interaktif di preview — GT-30PRO (mirror APK v1.116) */
   (function () {
     var field = document.getElementById('gtkKbField');
@@ -1857,6 +1901,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (kbdOverlayOpen) { setKbdOverlay(false); return; }
     if (jamOpen) setJam(false);
     else if (gtkOpen) { setGtk(false); syncKbdPreviewToggle(); }
     else setSA(false);

@@ -455,3 +455,17 @@ sesuai; tombol baru di bawah tombol grid pada preview untuk melihat tampilan key
   `.grid-bar`); menekan tombol membuka layar GTKeyboard langsung ke tab "Coba keyboard"
   (toggle buka/tutup; status `aria-pressed` disinkronkan saat tutup via back/Escape/
   swipe-down/icon). Pressed = oranye voice #F97316.
+
+## GTKeyboard v1.123 (tombol pratinjau = keyboard saja)
+
+Permintaan: tombol keyboard di preview hanya menampilkan desain keyboard.
+
+- Tombol `kbdPreviewToggle` tidak lagi membuka layar GTKeyboard (tab Kelola/Coba
+  keyboard). Sekarang membuka overlay `kbdOverlay` di dalam layar ponsel preview:
+  latar redup (ala IME di atas aplikasi), strip teks tipis hasil ketikan (mirror
+  `#gtkKbField`, tersinkron tiap 140 ms), dan keyboard `#gtaKbd` hidup dipindahkan
+  apa adanya ke bawah (listener tidak hilang); saat ditutup, keyboard dikembalikan
+  ke tab "Coba keyboard" seperti semula.
+- Tutup: klik latar redup / tombol kembali / Escape / tombol toggle itu lagi
+  (aria-pressed oranye #F97316 saat aktif).
+- Tidak ada perubahan Android pada build ini selain versionCode/versionName.
