@@ -668,10 +668,11 @@
   /* === GTKeyboard v1.119 — cermin APK: GT-30PRO sesuai foto referensi === */
   .gta-kbd { position: relative; margin-top: calc(1.6 * var(--mm)); padding: 0 calc(1.4 * var(--mm)) calc(1 * var(--mm)); background: transparent; font-family: 'Nunito Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .gta-body { border-radius: calc(3.4 * var(--mm)); padding: calc(1.5 * var(--mm)) calc(1.3 * var(--mm)) calc(1.1 * var(--mm));
-    background: linear-gradient(160deg, #eae9ea 0%, #c9c8c9 45%, #9d9c9d 100%); border: 1px solid #5f5d5b;
+    background: linear-gradient(160deg, #d1d1d0 0%, #c3c2c1 45%, #b0b0ae 100%); border: 1px solid #5f5d5b;
     box-shadow: inset 0 calc(.25 * var(--mm)) 0 rgba(255,255,255,.75), inset 0 calc(-.25 * var(--mm)) 0 rgba(0,0,0,.28), 0 calc(.9 * var(--mm)) calc(1.8 * var(--mm)) rgba(0,0,0,.35);
     position: relative; }
   .gta-tray { background: linear-gradient(180deg, #0f0f0f 0%, #040404 100%); border-radius: calc(1.9 * var(--mm));
+    margin-bottom: calc(5 * var(--mm));
     padding: calc(.5 * var(--mm)); display: flex; flex-direction: column; gap: calc(.38 * var(--mm));
     box-shadow: inset 0 calc(.35 * var(--mm)) calc(.7 * var(--mm)) rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.06); }
   .gta-row { flex: none; display: flex; gap: calc(.22 * var(--mm)); }
@@ -682,7 +683,7 @@
   .gta-key { flex: 1; min-width: 0; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer; background: linear-gradient(180deg,#deddde,#d4d3d4); border-radius: calc(.8 * var(--mm)); box-shadow: inset 0 calc(.28 * var(--mm)) calc(.45 * var(--mm)) rgba(255,255,255,.9), inset 0 calc(-.3 * var(--mm)) calc(.5 * var(--mm)) rgba(0,0,0,.18), 0 calc(.25 * var(--mm)) 0 #6e6b66; border: 1px solid #a9a8a9; padding: calc(.7 * var(--mm)); touch-action: none; user-select: none; -webkit-user-select: none; }
   .gta-cap { width: calc(4.25 * var(--mm)); height: calc(4.25 * var(--mm)); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: radial-gradient(circle at 41% 33%, #fefefe 0%, #ecebeb 55%, #cac9c9 100%);
-    box-shadow: 0 calc(.32 * var(--mm)) 0 #b5b4b4, 0 calc(.5 * var(--mm)) calc(.62 * var(--mm)) rgba(0,0,0,.4), inset 0 -1px 0 rgba(255,255,255,.95); line-height: 1; border: 1px solid #b5b4b4; }
+    box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.42), 0 calc(.3 * var(--mm)) calc(.3 * var(--mm)) rgba(0,0,0,.28), inset 0 -1px 0 rgba(255,255,255,.95); line-height: 1; border: 1px solid #b5b4b4; }
   .gta-key:active .gta-cap { transform: translateY(calc(.25 * var(--mm))); box-shadow: 0 calc(.1 * var(--mm)) 0 #b3afa5, 0 calc(.2 * var(--mm)) calc(.3 * var(--mm)) rgba(0,0,0,.38); }
   .gta-cap .k { font: 400 calc(2.2 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; color: #1f1e1c; text-shadow: 0 1px 0 rgba(255,255,255,.72), 0 -.5px 1px rgba(0,0,0,.22); }
   .gta-cap .s { font: 400 calc(.85 * var(--mm))/1.15 'Nunito Sans', system-ui, sans-serif; color: #1f1e1c; letter-spacing: .5px; margin-top: calc(.15 * var(--mm)); text-shadow: 0 .8px 0 rgba(255,255,255,.7); }
@@ -699,11 +700,13 @@
   .gta-voicewave { position: absolute; inset: 0; width: 100%; height: 100%; }
   .gta-voicecap { position: absolute; left: 0; right: 0; bottom: calc(.7 * var(--mm)); text-align: center; font: 500 calc(1.5 * var(--mm))/1.2 'Nunito Sans', system-ui, sans-serif; color: #e3e2de; padding: 0 calc(.8 * var(--mm)); }
   .gta-micstatus { position: absolute; bottom: calc(.5 * var(--mm)); left: 0; right: 0; text-align: center; font: 500 calc(1.5 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; color: #ffa03c; }
-  .gta-bezel { display: flex; align-items: center; gap: calc(1.2 * var(--mm)); padding: calc(.9 * var(--mm)) calc(.6 * var(--mm)) 0; }
-  .gta-field { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 calc(.92 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; letter-spacing: .7px; color: #4e4c48; border: 1.2px solid #5f5d5a; border-radius: 2px; padding: calc(.5 * var(--mm)) calc(.15 * var(--mm)); background: transparent; }
-  .gta-model { font: 300 calc(2.1 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; letter-spacing: 4px; color: #4c4a45; margin-left: calc(.8 * var(--mm)); }
-  .gta-grille { flex: 1; height: calc(.85 * var(--mm)); border-radius: 3px; background: repeating-linear-gradient(90deg, #6e6b66 0 calc(.34 * var(--mm)), transparent calc(.34 * var(--mm)) calc(.9 * var(--mm))); opacity: .9; }
-  .gta-michole { width: calc(.95 * var(--mm)); height: calc(.95 * var(--mm)); border-radius: 50%; background: #1a1815; }
+  .gta-bezel { display: flex; align-items: center; gap: calc(1.2 * var(--mm)); padding: calc(.9 * var(--mm)) calc(.6 * var(--mm)) 0; position: relative; min-height: calc(5.6 * var(--mm)); }
+  .gta-field { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 calc(.92 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; letter-spacing: .7px; color: #5b5a58; border: 1.2px solid #5f5d5a; border-radius: 2px; padding: calc(.5 * var(--mm)) calc(.15 * var(--mm)); background: transparent; }
+  .gta-model { font: 300 calc(2.1 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; letter-spacing: 4px; color: #5c5b59; margin-left: calc(.8 * var(--mm)); }
+  .gta-grille { position: absolute; top: 52%; transform: translateY(-50%); width: calc(19.8 * var(--mm)); height: calc(1.11 * var(--mm)); left: 53%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M1 5.9h6' stroke='%23E9E7E3' stroke-width='1.15' stroke-linecap='round'/%3E%3Cpath d='M1 3.8h6' stroke='%2326241F' stroke-width='2.15' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x; background-size: calc(3 * var(--mm)) 100%; background-position: left center; }
+  .gta-michole { position: absolute; top: 50%; transform: translateY(-50%); left: 88%; width: calc(.95 * var(--mm)); height: calc(.95 * var(--mm)); border-radius: 50%; background: radial-gradient(circle at 38% 34%, #3a3835 0%, #171512 60%, #050505 100%); box-shadow: inset 0 1px 2px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.55); }
   .gta-popup { position: absolute; z-index: 5; min-width: calc(6 * var(--mm)); text-align: center; background: #2a2b32; color: #fff; border-radius: calc(1.2 * var(--mm)); font: 700 calc(2.6 * var(--mm))/1 system-ui, sans-serif; padding: calc(.8 * var(--mm)) calc(1.2 * var(--mm)); box-shadow: 0 calc(.4 * var(--mm)) calc(1.1 * var(--mm)) rgba(0,0,0,.5); pointer-events: none; }
   .gta-panel { position: absolute; z-index: 6; left: calc(1.4 * var(--mm)); right: calc(1.4 * var(--mm)); top: calc(1 * var(--mm)); bottom: calc(4.4 * var(--mm)); background: #f1efec; border: 1px solid #c4c1b9; border-radius: calc(2 * var(--mm)); padding: calc(1.1 * var(--mm)); display: flex; flex-direction: column; }
   .gta-panel-head { display: flex; align-items: center; margin-bottom: calc(.9 * var(--mm)); }
@@ -1096,11 +1099,31 @@
     gtkTabTry.classList.toggle('on', which === 'try');
     gtkPaneManage.hidden = which !== 'manage';
     gtkPaneTry.hidden = which !== 'try';
-    if (which === 'try') { var f = document.getElementById('gtkKbField'); if (f) f.focus(); }
+    if (which === 'try') { var f = document.getElementById('gtkKbField'); if (f) f.focus(); requestAnimationFrame(positionBezelExtras); setTimeout(positionBezelExtras, 80); }
   }
   gtkTabManage.addEventListener('click', function () { gtkSwitchTab('manage'); });
   gtkTabTry.addEventListener('click', function () { gtkSwitchTab('try'); });
   document.getElementById('gtkBack').addEventListener('click', function () { setGtk(false); syncKbdPreviewToggle(); });
+  function positionBezelExtras() {
+    var kbd = document.getElementById('gtaKbd');
+    if (!kbd) return;
+    var tray = kbd.querySelector('.gta-tray');
+    var bezel = kbd.querySelector('.gta-bezel');
+    if (!tray || !bezel) return;
+    var grille = bezel.querySelector('.gta-grille');
+    var hole = bezel.querySelector('.gta-michole');
+    if (!grille || !hole) return;
+    if (tray.getBoundingClientRect().width === 0) return; /* keyboard belum terlihat */
+    var trayRect = tray.getBoundingClientRect();
+    var bezelRect = bezel.getBoundingClientRect();
+    var cs = window.getComputedStyle(tray);
+    var keysW = tray.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var pitch = keysW / 6;
+    var origin = (trayRect.left - bezelRect.left) + parseFloat(cs.paddingLeft);
+    grille.style.left = (origin + 4 * pitch - grille.offsetWidth / 2) + 'px';
+    hole.style.left = (origin + 5.5 * pitch - hole.offsetWidth / 2) + 'px';
+  }
+  window.addEventListener('resize', positionBezelExtras);
   var kbdPreviewBtn = document.getElementById('kbdPreviewToggle');
   var kbdOverlay = document.getElementById('kbdOverlay');
   var kbdOverlaySlot = document.getElementById('kbdOverlaySlot');
@@ -1124,6 +1147,7 @@
     else { kbdLiveHome.appendChild(kbdLive); }
     kbdOverlay.classList.toggle('open', open);
     kbdOverlay.setAttribute('aria-hidden', String(!open));
+    requestAnimationFrame(positionBezelExtras); setTimeout(positionBezelExtras, 80);
     if (open) { syncKbdOverlayField(); if (kbdOverlayTimer) clearInterval(kbdOverlayTimer); kbdOverlayTimer = setInterval(syncKbdOverlayField, 140); }
     else if (kbdOverlayTimer) { clearInterval(kbdOverlayTimer); kbdOverlayTimer = null; }
     syncKbdPreviewToggle();

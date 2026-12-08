@@ -489,3 +489,27 @@ diperkecil agar muat 1 kolom. (Terminologi user: keypad = tombol, tuts = lingkar
   letter-spacing 1.5px → .7px) agar muat 1 kolom.
 - Catatan: bila voice key disembunyikan lewat setelan (voice typing off), baris 2
   hanya berisi 4 keypad yang meregang — keypad tidak lagi persegi (limitasi weight).
+
+## GTKeyboard v1.125 (bayangan tuts ala tombol Settings, warna = gambar, grille cekung)
+
+Permintaan (dilampiri gambar referensi):
+1. Tuts (lingkaran) diberi bayangan seperti tombol Pengaturan launcher agar timbul.
+2. Warna keyboard disamakan dengan gambar referensi.
+3. Garis putus-putus (grille) di bingkai bawah dibuat cekung + diposisikan di bawah
+   tombol 8 & 9; lubang mic diposisikan di bawah tombol #.
+4. Keyboard dinaikkan 5 mm dari bingkai bawah.
+
+- Tuts: elevasi lingkaran 1.6dp → 5dp (sama dengan tombol Pengaturan/Jam/Back di
+  MainActivity: OVAL #F2F3F7 + elevation 5dp). Preview: .gta-cap shadow mengikuti
+  gaya jam-back (bayangan lembut rgba(80,86,100,.42) + kontak gelap + rim bawah putih).
+- Warna = gambar (sampel PIL 1344×756): bodi #EAE9EA→#C9C8C9→#9D9C9D diubah jadi
+  #D1D1D0→#C3C2C1→#B0B0AE; wordmark GT-30PRO & label field di bingkai bawah → #5C5B59/#5B5A58
+  (sampel ±93); key/voice/tray/screen sudah sama dengan gambar (#DEDDDE/#F97316/#141313).
+- Grille cekung: vector digambar ulang — slot gelap #26241F + bibir highlight bawah
+  #E9E7E3 (ala slot terukir); target raster menggantikan #403F3C flat. Pos x diukur runtime
+  dari lebar baki (`positionBezelExtras`): titik tengah grille = 4.0 unit (di bawah tombol
+  8 & 9), lubang mic = 5.5 unit (di bawah tombol #). Preview: grille diganti SVG data-uri
+  yang sama + JS `positionBezelExtras()` (getBoundingClientRect), dipanggil saat tab
+  "Coba keyboard" / overlay pratinjau dibuka dan saat resize.
+- Keyboard naik 5 mm dari bingkai bawah: marginBottom 20dp pada tray (preview:
+  margin-bottom .gta-tray = 5mm).

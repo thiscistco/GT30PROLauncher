@@ -1047,6 +1047,36 @@ class T9InputMethodService : InputMethodService() {
             bodyLp.height = FrameLayout.LayoutParams.WRAP_CONTENT
             body.layoutParams = bodyLp
         }
+        // Posisikan grille (di bawah tombol 8-9) & lubang mic (di bawah tombol #) setelah layout,
+        // diukur dari lebar baki yang sebenarnya supaya akurat di semua lebar layar.
+        root.post { positionBezelExtras(root) }
+    }
+
+    /** Grille di tengah tombol 8–9 (kolom 4–5, titik tengah = 4 unit); mic di tengah tombol # (kolom 6). */
+    private fun positionBezelExtras(root: View) {
+        val tray = root.findViewById<LinearLayout>(R.id.kbdTray) ?: return
+        val bezel = root.findViewById<LinearLayout>(R.id.kbdBezel) ?: return
+        if (tray.width <= 0) return
+        val contentW = tray.width - tray.paddingLeft - tray.paddingRight
+        val pitch = contentW / 6f
+        // origin area keypad relatif thd bezel (bezel paddingStart 4dp, tray padding 2.5dp)
+        val origin = dp(2) - dp(4) // ≈ -0.25mm; cukup presisi untuk bezel
+        val fieldBox = bezel.getChildAt(0) ?: return
+        val wordmark = bezel.getChildAt(1) ?: return
+        val spacerL = root.findViewById<View>(R.id.kbdBezelSpacer) ?: return
+        val grille = root.findViewById<View>(R.id.kbdBezelGrille) ?: return
+        val spacerM = root.findViewById<View>(R.id.kbdBezelGap) ?: return
+        val hole = root.findViewById<View>(R.id.kbdBezelHole) ?: return
+        val wordLp = wordmark.layoutParams as? LinearLayout.LayoutParams ?: return
+        val before = fieldBox.width + wordLp.marginStart + wordmark.width
+        val targetGrilleCenter = origin + 4f * pitch          // tengah-tengah 8 & 9
+        val spacerLpx = (targetGrilleCenter - before - grille.width / 2f).toInt().coerceAtLeast(dp(2))
+        spacerL.layoutParams = spacerL.layoutParams.also { lp -> lp.width = spacerLpx }
+        val grilleEnd = before + spacerLpx + grille.width
+        val targetHoleCenter = origin + 5.5f * pitch         // tengah tombol #
+        val spacerMpx = (targetHoleCenter - grilleEnd - hole.width / 2f).toInt().coerceAtLeast(dp(2))
+        spacerM.layoutParams = spacerM.layoutParams.also { lp -> lp.width = spacerMpx }
+        bezel.requestLayout()
     }
 
     /** Balik tata letak horizontal (layar, voice, NAV) ke sisi kanan untuk tangan kiri. */
