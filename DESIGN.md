@@ -394,3 +394,31 @@ woff2 data-URI (~14KB × 5).
 Jujur: preview & APK belum dirender di perangkat pada giliran ini (APK belum diuji on-device;
 preview tidak di-screenshot karena environment tanpa browser). Perubahan tampilan murni
 drawables/layout — tidak menyentuh logika gestur selain perbaikan commitDirect.
+
+## GTKeyboard v1.120 (match 1:1 dengan foto referensi + voice waveform)
+
+Umpan balik pengguna: warna tombol & jarak antar tuts belum sama; lingkaran dalam tuts
+squircle harus lebih kecil + timbul; font = Nunito Sans (terlihat terukir); tombol voice
+memakai oranye switch (#F97316); label "(ketuk oranye utk stop)" dihapus; selama suara
+terdengar tampilkan gelombang suara di layar; setelah mendengarkan tampilkan kata yang
+tertangkap.
+
+- Font diganti Montserrat → **Nunito Sans** (subset OFL, res/font/nunito_*.ttf).
+- Teks angka/huruf pada lingkaran diberi efek **terukir** (shadowColor putih alfa +
+  offset vertikal 1.1dp pada teks gelap #FF3B3A37).
+- Lingkaran tombol diperkecil 54dp → **44dp** + elevation 1.6dp (timbul nyata) dengan
+  radial gradient (#FEFEFE → #ECEBEB → #CAC9CA) dan rim #FFB5B4B4.
+- Warna tuts datar sampel foto: #DEDDDE→#D4D3D4; fungsi #D9D8D9→#CFCFCF; radius 8dp;
+  baki #0F0F0F→#040404; layar #141313; bodi perak #EAE9EA→#9D9C9D; celah antar tuts
+  3dp→2dp margin + tray padding 5dp→3.5dp.
+- Tombol voice: oranye **switch #F97316** — bingkai gradient (#FF8A3D→#F97316→#C2410C),
+  pil cekung (#CF5209→#E8620F→#F97316, stroke #9E4007), waveform terukir gelap #803206.
+- **Voice typing rework**: label dihapus; saat mendengarkan konten layar (saran+mic)
+  disembunyikan dan layar menampilkan `VoiceWaveView` — 26 batang oranye yang mengembang
+  mengikuti amplitudo `onRmsChanged` (level di-smoothing + fase per-batang; mengekspresikan
+  nada/intonasi; catatan jujur: onRmsChanged hanya menyediakan volume, bukan frekuensi
+  fundamental sejati). Kata parsial ditampilkan realtime di caption bawah layar;
+  setelah selesai, teks "Terdengar: …" tampil ±6.5 detik.
+- Preview HTML: font-face Nunito Sans, kanvas simulasi gelombang + caption yang sama.
+
+Jujur: masih belum diverifikasi di perangkat; gelombang volume ≠ analisis pitch sejati.

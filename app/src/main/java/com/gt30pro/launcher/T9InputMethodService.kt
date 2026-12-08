@@ -46,6 +46,8 @@ import kotlin.math.abs
  *   tahan 1 detik = Setelan keyboard.
  * - ⌫: ketuk = hapus 1 karakter, gesek kiri = hapus kata, tahan = hapus berulang.
  * - Tombol oranye: ketuk = mulai/stop voice typing, tahan = push-to-talk (lepas = kirim).
+ *   Selama mendengarkan layar menampilkan gelombang suara (amplitudo mikrofon);
+ *   setelah selesai, kata yang tertangkap ditampilkan di layar ±6 detik.
  * - NAV: seret = trackpad kursor (tahan Shift otomatis saat mode pilih), ketuk = masuk/keluar
  *   mode pilih, ketuk 2x = pilih kata.
  * - Layar hitam: gesek bawah = laci aksi cepat (Setelan / Clipboard / Ganti keyboard).
@@ -159,6 +161,10 @@ class T9InputMethodService : InputMethodService() {
     // voice typing
     private var dictation: SpeechRecognizer? = null
     private var listening = false
+    private var voiceWave: VoiceWaveView? = null
+    private var voiceCaption: TextView? = null
+    private var screenContent: View? = null
+    private var voiceCaptionClearRunnable: Runnable? = null
     private var voiceDownTime = 0L
     private var voiceWasListening = false
 
@@ -213,6 +219,9 @@ class T9InputMethodService : InputMethodService() {
             root.findViewById(R.id.kbdSug3),
         )
         micStatusView = root.findViewById(R.id.kbdMicStatus)
+        voiceWave = root.findViewById(R.id.kbdVoiceWave)
+        voiceCaption = root.findViewById(R.id.kbdVoiceCaption)
+        screenContent = root.findViewById(R.id.kbdScreenContent)
         popupView = root.findViewById(R.id.kbdPopup)
         panel = root.findViewById(R.id.kbdPanel)
         panelTitle = root.findViewById(R.id.kbdPanelTitle)
@@ -1102,12 +1111,42 @@ class T9InputMethodService : InputMethodService() {
 
     private fun setMicListening(listeningNow: Boolean) {
         listening = listeningNow
-        micStatusView.text = if (listeningNow) "Mendengarkan… (ketuk oranye utk stop)" else ""
         if (listeningNow) {
-            micStatusView.setTextColor(0xFFFFA03C.toInt())
-            micStatusView.visibility = View.VISIBLE
-        } else {
             hideMicStatus()
+            hideVoiceCaption(immediate = true)
+            screenContent?.visibility = View.GONE
+            voiceWave?.visibility = View.VISIBLE
+            voiceWave?.setLevel(0.08f)
+            voiceWave?.start()
+        } else {
+            voiceWave?.stop()
+            voiceWave?.visibility = View.GONE
+            screenContent?.visibility = View.VISIBLE
+        }
+    }
+
+    private fun showVoiceCaption(text: String, clearDelayMs: Long = 0L) {
+        val cap = voiceCaption ?: return
+        cap.text = text
+        cap.visibility = if (text.isBlank()) View.GONE else View.VISIBLE
+        voiceCaptionClearRunnable?.let { handler.removeCallbacks(it) }
+        voiceCaptionClearRunnable = null
+        if (clearDelayMs > 0L && text.isNotBlank()) {
+            val r = Runnable {
+                voiceCaption?.visibility = View.GONE
+                voiceCaption?.text = ""
+            }
+            voiceCaptionClearRunnable = r
+            handler.postDelayed(r, clearDelayMs)
+        }
+    }
+
+    private fun hideVoiceCaption(immediate: Boolean = false) {
+        voiceCaptionClearRunnable?.let { handler.removeCallbacks(it) }
+        voiceCaptionClearRunnable = null
+        if (immediate) {
+            voiceCaption?.visibility = View.GONE
+            voiceCaption?.text = ""
         }
     }
 
@@ -1155,10 +1194,13 @@ class T9InputMethodService : InputMethodService() {
                     setMicListening(true)
                 }
                 override fun onBeginningOfSpeech() {}
-                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onRmsChanged(rmsdB: Float) {
+                    voiceWave?.setLevel(rmsdB)
+                }
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {
-                    micStatusView.text = "Memproses…"
+                    voiceWave?.stop()
+                    showVoiceCaption("Memproses…", 0L)
                 }
                 override fun onError(error: Int) {
                     val msg = when (error) {
@@ -1170,6 +1212,7 @@ class T9InputMethodService : InputMethodService() {
                         else -> "Voice gagal (kode $error)"
                     }
                     finishDictation()
+                    hideVoiceCaption(immediate = true)
                     showTempMessage(msg)
                 }
                 override fun onResults(results: Bundle?) {
@@ -1181,11 +1224,16 @@ class T9InputMethodService : InputMethodService() {
                         if (capsState == 1) capsState = 0
                     }
                     finishDictation()
+                    if (text.isNotEmpty()) {
+                        showVoiceCaption("Terdengar: $text", 6500L)
+                    } else {
+                        hideVoiceCaption(immediate = true)
+                    }
                 }
                 override fun onPartialResults(partialResults: Bundle?) {
                     partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                        ?.firstOrNull()?.let {
-                            micStatusView.text = it
+                        ?.firstOrNull()?.let { partial ->
+                            showVoiceCaption(partial, 0L)
                         }
                 }
                 override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -1209,7 +1257,7 @@ class T9InputMethodService : InputMethodService() {
     private fun stopDictationAndCommit() {
         handler.removeCallbacks(voiceTimeoutRunnable)
         try { dictation?.stopListening() } catch (_: Exception) { finishDictation() }
-        micStatusView.text = "Memproses…"
+        showVoiceCaption("Memproses…", 0L)
     }
 
     private fun cancelDictation() {
@@ -1221,6 +1269,9 @@ class T9InputMethodService : InputMethodService() {
 
     private fun finishDictation() {
         listening = false
+        voiceWave?.stop()
+        voiceWave?.visibility = View.GONE
+        screenContent?.visibility = View.VISIBLE
         handler.removeCallbacks(voiceTimeoutRunnable)
         try { dictation?.destroy() } catch (_: Exception) {}
         dictation = null

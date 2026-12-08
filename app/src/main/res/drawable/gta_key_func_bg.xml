@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tuts fungsi (≈ tuts angka pada referensi: sama-sama putih gading) -->
+<!-- Tuts fungsi: sama seperti tuts angka pada referensi -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:startColor="#FFECEAE4" android:endColor="#FFCFCCC4" android:angle="90" />
-    <corners android:radius="13dp" />
-    <stroke android:width="1.2dp" android:color="#FFA39F96" />
+    <gradient android:startColor="#FFD9D8D9" android:endColor="#FFCFCFCF" android:angle="90" />
+    <corners android:radius="8dp" />
+    <stroke android:width="1dp" android:color="#FF9E9D9E" />
 </shape>
