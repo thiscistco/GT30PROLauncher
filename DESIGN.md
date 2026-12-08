@@ -436,3 +436,22 @@ dengan referensi; lingkaran tombol 50%; rapatkan jarak angka↔huruf; angka tida
 - Jarak angka↔huruf dirapatkan: includeFontPadding=false + marginTop -2dp pada caption;
   angka 17sp → 15sp.
 - Preview HTML mengikuti: gap .3mm, tray pad .55mm, kapsul 4.25mm, glyph near-black weight 400.
+
+## GTKeyboard v1.122 (permintaan ulang)
+
+Permintaan: ukuran lingkaran/oval di tuts dipertahankan; bentuk tuts squircle seperti
+semula; celah antar tuts diperkecil lagi; layar keyboard diberi bingkai tipis warna
+sesuai; tombol baru di bawah tombol grid pada preview untuk melihat tampilan keyboard.
+
+- Tuts squircle: radius kembali 8dp → 13dp (Android) dan 1.5mm → 1.9mm (preview).
+  Lingkaran timbul tetap 38dp (≈50% tinggi tuts).
+- Celah antar tuts diperkecil lagi: margin tuts 1.5dp → 1dp; tray padding 3dp → 2.5dp;
+  preview: row gap .3mm → .22mm, tray pad .55mm → .5mm, column gap .45mm → .38mm.
+- Layar keyboard (#141313) diberi bingkai tipis dua lapis — ring gelap hangat
+  #1C1B1A + stroke #3A3835 (1.5dp) di luar, stroke #262525 (1dp) di dalam; Android:
+  drawable `gta_screen_frame` (11dp/9dp radius) menggantikan `gta_black_bg`; preview:
+  border #3A3835 + outline #1C1B1A. (gta_black_bg dibiarkan ada, tak dipakai layout.)
+- Preview HTML: tombol baru `kbdPreviewToggle` di bawah tombol grid (`.kbd-bar`, cermin
+  `.grid-bar`); menekan tombol membuka layar GTKeyboard langsung ke tab "Coba keyboard"
+  (toggle buka/tutup; status `aria-pressed` disinkronkan saat tutup via back/Escape/
+  swipe-down/icon). Pressed = oranye voice #F97316.

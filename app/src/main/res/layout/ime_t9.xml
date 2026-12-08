@@ -2,7 +2,7 @@
 <!-- GTKeyboard — tata letak GT-30PRO mengikuti foto referensi:
      bodi aluminium perak, baki hitam, layar hitam kecil, tombol voice oranye
      (bingkai + pil terukir), tuts putih gading dengan lingkaran timbul,
-     bezel "field / GT-30PRO / grille / lubang mic". Font: Montserrat (OFL).
+     bezel "field / GT-30PRO / grille / lubang mic". Font: Nunito Sans (OFL). Layar memakai bingkai tipis gelap (gta_screen_frame).
      Interaksi di-handle di T9InputMethodService (overlay per-tuts, bukan multi-tap). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -32,7 +32,7 @@
             android:layout_weight="1"
             android:orientation="vertical"
             android:background="@drawable/gta_tray_bg"
-            android:padding="3dp">
+            android:padding="2.5dp">
 
             <!-- ===== baris 1: layar + 1 2 3 ⌫ ===== -->
             <LinearLayout
@@ -45,8 +45,8 @@
                     android:layout_width="0dp"
                     android:layout_weight="2"
                     android:layout_height="match_parent"
-                    android:layout_margin="1.5dp"
-                    android:background="@drawable/gta_black_bg">
+                    android:layout_margin="1dp"
+                    android:background="@drawable/gta_screen_frame">
                     <LinearLayout
                         android:id="@+id/kbdScreenContent"
                         android:layout_width="match_parent"
@@ -143,7 +143,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey1"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -156,7 +156,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey2"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -169,7 +169,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey3"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -182,7 +182,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKeyBackspace"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_func_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -202,7 +202,7 @@
                 <LinearLayout
                     android:id="@+id/kbdVoice"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_orange_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_orange_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
                     <LinearLayout
@@ -216,7 +216,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey4"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -229,7 +229,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey5"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -242,7 +242,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey6"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -255,7 +255,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey0"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -276,7 +276,7 @@
                 <LinearLayout
                     android:id="@+id/kbdNav"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_func_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
                     <LinearLayout
@@ -289,7 +289,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKeyStar"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_func_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -301,7 +301,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey7"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -314,7 +314,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey8"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -327,7 +327,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKey9"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
@@ -340,7 +340,7 @@
                 <LinearLayout
                     android:id="@+id/kbdKeyHash"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1.5dp" android:background="@drawable/gta_key_func_bg"
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center">
                     <LinearLayout
                         android:layout_width="38dp" android:layout_height="38dp" android:elevation="1.6dp"
