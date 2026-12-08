@@ -142,13 +142,16 @@
                     <LinearLayout
                         android:id="@+id/kbdVoiceModeRail"
                         android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="3dp"
                         android:orientation="vertical"
                         android:gravity="center"
+                        android:background="@drawable/gta_rail_frame"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
                         android:paddingTop="3dp"
-                        android:paddingBottom="3dp"
-                        android:paddingEnd="2dp">
+                        android:paddingBottom="3dp">
                         <TextView
                             android:id="@+id/kbdVoiceMode123"
                             android:layout_width="26dp"
@@ -199,8 +202,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=".,?!" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=".,?!" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -212,8 +215,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ABC" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ABC" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -225,8 +228,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEF" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEF" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -272,8 +275,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="4" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GHI" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="4" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GHI" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -285,8 +288,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="JKL" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="JKL" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -298,8 +301,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MNO" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MNO" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -311,8 +314,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ ⎵" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ ⎵" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -345,7 +348,7 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="*" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="*" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
                         <LinearLayout
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:orientation="horizontal" android:gravity="center"
@@ -367,8 +370,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PQRS" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PQRS" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -380,8 +383,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TUV" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TUV" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -393,8 +396,8 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="9" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WXYZ" android:fontFamily="@font/nunito_medium" android:textColor="#FF1F1E1C" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="9" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WXYZ" android:fontFamily="@font/nunito_medium" android:textColor="#FF8B94B4" android:includeFontPadding="false" android:layout_marginTop="-2dp" android:shadowColor="#8CFFFFFF" android:shadowDx="0" android:shadowDy="0.8" android:shadowRadius="0.7" android:textSize="7.5sp" android:letterSpacing="0.04" />
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
@@ -406,7 +409,7 @@
                         android:layout_width="46dp" android:layout_height="46dp"
                         android:background="@drawable/gta_circle"
                         android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="#" android:fontFamily="@font/nunito_regular" android:textColor="#FF1F1E1C" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="#" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="15sp" android:includeFontPadding="false" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

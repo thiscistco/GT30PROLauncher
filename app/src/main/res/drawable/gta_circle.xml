@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tuts: wajah #EBECF0 (warna background launcher) + bayangan lembut yang jatuh ke bawah (ala gambar referensi).
+<!-- Tuts: wajah #EBECF0 (warna background launcher) + shadow ala tombol pengaturan launcher
+     (offset diagonal 0.45mm, blur 0.9mm, rgba(80,86,100,.45) + highlight putih tipis atas-kiri).
      Digambar di dalam view 46dp; wajah tetap 38dp — tidak ada elevasi, semua di dalam drawable. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- halo atas-samping: tipis -->
-    <item android:top="4dp" android:bottom="0dp" android:left="0dp" android:right="0dp">
+    <!-- shadow jatuh diagonal (bawah-kanan) ala tombol gear -->
+    <item android:left="7dp" android:top="7dp" android:right="0dp" android:bottom="0dp">
         <shape android:shape="oval">
-            <gradient android:type="radial" android:centerX="50%" android:centerY="50%" android:gradientRadius="88%"
-                android:startColor="#00000000" android:centerColor="#52302B26" android:endColor="#00000000" />
+            <gradient android:type="radial" android:centerX="42%" android:centerY="38%" android:gradientRadius="62%"
+                android:startColor="#73000000" android:centerColor="#3D2B3138" android:endColor="#00000000" />
         </shape>
     </item>
-    <!-- halo bawah: lebih tebal (bayangan jatuh) -->
-    <item android:top="10dp" android:bottom="0dp" android:left="0dp" android:right="0dp">
+    <!-- highlight tipis atas-kiri -->
+    <item android:left="0dp" android:top="0dp" android:right="8dp" android:bottom="8dp">
         <shape android:shape="oval">
-            <gradient android:type="linear" android:angle="90"
-                android:startColor="#00000000" android:centerColor="#00000000" android:endColor="#6B2A241F" />
+            <gradient android:type="radial" android:centerX="58%" android:centerY="62%" android:gradientRadius="62%"
+                android:startColor="#E6FFFFFF" android:centerColor="#4DFFFFFF" android:endColor="#00000000" />
         </shape>
     </item>
     <!-- wajah tuts -->
@@ -28,13 +29,6 @@
         <shape android:shape="oval">
             <solid android:color="#00000000" />
             <stroke android:width="1dp" android:color="#FF9E9EA4" />
-        </shape>
-    </item>
-    <!-- AO bawah wajah (garis dalam terakhir) -->
-    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
-        <shape android:shape="oval">
-            <gradient android:type="linear" android:angle="90"
-                android:startColor="#00000000" android:centerColor="#00000000" android:endColor="#33000000" />
         </shape>
     </item>
 </layer-list>

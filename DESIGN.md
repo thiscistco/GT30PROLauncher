@@ -628,3 +628,38 @@ voice, keypad tidak diubah.
   menit, wajib internet. Rekomendasi: tetap perintah lisan + rail mode; bila suatu hari
   diperlukan, spike terpisah (key sendiri, persetujuan privasi, flag debug) — bukan rilis
   keyboard biasa.
+
+## GTKeyboard v1.129 (shadow tuts ala tombol pengaturan, glyph #8B94B4, ikon backspace/NAV lebih tipis, bingkai rail, ikon GT baru)
+
+Permintaan: (1) shadow tuts disamakan dengan shadow tombol pengaturan launcher (gear);
+(2) warna font pada tuts disamakan dengan warna glyph ikon Jam di launcher (#8B94B4);
+(3) ikon backspace & NAV masih terlalu tebal vs glyph tagar (#) — perkecil lagi;
+(4) bingkai untuk memisahkan layar keyboard dengan rail mode voice;
+(5) ikon aplikasi keyboard diganti: squircle ala keypad fisik, keypad mini lengkap 12 tuts
+    + layar kecil "GT", label GT, tuts baris 2 kiri oranye (posisi tombol voice).
+
+- Shadow tuts: `gta_circle.xml` & `gta_circle_select.xml` — lapisan halo/AO lama dihapus;
+  diganti drop shadow diagonal ala `.sa-gear` / elevation gear: offset bawah-kanan
+  (item top/left 7dp, gradient radial rgba(80,86,100,…)) + highlight putih tipis atas-kiri
+  (offset -1..8dp, radial #E6FFFFFF→transparent). Wajah & rim dipertahankan. Pratinjau:
+  `.gta-cap` box-shadow = `calc(.45mm .45mm .9mm rgba(80,86,100,.45), -.2mm -.2mm .5mm
+  rgba(255,255,255,.9))`; `:active` = inset shadow ala .sa-gear:active.
+- Warna font tuts: semua teks glyph tuts di `ime_t9.xml` #FF1F1E1C → **#FF8B94B4**
+  (sama dengan glyph Jam `ic_sa_jam.xml`); ikon tuts (`ic_backspace`, `ic_nav4`, `ic_cut`,
+  `ic_copy`, `ic_paste`) di-redraw #FF8B94B4. Voice tetap oranye (#803206 di atas oranye),
+  state select tetap #FFE3C7. Pratinjau: `.gta-cap .k/.s`, `.s-icons svg`, backspace & NAV
+  SVG → #8B94B4.
+- Backspace & NAV: strokeWidth #1F1E1C→#FF8B94B4 dan 2.2/2.1 → **1.5** (≈ ketebalan glyph
+  tagar di Nunito regular 15sp); pratinjau SVG 1.9/2 → 1.5, warna #8B94B4.
+- Bingkai rail: `gta_rail_frame.xml` baru (rounded rect #FF181715, stroke #FF3A3835 1dp,
+  radius 6dp) dipasang sebagai background `kbdVoiceModeRail`; rail kini height
+  wrap_content (mengikuti 3 pil) dengan layout_marginEnd 3dp; caption tetap
+  layout_marginEnd 27dp sehingga area layar/teks dan rail terpisah jelas.
+  Pratinjau: `.gta-moderail` border 1px #3A3835 + radius 6px + background #181715,
+  vertikal terpusat.
+- Ikon GTKeyboard baru (`ic_t9.xml` APK & `GTKEYBOARD_ICON` pratinjau): squircle gelap
+  #FF14171C berbingkai #FF2E2D2A; layar mini (#FF1B1A17, stroke #FF3A3835) berisi
+  "GT" oranye #F97316 ("G" = busur terbuka + spur, "T" = batang atas + tangkai); keypad
+  mini 3×4 tuts #EBECF0 (tuts baris 2 kiri oranye, meniru posisi tombol voice); ikon ini
+  dipakai untuk GTKeyboard di switcher & header Setelan GTKeyboard (activity_t9_keyboard.xml),
+  Super App preview, dan drawer.
