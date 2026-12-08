@@ -383,6 +383,9 @@ class T9InputMethodService : InputMethodService() {
             0
         }
         refreshSuggestions(resetIndex = true)
+        T9Dictionary.loadError?.let {
+            showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {

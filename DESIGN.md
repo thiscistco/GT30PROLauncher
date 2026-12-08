@@ -861,3 +861,18 @@ muncul di perangkat (v1.139) → tampilkan sebagai teks hantu di kolom teks.
    hantu tidak lagi ikut terhapus (urutan sebelumnya salah sejak teks hantu ada).
 4. Pratinjau: ghost inline tidak direplikasi (textarea tidak bisa menampilkan dua warna);
    pratinjau tetap menampilkan prediksi di strip saran.
+
+## GTKeyboard v1.141 (diagnostik: visibilitas gagal muat kamus)
+
+Semua fitur yang terlontar pekan ini (haptic Vibrator, teks hantu, strip saran, prediksi
+prefix) dikabarkan "belum bekerja" di perangkat — pola kegagalan total serentak.
+Dugaan: (1) proses IME tidak dibuat ulang setelah APK di-update (kode lama masih
+melayani — di Android IME hidup sebagai proses persisten; upgrade tidak me-restart
+ike); (2) atau kamus `t9_id.txt` gagal dimuat saat runtime.
+
+Perubahan (diagnostik, bukan fitur baru):
+- T9Dictionary mencatat `loadError`; sukses dicatat via logcat
+  ("T9Dictionary: kamus T9 dimuat: N kata").
+- Bila kamus gagal dimuat, status kecil di keyboard menampilkan pesan
+  "Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)"
+  setiap input dimulai — alih-alih strip kosong tanpa penjelasan.

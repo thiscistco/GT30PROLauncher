@@ -20,6 +20,14 @@ object T9Dictionary {
 
     @Volatile
     private var loaded = false
+
+    /** Pesan bila kamus gagal dimuat (null bila berhasil) — ditampilkan di status keyboard. */
+    @Volatile
+    var loadError: String? = null
+        private set
+
+    /** Jumlah kata/signature yang berhasil dimuat (diagnostik). */
+    val loadedWords: Int get() = wordsInOrder.size
     private val sigToWords = HashMap<String, List<String>>()
 
     /** (sig, kata) dalam urutan frekuensi kamus (urutan baris file). */
@@ -49,12 +57,15 @@ object T9Dictionary {
                 wordsInOrder.clear()
                 for ((sig, words) in acc) sigToWords[sig] = words.toList()
             } catch (e: Exception) {
-                // Fail-soft: saran kosong, keyboard tetap jalan (multi-tap/voice).
+                loadError = e.message ?: e.toString()
                 android.util.Log.w("T9Dictionary", "kamus T9 gagal dimuat — saran akan kosong", e)
                 sigToWords.clear()
                 wordsInOrder.clear()
             }
             loaded = true
+            if (loadError == null) {
+                android.util.Log.i("T9Dictionary", "kamus T9 dimuat: ${wordsInOrder.size} kata, ${sigToWords.size} signature")
+            }
         }
     }
 
