@@ -513,6 +513,8 @@ class T9InputMethodService : InputMethodService() {
             })
             "STAR" -> ({ showPanel(2) })
             "HASH" -> ({ openKeyboardSettings() })
+            // tahan NAV (tanpa gesek) = buka pengaturan keyboard; saat gesek, NAV = kursor
+            "NAV" -> ({ if (gestureDir == 0) openKeyboardSettings() })
             else -> null
         }
         val holdDelay = if (key == "HASH") 1000L else HOLD_MS

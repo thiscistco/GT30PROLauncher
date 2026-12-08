@@ -800,3 +800,25 @@ ketikan biasa.
    - Disinkronkan dari: setVoiceMode, toggleDigitMode, showPanel, hidePanel,
      dan render() di pratinjau.
    Catatan: ketik Simbol tetap melalui panel (ketuk simbol = sisip; ABC/2x-tap tutup).
+
+## GTKeyboard v1.138 (bingkai bawah lebih ramping; tahan NAV = Setelan; prediksi kata — status)
+
+Permintaan: (1) bingkai bawah terlalu tinggi → perkecil&pendekkan; (2) kenapa prediksi
+kata belum muncul di layar keyboard?; (3) tahan NAV = buka pengaturan keyboard.
+
+1. Bingkai bawah (bezel) diperkecil: APK paddingTop 5dp→2dp, field 15x27→12x20dp
+   (teks 6→5sp), GT-30PRO 15sp→11sp & letterSpacing 0.18→(tetap), spacer 40→32dp,
+   grille 78x7dp→64x5dp, gap 14→10dp, lubang mic 7→5dp, padding bawah bodi 13dp→9dp.
+   Pratinjau: `.gta-bezel` padding/min-height mengecil (5.6mm→4mm), `.gta-field`,
+   `.gta-model` (2.1mm→1.5mm), `.gta-grille` (19.8x1.11mm→15x0.85mm), `.gta-michole`
+   (.95mm→.68mm), `.gta-body` padding bawah 2.4mm→1.7mm.
+2. Prediksi kata: tidak ada bug teridentifikasi. Pratinjau teruji (node): ketik 2-2 →
+   baju/bangun/bahasa. APK: kamus t9_id.txt (±30.7 ribu kata, terurut frekuensi)
+   prefix-matched sejak v1.136; "Saran kata" default ON (Settings → GTKeyboard).
+   Yang mungkin terjadi: (a) perangkat user di build ≤v1.135 (prediksi prefix baru ada
+   di v1.136); exact-match lama tidak menampilkan apa pun untuk awalan kebanyakan kata;
+   (b) toggle Saran kata di Setelan mati; (c) user berharap teks prediksi tampil
+   inline di field (saat ini kandidat tampil di strip saran 3 slot; literal tetap
+   ditampilkan sebagai teks komposing). Butuh jawaban user untuk memilih perbaikan.
+3. Tahan NAV (tanpa gesek, gestureDir==0) = buka Setelan GTKeyboard (`openKeyboardSettings()`);
+   saat NAV digesek, NAV tetap mode kursor. Pratinjau: ketuk tab manajemen + toast.

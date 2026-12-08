@@ -23,7 +23,7 @@
         android:paddingStart="9dp"
         android:paddingEnd="9dp"
         android:paddingTop="7dp"
-        android:paddingBottom="13dp">
+        android:paddingBottom="9dp">
 
         <!-- ===== baki hitam ===== -->
         <LinearLayout
@@ -424,12 +424,12 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingTop="5dp"
+            android:paddingTop="2dp"
             android:paddingStart="4dp"
             android:paddingEnd="4dp">
             <FrameLayout
-                android:layout_width="15dp"
-                android:layout_height="27dp"
+                android:layout_width="12dp"
+                android:layout_height="20dp"
                 android:background="@drawable/gta_field_box">
                 <TextView
                     android:layout_width="wrap_content"
@@ -439,7 +439,7 @@
                     android:text="field"
                     android:fontFamily="@font/nunito_semibold"
                     android:textColor="#FF5B5A58"
-                    android:textSize="6sp" />
+                    android:textSize="5sp" />
             </FrameLayout>
             <TextView
                 android:layout_width="wrap_content"
@@ -448,20 +448,20 @@
                 android:text="GT-30PRO"
                 android:fontFamily="@font/nunito_light"
                 android:textColor="#FF5C5B59"
-                android:textSize="15sp"
+                android:textSize="11sp"
                 android:letterSpacing="0.18" />
-            <View android:id="@+id/kbdBezelSpacer" android:layout_width="40dp" android:layout_height="1dp" />
+            <View android:id="@+id/kbdBezelSpacer" android:layout_width="32dp" android:layout_height="1dp" />
             <ImageView
                 android:id="@+id/kbdBezelGrille"
-                android:layout_width="78dp"
-                android:layout_height="7dp"
+                android:layout_width="64dp"
+                android:layout_height="5dp"
                 android:src="@drawable/ic_speaker_grille"
                 android:contentDescription="" />
-            <View android:id="@+id/kbdBezelGap" android:layout_width="14dp" android:layout_height="1dp" />
+            <View android:id="@+id/kbdBezelGap" android:layout_width="10dp" android:layout_height="1dp" />
             <View
                 android:id="@+id/kbdBezelHole"
-                android:layout_width="7dp"
-                android:layout_height="7dp"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
                 android:background="@drawable/gta_mic_hole" />
         </LinearLayout>
     </LinearLayout>
