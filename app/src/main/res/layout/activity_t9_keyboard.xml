@@ -206,6 +206,70 @@
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Masuk otomatis (voice)" android:textColor="@color/sa_text" android:textSize="14sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hasil dikte tampil di layar lalu masuk sendiri setelah hitung mundur; ketuk voice = masuk langsung, tahan = hapus." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                </LinearLayout>
+                <com.gt30pro.launcher.ToggleView
+                    android:id="@+id/t9VoiceAutoToggle"
+                    android:layout_width="54dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Detik hitung mundur" android:textColor="@color/sa_text" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Jeda sebelum teks suara masuk sendiri (hanya bila masuk otomatis aktif)." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
+                    <TextView
+                        android:id="@+id/t9AutoSec2"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="2 detik"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                    <View android:layout_width="8dp" android:layout_height="1dp" />
+                    <TextView
+                        android:id="@+id/t9AutoSec5"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="5 detik"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                    <View android:layout_width="8dp" android:layout_height="1dp" />
+                    <TextView
+                        android:id="@+id/t9AutoSec10"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="10 detik"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Saran kata" android:textColor="@color/sa_text" android:textSize="14sp" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="3 kandidat diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas." android:textColor="@color/sa_muted" android:textSize="11sp" />
                 </LinearLayout>

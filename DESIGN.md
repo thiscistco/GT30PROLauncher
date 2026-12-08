@@ -583,3 +583,48 @@ terlampir di pesan rilis.
   voice preview-then-commit dengan port `normalizeVoiceCommands` (diuji di node:
   "besok saya bayar seratus lima puluh ribu titik" → "Besok saya bayar 150000."),
   hint gesek layar & note gesture diperbarui.
+
+## GTKeyboard v1.128 (voice: masuk otomatis + hitung mundur; rail mode 123/ABC/Sym)
+
+Permintaan (lanjutan v1.127 poin 4): hasil dikte tidak mengetik langsung — hanya tampil
+di layar, MAKA masuk sendiri setelah batas waktu (auto-commit, default ON 5 detik,
+bisa diubah/dimatikan di Settings); ketuk tuts/voice lain membatalkan mundur; haptic
+saat commit otomatis; fokus hilang = pending hangus. Plus: tiga label vertikal di
+tepi kanan layar keyboard — `123` (angka), `ABC` (huruf), `Sym` (simbol) — hanya untuk
+voice, keypad tidak diubah.
+
+- Auto-commit voice: `KEY_VOICE_AUTO_COMMIT` (default `true`) & `KEY_VOICE_AUTO_COMMIT_SEC`
+  (default `5`, chip 2/5/10 detik di Setelan GTKeyboard). Hasil dikte tetap hanya tampil
+  di caption; `scheduleVoiceAutoCommit()` memasang `voiceAutoCommitRunnable` pada
+  `voiceAutoCommitSec*1000` dan `voiceCountdownTick` tiap 1 detik yang menggambar ulang
+  caption sebagai `<teks>\n(masuk otomatis N)`. `commitPendingVoiceText(auto=true)`
+  memasukkan teks + `HapticFeedbackConstants.LONG_PRESS` + pesan "Dimasukkan otomatis".
+  Ketuk tuts mana pun (`setupKey` ACTION_DOWN) / tombol voice / geser / bersihkan
+  menghapus hitung mundur (`cancelVoiceAutoCommit`) dan mengembalikan caption ke teks
+  polos; `onStartInputView`/`onFinishInputView`/`cancelDictation` juga membersihkan
+  pending & timer — fokus hilang = pending hangus. Caption `maxLines` 2→3.
+- Rail mode voice (voice-only, keypad tetap `digitMode`): tiga pill 26×15dp vertikal di
+  kanan layar (LinearLayout `kbdVoiceModeRail` di dalam SwipeDownFrameLayout, gravity
+  end|center_vertical, paddingEnd 2dp), font Nunito 8.5sp; inaktif #8F8E8A (transparan),
+  aktif #FFFFFF di atas pil oranye `gta_voice_mode_active` (#F97316, radius 4dp);
+  default aktif = ABC. `KEY_VOICE_MODE`: 0 huruf (ABC) / 1 angka (123) / 2 simbol (Sym).
+- Konversi mode-aware di `normalizeVoiceCommands(raw, mode)`: tanda baca lisan
+  ("titik/koma/tanda tanya/…") berlaku di SEMUA mode; simbol kata ("plus/kali/persen/…")
+  hanya mode Sym; kata bilangan Indonesia → digit ("seratus lima puluh ribu" → 150000)
+  hanya mode 123; ABC = huruf apa adanya tanpa konversi angka/simbol. Mengganti mode saat
+  ada teks pending → teks mentah (`pendingVoiceRaw`) dinormalisasi ulang langsung dan
+  hitung mundur dipertahankan. Haptic `KEYBOARD_TAP` + pesan singkat saat mode diganti.
+- Pengaturan (activity_t9_keyboard.xml + T9KeyboardActivity): dua baris baru setelah
+  "Voice typing 🎤" — toggle "Masuk otomatis (voice)" (ToggleView `t9VoiceAutoToggle`)
+  dan baris chip "Detik hitung mundur" (2/5/10 detik, `gta_chip_on`/`gta_chip_off`,
+  drawable baru `gta_chip_on.xml`). Sama seperti pref `t9_prefs` yang dipakai IME.
+- Pratinjau (index.html) dicerminkan: rail 123/ABC/Sym kanan layar interaktif,
+  `normalizeVoiceCommands` mode-aware (default ABC), auto-commit dengan hitung mundur
+  di caption (toggle "Masuk otomatis (voice)" + chip 2/5/10 detik di panel Setelan),
+  ketuk tuts/voice membatalkan mundur, pesan "Dimasukkan otomatis".
+- Jawaban Wispr Flow (poin "kenapa bisa tanda baca per intonasi"): tidak diimplementasikan
+  — Android SpeechRecognizer tidak mengekspos prosodi; Wispr = ASR cloud + label tanda
+  baca hasil model + LLM; meniru = kirim audio keluar perangkat, API key di APK, biaya per
+  menit, wajib internet. Rekomendasi: tetap perintah lisan + rail mode; bila suatu hari
+  diperlukan, spike terpisah (key sendiri, persetujuan privasi, flag debug) — bukan rilis
+  keyboard biasa.

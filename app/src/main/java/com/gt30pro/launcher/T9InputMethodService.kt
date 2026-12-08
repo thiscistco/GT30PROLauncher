@@ -68,6 +68,9 @@ class T9InputMethodService : InputMethodService() {
         const val KEY_SWIPE_SLOP_DP = "swipe_slop_dp"
         const val KEY_DOUBLE_TAP_MS = "double_tap_ms"
         const val KEY_DICTATION_LANG = "dictation_lang"
+        const val KEY_VOICE_AUTO_COMMIT = "voice_auto_commit"
+        const val KEY_VOICE_AUTO_COMMIT_SEC = "voice_auto_commit_sec"
+        const val KEY_VOICE_MODE = "voice_mode" // 0 huruf (ABC), 1 angka (123), 2 simbol (Sym)
 
         private const val DEFAULT_SLOP_DP = 18
         private const val DEFAULT_DOUBLE_TAP_MS = 320
@@ -158,6 +161,21 @@ class T9InputMethodService : InputMethodService() {
         }
     }
 
+    private val voiceAutoCommitRunnable = Runnable {
+        if (pendingVoiceText != null && !listening) {
+            commitPendingVoiceText(auto = true)
+        }
+    }
+    private val voiceCountdownTick = object : Runnable {
+        override fun run() {
+            if (pendingVoiceText == null || listening) return
+            voiceAutoCommitLeft -= 1
+            if (voiceAutoCommitLeft <= 0) return
+            showVoiceCaption("${pendingVoiceText}\n(masuk otomatis $voiceAutoCommitLeft)")
+            handler.postDelayed(this, 1000L)
+        }
+    }
+
     private val starSelectRunnable = Runnable {
         lastTapKey = null
         lastTapTime = 0L
@@ -175,6 +193,12 @@ class T9InputMethodService : InputMethodService() {
     private var voiceWasListening = false
     private var voiceWasPending = false
     private var pendingVoiceText: String? = null
+    private var pendingVoiceRaw: String? = null
+    private var voiceModeRail: View? = null
+    private var voiceMode123: TextView? = null
+    private var voiceModeAbc: TextView? = null
+    private var voiceModeSym: TextView? = null
+    private var voiceAutoCommitLeft = 0
 
     private var toneGen: ToneGenerator? = null
 
@@ -237,6 +261,15 @@ class T9InputMethodService : InputMethodService() {
         panelGrid = root.findViewById(R.id.kbdPanelGrid)
         quickBar = root.findViewById(R.id.kbdQuickBar)
         micKey = root.findViewById(R.id.kbdVoice)
+        voiceModeRail = root.findViewById(R.id.kbdVoiceModeRail)
+        voiceMode123 = root.findViewById(R.id.kbdVoiceMode123)
+        voiceModeAbc = root.findViewById(R.id.kbdVoiceModeAbc)
+        voiceModeSym = root.findViewById(R.id.kbdVoiceModeSym)
+        voiceModeRail?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
+        voiceMode123?.setOnClickListener { setVoiceMode(1) }
+        voiceModeAbc?.setOnClickListener { setVoiceMode(0) }
+        voiceModeSym?.setOnClickListener { setVoiceMode(2) }
+        updateVoiceModeRail()
 
         suggestViews.forEach { sv ->
             sv.setOnClickListener {
@@ -278,6 +311,7 @@ class T9InputMethodService : InputMethodService() {
 
         applyLayoutOptions(root, isNewView = true)
         micKey?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
+        voiceModeRail?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
 
         refreshSuggestions(resetIndex = true)
         return root
@@ -290,11 +324,14 @@ class T9InputMethodService : InputMethodService() {
         digitMode = false
         selectionMode = false
         pendingVoiceText = null
+        pendingVoiceRaw = null
+        cancelVoiceAutoCommit()
         updateStarSelectionStyle()
         hidePanel()
         hideQuickBar()
         lastTapKey = null
         micKey?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
+        voiceModeRail?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
         capsState = if (autoCapsEnabled()) {
             try {
                 val before = currentInputConnection?.getTextBeforeCursor(2, 0)?.toString()
@@ -318,6 +355,8 @@ class T9InputMethodService : InputMethodService() {
         digitMode = false
         selectionMode = false
         pendingVoiceText = null
+        pendingVoiceRaw = null
+        cancelVoiceAutoCommit()
         updateStarSelectionStyle()
         super.onFinishInputView(finishingInput)
     }
@@ -345,6 +384,7 @@ class T9InputMethodService : InputMethodService() {
                     navAccX = 0f
                     navAccY = 0f
                     holdFired = false
+                    cancelVoiceAutoCommit()
                     armHold(key, v)
                     true
                 }
@@ -471,7 +511,7 @@ class T9InputMethodService : InputMethodService() {
                     1 -> map.first().toString()
                     2 -> map.last().toString()
                     3 -> key
-                    4 -> map[1].uppercaseChar().toString()
+                    4 -> map[1].uppercase()
                     else -> null
                 }
             }
@@ -584,7 +624,7 @@ class T9InputMethodService : InputMethodService() {
                     1 -> typeLetter(d, map.first())
                     2 -> typeLetter(d, map.last())
                     3 -> commitDirect(key)
-                    4 -> typeLetter(d, map[1].uppercaseChar(), forceUpper = true)
+                    4 -> typeLetter(d, map[1].uppercase()[0], forceUpper = true)
                     else -> Unit
                 }
             }
@@ -605,7 +645,7 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun casedChar(c: Char, forceUpper: Boolean = false): Char {
-        return if (forceUpper || capsState > 0) c.uppercaseChar() else c
+        return if (forceUpper || capsState > 0) c.uppercase()[0] else c
     }
 
     private fun typeLetter(d: Char, c: Char, forceUpper: Boolean = false) {
@@ -620,7 +660,7 @@ class T9InputMethodService : InputMethodService() {
     private fun upgradeLiteralLast(c: Char) {
         if (literal.isNotEmpty()) {
             val cur = literal[literal.length - 1]
-            literal.setCharAt(literal.length - 1, if (cur.isUpperCase()) c.uppercaseChar() else c)
+            literal.setCharAt(literal.length - 1, if (cur.isUpperCase()) c.uppercase()[0] else c)
             refreshSuggestions(resetIndex = false)
         }
     }
@@ -665,7 +705,7 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun wordForDisplay(word: String): String =
-        if (capsState > 0) word.replaceFirstChar { it.uppercaseChar() } else word
+        if (capsState > 0) word.replaceFirstChar { it.uppercase()[0] } else word
 
     private fun refreshSuggestions(resetIndex: Boolean) {
         if (resetIndex) candidateIndex = 0
@@ -1446,6 +1486,7 @@ class T9InputMethodService : InputMethodService() {
                 voiceDownTime = System.currentTimeMillis()
                 voiceWasListening = listening
                 voiceWasPending = pendingVoiceText != null
+                cancelVoiceAutoCommit()
                 if (!listening && pendingVoiceText == null) startDictation()
                 tick(v)
                 true
@@ -1456,7 +1497,9 @@ class T9InputMethodService : InputMethodService() {
                     if (listening) {
                         stopDictationAndCommit()
                     } else if (voiceWasPending) {
+                        cancelVoiceAutoCommit()
                         pendingVoiceText = null
+                        pendingVoiceRaw = null
                         hideVoiceCaption(immediate = true)
                         showTempMessage("Teks suara dihapus")
                     }
@@ -1479,17 +1522,24 @@ class T9InputMethodService : InputMethodService() {
     }
 
     /** Masukkan teks suara yang sedang tampil di layar keyboard ke field. */
-    private fun commitPendingVoiceText() {
+    private fun commitPendingVoiceText(auto: Boolean = false) {
         val text = pendingVoiceText?.trim() ?: return
+        cancelVoiceAutoCommit()
         pendingVoiceText = null
+        pendingVoiceRaw = null
         hideVoiceCaption(immediate = true)
+        if (auto) {
+            try { micKey?.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) } catch (_: Exception) {
+            }
+        }
+        flushComposing()
         val endsClean = text.endsWith('.') || text.endsWith('!') || text.endsWith('?') ||
             text.endsWith(':') || text.endsWith(';') || text.endsWith('\n')
         val out = if (endsClean) text else "$text "
         try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
         capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
         refreshSuggestions(resetIndex = true)
-        showTempMessage("Teks suara dimasukkan")
+        showTempMessage(if (auto) "Dimasukkan otomatis" else "Teks suara dimasukkan")
     }
 
     private fun startDictation() {
@@ -1540,12 +1590,14 @@ class T9InputMethodService : InputMethodService() {
                     }
                     var text = normalizeVoiceCommands(raw)
                     if (capsState > 0) {
-                        text = text.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
+                        text = text.replaceFirstChar { if (it.isLowerCase()) it.uppercase() else it }
                     }
+                    pendingVoiceRaw = raw
                     pendingVoiceText = text
                     capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
                     // hanya tampilkan di layar keyboard — belum diketik; ketuk voice lagi untuk memasukkan
                     showVoiceCaption(text, 0L)
+                    scheduleVoiceAutoCommit()
                 }
                 override fun onPartialResults(partialResults: Bundle?) {
                     partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -1577,15 +1629,100 @@ class T9InputMethodService : InputMethodService() {
         showVoiceCaption("Memproses…", 0L)
     }
 
+    // ================= mode voice (ABC/123/Sym) =================
+
+    private fun voiceMode() = prefs().getInt(KEY_VOICE_MODE, 0).coerceIn(0, 2)
+
+    private fun voiceModeLabel() = when (voiceMode()) {
+        1 -> "Angka"
+        2 -> "Simbol"
+        else -> "Huruf"
+    }
+
+    /** Ganti mode konversi voice (rail di kanan layar). Bila ada teks pending, teks dinormalisasi ulang. */
+    private fun setVoiceMode(mode: Int) {
+        prefs().edit().putInt(KEY_VOICE_MODE, mode.coerceIn(0, 2)).apply()
+        updateVoiceModeRail()
+        val raw = pendingVoiceRaw
+        if (raw != null && pendingVoiceText != null) {
+            val text = normalizeVoiceCommands(raw, voiceMode())
+            pendingVoiceText = text
+            capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
+            if (voiceAutoCommitLeft > 0) {
+                showVoiceCaption("$text\n(masuk otomatis $voiceAutoCommitLeft)")
+            } else {
+                showVoiceCaption(text)
+            }
+        }
+        try { micKey?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP) } catch (_: Exception) {
+        }
+        showTempMessage("Mode voice: ${voiceModeLabel()}")
+    }
+
+    private fun updateVoiceModeRail() {
+        val mode = voiceMode()
+        fun style(tv: TextView?, active: Boolean) {
+            if (tv == null) return
+            if (active) {
+                tv.setBackgroundResource(R.drawable.gta_voice_mode_active)
+                tv.setTextColor(0xFFFFFFFF.toInt())
+            } else {
+                tv.setBackgroundResource(0)
+                tv.setTextColor(0xFF8F8E8A.toInt())
+            }
+        }
+        style(voiceMode123, mode == 1)
+        style(voiceModeAbc, mode == 0)
+        style(voiceModeSym, mode == 2)
+    }
+
+    // ================= voice: masuk otomatis (hitung mundur) =================
+
+    private fun voiceAutoCommitEnabled() = prefs().getBoolean(KEY_VOICE_AUTO_COMMIT, true)
+
+    private fun voiceAutoCommitSec() = prefs().getInt(KEY_VOICE_AUTO_COMMIT_SEC, 5).coerceIn(2, 10)
+
+    /** Mulai hitung mundur; hasil dikte masuk sendiri saat habis. Ketuk tuts apa pun membatalkan mundur. */
+    private fun scheduleVoiceAutoCommit() {
+        cancelVoiceAutoCommit()
+        val t = pendingVoiceText ?: return
+        if (!voiceAutoCommitEnabled()) return
+        val sec = voiceAutoCommitSec()
+        voiceAutoCommitLeft = sec
+        if (voiceAutoCommitLeft > 0) {
+            showVoiceCaption("$t\n(masuk otomatis $sec)")
+            handler.postDelayed(voiceAutoCommitRunnable, sec * 1000L)
+            handler.postDelayed(voiceCountdownTick, 1000L)
+        }
+    }
+
+    private fun cancelVoiceAutoCommit() {
+        handler.removeCallbacks(voiceAutoCommitRunnable)
+        handler.removeCallbacks(voiceCountdownTick)
+        val hadCountdown = voiceAutoCommitLeft > 0
+        voiceAutoCommitLeft = 0
+        // kembalikan caption ke teks polos (tanpa sufiks hitung mundur)
+        if (hadCountdown) pendingVoiceText?.let { showVoiceCaption(it) }
+    }
+
     /**
      * Perintah suara & angka: mengubah kata bilangan/simbol lisan menjadi karakter.
      * Catatan: SpeechRecognizer tidak menyediakan nada/intonasi — tanda baca tidak bisa
      * ditentukan dari intonasi; gunakan perintah lisan ("titik", "koma", dst.).
      * Contoh: "besok saya bayar seratus lima puluh ribu titik" -> "Besok saya bayar 150000."
      */
-    private fun normalizeVoiceCommands(raw: String): String {
+    private fun normalizeVoiceCommands(raw: String): String = normalizeVoiceCommands(raw, voiceMode())
+
+    /**
+     * Mode konversi voice (rail di kanan layar):
+     * - ABC (0): huruf apa adanya; hanya perintah tanda baca lisan yang berlaku.
+     * - 123 (1): + konversi kata bilangan (seratus lima puluh ribu -> 150000).
+     * - Sym (2): + konversi kata simbol (plus -> +, kali -> x, dst.).
+     */
+    private fun normalizeVoiceCommands(raw: String, mode: Int): String {
         var s = raw.trim()
         if (s.isEmpty()) return s
+        // tanda baca lisan: selalu berlaku di semua mode
         val multi = listOf(
             "tanda tanya" to "?", "tanda seru" to "!", "titik dua" to ":", "titik koma" to ";",
             "sama dengan" to "=", "kurung buka" to "(", "kurung tutup" to ")",
@@ -1594,16 +1731,27 @@ class T9InputMethodService : InputMethodService() {
         for ((k, v) in multi) {
             s = s.replace(Regex("(?i)\\b" + Regex.escape(k) + "\\b"), v)
         }
-        val single = listOf(
+        val punctuation = listOf(
             "titik" to ".", "koma" to ",",
-            "plus" to "+", "minus" to "-", "tambah" to "+", "kurang" to "-",
-            "kali" to "×", "bagi" to "÷", "persen" to "%",
-            "bintang" to "*", "pagar" to "#",
         )
-        for ((k, v) in single) {
+        for ((k, v) in punctuation) {
             s = s.replace(Regex("(?i)\\b" + Regex.escape(k) + "\\b"), v)
         }
-        s = convertNumberWords(s)
+        // simbol kata: hanya mode Sym
+        if (mode == 2) {
+            val single = listOf(
+                "plus" to "+", "minus" to "-", "tambah" to "+", "kurang" to "-",
+                "kali" to "×", "bagi" to "÷", "persen" to "%",
+                "bintang" to "*", "pagar" to "#",
+            )
+            for ((k, v) in single) {
+                s = s.replace(Regex("(?i)\\b" + Regex.escape(k) + "\\b"), v)
+            }
+        }
+        // kata bilangan: hanya mode 123
+        if (mode == 1) {
+            s = convertNumberWords(s)
+        }
         s = s.replace(Regex("(?i)[ ]*baris baru[ ]*"), "\n")
         // rapikan spasi di sekitar tanda baca
         s = s.replace(Regex("[ \t]+([.,?!:;%])"), "\$1")
@@ -1615,7 +1763,7 @@ class T9InputMethodService : InputMethodService() {
             m.groupValues[1] + " " + m.groupValues[2].uppercase()
         }
         s = s.trim()
-        if (s.isNotEmpty()) s = s.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
+        if (s.isNotEmpty()) s = s.replaceFirstChar { if (it.isLowerCase()) it.uppercase() else it }
         return s
     }
 
@@ -1670,7 +1818,9 @@ class T9InputMethodService : InputMethodService() {
 
     private fun cancelDictation() {
         handler.removeCallbacks(voiceTimeoutRunnable)
+        cancelVoiceAutoCommit()
         pendingVoiceText = null
+        pendingVoiceRaw = null
         if (!listening && dictation == null) return
         try { dictation?.cancel() } catch (_: Exception) {}
         finishDictation()

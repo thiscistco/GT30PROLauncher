@@ -130,14 +130,65 @@
                         android:layout_gravity="bottom|center_horizontal"
                         android:layout_marginBottom="5dp"
                         android:layout_marginStart="6dp"
-                        android:layout_marginEnd="6dp"
+                        android:layout_marginEnd="27dp"
                         android:gravity="center"
                         android:visibility="gone"
-                        android:maxLines="2"
+                        android:maxLines="3"
                         android:lineSpacingMultiplier="1.05"
                         android:textColor="#FFE3E2DE"
                         android:fontFamily="@font/nunito_medium"
                         android:textSize="10.5sp" />
+                    <!-- Rail mode voice: ABC (huruf) / 123 (angka) / Sym (simbol) — vertikal di kanan layar -->
+                    <LinearLayout
+                        android:id="@+id/kbdVoiceModeRail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="end|center_vertical"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:paddingEnd="2dp">
+                        <TextView
+                            android:id="@+id/kbdVoiceMode123"
+                            android:layout_width="26dp"
+                            android:layout_height="15dp"
+                            android:gravity="center"
+                            android:text="123"
+                            android:textColor="#FF8F8E8A"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="8.5sp"
+                            android:includeFontPadding="false"
+                            android:clickable="true"
+                            android:focusable="true" />
+                        <View android:layout_width="1dp" android:layout_height="2dp" />
+                        <TextView
+                            android:id="@+id/kbdVoiceModeAbc"
+                            android:layout_width="26dp"
+                            android:layout_height="15dp"
+                            android:gravity="center"
+                            android:text="ABC"
+                            android:background="@drawable/gta_voice_mode_active"
+                            android:textColor="#FFFFFFFF"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="8.5sp"
+                            android:includeFontPadding="false"
+                            android:clickable="true"
+                            android:focusable="true" />
+                        <View android:layout_width="1dp" android:layout_height="2dp" />
+                        <TextView
+                            android:id="@+id/kbdVoiceModeSym"
+                            android:layout_width="26dp"
+                            android:layout_height="15dp"
+                            android:gravity="center"
+                            android:text="Sym"
+                            android:textColor="#FF8F8E8A"
+                            android:fontFamily="@font/nunito_semibold"
+                            android:textSize="8.5sp"
+                            android:includeFontPadding="false"
+                            android:clickable="true"
+                            android:focusable="true" />
+                    </LinearLayout>
                 </com.gt30pro.launcher.SwipeDownFrameLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey1"

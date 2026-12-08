@@ -36,6 +36,8 @@ class T9KeyboardActivity : Activity() {
         const val KEY_ONE_HAND = "one_hand"
         const val KEY_SWIPE_SLOP_DP = "swipe_slop_dp"
         const val KEY_DOUBLE_TAP_MS = "double_tap_ms"
+        const val KEY_VOICE_AUTO_COMMIT = "voice_auto_commit"
+        const val KEY_VOICE_AUTO_COMMIT_SEC = "voice_auto_commit_sec"
     }
 
     private lateinit var statusText: TextView
@@ -56,6 +58,10 @@ class T9KeyboardActivity : Activity() {
     private lateinit var swipeValue: TextView
     private lateinit var doubleTapSeek: SeekBar
     private lateinit var doubleTapValue: TextView
+    private lateinit var voiceAutoToggle: ToggleView
+    private lateinit var autoSec2: TextView
+    private lateinit var autoSec5: TextView
+    private lateinit var autoSec10: TextView
 
     private fun prefs() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -91,6 +97,17 @@ class T9KeyboardActivity : Activity() {
         suggestToggle = findViewById(R.id.t9SuggestToggle)
         autoCapsToggle = findViewById(R.id.t9AutoCapsToggle)
         listOf(voiceToggle, suggestToggle, autoCapsToggle).forEach { it.compact = true }
+        voiceAutoToggle = findViewById(R.id.t9VoiceAutoToggle)
+        voiceAutoToggle.compact = true
+        voiceAutoToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_VOICE_AUTO_COMMIT, on).apply() }
+        voiceAutoToggle.setSwitchState(prefs().getBoolean(KEY_VOICE_AUTO_COMMIT, true), animate = false)
+        autoSec2 = findViewById(R.id.t9AutoSec2)
+        autoSec5 = findViewById(R.id.t9AutoSec5)
+        autoSec10 = findViewById(R.id.t9AutoSec10)
+        autoSec2.setOnClickListener { setAutoCommitSec(2) }
+        autoSec5.setOnClickListener { setAutoCommitSec(5) }
+        autoSec10.setOnClickListener { setAutoCommitSec(10) }
+        updateAutoSecChips()
 
         voiceToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_VOICE, on).apply() }
         suggestToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_SUGGEST, on).apply() }
@@ -172,6 +189,21 @@ class T9KeyboardActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_MIC) refreshMicPermission()
+    }
+
+    private fun setAutoCommitSec(sec: Int) {
+        prefs().edit().putInt(KEY_VOICE_AUTO_COMMIT_SEC, sec).apply()
+        updateAutoSecChips()
+    }
+
+    private fun updateAutoSecChips() {
+        val sec = prefs().getInt(KEY_VOICE_AUTO_COMMIT_SEC, 5).coerceIn(2, 10)
+        val chips = listOf(2 to autoSec2, 5 to autoSec5, 10 to autoSec10)
+        chips.forEach { (value, chip) ->
+            val selected = value == sec
+            chip.setBackgroundResource(if (selected) R.drawable.gta_chip_on else R.drawable.gta_chip_off)
+            chip.setTextColor(if (selected) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
+        }
     }
 
     private fun setOneHand(mode: Int) {
