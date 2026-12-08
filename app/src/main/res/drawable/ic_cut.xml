@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon potong (scissors): ukir ala tombol keyboard -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M9.2,9.2 L20.2,16.8 M9.2,14.8 L20.2,7.2"
+          android:strokeColor="#FF1F1E1C" android:strokeWidth="2.1" android:strokeLineCap="round" />
+    <path android:pathData="M7.3,10.3 A2.45,2.45 0 1 0 7.3,3.4 A2.45,2.45 0 0 0 7.3,10.3 Z M7.3,20.6 A2.45,2.45 0 1 0 7.3,13.7 A2.45,2.45 0 0 0 7.3,20.6 Z"
+          android:strokeColor="#FF1F1E1C" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+</vector>

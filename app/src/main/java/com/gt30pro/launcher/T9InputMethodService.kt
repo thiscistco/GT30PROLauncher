@@ -158,6 +158,12 @@ class T9InputMethodService : InputMethodService() {
         }
     }
 
+    private val starSelectRunnable = Runnable {
+        lastTapKey = null
+        lastTapTime = 0L
+        toggleSelectionMode()
+    }
+
     // voice typing
     private var dictation: SpeechRecognizer? = null
     private var listening = false
@@ -167,6 +173,8 @@ class T9InputMethodService : InputMethodService() {
     private var voiceCaptionClearRunnable: Runnable? = null
     private var voiceDownTime = 0L
     private var voiceWasListening = false
+    private var voiceWasPending = false
+    private var pendingVoiceText: String? = null
 
     private var toneGen: ToneGenerator? = null
 
@@ -281,6 +289,8 @@ class T9InputMethodService : InputMethodService() {
         literal.clear()
         digitMode = false
         selectionMode = false
+        pendingVoiceText = null
+        updateStarSelectionStyle()
         hidePanel()
         hideQuickBar()
         lastTapKey = null
@@ -307,6 +317,8 @@ class T9InputMethodService : InputMethodService() {
         literal.clear()
         digitMode = false
         selectionMode = false
+        pendingVoiceText = null
+        updateStarSelectionStyle()
         super.onFinishInputView(finishingInput)
     }
 
@@ -351,7 +363,7 @@ class T9InputMethodService : InputMethodService() {
                             playTone(swipe = true)
                         }
                     }
-                    if (key == "NAV") {
+                    if (key == "NAV" && !selectionMode) {
                         val stepPx = NAV_STEP_DP * resources.displayMetrics.density
                         navAccX += ev.rawX - lastMoveX
                         navAccY += ev.rawY - lastMoveY
@@ -377,7 +389,11 @@ class T9InputMethodService : InputMethodService() {
                     playTone(swipe = false)
                     if (key != "NAV" && gestureDir != 0) {
                         performDirectional(key, gestureDir)
-                    } else if (key == "NAV" && (abs(ev.rawX - downX) > swipeSlopPx() || abs(ev.rawY - downY) > swipeSlopPx())) {
+                    } else if (key == "NAV") {
+                        val navSwiped = abs(ev.rawX - downX) > swipeSlopPx() || abs(ev.rawY - downY) > swipeSlopPx()
+                        if (navSwiped && selectionMode && gestureDir != 0) {
+                            navSelectionGesture(gestureDir)
+                        }
                         // trackpad, bukan tap — gesture sudah ditangani di MOVE
                     } else {
                         performTap(key)
@@ -408,7 +424,7 @@ class T9InputMethodService : InputMethodService() {
                 performBackspaceDelete()
                 handler.postDelayed(backspaceRepeat, BACKSPACE_REPEAT_MS)
             })
-            "STAR" -> ({ showPanel(3) })
+            "STAR" -> ({ showPanel(2) })
             "HASH" -> ({ openKeyboardSettings() })
             else -> null
         }
@@ -444,7 +460,7 @@ class T9InputMethodService : InputMethodService() {
         return when (key) {
         "1" -> when (dir) { 1 -> "."; 2 -> "!"; 3 -> "1"; else -> null }
         "0" -> when (dir) { 1 -> "+"; 2 -> "+"; 3 -> "0"; else -> null }
-        "STAR" -> when (dir) { 1 -> "◀"; 2 -> "▶"; 3 -> "😀"; else -> null }
+        "STAR" -> when (dir) { 1 -> "Potong"; 2 -> "Salin"; 3 -> "Tempel"; 4 -> "Kandidat"; else -> null }
         "HASH" -> when (dir) { 3 -> if (digitMode) "abc" else "123"; else -> null }
         "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; else -> null }
             "NAV" -> null
@@ -507,9 +523,20 @@ class T9InputMethodService : InputMethodService() {
             "9" -> if (digitMode) commitDirect("9") else registerDoubleTap(key,
                 single = { typeLetter('9', 'y') },
                 double = { upgradeLiteralLast('x') })
-            "STAR" -> registerDoubleTap(key,
-                single = { togglePanel(1) },
-                double = { togglePanel(2) })
+            "STAR" -> {
+                val now = System.currentTimeMillis()
+                if (lastTapKey == "STAR" && now - lastTapTime <= doubleTapMs()) {
+                    handler.removeCallbacks(starSelectRunnable)
+                    lastTapKey = null
+                    lastTapTime = 0L
+                    togglePanel(1) // 2x = panel Simbol
+                } else {
+                    lastTapKey = "STAR"
+                    lastTapTime = now
+                    handler.removeCallbacks(starSelectRunnable)
+                    handler.postDelayed(starSelectRunnable, doubleTapMs().toLong() + 40)
+                }
+            }
             "HASH" -> registerDoubleTap(key,
                 single = { cycleShiftTap() },
                 double = { toggleCapsLock() })
@@ -540,9 +567,10 @@ class T9InputMethodService : InputMethodService() {
                 else -> Unit
             }
             "STAR" -> when (dir) {
-                1 -> cycleCandidate(-1)
-                2 -> cycleCandidate(1)
-                3 -> togglePanel(2)
+                1 -> cutSelectedText()
+                2 -> copySelectedText()
+                3 -> pasteFromClipboard()
+                4 -> cycleCandidate(1)
                 else -> Unit
             }
             "HASH" -> if (dir == 3) toggleDigitMode()
@@ -948,6 +976,28 @@ class T9InputMethodService : InputMethodService() {
         quickBar.visibility = View.GONE
     }
 
+    /** Potong teks terpilih (memakai aksi konteks bawaan field). */
+    private fun cutSelectedText() {
+        val ic = currentInputConnection
+        if (ic == null) { showTempMessage("Field tidak tersedia"); return }
+        val sel = try { ic.getSelectedText(0) } catch (_: Exception) { null }
+        if (sel.isNullOrEmpty()) { showTempMessage("Tidak ada teks dipilih"); return }
+        val ok = try { ic.performContextMenuAction(android.R.id.cut) } catch (_: Exception) { false }
+        selectionMode = false
+        updateStarSelectionStyle()
+        showTempMessage(if (ok) "Teks dipotong" else "Potong tidak didukung field ini")
+    }
+
+    /** Salin teks terpilih (memakai aksi konteks bawaan field). */
+    private fun copySelectedText() {
+        val ic = currentInputConnection
+        if (ic == null) { showTempMessage("Field tidak tersedia"); return }
+        val sel = try { ic.getSelectedText(0) } catch (_: Exception) { null }
+        if (sel.isNullOrEmpty()) { showTempMessage("Tidak ada teks dipilih"); return }
+        val ok = try { ic.performContextMenuAction(android.R.id.copy) } catch (_: Exception) { false }
+        showTempMessage(if (ok) "Teks disalin" else "Salin tidak didukung field ini")
+    }
+
     private fun pasteFromClipboard() {
         try {
             val cm = applicationContext.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
@@ -1103,7 +1153,173 @@ class T9InputMethodService : InputMethodService() {
 
     private fun toggleSelectionMode() {
         selectionMode = !selectionMode
-        showTempMessage(if (selectionMode) "Mode pilih — seret NAV untuk memilih" else "Mode pilih nonaktif")
+        updateStarSelectionStyle()
+        showTempMessage(if (selectionMode) "Mode pilih — NAV: gesek kiri/kanan = pilih kata, atas = pilih semua, bawah = pilih kalimat" else "Mode pilih nonaktif")
+    }
+
+    /** Gelapkan keypad STAR (oranye gelap + glyph terang) saat mode pilih aktif. */
+    private fun updateStarSelectionStyle() {
+        val root = contentRoot ?: return
+        try {
+            val key = root.findViewById<View>(R.id.kbdKeyStar) ?: return
+            key.setBackgroundResource(if (selectionMode) R.drawable.gta_key_select_bg else R.drawable.gta_key_func_bg)
+            val glyph = findFirstTextView(key) ?: return
+            if (selectionMode) {
+                glyph.setTextColor(0xFFFFE3C7.toInt())
+                glyph.setShadowLayer(0f, 0f, 0f, 0)
+            } else {
+                glyph.setTextColor(0xFF1F1E1C.toInt())
+                glyph.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
+            }
+            root.findViewById<View>(R.id.kbdStarFace)?.setBackgroundResource(
+                if (selectionMode) R.drawable.gta_circle_select else R.drawable.gta_circle
+            )
+            for (iconId in intArrayOf(R.id.kbdStarIconCut, R.id.kbdStarIconCopy, R.id.kbdStarIconPaste)) {
+                val icon = root.findViewById<android.widget.ImageView>(iconId) ?: continue
+                if (selectionMode) {
+                    icon.setColorFilter(0xFFFFE3C7.toInt())
+                } else {
+                    icon.clearColorFilter()
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun findFirstTextView(view: View): TextView? {
+        if (view is TextView) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val found = findFirstTextView(view.getChildAt(i))
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
+    /** Gestur NAV saat mode pilih: kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat. */
+    private fun navSelectionGesture(dir: Int) {
+        when (dir) {
+            1 -> selectWordLeftOfCursor()
+            2 -> selectWordRightOfCursor()
+            3 -> selectAllText()
+            4 -> selectSentenceAtCursor()
+        }
+    }
+
+    private fun selectAllText() {
+        val ic = currentInputConnection ?: return
+        try {
+            val before = ic.getTextBeforeCursor(100_000, 0)?.toString() ?: ""
+            val after = ic.getTextAfterCursor(100_000, 0)?.toString() ?: ""
+            val total = before.length + after.length
+            if (total <= 0) return
+            ic.setSelection(0, total)
+            selectionMode = true
+            updateStarSelectionStyle()
+            showTempMessage("Semua teks dipilih")
+        } catch (_: Exception) {
+            showTempMessage("Tidak bisa memilih semua")
+        }
+    }
+
+    /** Batas kata terakhir sebelum endPos (end = akhir kata tanpa spasi belakang). */
+    private fun wordLeftBoundary(text: String, endPos: Int): Pair<Int, Int>? {
+        var e = endPos.coerceIn(0, text.length)
+        while (e > 0 && text[e - 1] in WORD_BREAKS) e--
+        if (e <= 0) return null
+        var s = e
+        while (s > 0 && text[s - 1] !in WORD_BREAKS) s--
+        return Pair(s, e)
+    }
+
+    /** Batas kata pertama setelah awal string (melewati pemisah di depan). */
+    private fun wordRightBoundary(after: String): Pair<Int, Int>? {
+        var s = 0
+        while (s < after.length && after[s] in WORD_BREAKS) s++
+        if (s >= after.length) return null
+        var e = s
+        while (e < after.length && after[e] !in WORD_BREAKS) e++
+        return Pair(s, e)
+    }
+
+    private fun selectWordLeftOfCursor() {
+        val ic = currentInputConnection ?: return
+        try {
+            val before = ic.getTextBeforeCursor(100_000, 0)?.toString() ?: ""
+            val sel = ic.getSelectedText(0)
+            if (!sel.isNullOrEmpty()) {
+                val wb = wordLeftBoundary(before, before.length)
+                if (wb == null) { showTempMessage("Awal teks"); return }
+                ic.setSelection(wb.first, before.length + sel.length)
+                selectionMode = true
+                updateStarSelectionStyle()
+                showTempMessage("Kata kiri ikut dipilih")
+                return
+            }
+            val wb = wordLeftBoundary(before, before.length)
+            if (wb == null) { showTempMessage("Awal teks — tidak ada kata di kiri"); return }
+            ic.setSelection(wb.first, wb.second)
+            selectionMode = true
+            updateStarSelectionStyle()
+            showTempMessage("Kata kiri dipilih")
+        } catch (_: Exception) {
+            showTempMessage("Gagal memilih kata")
+        }
+    }
+
+    private fun selectWordRightOfCursor() {
+        val ic = currentInputConnection ?: return
+        try {
+            val before = ic.getTextBeforeCursor(100_000, 0)?.toString() ?: ""
+            val after = ic.getTextAfterCursor(100_000, 0)?.toString() ?: ""
+            val sel = ic.getSelectedText(0)
+            if (!sel.isNullOrEmpty()) {
+                val wb = wordRightBoundary(after)
+                if (wb == null) { showTempMessage("Akhir teks"); return }
+                ic.setSelection(before.length, before.length + sel.length + wb.second)
+                selectionMode = true
+                updateStarSelectionStyle()
+                showTempMessage("Kata kanan ikut dipilih")
+                return
+            }
+            val wb = wordRightBoundary(after)
+            if (wb == null) { showTempMessage("Akhir teks — tidak ada kata di kanan"); return }
+            ic.setSelection(before.length + wb.first, before.length + wb.second)
+            selectionMode = true
+            updateStarSelectionStyle()
+            showTempMessage("Kata kanan dipilih")
+        } catch (_: Exception) {
+            showTempMessage("Gagal memilih kata")
+        }
+    }
+
+    private fun selectSentenceAtCursor() {
+        val ic = currentInputConnection ?: return
+        val sentEnds = charArrayOf('.', '!', '?', '\n')
+        try {
+            val before = ic.getTextBeforeCursor(100_000, 0)?.toString() ?: ""
+            val after = ic.getTextAfterCursor(100_000, 0)?.toString() ?: ""
+            val full = before + after
+            val cur = before.length
+            if (full.isEmpty()) return
+            var start = 0
+            for (i in cur - 1 downTo 0) {
+                if (full[i] in sentEnds) { start = i + 1; break }
+            }
+            var end = full.length
+            for (i in cur until full.length) {
+                if (full[i] in sentEnds) { end = i + 1; break }
+            }
+            while (start < end && full[start] == ' ') start++
+            if (start >= end) { showTempMessage("Tidak ada kalimat di sini"); return }
+            ic.setSelection(start, end)
+            selectionMode = true
+            updateStarSelectionStyle()
+            showTempMessage("Kalimat dipilih")
+        } catch (_: Exception) {
+            showTempMessage("Gagal memilih kalimat")
+        }
     }
 
     private fun selectCurrentWord() {
@@ -1116,6 +1332,7 @@ class T9InputMethodService : InputMethodService() {
                 val end = before.length + sel.length
                 ic.setSelection(end, end)
                 selectionMode = false
+                updateStarSelectionStyle()
                 showTempMessage("Pilihan dibatalkan")
                 return
             }
@@ -1129,7 +1346,8 @@ class T9InputMethodService : InputMethodService() {
             if (start < end) {
                 ic.setSelection(start, end)
                 selectionMode = true
-                showTempMessage("Kata dipilih — seret NAV untuk memperluas")
+                updateStarSelectionStyle()
+                showTempMessage("Kata dipilih — NAV: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat")
             }
         } catch (_: Exception) {
             showTempMessage("Tidak bisa memilih kata")
@@ -1214,21 +1432,40 @@ class T9InputMethodService : InputMethodService() {
 
     // ================= voice typing =================
 
+    /**
+     * Alur baru: suara TIDAK langsung mengetik. Hasil dikte hanya ditampilkan di layar
+     * keyboard; ketuk tombol voice lagi untuk memasukkan teksnya ke field.
+     * - idle → ketuk: mulai dikte
+     * - mendengarkan → ketuk: berhenti & hasil tampil di layar (belum diketik)
+     * - hasil tampil (pending) → ketuk: teks dimasukkan ke field
+     * - hasil tampil (pending) → tahan: hapus hasil tanpa mengetik
+     */
     private fun handleVoiceTouch(v: View, ev: MotionEvent): Boolean {
         return when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 voiceDownTime = System.currentTimeMillis()
                 voiceWasListening = listening
-                if (!listening) startDictation()
+                voiceWasPending = pendingVoiceText != null
+                if (!listening && pendingVoiceText == null) startDictation()
                 tick(v)
                 true
             }
             MotionEvent.ACTION_UP -> {
                 val held = System.currentTimeMillis() - voiceDownTime
                 if (held >= VOICE_HOLD_MS) {
-                    if (listening) stopDictationAndCommit()
+                    if (listening) {
+                        stopDictationAndCommit()
+                    } else if (voiceWasPending) {
+                        pendingVoiceText = null
+                        hideVoiceCaption(immediate = true)
+                        showTempMessage("Teks suara dihapus")
+                    }
                 } else {
-                    if (voiceWasListening) stopDictationAndCommit()
+                    if (voiceWasPending) {
+                        commitPendingVoiceText()
+                    } else if (voiceWasListening) {
+                        stopDictationAndCommit()
+                    }
                     // jika baru mulai, biarkan mendengarkan sampai ketuk lagi / timeout
                 }
                 true
@@ -1239,6 +1476,20 @@ class T9InputMethodService : InputMethodService() {
             }
             else -> true
         }
+    }
+
+    /** Masukkan teks suara yang sedang tampil di layar keyboard ke field. */
+    private fun commitPendingVoiceText() {
+        val text = pendingVoiceText?.trim() ?: return
+        pendingVoiceText = null
+        hideVoiceCaption(immediate = true)
+        val endsClean = text.endsWith('.') || text.endsWith('!') || text.endsWith('?') ||
+            text.endsWith(':') || text.endsWith(';') || text.endsWith('\n')
+        val out = if (endsClean) text else "$text "
+        try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
+        capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
+        refreshSuggestions(resetIndex = true)
+        showTempMessage("Teks suara dimasukkan")
     }
 
     private fun startDictation() {
@@ -1274,23 +1525,27 @@ class T9InputMethodService : InputMethodService() {
                         else -> "Voice gagal (kode $error)"
                     }
                     finishDictation()
-                    hideVoiceCaption(immediate = true)
+                    if (pendingVoiceText == null) hideVoiceCaption(immediate = true)
                     showTempMessage(msg)
                 }
                 override fun onResults(results: Bundle?) {
-                    val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val raw = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         ?.firstOrNull()?.trim().orEmpty()
-                    if (text.isNotEmpty()) {
-                        val out = if (capsState > 0) text.replaceFirstChar { it.uppercaseChar() } else text
-                        try { currentInputConnection?.commitText("$out ", 1) } catch (_: Exception) {}
-                        if (capsState == 1) capsState = 0
-                    }
+                    handler.removeCallbacks(voiceTimeoutRunnable)
                     finishDictation()
-                    if (text.isNotEmpty()) {
-                        showVoiceCaption("Terdengar: $text", 6500L)
-                    } else {
-                        hideVoiceCaption(immediate = true)
+                    if (raw.isEmpty()) {
+                        if (pendingVoiceText == null) hideVoiceCaption(immediate = true)
+                        showTempMessage("Tidak ada kata terdeteksi")
+                        return
                     }
+                    var text = normalizeVoiceCommands(raw)
+                    if (capsState > 0) {
+                        text = text.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
+                    }
+                    pendingVoiceText = text
+                    capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
+                    // hanya tampilkan di layar keyboard — belum diketik; ketuk voice lagi untuk memasukkan
+                    showVoiceCaption(text, 0L)
                 }
                 override fun onPartialResults(partialResults: Bundle?) {
                     partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -1322,8 +1577,100 @@ class T9InputMethodService : InputMethodService() {
         showVoiceCaption("Memproses…", 0L)
     }
 
+    /**
+     * Perintah suara & angka: mengubah kata bilangan/simbol lisan menjadi karakter.
+     * Catatan: SpeechRecognizer tidak menyediakan nada/intonasi — tanda baca tidak bisa
+     * ditentukan dari intonasi; gunakan perintah lisan ("titik", "koma", dst.).
+     * Contoh: "besok saya bayar seratus lima puluh ribu titik" -> "Besok saya bayar 150000."
+     */
+    private fun normalizeVoiceCommands(raw: String): String {
+        var s = raw.trim()
+        if (s.isEmpty()) return s
+        val multi = listOf(
+            "tanda tanya" to "?", "tanda seru" to "!", "titik dua" to ":", "titik koma" to ";",
+            "sama dengan" to "=", "kurung buka" to "(", "kurung tutup" to ")",
+            "garis miring" to "/",
+        )
+        for ((k, v) in multi) {
+            s = s.replace(Regex("(?i)\\b" + Regex.escape(k) + "\\b"), v)
+        }
+        val single = listOf(
+            "titik" to ".", "koma" to ",",
+            "plus" to "+", "minus" to "-", "tambah" to "+", "kurang" to "-",
+            "kali" to "×", "bagi" to "÷", "persen" to "%",
+            "bintang" to "*", "pagar" to "#",
+        )
+        for ((k, v) in single) {
+            s = s.replace(Regex("(?i)\\b" + Regex.escape(k) + "\\b"), v)
+        }
+        s = convertNumberWords(s)
+        s = s.replace(Regex("(?i)[ ]*baris baru[ ]*"), "\n")
+        // rapikan spasi di sekitar tanda baca
+        s = s.replace(Regex("[ \t]+([.,?!:;%])"), "$1")
+        s = s.replace(Regex("([(])\\s+"), "$1")
+        s = s.replace(Regex("\\s+([)])"), "$1")
+        s = s.replace(Regex(" {2,}"), " ")
+        // kapital setelah akhir kalimat & di awal teks
+        s = s.replace(Regex("([.!?])\\s+([a-zà-ÿ])")) { m ->
+            m.groupValues[1] + " " + m.groupValues[2].uppercaseChar()
+        }
+        s = s.trim()
+        if (s.isNotEmpty()) s = s.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
+        return s
+    }
+
+    /**
+     * Konversi kata bilangan Indonesia ("seratus lima puluh ribu" -> 150000).
+     * Algoritma: unit berjalan; puluh/ratus hanya men-skala digit terakhir,
+     * ribu/juta men-skala seluruh unit.
+     */
+    private val numberWords: Map<String, Long> = mapOf(
+        "nol" to 0, "satu" to 1, "dua" to 2, "tiga" to 3, "empat" to 4, "lima" to 5,
+        "enam" to 6, "tujuh" to 7, "delapan" to 8, "sembilan" to 9, "sepuluh" to 10,
+        "sebelas" to 11, "seratus" to 100, "seribu" to 1000, "sejuta" to 1_000_000L,
+        "belas" to -11, "puluh" to -10, "ratus" to -100, "ribu" to -1000, "juta" to -1_000_000L,
+    )
+
+    private fun convertNumberWords(s: String): String {
+        val tokens = s.split(Regex("\\s+"))
+        val out = StringBuilder()
+        var i = 0
+        fun isNum(t: String) = numberWords.containsKey(t.lowercase())
+        while (i < tokens.size) {
+            val tok = tokens[i]
+            if (tok.isNotEmpty() && isNum(tok)) {
+                var current = 0L
+                var total = 0L
+                var j = i
+                while (j < tokens.size && isNum(tokens[j])) {
+                    val t = tokens[j].lowercase()
+                    val v = numberWords.getValue(t)
+                    when {
+                        v >= 0 -> current += v
+                        t == "belas" -> current = 10L + if (current == 0L) 1L else current
+                        t == "puluh" -> current = (current - current % 10) + ((if (current % 10 == 0L) 1L else current % 10) * 10L)
+                        t == "ratus" -> current = (current - current % 10) + ((if (current % 10 == 0L) 1L else current % 10) * 100L)
+                        t == "ribu" -> { total += (if (current == 0L) 1L else current) * 1000L; current = 0 }
+                        t == "juta" -> { total += (if (current == 0L) 1L else current) * 1_000_000L; current = 0 }
+                    }
+                    j++
+                }
+                total += current
+                if (out.isNotEmpty()) out.append(' ')
+                out.append(total)
+                i = j
+            } else {
+                if (out.isNotEmpty()) out.append(' ')
+                out.append(tok)
+                i++
+            }
+        }
+        return out.toString()
+    }
+
     private fun cancelDictation() {
         handler.removeCallbacks(voiceTimeoutRunnable)
+        pendingVoiceText = null
         if (!listening && dictation == null) return
         try { dictation?.cancel() } catch (_: Exception) {}
         finishDictation()

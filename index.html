@@ -693,6 +693,12 @@
   .gta-voice-pill svg { width: 46%; height: auto; }
   .gta-key-voice:active { filter: brightness(.92); }
   .gta-key-voice.listening { filter: brightness(1.15); box-shadow: inset 0 calc(.3 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.6), 0 0 calc(2.2 * var(--mm)) rgba(249,115,22,.75); }
+  .gta-key-func.sel { background: #c2410c; border-color: #7e3806; box-shadow: inset 0 calc(.28 * var(--mm)) calc(.45 * var(--mm)) rgba(255,255,255,.4), inset 0 calc(-.3 * var(--mm)) calc(.5 * var(--mm)) rgba(60,15,0,.55), 0 calc(.25 * var(--mm)) 0 #5c2a08; }
+  .gta-key-func.sel .gta-cap { background: radial-gradient(circle at 41% 33%, #e07a2e 0%, #c2410c 55%, #8f2f05 100%); border-color: #7e3806; }
+  .gta-key-func.sel .k { color: #ffe3c7; text-shadow: none; }
+  .gta-key-func.sel .s svg path { stroke: #ffe3c7; }
+  .gta-cap .s-icons { display: flex; gap: calc(.5 * var(--mm)); margin-top: calc(.15 * var(--mm)); }
+  .gta-cap .s-icons svg { width: calc(.95 * var(--mm)); height: calc(.95 * var(--mm)); stroke: #1f1e1c; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
   .gta-screen { flex: 2; min-width: 0; aspect-ratio: 2 / 1; background: #141313; border: 1.5px solid #3a3835; outline: 2px solid #1c1b1a; border-radius: calc(1.6 * var(--mm)); box-shadow: inset 0 calc(.4 * var(--mm)) calc(.9 * var(--mm)) rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.05); display: flex; flex-direction: column; position: relative; overflow: hidden; padding: calc(.7 * var(--mm)) calc(.8 * var(--mm)); }
   .gta-sugs { flex: 1; display: flex; align-items: center; }
   .gta-sug { flex: 1; min-width: 0; border: 0; background: transparent; color: #e3e2de; font: 500 calc(1.55 * var(--mm))/1.15 'Nunito Sans', system-ui, sans-serif; cursor: pointer; overflow: hidden; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: calc(.4 * var(--mm)) calc(.2 * var(--mm)); text-align: center; }
@@ -1009,14 +1015,14 @@
                     <button type="button" class="gta-key" data-k="0"><span class="gta-cap"><span class="k">0</span><span class="s">+ ⎵</span></span></button>
                   </div>
                   <div class="gta-row">
-                    <button type="button" class="gta-key gta-key-func" data-k="nav" aria-label="NAV — seret = kursor, ketuk = mode pilih, ketuk 2x = pilih kata">
+                    <button type="button" class="gta-key gta-key-func" data-k="nav" aria-label="NAV — gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat">
                       <svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M12 3.2v17.6M3.2 12h17.6" stroke="#1f1e1c" stroke-width="1.7" stroke-linecap="round"/><path d="M8.7 6.5 12 3.2l3.3 3.3M8.7 17.5l3.3 3.3 3.3-3.3M6.5 8.7 3.2 12l3.3 3.3M17.5 8.7 20.8 12l-3.3 3.3" fill="none" stroke="#1f1e1c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
                     </button>
-                    <button type="button" class="gta-key gta-key-func" data-k="star" aria-label="Simbol dan emoji"><span class="gta-cap"><span class="k" style="font-size:calc(2.55*var(--mm));font-weight:400">*</span></span></button>
+                    <button type="button" class="gta-key gta-key-func" data-k="star" aria-label="Bintang — ketuk = mode pilih, ketuk 2x = Simbol, tahan = Emoji, gesek kiri = potong, gesek kanan = salin, gesek atas = tempel"><span class="gta-cap"><span class="k" style="font-weight:400">*</span><span class="s s-icons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.2l11 7.6M9.2 14.8l11-7.6"/><path d="M7.3 10.3a2.45 2.45 0 1 0 0-6.9 2.45 2.45 0 0 0 0 6.9ZM7.3 20.6a2.45 2.45 0 1 0 0-6.9 2.45 2.45 0 0 0 0 6.9Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5.4V5.2a1.9 1.9 0 0 0-1.9-1.9H5.4a1.9 1.9 0 0 0-1.9 1.9v9.5a1.9 1.9 0 0 0 1.9 1.9h.2"/><path d="M9.3 8.6h9.4a1.9 1.9 0 0 1 1.9 1.9v9.3a1.9 1.9 0 0 1-1.9 1.9H9.3a1.9 1.9 0 0 1-1.9-1.9V10.5a1.9 1.9 0 0 1 1.9-1.9Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4.6h-.8A2.15 2.15 0 0 0 6.5 6.8v12.6a2.15 2.15 0 0 0 2.1 2.1h6.8a2.15 2.15 0 0 0 2.1-2.1V6.8a2.15 2.15 0 0 0-2.1-2.1h-.8"/><path d="M9.1 3.5h5.8A1.15 1.15 0 0 1 16 4.6v1.8a1.15 1.15 0 0 1-1.1 1.1H9.1A1.15 1.15 0 0 1 8 6.4V4.6a1.15 1.15 0 0 1 1.1-1.1Z"/><path d="M9.6 12.4h4.8M9.6 16h4.8"/></svg></span></span></button>
                     <button type="button" class="gta-key" data-k="7"><span class="gta-cap"><span class="k">7</span><span class="s">PQRS</span></span></button>
                     <button type="button" class="gta-key" data-k="8"><span class="gta-cap"><span class="k">8</span><span class="s">TUV</span></span></button>
                     <button type="button" class="gta-key" data-k="9"><span class="gta-cap"><span class="k">9</span><span class="s">WXYZ</span></span></button>
-                    <button type="button" class="gta-key gta-key-func" data-k="hash" aria-label="Shift — ketuk 2x caps lock, gesek atas mode 123, tahan Setelan"><span class="gta-cap"><span class="k" style="font-size:calc(2.4*var(--mm));font-weight:400">#</span></span></button>
+                    <button type="button" class="gta-key gta-key-func" data-k="hash" aria-label="Shift — ketuk 2x caps lock, gesek atas mode 123, tahan Setelan"><span class="gta-cap"><span class="k" style="font-weight:400">#</span></span></button>
                   </div>
                 </div>
                 <div class="gta-bezel"><span class="gta-field">field</span><span class="gta-model">GT-30PRO</span><span class="gta-grille" aria-hidden="true"></span><span class="gta-michole" aria-hidden="true"></span></div>
@@ -1033,7 +1039,7 @@
               <div class="gta-popup" id="gtaPopup" hidden></div>
             </div>
             <button type="button" class="gta-kb-clear" id="gtkKbClear">Bersihkan</button>
-            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = kapital · # = Shift, 2x caps lock, gesek atas = 123 · NAV: seret = kursor, 2x = pilih kata · gesek bawah di layar = laci. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
+            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = kapital · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan, tahan = hapus · gesek bawah di layar = laci. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
         <div class="kbd-overlay" id="kbdOverlay" aria-hidden="true" role="dialog" aria-label="Pratinjau keyboard GT-30PRO">
@@ -1185,8 +1191,9 @@
     try { freqMap = JSON.parse(localStorage.getItem('gt9_freq') || '{}') || {}; } catch (e) { freqMap = {}; }
     function bumpFreq(w) { w = String(w).toLowerCase(); freqMap[w] = (freqMap[w] || 0) + 1; try { localStorage.setItem('gt9_freq', JSON.stringify(freqMap)); } catch (e) {} }
     var slopPx = 30, doubleTapMs = 320, hapticOn = true, clickOn = false;
-    var lastTapKey = null, lastTapTime = 0;
+    var lastTapKey = null, lastTapTime = 0, starSelectTimer = null;
     var selectionMode = false;
+    var voicePending = null;
     var dictationLang = 'id-ID';
 
     function suggestions() {
@@ -1284,7 +1291,7 @@
     function popupCandidate(key, dir) {
       if (key === '1') return dir === 1 ? '.' : dir === 2 ? '!' : dir === 3 ? '1' : null;
       if (key === '0') return (dir === 1 || dir === 2) ? '+' : dir === 3 ? '0' : null;
-      if (key === 'star') return dir === 1 ? '◀' : dir === 2 ? '▶' : dir === 3 ? '😀' : null;
+      if (key === 'star') return dir === 1 ? 'Potong' : dir === 2 ? 'Salin' : dir === 3 ? 'Tempel' : dir === 4 ? 'Kandidat' : null;
       if (key === 'hash') return dir === 3 ? (digitMode ? 'abc' : '123') : null;
       if (key === 'backspace') return dir === 1 ? '⌫ kata' : null;
       if (key === 'nav' || key === 'voice') return null;
@@ -1307,6 +1314,119 @@
     function hidePopup() { els.popup.hidden = true; }
 
     /* ---------- aksi ---------- */
+    function updateStarSel() {
+      var b = kbd.querySelector('[data-k="star"]');
+      if (b) b.classList.toggle('sel', selectionMode);
+    }
+    function fieldSelection() { return { s: field.selectionStart, e: field.selectionEnd }; }
+    function insertAtCursor(text) {
+      var v = field.value, s = field.selectionStart, e = field.selectionEnd;
+      committed = v.slice(0, s) + text + v.slice(e);
+      literal = ''; digits = ''; candidateIndex = 0;
+      render();
+      var pos = s + text.length;
+      field.setSelectionRange(pos, pos); field.focus();
+    }
+    function cutSelection() {
+      var v = field.value, s = field.selectionStart, e = field.selectionEnd;
+      if (s === e) { flashToast('Tidak ada teks dipilih'); return; }
+      try { if (navigator.clipboard) navigator.clipboard.writeText(v.slice(s, e)); } catch (err) {}
+      insertAtCursor('');
+      selectionMode = false; updateStarSel();
+      flashToast('Teks dipotong');
+    }
+    function copySelection() {
+      var v = field.value, s = field.selectionStart, e = field.selectionEnd;
+      if (s === e) { flashToast('Tidak ada teks dipilih'); return; }
+      try { if (navigator.clipboard) navigator.clipboard.writeText(v.slice(s, e)); } catch (err) {}
+      field.focus();
+      flashToast('Teks disalin');
+    }
+    function pasteSelection() {
+      var apply = function (t) {
+        if (!t) { flashToast('Clipboard kosong'); return; }
+        insertAtCursor(t);
+        selectionMode = false; updateStarSel();
+        flashToast('Clipboard disisipkan');
+      };
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(apply, function () { flashToast('Clipboard tidak bisa dibaca — izinkan akses atau gunakan APK'); });
+      } else {
+        flashToast('Clipboard tidak bisa dibaca — gunakan APK');
+      }
+    }
+    function wordLeftBoundaryJS(v, endPos) {
+      var e = Math.max(0, Math.min(v.length, endPos));
+      while (e > 0 && /[\s.,?!:;()"'\/\-]/.test(v.charAt(e - 1))) e--;
+      if (e <= 0) return null;
+      var s = e;
+      while (s > 0 && !/[\s.,?!:;()"'\/\-]/.test(v.charAt(s - 1))) s--;
+      return { s: s, e: e };
+    }
+    function wordRightBoundaryJS(after) {
+      var s = 0;
+      while (s < after.length && /[\s.,?!:;()"'\/\-]/.test(after.charAt(s))) s++;
+      if (s >= after.length) return null;
+      var e = s;
+      while (e < after.length && !/[\s.,?!:;()"'\/\-]/.test(after.charAt(e))) e++;
+      return { s: s, e: e };
+    }
+    function selectWordLeft() {
+      var v = field.value, s = field.selectionStart, e = field.selectionEnd;
+      var before = v.slice(0, s);
+      if (s !== e) {
+        var wb = wordLeftBoundaryJS(before, before.length);
+        if (!wb) { flashToast('Awal teks'); return; }
+        field.setSelectionRange(wb.s, e);
+      } else {
+        var wb2 = wordLeftBoundaryJS(before, before.length);
+        if (!wb2) { flashToast('Awal teks — tidak ada kata di kiri'); return; }
+        field.setSelectionRange(wb2.s, wb2.e);
+      }
+      selectionMode = true; updateStarSel(); field.focus();
+      flashToast(s !== e ? 'Kata kiri ikut dipilih' : 'Kata kiri dipilih');
+    }
+    function selectWordRight() {
+      var v = field.value, s = field.selectionStart, e = field.selectionEnd;
+      var after = v.slice(e);
+      if (s !== e) {
+        var wb = wordRightBoundaryJS(after);
+        if (!wb) { flashToast('Akhir teks'); return; }
+        field.setSelectionRange(s, e + wb.e);
+      } else {
+        var wb2 = wordRightBoundaryJS(after);
+        if (!wb2) { flashToast('Akhir teks — tidak ada kata di kanan'); return; }
+        field.setSelectionRange(e + wb2.s, e + wb2.e);
+      }
+      selectionMode = true; updateStarSel(); field.focus();
+      flashToast(s !== e ? 'Kata kanan ikut dipilih' : 'Kata kanan dipilih');
+    }
+    function selectAllText() {
+      if (!field.value) return;
+      field.setSelectionRange(0, field.value.length);
+      selectionMode = true; updateStarSel(); field.focus();
+      flashToast('Semua teks dipilih');
+    }
+    function selectSentenceAtCursor() {
+      var v = field.value, cur = field.selectionStart;
+      if (!v) return;
+      var ends = ['.', '!', '?', '\n'];
+      var start = 0;
+      for (var i = cur - 1; i >= 0; i--) { if (ends.indexOf(v.charAt(i)) >= 0) { start = i + 1; break; } }
+      var end = v.length;
+      for (var j = cur; j < v.length; j++) { if (ends.indexOf(v.charAt(j)) >= 0) { end = j + 1; break; } }
+      while (start < end && v.charAt(start) === ' ') start++;
+      if (start >= end) { flashToast('Tidak ada kalimat di sini'); return; }
+      field.setSelectionRange(start, end);
+      selectionMode = true; updateStarSel(); field.focus();
+      flashToast('Kalimat dipilih');
+    }
+    function navSelectionGesture(dir) {
+      if (dir === 1) selectWordLeft();
+      else if (dir === 2) selectWordRight();
+      else if (dir === 3) selectAllText();
+      else if (dir === 4) selectSentenceAtCursor();
+    }
     function caretMove(chars) {
       var v = field.value, s = field.selectionStart, e = field.selectionEnd;
       if (selectionMode && s !== e) {
@@ -1320,21 +1440,31 @@
     }
     function selectWord() {
       var v = field.value, s = field.selectionStart, e = field.selectionEnd;
-      if (s !== e) { field.setSelectionRange(e, e); selectionMode = false; flashToast('Pilihan dibatalkan'); return; }
+      if (s !== e) { field.setSelectionRange(e, e); selectionMode = false; updateStarSel(); flashToast('Pilihan dibatalkan'); return; }
       var start = s, end = s;
       while (start > 0 && /[A-Za-z0-9À-ÿ']/.test(v.charAt(start - 1))) start--;
       while (end < v.length && /[A-Za-z0-9À-ÿ']/.test(v.charAt(end))) end++;
-      if (end > start) { field.setSelectionRange(start, end); selectionMode = true; flashToast('Kata dipilih — seret NAV untuk memperluas'); }
+      if (end > start) { field.setSelectionRange(start, end); selectionMode = true; updateStarSel(); flashToast('Kata dipilih — NAV: gesek kiri/kanan = kata, atas = pilih semua, bawah = kalimat'); }
       field.focus();
     }
-    function toggleSelectionMode() { selectionMode = !selectionMode; flashToast(selectionMode ? 'Mode pilih — seret NAV untuk memperluas' : 'Mode pilih nonaktif'); }
+    function toggleSelectionMode() { selectionMode = !selectionMode; updateStarSel(); flashToast(selectionMode ? 'Mode pilih — NAV: gesek kiri/kanan = kata, atas = pilih semua, bawah = kalimat' : 'Mode pilih nonaktif'); }
     function performTap(key) {
       if (/^[0-9]$/.test(key) && digitMode) { committed += key; render(); return; }
       if (key === '1') { registerDoubleTap(key, function () { insertPunctuation(','); }, function () { replaceLastWith('?'); }); return; }
       if (key === '0') { registerDoubleTap(key, onSpace, function () { committed = committed.replace(/ $/, ''); onEnter(); }); return; }
       if (key === '7') { registerDoubleTap(key, function () { typeLetter('7', 'r'); }, function () { upgradeLiteralLast('q'); }); return; }
       if (key === '9') { registerDoubleTap(key, function () { typeLetter('9', 'y'); }, function () { upgradeLiteralLast('x'); }); return; }
-      if (key === 'star') { registerDoubleTap(key, function () { togglePanel('symbols'); }, function () { togglePanel('emoji'); }); return; }
+      if (key === 'star') {
+        var now = Date.now();
+        if (lastTapKey === 'star' && now - lastTapTime <= doubleTapMs) {
+          clearTimeout(starSelectTimer); lastTapKey = null; lastTapTime = 0;
+          togglePanel('symbols'); return;
+        }
+        lastTapKey = 'star'; lastTapTime = now;
+        clearTimeout(starSelectTimer);
+        starSelectTimer = setTimeout(function () { lastTapKey = null; lastTapTime = 0; toggleSelectionMode(); }, doubleTapMs + 40);
+        return;
+      }
       if (key === 'hash') { registerDoubleTap(key, cycleShift, toggleCapsLock); return; }
       if (key === 'nav') { registerDoubleTap(key, toggleSelectionMode, selectWord); return; }
       if (key === 'backspace') { backspace(); return; }
@@ -1343,7 +1473,7 @@
     function performDirectional(key, dir) {
       if (key === '1') { if (dir === 1) insertPunctuation('.'); else if (dir === 2) insertPunctuation('!'); else if (dir === 3) { committed += '1'; render(); } return; }
       if (key === '0') { if (dir === 1 || dir === 2) insertPunctuation('+'); else if (dir === 3) { committed += '0'; render(); } return; }
-      if (key === 'star') { if (dir === 1) cycleCandidate(-1); else if (dir === 2) cycleCandidate(1); else if (dir === 3) togglePanel('emoji'); return; }
+      if (key === 'star') { if (dir === 1) cutSelection(); else if (dir === 2) copySelection(); else if (dir === 3) pasteSelection(); else if (dir === 4) cycleCandidate(1); return; }
       if (key === 'hash') { if (dir === 3) { digitMode = !digitMode; if (digitMode) clearWord(); flashToast(digitMode ? 'Mode angka 123' : 'Mode huruf'); render(); } return; }
       if (key === 'backspace') { if (dir === 1) backspaceWord(); return; }
       var map = LETTERS[key]; if (!map) return;
@@ -1364,13 +1494,13 @@
     function onHold(key, btn) {
       if (key === 'backspace') { backspace(); repeatTimer = setInterval(backspace, 70); return; }
       if (/^[0-9]$/.test(key)) { committed += key; render(); return; }
-      if (key === 'star') { openPanel('menu'); return; }
+      if (key === 'star') { openPanel('emoji'); return; }
       if (key === 'hash') { hidePanel(); gtkSwitchTab('manage'); flashToast('Setelan GTKeyboard — di APK juga terbuka lewat # tahan 1 detik'); return; }
     }
 
     /* ---------- engine gestur ---------- */
     var gesture = null;
-    var voiceDown = 0, voiceWasListening = false, voiceListening = false, voiceTimeout = null, voiceCapTimer = null;
+    var voiceDown = 0, voiceWasListening = false, voiceWasPending = false, voiceListening = false, voiceTimeout = null, voiceCapTimer = null;
     var waveRaf = 0, waveT = 0;
     function waveDraw() {
       var c = document.getElementById('gtaVoiceWave');
@@ -1419,30 +1549,88 @@
         if (wave) wave.hidden = true;
       }
     }
-    function voiceShowCaptured(text) {
+    /* Perintah suara & angka (port dari APK): kata bilangan/simbol lisan -> karakter.
+       SpeechRecognizer tidak mengekspos intonasi — tanda baca hanya lewat perintah lisan. */
+    var VOICE_NUM = { nol: 0, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11, seratus: 100, seribu: 1000, sejuta: 1000000, ratus: -100, puluh: -10, belas: -11, ribu: -1000, juta: -1000000 };
+    function convertVoiceNumbers(s) {
+      var tokens = s.split(/\s+/), out = [], i = 0;
+      var isNum = function (t) { return Object.prototype.hasOwnProperty.call(VOICE_NUM, t.toLowerCase()); };
+      while (i < tokens.length) {
+        if (tokens[i] && isNum(tokens[i])) {
+          var current = 0, total = 0, j = i;
+          while (j < tokens.length && isNum(tokens[j])) {
+            var t = tokens[j].toLowerCase(), v = VOICE_NUM[t];
+            if (v >= 0) current += v;
+            else if (t === 'belas') current = 10 + (current === 0 ? 1 : current);
+            else if (t === 'puluh') current = (current - current % 10) + ((current % 10 || 1)) * 10;
+            else if (t === 'ratus') current = (current - current % 10) + ((current % 10 || 1)) * 100;
+            else if (t === 'ribu') { total += (current === 0 ? 1 : current) * 1000; current = 0; }
+            else if (t === 'juta') { total += (current === 0 ? 1 : current) * 1000000; current = 0; }
+            j++;
+          }
+          total += current;
+          out.push(String(total)); i = j;
+        } else { out.push(tokens[i]); i++; }
+      }
+      return out.join(' ');
+    }
+    function normalizeVoiceCommands(raw) {
+      var s = String(raw || '').trim(); if (!s) return s;
+      var multi = [['tanda tanya', '?'], ['tanda seru', '!'], ['titik dua', ':'], ['titik koma', ';'], ['sama dengan', '='], ['kurung buka', '('], ['kurung tutup', ')'], ['garis miring', '/']];
+      multi.forEach(function (p) { s = s.replace(new RegExp('\\b' + p[0] + '\\b', 'gi'), p[1]); });
+      var single = [['titik', '.'], ['koma', ','], ['plus', '+'], ['minus', '-'], ['tambah', '+'], ['kurang', '-'], ['kali', '×'], ['bagi', '÷'], ['persen', '%'], ['bintang', '*'], ['pagar', '#']];
+      single.forEach(function (p) { s = s.replace(new RegExp('\\b' + p[0] + '\\b', 'gi'), p[1]); });
+      s = convertVoiceNumbers(s);
+      s = s.replace(/ ?\bbaris baru\b ?/gi, '\n');
+      s = s.replace(/[ \t]+([.,?!:;%])/g, '$1').replace(/([(])[ \t]+/g, '$1').replace(/[ \t]+([)])/g, '$1').replace(/ {2,}/g, ' ');
+      s = s.replace(/([.!?])\s+([a-zà-ÿ])/g, function (m, a, b) { return a + ' ' + b.toUpperCase(); });
+      s = s.trim();
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+    }
+    var VOICE_SIM_RAW = 'besok saya bayar seratus lima puluh ribu titik';
+    function voicePendingShow(text) {
       var cap = document.getElementById('gtaVoiceCaption');
       if (!cap) return;
-      cap.textContent = 'Terdengar: ' + text;
-      cap.hidden = false;
-      clearTimeout(voiceCapTimer);
-      voiceCapTimer = setTimeout(function () { cap.hidden = true; cap.textContent = ''; }, 6500);
+      cap.textContent = text; cap.hidden = false;
+      clearTimeout(voiceCapTimer); voiceCapTimer = null;
+    }
+    function voicePendingHide() {
+      var cap = document.getElementById('gtaVoiceCaption');
+      if (cap) { cap.hidden = true; cap.textContent = ''; }
+    }
+    function voiceStopToPending() {
+      voiceSetListening(false);
+      voicePending = normalizeVoiceCommands(VOICE_SIM_RAW);
+      voicePendingShow(voicePending);
+      flashToast('Hasil tampil di layar — ketuk voice lagi untuk memasukkan');
+    }
+    function voiceCommitPending() {
+      var t = (voicePending || '').trim(); if (!t) { voicePendingHide(); return; }
+      var out = /[.!?:;]$/.test(t) ? t : t + ' ';
+      insertAtCursor(out);
+      voicePending = null; voicePendingHide();
+      flashToast('Teks suara dimasukkan');
     }
     function voiceStart() {
-      voiceDown = Date.now(); voiceWasListening = voiceListening;
-      if (!voiceListening) {
+      voiceDown = Date.now();
+      voiceWasListening = voiceListening;
+      voiceWasPending = !!voicePending;
+      if (!voiceListening && !voicePending) {
         voiceSetListening(true);
         clearTimeout(voiceTimeout);
-        voiceTimeout = setTimeout(function () { voiceSetListening(false); voiceShowCaptured('contoh kalimat ucapan (simulasi)'); flashToast('Voice timeout — simulasi selesai'); }, 4500);
+        voiceTimeout = setTimeout(function () { voiceStopToPending(); flashToast('Voice timeout — hasil simulasi siap'); }, 4500);
       }
     }
     function voiceRelease(cancelled) {
       clearTimeout(voiceTimeout);
       var held = Date.now() - voiceDown;
-      if (voiceListening && (held >= 320 || voiceWasListening)) {
-        voiceSetListening(false);
-        voiceShowCaptured('contoh kalimat ucapan (simulasi)');
-        flashToast('Voice typing penuh hanya di APK — ini simulasi di pratinjau');
+      if (held >= 320) {
+        if (voiceListening) { voiceStopToPending(); return; }
+        if (voiceWasPending) { voicePending = null; voicePendingHide(); flashToast('Teks suara dihapus'); return; }
+        return;
       }
+      if (voiceWasPending) { voiceCommitPending(); return; }
+      if (voiceWasListening) { voiceStopToPending(); }
     }
     Array.prototype.forEach.call(kbd.querySelectorAll('.gta-key[data-k]'), function (btn) {
       btn.addEventListener('pointerdown', function (e) {
@@ -1466,10 +1654,12 @@
           }
         }
         if (gesture.key === 'nav') {
-          var step = 26;
-          gesture.navAcc += e.clientX - gesture.lastX;
-          while (gesture.navAcc >= step) { caretMove(1); gesture.navAcc -= step; }
-          while (gesture.navAcc <= -step) { caretMove(-1); gesture.navAcc += step; }
+          if (!selectionMode) {
+            var step = 26;
+            gesture.navAcc += e.clientX - gesture.lastX;
+            while (gesture.navAcc >= step) { caretMove(1); gesture.navAcc -= step; }
+            while (gesture.navAcc <= -step) { caretMove(-1); gesture.navAcc += step; }
+          }
         } else if (gesture.dir !== 0) {
           var c2 = popupCandidate(gesture.key, gesture.dir); if (c2) showPopup(btn, c2);
         }
@@ -1485,7 +1675,7 @@
         if (wasHold) { hidePopup(); gesture = null; return; }
         clickSound(false);
         if (dir !== 0 && key !== 'nav') performDirectional(key, dir);
-        else if (key === 'nav' && moved) { /* trackpad, bukan tap */ }
+        else if (key === 'nav' && moved) { if (selectionMode && dir) navSelectionGesture(dir); /* selain itu: trackpad */ }
         else performTap(key);
         hidePopup(); gesture = null;
       });
@@ -1586,7 +1776,7 @@
 
     /* ---------- bersihkan ---------- */
     document.getElementById('gtkKbClear').addEventListener('click', function () {
-      committed = ''; clearWord(); caps = 0; digitMode = false; selectionMode = false;
+      committed = ''; clearWord(); caps = 0; digitMode = false; selectionMode = false; voicePending = null; voicePendingHide(); updateStarSel();
       render(); field.focus();
     });
     render();

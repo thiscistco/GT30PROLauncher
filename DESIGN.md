@@ -530,3 +530,56 @@ gambar referensi (bukan bayangan tombol Settings — user lebih suka versi gamba
 - Voice: tombol oranye solid #F97316 (gradient dihapus). Pil voice dibuat TUMBUL
   (bukan cekung): gradient #ED6F0F → #FA8130 → #E35A0B (menangkap cahaya di tengah,
   seperti gambar), bayangan jatuh ke bawah via elevation 3dp (preview: drop shadow onto key).
+
+## GTKeyboard v1.127 (mode pilih NAV, cut/copy/paste di ★, voice preview-then-commit)
+
+Permintaan: (1) simbol (`*`/`#`) ukuran & tebal = angka; (2) simbol cut/copy/paste
+di bawah bintang (gaya huruf di bawah angka): gesek kiri = potong, gesek kanan = salin,
+gesek atas = tempel; ★ tap 1x = mode pilih, tap 2x = panel Simbol; (3) mode pilih aktif →
+bintang oranye gelap; kombo select + navigasi panah (NAV): gesek kiri = pilih kata di kiri,
+gesek kanan = pilih kata di kanan, gesek atas = pilih semua, gesek bawah = pilih kalimat;
+(4) voice typing tidak mengetik langsung — hasil hanya tampil di layar keyboard,
+ketuk tombol voice lagi = masukkan teks, tahan = hapus hasil; (5)+(6) jawaban teknis
+terlampir di pesan rilis.
+
+- Simbol: `*` & `#` textSize 21sp/19sp → 15sp (sama dengan angka); ikon backspace & NAV
+  26/27dp → 24dp; stroke backspace 2.2, stroke NAV 2.1 (ketebalan ikon disamakan angka).
+- Ikon cut/copy/paste sebagai sub-label ★ (seperti "ABC" di bawah angka): tiga ikon ukir
+  baru (ic_cut = scissors, ic_copy = dua lembar, ic_paste = papan klip, stroke 2.1,
+  #1F1E1C, 9dp di APK / .95mm di preview) di bawah glyph `*`.
+- Gestur ★: gesek kiri = potong, gesek kanan = salin, gesek atas = tempel
+  (`InputConnection.performContextMenuAction(cut/copy)` + `pasteFromClipboard()` yang sama
+  dengan QuickBar; gesek bawah = kandidat berikut, menjaga siklus kandidat T9).
+  Popup menampilkan "Potong" / "Salin" / "Tempel" / "Kandidat".
+- ★ tap 1x = mode pilih (mulai aktif setelah jeda ketuk ganda, delay doubleTapMs+40),
+  ★ tap 2x = panel Simbol; tahan ★ = panel Emoji (jawaban pengguna).
+  ★ tanpa seleksi aktif tidak lagi membuka Simbol dengan sekali ketuk.
+- Mode pilih aktif → ★ oranye gelap: keypad ★ memakai `gta_key_select_bg`
+  (#C2410C + stroke #7E3806) dan tuts lingkaran memakai `gta_circle_select`
+  (radial #E07A2E → #C2410C → #8F2F05); glyph `*` & ketiga ikon sub-label menjadi
+  #FFE3C7. `updateStarSelectionStyle()` dipanggil setiap perubahan selectionMode.
+- NAV saat mode pilih: trackpad per-piksel dimatikan; gesek = gestur seleksi
+  (kiri = perluas/pilih kata kiri, kanan = kata kanan, atas = pilih semua via
+  getTextBefore/AfterCursor(100000) + setSelection(0,len), bawah = kalimat di kursor
+  (batas kalimat = `. ! ? \n`)). Pemilihan kata memakai batas `WORD_BREAKS`
+  (kata <-> whitespace/tanda baca), termasuk varian memperluas seleksi yang ada.
+- Voice typing: `onResults` TIDAK lagi commitText — hasil dibersihkan
+  (`normalizeVoiceCommands`), disimpan di `pendingVoiceText`, ditampilkan di caption layar
+  keyboard (tanpa batas waktu). Alur: ketuk = mulai; ketuk lagi (saat mendengarkan) =
+  berhenti & hasil tampil; ketuk lagi (hasil tampil) = masukkan teks; tahan (hasil tampil) =
+  hapus hasil. `cancelDictation` membersihkan pending. Teks tidak pernah mengetik sendiri.
+- Perintah suara (jawaban poin 5 & 6 user): SpeechRecognizer tidak mengekspos intonasi,
+  jadi tanda baca HANYA lewat perintah lisan — implementasi: "titik" → `.`, "koma" → `,`,
+  "tanda tanya" → `?`, "tanda seru" → `!`, "titik dua" `:`, "titik koma" `;`,
+  "sama dengan" `=`, "kurung buka/tutup", "garis miring", "baris baru", "plus/minus/tambah/
+  kurang/kali/bagi/persen/bintang/pagar". Kata bilangan Indonesia → angka
+  ("seratus lima puluh ribu" → 150000; unit berjalan, puluh/ratus diskalakan pada digit
+  terakhir, ribu/juta diskalakan pada chunk). Catatan jujur: disambiguasi kata vs angka vs
+  simbol tanpa perintah eksplisit tidak bisa diandalkan (mis. "satu" vs "1") — solusi:
+  pengguna mengucapkan perintah simbol/angka lisan; intonasi TIDAK bisa dipakai untuk
+  tanda baca apa pun di Android (prosodi tidak diekspos API).
+- Pratinjau (index.html) dicerminkan penuh: ★ oranye saat mode pilih, ikon sub-label,
+  gestur ★ (potong/salin/tempel via clipboard API), NAV select-mode gestures,
+  voice preview-then-commit dengan port `normalizeVoiceCommands` (diuji di node:
+  "besok saya bayar seratus lima puluh ribu titik" → "Besok saya bayar 150000."),
+  hint gesek layar & note gesture diperbarui.
