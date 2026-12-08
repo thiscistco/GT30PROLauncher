@@ -698,7 +698,7 @@
   .gta-cap .s-icons { display: flex; gap: calc(.12 * var(--mm)); margin-top: calc(.15 * var(--mm)); }
   .gta-cap .s-icons svg { width: calc(.72 * var(--mm)); height: calc(.72 * var(--mm)); stroke: #8b94b4; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
   .gta-screen { flex: 2; min-width: 0; aspect-ratio: 2 / 1; background: #141313; border: 1.5px solid #3a3835; outline: 2px solid #1c1b1a; border-radius: calc(1.6 * var(--mm)); box-shadow: inset 0 calc(.4 * var(--mm)) calc(.9 * var(--mm)) rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.05); display: flex; flex-direction: column; position: relative; overflow: hidden; padding: calc(.7 * var(--mm)) calc(.8 * var(--mm)); }
-  .gta-sugs { flex: 1; display: flex; align-items: center; }
+  .gta-sugs { flex: 1; display: flex; align-items: center; padding-right: calc(9 * var(--mm)); }
   .gta-sug { flex: 1; min-width: 0; border: 0; background: transparent; color: #e3e2de; font: 500 calc(1.55 * var(--mm))/1.15 'Nunito Sans', system-ui, sans-serif; cursor: pointer; overflow: hidden; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: calc(.4 * var(--mm)) calc(.2 * var(--mm)); text-align: center; }
   .gta-sug.sel { color: #ffa03c; }
   .gta-voicewave { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1048,7 +1048,7 @@
               <div class="gta-popup" id="gtaPopup" hidden></div>
             </div>
             <button type="button" class="gta-kb-clear" id="gtkKbClear">Bersihkan</button>
-            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = ketuk 2x (7 = Q, 9 = X) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 5 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi · gesek bawah di layar = laci. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
+            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = ketuk 2x (7 = Q, 9 = X) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 5 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
         <div class="kbd-overlay" id="kbdOverlay" aria-hidden="true" role="dialog" aria-label="Pratinjau keyboard GT-30PRO">
@@ -1177,7 +1177,7 @@
     if (!field || !kbd) return;
     var SIG = {a:'2',b:'2',c:'2',d:'3',e:'3',f:'3',g:'4',h:'4',i:'4',j:'5',k:'5',l:'5',m:'6',n:'6',o:'6',p:'7',q:'7',r:'7',s:'7',t:'8',u:'8',v:'8',w:'9',x:'9',y:'9',z:'9'};
     function signature(w) { var o = ''; w = String(w).toLowerCase(); for (var i = 0; i < w.length; i++) o += SIG[w[i]] || w[i]; return o; }
-    var WORDS = ['yang','di','dan','dengan','saya','tidak','untuk','pada','adalah','ini','dari','dalam','akan','ke','juga','bisa','ada','mereka','dia','kami','kita','kamu','anda','terima','kasih','selamat','pagi','siang','sore','malam','nama','rumah','kerja','hari','waktu','jam','menit','minggu','bulan','tahun','baik','baru','banyak','sedikit','sama','benar','salah','senang','sedih','marah','tolong','bantu','cari','buka','tutup','kirim','semoga','amin','indonesia','jakarta','surabaya','bandung','semarang','yogyakarta','medan','halo','apa','bagaimana','kapan','dimana','kenapa','mau','sudah','belum','lebih','sangat','sekali','saja','seperti','karena','tetapi','atau','jika','kalau','bukan','iya','mobil','motor','pesan','chat','makan','minum','jalan','sekolah','kantor','sehat','lama','mudah','sulit','besar','kecil','murah','mahal','cepat','lambat','turun','naik','masuk','keluar','ambil','taruh','tanya','jawab','baca','tulis','dengar','lihat','mulai','selesai','tunggu','bentar','lagi','besok','kemarin','sekarang','itu','sini','situ','mana','siapa','berapa','makanan','minuman','air','nasi','ayam','ikan','sayur','buah','telur','roti','susu','teh','kopi','gula','garam','teman','keluarga','orang','anak','ayah','ibu','kakak','adik','kakek','nenek'];
+    var WORDS = ['yang','di','dan','dengan','saya','tidak','untuk','pada','adalah','ini','dari','dalam','akan','ke','juga','bisa','ada','mereka','dia','kami','kita','kamu','anda','terima','kasih','selamat','pagi','siang','sore','malam','nama','rumah','kerja','baju','bangun','bahasa','bakar','bapak','beli','belanja','belajar','bayar','bagus','bawa','barang','bangsa','basah','pabrik','pulau','pikir','pilih','pertama','terakhir','terjadi','terlihat','memang','mungkin','menjadi','memiliki','jadi','jelas','hari','waktu','jam','menit','minggu','bulan','tahun','baik','baru','banyak','sedikit','sama','benar','salah','senang','sedih','marah','tolong','bantu','cari','buka','tutup','kirim','semoga','amin','indonesia','jakarta','surabaya','bandung','semarang','yogyakarta','medan','halo','apa','bagaimana','kapan','dimana','kenapa','mau','sudah','belum','lebih','sangat','sekali','saja','seperti','karena','tetapi','atau','jika','kalau','bukan','iya','mobil','motor','pesan','chat','makan','minum','jalan','sekolah','kantor','sehat','lama','mudah','sulit','besar','kecil','murah','mahal','cepat','lambat','turun','naik','masuk','keluar','ambil','taruh','tanya','jawab','baca','tulis','dengar','lihat','mulai','selesai','tunggu','bentar','lagi','besok','kemarin','sekarang','itu','sini','situ','mana','siapa','berapa','makanan','minuman','air','nasi','ayam','ikan','sayur','buah','telur','roti','susu','teh','kopi','gula','garam','teman','keluarga','orang','anak','ayah','ibu','kakak','adik','kakek','nenek'];
     var LETTERS = {'2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz'};
     var SYMBOLS = ['@','$','%','&','*','(',')','-','+','=','/','\\',':',';','"',"'",'<','>','[',']','{','}','_','^','€','£','¥','~','`','|','§','°','±','×','÷','…','©','®','™','•'];
     var EMOJIS = ['😀','😂','🙂','😉','😊','😍','😘','😜','🤪','🤔','🤨','😐','😴','😎','🤓','🥳','😢','😭','😤','😡','🤯','😱','🥺','😮','🤗','😏','😇','🙄','👍','👎','👏','🙌','🙏','💪','🤝','✌️','🤞','👋','✋','🫶'];
@@ -1210,7 +1210,7 @@
       var raw = [], seen = {};
       for (var i = 0; i < WORDS.length && raw.length < 6; i++) {
         var w = WORDS[i];
-        if (signature(w) === digits && !seen[w]) { raw.push({ w: w, i: i }); seen[w] = 1; }
+        if (signature(w).indexOf(digits) === 0 && !seen[w]) { raw.push({ w: w, i: i }); seen[w] = 1; }
       }
       raw.sort(function (a, b) {
         var fa = freqMap[a.w] || 0, fb = freqMap[b.w] || 0;
@@ -1742,6 +1742,7 @@
             if (gesture.key === 'nav' && !selectionMode && (gesture.dir === 1 || gesture.dir === 2)) {
               clearInterval(navHoldTimer);
               var dirSign = gesture.dir === 1 ? -1 : 1;
+              caretMove(dirSign); // swipe sekali = geser 1 karakter
               navHoldTimer = setInterval(function () { caretMove(dirSign); }, 45);
             }
             if (gesture.key !== 'nav') {

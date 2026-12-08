@@ -22,6 +22,9 @@ object T9Dictionary {
     private var loaded = false
     private val sigToWords = HashMap<String, List<String>>()
 
+    /** (sig, kata) dalam urutan frekuensi kamus (urutan baris file). */
+    private val wordsInOrder = ArrayList<Pair<String, String>>()
+
     /** Signature digit untuk sebuah kata (hanya huruf a-z yang bermakna). */
     fun signatureOf(word: String): String =
         word.lowercase().map { LETTER_DIGIT[it] ?: it }.joinToString("")
@@ -39,13 +42,16 @@ object T9Dictionary {
                         if (w.isEmpty()) continue
                         val sig = signatureOf(w)
                         acc.getOrPut(sig) { ArrayList() }.add(w)
+                        wordsInOrder.add(sig to w)
                     }
                 }
                 sigToWords.clear()
+                wordsInOrder.clear()
                 for ((sig, words) in acc) sigToWords[sig] = words.toList()
             } catch (_: Exception) {
                 // Fail-soft: saran kosong, keyboard tetap jalan (multi-tap/voice).
                 sigToWords.clear()
+                wordsInOrder.clear()
             }
             loaded = true
         }
@@ -56,4 +62,22 @@ object T9Dictionary {
     /** Maks [limit] kata untuk signature, terurut dari paling sering. */
     fun suggestions(digits: String, limit: Int = 3): List<String> =
         if (digits.isEmpty()) emptyList() else sigToWords[digits]?.take(limit) ?: emptyList()
+
+    /**
+     * Prediksi pelengkapi: kata paling sering yang signature-nya DIAWALI [digits]
+     * (mis. "22" → baru/baju/banyak untuk "ba"). [limit] dipadukan di pemanggil
+     * dengan frekuensi belajar; urutan file selalu frekuensi kamus.
+     */
+    fun prefixSuggestions(digits: String, limit: Int = 3): List<String> {
+        if (digits.isEmpty()) return emptyList()
+        val cap = maxOf(limit * 6, 48) // calon cukup untuk boost frekuensi belajar
+        val acc = ArrayList<String>(minOf(cap, 64))
+        for ((sig, w) in wordsInOrder) {
+            if (sig.startsWith(digits)) {
+                acc.add(w)
+                if (acc.size >= cap) break
+            }
+        }
+        return acc
+    }
 }

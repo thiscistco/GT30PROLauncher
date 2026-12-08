@@ -67,7 +67,7 @@ class T9InputMethodService : InputMethodService() {
         const val KEY_ONE_HAND = "one_hand" // 0 nonaktif, 1 kiri, 2 kanan
         const val KEY_SWIPE_SLOP_DP = "swipe_slop_dp"
         const val NAV_REPEAT_MS = 45L
-        const val NAV_REPEAT_DELAY_MS = 160L
+        const val NAV_REPEAT_DELAY_MS = 400L
         const val KEY_DOUBLE_TAP_MS = "double_tap_ms"
         const val KEY_DICTATION_LANG = "dictation_lang"
         const val KEY_VOICE_AUTO_COMMIT = "voice_auto_commit"
@@ -437,7 +437,15 @@ class T9InputMethodService : InputMethodService() {
                             }
                             tick(v)
                             playTone(swipe = true)
-                            if (key == "NAV" && !selectionMode) startNavRepeat()
+                            if (key == "NAV" && !selectionMode) {
+                                sendDpad(when (gestureDir) {
+                                    1 -> KeyEvent.KEYCODE_DPAD_LEFT
+                                    2 -> KeyEvent.KEYCODE_DPAD_RIGHT
+                                    3 -> KeyEvent.KEYCODE_DPAD_UP
+                                    else -> KeyEvent.KEYCODE_DPAD_DOWN
+                                }, selectionMode)
+                                startNavRepeat()
+                            }
                         }
                     }
                     if (key == "NAV" && !selectionMode && gestureDir == 0) {
@@ -775,7 +783,7 @@ class T9InputMethodService : InputMethodService() {
     private fun refreshSuggestions(resetIndex: Boolean) {
         if (resetIndex) candidateIndex = 0
         candidateList = if (suggestionsEnabled() && digits.isNotEmpty() && !digitMode) {
-            rankCandidates(T9Dictionary.suggestions(digits.toString(), CANDIDATE_COUNT * 2))
+            rankCandidates(T9Dictionary.prefixSuggestions(digits.toString(), CANDIDATE_COUNT * 6))
         } else {
             emptyList()
         }

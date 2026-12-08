@@ -756,3 +756,28 @@ Permintaan (4 poin + 1 bug + 2 penyempurnaan gesture):
    Popup gesek bawah menampilkan huruf yang akan diketik.
 10. drawables `gta_key_select_bg` / `gta_circle_select` masih ada namun tidak lagi
     direferensikan kode (mode pilih STAR = hanya glyph oranye).
+
+## GTKeyboard v1.136 (NAV swipe sekali = 1 langkah; teks layar berhenti di kiri rail; prediksi pelengkapi prefix)
+
+Permintaan: (1) [koreksi user atas v1.135] swipe sekali pada NAV menggeser kursor
+satu langkah sesuai arah; (2) teks layar keyboard lebih kecil/sempit, hanya sampai sisi
+kiri bingkai rail (123/ABC/Sym); (3) tambahkan prediksi melengkapi huruf (mis. ketik "ba"
+→ baju/baru). Swipe bawah tuts 4 huruf (7=Q, 9=X) SUDAH sesuai di v1.135 — tidak ada
+perubahan kode; user mungkin menguji build lama.
+
+1. NAV: saat gesek terdeteksi (slop terlampaui) && !selectionMode, kirim SATU dpad step
+   ke arah gesek; tahan lalu berlanjut terus (delay awal 400ms, lalu tiap 45ms).
+   Mode pilih tetap memakai aksi NAV saat tap (kata kiri/kanan/semua/kalimat).
+   Pratinjau: swipe sekali = caretMove 1 (horizontal); hold tetap interval 45ms.
+2. Teks layar (saran/kata) dibatasi sampai sisi KIRI bingkai rail: `kbdScreenContent`
+   paddingEnd 6dp → 34dp (rail ≈30dp + margin 3dp); caption marginEnd 27dp → 0dp
+   (tercakup paddingEnd konten). Pratinjau: `.gta-sugs` padding-right 9mm; `.gta-voicecap`
+   sudah berhenti sebelum rail (right .8mm+27px, dipertahankan).
+3. Prediksi pelengkapi (APK): `T9Dictionary.prefixSuggestions(digits, limit)` —
+   kata kamus terurut frekuensi (urutan file) yang SIGNATURE-nya diawali digit yang
+   diketik ("22" → baru/baju/… selain exact "2278"); dipanggil dengan kandidat
+   CANDIDATE_COUNT*6 lalu di-rank dengan boost frekuensi belajar (`rankCandidates`).
+   Pratinjau: pencocokan `signature.indexOf(digits) === 0`; kamus mini demo
+   diperkaya 28 kata (baju, bangun, bahasa, …), tetap terurut frekuensi.
+   Catatan: ketikan "ba" default menampilkan baru/bahasa/barat (paling sering di wordfreq);
+   "baju" naik setelah dipilih beberapa kali (learned freq).
