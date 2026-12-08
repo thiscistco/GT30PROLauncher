@@ -686,3 +686,8 @@ yg sama."
 Permintaan: perkecil glyph ikon cut/copy/paste (sub-label ★) dan kurangi jarak antar
 ikon. APK: ikon 9dp → 7dp, spacer 4dp → 2dp. Pratinjau: svg .95mm → .72mm, gap
 .5mm → .3mm.
+
+## GTKeyboard v1.132 (jarak ikon cut/copy/paste diperkecil lagi)
+
+Permintaan: kurangi lagi jarak antar ikon cut/copy/paste (sub-label ★). APK: spacer
+2dp → 1dp. Pratinjau: gap .3mm → .12mm.
