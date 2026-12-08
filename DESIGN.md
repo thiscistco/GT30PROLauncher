@@ -422,3 +422,17 @@ tertangkap.
 - Preview HTML: font-face Nunito Sans, kanvas simulasi gelombang + caption yang sama.
 
 Jujur: masih belum diverifikasi di perangkat; gelombang volume ≠ analisis pitch sejati.
+
+## GTKeyboard v1.121 (koreksi detail pasca-v1.120)
+
+Permintaan: celah antar tuts lebih kecil lagi; warna font huruf/angka/simbol disamakan
+dengan referensi; lingkaran tombol 50%; rapatkan jarak angka↔huruf; angka tidak bold.
+
+- Celah: margin tuts 2dp → 1.5dp, tray padding 3.5dp → 3dp.
+- Warna glyph disamakan ke sampel foto (near-black #1F1E1C): angka, huruf, caption, *,
+  #, ikon backspace/NAV (stroke). Wordmark & grille ikut digelapkan (#434240 / #403F3C).
+- Lingkaran tuts 44dp → 38dp (≈50% tinggi tuts).
+- Angka tidak lagi bold (nunito_regular); star/hash regular 21/19sp.
+- Jarak angka↔huruf dirapatkan: includeFontPadding=false + marginTop -2dp pada caption;
+  angka 17sp → 15sp.
+- Preview HTML mengikuti: gap .3mm, tray pad .55mm, kapsul 4.25mm, glyph near-black weight 400.

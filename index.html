@@ -635,20 +635,20 @@
     box-shadow: inset 0 calc(.25 * var(--mm)) 0 rgba(255,255,255,.75), inset 0 calc(-.25 * var(--mm)) 0 rgba(0,0,0,.28), 0 calc(.9 * var(--mm)) calc(1.8 * var(--mm)) rgba(0,0,0,.35);
     position: relative; }
   .gta-tray { background: linear-gradient(180deg, #0f0f0f 0%, #040404 100%); border-radius: calc(1.9 * var(--mm));
-    padding: calc(.7 * var(--mm)); display: flex; flex-direction: column; gap: calc(.55 * var(--mm));
+    padding: calc(.55 * var(--mm)); display: flex; flex-direction: column; gap: calc(.45 * var(--mm));
     box-shadow: inset 0 calc(.35 * var(--mm)) calc(.7 * var(--mm)) rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.06); }
-  .gta-row { flex: 1; display: flex; gap: calc(.45 * var(--mm)); }
+  .gta-row { flex: 1; display: flex; gap: calc(.3 * var(--mm)); }
   .gta-kbd.flipped .gta-row, .gta-kbd.flipped .gta-bezel { flex-direction: row-reverse; }
   .gta-kbd.hand-left { width: 82%; margin-right: auto; }
   .gta-kbd.hand-right { width: 82%; margin-left: auto; }
   .gta-kbd.hand-left .gta-body, .gta-kbd.hand-right .gta-body { width: 100%; }
   .gta-key { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer; background: linear-gradient(180deg,#deddde,#d4d3d4); border-radius: calc(1.5 * var(--mm)); box-shadow: inset 0 calc(.28 * var(--mm)) calc(.45 * var(--mm)) rgba(255,255,255,.9), inset 0 calc(-.3 * var(--mm)) calc(.5 * var(--mm)) rgba(0,0,0,.18), 0 calc(.25 * var(--mm)) 0 #6e6b66; border: 1px solid #a9a8a9; padding: calc(.7 * var(--mm)); touch-action: none; user-select: none; -webkit-user-select: none; }
-  .gta-cap { width: calc(4.9 * var(--mm)); height: calc(4.9 * var(--mm)); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  .gta-cap { width: calc(4.25 * var(--mm)); height: calc(4.25 * var(--mm)); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: radial-gradient(circle at 41% 33%, #fefefe 0%, #ecebeb 55%, #cac9c9 100%);
     box-shadow: 0 calc(.32 * var(--mm)) 0 #b5b4b4, 0 calc(.5 * var(--mm)) calc(.62 * var(--mm)) rgba(0,0,0,.4), inset 0 -1px 0 rgba(255,255,255,.95); line-height: 1; border: 1px solid #b5b4b4; }
   .gta-key:active .gta-cap { transform: translateY(calc(.25 * var(--mm))); box-shadow: 0 calc(.1 * var(--mm)) 0 #b3afa5, 0 calc(.2 * var(--mm)) calc(.3 * var(--mm)) rgba(0,0,0,.38); }
-  .gta-cap .k { font: 600 calc(2.5 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; color: #3b3a37; text-shadow: 0 1px 0 rgba(255,255,255,.72), 0 -.5px 1px rgba(0,0,0,.22); }
-  .gta-cap .s { font: 500 calc(1.02 * var(--mm))/1.2 'Nunito Sans', system-ui, sans-serif; color: #76766f; letter-spacing: .5px; margin-top: calc(.3 * var(--mm)); text-shadow: 0 .8px 0 rgba(255,255,255,.7); }
+  .gta-cap .k { font: 400 calc(2.2 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; color: #1f1e1c; text-shadow: 0 1px 0 rgba(255,255,255,.72), 0 -.5px 1px rgba(0,0,0,.22); }
+  .gta-cap .s { font: 400 calc(.85 * var(--mm))/1.15 'Nunito Sans', system-ui, sans-serif; color: #1f1e1c; letter-spacing: .5px; margin-top: calc(.15 * var(--mm)); text-shadow: 0 .8px 0 rgba(255,255,255,.7); }
   .gta-key-func { background: linear-gradient(180deg,#d9d8d9,#cfcfcf); box-shadow: inset 0 calc(.28 * var(--mm)) calc(.45 * var(--mm)) rgba(255,255,255,.85), inset 0 calc(-.3 * var(--mm)) calc(.5 * var(--mm)) rgba(0,0,0,.2), 0 calc(.25 * var(--mm)) 0 #6e6b66; border: 1px solid #9e9d9e; }
   .gta-key-voice { flex: 2; background: linear-gradient(180deg,#ff8a3d 0%,#f97316 55%,#c2410c 100%); border-radius: calc(1.5 * var(--mm)); border: 1px solid #a34a10; box-shadow: inset 0 calc(.3 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.6), inset 0 calc(-.4 * var(--mm)) calc(.6 * var(--mm)) rgba(122,45,0,.55), 0 calc(.35 * var(--mm)) 0 #7e3806; display: flex; }
   .gta-voice-pill { flex: 1; margin: 0 calc(1.1 * var(--mm)); display: flex; align-items: center; justify-content: center; border-radius: 999px; background: linear-gradient(180deg,#cf5209 0%,#e8620f 45%,#f97316 100%); box-shadow: inset 0 calc(.6 * var(--mm)) calc(.8 * var(--mm)) rgba(94,32,0,.6), inset 0 calc(-.15 * var(--mm)) 0 rgba(255,255,255,.35); }
@@ -952,7 +952,7 @@
                     <button type="button" class="gta-key" data-k="1"><span class="gta-cap"><span class="k">1</span><span class="s">.,?!</span></span></button>
                     <button type="button" class="gta-key" data-k="2"><span class="gta-cap"><span class="k">2</span><span class="s">ABC</span></span></button>
                     <button type="button" class="gta-key" data-k="3"><span class="gta-cap"><span class="k">3</span><span class="s">DEF</span></span></button>
-                    <button type="button" class="gta-key gta-key-func" data-k="backspace" aria-label="Hapus"><span class="gta-cap"><svg viewBox="0 0 24 24" width="52%" height="52%" aria-hidden="true"><path d="M7.4 5.6h12.8c.7 0 1.2.5 1.2 1.2v10.4c0 .7-.5 1.2-1.2 1.2H7.4L2.2 12Z" fill="none" stroke="#35322e" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.9 9.9l4.2 4.2M15.1 9.9l-4.2 4.2" stroke="#35322e" stroke-width="2" stroke-linecap="round"/></svg></span></button>
+                    <button type="button" class="gta-key gta-key-func" data-k="backspace" aria-label="Hapus"><span class="gta-cap"><svg viewBox="0 0 24 24" width="52%" height="52%" aria-hidden="true"><path d="M7.4 5.6h12.8c.7 0 1.2.5 1.2 1.2v10.4c0 .7-.5 1.2-1.2 1.2H7.4L2.2 12Z" fill="none" stroke="#1f1e1c" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.9 9.9l4.2 4.2M15.1 9.9l-4.2 4.2" stroke="#1f1e1c" stroke-width="2" stroke-linecap="round"/></svg></span></button>
                   </div>
                   <div class="gta-row" style="height:calc(8.6*var(--mm))">
                     <button type="button" class="gta-key gta-key-voice" data-k="voice" aria-label="Voice typing — ketuk mulai/stop, tahan push-to-talk">
@@ -965,13 +965,13 @@
                   </div>
                   <div class="gta-row" style="height:calc(8.6*var(--mm))">
                     <button type="button" class="gta-key gta-key-func" data-k="nav" aria-label="NAV — seret = kursor, ketuk = mode pilih, ketuk 2x = pilih kata">
-                      <svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M12 3.2v17.6M3.2 12h17.6" stroke="#35322e" stroke-width="1.7" stroke-linecap="round"/><path d="M8.7 6.5 12 3.2l3.3 3.3M8.7 17.5l3.3 3.3 3.3-3.3M6.5 8.7 3.2 12l3.3 3.3M17.5 8.7 20.8 12l-3.3 3.3" fill="none" stroke="#35322e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+                      <svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M12 3.2v17.6M3.2 12h17.6" stroke="#1f1e1c" stroke-width="1.7" stroke-linecap="round"/><path d="M8.7 6.5 12 3.2l3.3 3.3M8.7 17.5l3.3 3.3 3.3-3.3M6.5 8.7 3.2 12l3.3 3.3M17.5 8.7 20.8 12l-3.3 3.3" fill="none" stroke="#1f1e1c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg>
                     </button>
-                    <button type="button" class="gta-key gta-key-func" data-k="star" aria-label="Simbol dan emoji"><span class="gta-cap"><span class="k" style="font-size:calc(3*var(--mm));font-weight:700">*</span></span></button>
+                    <button type="button" class="gta-key gta-key-func" data-k="star" aria-label="Simbol dan emoji"><span class="gta-cap"><span class="k" style="font-size:calc(2.55*var(--mm));font-weight:400">*</span></span></button>
                     <button type="button" class="gta-key" data-k="7"><span class="gta-cap"><span class="k">7</span><span class="s">PQRS</span></span></button>
                     <button type="button" class="gta-key" data-k="8"><span class="gta-cap"><span class="k">8</span><span class="s">TUV</span></span></button>
                     <button type="button" class="gta-key" data-k="9"><span class="gta-cap"><span class="k">9</span><span class="s">WXYZ</span></span></button>
-                    <button type="button" class="gta-key gta-key-func" data-k="hash" aria-label="Shift — ketuk 2x caps lock, gesek atas mode 123, tahan Setelan"><span class="gta-cap"><span class="k" style="font-size:calc(3*var(--mm))">#</span></span></button>
+                    <button type="button" class="gta-key gta-key-func" data-k="hash" aria-label="Shift — ketuk 2x caps lock, gesek atas mode 123, tahan Setelan"><span class="gta-cap"><span class="k" style="font-size:calc(2.4*var(--mm));font-weight:400">#</span></span></button>
                   </div>
                 </div>
                 <div class="gta-bezel"><span class="gta-field">field</span><span class="gta-model">GT-30PRO</span><span class="gta-grille" aria-hidden="true"></span><span class="gta-michole" aria-hidden="true"></span></div>
