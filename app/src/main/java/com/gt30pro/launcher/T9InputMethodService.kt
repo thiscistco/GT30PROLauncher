@@ -1159,7 +1159,7 @@ class T9InputMethodService : InputMethodService() {
 
     /** Gelapkan keypad STAR (oranye gelap + glyph terang) saat mode pilih aktif. */
     private fun updateStarSelectionStyle() {
-        val root = contentRoot ?: return
+        val root: View = try { contentRoot } catch (_: Exception) { return }
         try {
             val key = root.findViewById<View>(R.id.kbdKeyStar) ?: return
             key.setBackgroundResource(if (selectionMode) R.drawable.gta_key_select_bg else R.drawable.gta_key_func_bg)
@@ -1606,9 +1606,9 @@ class T9InputMethodService : InputMethodService() {
         s = convertNumberWords(s)
         s = s.replace(Regex("(?i)[ ]*baris baru[ ]*"), "\n")
         // rapikan spasi di sekitar tanda baca
-        s = s.replace(Regex("[ \t]+([.,?!:;%])"), "$1")
-        s = s.replace(Regex("([(])\\s+"), "$1")
-        s = s.replace(Regex("\\s+([)])"), "$1")
+        s = s.replace(Regex("[ \t]+([.,?!:;%])"), "\$1")
+        s = s.replace(Regex("([(])\\s+"), "\$1")
+        s = s.replace(Regex("\\s+([)])"), "\$1")
         s = s.replace(Regex(" {2,}"), " ")
         // kapital setelah akhir kalimat & di awal teks
         s = s.replace(Regex("([.!?])\\s+([a-zà-ÿ])")) { m ->
