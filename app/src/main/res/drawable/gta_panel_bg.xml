@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Panel simbol/emoji: lembaran krem terang mengambang -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFF1EFEB" />
+    <corners android:radius="14dp" />
+    <stroke android:width="1.2dp" android:color="#FFC4C1B9" />
+</shape>

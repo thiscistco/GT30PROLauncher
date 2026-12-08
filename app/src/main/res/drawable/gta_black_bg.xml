@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Layar hitam kandidat/mode ala GT-30PRO -->
+<!-- Layar: panel hitam pekat dengan bezel dalam tipis -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF0B0B0D" />
+    <solid android:color="#FF080807" />
     <corners android:radius="11dp" />
-    <stroke android:width="1dp" android:color="#FF1F1F24" />
+    <stroke android:width="1.5dp" android:color="#FF2C2A26" />
 </shape>

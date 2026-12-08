@@ -359,3 +359,38 @@ WebAudio bip; haptik preview = navigator.vibrate; voice typing di preview = simu
 
 Jujur: tetap belum divalidasi otomatis di perangkat — perubahan ini kesimpulan dari
 umpan balik on-device pengguna (keyboard sudah tampil & bisa diketik).
+
+
+## GTKeyboard v1.119 (redesign sesuai foto referensi + perbaikan angka)
+
+Permintaan: (1) input angka setelah tahan tombol muncul di awal kata — harus di kiri
+kursor; (2) hapus label mode ("abc") di layar; (3) font layar lebih kecil, boleh 2 baris;
+(4) desain keyboard PERSIS seperti foto referensi (font, angka, simbol, warna).
+
+**Perbaikan input angka**: akar masalah — digit dikomit via `commitText` saat kata masih
+composing → Android mengganti region composing (angka tersisa/menempel di awal kata).
+`commitDirect` kini selalu `flushComposing()` dulu (komit kata yang tersusun) baru digit —
+angka mendarat tepat di kiri kursor, sama seperti `insertPunctuation`. Berlaku untuk tahan
+tuts angka, gesek atas, dan commit digit pada mode 123.
+
+**Layar**: label mode dihapus total; saran kata kini Montserrat Medium 10sp, maks 2 baris
+(lineSpacingMultiplier 1.05); status mic oranye hangat #FFA03C.
+
+**Desain (sampel warna dari foto)**: bodi aluminium perak hangat (gradient #E0DEDC→#8F8C88,
+sudut 22dp, stroke #6E6B66); baki hitam pekat (#171512→#060505); layar #080807 dengan
+bezel tipis #2C2A26; tuts putih gading (gradient #F3F1EC→#D6D3CB, sudut 13dp); lingkaran
+timbul radial (#FFF→#EDECE6→#CBC7BE); key voice: bingkai oranye #FF8214→#D6540A + pil
+lebih dalam #E0610C dengan waveform "terukir" gelap #94400A; ikon NAV digambar ulang gaya
+ukir (garis + chevron); backspace tag + X; tombol * memakai glyph asterisk Montserrat;
+bezel: badge "field" vertikal (rotasi 270), wordmark "GT-30PRO" Montserrat Light
+letterSpacing 0.18, grille celah gelap, lubang mic #1A1815. Panel Simbol/Emoji/Menu &
+laci aksi cepat ikut di-retune ke terang (kartu krem #F1EFEB, teks #37342F, chip #FBFAF7).
+
+**Font**: Montserrat (OFL 1.1) di-subset (basic Latin + Latin-1, U+2018-2026, panah,
+U+2310/23B5/25C4/25BA/2733) — APK: `res/font/montserrat_{light,regular,medium,semibold,bold}.ttf`
+masing-masing ~37KB (lisensi OFL disertakan, `res/font/OFL-Montserrat.txt`); preview:
+woff2 data-URI (~14KB × 5).
+
+Jujur: preview & APK belum dirender di perangkat pada giliran ini (APK belum diuji on-device;
+preview tidak di-screenshot karena environment tanpa browser). Perubahan tampilan murni
+drawables/layout — tidak menyentuh logika gestur selain perbaikan commitDirect.

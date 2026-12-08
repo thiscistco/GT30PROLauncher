@@ -25,10 +25,12 @@ import android.widget.TextView
 import kotlin.math.abs
 
 /**
- * GTKeyboard — keyboard GT-30PRO (v1.116).
+ * GTKeyboard — keyboard GT-30PRO (v1.119).
  *
- * Tata letak 10-key retro pada bodi aluminium; layar hitam menampilkan
- * mode huruf (abc/Abc/ABC/123), 2–3 saran kata Bahasa Indonesia, dan status mic.
+ * Tata letak 10-key retro mengikuti foto referensi: bodi aluminium perak,
+ * baki hitam, layar hitam dengan 2–3 saran kata Bahasa Indonesia (maks 2 baris,
+ * font kecil) dan status mic, tombol voice oranye (bingkai + pil), tuts putih
+ * gading dengan lingkaran timbul. Font Montserrat (OFL).
  *
  * Gestur tuts (ambang gesek ~18dp, bisa dikalibrasi di Setelan):
  * - Tuts 2–9 (3 huruf, mis. 2=ABC): gesek KIRI = huruf 1, KETUK = huruf tengah,
@@ -97,7 +99,6 @@ class T9InputMethodService : InputMethodService() {
 
     private lateinit var contentRoot: View
     private lateinit var suggestViews: List<TextView>
-    private lateinit var modeView: TextView
     private lateinit var micStatusView: TextView
     private lateinit var popupView: TextView
     private lateinit var panel: FrameLayout
@@ -211,7 +212,6 @@ class T9InputMethodService : InputMethodService() {
             root.findViewById(R.id.kbdSug2),
             root.findViewById(R.id.kbdSug3),
         )
-        modeView = root.findViewById(R.id.kbdMode)
         micStatusView = root.findViewById(R.id.kbdMicStatus)
         popupView = root.findViewById(R.id.kbdPopup)
         panel = root.findViewById(R.id.kbdPanel)
@@ -262,7 +262,6 @@ class T9InputMethodService : InputMethodService() {
         applyLayoutOptions(root, isNewView = true)
         micKey?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
 
-        updateModeLabel()
         refreshSuggestions(resetIndex = true)
         return root
     }
@@ -288,7 +287,6 @@ class T9InputMethodService : InputMethodService() {
         } else {
             0
         }
-        updateModeLabel()
         refreshSuggestions(resetIndex = true)
     }
 
@@ -579,7 +577,6 @@ class T9InputMethodService : InputMethodService() {
         literal.append(out)
         lastTypedDefault = c
         if (capsState == 1) capsState = 0
-        updateModeLabel()
         refreshSuggestions(resetIndex = true)
     }
 
@@ -602,10 +599,10 @@ class T9InputMethodService : InputMethodService() {
         if (autoCapsEnabled() && (p == "." || p == "!" || p == "?")) {
             capsState = 1
         }
-        updateModeLabel()
     }
 
     private fun commitDirect(text: String) {
+        flushComposing()
         try { currentInputConnection?.commitText(text, 1) } catch (_: Exception) {}
         lastTypedDefault = null
         refreshSuggestions(resetIndex = true)
@@ -642,7 +639,7 @@ class T9InputMethodService : InputMethodService() {
         }
         for (i in 0 until CANDIDATE_COUNT) {
             suggestViews[i].text = candidateList.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
-            suggestViews[i].setTextColor(if (i == candidateIndex && i < candidateList.size) 0xFFF97316.toInt() else 0xFFEDEDEF.toInt())
+            suggestViews[i].setTextColor(if (i == candidateIndex && i < candidateList.size) 0xFFFFA03C.toInt() else 0xFFE3E2DE.toInt())
         }
         val preview = when {
             literal.isNotEmpty() -> literal.toString()
@@ -660,7 +657,7 @@ class T9InputMethodService : InputMethodService() {
         }
         candidateIndex = ((candidateIndex + step) % candidateList.size + candidateList.size) % candidateList.size
         for (i in 0 until CANDIDATE_COUNT) {
-            suggestViews[i].setTextColor(if (i == candidateIndex) 0xFFF97316.toInt() else 0xFFEDEDEF.toInt())
+            suggestViews[i].setTextColor(if (i == candidateIndex) 0xFFFFA03C.toInt() else 0xFFE3E2DE.toInt())
         }
         val preview = if (literal.isNotEmpty()) literal.toString() else wordForDisplay(candidateList[candidateIndex])
         try { currentInputConnection?.setComposingText(preview, 1) } catch (_: Exception) {}
@@ -676,7 +673,6 @@ class T9InputMethodService : InputMethodService() {
         lastTypedDefault = null
         try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
         if (capsState == 1) capsState = 0
-        updateModeLabel()
         refreshSuggestions(resetIndex = true)
     }
 
@@ -766,13 +762,11 @@ class T9InputMethodService : InputMethodService() {
             1 -> 0
             else -> 1
         }
-        updateModeLabel()
         refreshSuggestions(resetIndex = false)
     }
 
     private fun toggleCapsLock() {
         capsState = if (capsState == 2) 0 else 2
-        updateModeLabel()
         refreshSuggestions(resetIndex = false)
     }
 
@@ -782,19 +776,10 @@ class T9InputMethodService : InputMethodService() {
             digits.clear()
             literal.clear()
         }
-        updateModeLabel()
         showTempMessage(if (digitMode) "Mode angka 123" else "Mode huruf")
         refreshSuggestions(resetIndex = true)
     }
 
-    private fun updateModeLabel() {
-        modeView.text = when {
-            digitMode -> "123"
-            capsState == 2 -> "ABC"
-            capsState == 1 -> "Abc"
-            else -> "abc"
-        }
-    }
 
     // ================= panel simbol / emoji / menu =================
 
@@ -838,7 +823,8 @@ class T9InputMethodService : InputMethodService() {
             val tv = TextView(this)
             tv.text = sym
             tv.gravity = Gravity.CENTER
-            tv.setTextColor(0xFFEDEDEF.toInt())
+            tv.setTextColor(0xFF37342F.toInt())
+            tv.setBackgroundResource(R.drawable.gta_panel_item_bg)
             tv.textSize = 17f
             tv.setPadding(0, dp(8), 0, dp(8))
             tv.isClickable = true
@@ -897,7 +883,8 @@ class T9InputMethodService : InputMethodService() {
             val tv = TextView(this)
             tv.text = label
             tv.gravity = Gravity.CENTER_VERTICAL
-            tv.setTextColor(0xFFEDEDEF.toInt())
+            tv.setTextColor(0xFF37342F.toInt())
+            tv.setBackgroundResource(R.drawable.gta_panel_item_bg)
             tv.textSize = 15f
             tv.setPadding(dp(14), dp(14), dp(14), dp(14))
             tv.isClickable = true
@@ -1102,7 +1089,7 @@ class T9InputMethodService : InputMethodService() {
     private fun showTempMessage(message: String) {
         if (listening) return
         micStatusView.text = message
-        micStatusView.setTextColor(0xFFF97316.toInt())
+        micStatusView.setTextColor(0xFFFFA03C.toInt())
         micStatusView.visibility = View.VISIBLE
         handler.removeCallbacks(tempMessageRunnable)
         handler.postDelayed(tempMessageRunnable, 3800)
@@ -1117,7 +1104,7 @@ class T9InputMethodService : InputMethodService() {
         listening = listeningNow
         micStatusView.text = if (listeningNow) "Mendengarkan… (ketuk oranye utk stop)" else ""
         if (listeningNow) {
-            micStatusView.setTextColor(0xFFF97316.toInt())
+            micStatusView.setTextColor(0xFFFFA03C.toInt())
             micStatusView.visibility = View.VISIBLE
         } else {
             hideMicStatus()
@@ -1192,7 +1179,6 @@ class T9InputMethodService : InputMethodService() {
                         val out = if (capsState > 0) text.replaceFirstChar { it.uppercaseChar() } else text
                         try { currentInputConnection?.commitText("$out ", 1) } catch (_: Exception) {}
                         if (capsState == 1) capsState = 0
-                        updateModeLabel()
                     }
                     finishDictation()
                 }

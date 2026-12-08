@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon NAV: panah 4 arah "move" bergaya ukir -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M12,2.5 L14.6,7.2 L9.4,7.2 Z" android:fillColor="#FF3A3D45" />
-    <path android:pathData="M12,21.5 L9.4,16.8 L14.6,16.8 Z" android:fillColor="#FF3A3D45" />
-    <path android:pathData="M2.5,12 L7.2,9.4 L7.2,14.6 Z" android:fillColor="#FF3A3D45" />
-    <path android:pathData="M21.5,12 L16.8,14.6 L16.8,9.4 Z" android:fillColor="#FF3A3D45" />
-    <circle cx="12" cy="12" r="2.6" android:fillColor="#FF3A3D45" />
+    <path android:pathData="M12,3.2 L12,20.8 M3.2,12 L20.8,12"
+          android:strokeColor="#FF35322E" android:strokeWidth="1.6" android:strokeLineCap="round" />
+    <path android:pathData="M8.7,6.5 L12,3.2 L15.3,6.5 M8.7,17.5 L12,20.8 L15.3,17.5 M6.5,8.7 L3.2,12 L6.5,15.3 M17.5,8.7 L20.8,12 L17.5,15.3"
+          android:strokeColor="#FF35322E" android:strokeWidth="1.6" android:strokeLineJoin="round" android:strokeLineCap="round" android:fillColor="#00000000" />
 </vector>

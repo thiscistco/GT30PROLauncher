@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTKeyboard v2: tata letak GT-30PRO — bodi aluminium, baki gelap, layar hitam
-     (mode + saran kata), tombol oranye voice, tuts angka dengan gestur tap/swipe.
+<!-- GTKeyboard — tata letak GT-30PRO mengikuti foto referensi:
+     bodi aluminium perak, baki hitam, layar hitam kecil, tombol voice oranye
+     (bingkai + pil terukir), tuts putih gading dengan lingkaran timbul,
+     bezel "field / GT-30PRO / grille / lubang mic". Font: Montserrat (OFL).
      Interaksi di-handle di T9InputMethodService (overlay per-tuts, bukan multi-tap). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -17,12 +19,12 @@
         android:layout_marginBottom="4dp"
         android:orientation="vertical"
         android:background="@drawable/gta_body_bg"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="6dp">
+        android:paddingStart="9dp"
+        android:paddingEnd="9dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="5dp">
 
-        <!-- ===== baki gelap ===== -->
+        <!-- ===== baki hitam ===== -->
         <LinearLayout
             android:id="@+id/kbdTray"
             android:layout_width="match_parent"
@@ -45,17 +47,6 @@
                     android:layout_height="match_parent"
                     android:layout_margin="3dp"
                     android:background="@drawable/gta_black_bg">
-                    <TextView
-                        android:id="@+id/kbdMode"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginEnd="6dp"
-                        android:text="Abc"
-                        android:textColor="#FF8A8B93"
-                        android:textSize="9sp"
-                        android:letterSpacing="0.08" />
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -75,9 +66,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:text=""
-                                android:textColor="#FFEDEDEF"
-                                android:textSize="13.5sp"
-                                android:maxLines="1"
+                                android:textColor="#FFE3E2DE"
+                                android:fontFamily="@font/montserrat_medium"
+                                android:textSize="10sp"
+                                android:maxLines="2"
+                                android:lineSpacingMultiplier="1.05"
                                 android:ellipsize="end"
                                 android:clickable="true"
                                 android:focusable="true" />
@@ -88,9 +81,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:text=""
-                                android:textColor="#FFEDEDEF"
-                                android:textSize="13.5sp"
-                                android:maxLines="1"
+                                android:textColor="#FFE3E2DE"
+                                android:fontFamily="@font/montserrat_medium"
+                                android:textSize="10sp"
+                                android:maxLines="2"
+                                android:lineSpacingMultiplier="1.05"
                                 android:ellipsize="end"
                                 android:clickable="true"
                                 android:focusable="true" />
@@ -101,9 +96,11 @@
                                 android:layout_height="wrap_content"
                                 android:gravity="center"
                                 android:text=""
-                                android:textColor="#FFEDEDEF"
-                                android:textSize="13.5sp"
-                                android:maxLines="1"
+                                android:textColor="#FFE3E2DE"
+                                android:fontFamily="@font/montserrat_medium"
+                                android:textSize="10sp"
+                                android:maxLines="2"
+                                android:lineSpacingMultiplier="1.05"
                                 android:ellipsize="end"
                                 android:clickable="true"
                                 android:focusable="true" />
@@ -115,8 +112,9 @@
                             android:layout_marginTop="3dp"
                             android:visibility="gone"
                             android:text="Mendengarkan…"
-                            android:textColor="#FFF97316"
-                            android:textSize="10.5sp" />
+                            android:fontFamily="@font/montserrat_medium"
+                            android:textColor="#FFFFA03C"
+                            android:textSize="10sp" />
                     </LinearLayout>
                 </com.gt30pro.launcher.SwipeDownFrameLayout>
                 <LinearLayout
@@ -124,31 +122,51 @@
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=".,?!" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=".,?!" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey2"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ABC" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ABC" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey3"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEF" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="DEF" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKeyBackspace"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_backspace" android:contentDescription="Hapus" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_backspace" android:contentDescription="Hapus" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
@@ -164,39 +182,65 @@
                     android:layout_margin="3dp" android:background="@drawable/gta_key_orange_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/ic_voice" android:tint="#FF401A00" android:contentDescription="Voice typing" />
+                    <LinearLayout
+                        android:layout_width="match_parent" android:layout_height="42dp"
+                        android:layout_marginStart="9dp" android:layout_marginEnd="9dp"
+                        android:background="@drawable/gta_pill_bg"
+                        android:orientation="horizontal" android:gravity="center">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey4"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="4" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GHI" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="4" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GHI" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey5"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="JKL" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="JKL" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey6"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MNO" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="MNO" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey0"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="␣ ↵" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ ⎵" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
@@ -212,45 +256,75 @@
                     android:layout_margin="3dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <ImageView android:layout_width="27dp" android:layout_height="27dp" android:src="@drawable/ic_nav4" android:contentDescription="Kursor" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <ImageView android:layout_width="27dp" android:layout_height="27dp" android:src="@drawable/ic_nav4" android:contentDescription="Kursor" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKeyStar"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✳" android:textColor="#FF3A3D45" android:textSize="21sp" android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="*" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="26sp" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey7"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PQRS" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PQRS" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey8"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TUV" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TUV" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKey9"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="9" android:textColor="#FF3A3D45" android:textSize="20sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WXYZ" android:textColor="#FF8A8B93" android:textSize="9sp" android:letterSpacing="0.05" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="9" android:fontFamily="@font/montserrat_bold" android:textColor="#FF34312D" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WXYZ" android:fontFamily="@font/montserrat_medium" android:textColor="#FF76736C" android:textSize="8.5sp" android:letterSpacing="0.04" />
+                    </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/kbdKeyHash"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="3dp" android:background="@drawable/gta_key_func_bg"
                     android:orientation="vertical" android:gravity="center">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="#" android:textColor="#FF3A3D45" android:textSize="21sp" android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="54dp" android:layout_height="54dp"
+                        android:background="@drawable/gta_circle"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="#" android:fontFamily="@font/montserrat_semibold" android:textColor="#FF34312D" android:textSize="23sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
@@ -265,33 +339,36 @@
             android:paddingTop="5dp"
             android:paddingStart="4dp"
             android:paddingEnd="4dp">
+            <FrameLayout
+                android:layout_width="15dp"
+                android:layout_height="27dp"
+                android:background="@drawable/gta_field_box">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:rotation="270"
+                    android:text="field"
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:textColor="#FF54514B"
+                    android:textSize="7.5sp" />
+            </FrameLayout>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/gta_field_box"
-                android:paddingStart="3dp"
-                android:paddingEnd="3dp"
-                android:paddingTop="1dp"
-                android:paddingBottom="1dp"
-                android:text="FIELD"
-                android:textColor="#FF6A6B72"
-                android:textSize="7.5sp"
-                android:letterSpacing="0.22" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="12dp"
                 android:text="GT-30PRO"
-                android:textColor="#FF6A6B72"
-                android:textSize="14sp"
-                android:letterSpacing="0.3" />
+                android:fontFamily="@font/montserrat_light"
+                android:textColor="#FF4C4A45"
+                android:textSize="15sp"
+                android:letterSpacing="0.18" />
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
             <ImageView
-                android:layout_width="88dp"
+                android:layout_width="78dp"
                 android:layout_height="7dp"
                 android:src="@drawable/ic_speaker_grille"
                 android:contentDescription="" />
-            <View android:layout_width="16dp" android:layout_height="1dp" />
+            <View android:layout_width="14dp" android:layout_height="1dp" />
             <View
                 android:layout_width="7dp"
                 android:layout_height="7dp"
@@ -303,13 +380,13 @@
         android:id="@+id/kbdPanel"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F21A1B21"
+        android:background="@drawable/gta_panel_bg"
         android:visibility="gone">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="6dp">
+        android:padding="8dp">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -321,18 +398,18 @@
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:text="Simbol"
-                android:textColor="#FFD8D9E0"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:fontFamily="@font/montserrat_semibold"
+                android:textColor="#FF37342F"
+                android:textSize="13sp" />
             <TextView
                 android:id="@+id/kbdPanelClose"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="8dp"
                 android:text="ABC"
-                android:textColor="#FFF97316"
+                android:fontFamily="@font/montserrat_bold"
+                android:textColor="#FFD6540A"
                 android:textSize="12sp"
-                android:textStyle="bold"
                 android:clickable="true"
                 android:focusable="true" />
         </LinearLayout>
@@ -368,7 +445,7 @@
             android:orientation="vertical" android:gravity="center"
             android:clickable="true" android:focusable="true">
             <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_settings" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Setelan" android:textColor="#FFD8D9E0" android:textSize="8.5sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Setelan" android:fontFamily="@font/montserrat_medium" android:textColor="#FF37342F" android:textSize="8.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/kbdQuickClipboard"
@@ -376,7 +453,7 @@
             android:orientation="vertical" android:gravity="center"
             android:clickable="true" android:focusable="true">
             <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_clipboard" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Clipboard" android:textColor="#FFD8D9E0" android:textSize="8.5sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Clipboard" android:fontFamily="@font/montserrat_medium" android:textColor="#FF37342F" android:textSize="8.5sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/kbdQuickSwitch"
@@ -384,7 +461,7 @@
             android:orientation="vertical" android:gravity="center"
             android:clickable="true" android:focusable="true">
             <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_kbd_switch" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ganti" android:textColor="#FFD8D9E0" android:textSize="8.5sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ganti" android:fontFamily="@font/montserrat_medium" android:textColor="#FF37342F" android:textSize="8.5sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -401,9 +478,9 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp"
         android:background="@drawable/gta_popup_bg"
+        android:fontFamily="@font/montserrat_semibold"
         android:textColor="#FFFFFFFF"
         android:textSize="17sp"
-        android:textStyle="bold"
         android:visibility="gone"
         android:elevation="6dp" />
 </FrameLayout>
