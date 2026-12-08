@@ -293,6 +293,15 @@ class T9InputMethodService : InputMethodService() {
         setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
         setupKey(root, R.id.kbdNav, "NAV")
         root.findViewById<View>(R.id.kbdVoice).setOnTouchListener { v, ev -> handleVoiceTouch(v, ev) }
+        // ketuk di luar keyboard (strip transparan 1 cm di bawah) = keluar dari keyboard
+        root.findViewById<View>(R.id.kbdOutsideTap).setOnClickListener {
+            try {
+                requestHideSelf(0)
+            } catch (_: Exception) {
+                try { currentInputConnection?.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)) } catch (_: Exception) {
+                }
+            }
+        }
 
         val screen = root.findViewById<SwipeDownFrameLayout>(R.id.kbdScreen)
         screen.onSwipeDown = { toggleQuickBar() }
@@ -1208,7 +1217,7 @@ class T9InputMethodService : InputMethodService() {
                 glyph.setTextColor(0xFFFFE3C7.toInt())
                 glyph.setShadowLayer(0f, 0f, 0f, 0)
             } else {
-                glyph.setTextColor(0xFF1F1E1C.toInt())
+                glyph.setTextColor(0xFF8B94B4.toInt())
                 glyph.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
             }
             root.findViewById<View>(R.id.kbdStarFace)?.setBackgroundResource(

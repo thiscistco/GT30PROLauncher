@@ -699,3 +699,22 @@ Permintaan: naikkan keyboard 1 cm. APK: `ime_t9.xml` root FrameLayout diberi
 layar (area transparan di bawah keyboard memperlihatkan isi app di belakang).
 Pratinjau: `.kbd-overlay-slot` (overlay keyboard di layar GT-30PRO) bottom 1.2mm →
 11.2mm; perubahan ini tidak memengaruhi keyboard pada pane "Coba ketik" (alur dokumen).
+
+## GTKeyboard v1.134 (elemen bingkai bawah naik, font rail lebih kecil, glyph ★ = warna angka, ketuk di luar = tutup)
+
+Permintaan: (1) naikkan posisi semua elemen di bingkai bawah; (2) perkecil font di
+rail 123/ABC/Sym; (3) warna glyph `*` disamakan dengan warna angka; (4) ketuk di luar
+keyboard = keluar dari keyboard.
+
+- Bingkai bawah (bezel): jarak baki hitam → bezel 20dp → 8dp (pratinjau 5mm → 2mm);
+  semua elemen (`field` rotated, `GT-30PRO`, grille, lubang mic) ikut naik ±12dp.
+- Rail: font 8.5sp → 7sp (APK) / 8.5px → 7px (pratinjau). Quick bar Setelan/Clipboard/
+  Ganti tetap 8.5sp.
+- Glyph `*`: akar masalah = `updateStarSelectionStyle()` me-reset warna tuts star saat
+  mode pilih nonaktif ke 0xFF1F1E1C (warna lama) — diubah ke 0xFF8B94B4 (warna angka),
+  sehingga `*` selalu sama dengan angka; mode pilih tetap #FFE3C7 di atas oranye.
+- Ketuk di luar keyboard: `ime_t9.xml` mendapat View `kbdOutsideTap` (strip bawah 38dp,
+  transparan, clickable) — ketuk pada strip = `requestHideSelf(0)` (fallback: kirim
+  KEYCODE_BACK). Strip di bawah keyboard (1 cm, v1.133) kini berfungsi sebagai tombol
+  tutup keyboard. Di pratinjau, mengetuk area di luar keyboard pada overlay sudah
+  menutup overlay (backdrop). Ketukan pada area kosong baki tidak menutup keyboard.

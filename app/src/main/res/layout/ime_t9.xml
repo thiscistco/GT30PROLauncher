@@ -30,7 +30,7 @@
             android:id="@+id/kbdTray"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="8dp"
             android:orientation="vertical"
             android:background="@drawable/gta_tray_bg"
             android:padding="2.5dp">
@@ -161,7 +161,7 @@
                             android:text="123"
                             android:textColor="#FF8F8E8A"
                             android:fontFamily="@font/nunito_semibold"
-                            android:textSize="8.5sp"
+                            android:textSize="7sp"
                             android:includeFontPadding="false"
                             android:clickable="true"
                             android:focusable="true" />
@@ -175,7 +175,7 @@
                             android:background="@drawable/gta_voice_mode_active"
                             android:textColor="#FFFFFFFF"
                             android:fontFamily="@font/nunito_semibold"
-                            android:textSize="8.5sp"
+                            android:textSize="7sp"
                             android:includeFontPadding="false"
                             android:clickable="true"
                             android:focusable="true" />
@@ -188,7 +188,7 @@
                             android:text="Sym"
                             android:textColor="#FF8F8E8A"
                             android:fontFamily="@font/nunito_semibold"
-                            android:textSize="8.5sp"
+                            android:textSize="7sp"
                             android:includeFontPadding="false"
                             android:clickable="true"
                             android:focusable="true" />
@@ -515,6 +515,16 @@
             android:rowOrderPreserved="true" />
     </LinearLayout>
 </FrameLayout>
+
+    <!-- Zona tap di luar keyboard (strip 1 cm di bawah): ketuk = keluar dari keyboard -->
+    <View
+        android:id="@+id/kbdOutsideTap"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_gravity="bottom"
+        android:clickable="true"
+        android:focusable="false"
+        android:background="@android:color/transparent" />
 
     <LinearLayout
         android:id="@+id/kbdQuickBar"
