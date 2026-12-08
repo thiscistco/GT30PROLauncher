@@ -680,3 +680,9 @@ yg sama."
   `.gta-key-func.sel`: border dihapus (sudah) dan hard edge/inset highlight dihapus —
   kini flat tanpa shadow/outline, persis cermin APK; pemilah tuts satu sama lain hanya
   wajah flat + shadow gear pada tuts lingkaran.
+
+## GTKeyboard v1.131 (ikon cut/copy/paste diperkecil + jarak antar ikon dikurangi)
+
+Permintaan: perkecil glyph ikon cut/copy/paste (sub-label ★) dan kurangi jarak antar
+ikon. APK: ikon 9dp → 7dp, spacer 4dp → 2dp. Pratinjau: svg .95mm → .72mm, gap
+.5mm → .3mm.

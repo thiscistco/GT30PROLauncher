@@ -353,11 +353,11 @@
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:orientation="horizontal" android:gravity="center"
                             android:layout_marginTop="-2dp">
-                            <ImageView android:id="@+id/kbdStarIconCut" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_cut" android:contentDescription="Potong" />
-                            <View android:layout_width="4dp" android:layout_height="1dp" />
-                            <ImageView android:id="@+id/kbdStarIconCopy" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_copy" android:contentDescription="Salin" />
-                            <View android:layout_width="4dp" android:layout_height="1dp" />
-                            <ImageView android:id="@+id/kbdStarIconPaste" android:layout_width="9dp" android:layout_height="9dp" android:src="@drawable/ic_paste" android:contentDescription="Tempel" />
+                            <ImageView android:id="@+id/kbdStarIconCut" android:layout_width="7dp" android:layout_height="7dp" android:src="@drawable/ic_cut" android:contentDescription="Potong" />
+                            <View android:layout_width="2dp" android:layout_height="1dp" />
+                            <ImageView android:id="@+id/kbdStarIconCopy" android:layout_width="7dp" android:layout_height="7dp" android:src="@drawable/ic_copy" android:contentDescription="Salin" />
+                            <View android:layout_width="2dp" android:layout_height="1dp" />
+                            <ImageView android:id="@+id/kbdStarIconPaste" android:layout_width="7dp" android:layout_height="7dp" android:src="@drawable/ic_paste" android:contentDescription="Tempel" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
