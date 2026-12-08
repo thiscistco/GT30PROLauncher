@@ -691,3 +691,11 @@ ikon. APK: ikon 9dp → 7dp, spacer 4dp → 2dp. Pratinjau: svg .95mm → .72mm,
 
 Permintaan: kurangi lagi jarak antar ikon cut/copy/paste (sub-label ★). APK: spacer
 2dp → 1dp. Pratinjau: gap .3mm → .12mm.
+
+## GTKeyboard v1.133 (keyboard digambar 1 cm di atas dasar layar)
+
+Permintaan: naikkan keyboard 1 cm. APK: `ime_t9.xml` root FrameLayout diberi
+`paddingBottom="38dp"` (1 cm ≈ 37,8dp) — keyboard melayang 1 cm di atas tepi bawah
+layar (area transparan di bawah keyboard memperlihatkan isi app di belakang).
+Pratinjau: `.kbd-overlay-slot` (overlay keyboard di layar GT-30PRO) bottom 1.2mm →
+11.2mm; perubahan ini tidak memengaruhi keyboard pada pane "Coba ketik" (alur dokumen).

@@ -7,7 +7,8 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@android:color/transparent">
+    android:background="@android:color/transparent"
+    android:paddingBottom="38dp"><!-- 1 cm: keyboard digambar 1 cm di atas dasar layar -->
 
     <LinearLayout
         android:id="@+id/kbdBody"
