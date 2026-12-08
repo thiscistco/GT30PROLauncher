@@ -663,3 +663,20 @@ Permintaan: (1) shadow tuts disamakan dengan shadow tombol pengaturan launcher (
   mini 3×4 tuts #EBECF0 (tuts baris 2 kiri oranye, meniru posisi tombol voice); ikon ini
   dipakai untuk GTKeyboard di switcher & header Setelan GTKeyboard (activity_t9_keyboard.xml),
   Super App preview, dan drawer.
+
+
+## GTKeyboard v1.130 (tuts = tombol pengaturan launcher: tanpa outline, shadow sama)
+
+Permintaan: "Buat tuts seperti tombol pengaturan launcher, Tanpa outline dengan shadow
+yg sama."
+
+- Wajah tuts (`gta_circle.xml`, `gta_circle_select.xml`): flat #F2F3F7 (mode pilih:
+  #C2410C), rim/outline dihapus; shadow tetap shadow gear launcher (offset diagonal
+  bawah-kanan + highlight tipis atas-kiri). Body key (`gta_key_bg`, `gta_key_func_bg`,
+  `gta_key_orange_bg`, `gta_key_select_bg`): stroke 1dp dihapus — tuts menyatu polos di
+  atas tray hitam, dipisah hanya oleh shadow seperti tombol gear.
+- Pratinjau: `.gta-cap` wajah flat #f2f3f7 + `border: 0` (sudah shadow gear sejak
+  v1.129); select = flat #c2410c; body `.gta-key`/`.gta-key-func`/`.gta-key-voice`/
+  `.gta-key-func.sel`: border dihapus (sudah) dan hard edge/inset highlight dihapus —
+  kini flat tanpa shadow/outline, persis cermin APK; pemilah tuts satu sama lain hanya
+  wajah flat + shadow gear pada tuts lingkaran.
