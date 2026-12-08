@@ -316,3 +316,21 @@ setSelection pada offset dokumen (dok >100k karakter bisa meleset). Emoji/simbol
 adalah set bawaan (40 simbol, 40 emoji) — bukan seluruh Unicode. Preview (index.html) =
 cermin manual: panel Simbol/Emoji/laci/menu ada di kedua sisi; audio klik di preview =
 WebAudio bip; haptik preview = navigator.vibrate; voice typing di preview = simulasi UI saja.
+
+
+## GTKeyboard v1.117 (AKHIRNYA muncul di daftar On-Screen Keyboard)
+
+- Akar masalah v1.111–v1.116 ("tidak muncul di Setelan > On-Screen Keyboard"):
+  InputMethodManagerService membangun daftar IME via
+  `queryIntentServices(new Intent("android.view.InputMethod"), MATCH_*)`
+  (lihat `queryRawInputMethodServiceMap` di AOSP). Layanan GTKeyboard TIDAK punya
+  intent-filter untuk action tersebut, jadi tidak pernah lolos query — status meta-data
+  (`android.view.im`) selama ini hanya dipakai SETELAH layanan ditemukan, bukan untuk
+  menemukannya. Ini sebab sebenarnya; perbaikan ikon/drawer v1.115 tidak berhubungan.
+- Perbaikan: `<intent-filter><action android:name="android.view.InputMethod"/></intent-filter>`
+  ditambahkan ke `.T9InputMethodService`; ikon IME di daftar diganti `@drawable/ic_t9`;
+  `settingsActivity` di `res/xml/method.xml` diarahkan ke `T9KeyboardActivity`
+  (setelan GTKeyboard, bukan halaman utama launcher).
+- Instal v1.117 lalu buka Setelan > On-Screen Keyboard: GTKeyboard seharusnya muncul
+  dan bisa diaktifkan; centang, lalu pilih sebagai default. Bila belum muncul, reboot
+  sekali (PackageManager cache).

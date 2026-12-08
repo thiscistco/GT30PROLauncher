@@ -82,14 +82,20 @@
             android:name=".GT30RecognitionService"
             android:exported="true"
             android:permission="android.permission.BIND_RECOGNITION_SERVICE" />
-        <!-- GTKeyboard: 10-key ala Nokia, slide-tap + prediksi Bahasa Indonesia + voice typing -->
+        <!-- GTKeyboard: keyboard GT-30PRO — gestur T9, prediksi Bahasa Indonesia, voice typing -->
         <service
             android:name=".T9InputMethodService"
             android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:supportsSwitchingToNextInputMethod="true"
             android:label="GTKeyboard"
-            android:icon="@drawable/ic_voice">
+            android:icon="@drawable/ic_t9">
+            <!-- WAJIB: daftar On-Screen Keyboard dibangun sistem via
+                 queryIntentServices(new Intent("android.view.InputMethod")) — tanpa
+                 intent-filter ini layanan tidak pernah muncul di daftar, walau meta-data lengkap. -->
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/method" />
         </service>
         <service

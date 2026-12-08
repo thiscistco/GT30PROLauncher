@@ -3,5 +3,5 @@
      supportsSwitchingToNextInputMethod (dibaca dari SINI, bukan manifest)
      menampilkan tombol "keyboard berikutnya" di bilah navigasi. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
-    android:settingsActivity="com.gt30pro.launcher.MainActivity"
+    android:settingsActivity="com.gt30pro.launcher.T9KeyboardActivity"
     android:supportsSwitchingToNextInputMethod="true" />
