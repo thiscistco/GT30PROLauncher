@@ -1590,7 +1590,7 @@ class T9InputMethodService : InputMethodService() {
                     }
                     var text = normalizeVoiceCommands(raw)
                     if (capsState > 0) {
-                        text = text.replaceFirstChar { if (it.isLowerCase()) it.uppercase() else it }
+                        text = text.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
                     }
                     pendingVoiceRaw = raw
                     pendingVoiceText = text
@@ -1763,7 +1763,7 @@ class T9InputMethodService : InputMethodService() {
             m.groupValues[1] + " " + m.groupValues[2].uppercase()
         }
         s = s.trim()
-        if (s.isNotEmpty()) s = s.replaceFirstChar { if (it.isLowerCase()) it.uppercase() else it }
+        if (s.isNotEmpty()) s = s.replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
         return s
     }
 
