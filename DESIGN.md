@@ -513,3 +513,20 @@ Permintaan (dilampiri gambar referensi):
   "Coba keyboard" / overlay pratinjau dibuka dan saat resize.
 - Keyboard naik 5 mm dari bingkai bawah: marginBottom 20dp pada tray (preview:
   margin-bottom .gta-tray = 5mm).
+
+## GTKeyboard v1.126 (warna #EBECF0 ala launcher, voice solid, shadow tuts = gambar)
+
+Permintaan: warna keypad & tuts diubah seperti warna background launcher; tombol voice
+oranye dibuat solid; pil voice diberi bayangan agar timbul; tuts diberi shadow seperti
+gambar referensi (bukan bayangan tombol Settings — user lebih suka versi gambar).
+
+- Keypad (angka/fungsi/NAV/backspace/*/#): solid #EBECF0 (warna background launcher
+  neumorphic). Rim tipis #B9B9BE (angka) / #AEAEB4 (fungsi). Glyph #1F1E1C tetap terbaca.
+- Tuts (lingkaran): wajah #EBECF0 (radial #FEFEFE → #EBECF0 → #D8D8DE), rim tipis
+  #9E9EA4; bayangan ala gambar digambar di drawable `gta_circle` (view 46dp, wajah tetap
+  38dp): halo samping-atas tipis + halo bawah tebal (linear, jatuh ke bawah) + AO bawah
+  wajah — elevasi dihapus (shadow tak lagi bergantung pada elevation). Preview: box-shadow
+  dua lapis lembut (0 .55mm .85mm rgba(0,0,0,.42) + kontak .16mm), tanpa rim keras.
+- Voice: tombol oranye solid #F97316 (gradient dihapus). Pil voice dibuat TUMBUL
+  (bukan cekung): gradient #ED6F0F → #FA8130 → #E35A0B (menangkap cahaya di tengah,
+  seperti gambar), bayangan jatuh ke bawah via elevation 3dp (preview: drop shadow onto key).

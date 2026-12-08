@@ -1,7 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lingkaran tombol timbul: highlight di atas, rim gelap (diukir+timbul ala referensi) -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient android:type="radial" android:centerX="41%" android:centerY="33%" android:gradientRadius="65%"
-        android:startColor="#FFFEFEFE" android:centerColor="#FFECEBEB" android:endColor="#FFCAC9C9" />
-    <stroke android:width="1.1dp" android:color="#FFB5B4B4" />
-</shape>
+<!-- Tuts: wajah #EBECF0 (warna background launcher) + bayangan lembut yang jatuh ke bawah (ala gambar referensi).
+     Digambar di dalam view 46dp; wajah tetap 38dp — tidak ada elevasi, semua di dalam drawable. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- halo atas-samping: tipis -->
+    <item android:top="4dp" android:bottom="0dp" android:left="0dp" android:right="0dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:centerX="50%" android:centerY="50%" android:gradientRadius="88%"
+                android:startColor="#00000000" android:centerColor="#52302B26" android:endColor="#00000000" />
+        </shape>
+    </item>
+    <!-- halo bawah: lebih tebal (bayangan jatuh) -->
+    <item android:top="10dp" android:bottom="0dp" android:left="0dp" android:right="0dp">
+        <shape android:shape="oval">
+            <gradient android:type="linear" android:angle="90"
+                android:startColor="#00000000" android:centerColor="#00000000" android:endColor="#6B2A241F" />
+        </shape>
+    </item>
+    <!-- wajah tuts -->
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:centerX="41%" android:centerY="33%" android:gradientRadius="72%"
+                android:startColor="#FFFEFEFE" android:centerColor="#FFEBECF0" android:endColor="#FFD8D8DE" />
+        </shape>
+    </item>
+    <!-- rim tipis -->
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+            <stroke android:width="1dp" android:color="#FF9E9EA4" />
+        </shape>
+    </item>
+    <!-- AO bawah wajah (garis dalam terakhir) -->
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape android:shape="oval">
+            <gradient android:type="linear" android:angle="90"
+                android:startColor="#00000000" android:centerColor="#00000000" android:endColor="#33000000" />
+        </shape>
+    </item>
+</layer-list>
