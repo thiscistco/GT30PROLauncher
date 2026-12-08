@@ -415,22 +415,24 @@ class T9InputMethodService : InputMethodService() {
 
     // ================= popup pratinjau =================
 
-    private fun popupCandidate(key: String, dir: Int): String? = when (key) {
+    private fun popupCandidate(key: String, dir: Int): String? {
+        return when (key) {
         "1" -> when (dir) { 1 -> "."; 2 -> "!"; 3 -> "1"; else -> null }
         "0" -> when (dir) { 1 -> "+"; 2 -> "+"; 3 -> "0"; else -> null }
         "STAR" -> when (dir) { 1 -> "◀"; 2 -> "▶"; 3 -> "😀"; else -> null }
         "HASH" -> when (dir) { 3 -> if (digitMode) "abc" else "123"; else -> null }
         "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; else -> null }
-        "NAV" -> null
-        else -> {
-            val map = LETTER_KEYS[key[0]] ?: return null
-            if (digitMode) return if (dir == 3) key else null
-            when (dir) {
-                1 -> map.first().toString()
-                2 -> map.last().toString()
-                3 -> key
-                4 -> map[1].uppercaseChar().toString()
-                else -> null
+            "NAV" -> null
+            else -> {
+                val map = LETTER_KEYS[key[0]] ?: return null
+                if (digitMode) return if (dir == 3) key else null
+                when (dir) {
+                    1 -> map.first().toString()
+                    2 -> map.last().toString()
+                    3 -> key
+                    4 -> map[1].uppercaseChar().toString()
+                    else -> null
+                }
             }
         }
     }
@@ -1087,7 +1089,7 @@ class T9InputMethodService : InputMethodService() {
     // ================= voice typing =================
 
     private fun handleVoiceTouch(v: View, ev: MotionEvent): Boolean {
-        when (ev.actionMasked) {
+        return when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 voiceDownTime = System.currentTimeMillis()
                 voiceWasListening = listening
