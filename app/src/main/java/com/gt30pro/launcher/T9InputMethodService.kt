@@ -66,6 +66,8 @@ class T9InputMethodService : InputMethodService() {
         const val KEY_FLIP = "flip_layout"
         const val KEY_ONE_HAND = "one_hand" // 0 nonaktif, 1 kiri, 2 kanan
         const val KEY_SWIPE_SLOP_DP = "swipe_slop_dp"
+        const val NAV_REPEAT_MS = 45L
+        const val NAV_REPEAT_DELAY_MS = 160L
         const val KEY_DOUBLE_TAP_MS = "double_tap_ms"
         const val KEY_DICTATION_LANG = "dictation_lang"
         const val KEY_VOICE_AUTO_COMMIT = "voice_auto_commit"
@@ -147,6 +149,31 @@ class T9InputMethodService : InputMethodService() {
         holdView?.let { tick(it, strong = true) }
         holdAction?.invoke()
     }
+    // NAV: swipe (gesek) lalu tahan = kursor/ seleksi bergerak terus menerus
+    private var navRepeatDir = 0
+    private val navRepeat = object : Runnable {
+        override fun run() {
+            val code = when (navRepeatDir) {
+                1 -> KeyEvent.KEYCODE_DPAD_LEFT
+                2 -> KeyEvent.KEYCODE_DPAD_RIGHT
+                3 -> KeyEvent.KEYCODE_DPAD_UP
+                4 -> KeyEvent.KEYCODE_DPAD_DOWN
+                else -> return
+            }
+            sendDpad(code, selectionMode)
+            handler.postDelayed(this, NAV_REPEAT_MS)
+        }
+    }
+    private fun startNavRepeat() {
+        stopNavRepeat()
+        navRepeatDir = gestureDir
+        handler.postDelayed(navRepeat, NAV_REPEAT_DELAY_MS)
+    }
+    private fun stopNavRepeat() {
+        navRepeatDir = 0
+        handler.removeCallbacks(navRepeat)
+    }
+
     private val backspaceRepeat = object : Runnable {
         override fun run() {
             performBackspaceDelete()
@@ -410,9 +437,10 @@ class T9InputMethodService : InputMethodService() {
                             }
                             tick(v)
                             playTone(swipe = true)
+                            if (key == "NAV" && !selectionMode) startNavRepeat()
                         }
                     }
-                    if (key == "NAV" && !selectionMode) {
+                    if (key == "NAV" && !selectionMode && gestureDir == 0) {
                         val stepPx = NAV_STEP_DP * resources.displayMetrics.density
                         navAccX += ev.rawX - lastMoveX
                         navAccY += ev.rawY - lastMoveY
@@ -426,6 +454,7 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_UP -> {
                     handler.removeCallbacks(holdRunnable)
+                    if (key == "NAV") stopNavRepeat()
                     if (key == "BACKSPACE" && holdFired) {
                         stopBackspaceRepeat()
                         hidePopup()
@@ -453,6 +482,7 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(holdRunnable)
+                    stopNavRepeat()
                     stopBackspaceRepeat()
                     gestureDir = 0
                     hidePopup()
@@ -486,6 +516,9 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun navStep(stepPx: Float) {
+        // kursor dipindah = komit teks komposing; tanpa ini backspace menghapus
+        // karakter terakhir di buffer (bukan karakter di kiri kursor)
+        if (literal.isNotEmpty() || digits.isNotEmpty()) flushComposing()
         while (navAccX >= stepPx) { sendDpad(KeyEvent.KEYCODE_DPAD_RIGHT, selectionMode); navAccX -= stepPx }
         while (navAccX <= -stepPx) { sendDpad(KeyEvent.KEYCODE_DPAD_LEFT, selectionMode); navAccX += stepPx }
         while (navAccY >= stepPx) { sendDpad(KeyEvent.KEYCODE_DPAD_DOWN, selectionMode); navAccY -= stepPx }
@@ -511,7 +544,7 @@ class T9InputMethodService : InputMethodService() {
         "0" -> when (dir) { 1 -> "+"; 2 -> "+"; 3 -> "0"; else -> null }
         "STAR" -> when (dir) { 1 -> "Potong"; 2 -> "Salin"; 3 -> "Tempel"; 4 -> "Kandidat"; else -> null }
         "HASH" -> when (dir) { 3 -> if (digitMode) "abc" else "123"; else -> null }
-        "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; else -> null }
+        "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; 2 -> "⌫ kanan"; 3 -> "⌫ semua"; 4 -> "↩ kembalikan"; else -> null }
             "NAV" -> null
             else -> {
                 val map = LETTER_KEYS[key[0]] ?: return null
@@ -520,7 +553,7 @@ class T9InputMethodService : InputMethodService() {
                     1 -> map.first().toString()
                     2 -> map.last().toString()
                     3 -> key
-                    4 -> map[1].uppercase()
+                    4 -> if (key == "7") "q" else if (key == "9") "x" else map[1].toString()
                     else -> null
                 }
             }
@@ -623,7 +656,13 @@ class T9InputMethodService : InputMethodService() {
                 else -> Unit
             }
             "HASH" -> if (dir == 3) toggleDigitMode()
-            "BACKSPACE" -> if (dir == 1) deleteWord()
+            "BACKSPACE" -> when (dir) {
+                1 -> deleteWord()
+                2 -> deleteForwardChar()
+                3 -> deleteAllTextInField()
+                4 -> restoreDeletedAll()
+                else -> Unit
+            }
             "NAV" -> Unit // trackpad ditangani di ACTION_MOVE
             else -> {
                 val d = key[0]
@@ -633,7 +672,7 @@ class T9InputMethodService : InputMethodService() {
                     1 -> typeLetter(d, map.first())
                     2 -> typeLetter(d, map.last())
                     3 -> commitDirect(key)
-                    4 -> typeLetter(d, map[1].uppercase()[0], forceUpper = true)
+                    4 -> if (key == "7") upgradeLiteralLast('q') else if (key == "9") upgradeLiteralLast('x') else typeLetter(d, map[1])
                     else -> Unit
                 }
             }
@@ -716,6 +755,23 @@ class T9InputMethodService : InputMethodService() {
     private fun wordForDisplay(word: String): String =
         if (capsState > 0) word.replaceFirstChar { it.uppercase()[0] } else word
 
+    /** Glyph '#' oranye saat kapital (shift/caps lock) aktif. */
+    private fun updateHashCapsStyle() {
+        val root: View = try { contentRoot } catch (_: Exception) { return }
+        try {
+            val key = root.findViewById<View>(R.id.kbdKeyHash) ?: return
+            val glyph = findFirstTextView(key) ?: return
+            if (capsState > 0) {
+                glyph.setTextColor(0xFFC2410C.toInt())
+                glyph.setShadowLayer(0f, 0f, 0f, 0)
+            } else {
+                glyph.setTextColor(0xFF8B94B4.toInt())
+                glyph.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     private fun refreshSuggestions(resetIndex: Boolean) {
         if (resetIndex) candidateIndex = 0
         candidateList = if (suggestionsEnabled() && digits.isNotEmpty() && !digitMode) {
@@ -734,6 +790,7 @@ class T9InputMethodService : InputMethodService() {
             else -> ""
         }
         try { currentInputConnection?.setComposingText(preview, 1) } catch (_: Exception) {}
+        updateHashCapsStyle()
     }
 
     private fun cycleCandidate(step: Int) {
@@ -775,20 +832,10 @@ class T9InputMethodService : InputMethodService() {
         commitDirect(" ")
     }
 
+    /** Enter selalu menyisipkan baris baru; tidak pernah menyerahkan ke editor action (mis. Done/Send) yang menutup keyboard. */
     private fun onEnterKey() {
         flushComposing()
-        val action = currentInputEditorInfo?.imeOptions ?: 0
-        val editorAction = action and EditorInfo.IME_MASK_ACTION
-        if (editorAction != EditorInfo.IME_ACTION_NONE && editorAction != EditorInfo.IME_ACTION_UNSPECIFIED) {
-            val ok = try {
-                currentInputConnection?.performEditorAction(editorAction) ?: false
-            } catch (_: Exception) { false }
-            if (!ok) {
-                try { currentInputConnection?.commitText("\n", 1) } catch (_: Exception) {}
-            }
-        } else {
-            try { currentInputConnection?.commitText("\n", 1) } catch (_: Exception) {}
-        }
+        try { currentInputConnection?.commitText("\n", 1) } catch (_: Exception) {}
         refreshSuggestions(resetIndex = true)
     }
 
@@ -820,6 +867,64 @@ class T9InputMethodService : InputMethodService() {
         }
         if (!sendDeleteKey()) {
             try { currentInputConnection?.deleteSurroundingText(1, 0) } catch (_: Exception) {}
+        }
+    }
+
+    /** KEYCODE_FORWARD_DEL: menghapus karakter di KANAN kursor. */
+    private fun sendForwardDeleteKey(): Boolean {
+        val ic = currentInputConnection ?: return false
+        return try {
+            val now = System.currentTimeMillis()
+            val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_FORWARD_DEL, 0)
+            val up = KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_FORWARD_DEL, 0)
+            ic.sendKeyEvent(down) && ic.sendKeyEvent(up)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun deleteForwardChar() {
+        flushComposing()
+        if (!sendForwardDeleteKey()) {
+            try { currentInputConnection?.deleteSurroundingText(0, 1) } catch (_: Exception) {}
+        }
+    }
+
+    // stash untuk "hapus semua" -> "kembalikan" (swipe bawah)
+    private var lastDeletedAll: String? = null
+
+    private fun deleteAllTextInField() {
+        flushComposing()
+        try {
+            val ic = currentInputConnection ?: return
+            val before = ic.getTextBeforeCursor(100000, 0)?.toString() ?: ""
+            val after = ic.getTextAfterCursor(100000, 0)?.toString() ?: ""
+            val all = before + after
+            if (all.isEmpty()) {
+                showTempMessage("Tidak ada teks")
+                return
+            }
+            lastDeletedAll = all
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(before.length, after.length)
+            ic.endBatchEdit()
+            showTempMessage("Semua teks dihapus — gesek bawah untuk mengembalikan")
+        } catch (_: Exception) {
+            lastDeletedAll = null
+        }
+    }
+
+    private fun restoreDeletedAll() {
+        val stash = lastDeletedAll ?: run { showTempMessage("Tidak ada teks yang dihapus"); return }
+        try {
+            val ic = currentInputConnection ?: return
+            ic.beginBatchEdit()
+            ic.commitText(stash, 1)
+            try { ic.setSelection(stash.length, stash.length) } catch (_: Exception) {}
+            ic.endBatchEdit()
+            lastDeletedAll = null
+            showTempMessage("Teks dikembalikan")
+        } catch (_: Exception) {
         }
     }
 
@@ -1206,30 +1311,24 @@ class T9InputMethodService : InputMethodService() {
         showTempMessage(if (selectionMode) "Mode pilih — NAV: gesek kiri/kanan = pilih kata, atas = pilih semua, bawah = pilih kalimat" else "Mode pilih nonaktif")
     }
 
-    /** Gelapkan keypad STAR (oranye gelap + glyph terang) saat mode pilih aktif. */
+    /** Mode pilih: HANYA glyph '*' yang oranye; bodi, wajah lingkaran, dan ikon cut/copy/paste tetap normal. */
     private fun updateStarSelectionStyle() {
         val root: View = try { contentRoot } catch (_: Exception) { return }
         try {
             val key = root.findViewById<View>(R.id.kbdKeyStar) ?: return
-            key.setBackgroundResource(if (selectionMode) R.drawable.gta_key_select_bg else R.drawable.gta_key_func_bg)
+            key.setBackgroundResource(R.drawable.gta_key_func_bg)
             val glyph = findFirstTextView(key) ?: return
             if (selectionMode) {
-                glyph.setTextColor(0xFFFFE3C7.toInt())
+                glyph.setTextColor(0xFFC2410C.toInt())
                 glyph.setShadowLayer(0f, 0f, 0f, 0)
             } else {
                 glyph.setTextColor(0xFF8B94B4.toInt())
                 glyph.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
             }
-            root.findViewById<View>(R.id.kbdStarFace)?.setBackgroundResource(
-                if (selectionMode) R.drawable.gta_circle_select else R.drawable.gta_circle
-            )
+            root.findViewById<View>(R.id.kbdStarFace)?.setBackgroundResource(R.drawable.gta_circle)
             for (iconId in intArrayOf(R.id.kbdStarIconCut, R.id.kbdStarIconCopy, R.id.kbdStarIconPaste)) {
                 val icon = root.findViewById<android.widget.ImageView>(iconId) ?: continue
-                if (selectionMode) {
-                    icon.setColorFilter(0xFFFFE3C7.toInt())
-                } else {
-                    icon.clearColorFilter()
-                }
+                icon.clearColorFilter()
             }
         } catch (_: Exception) {
         }

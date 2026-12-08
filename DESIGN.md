@@ -718,3 +718,41 @@ keyboard = keluar dari keyboard.
   KEYCODE_BACK). Strip di bawah keyboard (1 cm, v1.133) kini berfungsi sebagai tombol
   tutup keyboard. Di pratinjau, mengetuk area di luar keyboard pada overlay sudah
   menutup overlay (backdrop). Ketukan pada area kosong baki tidak menutup keyboard.
+
+## GTKeyboard v1.135 (bingkai bawah naik 8dp, sisi siku, ★ hanya glyph oranye, ⌫ swipe kanan/atas/bawah, NAV swipe+tahan)
+
+Permintaan (4 poin + 1 bug + 2 penyempurnaan gesture):
+
+1. Bingkai bawah (bezel: field, GT-30PRO, grille, lubang mic) dinaikkan 8dp — padding
+   bawah bodi `gta_body_bg` 5dp → 13dp (pratinjau 1.1mm → 2.4mm). Koreksi catatan v1.134:
+   perubahan margin baki tidak menaikkan elemen bezel; perubahan ini yang benar-benar
+   mengangkat elemen tersebut.
+2. Sisi bawah bingkai keyboard dibuat tidak melengkung: sudut bawah-kiri & bawah-kanan
+   `gta_body_bg` (APK) dan `.gta-body` (pratinjau) → 0dp/0; sudut atas tetap 20dp/3.4mm.
+3. Backspace: swipe kanan = hapus karakter di KANAN kursor (`KEYCODE_FORWARD_DEL`,
+   fallback `deleteSurroundingText(0,1)`); swipe atas = hapus SELURUH teks di kolom
+   (stash disimpan di `lastDeletedAll`); swipe bawah = kembalikan teks yang dihapus
+   (`commitText` + `setSelection` tepat setelah ujung teks). Swipe kiri (kata) tidak berubah.
+   Pratinjau: fwd-delete hanya efektif untuk seleksi/caret mid-field; delete-all & undo
+   tersimpan di `lastDeletedAllPreview`.
+4. Bug terhapusnya karakter TERAKHIR (bukan kiri kursor): `setComposingText` selalu
+   menulis ulang SEBAGAI TEKS KOMPOSING dan menempatkan kursor di ujung, jadi backspace
+   membaca buffer dari belakang. Perbaikan: `navStep()` melakukan `flushComposing()` saat
+   kursor dipindah NAV — komposing di-komit di posisi lama; backspace lalu menghapus via
+   `deleteSurroundingText(1,0)`/KEYCODE_DEL yang membaca karakter di KIRI kursor.
+5. ★ (bintang): HANYA glyph `*` yang oranye saat mode pilih aktif (0xFFC2410C); bodi tuts,
+   wajah lingkaran, ikon cut/copy/paste TIDAK berubah oranye (permintaan: "bukan tombolnya,
+   hanya glyph"). Mode pilih lain (NAV, dll) tidak berubah.
+6. Glyph `#` berubah oranye (0xFFC2410C) saat kapital aktif (shift atau caps lock);
+   `updateHashCapsStyle()` dipanggil dari `refreshSuggestions()`.
+7. NAV: swipe (melewati slop) + tahan = kursor bergerak terus menerus ke arah swipe
+   (APK: `navRepeat` tiap 45ms setelah delay 160ms, horizontal & vertikal; pratinjau:
+   hanya horizontal karena trackpad pratinjau juga hanya horizontal). Trackpad berhenti
+   sesaat setelah swipe terdeteksi; mode pilih tetap mengirim aksi NAV saat tap.
+8. Ketuk 2x pada `0`: Enter selalu commit "\n" — TIDAK lagi `performEditorAction`
+   (penyebab keyboard tertutup: aksi `IME_ACTION_DONE` mengakhiri input).
+9. Swipe bawah pada tuts 2–9 = tap 1x (tuts 3 huruf: 2,3,4,5,6,8 → huruf tengah) atau
+   tap 2x (tuts 4 huruf: 7 PQRS → Q, 9 WXYZ → X); menggantikan gesek bawah = kapital.
+   Popup gesek bawah menampilkan huruf yang akan diketik.
+10. drawables `gta_key_select_bg` / `gta_circle_select` masih ada namun tidak lagi
+    direferensikan kode (mode pilih STAR = hanya glyph oranye).

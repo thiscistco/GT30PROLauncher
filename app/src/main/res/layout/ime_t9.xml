@@ -23,7 +23,7 @@
         android:paddingStart="9dp"
         android:paddingEnd="9dp"
         android:paddingTop="7dp"
-        android:paddingBottom="5dp">
+        android:paddingBottom="13dp">
 
         <!-- ===== baki hitam ===== -->
         <LinearLayout
