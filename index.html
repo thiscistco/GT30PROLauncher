@@ -624,7 +624,7 @@
   .gtk-tab { border: 0; background: transparent; font: 700 calc(2.15 * var(--mm))/1.2 system-ui, sans-serif; color: #7b7f88; padding: calc(1 * var(--mm)) calc(2.4 * var(--mm)) calc(1 * var(--mm)); border-bottom: calc(.45 * var(--mm)) solid transparent; cursor: pointer; }
   .gtk-tab.on { color: #2b2f36; border-bottom-color: #b5765f; }
   /* === GTKeyboard v1.116 — cermin APK: bodi GT-30PRO === */
-  .gta-kbd { position: relative; margin-top: calc(1.6 * var(--mm)); }
+  .gta-kbd { position: relative; margin-top: calc(1.6 * var(--mm)); padding: 0 calc(1.4 * var(--mm)) calc(1 * var(--mm)); background: transparent; }
   .gta-body { border-radius: calc(3.4 * var(--mm)); padding: calc(1.6 * var(--mm)) calc(1.4 * var(--mm)) calc(1.2 * var(--mm));
     background: linear-gradient(160deg, #d9dade 0%, #b9bac1 38%, #8f9098 62%, #a9aab1 85%, #c9cacd 100%);
     box-shadow: inset 0 calc(.25 * var(--mm)) 0 rgba(255,255,255,.75), inset 0 calc(-.25 * var(--mm)) 0 rgba(0,0,0,.28), 0 calc(.9 * var(--mm)) calc(1.8 * var(--mm)) rgba(0,0,0,.35);
@@ -913,7 +913,7 @@
           <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="perm-action" id="gtkDefaultAction" type="button" style="margin-left:0">Jadikan default</button></div>
           <p class="settings-label" style="margin-top:16px">Pengaturan keyboard</p>
           <div class="feat-row"><div><p class="perm-title">Voice typing 🎤</p><p class="perm-desc">Tombol mikrofon; dikte Bahasa Indonesia, tanpa gerbang Voice Match.</p></div><button class="mini-toggle on" id="gtkVoiceToggle" type="button" role="switch" aria-checked="true" aria-label="Voice typing"><span class="mini-knob"></span></button></div>
-          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">Bar saran 3 kandidat; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">3 kandidat diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Kapital otomatis</p><p class="perm-desc">Huruf besar di awal kalimat.</p></div><button class="mini-toggle on" id="gtkAutoCapsToggle" type="button" role="switch" aria-checked="true" aria-label="Kapital otomatis"><span class="mini-knob"></span></button></div>
           <p class="settings-label" style="margin-top:16px">GT-30PRO</p>
           <div class="feat-row"><div><p class="perm-title">Umpan balik haptik</p><p class="perm-desc">Getar ringan saat ambang gesek tercapai.</p></div><button class="mini-toggle on" id="gtkHapticToggle" type="button" role="switch" aria-checked="true" aria-label="Umpan balik haptik"><span class="mini-knob"></span></button></div>
@@ -930,7 +930,7 @@
             <div class="gta-kbd" id="gtaKbd" aria-label="Keyboard GT-30PRO (interaktif)">
               <div class="gta-body">
                 <div class="gta-tray">
-                  <div class="gta-row" style="height:calc(7.4*var(--mm))">
+                  <div class="gta-row" style="height:calc(8.6*var(--mm))">
                     <div class="gta-screen" id="gtaScreen" aria-label="Layar keyboard — gesek bawah untuk laci aksi cepat">
                       <span class="gta-mode" id="gtaMode">abc</span>
                       <div class="gta-sugs">
@@ -945,7 +945,7 @@
                     <button type="button" class="gta-key" data-k="3"><span class="gta-cap"><span class="k">3</span><span class="s">DEF</span></span></button>
                     <button type="button" class="gta-key gta-key-func" data-k="backspace" aria-label="Hapus"><span class="gta-cap"><span class="k" style="font-size:calc(2.9*var(--mm))">⌫</span></span></button>
                   </div>
-                  <div class="gta-row" style="height:calc(7.4*var(--mm))">
+                  <div class="gta-row" style="height:calc(8.6*var(--mm))">
                     <button type="button" class="gta-key gta-key-voice" data-k="voice" aria-label="Voice typing — ketuk mulai/stop, tahan push-to-talk">
                       <svg viewBox="0 0 24 24" width="58%" height="58%" aria-hidden="true"><rect x="9.2" y="2.4" width="5.6" height="10.6" rx="2.8" fill="#401A00"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0 M12 17.6v3.2 M9.1 20.8h5.8" stroke="#401A00" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>
                     </button>
@@ -954,7 +954,7 @@
                     <button type="button" class="gta-key" data-k="6"><span class="gta-cap"><span class="k">6</span><span class="s">MNO</span></span></button>
                     <button type="button" class="gta-key" data-k="0"><span class="gta-cap"><span class="k">0</span><span class="s">␣ ↵</span></span></button>
                   </div>
-                  <div class="gta-row" style="height:calc(7.4*var(--mm))">
+                  <div class="gta-row" style="height:calc(8.6*var(--mm))">
                     <button type="button" class="gta-key gta-key-func" data-k="nav" aria-label="NAV — seret = kursor, ketuk = mode pilih, ketuk 2x = pilih kata">
                       <svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><circle cx="12" cy="12" r="9.1" fill="none" stroke="#33363d" stroke-width="1.5"/><path d="M12 6.6 15.2 11H8.8Z M12 17.4 8.8 13h6.4Z M6.6 12 11 8.8v6.4Z M17.4 12 13 15.2V8.8Z" fill="#33363d"/></svg>
                     </button>
@@ -979,7 +979,7 @@
               <div class="gta-popup" id="gtaPopup" hidden></div>
             </div>
             <button type="button" class="gta-kb-clear" id="gtkKbClear">Bersihkan</button>
-            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = kapital (atau fungsi kedua) · ketuk 2x = fungsi kedua · # = Shift, 2x caps lock, gesek atas = 123 · NAV: seret = kursor, 2x = pilih kata · gesek bawah di layar = laci Setelan/Clipboard/Ganti. Kamus mini demo (±150 kata); kamus penuh di APK.</p>
+            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = kapital · # = Shift, 2x caps lock, gesek atas = 123 · NAV: seret = kursor, 2x = pilih kata · gesek bawah di layar = laci. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
       </div>
@@ -1072,6 +1072,9 @@
 
     var committed = '', digits = '', literal = '', caps = 0, digitMode = false;
     var candidateIndex = 0, candidateList = [];
+    var freqMap = {};
+    try { freqMap = JSON.parse(localStorage.getItem('gt9_freq') || '{}') || {}; } catch (e) { freqMap = {}; }
+    function bumpFreq(w) { w = String(w).toLowerCase(); freqMap[w] = (freqMap[w] || 0) + 1; try { localStorage.setItem('gt9_freq', JSON.stringify(freqMap)); } catch (e) {} }
     var slopPx = 30, doubleTapMs = 320, hapticOn = true, clickOn = false;
     var lastTapKey = null, lastTapTime = 0;
     var selectionMode = false;
@@ -1079,13 +1082,18 @@
 
     function suggestions() {
       if (!digits || digitMode) { candidateList = []; return []; }
-      var out = [], seen = {};
-      for (var i = 0; i < WORDS.length && out.length < 3; i++) {
+      var raw = [], seen = {};
+      for (var i = 0; i < WORDS.length && raw.length < 6; i++) {
         var w = WORDS[i];
-        if (signature(w) === digits && !seen[w]) { out.push(w); seen[w] = 1; }
+        if (signature(w) === digits && !seen[w]) { raw.push({ w: w, i: i }); seen[w] = 1; }
       }
-      candidateList = out;
-      return out;
+      raw.sort(function (a, b) {
+        var fa = freqMap[a.w] || 0, fb = freqMap[b.w] || 0;
+        if (fb !== fa) return fb - fa;
+        return a.i - b.i;
+      });
+      candidateList = raw.slice(0, 3).map(function (r) { return r.w; });
+      return candidateList;
     }
     function capitalizeFirst(w) { return caps > 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
     function render() {
@@ -1100,7 +1108,7 @@
     }
     function clearWord() { digits = ''; literal = ''; candidateIndex = 0; }
     function flushComposing() { if (literal) committed += literal; clearWord(); }
-    function commitSuggestion(w) { committed += capitalizeFirst(w) + ' '; if (caps === 1) caps = 0; clearWord(); render(); }
+    function commitSuggestion(w) { bumpFreq(String(w).toLowerCase()); committed += capitalizeFirst(w) + ' '; if (caps === 1) caps = 0; clearWord(); render(); }
     function typeLetter(key, ch, forceUpper) {
       var out = (forceUpper || caps > 0) ? ch.toUpperCase() : ch;
       digits += key; literal += out;
@@ -1216,8 +1224,8 @@
       if (/^[0-9]$/.test(key) && digitMode) { committed += key; render(); return; }
       if (key === '1') { registerDoubleTap(key, function () { insertPunctuation(','); }, function () { replaceLastWith('?'); }); return; }
       if (key === '0') { registerDoubleTap(key, onSpace, function () { committed = committed.replace(/ $/, ''); onEnter(); }); return; }
-      if (key === '7') { registerDoubleTap(key, function () { typeLetter('7', 'q'); }, function () { upgradeLiteralLast('r'); }); return; }
-      if (key === '9') { registerDoubleTap(key, function () { typeLetter('9', 'x'); }, function () { upgradeLiteralLast('y'); }); return; }
+      if (key === '7') { registerDoubleTap(key, function () { typeLetter('7', 'r'); }, function () { upgradeLiteralLast('q'); }); return; }
+      if (key === '9') { registerDoubleTap(key, function () { typeLetter('9', 'y'); }, function () { upgradeLiteralLast('x'); }); return; }
       if (key === 'star') { registerDoubleTap(key, function () { togglePanel('symbols'); }, function () { togglePanel('emoji'); }); return; }
       if (key === 'hash') { registerDoubleTap(key, cycleShift, toggleCapsLock); return; }
       if (key === 'nav') { registerDoubleTap(key, toggleSelectionMode, selectWord); return; }

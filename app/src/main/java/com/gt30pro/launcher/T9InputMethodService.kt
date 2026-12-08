@@ -33,7 +33,7 @@ import kotlin.math.abs
  * Gestur tuts (ambang gesek ~18dp, bisa dikalibrasi di Setelan):
  * - Tuts 2–9 (3 huruf, mis. 2=ABC): gesek KIRI = huruf 1, KETUK = huruf tengah,
  *   gesek KANAN = huruf terakhir, gesek ATAS / TAHAN = angka, gesek BAWAH = kapital huruf tengah.
- * - Tuts 7 & 9 (4 huruf): KIRI = 1 (P/W), KETUK = 2 (Q/X), KETUK 2x = 3 (R/Y),
+ * - Tuts 7 & 9 (4 huruf): KIRI = 1 (P/W), KETUK = 3 (R/Y), KETUK 2x = 2 (Q/X),
  *   KANAN = 4 (S/Z), ATAS/TAHAN = angka.
  * - Tuts 1: kiri = '.', ketuk = ',', ketuk 2x = '?', kanan = '!', atas/tahan = '1'.
  * - Tuts 0: ketuk = spasi, ketuk 2x = Enter/baris baru, kiri/kanan = '+', atas/tahan = '0'.
@@ -165,6 +165,19 @@ class T9InputMethodService : InputMethodService() {
 
     private fun prefs() = applicationContext.getSharedPreferences(T9_PREFS, Context.MODE_PRIVATE)
     private fun suggestionsEnabled() = prefs().getBoolean(KEY_SUGGESTIONS, true)
+    private fun freqKey(word: String) = "freq_" + word.lowercase()
+    private fun learnedFreq(word: String): Int = prefs().getInt(freqKey(word), 0)
+    private fun bumpLearnedFreq(word: String) {
+        val k = freqKey(word)
+        val cur = prefs().getInt(k, 0)
+        prefs().edit().putInt(k, cur + 1).apply()
+    }
+    /** Urutkan kandidat kamus: frekuensi pilihan pengguna (desc) → urutan kamus (frekuensi global). */
+    private fun rankCandidates(raw: List<String>): List<String> =
+        raw.withIndex()
+            .sortedWith(compareByDescending<IndexedValue<String>> { learnedFreq(it.value) }.thenBy { it.index })
+            .take(CANDIDATE_COUNT)
+            .map { it.value }
     private fun voiceButtonEnabled() = prefs().getBoolean(KEY_VOICE_BUTTON, true)
     private fun autoCapsEnabled() = prefs().getBoolean(KEY_AUTO_CAPS, true)
     private fun hapticEnabled() = prefs().getBoolean(KEY_HAPTIC, true)
@@ -186,6 +199,11 @@ class T9InputMethodService : InputMethodService() {
     override fun onCreateInputView(): View {
         val inflater = LayoutInflater.from(this)
         val root = inflater.inflate(R.layout.ime_t9, null)
+        try {
+            // jendela IME transparan: area di sekitar bodi melayang menampilkan aplikasi di belakang
+            window?.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        } catch (_: Exception) {
+        }
         contentRoot = root
 
         suggestViews = listOf(
@@ -465,6 +483,10 @@ class T9InputMethodService : InputMethodService() {
     // ================= aksi tuts =================
 
     private fun performTap(key: String) {
+        if (digitMode && key.length == 1 && key[0].isDigit()) {
+            commitDirect(key)
+            return
+        }
         when (key) {
             "1" -> registerDoubleTap(key,
                 single = { insertPunctuation(",") },
@@ -473,11 +495,11 @@ class T9InputMethodService : InputMethodService() {
                 single = { onSpaceKey() },
                 double = { replaceLastWith(null); onEnterKey() })
             "7" -> if (digitMode) commitDirect("7") else registerDoubleTap(key,
-                single = { typeLetter('7', 'q') },
-                double = { upgradeLiteralLast('r') })
+                single = { typeLetter('7', 'r') },
+                double = { upgradeLiteralLast('q') })
             "9" -> if (digitMode) commitDirect("9") else registerDoubleTap(key,
-                single = { typeLetter('9', 'x') },
-                double = { upgradeLiteralLast('y') })
+                single = { typeLetter('9', 'y') },
+                double = { upgradeLiteralLast('x') })
             "STAR" -> registerDoubleTap(key,
                 single = { togglePanel(1) },
                 double = { togglePanel(2) })
@@ -614,7 +636,7 @@ class T9InputMethodService : InputMethodService() {
     private fun refreshSuggestions(resetIndex: Boolean) {
         if (resetIndex) candidateIndex = 0
         candidateList = if (suggestionsEnabled() && digits.isNotEmpty() && !digitMode) {
-            T9Dictionary.suggestions(digits.toString(), CANDIDATE_COUNT)
+            rankCandidates(T9Dictionary.suggestions(digits.toString(), CANDIDATE_COUNT * 2))
         } else {
             emptyList()
         }
@@ -645,6 +667,7 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun commitWord(word: String, trailingSpace: Boolean) {
+        bumpLearnedFreq(word)
         val out = wordForDisplay(word) + if (trailingSpace) " " else ""
         digits.clear()
         literal.clear()
@@ -687,6 +710,19 @@ class T9InputMethodService : InputMethodService() {
         refreshSuggestions(resetIndex = true)
     }
 
+    /** KEYCODE_DEL: menghapus karakter di kiri kursor; lebih andal lintas editor. */
+    private fun sendDeleteKey(): Boolean {
+        val ic = currentInputConnection ?: return false
+        return try {
+            val now = System.currentTimeMillis()
+            val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL, 0)
+            val up = KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL, 0)
+            ic.sendKeyEvent(down) && ic.sendKeyEvent(up)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun performBackspaceDelete() {
         if (literal.isNotEmpty()) {
             literal.deleteCharAt(literal.length - 1)
@@ -700,7 +736,9 @@ class T9InputMethodService : InputMethodService() {
             refreshSuggestions(resetIndex = false)
             return
         }
-        try { currentInputConnection?.deleteSurroundingText(1, 0) } catch (_: Exception) {}
+        if (!sendDeleteKey()) {
+            try { currentInputConnection?.deleteSurroundingText(1, 0) } catch (_: Exception) {}
+        }
     }
 
     private fun deleteWord() {

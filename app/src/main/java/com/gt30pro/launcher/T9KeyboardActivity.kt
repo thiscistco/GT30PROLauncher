@@ -6,6 +6,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.provider.Settings
+import android.Manifest
+import android.content.pm.PackageManager
 import android.view.View
 import android.widget.TextView
 import android.view.inputmethod.InputMethodManager
@@ -23,6 +25,7 @@ import android.widget.SeekBar
 class T9KeyboardActivity : Activity() {
 
     companion object {
+        const val REQUEST_MIC = 101
         const val PREFS = "t9_prefs"
         const val KEY_VOICE = "voice_button"
         const val KEY_SUGGEST = "suggestions"
@@ -36,6 +39,8 @@ class T9KeyboardActivity : Activity() {
     }
 
     private lateinit var statusText: TextView
+    private lateinit var micStatus: TextView
+    private lateinit var micAction: TextView
     private lateinit var enableButton: TextView
     private lateinit var defaultButton: TextView
     private lateinit var voiceToggle: ToggleView
@@ -72,6 +77,15 @@ class T9KeyboardActivity : Activity() {
             }
         }
         defaultButton.setOnClickListener { openImePicker() }
+
+        micStatus = findViewById(R.id.t9MicStatus)
+        micAction = findViewById(R.id.t9MicAction)
+        micAction.setOnClickListener {
+            try {
+                requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MIC)
+            } catch (_: Exception) {
+            }
+        }
 
         voiceToggle = findViewById(R.id.t9VoiceToggle)
         suggestToggle = findViewById(R.id.t9SuggestToggle)
@@ -145,6 +159,19 @@ class T9KeyboardActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshStatus()
+        refreshMicPermission()
+    }
+
+    private fun refreshMicPermission() {
+        val granted = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        micStatus.text = if (granted) "Status: Diizinkan" else "Status: Belum diizinkan"
+        micStatus.setTextColor(if (granted) Color.parseColor("#FF4E8B5E") else Color.parseColor("#FF8B909E"))
+        micAction.text = if (granted) "✓" else "Izinkan"
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_MIC) refreshMicPermission()
     }
 
     private fun setOneHand(mode: Int) {

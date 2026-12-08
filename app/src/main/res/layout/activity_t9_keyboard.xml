@@ -130,6 +130,52 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:text="Perizinan"
+            android:textColor="@color/sa_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/sa_card_bg"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mikrofon (voice typing)" android:textColor="@color/sa_text" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Diperlukan untuk dikte; audio diproses oleh recognizer sistem (tidak disimpan)." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                <TextView
+                    android:id="@+id/t9MicStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Status: —"
+                    android:textColor="@color/sa_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/t9MicAction"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="14dp"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:background="@drawable/t9_key_accent_bg"
+                android:text="Izinkan"
+                android:textColor="#FFFFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="Pengaturan keyboard"
             android:textColor="@color/sa_text"
             android:textSize="15sp"
@@ -161,7 +207,7 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Saran kata" android:textColor="@color/sa_text" android:textSize="14sp" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bar saran 3 kandidat; spasi komit saran teratas." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="3 kandidat diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas." android:textColor="@color/sa_muted" android:textSize="11sp" />
                 </LinearLayout>
                 <com.gt30pro.launcher.ToggleView
                     android:id="@+id/t9SuggestToggle"

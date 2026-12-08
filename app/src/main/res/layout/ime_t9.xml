@@ -4,12 +4,17 @@
      Interaksi di-handle di T9InputMethodService (overlay per-tuts, bukan multi-tap). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="250dp">
+    android:layout_height="292dp"
+    android:background="@android:color/transparent">
 
     <LinearLayout
         android:id="@+id/kbdBody"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_marginEnd="6dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
         android:orientation="vertical"
         android:background="@drawable/gta_body_bg"
         android:paddingStart="10dp"

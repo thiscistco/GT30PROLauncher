@@ -334,3 +334,28 @@ WebAudio bip; haptik preview = navigator.vibrate; voice typing di preview = simu
 - Instal v1.117 lalu buka Setelan > On-Screen Keyboard: GTKeyboard seharusnya muncul
   dan bisa diaktifkan; centang, lalu pilih sebagai default. Bila belum muncul, reboot
   sekali (PackageManager cache).
+
+## GTKeyboard v1.118 (perbaikan pasca-on-device pertama + input angka)
+
+- Jendela IME kini **transparan** (`getWindow().window?.setBackgroundDrawable(TRANSPARENT)` —
+  getWindow() memang mengembalikan android.app.Dialog, diverifikasi di android-35):
+  area di sekitar bodi melayang menampilkan aplikasi di belakang; bodi diberi margin
+  6dp samping / 4dp atas-bawah + radius 20dp.
+- Tombol keyboard **lebih tinggi** (IME 250dp → 292dp).
+- **Perizinan Mikrofon** ditambahkan di layar GTKeyboard (kartu "Perizinan"):
+  status Diizinkan/Belum + tombol Izinkan → requestPermissions(RECORD_AUDIO);
+  status disegarkan onResume & onRequestPermissionsResult.
+- **Saran kata diurutkan dari yang paling sering dipilih**: preferensi frekuensi
+  (`freq_<kata>`) di-bump setiap kata dikomit (ketuk saran / spasi); kandidat diambil
+  2x lebih banyak dari kamus lalu diurutkan frekuensi pilihan (desc) → urutan kamus.
+  Kamus dasar tetap Bahasa Indonesia (wordfreq).
+- **Backspace** kini mengirim KEYCODE_DEL (menghapus karakter di kiri kursor,
+  lebih andal lintas editor) dengan fallback deleteSurroundingText(1,0).
+- **Input angka diperbaiki**: di mode 123, ketuk tuts 1 dan 0 sebelumnya menghasilkan
+  ',' dan spasi — kini semua digit 0–9 menghasilkan digit (guard digitMode di performTap).
+- **7 & 9 ditukar** sesuai permintaan: tap = 3 huruf (7=R, 9=Y), ketuk 2x = 2 huruf (7=Q, 9=X).
+- Preview (index.html): tinggi tuts 8.6mm, margin mengambang, saran diurutkan dari yang
+  paling sering dipilih (localStorage `gt9_freq`), 7/9 sesuai di atas.
+
+Jujur: tetap belum divalidasi otomatis di perangkat — perubahan ini kesimpulan dari
+umpan balik on-device pengguna (keyboard sudah tampil & bisa diketik).
