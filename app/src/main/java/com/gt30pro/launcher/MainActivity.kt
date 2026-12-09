@@ -14,6 +14,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.text.TextUtils
+import android.view.inputmethod.InputMethodManager
+import android.content.Context
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -107,8 +111,14 @@ class MainActivity : Activity() {
     private var drawerPageLabels: List<List<String>> = emptyList()
     private var popupDim: View? = null
     private var popupCard: View? = null
-    private data class SearchEntry(val view: View, val nameLower: String, val open: () -> Unit)
-    private val searchEntries = mutableListOf<SearchEntry>()
+    private data class SearchSuggestion(
+        val label: String,
+        val nameLower: String,
+        val icon: android.graphics.drawable.Drawable?,
+        val iconRes: Int,
+        val open: () -> Unit,
+    )
+    private val searchSuggestions = mutableListOf<SearchSuggestion>()
     private var touchDownY = 0f
     private var touchDownX = 0f
     private var velocityTracker: VelocityTracker? = null
@@ -129,7 +139,6 @@ class MainActivity : Activity() {
     private fun setGridCols(v: Int) = gridPrefs.edit().putInt("drawer_cols", v.coerceIn(3, 7)).apply()
     private fun setGridRows(v: Int) = gridPrefs.edit().putInt("drawer_rows", v.coerceIn(2, 10)).apply()
     private fun doubleTapLockEnabled(): Boolean = gridPrefs.getBoolean("double_tap_lock", true)
-    private fun autoOpenSingleEnabled(): Boolean = gridPrefs.getBoolean("auto_open_single", true)
     private fun voiceOutputEnabled(): Boolean = gridPrefs.getBoolean("voice_output", true)
 
     /** Ekspresi mata dari konteks teks jawaban — aturan kata kunci lokal (deterministik, offline). */
@@ -538,44 +547,115 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Pencarian LANGSUNG saat mengetik (tanpa tombol cari): grid menyaring
-     * aplikasi yang cocok di halaman yang sedang terbuka. Jika hanya satu
-     * aplikasi cocok, aplikasi itu langsung dibuka. Jika input kosong,
-     * semua aplikasi ditampilkan kembali sesuai halaman yang terbuka.
-     * Tombol cari / tombol Search di keyboard tetap berfungsi sama.
+     * Aplikasi SELALU tampil di halamannya — mengetik di search bar tidak lagi
+     * menyembunyikan ikon di grid. Sebagai gantinya muncul baris saran aplikasi
+     * di ATAS search bar (ikon + nama, scroll horizontal): ketuk = kosongkan
+     * kolom cari lalu buka aplikasi. Bila tidak ada yang cocok tampil teks redup.
+     * Tombol Search di keyboard membuka hasil teratas (bila ada).
      */
     private fun installSearchFilter() {
         val input = findViewById<EditText>(R.id.superAppSearch)
-        val apply = {
-            val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
-            var visible = 0
-            var single: SearchEntry? = null
-            for (entry in searchEntries) {
-                val match = q.isEmpty() || entry.nameLower.contains(q)
-                entry.view.visibility = if (match) View.VISIBLE else View.GONE
-                if (match) {
-                    visible++
-                    if (single == null) single = entry
-                }
-            }
-            if (q.isNotEmpty() && visible == 1 && autoOpenSingleEnabled()) {
-                input.text?.clear() // jangan buka otomatis lagi saat kembali ke launcher
-                single?.open?.invoke()
-            }
-        }
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
             override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) { apply() }
+            override fun afterTextChanged(s: android.text.Editable?) { updateSearchSuggestionRow(s?.toString().orEmpty()) }
         })
         input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                apply()
+                val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
+                val top = searchSuggestions.firstOrNull { it.nameLower.contains(q) }
+                if (q.isNotEmpty() && top != null) {
+                    input.text?.clear()
+                    openSearchSuggestion(top)
+                }
                 true
             } else {
                 false
             }
         }
+    }
+
+    private fun updateSearchSuggestionRow(query: String) {
+        val scroll = findViewById<HorizontalScrollView>(R.id.superAppSuggestScroll)
+        val row = findViewById<LinearLayout>(R.id.superAppSuggestRow)
+        row.removeAllViews()
+        val q = query.trim().lowercase(Locale.getDefault())
+        if (q.isEmpty()) {
+            scroll.visibility = View.GONE
+            return
+        }
+        val matches = searchSuggestions.filter { it.nameLower.contains(q) }.take(8)
+        if (matches.isEmpty()) {
+            row.addView(TextView(this).apply {
+                text = "Tidak ada aplikasi cocok"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 12f
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+            })
+        } else {
+            for (m in matches) row.addView(createSearchSuggestionChip(m))
+        }
+        scroll.visibility = View.VISIBLE
+    }
+
+    private fun hideSearchSuggestionRow() {
+        try { findViewById<HorizontalScrollView>(R.id.superAppSuggestScroll).visibility = View.GONE } catch (_: Exception) {}
+    }
+
+    private fun openSearchSuggestion(s: SearchSuggestion) {
+        hideSearchSuggestionRow()
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        try {
+            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(input.windowToken, 0)
+        } catch (_: Exception) {
+        }
+        s.open()
+    }
+
+    private fun createSearchSuggestionChip(s: SearchSuggestion): View {
+        val iconBox = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(11).toFloat()
+                setColor(Color.parseColor("#F2F3F7"))
+            }
+        }
+        val iconView = ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(30), dp(30)).apply { gravity = Gravity.CENTER }
+            setImageDrawable(s.icon ?: runCatching { getDrawable(s.iconRes) }.getOrNull())
+        }
+        iconBox.addView(iconView)
+        val chip = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(6), dp(2), dp(6), dp(2))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            contentDescription = "Buka ${s.label}"
+            setOnClickListener {
+                val input = findViewById<EditText>(R.id.superAppSearch)
+                input.text?.clear() // kolom cari dikosongkan setelah saran dipilih
+                openSearchSuggestion(s)
+            }
+        }
+        chip.addView(iconBox)
+        chip.addView(TextView(this).apply {
+            text = s.label
+            textSize = 9.5f
+            setTextColor(Color.parseColor("#37342F"))
+            maxLines = 1
+            maxWidth = dp(66)
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
+            setPadding(0, dp(2), 0, 0)
+        })
+        return chip
     }
 
     private data class DrawerApp(val label: String, val pkg: String, val act: String, val icon: Drawable)
@@ -598,7 +678,7 @@ class MainActivity : Activity() {
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
             SuperAppItem("jam", R.drawable.ic_sa_jam, "Jam"),
-            SuperAppItem("gtkeyboard", R.drawable.ic_t9, "GTKeyboard"),
+            SuperAppItem("gtkeyboard", R.drawable.ic_sa_gtkeyboard, "GTKeyboard"),
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
@@ -824,7 +904,7 @@ class MainActivity : Activity() {
             glyphScale = 0.75f
             setGlyphDrawable(iconFor(app))
         })
-        searchEntries.add(SearchEntry(cell, app.label.lowercase(Locale.getDefault())) { launchDrawerApp(app) })
+        searchSuggestions.add(SearchSuggestion(app.label, app.label.lowercase(Locale.getDefault()), iconFor(app), 0) { launchDrawerApp(app) })
         attachIconReorder(cell, "drawer", app.pkg, { launchDrawerApp(app) }, { showAppPopup(app) })
         return cell
     }
@@ -1074,7 +1154,7 @@ class MainActivity : Activity() {
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         val keep = pager.pageIndex
         pager.removeAllViews()
-        searchEntries.clear()
+        searchSuggestions.clear()
         buildPagerPages()
         val target = keep.coerceIn(0, pager.pageCount - 1)
         pager.setPage(target, animate = false)
@@ -2069,11 +2149,6 @@ class MainActivity : Activity() {
         lockToggle.compact = true
         lockToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("double_tap_lock", on).apply() }
         lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
-        // toggle auto-buka hasil tunggal
-        val autoToggle = findViewById<ToggleView>(R.id.autoOpenToggle)
-        autoToggle.compact = true
-        autoToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("auto_open_single", on).apply() }
-        autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
         // toggle keluaran suara: nonaktif = jawaban dijawab dengan kartu teks
         val voiceToggle = findViewById<ToggleView>(R.id.voiceOutputToggle)
         voiceToggle.compact = true
@@ -2549,7 +2624,7 @@ class MainActivity : Activity() {
             )
             contentDescription = "Buka $label"
         }
-        searchEntries.add(SearchEntry(cell, label.lowercase(Locale.getDefault())) { onClick() })
+        searchSuggestions.add(SearchSuggestion(label, label.lowercase(Locale.getDefault()), null, iconRes) { onClick() })
         /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm); glyph ikon aplikasi 75% */
         cell.addView(SoftTileView(this, iconRes = iconRes).apply { glyphScale = 0.75f })
         attachIconReorder(cell, "super", key, onClick, null)
@@ -2659,8 +2734,6 @@ class MainActivity : Activity() {
         updateGridDisplay()
         val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
         lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
-        val autoToggle = findViewById<ToggleView>(R.id.autoOpenToggle)
-        autoToggle.setSwitchState(autoOpenSingleEnabled(), animate = false)
         val voiceToggle = findViewById<ToggleView>(R.id.voiceOutputToggle)
         voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
         val eyeToggle = findViewById<ToggleView>(R.id.eyeOverlayToggle)

@@ -47,7 +47,7 @@
         <activity
             android:name=".T9KeyboardActivity"
             android:exported="true"
-            android:icon="@drawable/ic_t9"
+            android:icon="@drawable/ic_sa_gtkeyboard"
             android:label="GTKeyboard"
             android:launchMode="singleTask">
             <intent-filter>
@@ -92,7 +92,7 @@
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:supportsSwitchingToNextInputMethod="true"
             android:label="GTKeyboard"
-            android:icon="@drawable/ic_t9">
+            android:icon="@drawable/ic_sa_gtkeyboard">
             <!-- WAJIB: daftar On-Screen Keyboard dibangun sistem via
                  queryIntentServices(new Intent("android.view.InputMethod")) — tanpa
                  intent-filter ini layanan tidak pernah muncul di daftar, walau meta-data lengkap. -->

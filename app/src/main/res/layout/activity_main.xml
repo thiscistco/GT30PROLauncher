@@ -65,6 +65,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="23.65dp" /><!-- jarak ikon (y=1.75) ke atas bar -->
 
+            <!-- Baris saran aplikasi di ATAS search bar: muncul saat mengetik (ikon + nama, scroll horizontal) -->
+            <HorizontalScrollView
+                android:id="@+id/superAppSuggestScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:visibility="gone"
+                android:scrollbars="none"
+                android:clipToPadding="false">
+                <LinearLayout
+                    android:id="@+id/superAppSuggestRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false" />
+            </HorizontalScrollView>
+
             <!-- Kontainer bar bawah: baris tombol + overlay wajah suara (VoiceFaceView) di atasnya -->
             <FrameLayout
                 android:id="@+id/barContainer"
@@ -699,43 +718,6 @@
                         android:contentDescription="Double tap kunci layar" />
                 </LinearLayout>
 
-                <!-- Toggle buka otomatis hasil pencarian tunggal -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:clipChildren="false"
-                    android:clipToPadding="false">
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Auto-buka hasil pencarian tunggal"
-                            android:textColor="@color/sa_text"
-                            android:textSize="14sp" />
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="1dp"
-                            android:text="Saat hanya ada 1 aplikasi cocok di pencarian, langsung buka."
-                            android:textColor="@color/sa_muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.gt30pro.launcher.ToggleView
-                        android:id="@+id/autoOpenToggle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="Auto-buka hasil pencarian tunggal" />
-                </LinearLayout>
 
                 <!-- Toggle keluaran suara: nonaktif = jawaban ditampilkan sebagai teks, tanpa TTS -->
                 <LinearLayout

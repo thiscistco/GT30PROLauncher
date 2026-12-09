@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon GTKeyboard: glyph ala kit — sama persis dengan gaya Jam (ic_sa_jam):
+     siluet flat monochrome #8B94B4 + knockout #EBECF0 sewarna latar halaman;
+     tanpa stroke/gradien. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="47.25dp" android:height="47.25dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
+    <rect x="5.5" y="15.5" width="37" height="23" rx="4.6"
+        android:fillColor="#8B94B4" android:strokeColor="#00000000" />
+    <rect x="9.5" y="20.4" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="17.2" y="20.4" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="24.9" y="20.4" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="32.6" y="20.4" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="9.5" y="26.6" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="17.2" y="26.6" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="24.9" y="26.6" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="32.6" y="26.6" width="5.9" height="3.8" rx="1.1" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="9.5" y="32.8" width="5.9" height="3.2" rx="1.0" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="17.2" y="32.8" width="13.6" height="3.2" rx="1.0" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    <rect x="32.6" y="32.8" width="5.9" height="3.2" rx="1.0" android:fillColor="#EBECF0" android:strokeColor="#00000000" />
+    </group>
+</vector>

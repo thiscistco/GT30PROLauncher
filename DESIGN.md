@@ -949,3 +949,23 @@ Laporan: "spasi selalu memilih kata yang disarankan" — kini kata hanya masuk k
 bila diketuk di layar (grid 3×3 kbdSug1..9 → commitWord). onSpaceKey() hanya flush
 l literal yang diketik apa adanya + spasi. (Pratinjau index.html ikut disinkronkan.)
 Bump VC148 / "1.146".
+
+## Launcher v1.147 (VC149) — glyph GTKeyboard ala Jam; search bar: apps selalu tampil + baris saran
+
+1. **Ikon aplikasi GTKeyboard → glyph ala kit (sama seperti Jam / ic_sa_jam)**: siluet flat
+   monochrome #8B94B4 (bodi keyboard rounded-rect) + knockout tuts #EBECF0, 47.25dp
+   viewport 48, group scale 1.05, tanpa stroke. Dipakai: manifest (activity GTKeyboard
+   & IME icon) + ikon Super App grid (sebelumnya ic_t9 detail; file ic_t9 dipertahankan
+   untuk header Setelan GTKeyboard).
+2. **Search bar**: ikon aplikasi TIDAK lagi disembunyikan saat mengetik — semua aplikasi
+   selalu tampil di halamannya (filter visibility dihapus). Sebagai gantinya:
+   - baris saran aplikasi di ATAS search bar (HorizontalScrollView + HorizontalScrollView
+     > LinearLayout, di atas barContainer), muncul saat query non-kosong; tiap chip =
+     tile #F2F3F7 rounded + ikon (ikon asli aplikasi / glyph bawaan) + nama (maks 8,
+     scroll horizontal);
+   - ketuk chip = kosongkan kolom cari, tutup keyboard, buka aplikasinya;
+   - query tidak cocok = teks redup "Tidak ada aplikasi cocok";
+   - tombol Search di keyboard = buka saran teratas (bila ada);
+   - "Auto-buka hasil pencarian tunggal" + toggle-nya DIHAPUS dari setelan (digantikan
+     saran; memuat otomatis dihapus karena berlawanan dengan browsing bebas).
+Bump VC149 / "1.147".
