@@ -983,3 +983,16 @@ Menindaklanjuti saran v1.147:
    + keyboard; tombol × (ic_close #A3A8B2, end|center_vertical di search bar) mengosongkan
    query (baris saran & × ikut hilang lewat afterTextChanged).
 Bump VC150 / "1.148".
+
+## Launcher v1.149 (VC151) — HOTFIX: crash saat startup (VectorDrawable tanp apath)
+
+Laporan crash (Resources$NotFoundException → "no path defined") pada build v1.147/v1.148:
+ikon `ic_sa_gtkeyboard` ditulis dengan elemen `<rect>`; VectorDrawable Android HANYA
+mendukung `<group>`/`<path>`/`<clip-path>` → inflate gagal di SoftTileView saat
+buildSuperAppPage (onCreate) → aplikasi crash langsung. aapt2 link tidak memvalidasi
+ini & CI tidak menjalankan app — celah dua lapis.
+
+Perbaikan: seluruh geometri glyph (bodi + 11 tuts) dikonversi ke path (rounded-rect
+via arc). Audit: semua file drawable ber-root <vector> kini diverifikasi hanya memuat
+group/path/clip-path dan minimal satu <path>.
+Bump VC151 / "1.149".
