@@ -973,7 +973,7 @@
           <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="perm-action" id="gtkDefaultAction" type="button" style="margin-left:0">Jadikan default</button></div>
           <p class="settings-label" style="margin-top:16px">Pengaturan keyboard</p>
           <div class="feat-row"><div><p class="perm-title">Voice typing 🎤</p><p class="perm-desc">Tombol mikrofon; dikte Bahasa Indonesia, tanpa gerbang Voice Match.</p></div><button class="mini-toggle on" id="gtkVoiceToggle" type="button" role="switch" aria-checked="true" aria-label="Voice typing"><span class="mini-knob"></span></button></div>
-          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">9 kandidat (3×3) diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">9 kandidat (3×3) diurutkan dari yang paling sering Anda pilih; ketuk kata di layar untuk memilihnya — spasi hanya menyisipkan spasi.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Kapital otomatis</p><p class="perm-desc">Huruf besar di awal kalimat.</p></div><button class="mini-toggle on" id="gtkAutoCapsToggle" type="button" role="switch" aria-checked="true" aria-label="Kapital otomatis"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Masuk otomatis (voice)</p><p class="perm-desc">Hasil dikte tampil di layar lalu masuk sendiri setelah hitung mundur; ketuk voice = masuk langsung, tahan = hapus.</p></div><button class="mini-toggle on" id="gtkVoiceAutoToggle" type="button" role="switch" aria-checked="true" aria-label="Masuk otomatis (voice)"><span class="mini-knob"></span></button></div>
           <div class="feat-row" style="flex-direction:column;align-items:stretch"><div><p class="perm-title">Detik hitung mundur</p><p class="perm-desc">Jeda sebelum teks suara masuk sendiri (hanya bila masuk otomatis aktif).</p></div>
@@ -1275,8 +1275,7 @@
     function replaceLastWith(p) { committed = committed.slice(0, -1); insertPunctuation(p); }
     function onSpace() {
       if (digitMode) { committed += ' '; render(); return; }
-      var s = suggestions();
-      if (s.length) { commitSuggestion(s[Math.min(candidateIndex, s.length - 1)]); return; }
+      // spasi tidak lagi memilih saran — kata hanya masuk bila diketuk di layar
       flushComposing(); committed += ' '; render();
     }
     function onEnter() { flushComposing(); committed += '\n'; render(); }

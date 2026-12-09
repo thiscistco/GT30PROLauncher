@@ -393,9 +393,9 @@ class T9InputMethodService : InputMethodService() {
         if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
         } else if (!hapticEnabled()) {
-            showTempMessage("GTKeyboard v1.145 · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTKeyboard → Umpan balik haptik")
+            showTempMessage("GTKeyboard v1.146 · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTKeyboard → Umpan balik haptik")
         } else {
-            showTempMessage("GTKeyboard v1.145 · kamus ${T9Dictionary.loadedWords} kata")
+            showTempMessage("GTKeyboard v1.146 · kamus ${T9Dictionary.loadedWords} kata")
         }
     }
 
@@ -878,13 +878,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun onSpaceKey() {
         if (digitMode) { commitDirect(" ") ; return }
-        if (digits.isNotEmpty()) {
-            val word = candidateList.getOrNull(candidateIndex)
-            if (!word.isNullOrEmpty()) {
-                commitWord(word, trailingSpace = true)
-                return
-            }
-        }
+        // spasi TIDAK memilih saran — kata hanya masuk ke kolom bila diketuk di layar (grid 3×3)
         flushComposing()
         commitDirect(" ")
     }

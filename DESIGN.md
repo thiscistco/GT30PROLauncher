@@ -942,3 +942,10 @@ Permintaan pengguna setelah v1.144 terbukti memuat kamus ("GTKeyboard v1.145 · 
 Layout APK & pratinjau index.html disinkronkan (grid 3×3, kamus belajar localStorage
 gt9_userdict, auto 1 dtk, haptik 250ms, tombol 1, caption kiri atas).
 Bump VC147 / "1.145".
+
+## GTKeyboard v1.146 (VC148) — spasi tidak lagi memilih saran
+
+Laporan: "spasi selalu memilih kata yang disarankan" — kini kata hanya masuk ke kolom
+bila diketuk di layar (grid 3×3 kbdSug1..9 → commitWord). onSpaceKey() hanya flush
+l literal yang diketik apa adanya + spasi. (Pratinjau index.html ikut disinkronkan.)
+Bump VC148 / "1.146".
