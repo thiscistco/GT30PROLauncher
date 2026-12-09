@@ -196,6 +196,7 @@
                      ter-tengah pada garis tengah bar) — view 124dp dengan marginTop -23dp agar shadow bingkai
                      besar dan mulut viseme di bawah frame tetap utuh di dalam software layer; margin horizontal -14dp.
                      Ketuk wajah = hentikan sesi suara. -->
+
                 <com.gt30pro.launcher.VoiceFaceView
                     android:id="@+id/voiceFace"
                     android:layout_width="match_parent"
@@ -1108,4 +1109,21 @@
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
+
+    <!-- Tombol voice command melayang (overlay) untuk aplikasi bawaan launcher
+         (Jam / Pengaturan): selalu tampil di atas layar modul, posisi bawah-tengah
+         (setara bar di Super App). Disembunyikan di Super App/home (bar sudah punya voice). -->
+    <ImageView
+        android:id="@+id/moduleVoiceFab"
+        android:layout_width="47.25dp"
+        android:layout_height="47.25dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:padding="12dp"
+        android:src="@drawable/ic_voice"
+        android:elevation="6dp"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="Perintah suara" />
 </FrameLayout>

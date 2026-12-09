@@ -996,3 +996,24 @@ Perbaikan: seluruh geometri glyph (bodi + 11 tuts) dikonversi ke path (rounded-r
 via arc). Audit: semua file drawable ber-root <vector> kini diverifikasi hanya memuat
 group/path/clip-path dan minimal satu <path>.
 Bump VC151 / "1.149".
+
+## Launcher v1.150 (VC152) — glyph gear ala Jam; glyph voice oranye kit; FAB voice overlay di modul bawaan
+
+Permintaan:
+1. **Glyph ikon pengaturan launcher (gear)**: warna #FF55524D → #8B94B4 (glyph
+   monochrome flat sama dengan Jam / ic_sa_jam).
+2. **Glyph ikon voice command**: stroke gelap-cokelat #FF803206 → #F97316
+   (oranye flat kit — sama dengan tombol voice/switch gta_key_orange_bg /
+   gta_voice_mode_active / gta_chip_on). Asumsi: "glyph lingkaran orange" =
+   oranye tombol voice kit (#F97316); bukan aksen copper keyboard (#B5765F).
+3. **Tombol voice command selalu tampil sebagai overlay** untuk aplikasi bawaan
+   launcher: ImageView baru `moduleVoiceFab` di level homeRoot (sibling Jam/
+   Pengaturan, di atas keduanya), gaya raised oval #F2F3F7 + animasi sink
+   (ikut daftar applyRaisedButtonStyle), posisi bawah-tengah margin 24dp,
+   klik = onVoiceButtonTapped (identik tombol voice bar). Tampil HANYA saat
+   modul bawaan terbuka (Jam / Pengaturan); disembunyikan di Super App/home
+   (bar sudah punya tombol voice). updateModuleVoiceFab() dipanggil di
+   open/closeSettings & open/closeJam.
+   Catatan: GTKeyboard (aktivitas terpisah) tidak bisa di-overlay in-app —
+   butuh overlay sistem terpisah; tidak termasuk.
+Bump VC152 / "1.150".
