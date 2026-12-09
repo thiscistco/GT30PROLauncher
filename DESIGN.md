@@ -1017,3 +1017,56 @@ Permintaan:
    Catatan: GTKeyboard (aktivitas terpisah) tidak bisa di-overlay in-app —
    butuh overlay sistem terpisah; tidak termasuk.
 Bump VC152 / "1.150".
+
+## Launcher v1.151 (VC153) — Smart Edge: panel tepi melayang (volume + kecerahan) & gesture yang dapat diatur
+
+Fitur baru khas Samsung Smart Edge versi GT (terang, neumorphic kit):
+handle tipis di tepi kanan layar, selalu tampil di atas SEMUA aplikasi
+(overlay sistem TYPE_APPLICATION_OVERLAY via WindowManager — pola tombol mata;
+tanpa service/notifikasi; muncul ulang otomatis tiap launcher hidup / onStart).
+
+Isi panel:
+- Panel cepat (ketuk handle): slider volume media (STREAM_MUSIC, tanpa ijin),
+  slider kecerahan sistem (0–255; butuh izin "Ubah setelan sistem"/WRITE_SETTINGS;
+  menggesernya otomatis mematikan auto-brightness — mode manual seperti Android),
+  chip "Bisu media" + chip "Otomatis" (toggle kecerahan otomatis).
+- Panel audio lengkap (tekan lama handle): slider Media/Dering/Alarm/Notifikasi,
+  toggle "Jangan ganggu" (butuh izin khusus "Akses Jangan ganggu"/Notification
+  Policy Access; jika belum ada -> buka halaman ijin sistem), tombol "Bisu semua"
+  (media+dering+notifikasi; ALARM sengaja tidak disentuh — konvensi mode senyap
+  Android).
+
+Gesture handle (semuanya dapat diubah di Pengaturan > Panel tepi Smart Edge):
+- Ketuk = buka/tutup panel · Ketuk 2× = bisu media · Tekan lama = panel audio
+  lengkap · Geser ←/→ = kecerahan −/+ · Geser ↑/↓ = volume media +/− ·
+  Tahan lalu geser vertikal = pindahkan posisi handle (tidak dapat diatur;
+  posisi tersimpan di prefs).
+- Aksi yang bisa dipilih per gesture: panel cepat, panel audio lengkap, volume
+  naik/turun, bisu media, kecerahan naik/turun, kecerahan otomatis, DND,
+  buka Pengaturan Launcher, buka Super App, tidak ada.
+- Panel tutup: tombol ×, ketuk area luar kartu, atau ketuk handle lagi.
+  Kartu panel konsumsi ketukan; scrim transparan di sisa layar.
+
+Ijin baru di manifest: WRITE_SETTINGS (kecerahan) & ACCESS_NOTIFICATION_POLICY
+(DND) — keduanya jenis "halaman ijin khusus", sekali aktif langsung jalan.
+Volume dering/alarm/notifikasi tanpa ijin.
+
+Arsitektur:
+- EdgeHandleView.kt — pil raised #F2F3F7 digambar programatik (canvas), 3 garis
+  grip #8B94B4 (oranye #F97316 saat panel terbuka); deteksi gesture
+  (tap/double/hold/swipe; tahan>140ms+geser vertikal = pindah posisi);
+  denyut + haptic saat gesture dikenali.
+- SmartEdgeController.kt — orkestrator: overlay (handle + 2 panel), prefs
+  (launcher_settings: smart_edge_enabled default TRUE, smart_edge_y, aksi gesture,
+  snapshot volume saat bisu), AudioManager/Settings.System/NotificationManager,
+  toast umpan balik.
+- Panel XML: view_smart_edge_panel.xml, view_smart_edge_audio_panel.xml;
+  seekbar kit: gta_seekbar.xml (track #D8D9DE, fill #F97316) + gta_seekbar_thumb.xml;
+  panel bg: gta_edge_panel_bg.xml (radius sisi kiri saja).
+- Pengaturan Launcher: section "Panel tepi Smart Edge" — toggle master (default ON),
+  7 baris "AKSI GESTURE" (ketuk baris → dialog radio), baris Posisi handle
+  ("Ke tengah"), baris Reset gesture.
+- Glyph #8B94B4 flat baru: ic_volume, ic_mute, ic_brightness, ic_bell, ic_alarm,
+  ic_notif, ic_dnd.
+Tombol voice & overlay Jam/Pengaturan dari v1.150 tidak berubah.
+Bump VC153 / "1.151".

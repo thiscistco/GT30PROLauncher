@@ -1,0 +1,650 @@
+package com.gt30pro.launcher
+
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.graphics.PixelFormat
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.WindowManager
+import android.widget.SeekBar
+import android.widget.TextView
+import android.widget.Toast
+import android.widget.FrameLayout
+
+/**
+ * Smart Edge — panel tepi melayang di atas semua aplikasi (overlay sistem,
+ * pola sama dengan tombol mata). Handle tipis di tepi kanan layar;
+ * gesture di-map ke aksi (lihat GESTURES/ACTION_LABELS); panel berisi
+ * slider volume/kecerahan (panel cepat) atau semua stream + DND
+ * (panel audio lengkap).
+ *
+ * Tanggung jawab regulasi ijin:
+ * - Kecerahan & auto-brightness: butuh "Ubah setelan sistem" (WRITE_SETTINGS);
+ *   bila belum ada -> buka halaman ijin sistem.
+ * - Jangan ganggu: butuh "Akses Jangan ganggu" (Notification Policy Access);
+ *   bila belum ada -> buka halaman ijin sistem.
+ * - Semua volume (media/dering/alarm/notifikasi): tanpa ijin.
+ * - Overlay (handle/panel): butuh "Tampil di atas aplikasi lain".
+ */
+class SmartEdgeController(
+    private val context: Context,
+    private val prefs: SharedPreferences,
+    private val onOpenLauncherSettings: () -> Unit,
+    private val onOpenSuperApp: () -> Unit,
+) {
+
+    companion object {
+        const val PREF_ENABLED = "smart_edge_enabled"
+        const val PREF_Y = "smart_edge_y" // px dari atas; -1 = default tengah
+
+        private const val SCREEN_BRIGHTNESS = "screen_brightness"
+        private const val SCREEN_BRIGHTNESS_MODE = "screen_brightness_mode"
+        private const val MODE_MANUAL = 0
+        private const val MODE_AUTOMATIC = 1
+
+        fun isEnabled(p: SharedPreferences): Boolean = p.getBoolean(PREF_ENABLED, true)
+
+        /** key -> label tampilan; urutan dipakai di dialog Pengaturan. */
+        val GESTURES: List<Pair<String, String>> = listOf(
+            "tap" to "Ketuk",
+            "double_tap" to "Ketuk 2×",
+            "hold" to "Tekan lama",
+            "swipe_left" to "Geser ke kiri",
+            "swipe_right" to "Geser ke kanan",
+            "swipe_up" to "Geser ke atas",
+            "swipe_down" to "Geser ke bawah",
+        )
+        val DEFAULT_ACTIONS: Map<String, String> = mapOf(
+            "tap" to "panel_toggle",
+            "double_tap" to "mute_media",
+            "hold" to "audio_panel",
+            "swipe_left" to "bright_down",
+            "swipe_right" to "bright_up",
+            "swipe_up" to "vol_up",
+            "swipe_down" to "vol_down",
+        )
+        val ACTION_KEYS: List<String> = listOf(
+            "panel_toggle", "audio_panel", "vol_up", "vol_down", "mute_media",
+            "bright_up", "bright_down", "auto_bright", "dnd",
+            "open_settings", "open_superapp", "none",
+        )
+        val ACTION_LABELS: Map<String, String> = mapOf(
+            "panel_toggle" to "Buka/tutup panel",
+            "audio_panel" to "Panel audio lengkap",
+            "vol_up" to "Volume naik",
+            "vol_down" to "Volume turun",
+            "mute_media" to "Bisu media (toggle)",
+            "bright_up" to "Kecerahan naik",
+            "bright_down" to "Kecerahan turun",
+            "auto_bright" to "Kecerahan otomatis (toggle)",
+            "dnd" to "Jangan ganggu (toggle)",
+            "open_settings" to "Buka Pengaturan Launcher",
+            "open_superapp" to "Buka Super App",
+            "none" to "Tidak ada",
+        )
+
+        fun gestureAction(p: SharedPreferences, gestureKey: String): String =
+            p.getString("smart_edge_gesture_$gestureKey", DEFAULT_ACTIONS[gestureKey])
+                ?: DEFAULT_ACTIONS[gestureKey]
+                ?: "none"
+
+        fun resetGestures(p: SharedPreferences) {
+            p.edit().apply { GESTURES.forEach { remove("smart_edge_gesture_${it.first}") } }.apply()
+        }
+    }
+
+    private val audioManager: AudioManager? by lazy {
+        context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    }
+    private val notificationManager: NotificationManager? by lazy {
+        context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+    }
+
+    private var wm: WindowManager? = null
+    private var handle: EdgeHandleView? = null
+    private var handleParams: WindowManager.LayoutParams? = null
+    private var quickPanel: View? = null
+    private var audioPanel: View? = null
+    private var repositionBase: Float? = null
+    private var destroyed = false
+
+    // ------------------------------------------------------------- lifecycle
+
+    fun start() {
+        if (destroyed) return
+        if (isEnabled(prefs)) attachHandle() else detachHandle()
+    }
+
+    fun destroy() {
+        destroyed = true
+        closePanels()
+        detachHandle()
+    }
+
+    /** Panggil dari mana pun untuk mencoba pasang ulang handle (mis. setelah izin diberikan). */
+    fun refresh() {
+        if (destroyed) return
+        if (isEnabled(prefs) && handle == null) attachHandle()
+    }
+
+    fun setEnabled(on: Boolean) {
+        if (destroyed) return
+        if (on) {
+            if (!canOverlay()) {
+                toast("Aktifkan 'Tampil di atas aplikasi lain' dulu")
+                return
+            }
+            attachHandle()
+        } else {
+            closePanels()
+            detachHandle()
+        }
+    }
+
+    /** Kembalikan handle ke posisi vertikal default (tengah). */
+    fun resetPosition() {
+        prefs.edit().remove(PREF_Y).apply()
+        detachHandle()
+        if (isEnabled(prefs)) attachHandle()
+    }
+
+    // ------------------------------------------------------------- handle
+
+    private fun canOverlay(): Boolean = try {
+        Settings.canDrawOverlays(context)
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun overlayType(): Int =
+        if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+
+    private fun windowManager(): WindowManager? =
+        wm ?: (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.also { wm = it }
+
+    private fun handleHeightPx(): Int = (96 * context.resources.displayMetrics.density).toInt()
+
+    private fun storedHandleY(): Int {
+        val stored = prefs.getInt(PREF_Y, -1)
+        val screenH = context.resources.displayMetrics.heightPixels
+        val h = handleHeightPx()
+        val defaultY = (screenH - h) / 2
+        return (if (stored >= 0) stored else defaultY).coerceIn(0, (screenH - h).coerceAtLeast(0))
+    }
+
+    private fun attachHandle() {
+        if (handle != null || destroyed) return
+        if (!canOverlay()) return
+        val manager = windowManager() ?: return
+        val view = EdgeHandleView(context).apply {
+            setPanelOpen(quickPanel != null || audioPanel != null)
+            onGesture = { gesture -> handleGesture(gesture) }
+            onReposition = { dyTotal -> moveHandleBy(dyTotal) }
+            onRepositionEnd = {
+                repositionBase = null
+                handleParams?.let { p -> prefs.edit().putInt(PREF_Y, p.y).apply() }
+            }
+        }
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.END or Gravity.TOP
+            x = 0
+            y = storedHandleY()
+        }
+        try {
+            manager.addView(view, lp)
+            handle = view
+            handleParams = lp
+        } catch (_: Exception) {
+            handle = null
+            handleParams = null
+        }
+    }
+
+    private fun detachHandle() {
+        val view = handle ?: return
+        try {
+            windowManager()?.removeView(view)
+        } catch (_: Exception) {
+        }
+        handle = null
+        handleParams = null
+    }
+
+    private fun moveHandleBy(dyTotal: Float) {
+        val view = handle ?: return
+        val lp = handleParams ?: return
+        val manager = windowManager() ?: return
+        val base = repositionBase ?: (lp.y.toFloat() - dyTotal).also { repositionBase = it }
+        val screenH = context.resources.displayMetrics.heightPixels
+        val newY = (base + dyTotal).toInt().coerceIn(0, (screenH - handleHeightPx()).coerceAtLeast(0))
+        if (newY != lp.y) {
+            lp.y = newY
+            try {
+                manager.updateViewLayout(view, lp)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    // ------------------------------------------------------------- gestures
+
+    private fun handleGesture(gesture: EdgeHandleView.Gesture) {
+        when (gestureAction(prefs, gesture.name.lowercase())) {
+            "panel_toggle" -> toggleQuickPanel()
+            "audio_panel" -> toggleAudioPanel()
+            "vol_up" -> adjustStream(AudioManager.STREAM_MUSIC, +1, "Volume media")
+            "vol_down" -> adjustStream(AudioManager.STREAM_MUSIC, -1, "Volume media")
+            "mute_media" -> toggleMuteMusic()
+            "bright_up" -> adjustBrightness(+26)
+            "bright_down" -> adjustBrightness(-26)
+            "auto_bright" -> toggleAutoBrightness()
+            "dnd" -> toggleDnd()
+            "open_settings" -> {
+                closePanels()
+                onOpenLauncherSettings()
+            }
+            "open_superapp" -> {
+                closePanels()
+                onOpenSuperApp()
+            }
+            else -> Unit // none
+        }
+        refreshPanelStates()
+    }
+
+    // ------------------------------------------------------------- volume
+
+    private fun streamMax(stream: Int): Int = try {
+        audioManager?.getStreamMaxVolume(stream) ?: 15
+    } catch (_: Exception) {
+        15
+    }
+
+    private fun streamGet(stream: Int): Int = try {
+        audioManager?.getStreamVolume(stream) ?: 0
+    } catch (_: Exception) {
+        0
+    }
+
+    private fun streamSet(stream: Int, value: Int) {
+        try {
+            audioManager?.setStreamVolume(stream, value.coerceIn(0, streamMax(stream)), 0)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun adjustStream(stream: Int, delta: Int, label: String) {
+        val value = (streamGet(stream) + delta).coerceIn(0, streamMax(stream))
+        streamSet(stream, value)
+        toast("$label: $value")
+    }
+
+    fun toggleMuteMusic() = toggleMuteStream(AudioManager.STREAM_MUSIC, "Media")
+
+    private fun toggleMuteStream(stream: Int, label: String) {
+        val current = streamGet(stream)
+        if (current > 0) {
+            prefs.edit().putInt("smart_edge_last_$stream", current).apply()
+            streamSet(stream, 0)
+            toast("$label dibisukan")
+        } else {
+            val restore = prefs.getInt("smart_edge_last_$stream", streamMax(stream) / 2)
+                .coerceIn(1, streamMax(stream))
+            streamSet(stream, restore)
+            toast("$label: $restore")
+        }
+    }
+
+    /** Bisu/suarakan media + dering + notifikasi sekaligus. Alarm sengaja tidak disentuh. */
+    fun toggleMuteAll() {
+        val streams = intArrayOf(
+            AudioManager.STREAM_MUSIC, AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION,
+        )
+        val allZero = streams.all { streamGet(it) == 0 }
+        if (allZero) {
+            streams.forEach { stream ->
+                val restore = prefs.getInt("smart_edge_last_$stream", streamMax(stream) / 2)
+                    .coerceIn(1, streamMax(stream))
+                streamSet(stream, restore)
+            }
+            toast("Media, dering & notifikasi disuarakan")
+        } else {
+            streams.forEach { stream ->
+                val current = streamGet(stream)
+                if (current > 0) prefs.edit().putInt("smart_edge_last_$stream", current).apply()
+                streamSet(stream, 0)
+            }
+            toast("Media, dering & notifikasi dibisukan (alarm tetap bunyi)")
+        }
+    }
+
+    // ---------------------------------------------------------- brightness
+
+    private fun canWriteSettings(): Boolean = try {
+        Settings.System.canWrite(context)
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun requestWriteSettings() {
+        toast("Aktifkan izin 'Ubah setelan sistem' dulu")
+        try {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun currentBrightness(): Int = try {
+        Settings.System.getInt(context.contentResolver, SCREEN_BRIGHTNESS, 128).coerceIn(1, 255)
+    } catch (_: Exception) {
+        128
+    }
+
+    private fun isAutoBrightness(): Boolean = try {
+        Settings.System.getInt(context.contentResolver, SCREEN_BRIGHTNESS_MODE, MODE_MANUAL) == MODE_AUTOMATIC
+    } catch (_: Exception) {
+        false
+    }
+
+    /** Tulis kecerahan dalam mode manual; auto-brightness otomatis dimatikan. */
+    fun setBrightnessManual(value: Int) {
+        if (!canWriteSettings()) {
+            requestWriteSettings()
+            return
+        }
+        try {
+            if (isAutoBrightness()) {
+                Settings.System.putInt(context.contentResolver, SCREEN_BRIGHTNESS_MODE, MODE_MANUAL)
+            }
+            Settings.System.putInt(
+                context.contentResolver, SCREEN_BRIGHTNESS, value.coerceIn(1, 255),
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    fun adjustBrightness(delta: Int) {
+        if (!canWriteSettings()) {
+            requestWriteSettings()
+            return
+        }
+        setBrightnessManual(currentBrightness() + delta)
+        toast("Kecerahan ${(currentBrightness() * 100f / 255f).toInt()}%")
+    }
+
+    fun toggleAutoBrightness() {
+        if (!canWriteSettings()) {
+            requestWriteSettings()
+            return
+        }
+        try {
+            val target = if (isAutoBrightness()) MODE_MANUAL else MODE_AUTOMATIC
+            Settings.System.putInt(context.contentResolver, SCREEN_BRIGHTNESS_MODE, target)
+            toast(if (target == MODE_AUTOMATIC) "Kecerahan otomatis aktif" else "Kecerahan otomatis nonaktif")
+        } catch (_: Exception) {
+        }
+    }
+
+    // --------------------------------------------------------------- DND
+
+    private fun dndGranted(): Boolean = try {
+        notificationManager?.isNotificationPolicyAccessGranted == true
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun isDndActive(): Boolean = try {
+        (notificationManager?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL) !=
+            NotificationManager.INTERRUPTION_FILTER_ALL
+    } catch (_: Exception) {
+        false
+    }
+
+    fun toggleDnd() {
+        if (!dndGranted()) {
+            toast("Aktifkan izin 'Akses Jangan ganggu' dulu")
+            try {
+                context.startActivity(
+                    Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            } catch (_: Exception) {
+            }
+            return
+        }
+        val active = isDndActive()
+        try {
+            notificationManager?.setInterruptionFilter(
+                if (active) NotificationManager.INTERRUPTION_FILTER_ALL
+                else NotificationManager.INTERRUPTION_FILTER_NONE,
+            )
+            toast(if (active) "Jangan ganggu dimatikan" else "Jangan ganggu aktif")
+        } catch (_: Exception) {
+            toast("Izin Jangan ganggu belum diberikan")
+        }
+    }
+
+    // ------------------------------------------------------------- panels
+
+    fun toggleQuickPanel() {
+        if (quickPanel != null) closePanels() else {
+            closePanels()
+            showQuickPanel()
+        }
+    }
+
+    fun toggleAudioPanel() {
+        if (audioPanel != null) closePanels() else {
+            closePanels()
+            showAudioPanel()
+        }
+    }
+
+    fun closePanels() {
+        quickPanel?.let { removeWindow(it) }
+        audioPanel?.let { removeWindow(it) }
+        quickPanel = null
+        audioPanel = null
+        handle?.setPanelOpen(false)
+    }
+
+    private fun removeWindow(view: View) {
+        try {
+            windowManager()?.removeView(view)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun addPanelWindow(root: View): Boolean {
+        val manager = windowManager() ?: return false
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.END
+        }
+        return try {
+            manager.addView(root, lp)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun panelScrim(root: View) {
+        root.setOnClickListener { closePanels() }
+        root.findViewById<View>(android.R.id.content) // no-op, jaga-findView
+        (root as? FrameLayout)?.let { frame ->
+            frame.getChildAt(0)?.setOnClickListener { /* konsumsi di dalam kartu */ }
+        }
+    }
+
+    private fun panelOpened() {
+        handle?.setPanelOpen(true)
+    }
+
+    private fun chipState(chip: TextView?, active: Boolean) {
+        if (chip == null) return
+        chip.setBackgroundResource(
+            if (active) R.drawable.gta_chip_on else R.drawable.gta_chip_off,
+        )
+        chip.setTextColor(if (active) 0xFFFFFFFF.toInt() else 0xFF3F444E.toInt())
+    }
+
+    private fun showQuickPanel() {
+        if (!canOverlay()) {
+            toast("Aktifkan 'Tampil di atas aplikasi lain' dulu")
+            return
+        }
+        val root = LayoutInflater.from(context).inflate(R.layout.view_smart_edge_panel, null)
+        panelScrim(root)
+        root.findViewById<View>(R.id.quickPanelClose)?.setOnClickListener { closePanels() }
+
+        val volSeek = root.findViewById<SeekBar>(R.id.volSeek)
+        volSeek.max = streamMax(AudioManager.STREAM_MUSIC)
+        volSeek.progress = streamGet(AudioManager.STREAM_MUSIC)
+        volSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser) streamSet(AudioManager.STREAM_MUSIC, value)
+            }
+
+            override fun onStartTrackingTouch(sb: SeekBar) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar) = Unit
+        })
+
+        val brightSeek = root.findViewById<SeekBar>(R.id.brightSeek)
+        brightSeek.max = 255
+        brightSeek.progress = currentBrightness()
+        brightSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser) setBrightnessManual(value)
+            }
+
+            override fun onStartTrackingTouch(sb: SeekBar) {
+                if (!canWriteSettings()) requestWriteSettings()
+            }
+
+            override fun onStopTrackingTouch(sb: SeekBar) = Unit
+        })
+
+        root.findViewById<TextView>(R.id.muteMediaChip)?.setOnClickListener {
+            toggleMuteMusic()
+            refreshQuickPanelState()
+        }
+        root.findViewById<TextView>(R.id.autoBrightChip)?.setOnClickListener {
+            toggleAutoBrightness()
+            refreshQuickPanelState()
+        }
+
+        if (addPanelWindow(root)) {
+            quickPanel = root
+            panelOpened()
+            refreshQuickPanelState()
+        }
+    }
+
+    private fun wireStreamSeek(root: View, seekId: Int, stream: Int) {
+        val seek = root.findViewById<SeekBar>(seekId) ?: return
+        seek.max = streamMax(stream)
+        seek.progress = streamGet(stream)
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser) streamSet(stream, value)
+            }
+
+            override fun onStartTrackingTouch(sb: SeekBar) = Unit
+            override fun onStopTrackingTouch(sb: SeekBar) = Unit
+        })
+    }
+
+    private fun showAudioPanel() {
+        if (!canOverlay()) {
+            toast("Aktifkan 'Tampil di atas aplikasi lain' dulu")
+            return
+        }
+        val root = LayoutInflater.from(context).inflate(R.layout.view_smart_edge_audio_panel, null)
+        panelScrim(root)
+        root.findViewById<View>(R.id.audioPanelClose)?.setOnClickListener { closePanels() }
+
+        wireStreamSeek(root, R.id.musicSeek, AudioManager.STREAM_MUSIC)
+        wireStreamSeek(root, R.id.ringSeek, AudioManager.STREAM_RING)
+        wireStreamSeek(root, R.id.alarmSeek, AudioManager.STREAM_ALARM)
+        wireStreamSeek(root, R.id.notifSeek, AudioManager.STREAM_NOTIFICATION)
+
+        root.findViewById<TextView>(R.id.dndChip)?.setOnClickListener {
+            toggleDnd()
+            refreshAudioPanelState()
+        }
+        root.findViewById<TextView>(R.id.muteAllChip)?.setOnClickListener {
+            toggleMuteAll()
+            refreshAudioPanelState()
+        }
+
+        if (addPanelWindow(root)) {
+            audioPanel = root
+            panelOpened()
+            refreshAudioPanelState()
+        }
+    }
+
+    private fun refreshQuickPanelState() {
+        val root = quickPanel ?: return
+        try {
+            root.findViewById<SeekBar>(R.id.volSeek)?.progress = streamGet(AudioManager.STREAM_MUSIC)
+            root.findViewById<SeekBar>(R.id.brightSeek)?.progress = currentBrightness()
+            chipState(root.findViewById(R.id.muteMediaChip), streamGet(AudioManager.STREAM_MUSIC) == 0)
+            chipState(root.findViewById(R.id.autoBrightChip), isAutoBrightness())
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun refreshAudioPanelState() {
+        val root = audioPanel ?: return
+        try {
+            root.findViewById<SeekBar>(R.id.musicSeek)?.progress = streamGet(AudioManager.STREAM_MUSIC)
+            root.findViewById<SeekBar>(R.id.ringSeek)?.progress = streamGet(AudioManager.STREAM_RING)
+            root.findViewById<SeekBar>(R.id.alarmSeek)?.progress = streamGet(AudioManager.STREAM_ALARM)
+            root.findViewById<SeekBar>(R.id.notifSeek)?.progress = streamGet(AudioManager.STREAM_NOTIFICATION)
+            chipState(root.findViewById(R.id.dndChip), isDndActive())
+            chipState(
+                root.findViewById(R.id.muteAllChip),
+                intArrayOf(
+                    AudioManager.STREAM_MUSIC, AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION,
+                ).all { streamGet(it) == 0 },
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun refreshPanelStates() {
+        refreshQuickPanelState()
+        refreshAudioPanelState()
+    }
+
+    private fun toast(message: String) {
+        try {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+        }
+    }
+}

@@ -18,6 +18,14 @@
          pengguna menyetujuinya secara sadar lewat Pengaturan (Tampil di atas aplikasi lain). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Smart Edge: slider kecerahan & kecerahan otomatis menulis nilai ke Settings.System.
+         Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Ubah setelan sistem" di Pengaturan Android. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- Smart Edge (panel audio lengkap): toggle Jangan ganggu.
+         Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Akses khusus > Jangan ganggu". -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
     <!-- A launcher declares itself with CATEGORY_HOME; it replaces the stock home screen. -->
     <application
         android:label="GT30 Pro Launcher"
