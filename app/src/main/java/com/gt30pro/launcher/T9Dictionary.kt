@@ -54,7 +54,7 @@ object T9Dictionary {
                     }
                 }
                 sigToWords.clear()
-                wordsInOrder.clear()
+                // wordsInOrder TIDAK dikosongkan: dipakai prefixSuggestions() untuk prediksi/strip/hantu.
                 for ((sig, words) in acc) sigToWords[sig] = words.toList()
             } catch (e: Exception) {
                 loadError = e.message ?: e.toString()

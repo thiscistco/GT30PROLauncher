@@ -886,3 +886,17 @@ tidak termuat dengan senyap. Perubahan:
   (atau "Kamus gagal dimuat…" bila gagal) selama ±3.8 detik. Satu-satunya cara
   memastikan build yang tampil di perangkat memang baru + status kamus secara langsung.
 - Getar ketukan tap 10→16ms (kuat 25→30ms) agar terasa.
+
+## GTKeyboard v1.143 (AKAR BUG: prediksi/teks hantu/strip — kata tidak pernah di-clear daftar)
+
+`T9Dictionary.ensureLoaded()` mengisi `wordsInOrder` (30k+ kata) lalu — sisa refactor —
+memanggil `wordsInOrder.clear()` tepat sebelum keluar. `prefixSuggestions()` (dipakai
+refreshSuggestions → strip 3 kandidat, kandidat teratas untuk teks hantu & prediksi)
+meng-iterasi `wordsInOrder` sehingga **selalu mengembalikan daftar kosong**.
+Akibatnya: strip kosong, teks hantu tidak muncul, prediksi tidak ada — di semua build
+sejak prediksi prefix diperkenalkan (gejala sejak awal pelaporan "saran tidak ada").
+Penanda v1.142 ("GTKeyboard v1.142 · kamus 0 kata") membuktikan kamus terbaca normal
+(tidak ada loadError) tetapi daftarnya kosong — menunjuk langsung ke clear() ini.
+
+Perbaikan: hapus `wordsInOrder.clear()` (sigToWords tetap di-rebuild dari acc).
+Bump VC145 / "1.143".

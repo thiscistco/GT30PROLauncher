@@ -387,7 +387,7 @@ class T9InputMethodService : InputMethodService() {
         if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
         } else {
-            showTempMessage("GTKeyboard v1.142 · kamus ${T9Dictionary.loadedWords} kata")
+            showTempMessage("GTKeyboard v1.143 · kamus ${T9Dictionary.loadedWords} kata")
         }
     }
 
