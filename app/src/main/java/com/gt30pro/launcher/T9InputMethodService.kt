@@ -386,8 +386,10 @@ class T9InputMethodService : InputMethodService() {
         val dictionaryError = T9Dictionary.loadError
         if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
+        } else if (!hapticEnabled()) {
+            showTempMessage("GTKeyboard v1.144 · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTKeyboard → Umpan balik haptik")
         } else {
-            showTempMessage("GTKeyboard v1.143 · kamus ${T9Dictionary.loadedWords} kata")
+            showTempMessage("GTKeyboard v1.144 · kamus ${T9Dictionary.loadedWords} kata")
         }
     }
 
@@ -1571,10 +1573,10 @@ class T9InputMethodService : InputMethodService() {
         if (vib != null && vib.hasVibrator()) {
             try {
                 if (android.os.Build.VERSION.SDK_INT >= 26) {
-                    vib.vibrate(android.os.VibrationEffect.createOneShot(if (strong) 30L else 16L, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(if (strong) 40L else 20L, 255))
                 } else {
                     @Suppress("DEPRECATION")
-                    vib.vibrate(if (strong) 30L else 16L)
+                    vib.vibrate(if (strong) 40L else 20L)
                 }
                 return
             } catch (_: Exception) {

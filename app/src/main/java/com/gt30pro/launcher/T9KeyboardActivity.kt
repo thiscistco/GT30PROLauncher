@@ -65,6 +65,32 @@ class T9KeyboardActivity : Activity() {
 
     private fun prefs() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** Getar uji langsung saat toggle haptic dihidupkan — bila tidak terasa, masalahnya di sistem/perangkat. */
+    private fun testHaptic() {
+        try {
+            val vib = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            }
+            if (vib != null && vib.hasVibrator()) {
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(45L, 255))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vib.vibrate(45L)
+                }
+                return
+            }
+        } catch (_: Exception) {
+        }
+        try {
+            window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_t9_keyboard)
@@ -120,7 +146,10 @@ class T9KeyboardActivity : Activity() {
         clickToggle = findViewById(R.id.t9ClickToggle)
         flipToggle = findViewById(R.id.t9FlipToggle)
         listOf(hapticToggle, clickToggle, flipToggle).forEach { it.compact = true }
-        hapticToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_HAPTIC, on).apply() }
+        hapticToggle.setOnSwitchListener { on ->
+            prefs().edit().putBoolean(KEY_HAPTIC, on).apply()
+            if (on) testHaptic()
+        }
         clickToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_KEYCLICK, on).apply() }
         flipToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_FLIP, on).apply() }
         hapticToggle.setSwitchState(prefs().getBoolean(KEY_HAPTIC, true), animate = false)

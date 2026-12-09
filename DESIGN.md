@@ -900,3 +900,19 @@ Penanda v1.142 ("GTKeyboard v1.142 · kamus 0 kata") membuktikan kamus terbaca n
 
 Perbaikan: hapus `wordsInOrder.clear()` (sigToWords tetap di-rebuild dari acc).
 Bump VC145 / "1.143".
+
+## GTKeyboard v1.144 (haptic diperkuat; uji getar di pengaturan; status menyebut haptik mati)
+
+Laporan "Haptic feedback belum terasa" (v1.142–1.143). Kode tick() terbukti terpanggil
+setiap tap non-gesture & prefs KEY_HAPTIC benar (t9_prefs, default on), izin VIBRATE ada.
+Kemungkinan tersisa: amplitudo default terlalu lemah / perangkat+OEM menekan haptik app.
+
+Perubahan:
+- Tangkapan getar tap: amplitudo penuh 255 (API 26+), durasi 20/40ms — terkuat yang
+  diizinkan tanpa bergantung pada tuning motor OEM.
+- Setelan GTKeyboard → "Umpan balik haptik": menghidupkan toggle kini memicu getar uji
+  45ms — bila tidak terasa, masalahnya di sistem/perangkat, bukan di keyboard.
+- Deskripsi toggle diperbaiki (setiap ketukan, bukan hanya gesek).
+- Status kecil keyboard menyebut "getar MATI — Setelan GTKeyboard → Umpan balik haptik"
+  bila KEY_HAPTIC=false (dulu hanya versi+kata kamus).
+Bump VC146 / "1.144".

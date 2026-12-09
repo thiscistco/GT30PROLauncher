@@ -316,7 +316,7 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Umpan balik haptik" android:textColor="@color/sa_text" android:textSize="14sp" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Getar ringan saat ambang gesek tercapai." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Getar ringan setiap ketukan tuts. Mengaktifkan toggle memicu getar uji." android:textColor="@color/sa_muted" android:textSize="11sp" />
                 </LinearLayout>
                 <com.gt30pro.launcher.ToggleView
                     android:id="@+id/t9HapticToggle"
