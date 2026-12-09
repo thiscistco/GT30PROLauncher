@@ -698,11 +698,11 @@
   .gta-cap .s-icons { display: flex; gap: calc(.12 * var(--mm)); margin-top: calc(.15 * var(--mm)); }
   .gta-cap .s-icons svg { width: calc(.72 * var(--mm)); height: calc(.72 * var(--mm)); stroke: #8b94b4; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
   .gta-screen { flex: 2; min-width: 0; aspect-ratio: 2 / 1; background: #141313; border: 1.5px solid #3a3835; outline: 2px solid #1c1b1a; border-radius: calc(1.6 * var(--mm)); box-shadow: inset 0 calc(.4 * var(--mm)) calc(.9 * var(--mm)) rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.05); display: flex; flex-direction: column; position: relative; overflow: hidden; padding: calc(.7 * var(--mm)) calc(.8 * var(--mm)); }
-  .gta-sugs { flex: 1; display: flex; align-items: center; padding-right: calc(9 * var(--mm)); }
-  .gta-sug { flex: 1; min-width: 0; border: 0; background: transparent; color: #e3e2de; font: 500 calc(1.55 * var(--mm))/1.15 'Nunito Sans', system-ui, sans-serif; cursor: pointer; overflow: hidden; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: calc(.4 * var(--mm)) calc(.2 * var(--mm)); text-align: center; }
+  .gta-sugs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 1px; padding-right: calc(9 * var(--mm)); }
+  .gta-sug { min-width: 0; border: 0; background: transparent; color: #e3e2de; font: 500 calc(1.35 * var(--mm))/1.1 'Nunito Sans', system-ui, sans-serif; cursor: pointer; overflow: hidden; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; padding: calc(.25 * var(--mm)) calc(.2 * var(--mm)); text-align: center; align-self: center; }
   .gta-sug.sel { color: #ffa03c; }
   .gta-voicewave { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .gta-voicecap { position: absolute; left: 0; right: calc(.8 * var(--mm) + 27px); bottom: calc(.7 * var(--mm)); text-align: center; font: 500 calc(1.5 * var(--mm))/1.25 'Nunito Sans', system-ui, sans-serif; color: #e3e2de; padding: 0 calc(.8 * var(--mm)); white-space: pre-line; }
+  .gta-voicecap { position: absolute; left: 0; right: calc(.8 * var(--mm) + 27px); top: calc(.7 * var(--mm)); text-align: left; font: 500 calc(1.5 * var(--mm))/1.25 'Nunito Sans', system-ui, sans-serif; color: #e3e2de; padding: 0 calc(.8 * var(--mm)); white-space: pre-line; }
   .gta-moderail { position: absolute; right: calc(.6 * var(--mm)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 2px; background: #181715; border: 1px solid #3a3835; border-radius: 6px; z-index: 2; }
   .gta-modchip { width: 26px; height: 15px; border: 0; padding: 0; background: transparent; color: #8f8e8a; font: 700 7px/1 'Nunito Sans', system-ui, sans-serif; letter-spacing: .02em; border-radius: 4px; cursor: pointer; }
   .gta-modchip.on { background: #f97316; color: #ffffff; }
@@ -973,13 +973,13 @@
           <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="perm-action" id="gtkDefaultAction" type="button" style="margin-left:0">Jadikan default</button></div>
           <p class="settings-label" style="margin-top:16px">Pengaturan keyboard</p>
           <div class="feat-row"><div><p class="perm-title">Voice typing 🎤</p><p class="perm-desc">Tombol mikrofon; dikte Bahasa Indonesia, tanpa gerbang Voice Match.</p></div><button class="mini-toggle on" id="gtkVoiceToggle" type="button" role="switch" aria-checked="true" aria-label="Voice typing"><span class="mini-knob"></span></button></div>
-          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">3 kandidat diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">9 kandidat (3×3) diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Kapital otomatis</p><p class="perm-desc">Huruf besar di awal kalimat.</p></div><button class="mini-toggle on" id="gtkAutoCapsToggle" type="button" role="switch" aria-checked="true" aria-label="Kapital otomatis"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Masuk otomatis (voice)</p><p class="perm-desc">Hasil dikte tampil di layar lalu masuk sendiri setelah hitung mundur; ketuk voice = masuk langsung, tahan = hapus.</p></div><button class="mini-toggle on" id="gtkVoiceAutoToggle" type="button" role="switch" aria-checked="true" aria-label="Masuk otomatis (voice)"><span class="mini-knob"></span></button></div>
           <div class="feat-row" style="flex-direction:column;align-items:stretch"><div><p class="perm-title">Detik hitung mundur</p><p class="perm-desc">Jeda sebelum teks suara masuk sendiri (hanya bila masuk otomatis aktif).</p></div>
-            <div style="display:flex;gap:8px;margin-top:8px"><button class="gta-chip" id="gtkAutoSec2" type="button">2 detik</button><button class="gta-chip on" id="gtkAutoSec5" type="button">5 detik</button><button class="gta-chip" id="gtkAutoSec10" type="button">10 detik</button></div></div>
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="gta-chip on" id="gtkAutoSec1" type="button">1 detik</button><button class="gta-chip" id="gtkAutoSec2" type="button">2 detik</button><button class="gta-chip" id="gtkAutoSec5" type="button">5 detik</button></div></div>
           <p class="settings-label" style="margin-top:16px">GT-30PRO</p>
-          <div class="feat-row"><div><p class="perm-title">Umpan balik haptik</p><p class="perm-desc">Getar ringan saat ambang gesek tercapai.</p></div><button class="mini-toggle on" id="gtkHapticToggle" type="button" role="switch" aria-checked="true" aria-label="Umpan balik haptik"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Umpan balik haptik</p><p class="perm-desc">Getar ringan setiap ketukan tuts.</p></div><button class="mini-toggle on" id="gtkHapticToggle" type="button" role="switch" aria-checked="true" aria-label="Umpan balik haptik"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Klik tuts mekanikal</p><p class="perm-desc">Bunyi klik berbeda untuk ketuk dan gesek.</p></div><button class="mini-toggle" id="gtkClickToggle" type="button" role="switch" aria-checked="false" aria-label="Klik tuts mekanikal"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Balik tata letak (tangan kiri)</p><p class="perm-desc">Layar hitam, tombol oranye, dan NAV pindah ke sisi kanan.</p></div><button class="mini-toggle" id="gtkFlipToggle" type="button" role="switch" aria-checked="false" aria-label="Balik tata letak"><span class="mini-knob"></span></button></div>
           <div class="feat-row" style="flex-direction:column;align-items:stretch"><div><p class="perm-title">Satu tangan</p><p class="perm-desc">Perkecil lebar keyboard agar mudah dijangkau satu jempol.</p></div>
@@ -999,6 +999,12 @@
                         <button type="button" class="gta-sug" data-i="0"></button>
                         <button type="button" class="gta-sug" data-i="1"></button>
                         <button type="button" class="gta-sug" data-i="2"></button>
+                        <button type="button" class="gta-sug" data-i="3"></button>
+                        <button type="button" class="gta-sug" data-i="4"></button>
+                        <button type="button" class="gta-sug" data-i="5"></button>
+                        <button type="button" class="gta-sug" data-i="6"></button>
+                        <button type="button" class="gta-sug" data-i="7"></button>
+                        <button type="button" class="gta-sug" data-i="8"></button>
                       </div>
                       <div class="gta-micstatus" id="gtaMicStatus" hidden></div>
                       <canvas class="gta-voicewave" id="gtaVoiceWave" hidden></canvas>
@@ -1048,7 +1054,7 @@
               <div class="gta-popup" id="gtaPopup" hidden></div>
             </div>
             <button type="button" class="gta-kb-clear" id="gtkKbClear">Bersihkan</button>
-            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 5 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
+            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 1 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
         <div class="kbd-overlay" id="kbdOverlay" aria-hidden="true" role="dialog" aria-label="Pratinjau keyboard GT-30PRO">
@@ -1199,6 +1205,15 @@
     var freqMap = {};
     try { freqMap = JSON.parse(localStorage.getItem('gt9_freq') || '{}') || {}; } catch (e) { freqMap = {}; }
     function bumpFreq(w) { w = String(w).toLowerCase(); freqMap[w] = (freqMap[w] || 0) + 1; try { localStorage.setItem('gt9_freq', JSON.stringify(freqMap)); } catch (e) {} }
+    var userDict = [];
+    try { userDict = JSON.parse(localStorage.getItem('gt9_userdict') || '[]') || []; } catch (e) { userDict = []; }
+    function learnWord(w) {
+      w = String(w || '').toLowerCase();
+      if (w.length < 2 || !/^[a-z'\-]+$/.test(w)) return;
+      if (userDict.indexOf(w) !== -1) return;
+      userDict.push(w);
+      try { localStorage.setItem('gt9_userdict', JSON.stringify(userDict)); } catch (e) {}
+    }
     var slopPx = 30, doubleTapMs = 320, hapticOn = true, clickOn = false;
     var lastTapKey = null, lastTapTime = 0, starSelectTimer = null;
     var selectionMode = false;
@@ -1208,8 +1223,9 @@
     function suggestions() {
       if (!digits || digitMode) { candidateList = []; return []; }
       var raw = [], seen = {};
-      for (var i = 0; i < WORDS.length && raw.length < 6; i++) {
-        var w = WORDS[i];
+      var pool = WORDS.concat(userDict);
+      for (var i = 0; i < pool.length && raw.length < 54; i++) {
+        var w = pool[i];
         if (signature(w).indexOf(digits) === 0 && !seen[w]) { raw.push({ w: w, i: i }); seen[w] = 1; }
       }
       raw.sort(function (a, b) {
@@ -1217,7 +1233,7 @@
         if (fb !== fa) return fb - fa;
         return a.i - b.i;
       });
-      candidateList = raw.slice(0, 3).map(function (r) { return r.w; });
+      candidateList = raw.slice(0, 9).map(function (r) { return r.w; });
       return candidateList;
     }
     function capitalizeFirst(w) { return caps > 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
@@ -1230,13 +1246,13 @@
       var preview = literal ? literal : (s[candidateIndex] ? capitalizeFirst(s[candidateIndex]) : digits);
       field.value = committed + preview;
       updateHashUI(); updateRailUI();
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < 9; i++) {
         els.sugs[i].textContent = s[i] ? capitalizeFirst(s[i]) : '';
         els.sugs[i].classList.toggle('sel', !!s[i] && i === candidateIndex);
       }
     }
     function clearWord() { digits = ''; literal = ''; candidateIndex = 0; }
-    function flushComposing() { if (literal) committed += literal; clearWord(); }
+    function flushComposing() { if (literal) { var lw = literal.toLowerCase(); if (/^[a-z'\-]{2,}$/.test(lw)) { bumpFreq(lw); learnWord(lw); } committed += literal; } clearWord(); }
     function commitSuggestion(w) { bumpFreq(String(w).toLowerCase()); committed += capitalizeFirst(w) + ' '; if (caps === 1) caps = 0; clearWord(); render(); }
     function typeLetter(key, ch, forceUpper) {
       var out = (forceUpper || caps > 0) ? ch.toUpperCase() : ch;
@@ -1312,7 +1328,7 @@
     }
     function cycleShift() { caps = caps > 0 ? 0 : 1; render(); }
     function toggleCapsLock() { caps = caps === 2 ? 0 : 2; render(); }
-    function haptic(strong) { if (hapticOn && navigator.vibrate) { try { navigator.vibrate(strong ? 24 : 10); } catch (e) {} } }
+    function haptic(strong) { if (hapticOn && navigator.vibrate) { try { navigator.vibrate(250); } catch (e) {} } }
     var audioCtx = null;
     function clickSound(swipe) {
       if (!clickOn) return;
@@ -1490,7 +1506,7 @@
     function toggleSelectionMode() { selectionMode = !selectionMode; updateStarSel(); flashToast(selectionMode ? 'Mode pilih — NAV: gesek kiri/kanan = kata, atas = pilih semua, bawah = kalimat' : 'Mode pilih nonaktif'); }
     function performTap(key) {
       if (/^[0-9]$/.test(key) && digitMode) { committed += key; render(); return; }
-      if (key === '1') { registerDoubleTap(key, function () { insertPunctuation(','); }, function () { replaceLastWith('?'); }); return; }
+      if (key === '1') { registerDoubleTap(key, function () { insertPunctuation(','); }, function () { replaceLastWith('.'); }); return; }
       if (key === '0') { registerDoubleTap(key, onSpace, function () { committed = committed.replace(/ $/, ''); onEnter(); }); return; }
       if (key === '7') { registerDoubleTap(key, function () { typeLetter('7', 'r'); }, function () { upgradeLiteralLast('q'); }); return; }
       if (key === '9') { registerDoubleTap(key, function () { typeLetter('9', 'y'); }, function () { upgradeLiteralLast('x'); }); return; }
@@ -1511,7 +1527,7 @@
       var map = LETTERS[key]; if (map) typeLetter(key, map.charAt(1));
     }
     function performDirectional(key, dir) {
-      if (key === '1') { if (dir === 1) insertPunctuation('.'); else if (dir === 2) insertPunctuation('!'); else if (dir === 3) { committed += '1'; render(); } return; }
+      if (key === '1') { if (dir === 1) insertPunctuation('?'); else if (dir === 2) insertPunctuation('!'); else if (dir === 3) { committed += '1'; render(); } return; }
       if (key === '0') { if (dir === 1 || dir === 2) insertPunctuation('+'); else if (dir === 3) { committed += '0'; render(); } return; }
       if (key === 'star') { if (dir === 1) cutSelection(); else if (dir === 2) copySelection(); else if (dir === 3) pasteSelection(); else if (dir === 4) cycleCandidate(1); return; }
       if (key === 'hash') { if (dir === 3) { digitMode = !digitMode; if (digitMode) clearWord(); flashToast(digitMode ? 'Mode angka 123' : 'Mode huruf'); render(); } return; }
@@ -1543,7 +1559,7 @@
     var gesture = null;
     var voiceDown = 0, voiceWasListening = false, voiceWasPending = false, voiceListening = false, voiceTimeout = null, voiceCapTimer = null;
     var voiceAutoLeft = 0, voiceAutoTimer = null, voiceAutoTick = null;
-    var voiceAutoEnabled = true, voiceAutoSec = 5;
+    var voiceAutoEnabled = true, voiceAutoSec = 1;
     var waveRaf = 0, waveT = 0;
     function waveDraw() {
       var c = document.getElementById('gtaVoiceWave');
@@ -1710,6 +1726,7 @@
       voiceCancelAuto();
       if (!t) { voicePendingHide(); return; }
       var out = /[.!?:;]$/.test(t) ? t : t + ' ';
+      t.toLowerCase().split(/[\s.,?!:;()"'\/\-]+/).forEach(function (w) { learnWord(w); });
       insertAtCursor(out);
       voicePending = null; voicePendingRaw = null; voicePendingHide();
       flashToast(auto ? 'Dimasukkan otomatis' : 'Teks suara dimasukkan');
@@ -1867,7 +1884,7 @@
     }
     bindMiniToggle('gtkHapticToggle', true, function (on) { hapticOn = on; });
     bindMiniToggle('gtkVoiceAutoToggle', true, function (on) { voiceAutoEnabled = on; if (!on) voiceCancelAuto(); else if (voicePending) voiceScheduleAuto(); });
-    var autoSecChips = { 2: document.getElementById('gtkAutoSec2'), 5: document.getElementById('gtkAutoSec5'), 10: document.getElementById('gtkAutoSec10') };
+    var autoSecChips = { 1: document.getElementById('gtkAutoSec1'), 2: document.getElementById('gtkAutoSec2'), 5: document.getElementById('gtkAutoSec5') };
     function refreshAutoSecChips() {
       Object.keys(autoSecChips).forEach(function (k) { var el = autoSecChips[k]; if (el) el.classList.toggle('on', Number(k) === voiceAutoSec); });
     }

@@ -223,6 +223,20 @@
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Jeda sebelum teks suara masuk sendiri (hanya bila masuk otomatis aktif)." android:textColor="@color/sa_muted" android:textSize="11sp" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
                     <TextView
+                        android:id="@+id/t9AutoSec1"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="1 detik"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                    <View android:layout_width="8dp" android:layout_height="1dp" />
+                    <TextView
                         android:id="@+id/t9AutoSec2"
                         android:layout_width="0dp"
                         android:layout_height="34dp"
@@ -244,20 +258,6 @@
                         android:gravity="center"
                         android:background="@drawable/gta_chip_off"
                         android:text="5 detik"
-                        android:textColor="#FF5B5B62"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        android:clickable="true"
-                        android:focusable="true" />
-                    <View android:layout_width="8dp" android:layout_height="1dp" />
-                    <TextView
-                        android:id="@+id/t9AutoSec10"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:background="@drawable/gta_chip_off"
-                        android:text="10 detik"
                         android:textColor="#FF5B5B62"
                         android:textSize="12sp"
                         android:textStyle="bold"

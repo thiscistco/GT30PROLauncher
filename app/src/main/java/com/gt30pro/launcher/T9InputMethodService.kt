@@ -83,7 +83,7 @@ class T9InputMethodService : InputMethodService() {
         private const val BACKSPACE_REPEAT_MS = 68L
         private const val VOICE_HOLD_MS = 320L
         private const val VOICE_TIMEOUT_MS = 6000L
-        private const val CANDIDATE_COUNT = 3
+        private const val CANDIDATE_COUNT = 9
         private const val NAV_STEP_DP = 20f
 
         private val LETTER_KEYS: Map<Char, String> = mapOf(
@@ -279,6 +279,12 @@ class T9InputMethodService : InputMethodService() {
             root.findViewById(R.id.kbdSug1),
             root.findViewById(R.id.kbdSug2),
             root.findViewById(R.id.kbdSug3),
+            root.findViewById(R.id.kbdSug4),
+            root.findViewById(R.id.kbdSug5),
+            root.findViewById(R.id.kbdSug6),
+            root.findViewById(R.id.kbdSug7),
+            root.findViewById(R.id.kbdSug8),
+            root.findViewById(R.id.kbdSug9),
         )
         micStatusView = root.findViewById(R.id.kbdMicStatus)
         voiceWave = root.findViewById(R.id.kbdVoiceWave)
@@ -387,9 +393,9 @@ class T9InputMethodService : InputMethodService() {
         if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
         } else if (!hapticEnabled()) {
-            showTempMessage("GTKeyboard v1.144 · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTKeyboard → Umpan balik haptik")
+            showTempMessage("GTKeyboard v1.145 · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTKeyboard → Umpan balik haptik")
         } else {
-            showTempMessage("GTKeyboard v1.144 · kamus ${T9Dictionary.loadedWords} kata")
+            showTempMessage("GTKeyboard v1.145 · kamus ${T9Dictionary.loadedWords} kata")
         }
     }
 
@@ -617,7 +623,7 @@ class T9InputMethodService : InputMethodService() {
         when (key) {
             "1" -> registerDoubleTap(key,
                 single = { insertPunctuation(",") },
-                double = { replaceLastWith("?") })
+                double = { replaceLastWith(".") })
             "0" -> registerDoubleTap(key,
                 single = { onSpaceKey() },
                 double = { replaceLastWith(null); onEnterKey() })
@@ -660,7 +666,7 @@ class T9InputMethodService : InputMethodService() {
     private fun performDirectional(key: String, dir: Int) {
         when (key) {
             "1" -> when (dir) {
-                1 -> insertPunctuation(".")
+                1 -> insertPunctuation("?")
                 2 -> insertPunctuation("!")
                 3 -> commitDirect("1")
                 else -> Unit
@@ -758,7 +764,13 @@ class T9InputMethodService : InputMethodService() {
 
     private fun flushComposing() {
         if (literal.isNotEmpty()) {
-            try { currentInputConnection?.commitText(literal.toString(), 1) } catch (_: Exception) {}
+            val committed = literal.toString()
+            val lw = committed.lowercase().trim()
+            if (lw.length >= 2 && lw.all { it in 'a'..'z' || it == '\'' || it == '-' }) {
+                bumpLearnedFreq(lw)
+                T9Dictionary.learnWord(applicationContext ?: this, lw)
+            }
+            try { currentInputConnection?.commitText(committed, 1) } catch (_: Exception) {}
         }
         digits.clear()
         literal.clear()
@@ -1573,10 +1585,10 @@ class T9InputMethodService : InputMethodService() {
         if (vib != null && vib.hasVibrator()) {
             try {
                 if (android.os.Build.VERSION.SDK_INT >= 26) {
-                    vib.vibrate(android.os.VibrationEffect.createOneShot(if (strong) 40L else 20L, 255))
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(250L, 255))
                 } else {
                     @Suppress("DEPRECATION")
-                    vib.vibrate(if (strong) 40L else 20L)
+                    vib.vibrate(250L)
                 }
                 return
             } catch (_: Exception) {
@@ -1721,6 +1733,12 @@ class T9InputMethodService : InputMethodService() {
             text.endsWith(':') || text.endsWith(';') || text.endsWith('\n')
         val out = if (endsClean) text else "$text "
         try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
+        // kata-kata dari dikte ikut masuk kamus pengguna (tanpa menambah frekuensi pilihan)
+        for (w in text.lowercase().split(*WORD_BREAKS)) {
+            if (w.length >= 2 && w.all { it in 'a'..'z' || it == '\'' || it == '-' }) {
+                T9Dictionary.learnWord(applicationContext ?: this, w)
+            }
+        }
         capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
         refreshSuggestions(resetIndex = true)
         showTempMessage(if (auto) "Dimasukkan otomatis" else "Teks suara dimasukkan")
@@ -1879,7 +1897,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun voiceAutoCommitEnabled() = prefs().getBoolean(KEY_VOICE_AUTO_COMMIT, true)
 
-    private fun voiceAutoCommitSec() = prefs().getInt(KEY_VOICE_AUTO_COMMIT_SEC, 5).coerceIn(2, 10)
+    private fun voiceAutoCommitSec() = prefs().getInt(KEY_VOICE_AUTO_COMMIT_SEC, 1).coerceIn(1, 5)
 
     /** Mulai hitung mundur; hasil dikte masuk sendiri saat habis. Ketuk tuts apa pun membatalkan mundur. */
     private fun scheduleVoiceAutoCommit() {

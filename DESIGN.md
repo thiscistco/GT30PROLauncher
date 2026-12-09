@@ -916,3 +916,29 @@ Perubahan:
 - Status kecil keyboard menyebut "getar MATI — Setelan GTKeyboard → Umpan balik haptik"
   bila KEY_HAPTIC=false (dulu hanya versi+kata kamus).
 Bump VC146 / "1.144".
+
+## GTKeyboard v1.145 (VC147) — paket 9-kandidat, kamus belajar, tombol 1, haptik 250ms
+
+Permintaan pengguna setelah v1.144 terbukti memuat kamus ("GTKeyboard v1.145 · kamus
+30ribuan kata" — fix v1.143 berhasil; strip kandidat & teks hantu ikut hidup):
+
+1. **Haptic lebih panjang**: ketukan tap & fallback 20→250ms (amplitudo tetap 255;
+   getar uji di pengaturan juga 250ms).
+2. **Layar keyboard = grid 3 kolom × 3 baris (9 kata)**: strip 3 kandidat diperluas
+   menjadi GridLayout kbdSugGrid (kbdSug1..9); CANDIDATE_COUNT 3→9; 9 sel bisa
+   diketuk untuk komit. Teks layar dimulai dari kiri atas (kbdScreenContent
+   gravity top|start; caption voice & gelombang suara top-left & berhenti di kiri
+   bingkai rail; paddingEnd 34dp).
+3. **Kamus bertambah dari input**: T9Dictionary memuat `filesDir/user_dict.txt`
+   (kata pengguna) & menulis kata baru ke sana (a-z/apostrof/strip, ≥2 huruf).
+   flushComposing & commitPendingVoiceText memanggil learnWord. Kata tersebut ikut
+   muncul di strip/prediksi. Frekuensi pilihan (bumpLearnedFreq saat komit literal)
+   menentukan urutan — prediksi berbasis kata yang sering dipilih.
+4. **Tombol 1**: ketuk = ","; ketuk 2× = "." (dulu "?"); gesek kiri = "?"
+   (dulu "."); gesek kanan = "!" (tetap); gesek atas = "1" (tetap); tahanan = "1".
+5. **Auto-commit teks suara dipercepat**: default 5→1 detik; chip Setelan 2/5/10 →
+   1/2/5 detik (coerceIn(1,5)).
+
+Layout APK & pratinjau index.html disinkronkan (grid 3×3, kamus belajar localStorage
+gt9_userdict, auto 1 dtk, haptik 250ms, tombol 1, caption kiri atas).
+Bump VC147 / "1.145".

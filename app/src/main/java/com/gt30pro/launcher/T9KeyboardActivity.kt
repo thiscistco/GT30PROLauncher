@@ -59,9 +59,9 @@ class T9KeyboardActivity : Activity() {
     private lateinit var doubleTapSeek: SeekBar
     private lateinit var doubleTapValue: TextView
     private lateinit var voiceAutoToggle: ToggleView
+    private lateinit var autoSec1: TextView
     private lateinit var autoSec2: TextView
     private lateinit var autoSec5: TextView
-    private lateinit var autoSec10: TextView
 
     private fun prefs() = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -76,10 +76,10 @@ class T9KeyboardActivity : Activity() {
             }
             if (vib != null && vib.hasVibrator()) {
                 if (android.os.Build.VERSION.SDK_INT >= 26) {
-                    vib.vibrate(android.os.VibrationEffect.createOneShot(45L, 255))
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(250L, 255))
                 } else {
                     @Suppress("DEPRECATION")
-                    vib.vibrate(45L)
+                    vib.vibrate(250L)
                 }
                 return
             }
@@ -127,12 +127,12 @@ class T9KeyboardActivity : Activity() {
         voiceAutoToggle.compact = true
         voiceAutoToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_VOICE_AUTO_COMMIT, on).apply() }
         voiceAutoToggle.setSwitchState(prefs().getBoolean(KEY_VOICE_AUTO_COMMIT, true), animate = false)
+        autoSec1 = findViewById(R.id.t9AutoSec1)
         autoSec2 = findViewById(R.id.t9AutoSec2)
         autoSec5 = findViewById(R.id.t9AutoSec5)
-        autoSec10 = findViewById(R.id.t9AutoSec10)
+        autoSec1.setOnClickListener { setAutoCommitSec(1) }
         autoSec2.setOnClickListener { setAutoCommitSec(2) }
         autoSec5.setOnClickListener { setAutoCommitSec(5) }
-        autoSec10.setOnClickListener { setAutoCommitSec(10) }
         updateAutoSecChips()
 
         voiceToggle.setOnSwitchListener { on -> prefs().edit().putBoolean(KEY_VOICE, on).apply() }
@@ -226,8 +226,8 @@ class T9KeyboardActivity : Activity() {
     }
 
     private fun updateAutoSecChips() {
-        val sec = prefs().getInt(KEY_VOICE_AUTO_COMMIT_SEC, 5).coerceIn(2, 10)
-        val chips = listOf(2 to autoSec2, 5 to autoSec5, 10 to autoSec10)
+        val sec = prefs().getInt(KEY_VOICE_AUTO_COMMIT_SEC, 1).coerceIn(1, 5)
+        val chips = listOf(1 to autoSec1, 2 to autoSec2, 5 to autoSec5)
         chips.forEach { (value, chip) ->
             val selected = value == sec
             chip.setBackgroundResource(if (selected) R.drawable.gta_chip_on else R.drawable.gta_chip_off)

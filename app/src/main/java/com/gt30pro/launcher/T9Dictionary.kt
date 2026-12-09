@@ -11,6 +11,7 @@ import android.content.Context
  */
 object T9Dictionary {
     private const val ASSET = "t9_id.txt"
+    private const val USER_DICT = "user_dict.txt"
 
     private val LETTER_DIGIT: Map<Char, Char> = buildMap {
         "abc".forEach { put(it, '2') }; "def".forEach { put(it, '3') }; "ghi".forEach { put(it, '4') }
@@ -29,6 +30,7 @@ object T9Dictionary {
     /** Jumlah kata/signature yang berhasil dimuat (diagnostik). */
     val loadedWords: Int get() = wordsInOrder.size
     private val sigToWords = HashMap<String, List<String>>()
+    private val userWordSet = HashSet<String>()
 
     /** (sig, kata) dalam urutan frekuensi kamus (urutan baris file). */
     private val wordsInOrder = ArrayList<Pair<String, String>>()
@@ -36,6 +38,34 @@ object T9Dictionary {
     /** Signature digit untuk sebuah kata (hanya huruf a-z yang bermakna). */
     fun signatureOf(word: String): String =
         word.lowercase().map { LETTER_DIGIT[it] ?: it }.joinToString("")
+
+    /** Tambah kata pengguna ke struktur indeks (idempoten lewat [userWordSet]). */
+    private fun addUserWord(w: String) {
+        if (w.length < 2) return
+        if (!w.all { it in 'a'..'z' || it == '\'' || it == '-' }) return
+        if (!userWordSet.add(w)) return
+        val sig = signatureOf(w)
+        wordsInOrder.add(sig to w)
+        sigToWords[sig] = (sigToWords[sig] ?: emptyList()) + w
+    }
+
+    /**
+     * Kamus belajar: kata yang diinput pengguna ditambahkan ke kamus (tersimpan
+     * di filesDir/user_dict.txt) sehingga dipakai lagi oleh prediksi & strip.
+     */
+    fun learnWord(context: Context, raw: String) {
+        if (!loaded) return
+        val w = raw.trim().lowercase()
+        if (w.length < 2) return
+        if (!w.all { it in 'a'..'z' || it == '\'' || it == '-' }) return
+        if (userWordSet.contains(w)) return
+        addUserWord(w)
+        try {
+            java.io.File(context.filesDir, USER_DICT).appendText(w + "\n")
+        } catch (e: Exception) {
+            android.util.Log.w("T9Dictionary", "kamus pengguna tidak bisa ditulis", e)
+        }
+    }
 
     /** Muat kamus sekali; aman dipanggil dari main thread (±240 KB, <50 ms). */
     fun ensureLoaded(context: Context) {
@@ -56,6 +86,15 @@ object T9Dictionary {
                 sigToWords.clear()
                 // wordsInOrder TIDAK dikosongkan: dipakai prefixSuggestions() untuk prediksi/strip/hantu.
                 for ((sig, words) in acc) sigToWords[sig] = words.toList()
+                // kamus pengguna (kata yang pernah diketik) ikut dimuat
+                try {
+                    val f = java.io.File(context.filesDir, USER_DICT)
+                    if (f.exists()) {
+                        for (line in f.readLines()) addUserWord(line.trim().lowercase())
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.w("T9Dictionary", "kamus pengguna gagal dimuat", e)
+                }
             } catch (e: Exception) {
                 loadError = e.message ?: e.toString()
                 android.util.Log.w("T9Dictionary", "kamus T9 gagal dimuat — saran akan kosong", e)
