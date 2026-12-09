@@ -9,22 +9,22 @@
 
     <LinearLayout
         android:id="@+id/quickPanelCard"
-        android:layout_width="96dp"
+        android:layout_width="76dp"
         android:layout_height="wrap_content"
         android:layout_gravity="end|center_vertical"
         android:background="@drawable/gta_edge_panel_card"
         android:elevation="9dp"
         android:orientation="vertical"
-        android:paddingStart="10dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="10dp"
+        android:paddingStart="9dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="9dp"
         android:paddingBottom="10dp"
         android:clickable="true"
         android:focusable="true">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="122dp"
+            android:layout_height="178dp"
             android:orientation="horizontal">
             <com.gt30pro.launcher.VerticalSlider
                 android:id="@+id/volSlider"
@@ -43,7 +43,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="30dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
             <ImageView
                 android:id="@+id/speakerIcon"
@@ -55,7 +55,7 @@
                 android:src="@drawable/ic_volume"
                 android:clickable="true"
                 android:focusable="true"
-                android:contentDescription="Bisu / suarakan media" />
+                android:contentDescription="Bisu / suarakan media. Tahan untuk membuka panel semua volume" />
             <ImageView
                 android:id="@+id/sunIcon"
                 android:layout_width="0dp"

@@ -1115,3 +1115,21 @@ Perubahan:
    SmartEdgeController.instance (singleton, diisi MainActivity) membuat
    perubahan langsung berlaku; perubahan prefs juga terbaca saat launcher hidup.
 Bump VC155 / "1.153".
+
+## Launcher v1.154 (VC156) — Smart Edge: panel lebih ramping & tinggi, groove cekung, tahan-speaker membuka panel audio lengkap
+
+Permintaan lanjutan terhadap v1.153: "panel terlalu lebar dan masih kurang tinggi;
+design slider belum sama, garis belum terlihat cekung; hold ikon speaker membuka
+slider volume lengkap; glyph ikon gunakan warna seperti glyph ikon jam."
+
+Perubahan:
+1. Panel cepat: lebar 96dp → 76dp (≈21% lebar layar ala referensi), area slider
+   122dp → 178dp (total panel ≈ 230dp, rasio ≈ 1:3), padding dirapatkan.
+2. VerticalSlider digambar ulang: groove CEKUNG neumorphic — crescent bayangan
+   #B9BAC1 di tepi atas + highlight putih tepi bawah, badan #DCDCE1, fill lebih
+   tipis (fillHalf 2.5dp) gradient vertikal (terang→pekat), knob 8.2dp.
+3. Ikon speaker: ketuk = bisu media (seperti sebelumnya); TAHAN = buka/tutup
+   panel audio lengkap (semua volume + Jangan ganggu).
+4. Glyph ikon panel idle = #8B94B4 (persis glyph ikon Jam); status aktif tetap
+   oranye kit #F97316 (bisu media / kecerahan otomatis aktif).
+Bump VC156 / "1.154".

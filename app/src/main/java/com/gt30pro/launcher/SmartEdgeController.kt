@@ -553,9 +553,15 @@ class SmartEdgeController(
             }
         }
 
-        root.findViewById<View>(R.id.speakerIcon)?.setOnClickListener {
-            toggleMuteMusic()
-            refreshQuickPanelState()
+        root.findViewById<View>(R.id.speakerIcon)?.apply {
+            setOnClickListener {
+                toggleMuteMusic()
+                refreshQuickPanelState()
+            }
+            setOnLongClickListener {
+                toggleAudioPanel()
+                true
+            }
         }
         root.findViewById<View>(R.id.sunIcon)?.setOnClickListener {
             toggleAutoBrightness()
@@ -622,10 +628,10 @@ class SmartEdgeController(
         }
     }
 
-    /** Ikon aktif = oranye kit; nonaktif = slate gelap. */
+    /** Ikon aktif = oranye kit; nonaktif = #8B94B4 (glyph ikon Jam). */
     private fun iconTint(view: View?, active: Boolean) {
         if (view !is android.widget.ImageView) return
-        view.setColorFilter(if (active) 0xFFF97316.toInt() else 0xFF55606E.toInt())
+        view.setColorFilter(if (active) 0xFFF97316.toInt() else 0xFF8B94B4.toInt())
     }
 
     private fun refreshAudioPanelState() {
