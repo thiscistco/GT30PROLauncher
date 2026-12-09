@@ -876,3 +876,13 @@ Perubahan (diagnostik, bukan fitur baru):
 - Bila kamus gagal dimuat, status kecil di keyboard menampilkan pesan
   "Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)"
   setiap input dimulai — alih-alih strip kosong tanpa penjelasan.
+
+## GTKeyboard v1.142 (penanda versi & statistik kamus saat keyboard dibuka; getar tap 16ms)
+
+Semua gejala "belum berubah" di perangkat (haptic Vibrator, teks hantu, strip saran)
+masih sama setelah update — mencurigakan bahwa keyboard berjalan kode lama atau kamus
+tidak termuat dengan senyap. Perubahan:
+- Setiap keyboard dibuka, status kecil menampilkan "GTKeyboard v1.142 · kamus N kata"
+  (atau "Kamus gagal dimuat…" bila gagal) selama ±3.8 detik. Satu-satunya cara
+  memastikan build yang tampil di perangkat memang baru + status kamus secara langsung.
+- Getar ketukan tap 10→16ms (kuat 25→30ms) agar terasa.

@@ -383,8 +383,11 @@ class T9InputMethodService : InputMethodService() {
             0
         }
         refreshSuggestions(resetIndex = true)
-        T9Dictionary.loadError?.let {
+        val dictionaryError = T9Dictionary.loadError
+        if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
+        } else {
+            showTempMessage("GTKeyboard v1.142 · kamus ${T9Dictionary.loadedWords} kata")
         }
     }
 
@@ -1568,10 +1571,10 @@ class T9InputMethodService : InputMethodService() {
         if (vib != null && vib.hasVibrator()) {
             try {
                 if (android.os.Build.VERSION.SDK_INT >= 26) {
-                    vib.vibrate(android.os.VibrationEffect.createOneShot(if (strong) 25L else 10L, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(if (strong) 30L else 16L, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
                 } else {
                     @Suppress("DEPRECATION")
-                    vib.vibrate(if (strong) 25L else 10L)
+                    vib.vibrate(if (strong) 30L else 16L)
                 }
                 return
             } catch (_: Exception) {
