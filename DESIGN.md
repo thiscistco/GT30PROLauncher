@@ -969,3 +969,17 @@ Bump VC148 / "1.146".
    - "Auto-buka hasil pencarian tunggal" + toggle-nya DIHAPUS dari setelan (digantikan
      saran; memuat otomatis dihapus karena berlawanan dengan browsing bebas).
 Bump VC149 / "1.147".
+
+## Launcher v1.148 (VC150) — tiga saran pencarian: urut frekuensi, chip Google, tutup cepat
+
+Menindaklanjuti saran v1.147:
+1. **Saran diurutkan dari yang paling sering dibuka** — appOpenFreq (prefs app_open_freq_*);
+   dihitung di jalur buka konkret (grid/saran/tombol Search/popup) — drawer pakai nama
+   paket, Super App pakai key ("jam"/"gtkeyboard"). Urutan saran (dan saran teratas saat
+   tombol Search) kini frekuensi desc, lalu alfabet/urutan bawaan.
+2. **Chip terakhir "Cari" (Google)** — selalu tampil di akhir baris saran; ketuk =
+   kosongkan kolom + tutup keyboard + ACTION_WEB_SEARCH (fallback URL google.com/search).
+3. **Tutup cepat** — gesek ke bawah (vertikal-dominan) pada baris saran menutup baris
+   + keyboard; tombol × (ic_close #A3A8B2, end|center_vertical di search bar) mengosongkan
+   query (baris saran & × ikut hilang lewat afterTextChanged).
+Bump VC150 / "1.148".

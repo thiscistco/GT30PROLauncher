@@ -150,7 +150,7 @@
                         android:layout_height="match_parent"
                             android:background="@android:color/transparent"
                         android:paddingStart="19dp"
-                    android:paddingEnd="19dp"
+                    android:paddingEnd="42dp"
                     android:hint="cari"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
@@ -159,6 +159,19 @@
                     android:textColor="@color/sa_text"
                             android:textColorHint="#FFA3A8B2"
                         android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/superAppSearchClear"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_close"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                        android:visibility="gone"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Bersihkan pencarian" />
 
                 </FrameLayout>
 

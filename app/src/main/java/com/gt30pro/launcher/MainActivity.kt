@@ -112,6 +112,7 @@ class MainActivity : Activity() {
     private var popupDim: View? = null
     private var popupCard: View? = null
     private data class SearchSuggestion(
+        val key: String,
         val label: String,
         val nameLower: String,
         val icon: android.graphics.drawable.Drawable?,
@@ -133,6 +134,12 @@ class MainActivity : Activity() {
 
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val gridPrefs by lazy { getSharedPreferences("launcher_settings", MODE_PRIVATE) }
+
+    private fun appOpenFreq(key: String): Int = gridPrefs.getInt("app_open_freq_$key", 0)
+
+    private fun recordAppOpen(key: String) {
+        gridPrefs.edit().putInt("app_open_freq_$key", appOpenFreq(key) + 1).apply()
+    }
 
     private fun gridCols(): Int = gridPrefs.getInt("drawer_cols", 5).coerceIn(3, 7)
     private fun gridRows(): Int = gridPrefs.getInt("drawer_rows", 10).coerceIn(2, 10)
@@ -563,7 +570,11 @@ class MainActivity : Activity() {
         input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
-                val top = searchSuggestions.firstOrNull { it.nameLower.contains(q) }
+                // frekuensi ikut menentukan saran teratas saat tombol Search ditekan
+                val top = searchSuggestions
+                    .filter { it.nameLower.contains(q) }
+                    .sortedByDescending { appOpenFreq(it.key) }
+                    .firstOrNull()
                 if (q.isNotEmpty() && top != null) {
                     input.text?.clear()
                     openSearchSuggestion(top)
@@ -571,6 +582,35 @@ class MainActivity : Activity() {
                 true
             } else {
                 false
+            }
+        }
+        // tombol × di search bar: kosongkan query (baris saran ikut hilang)
+        findViewById<View>(R.id.superAppSearchClear).setOnClickListener {
+            input.text?.clear()
+        }
+        // gesek ke bawah pada baris saran = tutup baris + keyboard
+        val suggestScroll = findViewById<HorizontalScrollView>(R.id.superAppSuggestScroll)
+        var downX = 0f
+        var downY = 0f
+        suggestScroll.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = event.rawY - downY
+                    val dx = event.rawX - downX
+                    if (dy > dp(14).toFloat() && dy > kotlin.math.abs(dx)) {
+                        hideSearchSuggestionRow()
+                        hideSearchKeyboard()
+                        true
+                    } else {
+                        false
+                    }
+                }
+                else -> false
             }
         }
     }
@@ -582,34 +622,106 @@ class MainActivity : Activity() {
         val q = query.trim().lowercase(Locale.getDefault())
         if (q.isEmpty()) {
             scroll.visibility = View.GONE
+            try { findViewById<View>(R.id.superAppSearchClear).visibility = View.GONE } catch (_: Exception) {}
             return
         }
-        val matches = searchSuggestions.filter { it.nameLower.contains(q) }.take(8)
+        findViewById<View>(R.id.superAppSearchClear).visibility = View.VISIBLE
+        // saran diurutkan dari aplikasi yang paling sering dibuka
+        val matches = searchSuggestions
+            .filter { it.nameLower.contains(q) }
+            .sortedByDescending { appOpenFreq(it.key) }
+            .take(8)
         if (matches.isEmpty()) {
             row.addView(TextView(this).apply {
                 text = "Tidak ada aplikasi cocok"
                 setTextColor(Color.parseColor("#8B909E"))
                 textSize = 12f
-                setPadding(dp(10), dp(10), dp(10), dp(10))
+                setPadding(dp(10), dp(10), dp(6), dp(10))
+                gravity = Gravity.CENTER_VERTICAL
             })
         } else {
             for (m in matches) row.addView(createSearchSuggestionChip(m))
         }
+        // chip terakhir: cari query di Google
+        row.addView(createGoogleSearchChip(query.trim()))
         scroll.visibility = View.VISIBLE
     }
 
     private fun hideSearchSuggestionRow() {
         try { findViewById<HorizontalScrollView>(R.id.superAppSuggestScroll).visibility = View.GONE } catch (_: Exception) {}
+        try { findViewById<View>(R.id.superAppSearchClear).visibility = View.GONE } catch (_: Exception) {}
     }
 
-    private fun openSearchSuggestion(s: SearchSuggestion) {
-        hideSearchSuggestionRow()
+    private fun hideSearchKeyboard() {
         val input = findViewById<EditText>(R.id.superAppSearch)
         try {
             val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? InputMethodManager
             imm?.hideSoftInputFromWindow(input.windowToken, 0)
         } catch (_: Exception) {
         }
+    }
+
+    private fun openGoogleSearch(q: String) {
+        hideSearchSuggestionRow()
+        hideSearchKeyboard()
+        try {
+            val intent = Intent(Intent.ACTION_WEB_SEARCH).apply {
+                putExtra(android.app.SearchManager.QUERY, q)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+                    "https://www.google.com/search?q=" + android.net.Uri.encode(q))))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun createGoogleSearchChip(q: String): View {
+        val iconBox = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(11).toFloat()
+                setColor(Color.parseColor("#F2F3F7"))
+            }
+        }
+        iconBox.addView(ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(22), dp(22)).apply { gravity = Gravity.CENTER }
+            setImageDrawable(getDrawable(R.drawable.ic_search))
+        })
+        val chip = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(6), dp(2), dp(6), dp(2))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            contentDescription = "Cari \"$q\" di Google"
+            setOnClickListener {
+                findViewById<EditText>(R.id.superAppSearch).text?.clear()
+                openGoogleSearch(q)
+            }
+        }
+        chip.addView(iconBox)
+        chip.addView(TextView(this).apply {
+            text = "Cari"
+            textSize = 9.5f
+            setTextColor(Color.parseColor("#37342F"))
+            maxLines = 1
+            gravity = Gravity.CENTER
+            setPadding(0, dp(2), 0, 0)
+        })
+        return chip
+    }
+
+    private fun openSearchSuggestion(s: SearchSuggestion) {
+        hideSearchSuggestionRow()
+        hideSearchKeyboard()
         s.open()
     }
 
@@ -904,13 +1016,14 @@ class MainActivity : Activity() {
             glyphScale = 0.75f
             setGlyphDrawable(iconFor(app))
         })
-        searchSuggestions.add(SearchSuggestion(app.label, app.label.lowercase(Locale.getDefault()), iconFor(app), 0) { launchDrawerApp(app) })
+        searchSuggestions.add(SearchSuggestion(app.pkg, app.label, app.label.lowercase(Locale.getDefault()), iconFor(app), 0) { launchDrawerApp(app) })
         attachIconReorder(cell, "drawer", app.pkg, { launchDrawerApp(app) }, { showAppPopup(app) })
         return cell
     }
 
     private fun launchDrawerApp(app: DrawerApp) {
         try {
+            recordAppOpen(app.pkg)
             startActivity(
                 Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_LAUNCHER)
@@ -2624,7 +2737,7 @@ class MainActivity : Activity() {
             )
             contentDescription = "Buka $label"
         }
-        searchSuggestions.add(SearchSuggestion(label, label.lowercase(Locale.getDefault()), null, iconRes) { onClick() })
+        searchSuggestions.add(SearchSuggestion(key, label, label.lowercase(Locale.getDefault()), null, iconRes) { onClick() })
         /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm); glyph ikon aplikasi 75% */
         cell.addView(SoftTileView(this, iconRes = iconRes).apply { glyphScale = 0.75f })
         attachIconReorder(cell, "super", key, onClick, null)
@@ -2769,6 +2882,7 @@ class MainActivity : Activity() {
 
     private fun openGtKeyboard() {
         try {
+            recordAppOpen("gtkeyboard")
             startActivity(Intent(this, T9KeyboardActivity::class.java))
         } catch (_: Exception) {
             Toast.makeText(this, "GTKeyboard tidak dapat dibuka", Toast.LENGTH_SHORT).show()
@@ -2777,6 +2891,7 @@ class MainActivity : Activity() {
 
     private fun openJam() {
         if (jamOpen) return
+        recordAppOpen("jam")
         jamOpen = true
         updateDigitalTime()
         jamScreen.visibility = View.VISIBLE
