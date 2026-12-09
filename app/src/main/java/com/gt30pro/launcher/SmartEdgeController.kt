@@ -114,6 +114,7 @@ class SmartEdgeController(
     private var handle: EdgeHandleView? = null
     private var handleParams: WindowManager.LayoutParams? = null
     private var quickPanel: View? = null
+    private var rockerPanel: View? = null
     private var repositionBase: Float? = null
     private var destroyed = false
 
@@ -134,7 +135,7 @@ class SmartEdgeController(
     fun refresh() {
         if (destroyed) return
         if (!isEnabled(prefs)) {
-            if (handle != null || quickPanel != null) {
+            if (handle != null || quickPanel != null || rockerPanel != null) {
                 closePanels()
                 detachHandle()
             }
@@ -196,7 +197,7 @@ class SmartEdgeController(
         if (!canOverlay()) return
         val manager = windowManager() ?: return
         val view = EdgeHandleView(context).apply {
-            setPanelOpen(quickPanel != null)
+            setPanelOpen(quickPanel != null || rockerPanel != null)
             onGesture = { gesture -> handleGesture(gesture) }
             onReposition = { dyTotal -> moveHandleBy(dyTotal) }
             onRepositionEnd = {
@@ -468,29 +469,85 @@ class SmartEdgeController(
     }
 
     fun toggleQuickPanel() {
-        if (quickPanel != null) closePanels() else {
+        if (quickPanel != null || rockerPanel != null) closePanels() else {
             closePanels()
-            showQuickPanel(expand = false)
+            showRockerPanel()
         }
     }
 
-    /** Hold ikon speaker / aksi "Tekan lama": panel cepat melebar berisi panel volume lengkap. */
+    /**
+     * Aksi "Tekan lama": tukar panel pil (rocker) dengan panel volume lengkap
+     * (semua stream + Jangan ganggu + Bisu semua) — dan sebaliknya.
+     */
     fun toggleAudioPanel() {
         if (quickPanel != null) {
-            setPanelExpanded(!quickExpanded)
-        } else {
             closePanels()
-            showQuickPanel(expand = true)
+            showRockerPanel()
+            return
         }
+        closePanels()
+        showQuickPanel(expand = true)
     }
 
     fun closePanels() {
         quickExpandAnim?.cancel()
         quickPanel?.let { removeWindow(it) }
+        rockerPanel?.let { removeWindow(it) }
         quickPanel = null
+        rockerPanel = null
         quickExpanded = false
         quickExpandAnim = null
         handle?.setPanelOpen(false)
+    }
+
+    /** Volume stream langsung tanpa toast (dipanggil saat gesek rocker per langkah). */
+    private fun adjustStreamLive(stream: Int, delta: Int) {
+        val value = (streamGet(stream) + delta).coerceIn(0, streamMax(stream))
+        streamSet(stream, value)
+    }
+
+    /** Kecerahan per langkah gesek rocker; mematikan auto-brightness seperti biasa. */
+    private fun adjustBrightnessLive(deltaSteps: Int) {
+        if (!canWriteSettings()) {
+            requestWriteSettings()
+            return
+        }
+        setBrightnessManual(currentBrightness() + deltaSteps * 14)
+    }
+
+    private fun showRockerPanel() {
+        if (!canOverlay()) {
+            toast("Aktifkan 'Tampil di atas aplikasi lain' dulu")
+            return
+        }
+        val root = LayoutInflater.from(context).inflate(R.layout.view_edge_rocker, null)
+        panelScrim(root)
+        root.findViewById<EdgeRockerView>(R.id.rockerCard)?.apply {
+            onStep = { zone, delta ->
+                when (zone) {
+                    EdgeRockerView.Zone.VOLUME -> adjustStreamLive(AudioManager.STREAM_MUSIC, delta)
+                    EdgeRockerView.Zone.BRIGHTNESS -> adjustBrightnessLive(delta)
+                }
+            }
+            onAdjustEnd = { zone ->
+                when (zone) {
+                    EdgeRockerView.Zone.VOLUME -> toast("Volume media: ${streamGet(AudioManager.STREAM_MUSIC)}")
+                    EdgeRockerView.Zone.BRIGHTNESS ->
+                        toast("Kecerahan ${(currentBrightness() * 100f / 255f).toInt()}%")
+                }
+            }
+            onTap = { zone ->
+                when (zone) {
+                    EdgeRockerView.Zone.VOLUME -> toggleMuteMusic()
+                    EdgeRockerView.Zone.BRIGHTNESS -> toggleAutoBrightness()
+                }
+            }
+            onHold = { toggleAudioPanel() }
+        }
+        if (addPanelWindow(root)) {
+            rockerPanel = root
+            panelOpened()
+        }
     }
 
     private fun removeWindow(view: View) {

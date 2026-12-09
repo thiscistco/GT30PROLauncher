@@ -1161,3 +1161,23 @@ Implementasi (view_smart_edge_audio_panel.xml DIHAPUS — semuanya satu kartu):
 - Kartu panel kini TRANSPARAN: #BFF7F8FB (putih 75% alpha) + border #66E7E8EC;
   ikon nonaktif #8B94B4; aktif #F97316. Panel sempit 76dp -> 64dp.
 Bump VC157 / "1.155".
+
+## Launcher v1.156 (VC158) — Panel = pil seukuran tombol volume fisik, 2 bagian (volume/kecerahan) via gesek
+
+Permintaan: "buat ukuran panel sama dengan ukuran tombol volume fisik, kemudian
+bagi menjadi 2 bagian. swipe up down bagian atas untuk mengatur volume, swipe up
+down bagian bawah untuk mengatur kecerahan."
+
+Implementasi (EdgeRockerView.kt, view_edge_rocker.xml):
+- Panel = pil 30dp×108dp (~8×26mm — setara visual tombol volume fisik di sisi
+  perangkat; referensi: tombol atas di gambar ≈2× lebih panjang dari tombol bawah).
+- Dibagi 2 bagian oleh divider 1dp: ATAS = volume media (gesek ↑ naik / ↓ turun,
+  1 step = 1 tingkat / 15; ikon speaker), BAWAH = kecerahan
+  (1 step = 14/255; ikon matahari; otomatis mematikan auto-brightness).
+  Ikon #8B94B4 (glyph Jam); oranye kit + denyut + haptic tiap step saat digesek.
+- Ketuk bagian atas = bisu media; ketuk bagian bawah = kecerahan otomatis.
+- TAHAN pil = tukar dengan panel volume lengkap (semua stream + DND + bisu semua,
+  gaya v1.155); tahan/ketuk handle lagi = kembali ke pil.
+- Toast nilai hanya saat gesekan selesai (tidak spam per step).
+Panel slider vertikal 5-stream (v1.155) tetap ada sebagai "panel volume lengkap"
+via tahan — tidak ada fitur yang hilang. VC158 / "1.156".

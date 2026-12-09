@@ -75,7 +75,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
-                        android:text="Ketuk membuka panel volume &amp; kecerahan; tekan lama membuka panel audio lengkap (semua volume + Jangan ganggu). Butuh izin &amp;quot;Tampil di atas aplikasi lain&amp;quot;."
+                        android:text="Pil seukuran tombol volume fisik: gesek atas/bawah bagian atas = volume, bagian bawah = kecerahan. Ketuk = bisu / kecerahan otomatis; tahan = panel semua volume + Jangan ganggu. Butuh izin &amp;quot;Tampil di atas aplikasi lain&amp;quot;."
                         android:textColor="@color/sa_muted"
                         android:textSize="12sp" />
                     <TextView
