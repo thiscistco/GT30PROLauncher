@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Panel Smart Edge (overlay, minimalis ala referensi): 2 slider vertikal
-     (Media / Kecerahan) + ikon speaker (ketuk = bisu media) dan matahari
-     (ketuk = kecerahan otomatis). Ketuk di luar = tutup. -->
+<!-- Panel Smart Edge (overlay, minimalis ala referensi):
+     ketuk luar = tutup. Mode sempit (2 slider): Media + Kecerahan, ikon speaker & matahari.
+     TAHAN ikon speaker = panel melebar berisi panel volume lengkap
+     (Media/Dering/Alarm/Notifikasi + Jangan ganggu + Bisu semua), tanpa label. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,15 +10,15 @@
 
     <LinearLayout
         android:id="@+id/quickPanelCard"
-        android:layout_width="76dp"
+        android:layout_width="64dp"
         android:layout_height="wrap_content"
         android:layout_gravity="end|center_vertical"
         android:background="@drawable/gta_edge_panel_card"
-        android:elevation="9dp"
+        android:elevation="8dp"
         android:orientation="vertical"
-        android:paddingStart="9dp"
+        android:paddingStart="8dp"
         android:paddingTop="14dp"
-        android:paddingEnd="9dp"
+        android:paddingEnd="8dp"
         android:paddingBottom="10dp"
         android:clickable="true"
         android:focusable="true">
@@ -32,6 +33,27 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:contentDescription="Volume media" />
+            <com.gt30pro.launcher.VerticalSlider
+                android:id="@+id/ringSlider"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:visibility="gone"
+                android:contentDescription="Volume dering" />
+            <com.gt30pro.launcher.VerticalSlider
+                android:id="@+id/alarmSlider"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:visibility="gone"
+                android:contentDescription="Volume alarm" />
+            <com.gt30pro.launcher.VerticalSlider
+                android:id="@+id/notifSlider"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:visibility="gone"
+                android:contentDescription="Volume notifikasi" />
             <com.gt30pro.launcher.VerticalSlider
                 android:id="@+id/brightSlider"
                 android:layout_width="0dp"
@@ -51,18 +73,78 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_gravity="center"
-                android:padding="4dp"
+                android:padding="3dp"
                 android:src="@drawable/ic_volume"
                 android:clickable="true"
                 android:focusable="true"
                 android:contentDescription="Bisu / suarakan media. Tahan untuk membuka panel semua volume" />
+            <ImageView
+                android:id="@+id/bellIcon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_gravity="center"
+                android:padding="3dp"
+                android:src="@drawable/ic_bell"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Bisu / suarakan dering" />
+            <ImageView
+                android:id="@+id/alarmIcon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_gravity="center"
+                android:padding="3dp"
+                android:src="@drawable/ic_alarm"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Bisu / suarakan alarm" />
+            <ImageView
+                android:id="@+id/notifIcon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_gravity="center"
+                android:padding="3dp"
+                android:src="@drawable/ic_notif"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Bisu / suarakan notifikasi" />
+            <ImageView
+                android:id="@+id/dndIcon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_gravity="center"
+                android:padding="3dp"
+                android:src="@drawable/ic_dnd"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Jangan ganggu on/off" />
+            <ImageView
+                android:id="@+id/muteAllIcon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_gravity="center"
+                android:padding="3dp"
+                android:src="@drawable/ic_mute"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Bisu / suarakan media, dering, dan notifikasi (alarm tidak terpengaruh)" />
             <ImageView
                 android:id="@+id/sunIcon"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_gravity="center"
-                android:padding="4dp"
+                android:padding="3dp"
                 android:src="@drawable/ic_brightness"
                 android:clickable="true"
                 android:focusable="true"

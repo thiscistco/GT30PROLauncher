@@ -1133,3 +1133,31 @@ Perubahan:
 4. Glyph ikon panel idle = #8B94B4 (persis glyph ikon Jam); status aktif tetap
    oranye kit #F97316 (bisu media / kecerahan otomatis aktif).
 Bump VC156 / "1.154".
+
+## Launcher v1.155 (VC157) — Satu panel yang MELEBAR; volume lengkap di dalamnya; tanpa label; kartu transparan
+
+Permintaan lanjutan: desain panel volume lengkap HARUS sama dengan panel
+volume+kecerahan (groove cekung, slider vertikal); tahan ikon speaker -> panel
+MELEBAR berisi panel volume lengkap; glyph hening = speaker dicoret; hapus label
+di panel volume lengkap, DND & Bisu semua jadi ikon; panel lebih ramping lagi dan
+transparan.
+
+Implementasi (view_smart_edge_audio_panel.xml DIHAPUS — semuanya satu kartu):
+- Satu kartu (quickPanelCard) dua mode lebar, anchor tepi kanan:
+  sempit 64dp [Media | Kecerahan] + [speaker | matahari];
+  lebar 232dp (animasi 230ms, ekstra fade) [Media|Dering|Alarm|Notifikasi|Kecerahan]
+  + [speaker|dering|alarm|notif|dnd|bisu-semua|matahari].
+- Hold ikon speaker = toggle melebar/menyempit (juga aksi "Tekan lama" default ->
+  buka panel dalam mode melebar). Kunci layout: slider/ikon ekstra visibility
+  gone->visible; WeightSum otomatis; gesture hold handle tidak berubah.
+- Semua stream volume = slider vertikal biru lembut #5E8FD6 gaya sama (cekung,
+  knob putih); kecerahan tetap oranye kit.
+- Label teks DIHAPUS semua di panel; tiap slider dikenali ikon di bawahnya
+  (ketuk ikon bell/alarm/notif = bisu stream itu; dnd = Jangan ganggu toggle;
+  ikon speaker-dicoret = Bisu semua (media+dering+notifikasi); matahari =
+  kecerahan otomatis). Toast tetap memberi umpan balik nilai.
+- ic_mute.xml digambar ulang: speaker dicoret (stroke-only monochrome
+  #8B94B4 — sejajar glyph Jam), menggantikan speaker+silang lama.
+- Kartu panel kini TRANSPARAN: #BFF7F8FB (putih 75% alpha) + border #66E7E8EC;
+  ikon nonaktif #8B94B4; aktif #F97316. Panel sempit 76dp -> 64dp.
+Bump VC157 / "1.155".
