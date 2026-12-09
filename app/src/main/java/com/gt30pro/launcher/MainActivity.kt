@@ -807,6 +807,7 @@ class MainActivity : Activity() {
         val items = listOf(
             SuperAppItem("jam", R.drawable.ic_sa_jam, "Jam"),
             SuperAppItem("gtkeyboard", R.drawable.ic_sa_gtkeyboard, "GTKeyboard"),
+            SuperAppItem("smart_edge", R.drawable.ic_sa_smart_edge, "Smart Edge"),
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
@@ -849,6 +850,7 @@ class MainActivity : Activity() {
                     when (item.key) {
                         "jam" -> openJam()
                         "gtkeyboard" -> openGtKeyboard()
+                        "smart_edge" -> openSmartEdgeSettings()
                     }
                 })
             }
@@ -1612,6 +1614,7 @@ class MainActivity : Activity() {
             if (best.second.startsWith("builtin:")) {
                 when (best.second.removePrefix("builtin:")) {
                     "jam" -> ({ openJam() })
+                    "smart_edge" -> ({ openSmartEdgeSettings() })
                     else -> ({})
                 }
             } else {
@@ -2902,6 +2905,21 @@ class MainActivity : Activity() {
             jam || settings
         }
         fab.visibility = if (target) View.VISIBLE else View.GONE
+    }
+
+    /** Buka Pengaturan Launcher lalu gulir langsung ke section Smart Edge. */
+    private fun openSmartEdgeSettings() {
+        openSettings()
+        uiHandler.postDelayed({
+            try {
+                val scroll = findViewById<android.widget.ScrollView>(R.id.settingsScroll)
+                val target = findViewById<View>(R.id.smartEdgeSectionTitle)
+                if (scroll != null && target != null) {
+                    scroll.smoothScrollTo(0, target.top)
+                }
+            } catch (_: Exception) {
+            }
+        }, 260)
     }
 
     /** Gear di halaman Super App: buka Pengaturan Launcher. */

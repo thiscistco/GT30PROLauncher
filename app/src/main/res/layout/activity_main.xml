@@ -298,6 +298,7 @@
         android:clipToPadding="false">
 
         <ScrollView
+            android:id="@+id/settingsScroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
@@ -826,6 +827,7 @@
 
                 <!-- Panel tepi Smart Edge -->
                 <TextView
+                    android:id="@+id/smartEdgeSectionTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="26dp"

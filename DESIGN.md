@@ -1070,3 +1070,17 @@ Arsitektur:
   ic_notif, ic_dnd.
 Tombol voice & overlay Jam/Pengaturan dari v1.150 tidak berubah.
 Bump VC153 / "1.151".
+
+## Launcher v1.152 (VC154) — Ikon aplikasi "Smart Edge" (bawaan) + buka Pengaturan langsung ke section
+
+Permintaan: tambahkan icon aplikasi untuk pengaturan Smart Edge.
+
+Implementasi (aplikasi bawaan ketiga di Super App, sejajar Jam & GTKeyboard):
+- superAppItems() + ic_sa_smart_edge.xml (47.25dp, viewport 48, gaya icon-button
+  kit: siluet panel melayang + handle pil tepi kanan flat #8B94B4, knockout
+  slider #EBECF0; HANYA path+group).
+- Ketuk (atau cari "smart edge" di search/burst): buka Pengaturan Launcher
+  lalu smoothScroll ke section "Panel tepi Smart Edge" (settingsScroll /
+  smartEdgeSectionTitle — id baru).
+- Ikut sistem reorder ikon & pencarian built-in yang sudah ada.
+Bump VC154 / "1.152".
