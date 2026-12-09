@@ -319,7 +319,7 @@ class MainActivity : Activity() {
                 bringLauncherToFront()
                 uiHandler.postDelayed({ closeSettings(); closeJam(); if (!superAppOpen) openSuperApp() }, 180)
             },
-        ).also { it.start() }
+        ).also { SmartEdgeController.instance = it; it.start() }
         findViewById<VoiceFaceView>(R.id.voiceFace).onFaceTap = { stopVoiceSession() }
         ensureTts()
         uiHandler.post(clockTicker)
@@ -2301,43 +2301,6 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
             }
         }
-        // Panel tepi Smart Edge: master toggle + baris gesture + reset
-        val smartEdgeToggle = findViewById<ToggleView>(R.id.smartEdgeToggle)
-        smartEdgeToggle.compact = true
-        smartEdgeToggle.setOnSwitchListener { on ->
-            gridPrefs.edit().putBoolean(SmartEdgeController.PREF_ENABLED, on).apply()
-            smartEdge?.setEnabled(on)
-        }
-        smartEdgeToggle.setSwitchState(smartEdgeEnabled(), animate = false)
-        findViewById<TextView>(R.id.edgePermissionAction).setOnClickListener {
-            try {
-                startActivity(
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
-                )
-            } catch (_: Exception) {
-                Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
-            }
-        }
-        smartEdgeGestureRows.forEach { (key, rowId, _) ->
-            findViewById<View>(rowId).setOnClickListener { showSmartEdgeGestureDialog(key) }
-        }
-        refreshSmartEdgeSettings()
-        findViewById<TextView>(R.id.smartEdgeResetPosition).setOnClickListener {
-            smartEdge?.resetPosition()
-            Toast.makeText(this, "Handle dikembalikan ke tengah", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<TextView>(R.id.smartEdgeResetGestures).setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Reset gesture?")
-                .setMessage("Semua aksi gesture Smart Edge dikembalikan ke bawaan.")
-                .setPositiveButton("Reset") { _, _ ->
-                    SmartEdgeController.resetGestures(gridPrefs)
-                    refreshSmartEdgeSettings()
-                    Toast.makeText(this, "Gesture dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Batal", null)
-                .show()
-        }
         // Voice Match: toggle, latihan, hapus
         val vmToggle = findViewById<ToggleView>(R.id.voiceMatchToggle)
         vmToggle.compact = true
@@ -2907,19 +2870,12 @@ class MainActivity : Activity() {
         fab.visibility = if (target) View.VISIBLE else View.GONE
     }
 
-    /** Buka Pengaturan Launcher lalu gulir langsung ke section Smart Edge. */
+    /** Buka layar khusus aplikasi "Smart Edge" (pengaturan panel tepi). */
     private fun openSmartEdgeSettings() {
-        openSettings()
-        uiHandler.postDelayed({
-            try {
-                val scroll = findViewById<android.widget.ScrollView>(R.id.settingsScroll)
-                val target = findViewById<View>(R.id.smartEdgeSectionTitle)
-                if (scroll != null && target != null) {
-                    scroll.smoothScrollTo(0, target.top)
-                }
-            } catch (_: Exception) {
-            }
-        }, 260)
+        try {
+            startActivity(Intent(this, SmartEdgeActivity::class.java))
+        } catch (_: Exception) {
+        }
     }
 
     /** Gear di halaman Super App: buka Pengaturan Launcher. */
@@ -2934,9 +2890,6 @@ class MainActivity : Activity() {
         voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
         val eyeToggle = findViewById<ToggleView>(R.id.eyeOverlayToggle)
         eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
-        val smartEdgeToggleSync = findViewById<ToggleView>(R.id.smartEdgeToggle)
-        smartEdgeToggleSync.setSwitchState(smartEdgeEnabled(), animate = false)
-        refreshSmartEdgeSettings()
         smartEdge?.refresh()
         refreshVoiceMatchSection()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
@@ -3044,6 +2997,7 @@ class MainActivity : Activity() {
         dismissVoiceMatchTraining()
         removeEyeOverlay()
         smartEdge?.destroy()
+        SmartEdgeController.instance = null
         smartEdge = null
         try {
             speechRecognizer?.cancel()
@@ -3067,43 +3021,6 @@ class MainActivity : Activity() {
         const val REQ_RECORD_AUDIO = 7703
         const val EXTRA_START_VOICE = "extra_start_voice"
         private const val VM_RECORD_MS = 2300L
-    }
-
-    private fun smartEdgeEnabled(): Boolean = gridPrefs.getBoolean(SmartEdgeController.PREF_ENABLED, true)
-
-    private val smartEdgeGestureRows: List<Triple<String, Int, Int>> = listOf(
-        Triple("tap", R.id.smartEdgeRowTap, R.id.smartEdgeActionTap),
-        Triple("double_tap", R.id.smartEdgeRowDoubleTap, R.id.smartEdgeActionDoubleTap),
-        Triple("hold", R.id.smartEdgeRowHold, R.id.smartEdgeActionHold),
-        Triple("swipe_left", R.id.smartEdgeRowSwipeLeft, R.id.smartEdgeActionSwipeLeft),
-        Triple("swipe_right", R.id.smartEdgeRowSwipeRight, R.id.smartEdgeActionSwipeRight),
-        Triple("swipe_up", R.id.smartEdgeRowSwipeUp, R.id.smartEdgeActionSwipeUp),
-        Triple("swipe_down", R.id.smartEdgeRowSwipeDown, R.id.smartEdgeActionSwipeDown),
-    )
-
-    private fun refreshSmartEdgeSettings() {
-        smartEdgeGestureRows.forEach { (key, _, valueId) ->
-            findViewById<TextView>(valueId).text =
-                SmartEdgeController.ACTION_LABELS[SmartEdgeController.gestureAction(gridPrefs, key)] ?: "—"
-        }
-    }
-
-    private fun showSmartEdgeGestureDialog(gestureKey: String) {
-        val label = SmartEdgeController.GESTURES.firstOrNull { it.first == gestureKey }?.second ?: gestureKey
-        val keys = SmartEdgeController.ACTION_KEYS
-        val current = SmartEdgeController.gestureAction(gridPrefs, gestureKey)
-        AlertDialog.Builder(this)
-            .setTitle("Aksi — $label")
-            .setSingleChoiceItems(
-                keys.map { SmartEdgeController.ACTION_LABELS[it] ?: it }.toTypedArray(),
-                keys.indexOf(current).coerceAtLeast(0),
-            ) { dialog, which ->
-                gridPrefs.edit().putString("smart_edge_gesture_$gestureKey", keys[which]).apply()
-                refreshSmartEdgeSettings()
-                dialog.dismiss()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
     }
 
     private fun bringLauncherToFront() {

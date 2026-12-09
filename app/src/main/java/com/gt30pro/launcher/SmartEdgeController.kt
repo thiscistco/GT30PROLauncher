@@ -98,6 +98,11 @@ class SmartEdgeController(
         fun resetGestures(p: SharedPreferences) {
             p.edit().apply { GESTURES.forEach { remove("smart_edge_gesture_${it.first}") } }.apply()
         }
+
+        /** Instance berjalan (diisi MainActivity); aktivitas layar khusus mengambil alih lewat sini. */
+        @Volatile
+        var instance: SmartEdgeController? = null
+            internal set
     }
 
     private val audioManager: AudioManager? by lazy {
@@ -128,10 +133,17 @@ class SmartEdgeController(
         detachHandle()
     }
 
-    /** Panggil dari mana pun untuk mencoba pasang ulang handle (mis. setelah izin diberikan). */
+    /** Panggil dari mana pun untuk sinkron ulang handle (mis. setelah izin diberikan / master toggle diubah). */
     fun refresh() {
         if (destroyed) return
-        if (isEnabled(prefs) && handle == null) attachHandle()
+        if (!isEnabled(prefs)) {
+            if (handle != null || quickPanel != null || audioPanel != null) {
+                closePanels()
+                detachHandle()
+            }
+            return
+        }
+        if (handle == null) attachHandle()
     }
 
     fun setEnabled(on: Boolean) {
@@ -162,6 +174,8 @@ class SmartEdgeController(
     } catch (_: Exception) {
         false
     }
+
+    private fun handleWidthPx(): Int = (30 * context.resources.displayMetrics.density).toInt()
 
     private fun overlayType(): Int =
         if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -197,11 +211,13 @@ class SmartEdgeController(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             overlayType(),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.END or Gravity.TOP
-            x = 0
+            // setengah handle tersembunyi di luar tepi kanan layar (sliver seperti Edge Samsung)
+            x = -(handleWidthPx() / 2)
             y = storedHandleY()
         }
         try {
@@ -518,40 +534,30 @@ class SmartEdgeController(
         }
         val root = LayoutInflater.from(context).inflate(R.layout.view_smart_edge_panel, null)
         panelScrim(root)
-        root.findViewById<View>(R.id.quickPanelClose)?.setOnClickListener { closePanels() }
 
-        val volSeek = root.findViewById<SeekBar>(R.id.volSeek)
-        volSeek.max = streamMax(AudioManager.STREAM_MUSIC)
-        volSeek.progress = streamGet(AudioManager.STREAM_MUSIC)
-        volSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar, value: Int, fromUser: Boolean) {
-                if (fromUser) streamSet(AudioManager.STREAM_MUSIC, value)
+        val volSlider = root.findViewById<VerticalSlider>(R.id.volSlider)
+        volSlider.max = streamMax(AudioManager.STREAM_MUSIC)
+        volSlider.progress = streamGet(AudioManager.STREAM_MUSIC)
+        volSlider.fillColor = 0xFF5E8FD6.toInt() // biru lembut ala referensi
+        volSlider.onProgressChanged = { value -> streamSet(AudioManager.STREAM_MUSIC, value) }
+
+        val brightSlider = root.findViewById<VerticalSlider>(R.id.brightSlider)
+        brightSlider.max = 255
+        brightSlider.progress = currentBrightness()
+        brightSlider.fillColor = 0xFFF97316.toInt() // oranye kit
+        brightSlider.onProgressChanged = { value ->
+            if (!canWriteSettings()) {
+                requestWriteSettings()
+            } else {
+                setBrightnessManual(value)
             }
+        }
 
-            override fun onStartTrackingTouch(sb: SeekBar) = Unit
-            override fun onStopTrackingTouch(sb: SeekBar) = Unit
-        })
-
-        val brightSeek = root.findViewById<SeekBar>(R.id.brightSeek)
-        brightSeek.max = 255
-        brightSeek.progress = currentBrightness()
-        brightSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar, value: Int, fromUser: Boolean) {
-                if (fromUser) setBrightnessManual(value)
-            }
-
-            override fun onStartTrackingTouch(sb: SeekBar) {
-                if (!canWriteSettings()) requestWriteSettings()
-            }
-
-            override fun onStopTrackingTouch(sb: SeekBar) = Unit
-        })
-
-        root.findViewById<TextView>(R.id.muteMediaChip)?.setOnClickListener {
+        root.findViewById<View>(R.id.speakerIcon)?.setOnClickListener {
             toggleMuteMusic()
             refreshQuickPanelState()
         }
-        root.findViewById<TextView>(R.id.autoBrightChip)?.setOnClickListener {
+        root.findViewById<View>(R.id.sunIcon)?.setOnClickListener {
             toggleAutoBrightness()
             refreshQuickPanelState()
         }
@@ -584,8 +590,6 @@ class SmartEdgeController(
         }
         val root = LayoutInflater.from(context).inflate(R.layout.view_smart_edge_audio_panel, null)
         panelScrim(root)
-        root.findViewById<View>(R.id.audioPanelClose)?.setOnClickListener { closePanels() }
-
         wireStreamSeek(root, R.id.musicSeek, AudioManager.STREAM_MUSIC)
         wireStreamSeek(root, R.id.ringSeek, AudioManager.STREAM_RING)
         wireStreamSeek(root, R.id.alarmSeek, AudioManager.STREAM_ALARM)
@@ -610,12 +614,18 @@ class SmartEdgeController(
     private fun refreshQuickPanelState() {
         val root = quickPanel ?: return
         try {
-            root.findViewById<SeekBar>(R.id.volSeek)?.progress = streamGet(AudioManager.STREAM_MUSIC)
-            root.findViewById<SeekBar>(R.id.brightSeek)?.progress = currentBrightness()
-            chipState(root.findViewById(R.id.muteMediaChip), streamGet(AudioManager.STREAM_MUSIC) == 0)
-            chipState(root.findViewById(R.id.autoBrightChip), isAutoBrightness())
+            root.findViewById<VerticalSlider>(R.id.volSlider)?.progress = streamGet(AudioManager.STREAM_MUSIC)
+            root.findViewById<VerticalSlider>(R.id.brightSlider)?.progress = currentBrightness()
+            iconTint(root.findViewById(R.id.speakerIcon), streamGet(AudioManager.STREAM_MUSIC) == 0)
+            iconTint(root.findViewById(R.id.sunIcon), isAutoBrightness())
         } catch (_: Exception) {
         }
+    }
+
+    /** Ikon aktif = oranye kit; nonaktif = slate gelap. */
+    private fun iconTint(view: View?, active: Boolean) {
+        if (view !is android.widget.ImageView) return
+        view.setColorFilter(if (active) 0xFFF97316.toInt() else 0xFF55606E.toInt())
     }
 
     private fun refreshAudioPanelState() {

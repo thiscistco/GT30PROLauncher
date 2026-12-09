@@ -1084,3 +1084,34 @@ Implementasi (aplikasi bawaan ketiga di Super App, sejajar Jam & GTKeyboard):
   smartEdgeSectionTitle — id baru).
 - Ikut sistem reorder ikon & pencarian built-in yang sudah ada.
 Bump VC154 / "1.152".
+
+## Launcher v1.153 (VC155) — Smart Edge redesign minimalis; settings dipindah ke aplikasi "Smart Edge" sendiri
+
+Permintaan: handle setengah masuk tepi kanan; slider seperti referensi (vertikal);
+ikon matahari = kecerahan otomatis; panel & ikon lebih kecil/minimalis;
+ikon "Smart Edge" HANYA untuk pengaturan Smart Edge; section Smart Edge
+DIHAPUS dari Pengaturan Launcher (sudah ada aplikasi untuknya).
+
+Perubahan:
+1. Handle: jendela overlay memakai FLAG_LAYOUT_NO_LIMITS; x = -(lebar/2) —
+   setengah pil tersembunyi di luar tepi kanan (sliver ala Edge Samsung).
+   Catatan: OEM yang meng-clamp posisi overlay ke layar akan menampilkan
+   handle utuh (tidak berbahaya) — tergantung firmware perangkat.
+2. Panel cepat didesain ulang ala referensi: kartu near-white #F7F8FB
+   (radius 20, border #E7E8EC, elevation 9dp), dua slider VERTIKAL custom
+   (VerticalSlider.kt, Canvas; track #DFE0E6; fill: volume #5E8FD6 biru
+   lembut / kecerahan #F97316; knob putih ber-ring), ikon speaker & matahari
+   17dp di bawahnya; TANPA teks/tombol × (ketuk luar = tutup, ketuk handle
+   lagi). Ganti nama id: volSlider/brightSlider/speakerIcon/sunIcon.
+   - Ketuk ikon speaker = bisu/suarakan media (oranye saat bisu).
+   - Ketuk ikon matahari = toggle kecerahan otomatis (oranye saat aktif).
+   - Panel & kartu audio lengkap diperkecil juga (248dp, radius 20).
+3. Pengaturan Smart Edge dipindah SEPENUHNYA dari Pengaturan Launcher ke
+   layar khusus SmartEdgeActivity (activity baru, layout activity_smart_edge.xml):
+   back button, judul, toggle master (+ link izin overlay), 7 baris AKSI
+   GESTURE (dialog radio), Posisi handle ("Ke tengah"), Reset gesture.
+   Ikon aplikasi "Smart Edge" di Super App (ic_sa_smart_edge) membuka layar ini.
+   MainActivity tidak lagi memuat section itu (helper/row/scroll-hack dihapus).
+   SmartEdgeController.instance (singleton, diisi MainActivity) membuat
+   perubahan langsung berlaku; perubahan prefs juga terbaca saat launcher hidup.
+Bump VC155 / "1.153".

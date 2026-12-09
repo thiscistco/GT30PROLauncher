@@ -85,6 +85,12 @@
             <meta-data android:name="android.voice_interaction"
                 android:resource="@xml/voice_interaction_service" />
         </service>
+        <!-- Layar khusus Smart Edge (panel tepi) — dibuka lewat ikon aplikasi "Smart Edge" di Super App -->
+        <activity
+            android:name=".SmartEdgeActivity"
+            android:exported="false"
+            android:label="Smart Edge"
+            android:icon="@drawable/ic_sa_smart_edge" />
         <!-- Stub RecognitionService: WAJIB ada karena voice-interaction-service.xml mewajibkan
              atribut recognitionService. Sesi suara TIDAK memakainya (pengenalan suara berjalan
              di MainActivity lewat SpeechRecognizer); stub ini tidak mendaftarkan intent-filter
