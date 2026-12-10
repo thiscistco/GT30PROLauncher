@@ -1425,3 +1425,42 @@ Diterapkan:
 - Kartu jawaban/TTS: kartu hanya tampil di layar Super App; di modul jawaban
   lewat Toast (teks) atau TTS (jika aktif).
 Bump VC167 / "1.165".
+## Launcher v1.166 (VC168) — Alat JamGT: switch Alarm / Timer / Stopwatch (mesin internal JamGT)
+
+Permintaan: switch Alarm, Timer, dan Stopwatch di halaman JamGT — implementasi
+penuh, mesin internal JamGT (bukan pintasan ke Jam bawaan), baris ala halaman
+setelan (ToggleView oranye), switch = hidup/mati yang sebenarnya.
+
+Diterapkan:
+
+- `JamScheduler` (object, baru): mesin internal — alarm harian & timer dijadwalkan
+  lewat `AlarmManager.setAlarmClock` (tepat waktu; TIDAK butuh izin
+  SCHEDULE_EXACT_ALARM; tetap berbunyi saat launcher ditutup, HP terkunci, atau
+  restart — dipasang ulang via `JamBootReceiver` setelah boot). Snooze 5 menit
+  (ACTION_SNOOZE di notifikasi dering). Stopwatch berbasis prefs `jam_prefs`.
+  Semua status disimpan lokal di perangkat; tidak ada data keluar.
+- `JamAlarmReceiver` (internal, exported=false): ACTION_JAM_ALARM → jadwal ulang
+  harian + mulai dering; ACTION_JAM_TIMER → tandai timer selesai + dering.
+- `JamAlarmService` (foreground, mediaPlayback): deringan loop dengan
+  USAGE_ALARM (nada alarm sistem), wake lock parsial, auto-mati 5 menit,
+  notifikasi ketuk-buka JamGT dengan aksi "Tunda 5 mnt" (alarm) & "Hentikan";
+  channel `jam_gt_alarm` IMPORTANCE_HIGH (sound null — bunyi dari MediaPlayer).
+- UI: kartu `jamToolsCard` di bagian bawah JamGT (3 baris ala Pengaturan:
+  ikon 24dp, judul 13.5sp, status 11sp muted, ToggleView compact oranye);
+  ikon ikut warna aktif (#F97316) vs idle (#8B94B4).
+  - Alarm: switch ON → TimePickerDialog (24 jam, default 07:00) → jadwal harian;
+    baris menampilkan "HH:mm · setiap hari — ketuk baris untuk ubah"; switch OFF →
+    alarm dinonaktifkan & dibatalkan; ketuk baris saat aktif membuka picker lagi.
+  - Timer: switch ON → dialog durasi (1/5/10/15/30/60 menit) → countdown;
+    baris menampilkan "Berbunyi HH:mm · tersisa mm:ss" (diperbarui tiap 0.5 dtk
+    lewat clockTicker); switch OFF → timer dibatalkan.
+  - Stopwatch: switch ON → mulai menghitung (00:00); switch OFF → berhenti &
+    reset; baris menampilkan mm:ss · berjalan.
+- Izin baru: POST_NOTIFICATIONS (Android 13+), FOREGROUND_SERVICE(_MEDIA_PLAYBACK),
+  WAKE_LOCK, RECEIVE_BOOT_COMPLETED, USE_FULL_SCREEN_INTENT (layar terkunci
+  menampilkan notifikasi alarm; di Android 14+ izin ini dibatasi untuk aplikasi
+  alarm — jika ditolak, dering tetap berjalan + notifikasi tetap muncul).
+- Saat izin notifikasi belum diberikan, alarm tetap terjadwal (setAlarmClock
+  tidak mensyaratkannya); notifikasi dering bisa tak tampil sampai izin di-grant —
+  modal permintaan dipicu saat switch dinyalakan.
+Bump VC168 / "1.166".
