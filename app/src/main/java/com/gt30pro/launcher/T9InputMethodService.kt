@@ -28,7 +28,7 @@ import android.widget.TextView
 import kotlin.math.abs
 
 /**
- * GTKeyboard — keyboard GT-30PRO (v1.119).
+ * KeyboardGT — keyboard GT-30PRO (v1.119).
  *
  * Tata letak 10-key retro mengikuti foto referensi: bodi aluminium perak,
  * baki hitam, layar hitam dengan 2–3 saran kata Bahasa Indonesia (maks 2 baris,
@@ -393,9 +393,9 @@ class T9InputMethodService : InputMethodService() {
         if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
         } else if (!hapticEnabled()) {
-            showTempMessage("GTKeyboard v1.146 · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTKeyboard → Umpan balik haptik")
+            showTempMessage("KeyboardGT · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan KeyboardGT → Umpan balik haptik")
         } else {
-            showTempMessage("GTKeyboard v1.146 · kamus ${T9Dictionary.loadedWords} kata")
+            showTempMessage("KeyboardGT · kamus ${T9Dictionary.loadedWords} kata")
         }
     }
 

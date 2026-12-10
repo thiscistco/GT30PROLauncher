@@ -12,9 +12,9 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Layar khusus aplikasi "Smart Edge" (satu-satunya tempat mengatur panel tepi,
+ * Layar khusus aplikasi "EdgeGT" (satu-satunya tempat mengatur panel tepi,
  * gesture, dan posisi handle) — terpisah dari Pengaturan Launcher.
- * Ketuk ikon "Smart Edge" di Super App untuk membukanya.
+ * Ketuk ikon "EdgeGT" di Super App untuk membukanya.
  *
  * Perubahan diterapkan langsung lewat [SmartEdgeController.instance] (proses yang sama);
  * bila launcher belum berjalan, perubahan prefs terbaca saat ia hidup kembali.
@@ -47,7 +47,7 @@ class SmartEdgeActivity : Activity() {
         toggle.setOnSwitchListener { on ->
             prefs.edit().putBoolean(SmartEdgeController.PREF_ENABLED, on).apply()
             SmartEdgeController.instance?.setEnabled(on)
-            toast(if (on) "Smart Edge aktif" else "Smart Edge dimatikan")
+            toast(if (on) "EdgeGT aktif" else "EdgeGT dimatikan")
         }
 
         // ijin overlay (halaman sistem)
@@ -82,7 +82,7 @@ class SmartEdgeActivity : Activity() {
         findViewById<TextView>(R.id.smartEdgeResetGestures).setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Reset gesture?")
-                .setMessage("Semua aksi gesture Smart Edge dikembalikan ke bawaan.")
+                .setMessage("Semua aksi gesture EdgeGT dikembalikan ke bawaan.")
                 .setPositiveButton("Reset") { _, _ ->
                     SmartEdgeController.resetGestures(prefs)
                     refreshGestureLabels()

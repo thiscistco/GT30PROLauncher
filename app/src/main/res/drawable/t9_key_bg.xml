@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tuts GTKeyboard: kartu putih membulat, stroke lembut (light neumorphism) -->
+<!-- Tuts KeyboardGT: kartu putih membulat, stroke lembut (light neumorphism) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#FFFFFFFF" />
     <corners android:radius="10dp" />

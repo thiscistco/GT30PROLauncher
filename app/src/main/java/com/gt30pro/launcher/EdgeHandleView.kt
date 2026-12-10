@@ -14,7 +14,7 @@ import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 
 /**
- * Handle Smart Edge — pil seukuran tombol volume fisik, di tepi kanan layar.
+ * Handle EdgeGT — pil seukuran tombol volume fisik, di tepi kanan layar.
  * Dibagi 2 bagian (divider 1dp):
  * - Bagian ATAS: ikon speaker (volume media)
  * - Bagian BAWAH: ikon matahari (kecerahan)
@@ -98,7 +98,7 @@ class EdgeHandleView @JvmOverloads constructor(
     }
 
     init {
-        contentDescription = "Smart Edge — handle volume dan kecerahan"
+        contentDescription = "EdgeGT — handle volume dan kecerahan"
         isLongClickable = false
     }
 

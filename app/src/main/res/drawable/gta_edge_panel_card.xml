@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kartu panel Smart Edge: transparan (putih 75%), radius besar, border tipis -->
+<!-- Kartu panel EdgeGT: transparan (putih 75%), radius besar, border tipis -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#BFF7F8FB" />
     <corners android:radius="20dp" />

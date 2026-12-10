@@ -18,11 +18,11 @@
          pengguna menyetujuinya secara sadar lewat Pengaturan (Tampil di atas aplikasi lain). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
-    <!-- Smart Edge: slider kecerahan & kecerahan otomatis menulis nilai ke Settings.System.
+    <!-- EdgeGT: slider kecerahan & kecerahan otomatis menulis nilai ke Settings.System.
          Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Ubah setelan sistem" di Pengaturan Android. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
-    <!-- Smart Edge (panel audio lengkap): toggle Jangan ganggu.
+    <!-- EdgeGT (panel audio lengkap): toggle Jangan ganggu.
          Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Akses khusus > Jangan ganggu". -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
@@ -51,12 +51,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Ikon aplikasi GTKeyboard: info + setelan keyboard + jadikan default perangkat -->
+        <!-- Ikon aplikasi KeyboardGT: info + setelan keyboard + jadikan default perangkat -->
         <activity
             android:name=".T9KeyboardActivity"
             android:exported="true"
             android:icon="@drawable/ic_sa_gtkeyboard"
-            android:label="GTKeyboard"
+            android:label="KeyboardGT"
             android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -85,11 +85,11 @@
             <meta-data android:name="android.voice_interaction"
                 android:resource="@xml/voice_interaction_service" />
         </service>
-        <!-- Layar khusus Smart Edge (panel tepi) — dibuka lewat ikon aplikasi "Smart Edge" di Super App -->
+        <!-- Layar khusus EdgeGT (panel tepi) — dibuka lewat ikon aplikasi "EdgeGT" di Super App -->
         <activity
             android:name=".SmartEdgeActivity"
             android:exported="false"
-            android:label="Smart Edge"
+            android:label="EdgeGT"
             android:icon="@drawable/ic_sa_smart_edge" />
         <!-- Stub RecognitionService: WAJIB ada karena voice-interaction-service.xml mewajibkan
              atribut recognitionService. Sesi suara TIDAK memakainya (pengenalan suara berjalan
@@ -99,13 +99,13 @@
             android:name=".GT30RecognitionService"
             android:exported="true"
             android:permission="android.permission.BIND_RECOGNITION_SERVICE" />
-        <!-- GTKeyboard: keyboard GT-30PRO — gestur T9, prediksi Bahasa Indonesia, voice typing -->
+        <!-- KeyboardGT: keyboard GT-30PRO — gestur T9, prediksi Bahasa Indonesia, voice typing -->
         <service
             android:name=".T9InputMethodService"
             android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:supportsSwitchingToNextInputMethod="true"
-            android:label="GTKeyboard"
+            android:label="KeyboardGT"
             android:icon="@drawable/ic_sa_gtkeyboard">
             <!-- WAJIB: daftar On-Screen Keyboard dibangun sistem via
                  queryIntentServices(new Intent("android.view.InputMethod")) — tanpa

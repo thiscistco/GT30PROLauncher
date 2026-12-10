@@ -7,7 +7,7 @@ import android.widget.FrameLayout
 import kotlin.math.abs
 
 /**
- * Layar hitam GTKeyboard: anak-anaknya (tombol saran) tetap menerima tap,
+ * Layar hitam KeyboardGT: anak-anaknya (tombol saran) tetap menerima tap,
  * sementara gesekan vertikal (naik/turun) diintersep untuk laci aksi cepat.
  */
 class SwipeDownFrameLayout @JvmOverloads constructor(

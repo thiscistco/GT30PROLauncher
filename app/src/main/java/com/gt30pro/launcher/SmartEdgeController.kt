@@ -17,7 +17,7 @@ import android.widget.Toast
 import android.widget.FrameLayout
 
 /**
- * Smart Edge — panel tepi melayang di atas semua aplikasi (overlay sistem,
+ * EdgeGT — panel tepi melayang di atas semua aplikasi (overlay sistem,
  * pola sama dengan tombol mata). Handle pil seukuran tombol volume fisik di tepi
  * kanan layar (2 bagian: atas = volume, bawah = kecerahan); gesture di-map ke aksi
  * (lihat GESTURES/ACTION_LABELS); panel berisi

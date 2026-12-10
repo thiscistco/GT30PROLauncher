@@ -805,9 +805,9 @@ class MainActivity : Activity() {
 
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
-            SuperAppItem("jam", R.drawable.ic_sa_jam, "Jam"),
-            SuperAppItem("gtkeyboard", R.drawable.ic_sa_gtkeyboard, "GTKeyboard"),
-            SuperAppItem("smart_edge", R.drawable.ic_sa_smart_edge, "Smart Edge"),
+            SuperAppItem("jam", R.drawable.ic_sa_jam, "JamGT"),
+            SuperAppItem("gtkeyboard", R.drawable.ic_sa_gtkeyboard, "KeyboardGT"),
+            SuperAppItem("smart_edge", R.drawable.ic_sa_smart_edge, "EdgeGT"),
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
@@ -1509,7 +1509,7 @@ class MainActivity : Activity() {
         }
         // Perintah modul: tutup Jam / Pengaturan
         if (cmd == "tutup jam") {
-            if (jamOpen) { closeJam(); say("Jam ditutup") } else say("Jam tidak sedang dibuka")
+            if (jamOpen) { closeJam(); say("Jam GT ditutup") } else say("Jam GT tidak sedang dibuka")
             return
         }
         if (cmd == "tutup pengaturan") {
@@ -1538,7 +1538,7 @@ class MainActivity : Activity() {
         }
         // Buka modul/halaman launcher
         if (cmd == "buka jam" || cmd == "buka aplikasi jam" || cmd == "buka modul jam") {
-            say("Membuka Jam"); openJam(); return
+            say("Membuka Jam GT"); openJam(); return
         }
         if (cmd == "buka super app" || cmd == "buka halaman super app") {
             say("Membuka Super App"); openSuperApp(); return
@@ -1614,6 +1614,7 @@ class MainActivity : Activity() {
             if (best.second.startsWith("builtin:")) {
                 when (best.second.removePrefix("builtin:")) {
                     "jam" -> ({ openJam() })
+                    "gtkeyboard" -> ({ openGtKeyboard() })
                     "smart_edge" -> ({ openSmartEdgeSettings() })
                     else -> ({})
                 }
@@ -1716,7 +1717,7 @@ class MainActivity : Activity() {
         superAppOpen -> {
             val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
             if (pager.pageIndex == 0) {
-                "Halaman Super App. Berisi aplikasi bawaan: Jam. Geser ke kiri untuk membuka App Drawer."
+                "Halaman Super App. Berisi aplikasi bawaan: Jam GT, KeyboardGT, dan EdgeGT. Geser ke kiri untuk membuka App Drawer."
             } else {
                 val labels = drawerPageLabels.getOrNull(pager.pageIndex - 1).orEmpty()
                 if (labels.isEmpty()) {
@@ -2080,7 +2081,7 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
         }
-        Toast.makeText(this, "Aktifkan lalu pilih 'GTKeyboard'", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Aktifkan lalu pilih 'KeyboardGT'", Toast.LENGTH_LONG).show()
         uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
     }
 
@@ -2090,7 +2091,7 @@ class MainActivity : Activity() {
             imm.showInputMethodPicker()
         } catch (_: Exception) {
             try { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } catch (_: Exception) {}
-            Toast.makeText(this, "Pilih 'GTKeyboard' di daftar keyboard", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Pilih 'KeyboardGT' di daftar keyboard", Toast.LENGTH_LONG).show()
         }
         uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
     }
@@ -2317,7 +2318,7 @@ class MainActivity : Activity() {
         }
         // Asisten digital
         findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
-        // GTKeyboard
+        // KeyboardGT
         findViewById<TextView>(R.id.t9KeyboardAction).setOnClickListener { openT9KeyboardSettings() }
         findViewById<TextView>(R.id.t9KeyboardDefault).setOnClickListener { openT9KeyboardDefault() }
         refreshVoiceMatchSection()
@@ -2870,7 +2871,7 @@ class MainActivity : Activity() {
         fab.visibility = if (target) View.VISIBLE else View.GONE
     }
 
-    /** Buka layar khusus aplikasi "Smart Edge" (pengaturan panel tepi). */
+    /** Buka layar khusus aplikasi "EdgeGT" (pengaturan panel tepi). */
     private fun openSmartEdgeSettings() {
         try {
             startActivity(Intent(this, SmartEdgeActivity::class.java))
@@ -2927,7 +2928,7 @@ class MainActivity : Activity() {
             recordAppOpen("gtkeyboard")
             startActivity(Intent(this, T9KeyboardActivity::class.java))
         } catch (_: Exception) {
-            Toast.makeText(this, "GTKeyboard tidak dapat dibuka", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KeyboardGT tidak dapat dibuka", Toast.LENGTH_SHORT).show()
         }
     }
 

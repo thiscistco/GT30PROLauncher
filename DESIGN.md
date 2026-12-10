@@ -1208,3 +1208,25 @@ panel nya tapi handlenya yg diubah."
 - Pengaturan Smart Edge: deskripsi diperbarui; catatan kecil bahwa geser
   atas/bawah di bagian bawah bawaannya kecerahan; teks posisi handle diperbaiki.
 Bump VC159 / "1.157".
+
+## Launcher v1.158 (VC160) — Rename aplikasi bawaan: JamGT / KeyboardGT / EdgeGT
+
+Permintaan: "bisa ganti nama aplikasi bawaan? jam menjadi JamGT, keyboard
+menjadi KeyboardGT, Smart edge menjadi EdgeGT."
+
+Ya — semua nama tampilan aplikasi bawaan diubah (bukan nama paket/id, tidak ada
+perubahan perilaku):
+- "Jam" -> "JamGT" (ikon Super App; contentDescription jamScreen; TTS menyebut
+  "Jam GT").
+- "GTKeyboard" -> "KeyboardGT" (label activity & service keyboard di manifest —
+  nama di daftar keyboard & Settings -> Apps; teks Super App; layar info
+  keyboard; toast; pesan sementara IME; label di Pengaturan launcher; TTS).
+- "Smart Edge" -> "EdgeGT" (label SmartEdgeActivity di manifest; judul layar &
+  toast di layar pengaturan panel; contentDescription handle; label Super App).
+- Voice assistant: nama Super App kini terbaca "Jam GT, KeyboardGT, dan EdgeGT";
+  matchAppForVoice mendapat cabang yang sebelumnya HILANG untuk gtkeyboard
+  ("buka keyboardgt" dulu merespons tanpa aksi).
+- Nama teknis (id paket com.gt30pro.launcher, key "jam"/"gtkeyboard"/"smart_edge",
+  kelas SmartEdgeActivity/T9KeyboardActivity, recordAppOpen) sengaja dipertahankan
+  agar statistik & preferensi tersimpan tetap valid.
+Bump VC160 / "1.158".

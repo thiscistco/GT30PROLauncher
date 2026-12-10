@@ -220,7 +220,7 @@
         android:layout_height="match_parent"
         android:background="#EBECF0"
         android:visibility="gone"
-        android:contentDescription="Jam"
+        android:contentDescription="JamGT"
         android:clipChildren="false"
         android:clipToPadding="false">
 
@@ -1014,7 +1014,7 @@
                         android:foreground="?android:attr/selectableItemBackgroundBorderless" />
                 </LinearLayout>
 
-                <!-- GTKeyboard: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing -->
+                <!-- KeyboardGT: 10-key ala Nokia + slide-tap + prediksi Indonesia + voice typing -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1030,7 +1030,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="GTKeyboard"
+                            android:text="KeyboardGT"
                             android:textColor="@color/sa_text"
                             android:textSize="14sp" />
                         <TextView
@@ -1111,7 +1111,7 @@
     </FrameLayout>
 
     <!-- Tombol voice command melayang (overlay) untuk aplikasi bawaan launcher
-         (Jam / Pengaturan): selalu tampil di atas layar modul, posisi bawah-tengah
+         (Jam GT / Pengaturan): selalu tampil di atas layar modul, posisi bawah-tengah
          (setara bar di Super App). Disembunyikan di Super App/home (bar sudah punya voice). -->
     <ImageView
         android:id="@+id/moduleVoiceFab"

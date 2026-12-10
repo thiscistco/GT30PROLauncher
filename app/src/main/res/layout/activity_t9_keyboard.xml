@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aplikasi GTKeyboard: info, status, aktifkan/jadikan default, pengaturan tombol -->
+<!-- Aplikasi KeyboardGT: info, status, aktifkan/jadikan default, pengaturan tombol -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -41,7 +41,7 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:src="@drawable/ic_t9"
-                android:contentDescription="Ikon GTKeyboard" />
+                android:contentDescription="Ikon KeyboardGT" />
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -51,7 +51,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="GTKeyboard"
+                    android:text="KeyboardGT"
                     android:textColor="@color/sa_text"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -456,7 +456,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="GT30 Pro Launcher — GTKeyboard"
+            android:text="GT30 Pro Launcher — KeyboardGT"
             android:textColor="@color/sa_muted"
             android:textSize="10sp" />
     </LinearLayout>
