@@ -318,7 +318,8 @@ class MainActivity : Activity() {
         installSearchFilter()
         installSwipeGestures()
         findViewById<View>(R.id.superAppVoice).setOnClickListener { onVoiceButtonTapped() }
-        findViewById<View>(R.id.moduleVoiceFab).setOnClickListener { onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { onVoiceButtonTapped() }
         smartEdge = SmartEdgeController(
             this, gridPrefs,
             onOpenLauncherSettings = {
@@ -879,7 +880,8 @@ class MainActivity : Activity() {
         val raisedIds = intArrayOf(
             R.id.superAppSettings,
             R.id.superAppVoice,
-            R.id.moduleVoiceFab,
+            R.id.moduleVoiceJam,
+            R.id.moduleVoiceSettings,
             R.id.jamBackButton,
             R.id.settingsBackButton,
         )
@@ -2864,17 +2866,6 @@ class MainActivity : Activity() {
         }
     }
 
-    /** FAB voice command: tampil HANYA di modul bawaan launcher (Jam / Pengaturan). */
-    private fun updateModuleVoiceFab(show: Boolean? = null) {
-        val fab = try { findViewById<View>(R.id.moduleVoiceFab) } catch (_: Exception) { null } ?: return
-        val target = show ?: run {
-            val jam = try { findViewById<View>(R.id.jamScreen).visibility == View.VISIBLE } catch (_: Exception) { false }
-            val settings = try { findViewById<View>(R.id.settingsScreen).visibility == View.VISIBLE } catch (_: Exception) { false }
-            jam || settings
-        }
-        fab.visibility = if (target) View.VISIBLE else View.GONE
-    }
-
     /** Gear di halaman Super App: buka Pengaturan Launcher (tab opsional). */
     private fun openSettings(tab: String = "launcher") {
         if (settingsOpen) { selectSettingsTab(tab); return }
@@ -2895,7 +2886,6 @@ class MainActivity : Activity() {
         if (tab == "island") refreshIslandTab()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.visibility = View.VISIBLE
-        updateModuleVoiceFab(true)
         settingsScreen.post {
             settingsScreen.translationY = settingsScreen.height.toFloat()
             settingsScreen.alpha = 0.9f
@@ -2911,7 +2901,6 @@ class MainActivity : Activity() {
     private fun closeSettings() {
         if (!settingsOpen) return
         settingsOpen = false
-        updateModuleVoiceFab(false)
         dismissVoiceMatchTraining()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.animate()
@@ -3345,7 +3334,6 @@ class MainActivity : Activity() {
         jamOpen = true
         updateDigitalTime()
         jamScreen.visibility = View.VISIBLE
-        updateModuleVoiceFab(true)
         jamScreen.post {
             jamScreen.translationY = jamScreen.height.toFloat()
             jamScreen.alpha = 0.9f
@@ -3361,7 +3349,6 @@ class MainActivity : Activity() {
     private fun closeJam() {
         if (!jamOpen) return
         jamOpen = false
-        updateModuleVoiceFab(false)
         jamScreen.animate()
             .translationY(jamScreen.height.toFloat())
             .alpha(0.9f)

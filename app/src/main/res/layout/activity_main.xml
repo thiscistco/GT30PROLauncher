@@ -234,17 +234,39 @@
             android:clipChildren="false"
             android:clipToPadding="false">
 
-            <ImageView
-                android:id="@+id/jamBackButton"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:padding="11.5dp"
-                android:src="@drawable/ic_back"
-                android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                android:elevation="5dp"
-                android:contentDescription="Kembali ke Super App"
-                android:clickable="true"
-                android:focusable="true" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <ImageView
+                    android:id="@+id/jamBackButton"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:padding="11.5dp"
+                    android:src="@drawable/ic_back"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:elevation="5dp"
+                    android:contentDescription="Kembali ke Super App"
+                    android:clickable="true"
+                    android:focusable="true" />
+                <View
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="1dp" />
+                <!-- Sama posisi & gaya dengan tombol voice di bar Super App/App Drawer -->
+                <ImageView
+                    android:id="@+id/moduleVoiceJam"
+                    android:layout_width="47.25dp"
+                    android:layout_height="47.25dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_voice"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:elevation="5dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Perintah suara" />
+            </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
@@ -314,17 +336,39 @@
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
-                <ImageView
-                    android:id="@+id/settingsBackButton"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
-                    android:padding="11.5dp"
-                    android:src="@drawable/ic_back"
-                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                    android:elevation="5dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Kembali ke Super App" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <ImageView
+                        android:id="@+id/settingsBackButton"
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:padding="11.5dp"
+                        android:src="@drawable/ic_back"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                        android:elevation="5dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Kembali ke Super App" />
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="1dp" />
+                    <!-- Sama posisi & gaya dengan tombol voice di bar Super App/App Drawer -->
+                    <ImageView
+                        android:id="@+id/moduleVoiceSettings"
+                        android:layout_width="47.25dp"
+                        android:layout_height="47.25dp"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_voice"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                        android:elevation="5dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Perintah suara" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
@@ -2070,20 +2114,4 @@
         </ScrollView>
     </FrameLayout>
 
-    <!-- Tombol voice command melayang (overlay) untuk aplikasi bawaan launcher
-         (Jam GT / Pengaturan): selalu tampil di atas layar modul, posisi bawah-tengah
-         (setara bar di Super App). Disembunyikan di Super App/home (bar sudah punya voice). -->
-    <ImageView
-        android:id="@+id/moduleVoiceFab"
-        android:layout_width="47.25dp"
-        android:layout_height="47.25dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="24dp"
-        android:padding="12dp"
-        android:src="@drawable/ic_voice"
-        android:elevation="6dp"
-        android:visibility="gone"
-        android:clickable="true"
-        android:focusable="true"
-        android:contentDescription="Perintah suara" />
 </FrameLayout>

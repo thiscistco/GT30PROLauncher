@@ -1327,3 +1327,20 @@ OTP/pesan pribadi bisa tampil bila "Tampilkan isi teks" diaktifkan — bawaan ma
 
 Belum ada uji perangkat untuk Island; animasi/posisi punch-hole perlu divalidasi di
 GT 30 Pro yang sebenarnya (punch-hole tenggara/tengah atas?). VC162 / "1.160".
+
+## Launcher v1.161 (VC163) — Tombol voice di halaman aplikasi bawaan dipindah ke bar atas (setara Super App/App Drawer)
+
+Permintaan: "buat posisi tombol voice command di halaman aplikasi bawaan sama
+seperti posisi tombol voice command di halaman super app atau app drawer."
+
+Diterapkan:
+
+- Tombol voice modul bawaan (JamGT & Pengaturan) dipindah dari FAB melayang
+  bawah-tengah menjadi ImageView `moduleVoiceJam` / `moduleVoiceSettings` di baris
+  atas modul (setelah tombol kembali, rata akhir) — persis posisi & gaya tombol
+  voice di bar Super App/App Drawer (47.25dp, padding 12dp, glyph `ic_voice`,
+  latar oval raised #F2F3F7 + animasi sink, elevasi 5dp).
+- FAB `moduleVoiceFab` (bottom|center_horizontal) dihapus seluruhnya; logika
+  show/hide `updateModuleVoiceFab()` dihapus — tombol kini permanen di baris bar.
+- Ketukan tetap memulai/menghentikan sesi suara (`onVoiceButtonTapped()`).
+Bump VC163 / "1.161".
