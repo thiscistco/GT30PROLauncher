@@ -63,7 +63,6 @@ class MainActivity : Activity() {
 
     private lateinit var superAppScreen: View
     private lateinit var jamScreen: View
-    private lateinit var digitalTime: TextView
     private lateinit var dateText: TextView
 
     private var smartEdge: SmartEdgeController? = null
@@ -135,7 +134,6 @@ class MainActivity : Activity() {
         }
     }
 
-    private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val gridPrefs by lazy { getSharedPreferences("launcher_settings", MODE_PRIVATE) }
 
     private fun appOpenFreq(key: String): Int = gridPrefs.getInt("app_open_freq_$key", 0)
@@ -199,20 +197,27 @@ class MainActivity : Activity() {
         return VoiceFaceView.VISEME_SILENT
     }
 
+    /** Seluruh wajah suara (Super App + modul JamGT/Pengaturan) menerima event yang sama,
+        sehingga animasi di halaman modul persis seperti di Super App. */
+    private fun forEachFace(action: (VoiceFaceView) -> Unit) {
+        action(findViewById(R.id.voiceFace))
+        action(findViewById(R.id.moduleVoiceFace))
+    }
+
     /** Render berputar: ucapkan viseme satu per satu bila engine tidak mengirim onRangeStart. */
     private fun startVisemeFallback(text: String) {
         stopVisemeFallback()
         val seq = text.map { visemeForChar(it) }.filter { it != VoiceFaceView.VISEME_SILENT }
         if (seq.isEmpty()) return
-        val face = findViewById<VoiceFaceView>(R.id.voiceFace)
         var i = 0
         val tick = object : Runnable {
             override fun run() {
                 if (i >= seq.size) {
-                    face.setViseme(VoiceFaceView.VISEME_SILENT)
+                    forEachFace { it.setViseme(VoiceFaceView.VISEME_SILENT) }
                     return
                 }
-                face.setViseme(seq[i])
+                val vis = seq[i]
+                forEachFace { it.setViseme(vis) }
                 i++
                 uiHandler.postDelayed(this, 118L)
             }
@@ -278,7 +283,6 @@ class MainActivity : Activity() {
         applyRaisedButtonStyle()
         superAppScreen = findViewById(R.id.superAppScreen)
         jamScreen = findViewById(R.id.jamScreen)
-        digitalTime = findViewById(R.id.digitalTime)
         dateText = findViewById(R.id.dateText)
 
         if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
@@ -527,9 +531,8 @@ class MainActivity : Activity() {
 
     /** Suara tidak cocok → tolak sunyi, tampilkan ekspresi marah sejenak, lalu dengar lagi. */
     private fun rejectByVoiceMatch() {
-        val face = findViewById<VoiceFaceView>(R.id.voiceFace)
-        face.setExpression(VoiceFaceView.EXPR_ANGRY)
-        uiHandler.postDelayed({ if (voiceActive) face.setExpression(VoiceFaceView.EXPR_LISTENING) }, 1400L)
+        forEachFace { it.setExpression(VoiceFaceView.EXPR_ANGRY) }
+        uiHandler.postDelayed({ if (voiceActive) forEachFace { it.setExpression(VoiceFaceView.EXPR_LISTENING) } }, 1400L)
         rearmSoon(1500L)
     }
 
@@ -1772,8 +1775,7 @@ class MainActivity : Activity() {
 
     /** Ucapkan teks lewat TTS (bila Keluaran suara nonaktif/gagal: tampilkan kartu teks). */
     private fun say(text: String) {
-        val face = findViewById<VoiceFaceView>(R.id.voiceFace)
-        face.setExpression(faceExpressionFor(text))
+        forEachFace { it.setExpression(faceExpressionFor(text)) }
         currentUtterance = text
         rangeStartSeen = false
         islandController?.setVoiceSpeaking(true)
@@ -1787,7 +1789,7 @@ class MainActivity : Activity() {
             }
         }
         // Mode teks: wajah tetap tampil dengan ekspresi konteks; jawaban tampil sebagai kartu/toast.
-        face.setViseme(VoiceFaceView.VISEME_SILENT)
+        forEachFace { it.setViseme(VoiceFaceView.VISEME_SILENT) }
         islandController?.setVoiceSpeaking(false)
         if (launcherVisible && !jamOpen && !settingsOpen) {
             showAnswerCard(text)
@@ -1897,13 +1899,13 @@ class MainActivity : Activity() {
                         stopVisemeFallback()
                         val text = currentUtterance ?: return
                         val vis = visemeForRange(text, start, end)
-                        uiHandler.post { findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(vis) }
+                        uiHandler.post { forEachFace { f -> f.setViseme(vis) } }
                     }
                     override fun onDone(utteranceId: String?) {
                         stopVisemeFallback()
                         uiHandler.post {
                             islandController?.setVoiceSpeaking(false)
-                            findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
+                            forEachFace { f -> f.setViseme(VoiceFaceView.VISEME_SILENT) }
                             if (pendingStopAfterAnswer) {
                                 pendingStopAfterAnswer = false
                                 stopVoiceSession()
@@ -1917,7 +1919,7 @@ class MainActivity : Activity() {
                         stopVisemeFallback()
                         uiHandler.post {
                             islandController?.setVoiceSpeaking(false)
-                            findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
+                            forEachFace { f -> f.setViseme(VoiceFaceView.VISEME_SILENT) }
                             if (pendingStopAfterAnswer) {
                                 pendingStopAfterAnswer = false
                                 stopVoiceSession()
@@ -3389,8 +3391,7 @@ class MainActivity : Activity() {
                 val h = (jamScreen.parent as? View)?.height ?: jamScreen.height
                 if (h <= 0) return@post
                 val pxPerMm = resources.displayMetrics.density * (160f / 25.4f)
-                val back = findViewById<View>(R.id.jamBackButton)
-                val above = back?.bottom ?: 0
+                val above = dateText.bottom
                 val targetTop = (h - 140f * pxPerMm).toInt()
                 val lp = spacer.layoutParams
                 lp.height = (targetTop - above).coerceAtLeast(0)
@@ -3402,7 +3403,6 @@ class MainActivity : Activity() {
 
     private fun updateDigitalTime() {
         val now = Calendar.getInstance().time
-        digitalTime.text = timeFormat.format(now)
         dateText.text = dateFormat.format(now).replaceFirstChar { it.uppercase(Locale("id", "ID")) }
     }
 

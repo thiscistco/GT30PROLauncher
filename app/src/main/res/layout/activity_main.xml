@@ -246,6 +246,17 @@
                 android:clickable="true"
                 android:focusable="true" />
 
+            <!-- Hari & tanggal di ATAS wajah jam (permintaan pengguna) -->
+            <TextView
+                android:id="@+id/dateText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:text="—"
+                android:textColor="@color/sa_muted"
+                android:textSize="13sp" />
+
             <View
                 android:id="@+id/jamTopSpacer"
                 android:layout_width="match_parent"
@@ -256,28 +267,6 @@
                 android:layout_width="300dp"
                 android:layout_height="300dp"
                 android:layout_gravity="center_horizontal" />
-
-            <TextView
-                android:id="@+id/digitalTime"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="26dp"
-                android:gravity="center"
-                android:text="00:00"
-                android:textColor="@color/sa_text"
-                android:textSize="46sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.02" />
-
-            <TextView
-                android:id="@+id/dateText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center"
-                android:text="—"
-                android:textColor="@color/sa_muted"
-                android:textSize="13sp" />
 
             <View
                 android:layout_width="match_parent"
@@ -2104,12 +2093,18 @@
 
     <!-- Wajah suara overlay untuk halaman modul (JamGT/Pengaturan) —
          identik VoiceFaceView di bar Super App, tampil di atas modul saat sesi suara. -->
+        <!-- Geometri persis voiceFace Super App (terhadap tepi layar): view membentang
+             17,5dp..screen-21,7dp; bingkai 31,5dp..screen-35,7dp; mulut melayang di bawah. -->
     <com.gt30pro.launcher.VoiceFaceView
         android:id="@+id/moduleVoiceFace"
         android:layout_width="match_parent"
         android:layout_height="124dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="14dp"
-        android:visibility="gone" />
+        android:layout_gravity="bottom"
+        android:layout_marginStart="17.5dp"
+        android:layout_marginEnd="21.7dp"
+        android:layout_marginBottom="-14.35dp"
+        android:visibility="gone"
+        android:clipChildren="false"
+        android:clipToPadding="false" />
 
 </FrameLayout>

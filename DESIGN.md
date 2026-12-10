@@ -1555,3 +1555,49 @@ Diterapkan:
   konteks: padding-top 4,7625 + back 7,3 = 12,06). Digital time & tanggal
   ikut naik mengikuti wajah.
 Bump VC170 / "1.168".
+## Launcher v1.169 (VC171) — JamGT: jam digital di dalam dial, detik step, voice modul identik Super App (APK + pratinjau)
+
+Permintaan (3 item):
+
+1. Jam digital di dalam jam analog, di bawah titik tengah.
+2. Jarum detik step-by-step (bukan sweep halus).
+3. Animasi voice command di halaman JamGT persis seperti di Super App,
+   termasuk lebar wajah (frame) dan posisi mata.
+
+Diterapkan (preview index.html + Android, sesuai aturan pratinjau & APK
+harus selalu selaras):
+
+- Android (AnalogClockView): `HH:mm` (Nunito Bold, 0,15R, ink #3B4048
+  @90%) digambar di dalam dial di bawah titik tengah (pusat jendela
+  0,48R). Jendela digital dibingkai seperti BINGKAI TOGGLE Super App:
+  ring stadium RAISED (#F7F8FC + dual shadow gelap/glow putih) + channel
+  CEKUNG (#DBDEE8 + shadow dalam tepi atas/bawah). Seluruh jendela
+  digambar SEBELUM jarum (berada di belakang garis detik/menit/jam).
+  Jarum detik kini step: `second = Calendar.SECOND` (tanpa MILLISECOND);
+  menit/jam ikut terkuantisasi ke detik bulat.
+- Android (MainActivity + activity_main.xml): `moduleVoiceFace` kini
+  geometri persis `voiceFace` Super App relatif terhadap tepi layar
+  (match_parent, gravity bottom, marginStart 17,5dp / marginEnd 21,7dp,
+  marginBottom −14,35dp, tinggi 124dp) → bingkai 31,5dp..layar−35,7dp,
+  lebar bingkai & lintasan mata identik Super App. Semua event wajah
+  (setExpression/viseme onRangeStart/fallback/mode teks) dialirkan ke
+  KEDUA wajah via `forEachFace {}` (sebelumnya viseme/ekspresi hanya ke
+  voiceFace Super App). Mulut (mouthY) dibetulkan melayang ~0,24 cm di
+  atas tepi bawah layar (sebelumnya 4,17 mm; sesuai spek & pratinjau).
+- Pratinjau (index.html): `.module-face` dibuat identik `.sa-face`
+  (right 5,6739mm, bottom 5,15mm, tinggi 9,7mm, lebar listening
+  calc(100% − 10,6739mm), mata & mulut sharing class); `.module-voice`
+  digeser ke posisi tombol voice Super App (right 5,674mm, bottom 6,25mm).
+  Jam analog SVG: detik step (tanpa milidetik) + `#jamFaceTime` di dalam
+  dial dengan jendela toggle-frame yang sama (ring + channel + teks).
+  Hari & tanggal dipindah ke ATAS wajah jam (absolute top 14,29mm);
+  `.jam-time` (jam digital besar di bawah wajah) DIHAPUS — kini hanya
+  ada satu pembacaan digital (di dalam dial). Jarum menggambar jendela
+  lebih dulu (jendela di belakang jarum), urut dengan APK.
+- Android: `dateText` dipindah ke atas `jamTopSpacer`; `positionJamClock()`
+  menghitung `above = dateText.bottom` — sisi atas wajah tetap tepat
+  140 mm dari tepi bawah layar. `digitalTime` (46sp, besar, di bawah
+  wajah) DIHAPUS dari layout & kode (`updateDigitalTime()` kini hanya
+  mengisi tanggal).
+
+Bump VC171 / "1.169". Pratinjau: label versi Pengaturan → "1.169 (171)".

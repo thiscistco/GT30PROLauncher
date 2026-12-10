@@ -747,11 +747,8 @@
   }
   .jam-back:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
   .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-bottom: calc(4.6 * var(--mm)); } /* posisi jam dihitung: sisi atas 14 cm dari tepi bawah layar */
-  .jam-time { margin-top: calc(4.1275 * var(--mm)); } /* 26dp, sama dengan APK */
-  .jam-date { margin-top: calc(0.3175 * var(--mm)); } /* 2dp */
+  .jam-date-top { position: absolute; top: calc(14.29 * var(--mm)); left: 0; right: 0; text-align: center; font-size: calc(2.06 * var(--mm)); color: #7b7f88; white-space: nowrap; }
   .jam-face { width: calc(47.625 * var(--mm)); height: calc(47.625 * var(--mm)); overflow: visible; margin-top: calc(4.975 * var(--mm)); } /* view 300dp; sisi atas tepat 140 mm dari tepi bawah layar (157.04 - 140 = 17.04 dari atas; konteks: padding-top 4.7625 + tombol back 7.3 = 12.06) */
-  .jam-time { font-size: calc(7.3 * var(--mm)); font-weight: 700; color: #2b2f36; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-  .jam-date { font-size: calc(2.06 * var(--mm)); color: #7b7f88; white-space: nowrap; }
   .nav-line {
     position: absolute;
     left: 50%;
@@ -782,7 +779,7 @@
 
   /* Tombol voice modul (JamGT/Pengaturan) — kanan-bawah, identik APK v1.161+ */
   .module-voice {
-    position: absolute; right: calc(6 * var(--mm)); bottom: calc(6 * var(--mm));
+    position: absolute; right: calc(5.674 * var(--mm)); bottom: calc(6.25 * var(--mm));
     width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm)); z-index: 8;
     border: 0; border-radius: 50%; background: #f2f3f7; cursor: pointer; padding: 0;
     display: grid; place-items: center;
@@ -793,32 +790,29 @@
   .module-voice svg { width: 55%; height: 55%; }
   .module-voice[hidden] { display: none; }
 
-  /* Wajah suara modul — tengah-bawah, muncul saat sesi suara (APK v1.165) */
+  /* Wajah suara modul (JamGT/Pengaturan) — IDENTIK .sa-face: pill menyempit di tombol voice,
+     melebar penuh (lebar area bar) saat mendengar; mata & mulut identik super app. */
   .module-face {
-    position: absolute; bottom: calc(2.3 * var(--mm)); left: 50%; transform: translateX(-50%);
-    height: calc(11.5 * var(--mm)); width: calc(9.7 * var(--mm)); z-index: 9;
+    position: absolute; right: calc(5.6739 * var(--mm)); bottom: calc(5.15 * var(--mm));
+    height: calc(9.7 * var(--mm)); width: calc(9.7 * var(--mm)); z-index: 6;
     border: 0; border-radius: 999px; padding: 0; cursor: pointer; background: #f7f8fc;
     opacity: 0; visibility: hidden;
-    box-shadow: calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.6),
+    box-shadow:
+      calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.6),
       calc(-.6 * var(--mm)) calc(-.6 * var(--mm)) calc(1.1 * var(--mm)) rgba(255,255,255,.8);
     transition: width .43s cubic-bezier(.2,.9,.25,1), opacity .12s ease, visibility .12s;
   }
   .module-face::before {
     content: ""; position: absolute; inset: calc(.55 * var(--mm)); border-radius: 999px; background: #dbdee8;
     box-shadow: inset calc(.7 * var(--mm)) calc(.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.45),
-      inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.8 * var(--mm)) rgba(255,255,255,.6);
+      inset calc(-.7 * var(--mm)) calc(-.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(255,255,255,.95);
   }
-  .module-face.listening { width: calc(34 * var(--mm)); opacity: 1; visibility: visible; }
-  .module-face .face-eye { width: calc(6.8 * var(--mm)); height: calc(6.8 * var(--mm)); }
-  .module-face .face-eye-l { left: calc(100% - calc(8 * var(--mm))); }
-  .module-face.listening .face-eye-l { left: calc(1.15 * var(--mm)); }
-  .module-face .face-eye-r { right: calc(1.15 * var(--mm)); left: auto; }
+  .module-face.listening { width: calc(100% - calc(10.6739 * var(--mm))); opacity: 1; visibility: visible; }
+  .module-face .face-eye-l { left: calc(100% - calc(8.6 * var(--mm))); }
+  .module-face.listening .face-eye-l { left: calc(1.1 * var(--mm)); }
+  .module-face .face-eye-r { right: calc(1.1 * var(--mm)); left: auto; }
   .module-face.listening .face-eye { transform: translateY(-50%) scale(1); opacity: 1; }
-  .module-face .face-mouth {
-    top: 50%; transform: translate(-50%, -50%) scaleX(.15);
-    transition: transform .34s cubic-bezier(.2,1.6,.4,1) .46s, opacity .3s ease .46s;
-  }
-  .module-face.listening .face-mouth { transform: translate(-50%, -50%) scaleX(1); opacity: 1; }
+  .module-face.listening .face-mouth { transform: translate(-50%, 0) scaleX(1); opacity: 1; }
 
   /* EdgeGT: garis tipis tepi kanan layar (APK: selalu di atas aplikasi; #8B94B4 alfa) */
   .edge-handle {
@@ -924,7 +918,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.167 (169)</p>
+          <p class="settings-value" id="settingsVersionText">1.169 (171)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1036,6 +1030,7 @@
           <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
             <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
           </button>
+          <div class="jam-date-top" id="jamDate">—</div>
           <div class="jam-wrap">
             <svg class="jam-face" id="jamClock" viewBox="0 0 300 300" role="img" aria-label="Jam analog">
               <defs>
@@ -1048,6 +1043,13 @@
                 <filter id="shUp" x="-40%" y="-40%" width="180%" height="180%">
                   <feDropShadow dx="0" dy="-7.92" stdDeviation="19.8" flood-color="#FFFFFF" flood-opacity="0.9"/>
                 </filter>
+                <filter id="winBlur" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="6.3"/>
+                </filter>
+                <filter id="winChanBlur" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.7"/>
+                </filter>
+                <clipPath id="winChan"><rect x="115.02" y="199.50" width="69.96" height="27.72" rx="13.86"/></clipPath>
               </defs>
               <path d="M 282.00 150.00 L 281.93 184.57 L 281.72 197.02 L 281.36 206.25 L 280.87 213.84 L 280.23 220.39 L 279.44 226.18 L 278.51 231.39 L 277.44 236.13 L 276.21 240.48 L 274.83 244.50 L 273.30 248.21 L 271.60 251.65 L 269.75 254.85 L 267.73 257.83 L 265.53 260.59 L 263.16 263.16 L 260.59 265.53 L 257.83 267.73 L 254.85 269.75 L 251.65 271.60 L 248.21 273.30 L 244.50 274.83 L 240.48 276.21 L 236.13 277.44 L 231.39 278.51 L 226.18 279.44 L 220.39 280.23 L 213.84 280.87 L 206.25 281.36 L 197.02 281.72 L 184.57 281.93 L 150.00 282.00 L 115.43 281.93 L 102.98 281.72 L 93.75 281.36 L 86.16 280.87 L 79.61 280.23 L 73.82 279.44 L 68.61 278.51 L 63.87 277.44 L 59.52 276.21 L 55.50 274.83 L 51.79 273.30 L 48.35 271.60 L 45.15 269.75 L 42.17 267.73 L 39.41 265.53 L 36.84 263.16 L 34.47 260.59 L 32.27 257.83 L 30.25 254.85 L 28.40 251.65 L 26.70 248.21 L 25.17 244.50 L 23.79 240.48 L 22.56 236.13 L 21.49 231.39 L 20.56 226.18 L 19.77 220.39 L 19.13 213.84 L 18.64 206.25 L 18.28 197.02 L 18.07 184.57 L 18.00 150.00 L 18.07 115.43 L 18.28 102.98 L 18.64 93.75 L 19.13 86.16 L 19.77 79.61 L 20.56 73.82 L 21.49 68.61 L 22.56 63.87 L 23.79 59.52 L 25.17 55.50 L 26.70 51.79 L 28.40 48.35 L 30.25 45.15 L 32.27 42.17 L 34.47 39.41 L 36.84 36.84 L 39.41 34.47 L 42.17 32.27 L 45.15 30.25 L 48.35 28.40 L 51.79 26.70 L 55.50 25.17 L 59.52 23.79 L 63.87 22.56 L 68.61 21.49 L 73.82 20.56 L 79.61 19.77 L 86.16 19.13 L 93.75 18.64 L 102.98 18.28 L 115.43 18.07 L 150.00 18.00 L 184.57 18.07 L 197.02 18.28 L 206.25 18.64 L 213.84 19.13 L 220.39 19.77 L 226.18 20.56 L 231.39 21.49 L 236.13 22.56 L 240.48 23.79 L 244.50 25.17 L 248.21 26.70 L 251.65 28.40 L 254.85 30.25 L 257.83 32.27 L 260.59 34.47 L 263.16 36.84 L 265.53 39.41 L 267.73 42.17 L 269.75 45.15 L 271.60 48.35 L 273.30 51.79 L 274.83 55.50 L 276.21 59.52 L 277.44 63.87 L 278.51 68.61 L 279.44 73.82 L 280.23 79.61 L 280.87 86.16 L 281.36 93.75 L 281.72 102.98 L 281.93 115.43 L 282.00 150.00 Z" fill="#f2f3f7" filter="url(#shDown)"/>
               <path d="M 282.00 150.00 L 281.93 184.57 L 281.72 197.02 L 281.36 206.25 L 280.87 213.84 L 280.23 220.39 L 279.44 226.18 L 278.51 231.39 L 277.44 236.13 L 276.21 240.48 L 274.83 244.50 L 273.30 248.21 L 271.60 251.65 L 269.75 254.85 L 267.73 257.83 L 265.53 260.59 L 263.16 263.16 L 260.59 265.53 L 257.83 267.73 L 254.85 269.75 L 251.65 271.60 L 248.21 273.30 L 244.50 274.83 L 240.48 276.21 L 236.13 277.44 L 231.39 278.51 L 226.18 279.44 L 220.39 280.23 L 213.84 280.87 L 206.25 281.36 L 197.02 281.72 L 184.57 281.93 L 150.00 282.00 L 115.43 281.93 L 102.98 281.72 L 93.75 281.36 L 86.16 280.87 L 79.61 280.23 L 73.82 279.44 L 68.61 278.51 L 63.87 277.44 L 59.52 276.21 L 55.50 274.83 L 51.79 273.30 L 48.35 271.60 L 45.15 269.75 L 42.17 267.73 L 39.41 265.53 L 36.84 263.16 L 34.47 260.59 L 32.27 257.83 L 30.25 254.85 L 28.40 251.65 L 26.70 248.21 L 25.17 244.50 L 23.79 240.48 L 22.56 236.13 L 21.49 231.39 L 20.56 226.18 L 19.77 220.39 L 19.13 213.84 L 18.64 206.25 L 18.28 197.02 L 18.07 184.57 L 18.00 150.00 L 18.07 115.43 L 18.28 102.98 L 18.64 93.75 L 19.13 86.16 L 19.77 79.61 L 20.56 73.82 L 21.49 68.61 L 22.56 63.87 L 23.79 59.52 L 25.17 55.50 L 26.70 51.79 L 28.40 48.35 L 30.25 45.15 L 32.27 42.17 L 34.47 39.41 L 36.84 36.84 L 39.41 34.47 L 42.17 32.27 L 45.15 30.25 L 48.35 28.40 L 51.79 26.70 L 55.50 25.17 L 59.52 23.79 L 63.87 22.56 L 68.61 21.49 L 73.82 20.56 L 79.61 19.77 L 86.16 19.13 L 93.75 18.64 L 102.98 18.28 L 115.43 18.07 L 150.00 18.00 L 184.57 18.07 L 197.02 18.28 L 206.25 18.64 L 213.84 19.13 L 220.39 19.77 L 226.18 20.56 L 231.39 21.49 L 236.13 22.56 L 240.48 23.79 L 244.50 25.17 L 248.21 26.70 L 251.65 28.40 L 254.85 30.25 L 257.83 32.27 L 260.59 34.47 L 263.16 36.84 L 265.53 39.41 L 267.73 42.17 L 269.75 45.15 L 271.60 48.35 L 273.30 51.79 L 274.83 55.50 L 276.21 59.52 L 277.44 63.87 L 278.51 68.61 L 279.44 73.82 L 280.23 79.61 L 280.87 86.16 L 281.36 93.75 L 281.72 102.98 L 281.93 115.43 L 282.00 150.00 Z" fill="#f2f3f7" filter="url(#shUp)"/>
@@ -1056,6 +1058,17 @@
               <path d="M 43.43 81.99 L 43.77 80.43 L 44.12 78.93 L 44.50 77.48 L 44.89 76.07 L 45.31 74.71 L 45.74 73.39 L 46.19 72.11 L 46.66 70.86 L 47.15 69.66 L 47.66 68.49 L 48.19 67.35 L 48.74 66.24 L 49.32 65.17 L 49.91 64.13 L 50.52 63.11 L 51.15 62.13 L 51.81 61.17 L 52.48 60.24 L 53.18 59.33 L 53.90 58.46 L 54.64 57.60 L 55.41 56.77 L 56.19 55.97 L 57.01 55.19 L 57.84 54.43 L 58.70 53.69 L 59.59 52.98 L 60.50 52.29 L 61.44 51.62 L 62.41 50.97 L 63.40 50.34 L 64.42 49.74 L 65.47 49.15 L 66.56 48.59 L 67.67 48.04 L 68.82 47.52 L 70.00 47.01 L 71.21 46.53 L 72.47 46.06 L 73.76 45.61 L 75.09 45.19 L 76.47 44.78 L 77.89 44.39 L 79.35 44.02 L 80.87 43.67 L 82.45 43.33 L 84.08 43.02 L 85.77 42.72 L 87.54 42.45 L 89.38 42.19 L 91.30 41.94 L 93.31 41.72 L 95.43 41.52 L 97.66 41.33 L 100.03 41.16 L 102.56 41.01 L 105.27 40.88 L 108.22 40.76 L 111.46 40.66 L 115.09 40.58 L 119.27 40.52 L 124.34 40.48 L 131.14 40.45 L 150.00 40.44 L 168.86 40.45 L 175.66 40.48 L 180.73 40.52 L 184.91 40.58 L 188.54 40.66 L 191.78 40.76 L 194.73 40.88 L 197.44 41.01 L 199.97 41.16 L 202.34 41.33 L 204.57 41.52 L 206.69 41.72 L 208.70 41.94 L 210.62 42.19 L 212.46 42.45 L 214.23 42.72 L 215.92 43.02 L 217.55 43.33 L 219.13 43.67 L 220.65 44.02 L 222.11 44.39 L 223.53 44.78 L 224.91 45.19 L 226.24 45.61 L 227.53 46.06 L 228.79 46.53 L 230.00 47.01 L 231.18 47.52 L 232.33 48.04 L 233.44 48.59 L 234.53 49.15 L 235.58 49.74 L 236.60 50.34 L 237.59 50.97 L 238.56 51.62 L 239.50 52.29 L 240.41 52.98 L 241.30 53.69 L 242.16 54.43 L 242.99 55.19 L 243.81 55.97 L 244.59 56.77 L 245.36 57.60 L 246.10 58.46 L 246.82 59.33 L 247.52 60.24 L 248.19 61.17 L 248.85 62.13 L 249.48 63.11 L 250.09 64.13 L 250.68 65.17 L 251.26 66.24 L 251.81 67.35 L 252.34 68.49 L 252.85 69.66 L 253.34 70.86 L 253.81 72.11 L 254.26 73.39 L 254.69 74.71 L 255.11 76.07 L 255.50 77.48 L 255.88 78.93 L 256.23 80.43 L 256.57 81.99" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.8" stroke-linecap="round"/>
               <g id="jamTicks"></g>
               <circle cx="150" cy="59.58" r="4.2" fill="#b5765f"/>
+              <rect x="115.02" y="200.10" width="76.56" height="34.32" rx="17.16" fill="#9aa5b1" fill-opacity=".45" filter="url(#winBlur)"/>
+              <rect x="109.32" y="193.50" width="76.56" height="34.32" rx="17.16" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
+              <rect x="111.72" y="196.20" width="76.56" height="34.32" rx="17.16" fill="#f7f8fc"/>
+              <rect x="115.02" y="199.50" width="69.96" height="27.72" rx="13.86" fill="#dbdee8"/>
+              <g clip-path="url(#winChan)" filter="url(#winChanBlur)">
+                <rect x="115.02" y="201.30" width="69.96" height="27.72" rx="13.86" fill="none" stroke="#8b94b4" stroke-opacity=".38" stroke-width="2.7"/>
+              </g>
+              <g clip-path="url(#winChan)" filter="url(#winChanBlur)">
+                <rect x="115.02" y="197.70" width="69.96" height="27.72" rx="13.86" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2.7"/>
+              </g>
+              <text id="jamFaceTime" x="150" y="213.36" dominant-baseline="central" text-anchor="middle" font-family="'Nunito Sans', system-ui, sans-serif" font-weight="700" font-size="19.8" letter-spacing="0.4" fill="#3B4048" fill-opacity="0.9">00:00</text>
               <line id="jamHour" x1="150" y1="158.87" x2="150" y2="94.56" stroke="#2b2f36" stroke-width="11.4" stroke-linecap="round"/>
               <line id="jamMinute" x1="150" y1="163.73" x2="150" y2="64.2" stroke="#2b2f36" stroke-width="7.2" stroke-linecap="round"/>
               <g id="jamSecondG">
@@ -1065,8 +1078,6 @@
               <circle cx="150" cy="150" r="9" fill="#2b2f36"/>
               <circle cx="150" cy="150" r="4.2" fill="#b5765f"/>
             </svg>
-            <div class="jam-time" id="jamTime">00:00</div>
-            <div class="jam-date" id="jamDate">—</div>
           </div>
           <button class="module-voice" id="jamVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
           <button class="module-face" id="jamModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
@@ -2421,19 +2432,19 @@
   var H = document.getElementById('jamHour');
   var M = document.getElementById('jamMinute');
   var S = document.getElementById('jamSecondG');
-  var timeEl = document.getElementById('jamTime');
   var dateEl = document.getElementById('jamDate');
   var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function renderJam(now) {
-    var sec = now.getSeconds() + now.getMilliseconds() / 1000;
+    var sec = now.getSeconds(); /* step-by-step, melompat tiap detik */
     var min = now.getMinutes() + sec / 60;
     var hr = (now.getHours() % 12) + min / 60;
     H.setAttribute('transform', 'rotate(' + (hr * 30).toFixed(2) + ' 150 150)');
     M.setAttribute('transform', 'rotate(' + (min * 6).toFixed(2) + ' 150 150)');
     S.setAttribute('transform', 'rotate(' + (sec * 6).toFixed(2) + ' 150 150)');
-    timeEl.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    var faceTimeEl = document.getElementById('jamFaceTime');
+    if (faceTimeEl) faceTimeEl.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     dateEl.textContent = HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear();
   }
   function jamLoop() {

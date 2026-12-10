@@ -319,7 +319,6 @@ class VoiceFaceView @JvmOverloads constructor(
         val marginTop = dp(23f)                  // == -marginTop XML: ruang shadow di atas bingkai besar
         val barRowH = dp(47.25f)
         val barCenter = marginTop + barRowH / 2f          // garis tengah baris bar
-        val containerBottom = marginTop + barRowH         // tepi bawah baris bar
         val ringInset = mm(0.55f) // bingkai disamakan dengan switch/searchbar (v1.105)
         val clearance = mm(0.55f)
         val dOff = mm(0.7f)
@@ -384,9 +383,11 @@ class VoiceFaceView @JvmOverloads constructor(
         drawEye(canvas, rightCx, cy, eyeR)
         canvas.restore()
 
-        // ---- mulut: DI LUAR bingkai — melayang y = 0,25 cm di atas tepi bawah layar ----
+        // ---- mulut: DI LUAR bingkai — melayang ~0,25 cm di atas tepi bawah layar ----
         if (mouthP > 0.01f) {
-            val mouthY = containerBottom + dp(23.65f)                // 0,25 cm di atas tepi bawah layar (melayang di bawah bingkai)
+            // Tepi bawah view terletak 14,35 dp DI BAWAH tepi bawah layar, jadi
+            // y mulut (24 dp di atas tepi bawah view) = ~9 dp = 0,24 cm di atas tepi bawah layar.
+            val mouthY = h - dp(23.4f)
             val mcx = w / 2f
             val appear = mouthP.coerceIn(0f, 1f)
             when (viseme) {

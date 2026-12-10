@@ -1,15 +1,20 @@
 package com.gt30pro.launcher
 
 import android.content.Context
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -32,6 +37,23 @@ class AnalogClockView @JvmOverloads constructor(
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val handPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val digitalPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val winFill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val winShadowDark = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val winGlow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val winTrack = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val winChanDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(96, 139, 148, 180)
+        style = Paint.Style.STROKE
+    }
+    private val winChanLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(180, 255, 255, 255)
+        style = Paint.Style.STROKE
+    }
+    private val winClip = Path()
+    private var winPaintsReady = false
+    private val digitalFormat = SimpleDateFormat("HH:mm", Locale("id", "ID"))
+    private var digitalTypeface: Typeface? = null
 
     private val faceColor = Color.parseColor("#F2F3F7")
     private val dialInner = Color.parseColor("#F5F6F9")
@@ -42,7 +64,40 @@ class AnalogClockView @JvmOverloads constructor(
     init {
         // Blurred neumorphic shadows require a software layer.
         setLayerType(LAYER_TYPE_SOFTWARE, null)
-        contentDescription = "Jam analog"
+        contentDescription = "Jam analog dengan jam digital di dalamnya"
+    }
+
+    private fun ensureWindowPaints(size: Float) {
+        if (winPaintsReady) return
+        winPaintsReady = true
+        // raised ring identik bingkai switch Super App: isian #F7F8FC,
+        // bayangan gelap di bawah-kanan + glow putih di atas-kiri (dual shadow kit).
+        winFill.style = Paint.Style.FILL
+        winFill.color = Color.parseColor("#F7F8FC")
+        winShadowDark.style = Paint.Style.FILL
+        winShadowDark.color = 0x739AA5B1.toInt()
+        winShadowDark.maskFilter = BlurMaskFilter(size * 0.022f, BlurMaskFilter.Blur.NORMAL)
+        winGlow.style = Paint.Style.FILL
+        winGlow.color = 0xE6FFFFFF.toInt()
+        winGlow.maskFilter = BlurMaskFilter(size * 0.021f, BlurMaskFilter.Blur.NORMAL)
+        // channel cekung di dalam bingkai (identik track switch OFF)
+        winTrack.style = Paint.Style.FILL
+        winTrack.color = Color.parseColor("#DBDEE8")
+        winChanDark.strokeWidth = size * 0.009f
+        winChanDark.maskFilter = BlurMaskFilter(size * 0.009f, BlurMaskFilter.Blur.NORMAL)
+        winChanLight.strokeWidth = size * 0.009f
+        winChanLight.maskFilter = BlurMaskFilter(size * 0.009f, BlurMaskFilter.Blur.NORMAL)
+    }
+
+    private fun applyDigitalTypeface() {
+        if (digitalTypeface == null) {
+            digitalTypeface = try {
+                resources.getFont(R.font.nunito_bold)
+            } catch (_: Exception) {
+                null
+            }
+        }
+        digitalTypeface?.let { digitalPaint.setTypeface(it) }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -104,10 +159,56 @@ class AnalogClockView @JvmOverloads constructor(
         dotPaint.color = accent
         canvas.drawCircle(cx, cy - radius * 0.685f, size * 0.014f, dotPaint)
 
-        // 4) Hands with a smooth sweeping second hand.
+        // 3b) Jendela jam digital di dalam dial — di bawah titik tengah.
+        // DIBINGKAI seperti bingkai toggle Super App: ring RAISED (stadium #F7F8FC + dual
+        // shadow) + channel CEKUNG (#DBDEE8 + shadow dalam). Digambar SEBELUM jarum —
+        // berada di belakang garis detik/menit/jam.
+        ensureWindowPaints(size)
+        applyDigitalTypeface()
+        digitalPaint.style = Paint.Style.FILL
+        digitalPaint.textAlign = Paint.Align.CENTER
+        digitalPaint.textSize = radius * 0.15f
+        digitalPaint.letterSpacing = 0.02f
+        digitalPaint.color = 0xE63B4048.toInt()
+
+        val wCy = cy + radius * 0.48f
+        val wh = radius * 0.26f
+        val ww = radius * 0.58f
+        val wr = wh / 2f
+        val win = RectF(cx - ww / 2f, wCy - wh / 2f, cx + ww / 2f, wCy + wh / 2f)
+        val sDx = size * 0.011f
+        val sDy = size * 0.013f
+        val gDx = size * 0.008f
+        val gDy = size * 0.009f
+        // ring raised (bingkai toggle)
+        canvas.drawRoundRect(RectF(win.left + sDx, win.top + sDy, win.right + sDx, win.bottom + sDy), wr, wr, winShadowDark)
+        canvas.drawRoundRect(RectF(win.left - gDx, win.top - gDy, win.right - gDx, win.bottom - gDy), wr, wr, winGlow)
+        canvas.drawRoundRect(win, wr, wr, winFill)
+        // channel cekung di dalam ring (track toggle OFF)
+        val ri = size * 0.011f
+        val chan = RectF(win.left + ri, win.top + ri, win.right - ri, win.bottom - ri)
+        val chr = chan.height() / 2f
+        canvas.drawRoundRect(chan, chr, chr, winTrack)
+        val dOff = size * 0.006f
+        winClip.reset()
+        winClip.addRoundRect(chan, chr, chr, Path.Direction.CW)
+        canvas.save()
+        canvas.clipPath(winClip)
+        canvas.drawRoundRect(RectF(chan.left, chan.top + dOff, chan.right, chan.bottom + dOff), chr, chr, winChanDark)
+        canvas.drawRoundRect(RectF(chan.left, chan.top - dOff, chan.right, chan.bottom - dOff), chr, chr, winChanLight)
+        canvas.restore()
+        // teks di tengah channel
+        val fm = digitalPaint.fontMetrics
+        canvas.drawText(
+            digitalFormat.format(Calendar.getInstance().time),
+            cx,
+            wCy - (fm.ascent + fm.descent) / 2f,
+            digitalPaint,
+        )
+
+        // 4) Jarum dengan gerakan STEP-BY-STEP (detik melompat tiap detik).
         val now = Calendar.getInstance()
-        val millis = now.get(Calendar.MILLISECOND)
-        val second = now.get(Calendar.SECOND) + millis / 1000f
+        val second = now.get(Calendar.SECOND).toFloat()
         val minute = now.get(Calendar.MINUTE) + second / 60f
         val hour = (now.get(Calendar.HOUR) % 12) + minute / 60f
 
