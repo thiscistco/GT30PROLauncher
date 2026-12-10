@@ -130,10 +130,7 @@ class MainActivity : Activity() {
     private val uiHandler = Handler(Looper.getMainLooper())
     private val clockTicker = object : Runnable {
         override fun run() {
-            if (jamOpen) {
-                updateDigitalTime()
-                refreshJamToolRows()
-            }
+            if (jamOpen) updateDigitalTime()
             uiHandler.postDelayed(this, 500)
         }
     }
@@ -289,7 +286,6 @@ class MainActivity : Activity() {
             uiHandler.post { uiHandler.postDelayed({ if (!voiceActive) onVoiceButtonTapped() }, 350) }
         }
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
-        wireJamTools()
         findViewById<View>(R.id.settingsBackButton).setOnClickListener { closeSettings() }
         // Tab setelan: Launcher / KeyboardGT / EdgeGT
         findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { selectSettingsTab("launcher") }
@@ -3354,7 +3350,6 @@ class MainActivity : Activity() {
         recordAppOpen("jam")
         jamOpen = true
         updateDigitalTime()
-        refreshJamToolRows()
         jamScreen.visibility = View.VISIBLE
         jamScreen.post {
             jamScreen.translationY = jamScreen.height.toFloat()
@@ -3378,144 +3373,6 @@ class MainActivity : Activity() {
             .setInterpolator(AccelerateInterpolator(1.3f))
             .withEndAction { jamScreen.visibility = View.GONE }
             .start()
-    }
-
-    // ---- alat JamGT (alarm / timer / stopwatch) ----
-
-    private fun wireJamTools() {
-        val alarmSwitch = findViewById<ToggleView>(R.id.jamAlarmSwitch) ?: return
-        alarmSwitch.compact = true
-        alarmSwitch.setSwitchState(JamScheduler.alarmEnabled(this), animate = false)
-        alarmSwitch.setOnSwitchListener { on ->
-            if (on) {
-                requestNotificationPermissionIfNeeded()
-                showAlarmTimeDialog(alarmSwitch)
-            } else {
-                JamScheduler.disableAlarm(this)
-                refreshJamToolRows()
-                Toast.makeText(this, "Alarm dimatikan", Toast.LENGTH_SHORT).show()
-            }
-        }
-        findViewById<View>(R.id.jamAlarmRow)?.setOnClickListener {
-            if (JamScheduler.alarmEnabled(this)) {
-                showAlarmTimeDialog(alarmSwitch)
-            } else {
-                Toast.makeText(this, "Aktifkan switch untuk mengatur jam alarm", Toast.LENGTH_SHORT).show()
-            }
-        }
-        val timerSwitch = findViewById<ToggleView>(R.id.jamTimerSwitch) ?: return
-        timerSwitch.compact = true
-        timerSwitch.setSwitchState(JamScheduler.timerEnabled(this), animate = false)
-        timerSwitch.setOnSwitchListener { on ->
-            if (on) {
-                requestNotificationPermissionIfNeeded()
-                showTimerDurationDialog(timerSwitch)
-            } else {
-                JamScheduler.cancelTimer(this)
-                refreshJamToolRows()
-                Toast.makeText(this, "Timer dibatalkan", Toast.LENGTH_SHORT).show()
-            }
-        }
-        val stopwatchSwitch = findViewById<ToggleView>(R.id.jamStopwatchSwitch) ?: return
-        stopwatchSwitch.compact = true
-        stopwatchSwitch.setSwitchState(JamScheduler.stopwatchRunning(this), animate = false)
-        stopwatchSwitch.setOnSwitchListener { on ->
-            if (on) JamScheduler.startStopwatch(this) else JamScheduler.stopStopwatch(this)
-            refreshJamToolRows()
-        }
-        refreshJamToolRows()
-    }
-
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            try {
-                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_JAM_NOTIF)
-            } catch (_: Exception) {
-            }
-        }
-    }
-
-    private fun showAlarmTimeDialog(switch: ToggleView) {
-        val currentHour = JamScheduler.alarmHour(this)
-        val currentMinute = JamScheduler.alarmMinute(this)
-        android.app.TimePickerDialog(
-            this,
-            { _, hour, minute ->
-                JamScheduler.setAlarm(this, hour, minute)
-                switch.setSwitchState(true, animate = false)
-                refreshJamToolRows()
-                Toast.makeText(this, String.format(Locale.getDefault(), "Alarm %02d:%02d aktif setiap hari", hour, minute), Toast.LENGTH_SHORT).show()
-            },
-            currentHour,
-            currentMinute,
-            true,
-        ).apply {
-            setOnCancelListener {
-                switch.setSwitchState(JamScheduler.alarmEnabled(this@MainActivity), animate = true)
-            }
-        }.show()
-    }
-
-    private fun showTimerDurationDialog(switch: ToggleView) {
-        val durations = intArrayOf(1, 5, 10, 15, 30, 60)
-        val items = durations.map { "$it menit" }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("Durasi timer")
-            .setItems(items) { _, which ->
-                JamScheduler.startTimer(this, durations[which])
-                switch.setSwitchState(true, animate = false)
-                refreshJamToolRows()
-            }
-            .setNegativeButton("Batal", null)
-            .setOnCancelListener {
-                switch.setSwitchState(JamScheduler.timerEnabled(this), animate = true)
-            }
-            .show()
-    }
-
-    private fun refreshJamToolRows() {
-        val alarmOn = JamScheduler.alarmEnabled(this)
-        findViewById<ToggleView>(R.id.jamAlarmSwitch)?.setSwitchState(alarmOn, animate = false)
-        findViewById<android.widget.TextView>(R.id.jamAlarmStatus)?.text =
-            if (alarmOn) {
-                String.format(Locale.getDefault(), "%02d:%02d · setiap hari — ketuk baris untuk ubah", JamScheduler.alarmHour(this), JamScheduler.alarmMinute(this))
-            } else {
-                "Mati — aktifkan untuk mengatur"
-            }
-        tintJamToolIcon(R.id.jamAlarmIcon, alarmOn)
-
-        var timerOn = JamScheduler.timerEnabled(this)
-        val endAt = JamScheduler.timerEndAt(this)
-        if (timerOn && endAt <= System.currentTimeMillis()) {
-            JamScheduler.markTimerDone(this)
-            timerOn = false
-        }
-        findViewById<ToggleView>(R.id.jamTimerSwitch)?.setSwitchState(timerOn, animate = false)
-        findViewById<android.widget.TextView>(R.id.jamTimerStatus)?.text =
-            if (timerOn) {
-                val remainMs = (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
-                val remainMin = remainMs / 60_000
-                val remainSec = (remainMs / 1000) % 60
-                val endCal = java.util.Calendar.getInstance().apply { timeInMillis = endAt }
-                String.format(Locale.getDefault(), "Berbunyi %02d:%02d · tersisa %02d:%02d", endCal.get(java.util.Calendar.HOUR_OF_DAY), endCal.get(java.util.Calendar.MINUTE), remainMin, remainSec)
-            } else {
-                "Mati — aktifkan untuk memilih durasi"
-            }
-        tintJamToolIcon(R.id.jamTimerIcon, timerOn)
-
-        val swOn = JamScheduler.stopwatchRunning(this)
-        findViewById<ToggleView>(R.id.jamStopwatchSwitch)?.setSwitchState(swOn, animate = false)
-        val elapsed = JamScheduler.stopwatchElapsedMs(this)
-        val totalSec = elapsed / 1000
-        findViewById<android.widget.TextView>(R.id.jamStopwatchStatus)?.text =
-            String.format(Locale.getDefault(), "%02d:%02d%s", totalSec / 60, totalSec % 60, if (swOn) " · berjalan" else "")
-        tintJamToolIcon(R.id.jamStopwatchIcon, swOn)
-    }
-
-    private fun tintJamToolIcon(id: Int, active: Boolean) {
-        findViewById<android.widget.ImageView>(id)?.setColorFilter(if (active) 0xFFF97316.toInt() else 0xFF8B94B4.toInt())
     }
 
     private fun updateDigitalTime() {
@@ -3577,7 +3434,6 @@ class MainActivity : Activity() {
         const val REQ_PICK_ICON = 7701
         const val REQ_DEFAULT_HOME = 7702
         const val REQ_RECORD_AUDIO = 7703
-        const val REQ_JAM_NOTIF = 7705
         const val EXTRA_START_VOICE = "extra_start_voice"
         const val EXTRA_OPEN_SETTINGS_TAB = "extra_open_settings_tab"
         const val REQ_T9_MIC = 7704

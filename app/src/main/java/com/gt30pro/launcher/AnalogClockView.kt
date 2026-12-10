@@ -4,18 +4,22 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import java.util.Calendar
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sign
+import kotlin.math.pow
 
 /**
- * Neumorphic analog clock: raised dual-shadow dial, inset face,
- * dotted minute ring and a copper sweep second hand.
+ * Neumorphic analog clock: raised dual-shadow SQUIRCLE dial (super-ellipse),
+ * inset face, dotted minute ring and a copper sweep second hand.
  */
 class AnalogClockView @JvmOverloads constructor(
     context: Context,
@@ -48,33 +52,33 @@ class AnalogClockView @JvmOverloads constructor(
         val cy = height / 2f
         val radius = size * 0.44f
 
-        // 1) Raised face: dark shadow low, light highlight high (classic soft UI).
+        // 1) Raised squircle face: dark shadow low, light highlight high (soft UI).
         facePaint.style = Paint.Style.FILL
         facePaint.color = faceColor
         facePaint.setShadowLayer(radius * 0.15f, 0f, radius * 0.075f, 0x739AA5B1.toInt())
-        canvas.drawCircle(cx, cy, radius, facePaint)
+        canvas.drawPath(superellipsePath(cx, cy, radius, radius), facePaint)
         facePaint.setShadowLayer(radius * 0.15f, 0f, -radius * 0.060f, 0xE6FFFFFF.toInt())
-        canvas.drawCircle(cx, cy, radius, facePaint)
+        canvas.drawPath(superellipsePath(cx, cy, radius, radius), facePaint)
         facePaint.clearShadowLayer()
 
-        // 2) Inset inner dial (slightly concave).
+        // 2) Inset inner dial (slightly concave) — squircle too.
         facePaint.shader = RadialGradient(
             cx, cy, radius,
             intArrayOf(dialInner, dialEdge),
             floatArrayOf(0.55f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(cx, cy, radius * 0.88f, facePaint)
+        canvas.drawPath(superellipsePath(cx, cy, radius * 0.88f, radius * 0.88f), facePaint)
         facePaint.shader = null
 
-        // Subtle inset rim light at the top edge of the well.
+        // Subtle inset rim light along the top edge of the well.
         ringPaint.style = Paint.Style.STROKE
         ringPaint.strokeWidth = size * 0.006f
+        ringPaint.strokeCap = Paint.Cap.ROUND
         ringPaint.color = 0xB3FFFFFF.toInt()
-        canvas.drawArc(
-            cx - radius * 0.84f, cy - radius * 0.84f,
-            cx + radius * 0.84f, cy + radius * 0.84f,
-            200f, 140f, false, ringPaint,
+        canvas.drawPath(
+            superellipsePath(cx, cy, radius * 0.83f, radius * 0.83f, tStart = rad(200.0), tEnd = rad(340.0)),
+            ringPaint,
         )
 
         // 3) Dotted minute ring + bolder hour ticks.
@@ -133,6 +137,35 @@ class AnalogClockView @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, size * 0.014f, dotPaint)
 
         if (!isInEditMode) postOnAnimation { invalidate() }
+    }
+
+    private fun rad(deg: Double): Float = (deg * PI / 180.0).toFloat()
+
+    /**
+     * Super-ellipse (squircle) path: |x/a|^n + |y/b|^n = 1. Sudut t diukur
+     * searah jarum jam dari sumbu +X (y ke bawah), kompatibel dengan sudut
+     * Android Canvas. n=4.5 = squircle khas.
+     */
+    private fun superellipsePath(
+        cx: Float, cy: Float, a: Float, b: Float,
+        n: Float = 4.5f,
+        tStart: Float = 0f,
+        tEnd: Float = (2f * PI).toFloat(),
+    ): Path {
+        val path = Path()
+        val exp = 2f / n
+        val fullLoop = tEnd - tStart >= (2f * PI).toFloat() - 1e-4f
+        val steps = 96
+        for (i in 0..steps) {
+            val t = tStart + (tEnd - tStart) * i / steps
+            val c = cos(t)
+            val s = sin(t)
+            val x = cx + a * sign(c) * kotlin.math.abs(c).pow(exp)
+            val y = cy + b * sign(s) * kotlin.math.abs(s).pow(exp)
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        if (fullLoop) path.close()
+        return path
     }
 
     private fun drawHand(

@@ -1464,3 +1464,29 @@ Diterapkan:
   tidak mensyaratkannya); notifikasi dering bisa tak tampil sampai izin di-grant —
   modal permintaan dipicu saat switch dinyalakan.
 Bump VC168 / "1.166".
+## Launcher v1.167 (VC169) — Wajah jam analog jadi squircle; kartu alat JamGT dihapus atas permintaan pengguna
+
+Permintaan: "Kembalikan jam seperti sebelumnya. Ganti dulur desain hud-nya,
+saya ingin berbentuk squircle." — dikonfirmasi lewat tanya-jawab: kartu
+Alarm/Timer/Stopwatch dihapus (layar JamGT kembali seperti v1.165) dan
+wajah jam analog ("hud") diubah menjadi squircle.
+
+Diterapkan:
+
+- Kartu `jamToolsCard` (3 baris Alarm/Timer/Stopwatch) DIHAPUS dari
+  activity_main.xml; spacer bawah (weight 1.15) dikembalikan sehingga susunan
+  JamGT persis v1.165. Wiring UI-nya (wireJamTools/refreshJamToolRows/
+  showAlarmTimeDialog/showTimerDurationDialog/requestNotificationPermissionIfNeeded)
+  dihapus dari MainActivity — TIDAK ADA referensi R.id tersisa.
+  Mesin v1.166 (JamScheduler / JamAlarmReceiver / JamAlarmService + manifest +
+  prefs jam_prefs) TETAP di kode untuk penggunaan mendatang (tidak ada UI).
+  Drawable ic_timer.xml / ic_stopwatch.xml (baru di v1.166) belum dipakai.
+- AnalogClockView: dial lingkaran diganti **super-ellipse (squircle, n=4.5)** —
+  wajah luar (radius 0.44·size, superellipsePath, 96 sampel), inner dial
+  (0.88), dan rim light atas (0.83, t=200°→340°, stroke round cap) semuanya
+  squircle; drop-shadow soft-UI tetap (dual shadow via LAYER_TYPE_SOFTWARE).
+  Tick 60 menit & jarum tetap pada geometri radial lingkaran (ring tick 0.80
+  muat di dalam super-ellipse karena extent minimalnya = a·(√2/2)^(2/n) ≈ 0.857·a).
+- Pratinjau web (index.html) ikut disinkronkan: lingkaran SVG dial diganti path
+  squircle literal (outer/inner/rim, n=4.5, 128 sampel, viewBox 300).
+Bump VC169 / "1.167".
