@@ -18,7 +18,7 @@ import android.widget.FrameLayout
 
 /**
  * EdgeGT — panel tepi melayang di atas semua aplikasi (overlay sistem,
- * pola sama dengan tombol mata). Handle pil seukuran tombol volume fisik di tepi
+ * pola sama dengan tombol mata). Handle garis tipis di tepi
  * kanan layar (2 bagian: atas = volume, bawah = kecerahan); gesture di-map ke aksi
  * (lihat GESTURES/ACTION_LABELS); panel berisi
  * slider volume/kecerahan (panel cepat) atau semua stream + DND
@@ -222,7 +222,7 @@ class SmartEdgeController(
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.END or Gravity.TOP
-            // seukuran tombol volume fisik: tampil penuh di tepi kanan layar
+            // garis tipis di tepi kanan layar (jendela 16dp, garis 4dp)
             x = 0
             y = storedHandleY()
         }

@@ -1660,7 +1660,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
-                        android:text="Handle pil seukuran tombol volume fisik di tepi kanan layar: gesek atas/bawah bagian atas = volume, bagian bawah = kecerahan. Ketuk membuka panel volume &amp; kecerahan; tekan lama membuka panel semua volume + Jangan ganggu. Butuh izin &amp;quot;Tampil di atas aplikasi lain&amp;quot;."
+                        android:text="Garis tipis di tepi kanan layar: gesek atas/bawah setengah atas = volume, setengah bawah = kecerahan. Ketuk membuka panel volume &amp; kecerahan; tekan lama membuka panel semua volume + Jangan ganggu. Butuh izin &amp;quot;Tampil di atas aplikasi lain&amp;quot;."
                         android:textColor="@color/sa_muted"
                         android:textSize="12sp" />
                     <TextView

@@ -1344,3 +1344,19 @@ Diterapkan:
   show/hide `updateModuleVoiceFab()` dihapus — tombol kini permanen di baris bar.
 - Ketukan tetap memulai/menghentikan sesi suara (`onVoiceButtonTapped()`).
 Bump VC163 / "1.161".
+
+## Launcher v1.162 (VC164) — Handle EdgeGT: pil → garis tipis, ikon dihapus
+
+Permintaan: "apakah bisa handle smart edge dibuat lebih tipis lagi(bisa dibuat
+seperti garis saja), icon speaker dan icon kecerahan pada handle bisa dihilangkan saja."
+
+Diterapkan:
+
+- `EdgeHandleView` digambar ulang: satu garis kapsul vertikal (4dp × 76dp di
+  dalam jendela sentuh 16dp × 108dp — area sentuh tetap lebar, visual sangat tipis).
+  Ikon speaker & matahari serta divider dihapus seluruhnya.
+- Warna: abu-biru redup `#BF8B94B4` saat idle → oranye kit `#F97316` saat ditekan /
+  panel terbuka. Pulse gesture kini menebalkan garis (×1.6) alih-alih membesarkan glyph.
+- Zona tak terlihat dipertahankan (setengah atas = volume, setengah bawah = kecerahan;
+  gesture & reposisi tidak berubah). Teks setelan EdgeGT diperbarui.
+Bump VC164 / "1.162".
