@@ -1230,3 +1230,41 @@ perubahan perilaku):
   kelas SmartEdgeActivity/T9KeyboardActivity, recordAppOpen) sengaja dipertahankan
   agar statistik & preferensi tersimpan tetap valid.
 Bump VC160 / "1.158".
+
+## Launcher v1.159 (VC161) — LauncherGT + setelan KeyboardGT & EdgeGT jadi tab di Pengaturan, ikon aplikasi dihapus
+
+Permintaan: "ganti LauncherGT. bisa masukkan pengaturan keyboardgt dan edgegt ke
+pengaturan launcher saja? tetapi pisahkan sebagai tab. kemudian hapus ikon
+aplikasinya. bagaimana menurutmu?"
+
+Jawaban singkat: setuju — lebih rapi (satu tempat setelan, lebih sedikit ikon,
+sesuai pola Pengaturan Android) dengan catatan: roda gigi IME tetap harus
+berfungsi. Diterapkan:
+
+- Nama aplikasi launcher: "GT30 Pro Launcher" -> "LauncherGT" (application label
+  di manifest; sebutan lain yang menyebut nama launcher ikut diperbarui;
+  id paket tetap com.gt30pro.launcher).
+- Pengaturan KeyboardGT & EdgeGT dipindah ke layar Pengaturan Launcher sebagai
+  TAB terpisah: [ Launcher | KeyboardGT | EdgeGT ] (tab bar ikon-teks dengan
+  indikator copper; panel di-toggle, satu ScrollView bersama).
+- Tab KeyboardGT = seluruh isi layar info KeyboardGT lama (status IME & tombol
+  Aktifkan/Jadikan default, perizinan mikrofon, pengaturan tombol: voice
+  typing, masuk otomatis + detik hitung mundur, saran kata, kapital otomatis,
+  haptik + getar uji, klik mekanikal, flip tangan kiri, satu tangan, jarak
+  gesek, kecepatan double-tap, teks kredit versi) — satu sumber kode di
+  MainActivity (wireKeyboardTab / refreshKeyboardTabStatus).
+- Tab EdgeGT = seluruh isi layar EdgeGT lama (toggle panel tepi, izinkan
+  "Tampil di atas aplikasi lain", baris gesture -> dialog aksi, posisi handle,
+  reset gesture) — wireEdgeTab / refreshEdgeGestureLabels.
+- Ikon aplikasi DIHAPUS: T9KeyboardActivity tidak lagi punya intent-filter
+  LAUNCHER/icon (kini trampoline untuk roda gigi IME — membuka Pengaturan tab
+  KeyboardGT; method.xml settingsActivity tetap menunjuk ke sini);
+  SmartEdgeActivity dihapus; ikon Super App KeyboardGT & EdgeGT dihapus
+  (tersisa JamGT + gear + tombol voice); drawable ic_sa_gtkeyboard /
+  ic_sa_smart_edge dihapus.
+- Baris "KeyboardGT" ringkas di tab Launcher dihapus (kini redundan);
+  voice command baru: "buka keyboardgt" / "buka edgegt" (buka tab terkait);
+  onNewIntent meneruskan tab extra; permission result REQ_T9_MIC menyegarkan
+  status mikrofon; gear roda gigi IME dari aplikasi lain tetap membuka setelan
+  keyboard di Pengaturan tab KeyboardGT.
+Bump VC161 / "1.159".

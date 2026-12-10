@@ -28,7 +28,7 @@
 
     <!-- A launcher declares itself with CATEGORY_HOME; it replaces the stock home screen. -->
     <application
-        android:label="GT30 Pro Launcher"
+        android:label="LauncherGT"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"
         android:theme="@style/Theme.GT30ProLauncher"
@@ -51,18 +51,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Ikon aplikasi KeyboardGT: info + setelan keyboard + jadikan default perangkat -->
+        <!-- Bukan aplikasi: trampoline untuk roda gigi IME (Pengaturan -> Keyboard -> gear).
+             Langsung membuka MainActivity tab KeyboardGT lalu selesai — tidak tampil di
+             laci aplikasi maupun sebagai ikon aplikasi. -->
         <activity
             android:name=".T9KeyboardActivity"
             android:exported="true"
-            android:icon="@drawable/ic_sa_gtkeyboard"
             android:label="KeyboardGT"
-            android:launchMode="singleTask">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.GT30ProLauncher" />
         <receiver
             android:name=".AdminReceiver"
             android:permission="android.permission.BIND_DEVICE_ADMIN"
@@ -78,19 +74,13 @@
             android:name=".GT30VoiceInteractionService"
             android:exported="true"
             android:permission="android.permission.BIND_VOICE_INTERACTION"
-            android:label="GT30 Pro Launcher — Asisten suara">
+            android:label="LauncherGT — Asisten suara">
             <intent-filter>
                 <action android:name="android.service.voice.VoiceInteractionService" />
             </intent-filter>
             <meta-data android:name="android.voice_interaction"
                 android:resource="@xml/voice_interaction_service" />
         </service>
-        <!-- Layar khusus EdgeGT (panel tepi) — dibuka lewat ikon aplikasi "EdgeGT" di Super App -->
-        <activity
-            android:name=".SmartEdgeActivity"
-            android:exported="false"
-            android:label="EdgeGT"
-            android:icon="@drawable/ic_sa_smart_edge" />
         <!-- Stub RecognitionService: WAJIB ada karena voice-interaction-service.xml mewajibkan
              atribut recognitionService. Sesi suara TIDAK memakainya (pengenalan suara berjalan
              di MainActivity lewat SpeechRecognizer); stub ini tidak mendaftarkan intent-filter
@@ -105,8 +95,7 @@
             android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:supportsSwitchingToNextInputMethod="true"
-            android:label="KeyboardGT"
-            android:icon="@drawable/ic_sa_gtkeyboard">
+            android:label="KeyboardGT">
             <!-- WAJIB: daftar On-Screen Keyboard dibangun sistem via
                  queryIntentServices(new Intent("android.view.InputMethod")) — tanpa
                  intent-filter ini layanan tidak pernah muncul di daftar, walau meta-data lengkap. -->
@@ -119,7 +108,7 @@
             android:name=".GT30VoiceInteractionSessionService"
             android:exported="true"
             android:permission="android.permission.BIND_VOICE_SESSION"
-            android:label="GT30 Pro Launcher — Asisten suara">
+            android:label="LauncherGT — Asisten suara">
             <intent-filter>
                 <action android:name="android.service.voice.VoiceInteractionSessionService" />
             </intent-filter>
@@ -128,7 +117,7 @@
             android:name=".VoiceAccessibilityService"
             android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:label="GT30 Pro Launcher — Baca &amp; klik layar">
+            android:label="LauncherGT — Baca &amp; klik layar">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>

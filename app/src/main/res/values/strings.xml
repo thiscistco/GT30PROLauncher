@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_service_desc">GT30 Pro Launcher membaca teks yang tampil di layar untuk perintah suara &quot;baca layar&quot;, dan mengeklik elemen yang Anda sebut lewat perintah suara &quot;klik/ketuk/tekan tombol &lt;teks&gt;&quot; (ACTION_CLICK). Larangan lain tidak dilakukan — layanan ini hanya membaca dan mengeklik sesuai perintah Anda. Bisa dimatikan kapan saja di Pengaturan &gt; Aksesibilitas.</string>
+    <string name="accessibility_service_desc">LauncherGT membaca teks yang tampil di layar untuk perintah suara &quot;baca layar&quot;, dan mengeklik elemen yang Anda sebut lewat perintah suara &quot;klik/ketuk/tekan tombol &lt;teks&gt;&quot; (ACTION_CLICK). Larangan lain tidak dilakukan — layanan ini hanya membaca dan mengeklik sesuai perintah Anda. Bisa dimatikan kapan saja di Pengaturan &gt; Aksesibilitas.</string>
 </resources>

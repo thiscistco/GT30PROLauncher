@@ -7,7 +7,7 @@ import android.service.voice.VoiceInteractionSessionService
 import android.service.voice.VoiceInteractionService
 
 /**
- * GT30 Pro Launcher sebagai "asisten digital" resmi (Voice Interaction API).
+ * LauncherGT sebagai "asisten digital" resmi (Voice Interaction API).
  * Setelah pengguna memilihnya di Pengaturan > Aplikasi > Asisten digital,
  * tahan tombol Home / gesture asisten perangkat akan membuka sesi suara
  * launcher (seperti Google Assistant), di layar mana pun.

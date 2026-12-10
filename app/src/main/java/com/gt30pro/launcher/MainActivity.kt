@@ -286,6 +286,13 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
         findViewById<View>(R.id.settingsBackButton).setOnClickListener { closeSettings() }
+        // Tab setelan: Launcher / KeyboardGT / EdgeGT
+        findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { selectSettingsTab("launcher") }
+        findViewById<View>(R.id.settingsTabBtnKeyboard).setOnClickListener { selectSettingsTab("keyboard") }
+        findViewById<View>(R.id.settingsTabBtnEdge).setOnClickListener { selectSettingsTab("edge") }
+        wireKeyboardTab()
+        wireEdgeTab()
+        intent?.let { handleOpenSettingsTabExtra(it) }
         // Gear: halaman Super App -> Pengaturan Launcher; halaman App Drawer -> Pengaturan perangkat
         findViewById<View>(R.id.superAppSettings).setOnClickListener {
             val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
@@ -344,7 +351,7 @@ class MainActivity : Activity() {
             try {
                 val info = packageManager.getPackageInfo(packageName, 0)
                 File(filesDir, "crash.txt").writeText(
-                    "GT30 Pro Launcher v${info.versionName} (code ${info.longVersionCode})\n\n${error.stackTraceToString()}",
+                    "LauncherGT v${info.versionName} (code ${info.longVersionCode})\n\n${error.stackTraceToString()}",
                 )
             } catch (_: Exception) {
             }
@@ -440,6 +447,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        intent?.let { handleOpenSettingsTabExtra(it) }
         smartEdge?.refresh()
         if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
             intent.removeExtra(EXTRA_START_VOICE)
@@ -806,8 +814,6 @@ class MainActivity : Activity() {
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
             SuperAppItem("jam", R.drawable.ic_sa_jam, "JamGT"),
-            SuperAppItem("gtkeyboard", R.drawable.ic_sa_gtkeyboard, "KeyboardGT"),
-            SuperAppItem("smart_edge", R.drawable.ic_sa_smart_edge, "EdgeGT"),
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
@@ -849,8 +855,6 @@ class MainActivity : Activity() {
                 row.addView(createAppIconCell(item.iconRes, item.label, item.key) {
                     when (item.key) {
                         "jam" -> openJam()
-                        "gtkeyboard" -> openGtKeyboard()
-                        "smart_edge" -> openSmartEdgeSettings()
                     }
                 })
             }
@@ -1540,6 +1544,12 @@ class MainActivity : Activity() {
         if (cmd == "buka jam" || cmd == "buka aplikasi jam" || cmd == "buka modul jam") {
             say("Membuka Jam GT"); openJam(); return
         }
+        if (cmd == "buka keyboardgt" || cmd == "buka keyboard gt" || cmd == "buka keyboard" || cmd == "buka gtkeyboard") {
+            say("Membuka KeyboardGT"); openSettings("keyboard"); return
+        }
+        if (cmd == "buka edgegt" || cmd == "buka edge gt" || cmd == "buka edge" || cmd == "buka smart edge") {
+            say("Membuka EdgeGT"); openSettings("edge"); return
+        }
         if (cmd == "buka super app" || cmd == "buka halaman super app") {
             say("Membuka Super App"); openSuperApp(); return
         }
@@ -1614,8 +1624,6 @@ class MainActivity : Activity() {
             if (best.second.startsWith("builtin:")) {
                 when (best.second.removePrefix("builtin:")) {
                     "jam" -> ({ openJam() })
-                    "gtkeyboard" -> ({ openGtKeyboard() })
-                    "smart_edge" -> ({ openSmartEdgeSettings() })
                     else -> ({})
                 }
             } else {
@@ -1632,7 +1640,7 @@ class MainActivity : Activity() {
     /** Jalankan aksi AccessibilityService lewat bridge; false bila layanan nonaktif. */
     private fun voiceClick(query: String) {
         if (!accessibilityEnabled()) {
-            say("Untuk mengeklik lewat suara, aktifkan layanan aksesibilitas GT30 Pro Launcher di Pengaturan")
+            say("Untuk mengeklik lewat suara, aktifkan layanan aksesibilitas LauncherGT di Pengaturan")
             uiHandler.postDelayed({ openAccessibilitySettings() }, 1600)
             return
         }
@@ -1650,7 +1658,7 @@ class MainActivity : Activity() {
                 jamOpen -> closeJam()
                 settingsOpen -> closeSettings()
                 superAppOpen -> closeSuperApp()
-                else -> say("Untuk perintah kembali di aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher")
+                else -> say("Untuk perintah kembali di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT")
             }
             return
         }
@@ -1659,7 +1667,7 @@ class MainActivity : Activity() {
 
     private fun globalHomeCommand() {
         if (!accessibilityEnabled()) {
-            say("Untuk perintah ini di aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher")
+            say("Untuk perintah ini di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT")
             return
         }
         if (!ScreenActionBridge.globalHome()) say("Tidak bisa ke beranda")
@@ -1698,7 +1706,7 @@ class MainActivity : Activity() {
             return
         }
         if (!accessibilityEnabled()) {
-            say("Untuk membaca layar di aplikasi lain, aktifkan layanan aksesibilitas GT30 Pro Launcher di Pengaturan")
+            say("Untuk membaca layar di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT di Pengaturan")
             uiHandler.postDelayed({ openAccessibilitySettings() }, 1600)
             return
         }
@@ -1717,7 +1725,7 @@ class MainActivity : Activity() {
         superAppOpen -> {
             val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
             if (pager.pageIndex == 0) {
-                "Halaman Super App. Berisi aplikasi bawaan: Jam GT, KeyboardGT, dan EdgeGT. Geser ke kiri untuk membuka App Drawer."
+                "Halaman Super App. Berisi aplikasi bawaan: Jam GT. Geser ke kiri untuk membuka App Drawer."
             } else {
                 val labels = drawerPageLabels.getOrNull(pager.pageIndex - 1).orEmpty()
                 if (labels.isEmpty()) {
@@ -2053,28 +2061,6 @@ class MainActivity : Activity() {
         refreshVoiceMatchSection()
     }
 
-    private fun refreshT9KeyboardSection() {
-        val status = findViewById<TextView>(R.id.t9KeyboardStatus) ?: return
-        val action = findViewById<TextView>(R.id.t9KeyboardAction) ?: return
-        try {
-            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
-            val enabled = imm.enabledInputMethodList.any { it.packageName == packageName }
-            val current = try {
-                Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-            } catch (_: Exception) { null }
-            val selected = current != null && current.contains(packageName)
-            status.text = when {
-                selected -> "Status: Aktif — dipakai sebagai keyboard"
-                enabled -> "Status: Terpasang — belum dipilih"
-                else -> "Status: Belum diaktifkan"
-            }
-            status.setTextColor(Color.parseColor(if (selected) "#FF4E8B5E" else "#8B909E"))
-            action.text = if (selected || enabled) "Kelola" else "Aktifkan"
-        } catch (_: Exception) {
-            status.text = "Status: tidak terbaca"
-        }
-    }
-
     private fun openT9KeyboardSettings() {
         try {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
@@ -2082,7 +2068,7 @@ class MainActivity : Activity() {
             try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
         }
         Toast.makeText(this, "Aktifkan lalu pilih 'KeyboardGT'", Toast.LENGTH_LONG).show()
-        uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
+        uiHandler.postDelayed({ if (settingsOpen) refreshKeyboardTabStatus() }, 2500L)
     }
 
     private fun openT9KeyboardDefault() {
@@ -2093,11 +2079,10 @@ class MainActivity : Activity() {
             try { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } catch (_: Exception) {}
             Toast.makeText(this, "Pilih 'KeyboardGT' di daftar keyboard", Toast.LENGTH_LONG).show()
         }
-        uiHandler.postDelayed({ if (settingsOpen) refreshT9KeyboardSection() }, 2500L)
+        uiHandler.postDelayed({ if (settingsOpen) refreshKeyboardTabStatus() }, 2500L)
     }
 
     private fun refreshVoiceMatchSection() {
-        refreshT9KeyboardSection()
         val enrolled = VoiceMatch.isEnrolled(this)
         val statusView = findViewById<TextView>(R.id.voiceMatchStatus)
         val clearBtn = findViewById<TextView>(R.id.voiceMatchClear)
@@ -2150,7 +2135,7 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
             }
         }
-        Toast.makeText(this, "Pilih 'Asisten digital' → GT30 Pro Launcher", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Pilih 'Asisten digital' → LauncherGT", Toast.LENGTH_LONG).show()
     }
 
     private fun refreshPermissionsSection() {
@@ -2318,9 +2303,7 @@ class MainActivity : Activity() {
         }
         // Asisten digital
         findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
-        // KeyboardGT
-        findViewById<TextView>(R.id.t9KeyboardAction).setOnClickListener { openT9KeyboardSettings() }
-        findViewById<TextView>(R.id.t9KeyboardDefault).setOnClickListener { openT9KeyboardDefault() }
+        // KeyboardGT kini tab tersendiri di Pengaturan — lihat wireKeyboardTab()
         refreshVoiceMatchSection()
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
@@ -2648,6 +2631,10 @@ class MainActivity : Activity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_T9_MIC) {
+            refreshKeyboardTabStatus()
+            return
+        }
         if (requestCode != REQ_RECORD_AUDIO) return
         val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
         if (granted && pendingVoicePermission) {
@@ -2711,7 +2698,7 @@ class MainActivity : Activity() {
                 .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent())
                 .putExtra(
                     android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "GT30 Pro Launcher butuh akses admin untuk mengunci layar (double tap). Kebijakan yang diminta hanya: kunci layar. Tidak ada data yang dihapus.",
+                    "LauncherGT butuh akses admin untuk mengunci layar (double tap). Kebijakan yang diminta hanya: kunci layar. Tidak ada data yang dihapus.",
                 )
             startActivity(intent)
         } catch (_: Exception) {
@@ -2871,17 +2858,9 @@ class MainActivity : Activity() {
         fab.visibility = if (target) View.VISIBLE else View.GONE
     }
 
-    /** Buka layar khusus aplikasi "EdgeGT" (pengaturan panel tepi). */
-    private fun openSmartEdgeSettings() {
-        try {
-            startActivity(Intent(this, SmartEdgeActivity::class.java))
-        } catch (_: Exception) {
-        }
-    }
-
-    /** Gear di halaman Super App: buka Pengaturan Launcher. */
-    private fun openSettings() {
-        if (settingsOpen) return
+    /** Gear di halaman Super App: buka Pengaturan Launcher (tab opsional). */
+    private fun openSettings(tab: String = "launcher") {
+        if (settingsOpen) { selectSettingsTab(tab); return }
         settingsOpen = true
         refreshPermissionsSection()
         updateGridDisplay()
@@ -2893,6 +2872,9 @@ class MainActivity : Activity() {
         eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
         smartEdge?.refresh()
         refreshVoiceMatchSection()
+        selectSettingsTab(tab)
+        if (tab == "keyboard") refreshKeyboardTabStatus()
+        if (tab == "edge") refreshEdgeGestureLabels()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.visibility = View.VISIBLE
         updateModuleVoiceFab(true)
@@ -2923,15 +2905,309 @@ class MainActivity : Activity() {
             .start()
     }
 
-    private fun openGtKeyboard() {
+    /** Trampoline T9KeyboardActivity / voice: pastikan Pengaturan terbuka di tab yang diminta. */
+    private fun handleOpenSettingsTabExtra(intent: Intent): Boolean {
+        val tab = intent.getStringExtra(EXTRA_OPEN_SETTINGS_TAB) ?: return false
+        if (tab !in setOf("launcher", "keyboard", "edge")) return false
+        openSettings(tab)
+        return true
+    }
+
+    // ---------------- Tab setelan (Launcher / KeyboardGT / EdgeGT) ----------------
+
+    private fun selectSettingsTab(tab: String) {
+        val launcherPanel = findViewById<View>(R.id.settingsPanelLauncher)
+        val keyboardPanel = findViewById<View>(R.id.settingsPanelKeyboard)
+        val edgePanel = findViewById<View>(R.id.settingsPanelEdge)
+        launcherPanel.visibility = if (tab == "launcher") View.VISIBLE else View.GONE
+        keyboardPanel.visibility = if (tab == "keyboard") View.VISIBLE else View.GONE
+        edgePanel.visibility = if (tab == "edge") View.VISIBLE else View.GONE
+        val active = 0xFFB5765F.toInt()
+        val idleText = 0xFF8B909E.toInt()
+        val idleBar = 0x00B5765F
+        val bars = listOf("launcher" to R.id.settingsTabBarLauncher, "keyboard" to R.id.settingsTabBarKeyboard, "edge" to R.id.settingsTabBarEdge)
+        for ((key, id) in bars) findViewById<View>(id).setBackgroundColor(if (key == tab) active else idleBar)
+        val texts = listOf("launcher" to R.id.settingsTabBtnLauncher, "keyboard" to R.id.settingsTabBtnKeyboard, "edge" to R.id.settingsTabBtnEdge)
+        for ((key, id) in texts) {
+            val cell = findViewById<View>(id) as? android.widget.LinearLayout ?: continue
+            val tv = cell.getChildAt(0) as? android.widget.TextView ?: continue
+            tv.setTextColor(if (key == tab) active else idleText)
+        }
+        // segarkan status tab yang baru terlihat
+        if (tab == "keyboard") refreshKeyboardTabStatus()
+        if (tab == "edge") refreshEdgeGestureLabels()
+    }
+
+
+    // ---- tab KeyboardGT ----
+
+    private fun t9Prefs() = getSharedPreferences("t9_prefs", android.content.Context.MODE_PRIVATE)
+
+    private fun wireKeyboardTab() {
+        findViewById<View>(R.id.t9MicAction)?.setOnClickListener {
+            try {
+                requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_T9_MIC)
+            } catch (_: Exception) {
+            }
+        }
+        findViewById<View>(R.id.t9EnableButton)?.setOnClickListener { openT9KeyboardSettings() }
+        findViewById<View>(R.id.t9DefaultButton)?.setOnClickListener { openT9KeyboardDefault() }
+
+        fun bindToggle(id: Int, key: String, default: Boolean, onEnable: (() -> Unit)? = null) {
+            val t = findViewById<ToggleView>(id) ?: return
+            t.compact = true
+            t.setOnSwitchListener { on ->
+                t9Prefs().edit().putBoolean(key, on).apply()
+                if (on) onEnable?.invoke()
+            }
+            t.setSwitchState(t9Prefs().getBoolean(key, default), animate = false)
+        }
+        bindToggle(R.id.t9VoiceToggle, "voice_button", true)
+        bindToggle(R.id.t9SuggestToggle, "suggestions", true)
+        bindToggle(R.id.t9AutoCapsToggle, "auto_caps", true)
+        bindToggle(R.id.t9VoiceAutoToggle, "voice_auto_commit", true)
+        bindToggle(R.id.t9HapticToggle, "haptic", true) { testT9Haptic() }
+        bindToggle(R.id.t9ClickToggle, "key_click", false)
+        bindToggle(R.id.t9FlipToggle, "flip_layout", false)
+
+        findViewById<View>(R.id.t9OneHandOff)?.setOnClickListener { setT9OneHand(0) }
+        findViewById<View>(R.id.t9OneHandLeft)?.setOnClickListener { setT9OneHand(1) }
+        findViewById<View>(R.id.t9OneHandRight)?.setOnClickListener { setT9OneHand(2) }
+        updateT9OneHandChips()
+
+        findViewById<View>(R.id.t9AutoSec1)?.setOnClickListener { setT9AutoCommitSec(1) }
+        findViewById<View>(R.id.t9AutoSec2)?.setOnClickListener { setT9AutoCommitSec(2) }
+        findViewById<View>(R.id.t9AutoSec5)?.setOnClickListener { setT9AutoCommitSec(5) }
+        updateT9AutoSecChips()
+
+        val swipeSeek = findViewById<android.widget.SeekBar>(R.id.t9SwipeSeek)
+        val swipeValue = findViewById<android.widget.TextView>(R.id.t9SwipeValue)
+        if (swipeSeek != null && swipeValue != null) {
+            val swipeDp = t9Prefs().getInt("swipe_slop_dp", 18).coerceIn(12, 30)
+            swipeSeek.progress = swipeDp - 12
+            swipeValue.text = "$swipeDp dp"
+            swipeSeek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                    val value = 12 + progress
+                    swipeValue.text = "$value dp"
+                    if (fromUser) t9Prefs().edit().putInt("swipe_slop_dp", value).apply()
+                }
+                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
+                override fun onStopTrackingTouch(seekBar: android.widget.SeekBar) {}
+            })
+        }
+
+        val doubleTapSeek = findViewById<android.widget.SeekBar>(R.id.t9DoubleTapSeek)
+        val doubleTapValue = findViewById<android.widget.TextView>(R.id.t9DoubleTapValue)
+        if (doubleTapSeek != null && doubleTapValue != null) {
+            val doubleTapMs = t9Prefs().getInt("double_tap_ms", 320).coerceIn(180, 500)
+            doubleTapSeek.progress = doubleTapMs - 180
+            doubleTapValue.text = "$doubleTapMs ms"
+            doubleTapSeek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                    val value = 180 + progress
+                    doubleTapValue.text = "$value ms"
+                    if (fromUser) t9Prefs().edit().putInt("double_tap_ms", value).apply()
+                }
+                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
+                override fun onStopTrackingTouch(seekBar: android.widget.SeekBar) {}
+            })
+        }
+
         try {
-            recordAppOpen("gtkeyboard")
-            startActivity(Intent(this, T9KeyboardActivity::class.java))
+            val info = packageManager.getPackageInfo(packageName, 0)
+            findViewById<android.widget.TextView>(R.id.t9CreditText)?.text =
+                "LauncherGT v${info.versionName} (VC${info.longVersionCode}) — KeyboardGT"
         } catch (_: Exception) {
-            Toast.makeText(this, "KeyboardGT tidak dapat dibuka", Toast.LENGTH_SHORT).show()
+        }
+        refreshKeyboardTabStatus()
+    }
+
+    private fun imeKeyboardState(): Int {
+        val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager ?: return 0
+        val enabled = try {
+            imm.enabledInputMethodList.any { it.packageName == packageName }
+        } catch (_: Exception) { false }
+        val current = try {
+            Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        } catch (_: Exception) { null }
+        return when {
+            current != null && current.contains(packageName) -> 2
+            enabled -> 1
+            else -> 0
         }
     }
 
+    private fun refreshKeyboardTabStatus() {
+        val statusText = findViewById<android.widget.TextView>(R.id.t9InfoStatus) ?: return
+        val enableButton = findViewById<android.widget.TextView>(R.id.t9EnableButton)
+        when (imeKeyboardState()) {
+            2 -> {
+                statusText.text = "Status: Aktif — dipakai sebagai keyboard perangkat"
+                statusText.setTextColor(android.graphics.Color.parseColor("#FF4E8B5E"))
+                enableButton?.text = "Kelola keyboard"
+            }
+            1 -> {
+                statusText.text = "Status: Terpasang — belum dipilih sebagai keyboard default"
+                statusText.setTextColor(android.graphics.Color.parseColor("#FF8B909E"))
+                enableButton?.text = "Kelola keyboard"
+            }
+            else -> {
+                statusText.text = "Status: Belum diaktifkan — ketuk Aktifkan lalu pilih KeyboardGT"
+                statusText.setTextColor(android.graphics.Color.parseColor("#FF8B909E"))
+                enableButton?.text = "Aktifkan keyboard"
+            }
+        }
+        // status mikrofon (voice typing)
+        try {
+            val micStatus = findViewById<android.widget.TextView>(R.id.t9MicStatus)
+            val micAction = findViewById<android.widget.TextView>(R.id.t9MicAction)
+            val granted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            micStatus?.text = if (granted) "Status: Diizinkan" else "Status: Belum diizinkan"
+            micStatus?.setTextColor(android.graphics.Color.parseColor(if (granted) "#FF4E8B5E" else "#FF8B909E"))
+            micAction?.text = if (granted) "✓" else "Izinkan"
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Getar uji saat toggle haptic KeyboardGT dihidupkan. */
+    private fun testT9Haptic() {
+        try {
+            val vib = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                (getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            }
+            if (vib != null && vib.hasVibrator()) {
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(250L, 255))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vib.vibrate(250L)
+                }
+                return
+            }
+        } catch (_: Exception) {
+        }
+        try {
+            window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun setT9OneHand(mode: Int) {
+        t9Prefs().edit().putInt("one_hand", mode).apply()
+        updateT9OneHandChips()
+    }
+
+    private fun updateT9OneHandChips() {
+        val mode = t9Prefs().getInt("one_hand", 0)
+        val chips = listOf(R.id.t9OneHandOff, R.id.t9OneHandLeft, R.id.t9OneHandRight).mapNotNull { findViewById<android.widget.TextView>(it) }
+        chips.forEachIndexed { index, chip ->
+            val sel = index == mode
+            chip.setBackgroundResource(if (sel) R.drawable.gta_key_orange_bg else R.drawable.gta_chip_off)
+            chip.setTextColor(if (sel) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
+        }
+    }
+
+    private fun setT9AutoCommitSec(sec: Int) {
+        t9Prefs().edit().putInt("voice_auto_commit_sec", sec).apply()
+        updateT9AutoSecChips()
+    }
+
+    private fun updateT9AutoSecChips() {
+        val sec = t9Prefs().getInt("voice_auto_commit_sec", 1).coerceIn(1, 5)
+        val chips = listOf(1 to R.id.t9AutoSec1, 2 to R.id.t9AutoSec2, 5 to R.id.t9AutoSec5)
+        chips.forEach { (value, id) ->
+            val chip = findViewById<android.widget.TextView>(id) ?: return@forEach
+            val sel = value == sec
+            chip.setBackgroundResource(if (sel) R.drawable.gta_chip_on else R.drawable.gta_chip_off)
+            chip.setTextColor(if (sel) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
+        }
+    }
+
+    // ---- tab EdgeGT ----
+
+    private val edgeGestureRows: List<Triple<String, Int, Int>> = listOf(
+        Triple("tap", R.id.smartEdgeRowTap, R.id.smartEdgeActionTap),
+        Triple("double_tap", R.id.smartEdgeRowDoubleTap, R.id.smartEdgeActionDoubleTap),
+        Triple("hold", R.id.smartEdgeRowHold, R.id.smartEdgeActionHold),
+        Triple("swipe_left", R.id.smartEdgeRowSwipeLeft, R.id.smartEdgeActionSwipeLeft),
+        Triple("swipe_right", R.id.smartEdgeRowSwipeRight, R.id.smartEdgeActionSwipeRight),
+        Triple("swipe_up", R.id.smartEdgeRowSwipeUp, R.id.smartEdgeActionSwipeUp),
+        Triple("swipe_down", R.id.smartEdgeRowSwipeDown, R.id.smartEdgeActionSwipeDown),
+    )
+
+    private fun wireEdgeTab() {
+        val toggle = findViewById<ToggleView>(R.id.smartEdgeToggle) ?: return
+        toggle.compact = true
+        toggle.setSwitchState(gridPrefs.getBoolean(SmartEdgeController.PREF_ENABLED, true), animate = false)
+        toggle.setOnSwitchListener { on ->
+            gridPrefs.edit().putBoolean(SmartEdgeController.PREF_ENABLED, on).apply()
+            SmartEdgeController.instance?.setEnabled(on)
+            Toast.makeText(this, if (on) "EdgeGT aktif" else "EdgeGT dimatikan", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View>(R.id.edgePermissionAction)?.setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
+            }
+        }
+        edgeGestureRows.forEach { (key, rowId, _) ->
+            findViewById<View>(rowId)?.setOnClickListener { showEdgeGestureDialog(key) }
+        }
+        refreshEdgeGestureLabels()
+        findViewById<View>(R.id.smartEdgeResetPosition)?.setOnClickListener {
+            val controller = SmartEdgeController.instance
+            if (controller != null) {
+                controller.resetPosition()
+            } else {
+                gridPrefs.edit().remove(SmartEdgeController.PREF_Y).apply()
+            }
+            Toast.makeText(this, "Handle dikembalikan ke tengah", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View>(R.id.smartEdgeResetGestures)?.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Reset gesture?")
+                .setMessage("Semua aksi gesture EdgeGT dikembalikan ke bawaan.")
+                .setPositiveButton("Reset") { _, _ ->
+                    SmartEdgeController.resetGestures(gridPrefs)
+                    refreshEdgeGestureLabels()
+                    Toast.makeText(this, "Gesture dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+    }
+
+    private fun refreshEdgeGestureLabels() {
+        edgeGestureRows.forEach { (key, _, valueId) ->
+            findViewById<android.widget.TextView>(valueId)?.text =
+                SmartEdgeController.ACTION_LABELS[SmartEdgeController.gestureAction(gridPrefs, key)] ?: "—"
+        }
+    }
+
+    private fun showEdgeGestureDialog(gestureKey: String) {
+        val label = SmartEdgeController.GESTURES.firstOrNull { it.first == gestureKey }?.second ?: gestureKey
+        val keys = SmartEdgeController.ACTION_KEYS
+        val current = SmartEdgeController.gestureAction(gridPrefs, gestureKey)
+        AlertDialog.Builder(this)
+            .setTitle("Aksi — $label")
+            .setSingleChoiceItems(
+                keys.map { SmartEdgeController.ACTION_LABELS[it] ?: it }.toTypedArray(),
+                keys.indexOf(current).coerceAtLeast(0),
+            ) { dialog, which ->
+                gridPrefs.edit().putString("smart_edge_gesture_$gestureKey", keys[which]).apply()
+                refreshEdgeGestureLabels()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
     private fun openJam() {
         if (jamOpen) return
         recordAppOpen("jam")
@@ -3021,6 +3297,8 @@ class MainActivity : Activity() {
         const val REQ_DEFAULT_HOME = 7702
         const val REQ_RECORD_AUDIO = 7703
         const val EXTRA_START_VOICE = "extra_start_voice"
+        const val EXTRA_OPEN_SETTINGS_TAB = "extra_open_settings_tab"
+        const val REQ_T9_MIC = 7704
         private const val VM_RECORD_MS = 2300L
     }
 
