@@ -1181,3 +1181,30 @@ Implementasi (EdgeRockerView.kt, view_edge_rocker.xml):
 - Toast nilai hanya saat gesekan selesai (tidak spam per step).
 Panel slider vertikal 5-stream (v1.155) tetap ada sebagai "panel volume lengkap"
 via tahan — tidak ada fitur yang hilang. VC158 / "1.156".
+
+## Launcher v1.157 (VC159) — Koreksi: yang diubah HANDLE-nya, bukan panel (revert panel v1.156)
+
+Koreksi dari pengguna: "kembalikan seperti sebelumnya, yang saya maksud bukan
+panel nya tapi handlenya yg diubah."
+
+- Panel Smart Edge dikembalikan ke perilaku v1.155: ketuk handle = buka/tutup
+  panel cepat (64dp), tahan = melebar jadi panel volume lengkap (semua stream
+  + Jangan ganggu + Bisu semua). Panel pil (EdgeRockerView) DIHAPUS
+  (view_edge_rocker.xml + EdgeRockerView.kt dihapus).
+- HANDLE yang diubah menjadi pil seukuran tombol volume fisik, tampil penuh di
+  tepi kanan layar (tidak lagi setengah tersembunyi / sliver):
+  - Ukuran 30dp x 108dp; dibagi 2 bagian oleh divider 1dp.
+  - Bagian ATAS = ikon speaker (volume media); bagian BAWAH = ikon matahari
+    (kecerahan). Glyph flat monochrome #8B94B4 (sejajar glyph Jam); oranye kit
+    #F97316 saat ditekan / panel terbuka.
+  - Geser atas/bawah di bagian atas = volume media; di bagian bawah =
+    kecerahan (bawaan — bila tidak diubah di Pengaturan; aksi kustom berlaku
+    untuk kedua bagian). Geser = 1 tingkat per gesekan (26dp), toast nilai.
+  - Ketuk/ketuk 2x/tahan/geser kiri-kanan tetap bisa diatur di Pengaturan
+    (bawaan: ketuk = buka/tutup panel, ketuk 2x = bisu media, tahan = panel
+    volume lengkap melebar, kiri/kanan = kecerahan turun/naik).
+  - Kartu transparan #BFF7F8FB + border #66E7E8EC (seperti panel).
+  - Reposition (tahan lalu geser vertikal) tetap berfungsi; posisi tersimpan.
+- Pengaturan Smart Edge: deskripsi diperbarui; catatan kecil bahwa geser
+  atas/bawah di bagian bawah bawaannya kecerahan; teks posisi handle diperbaiki.
+Bump VC159 / "1.157".

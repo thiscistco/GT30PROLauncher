@@ -75,7 +75,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
-                        android:text="Pil seukuran tombol volume fisik: gesek atas/bawah bagian atas = volume, bagian bawah = kecerahan. Ketuk = bisu / kecerahan otomatis; tahan = panel semua volume + Jangan ganggu. Butuh izin &amp;quot;Tampil di atas aplikasi lain&amp;quot;."
+                        android:text="Handle pil seukuran tombol volume fisik di tepi kanan layar: gesek atas/bawah bagian atas = volume, bagian bawah = kecerahan. Ketuk membuka panel volume &amp; kecerahan; tekan lama membuka panel semua volume + Jangan ganggu. Butuh izin &amp;quot;Tampil di atas aplikasi lain&amp;quot;."
                         android:textColor="@color/sa_muted"
                         android:textSize="12sp" />
                     <TextView
@@ -205,6 +205,14 @@
                     android:text="—" android:textColor="#FFB5765F" android:textSize="12sp" android:textStyle="bold" />
             </LinearLayout>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Geser atas/bawah di bagian bawah handle bawaannya mengatur kecerahan. Jika diatur sendiri di atas, aksinya berlaku untuk kedua bagian."
+                android:textColor="@color/sa_muted"
+                android:textSize="11sp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -226,7 +234,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
-                        android:text="Tahan handle lalu geser ke atas/bawah untuk memindahkannya. Hanya bagian dalam yang tampak di tepi layar."
+                        android:text="Tahan handle lalu geser ke atas/bawah untuk memindahkannya."
                         android:textColor="@color/sa_muted"
                         android:textSize="12sp" />
                 </LinearLayout>

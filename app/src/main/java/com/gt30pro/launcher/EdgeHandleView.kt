@@ -14,10 +14,16 @@ import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 
 /**
- * Handle Smart Edge ("pil" tipis di tepi kanan layar): overlay sistem.
- * Menggambar pil raised neumorphic dengan 3 garis grip #8B94B4
- * (oranye saat panel terbuka). Ketuk/gesek memicu [onGesture];
- * tahan sebentar lalu geser vertikal memicu [onReposition].
+ * Handle Smart Edge — pil seukuran tombol volume fisik, di tepi kanan layar.
+ * Dibagi 2 bagian (divider 1dp):
+ * - Bagian ATAS: ikon speaker (volume media)
+ * - Bagian BAWAH: ikon matahari (kecerahan)
+ * Geser atas/bawah di bagian atas = volume; di bagian bawah = kecerahan
+ * (bawaan — dapat diubah di Pengaturan; aksi kustom berlaku untuk kedua bagian).
+ * Ketuk/tahan = aksi yang dipilih di Pengaturan (bawaan: ketuk = buka/tutup panel,
+ * ketuk 2x = bisu media, tahan = panel audio lengkap).
+ * Tahan sebentar lalu geser vertikal memindahkan posisi handle.
+ * Glyph = flat monochrome (#8B94B4 — sejajar glyph ikon Jam); oranye kit saat ditekan/panel terbuka.
  */
 class EdgeHandleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
@@ -25,7 +31,10 @@ class EdgeHandleView @JvmOverloads constructor(
 
     enum class Gesture { TAP, DOUBLE_TAP, HOLD, SWIPE_LEFT, SWIPE_RIGHT, SWIPE_UP, SWIPE_DOWN }
 
-    var onGesture: ((Gesture) -> Unit)? = null
+    /** Bagian handle tempat sentuhan dimulai: bagian atas pil atau bagian bawah. */
+    enum class Zone { TOP, BOTTOM }
+
+    var onGesture: ((Gesture, Zone) -> Unit)? = null
     var onRepositionStart: (() -> Unit)? = null
     /** Total pergeseran Y (px) sejak jari menekan — dipakai controller untuk memindahkan jendela. */
     var onReposition: ((Float) -> Unit)? = null
@@ -39,31 +48,34 @@ class EdgeHandleView @JvmOverloads constructor(
     private val holdMs = 480L
     private val repositionDelayMs = 140L
 
-    private val pShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(96, 43, 47, 54) }
-    private val pBody = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F2F3F7") }
-    private val pEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#E3E4EA")
+    private val pBody = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#BFF7F8FB") }
+    private val pStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#66E7E8EC")
         style = Paint.Style.STROKE
         strokeWidth = 1.1f * dp
     }
-    private val pGrip = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#8B94B4")
-        strokeWidth = 2.3f * dp
-        strokeCap = Paint.Cap.ROUND
+    private val pDivider = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#D9DAE0")
+        strokeWidth = 1f * dp
     }
-    private val pGripActive = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#F97316")
-        strokeWidth = 2.3f * dp
-        strokeCap = Paint.Cap.ROUND
-    }
-    private val pDot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F97316") }
+
+    @Suppress("DEPRECATION")
+    private val glyphVolume = resources.getDrawable(R.drawable.ic_volume, context.theme)?.mutate()
+    @Suppress("DEPRECATION")
+    private val glyphBrightness = resources.getDrawable(R.drawable.ic_brightness, context.theme)?.mutate()
+    private val idleColor = Color.parseColor("#8B94B4")
+    private val activeColor = Color.parseColor("#F97316")
 
     private var panelOpen = false
     private var pressed = false
     private var pulse = 1f
+    private var pulseZone: Zone? = null
+    private var upScale = 1f
+    private var downScale = 1f
     private var downX = 0f
     private var downY = 0f
     private var downTime = 0L
+    private var downZone = Zone.TOP
     private var repositioning = false
     private var consumed = false
     private var lastTapTime = 0L
@@ -75,14 +87,18 @@ class EdgeHandleView @JvmOverloads constructor(
             dispatch(Gesture.HOLD)
         }
     }
-    private val pulseAnimator = ValueAnimator.ofFloat(1f, 1.22f, 1f).apply {
-        duration = 340L
+    private val pulseAnimator = ValueAnimator.ofFloat(1f, 1.24f, 1f).apply {
+        duration = 320L
         interpolator = AccelerateDecelerateInterpolator()
-        addUpdateListener { pulse = it.animatedValue as Float; invalidate() }
+        addUpdateListener { anim ->
+            val v = anim.animatedValue as Float
+            if (pulseZone == Zone.TOP) upScale = v else downScale = v
+            invalidate()
+        }
     }
 
     init {
-        contentDescription = "Smart Edge — ketuk, gesek, atau tahan"
+        contentDescription = "Smart Edge — handle volume dan kecerahan"
         isLongClickable = false
     }
 
@@ -102,40 +118,45 @@ class EdgeHandleView @JvmOverloads constructor(
     }
 
     private fun dispatch(g: Gesture) {
+        pulseZone = downZone
         feedback()
         performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        onGesture?.invoke(g)
+        onGesture?.invoke(g, downZone)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setMeasuredDimension((30 * dp).toInt(), (96 * dp).toInt())
+        setMeasuredDimension((30 * dp).toInt(), (108 * dp).toInt())
     }
+
+    private fun glyphColor(zone: Zone): Int =
+        if (panelOpen || (pressed && downZone == zone)) activeColor else idleColor
 
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
-        val radius = w / 2f
-        val scale = pulse * (if (pressed) 0.92f else 1f)
-        canvas.save()
-        canvas.scale(scale, scale, w / 2f, h / 2f)
+        val r = w / 2f
+        // kartu pil (seperti tombol volume fisik), transparan
+        canvas.drawRoundRect(RectF(0.6f * dp, 0.6f * dp, w - 0.6f * dp, h - 0.6f * dp), r, r, pBody)
+        canvas.drawRoundRect(RectF(1.1f * dp, 1.1f * dp, w - 1.1f * dp, h - 1.1f * dp), r - 0.5f * dp, r - 0.5f * dp, pStroke)
+        // divider dua bagian
+        canvas.drawLine(6f * dp, h / 2f, w - 6f * dp, h / 2f, pDivider)
+        // glyph dua zona
+        drawGlyph(canvas, glyphVolume, Zone.TOP, h * 0.25f, upScale)
+        drawGlyph(canvas, glyphBrightness, Zone.BOTTOM, h * 0.75f, downScale)
+    }
 
-        // bayangan tipis di bawah pil
-        canvas.drawRoundRect(RectF(1f * dp, 2.4f * dp, w - 1f * dp, h - 0.4f * dp), radius, radius, pShadow)
-        // badan pil raised
-        canvas.drawRoundRect(RectF(0f, 0f, w, h - 2.4f * dp), radius, radius, pBody)
-        canvas.drawRoundRect(RectF(0.6f * dp, 0.6f * dp, w - 0.6f * dp, h - 3.0f * dp), radius - dp, radius - dp, pEdge)
-        // 3 garis grip
-        val gripPaint = if (panelOpen) pGripActive else pGrip
-        val cy = (h - 2.4f * dp) / 2f
-        val lineHalf = w * 0.21f
-        val gap = 8.6f * dp
-        for (i in -1..1) {
-            val y = cy + i * gap
-            canvas.drawLine(w / 2f - lineHalf, y, w / 2f + lineHalf, y, gripPaint)
-        }
-        // titik oranye kecil sebagai aksen kit
-        canvas.drawCircle(w / 2f, cy + 16.5f * dp, 2.1f * dp, pDot)
-        canvas.restore()
+    private fun drawGlyph(canvas: Canvas, glyph: android.graphics.drawable.Drawable?, zone: Zone, centerY: Float, scale: Float) {
+        if (glyph == null) return
+        glyph.setTint(glyphColor(zone))
+        val size = (17 * dp) * scale
+        val cx = width / 2f
+        glyph.setBounds(
+            (cx - size / 2f).toInt(),
+            (centerY - size / 2f).toInt(),
+            (cx + size / 2f).toInt(),
+            (centerY + size / 2f).toInt(),
+        )
+        glyph.draw(canvas)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -144,9 +165,11 @@ class EdgeHandleView @JvmOverloads constructor(
                 downX = event.rawX
                 downY = event.rawY
                 downTime = event.eventTime
+                downZone = if (event.y < height / 2f) Zone.TOP else Zone.BOTTOM
                 repositioning = false
                 consumed = false
                 pressed = true
+                pulseZone = downZone
                 mainHandler.removeCallbacks(holdRunnable)
                 mainHandler.postDelayed(holdRunnable, holdMs)
                 parent?.requestDisallowInterceptTouchEvent(true)
