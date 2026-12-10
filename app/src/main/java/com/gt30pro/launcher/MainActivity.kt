@@ -67,6 +67,7 @@ class MainActivity : Activity() {
     private lateinit var dateText: TextView
 
     private var smartEdge: SmartEdgeController? = null
+    private var islandController: IslandController? = null
     private var superAppOpen = false
     private var jamOpen = false
     private var settingsOpen = false
@@ -290,8 +291,10 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { selectSettingsTab("launcher") }
         findViewById<View>(R.id.settingsTabBtnKeyboard).setOnClickListener { selectSettingsTab("keyboard") }
         findViewById<View>(R.id.settingsTabBtnEdge).setOnClickListener { selectSettingsTab("edge") }
+        findViewById<View>(R.id.settingsTabBtnIsland).setOnClickListener { selectSettingsTab("island") }
         wireKeyboardTab()
         wireEdgeTab()
+        wireIslandTab()
         intent?.let { handleOpenSettingsTabExtra(it) }
         // Gear: halaman Super App -> Pengaturan Launcher; halaman App Drawer -> Pengaturan perangkat
         findViewById<View>(R.id.superAppSettings).setOnClickListener {
@@ -327,6 +330,11 @@ class MainActivity : Activity() {
                 uiHandler.postDelayed({ closeSettings(); closeJam(); if (!superAppOpen) openSuperApp() }, 180)
             },
         ).also { SmartEdgeController.instance = it; it.start() }
+        islandController = IslandController(this, gridPrefs).also { controller ->
+            IslandController.instance = controller
+            controller.onStopVoice = { uiHandler.post { stopVoiceSession() } }
+            controller.start()
+        }
         findViewById<VoiceFaceView>(R.id.voiceFace).onFaceTap = { stopVoiceSession() }
         ensureTts()
         uiHandler.post(clockTicker)
@@ -440,7 +448,10 @@ class MainActivity : Activity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             hideStatusBar()
-            if (settingsOpen) refreshPermissionsSection()
+            if (settingsOpen) {
+                refreshPermissionsSection()
+                refreshIslandTab()
+            }
         }
     }
 
@@ -1364,6 +1375,7 @@ class MainActivity : Activity() {
     /** Mulai sesi suara: tampilkan wajah suara (animasi) lalu mulai mendengar. */
     private fun beginVoiceSession() {
         voiceActive = true
+        islandController?.setVoiceActive(true)
         silenceStrikes = 0
         pendingStopAfterAnswer = false
         overlayHintShown = false
@@ -1458,6 +1470,7 @@ class MainActivity : Activity() {
     private fun stopVoiceSession() {
         if (!voiceActive) return
         voiceActive = false
+        islandController?.setVoiceActive(false)
         stopVisemeFallback()
         currentUtterance = null
         dismissAnswerCard()
@@ -1744,6 +1757,7 @@ class MainActivity : Activity() {
         face.setExpression(faceExpressionFor(text))
         currentUtterance = text
         rangeStartSeen = false
+        islandController?.setVoiceSpeaking(true)
         ensureTts()
         val engine = tts
         if (voiceOutputEnabled() && engine != null && ttsReady) {
@@ -1755,6 +1769,7 @@ class MainActivity : Activity() {
         }
         // Mode teks: wajah tetap tampil dengan ekspresi konteks; jawaban tampil sebagai kartu/toast.
         face.setViseme(VoiceFaceView.VISEME_SILENT)
+        islandController?.setVoiceSpeaking(false)
         if (launcherVisible) {
             showAnswerCard(text)
         } else {
@@ -1868,6 +1883,7 @@ class MainActivity : Activity() {
                     override fun onDone(utteranceId: String?) {
                         stopVisemeFallback()
                         uiHandler.post {
+                            islandController?.setVoiceSpeaking(false)
                             findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
                             if (pendingStopAfterAnswer) {
                                 pendingStopAfterAnswer = false
@@ -1881,6 +1897,7 @@ class MainActivity : Activity() {
                     override fun onError(utteranceId: String?) {
                         stopVisemeFallback()
                         uiHandler.post {
+                            islandController?.setVoiceSpeaking(false)
                             findViewById<VoiceFaceView>(R.id.voiceFace).setViseme(VoiceFaceView.VISEME_SILENT)
                             if (pendingStopAfterAnswer) {
                                 pendingStopAfterAnswer = false
@@ -2875,6 +2892,7 @@ class MainActivity : Activity() {
         selectSettingsTab(tab)
         if (tab == "keyboard") refreshKeyboardTabStatus()
         if (tab == "edge") refreshEdgeGestureLabels()
+        if (tab == "island") refreshIslandTab()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.visibility = View.VISIBLE
         updateModuleVoiceFab(true)
@@ -2908,7 +2926,7 @@ class MainActivity : Activity() {
     /** Trampoline T9KeyboardActivity / voice: pastikan Pengaturan terbuka di tab yang diminta. */
     private fun handleOpenSettingsTabExtra(intent: Intent): Boolean {
         val tab = intent.getStringExtra(EXTRA_OPEN_SETTINGS_TAB) ?: return false
-        if (tab !in setOf("launcher", "keyboard", "edge")) return false
+        if (tab !in setOf("launcher", "keyboard", "edge", "island")) return false
         openSettings(tab)
         return true
     }
@@ -2919,15 +2937,17 @@ class MainActivity : Activity() {
         val launcherPanel = findViewById<View>(R.id.settingsPanelLauncher)
         val keyboardPanel = findViewById<View>(R.id.settingsPanelKeyboard)
         val edgePanel = findViewById<View>(R.id.settingsPanelEdge)
+        val islandPanel = findViewById<View>(R.id.settingsPanelIsland)
         launcherPanel.visibility = if (tab == "launcher") View.VISIBLE else View.GONE
         keyboardPanel.visibility = if (tab == "keyboard") View.VISIBLE else View.GONE
         edgePanel.visibility = if (tab == "edge") View.VISIBLE else View.GONE
+        islandPanel.visibility = if (tab == "island") View.VISIBLE else View.GONE
         val active = 0xFFB5765F.toInt()
         val idleText = 0xFF8B909E.toInt()
         val idleBar = 0x00B5765F
-        val bars = listOf("launcher" to R.id.settingsTabBarLauncher, "keyboard" to R.id.settingsTabBarKeyboard, "edge" to R.id.settingsTabBarEdge)
+        val bars = listOf("launcher" to R.id.settingsTabBarLauncher, "keyboard" to R.id.settingsTabBarKeyboard, "edge" to R.id.settingsTabBarEdge, "island" to R.id.settingsTabBarIsland)
         for ((key, id) in bars) findViewById<View>(id).setBackgroundColor(if (key == tab) active else idleBar)
-        val texts = listOf("launcher" to R.id.settingsTabBtnLauncher, "keyboard" to R.id.settingsTabBtnKeyboard, "edge" to R.id.settingsTabBtnEdge)
+        val texts = listOf("launcher" to R.id.settingsTabBtnLauncher, "keyboard" to R.id.settingsTabBtnKeyboard, "edge" to R.id.settingsTabBtnEdge, "island" to R.id.settingsTabBtnIsland)
         for ((key, id) in texts) {
             val cell = findViewById<View>(id) as? android.widget.LinearLayout ?: continue
             val tv = cell.getChildAt(0) as? android.widget.TextView ?: continue
@@ -2936,6 +2956,7 @@ class MainActivity : Activity() {
         // segarkan status tab yang baru terlihat
         if (tab == "keyboard") refreshKeyboardTabStatus()
         if (tab == "edge") refreshEdgeGestureLabels()
+        if (tab == "island") refreshIslandTab()
     }
 
 
@@ -3191,6 +3212,116 @@ class MainActivity : Activity() {
         }
     }
 
+    // ---- tab Island ----
+
+    private fun wireIslandTab() {
+        val master = findViewById<ToggleView>(R.id.islandMasterToggle) ?: return
+        master.compact = true
+        master.setSwitchState(gridPrefs.getBoolean(IslandController.PREF_ENABLED, true), animate = false)
+        master.setOnSwitchListener { on ->
+            gridPrefs.edit().putBoolean(IslandController.PREF_ENABLED, on).apply()
+            IslandController.instance?.setEnabled(on)
+            refreshIslandTab()
+            Toast.makeText(this, if (on) "Island aktif" else "Island dimatikan", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<ToggleView>(R.id.islandContentToggle)?.let { toggle ->
+            toggle.compact = true
+            toggle.setSwitchState(gridPrefs.getBoolean(IslandController.PREF_SHOW_CONTENT, false), animate = false)
+            toggle.setOnSwitchListener { on ->
+                gridPrefs.edit().putBoolean(IslandController.PREF_SHOW_CONTENT, on).apply()
+                Toast.makeText(
+                    this,
+                    if (on) "Isi teks notifikasi tampil di Island" else "Isi teks disembunyikan — hanya nama aplikasi",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+        findViewById<View>(R.id.islandPermissionAction)?.setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
+            }
+        }
+        findViewById<View>(R.id.islandNotifAction)?.setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            } catch (_: Exception) {
+                try {
+                    startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Tidak dapat membuka Setelan akses notifikasi", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        findViewById<View>(R.id.islandAllowlistRow)?.setOnClickListener { showIslandAllowlistDialog() }
+    }
+
+    private fun refreshIslandTab() {
+        findViewById<ToggleView>(R.id.islandMasterToggle)?.setSwitchState(
+            gridPrefs.getBoolean(IslandController.PREF_ENABLED, true),
+            animate = false,
+        )
+        findViewById<ToggleView>(R.id.islandContentToggle)?.setSwitchState(
+            gridPrefs.getBoolean(IslandController.PREF_SHOW_CONTENT, false),
+            animate = false,
+        )
+        findViewById<android.widget.TextView>(R.id.islandNotifStatus)?.text =
+            if (IslandController.isNotificationAccessGranted(this)) "Status: diizinkan" else "Status: belum diizinkan"
+        refreshIslandAllowlistSummary()
+    }
+
+    private fun refreshIslandAllowlistSummary() {
+        val count = gridPrefs.getStringSet(IslandController.PREF_ALLOW, emptySet())?.size ?: 0
+        findViewById<android.widget.TextView>(R.id.islandAllowlistSummary)?.text =
+            if (count == 0) "Tidak ada — hanya musik & notifikasi ongoing" else "$count aplikasi diizinkan"
+    }
+
+    private fun showIslandAllowlistDialog() {
+        val pm = packageManager
+        data class AllowApp(val pkg: String, val label: String)
+        val apps: List<AllowApp> = try {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(intent, 0)
+                .mapNotNull { ri ->
+                    val ai = ri.activityInfo ?: return@mapNotNull null
+                    if (ai.packageName == packageName) return@mapNotNull null
+                    val label = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.packageName }
+                    AllowApp(ai.packageName, label)
+                }
+                .distinctBy { it.pkg }
+                .sortedBy { it.label.lowercase(Locale.getDefault()) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (apps.isEmpty()) {
+            Toast.makeText(this, "Tidak ada aplikasi terpasang", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val allowed = (gridPrefs.getStringSet(IslandController.PREF_ALLOW, emptySet()) ?: emptySet()).toMutableSet()
+        val checked = BooleanArray(apps.size) { allowed.contains(apps[it].pkg) }
+        AlertDialog.Builder(this)
+            .setTitle("Aplikasi yang boleh tampil")
+            .setMultiChoiceItems(apps.map { it.label }.toTypedArray(), checked) { _, which, isChecked ->
+                if (isChecked) allowed.add(apps[which].pkg) else allowed.remove(apps[which].pkg)
+            }
+            .setPositiveButton("Simpan") { _, _ ->
+                gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, allowed).apply()
+                refreshIslandAllowlistSummary()
+                Toast.makeText(this, "Daftar aplikasi Island disimpan", Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton("Kosongkan") { _, _ ->
+                gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, emptySet()).apply()
+                refreshIslandAllowlistSummary()
+                Toast.makeText(this, "Daftar aplikasi Island dikosongkan", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
     private fun showEdgeGestureDialog(gestureKey: String) {
         val label = SmartEdgeController.GESTURES.firstOrNull { it.first == gestureKey }?.second ?: gestureKey
         val keys = SmartEdgeController.ACTION_KEYS
@@ -3276,6 +3407,9 @@ class MainActivity : Activity() {
         smartEdge?.destroy()
         SmartEdgeController.instance = null
         smartEdge = null
+        islandController?.destroy()
+        IslandController.instance = null
+        islandController = null
         try {
             speechRecognizer?.cancel()
             speechRecognizer?.destroy()

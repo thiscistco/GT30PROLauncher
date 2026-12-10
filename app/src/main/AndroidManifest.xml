@@ -124,6 +124,18 @@
             <meta-data android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+        <!-- Island: jembatan izin "Akses notifikasi". Hanya memilah notifikasi ke Island;
+             tidak menyimpan atau mengirim isi notifikasi ke mana pun. Pengguna harus
+             mengaktifkannya secara manual lewat Setelan → Island → Akses notifikasi. -->
+        <service
+            android:name=".IslandNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:label="LauncherGT — Island (notifikasi)">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

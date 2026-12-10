@@ -410,6 +410,29 @@
                             android:layout_height="2.5dp"
                             android:background="#00B5765F" />
                     </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/settingsTabBtnIsland"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:clickable="true"
+                        android:focusable="true">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingVertical="6dp"
+                            android:text="Island"
+                            android:textColor="#FF8B909E"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                        <View
+                            android:id="@+id/settingsTabBarIsland"
+                            android:layout_width="44dp"
+                            android:layout_height="2.5dp"
+                            android:background="#00B5765F" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -1822,6 +1845,226 @@
                 android:text="Kecerahan &amp; Jangan ganggu meminta izin khusus (&amp;quot;Ubah setelan sistem&amp;quot; dan &amp;quot;Akses Jangan ganggu&amp;quot;) saat pertama kali dipakai — cukup sekali."
                 android:textColor="@color/sa_muted"
                 android:textSize="11sp" />
+                </LinearLayout>
+                <!-- ================= PANEL ISLAND ================= -->
+                <LinearLayout
+                    android:id="@+id/settingsPanelIsland"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="18dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Pil mengambang di sekitar kamera depan — hanya muncul saat ada aktivitas (musik, panggilan, sesi suara, notifikasi yang diizinkan, mengisi daya)."
+                        android:textColor="@color/sa_muted"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:clipChildren="false"
+                        android:clipToPadding="false">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Island"
+                                android:textColor="@color/sa_text"
+                                android:textSize="14sp" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:text="Ketuk untuk perbesar · gesek atas untuk tutup · gesek kiri/kanan untuk pindah antar aktivitas."
+                                android:textColor="@color/sa_muted"
+                                android:textSize="12sp" />
+                            <TextView
+                                android:id="@+id/islandPermissionAction"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:paddingTop="4dp"
+                                android:paddingBottom="4dp"
+                                android:paddingEnd="10dp"
+                                android:text="Izinkan tampil di atas aplikasi lain"
+                                android:textColor="#FFB5765F"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                        </LinearLayout>
+                        <com.gt30pro.launcher.ToggleView
+                            android:id="@+id/islandMasterToggle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:contentDescription="Island" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="18dp"
+                        android:layout_marginBottom="14dp"
+                        android:background="#FFE0E1E8" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="MUSIK &amp; NOTIFIKASI"
+                        android:textColor="@color/sa_muted"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:clipChildren="false"
+                        android:clipToPadding="false">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Akses notifikasi"
+                                android:textColor="@color/sa_text"
+                                android:textSize="14sp" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:text="Dibutuhkan agar Island bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim."
+                                android:textColor="@color/sa_muted"
+                                android:textSize="12sp" />
+                            <TextView
+                                android:id="@+id/islandNotifStatus"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Status: —"
+                                android:textColor="@color/sa_muted"
+                                android:textSize="12sp" />
+                            <TextView
+                                android:id="@+id/islandNotifAction"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:paddingTop="4dp"
+                                android:paddingBottom="4dp"
+                                android:paddingEnd="10dp"
+                                android:text="Buka Setelan akses notifikasi"
+                                android:textColor="#FFB5765F"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:clipChildren="false">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Tampilkan isi teks"
+                                android:textColor="@color/sa_text"
+                                android:textSize="14sp" />
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:text="Bawaan mati — Island hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah."
+                                android:textColor="@color/sa_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                        <com.gt30pro.launcher.ToggleView
+                            android:id="@+id/islandContentToggle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:contentDescription="Tampilkan isi teks" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/islandAllowlistRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Aplikasi yang boleh tampil"
+                                android:textColor="@color/sa_text"
+                                android:textSize="14sp" />
+                            <TextView
+                                android:id="@+id/islandAllowlistSummary"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:text="Tidak ada — hanya musik &amp; notifikasi ongoing"
+                                android:textColor="@color/sa_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="14dp"
+                            android:text="Pilih"
+                            android:textColor="#FFB5765F"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:text="Musik &amp; panggilan/navigasi/progres (ongoing) selalu tampil tanpa perlu dipilih. Notifikasi aplikasi lain hanya tampil bila aplikasi dipilih di atas — isinya tidak pernah disimpan atau dikirim ke luar perangkat."
+                        android:textColor="@color/sa_muted"
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>

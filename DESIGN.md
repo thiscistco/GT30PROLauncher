@@ -1268,3 +1268,62 @@ berfungsi. Diterapkan:
   status mikrofon; gear roda gigi IME dari aplikasi lain tetap membuka setelan
   keyboard di Pengaturan tab KeyboardGT.
 Bump VC161 / "1.159".
+
+## Launcher v1.160 (VC162) — Island: pil aktivitas langsung mengitari punch-hole kamera (pengganti "Dynamic Island")
+
+Permintaan: "bisa tambahkan lagi sepeeti dinamic island? … seperti island pada
+iphone?" Lanjutan diskusi & persetujuan pengguna:
+
+- Scope **C (event launcher + musik + notifikasi aplikasi lain yang diizinkan)**,
+  tampil **hanya saat ada aktivitas** (event-driven; idle = tidak ada tampilan),
+  pill **menempel di tengah atas (attached punch-hole)** mengikuti `displayCutout`,
+  interaksi **penuh** (ketuk = perluas/kecilkan, gesek atas = tutup/sembunyikan,
+  gesek kiri/kanan = pindah antar aktivitas, tombol aksi langsung di mode perluas),
+  kebijakan notifikasi **mix**: ongoing/musik selalu tampil + daftar aplikasi
+  pilihan pengguna, **semua sekaligus** (bukan bertahap).
+
+Diterapkan:
+
+- `IslandView.kt` (baru): pil hitam mengambang (canvas, tanpa resource proprietary).
+  Mode compact (ikon/inisial + judul + equalizer/denyut mic) & expanded (ikon besar,
+  judul + subjudul, progress chip media, tombol aksi: media mundur/play-pause/maju;
+  sesi suara = tombol stop; notifikasi/charging = tombol buka). Ketuk = toggle;
+  gesek atas = tutup; gesek samping = pindah; haptik; animasi lebar/tinggi 300 ms;
+  zona sentuh aksi di-hit-test hanya saat mode expanded.
+- `IslandController.kt` (baru): sumber aktivitas & pemilik overlay
+  `TYPE_APPLICATION_OVERLAY` + `FLAG_NOT_FOCUSABLE`, `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`,
+  posisi y disesuaikan `WindowInsets.displayCutout.boundingRects` (center punch-hole) —
+  bukan meniru hardware iOS; tidak ada cara menyatukan punch-hole secara fisik.
+  Sumber: (1) sesi suara asisten launcher (`beginVoiceSession/stopVoiceSession/say`
+  melewati `MainActivity` → `setVoiceActive/setVoiceSpeaking`), (2) media lewat
+  `MediaSessionManager`/`MediaController` (play/pause/prev/next + progress, butuh
+  izin Akses notifikasi), (3) notifikasi ongoing (call/navigation/progress/service)
+  selalu tampil, (4) notifikasi aplikasi lain hanya dari **allowlist** pengguna
+  (ordinal `IslandNotificationListener` → `island_allowlist`), (5) pengisian daya
+  via `ACTION_BATTERY_CHANGED`. Aktivitas sementara (notifikasi non-ongoing) kedaluwarsa
+  setelah ±7 detik. Semua disimpan hanya di memori; **tidak ada isi notifikasi yang
+  ditulis ke disk atau dikirim ke jaringan**; hanya ringkasan (judul/teks pendek)
+  dibatasi panjangnya. `IslandController.instance` adalah titik sambung service.
+- `IslandNotificationListener.kt` (baru): `NotificationListenerService` minimal
+  (hanya `onNotificationPosted/Removed` → diteruskan ke controller; filter & privasi
+  di controller). Didaftarkan di manifest dengan `BIND_NOTIFICATION_LISTENER_SERVICE`;
+  pengguna **harus** mengaktifkannya manual lewat Setelan (tidak bisa di-grant otomatis).
+- Pengaturan Launcher → tab **Island** (tab ke-4, setelah EdgeGT):
+  master toggle (bawaan ON) + tautan izin "Tampil di atas aplikasi lain",
+  seksi Musik & Notifikasi: tautan setelan Akses notifikasi + status,
+  toggle "Tampilkan isi teks" (bawaan **mati** — hanya nama aplikasi; peringatan OTP),
+  daftar "Aplikasi yang boleh tampil" (dialog multi-pilih app-launcher terpasang,
+  tersimpan di `island_allowlist`), teks privasi (isi tidak disimpan/dikirim).
+- Hook suara: `say()` menandai "Menjawab…", `onDone/onError` mengembalikan ke
+  "Mendengarkan…", `begin/stopVoiceSession` menambah/menghapus aktivitas suara;
+  tombol stop di island memanggil `stopVoiceSession()`.
+- `handleOpenSettingsTabExtra`/Deep-link menerima tab `island`.
+- Ikon baru: `ic_music.xml`, `ic_charge.xml`.
+
+Privasi (penting): Akses notifikasi adalah izin SYSTEM-level — pengguna harus
+menyetujuinya sadar (leaflet menjelaskan risikonya). Jika tidak diberikan, Island
+musik/notifikasi **silently kosong**; event lain (suara, charging) tetap jalan.
+OTP/pesan pribadi bisa tampil bila "Tampilkan isi teks" diaktifkan — bawaan mati.
+
+Belum ada uji perangkat untuk Island; animasi/posisi punch-hole perlu divalidasi di
+GT 30 Pro yang sebenarnya (punch-hole tenggara/tengah atas?). VC162 / "1.160".
