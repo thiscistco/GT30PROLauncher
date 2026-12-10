@@ -268,43 +268,6 @@
   .grid-bar button[aria-pressed="true"] { background: #b5765f; border-color: #8f5a47; color: #ffffff; }
   .grid-bar button svg { width: 20px; height: 20px; }
 
-  .kbd-bar {
-    display: flex;
-    padding: 6px;
-    margin-top: 8px;
-    border-radius: 10px;
-    background: #ffffff;
-    border: 1px solid rgba(20, 22, 26, 0.14);
-    box-shadow: 0 2px 10px rgba(20, 22, 26, 0.08);
-  }
-  .kbd-bar button {
-    width: 44px; height: 40px;
-    display: grid; place-items: center;
-    border-radius: 8px;
-    border: 1px solid rgba(20, 22, 26, 0.22);
-    background: #f4f4f6;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .kbd-bar button:hover { background: #e8e8ec; }
-  .kbd-bar button[aria-pressed="true"] { background: #f97316; border-color: #c2410c; color: #ffffff; }
-  .kbd-bar button svg { width: 20px; height: 20px; }
-
-  /* Pratinjau keyboard saja (tombol di bawah tombol grid) — ala IME di atas aplikasi redup */
-  .kbd-overlay { position: absolute; inset: 0; z-index: 5; visibility: hidden; pointer-events: none; }
-  .kbd-overlay.open { visibility: visible; pointer-events: auto; }
-  .kbd-overlay-backdrop { position: absolute; inset: 0; background: rgba(10, 10, 13, 0.58); border: 0; padding: 0; cursor: pointer; }
-  .kbd-overlay-field {
-    position: absolute; left: 9%; right: 9%; top: calc(13 * var(--mm));
-    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: calc(1.4 * var(--mm)); padding: calc(1.1 * var(--mm)) calc(1.6 * var(--mm));
-    min-height: calc(4.6 * var(--mm));
-  }
-  .kbd-overlay-field-text { display: block; font: 400 calc(1.9 * var(--mm))/1.45 'Nunito Sans', system-ui, sans-serif; color: #f2f2f4; white-space: pre-wrap; word-break: break-word; }
-  .kbd-overlay-field-text.is-empty { color: rgba(255, 255, 255, 0.42); }
-  .kbd-overlay-slot { position: absolute; left: 0; right: 0; bottom: calc(11.2 * var(--mm)); }
-  .kbd-overlay-slot .gta-kbd { margin-top: 0; }
-
   /* Grid 5 mm bisa disembunyikan lewat panel samping (khusus preview). */
   html.grid-hidden .screen { background: #ebecf0; }
   html.grid-hidden .super-app,
@@ -808,6 +771,93 @@
     color: var(--muted);
     text-align: center;
   }
+
+  /* Pengaturan: tab bar (Launcher | KeyboardGT | EdgeGT | Island) */
+  .settings-tabs { display: flex; gap: calc(2.6 * var(--mm)); margin: calc(.8 * var(--mm)) 0 calc(1.5 * var(--mm)); border-bottom: 1px solid #d8d9e0; flex: none; }
+  .settings-tab { border: 0; background: transparent; font: 600 calc(2.05 * var(--mm))/1.2 'Nunito Sans', system-ui, sans-serif; color: #7b7f88; padding: calc(1 * var(--mm)) calc(.3 * var(--mm)); margin-bottom: calc(-.42 * var(--mm)); border-bottom: calc(.45 * var(--mm)) solid transparent; cursor: pointer; }
+  .settings-tab.on { color: #f97316; border-bottom-color: #f97316; }
+  .settings-tab:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+  .settings-screen { overflow-y: auto; }
+  .settings-panel[hidden] { display: none; }
+
+  /* Tombol voice modul (JamGT/Pengaturan) — kanan-bawah, identik APK v1.161+ */
+  .module-voice {
+    position: absolute; right: calc(6 * var(--mm)); bottom: calc(6 * var(--mm));
+    width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm)); z-index: 8;
+    border: 0; border-radius: 50%; background: #f2f3f7; cursor: pointer; padding: 0;
+    display: grid; place-items: center;
+    box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
+      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
+  }
+  .module-voice:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
+  .module-voice svg { width: 55%; height: 55%; }
+  .module-voice[hidden] { display: none; }
+
+  /* Wajah suara modul — tengah-bawah, muncul saat sesi suara (APK v1.165) */
+  .module-face {
+    position: absolute; bottom: calc(2.3 * var(--mm)); left: 50%; transform: translateX(-50%);
+    height: calc(11.5 * var(--mm)); width: calc(9.7 * var(--mm)); z-index: 9;
+    border: 0; border-radius: 999px; padding: 0; cursor: pointer; background: #f7f8fc;
+    opacity: 0; visibility: hidden;
+    box-shadow: calc(.9 * var(--mm)) calc(.9 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.6),
+      calc(-.6 * var(--mm)) calc(-.6 * var(--mm)) calc(1.1 * var(--mm)) rgba(255,255,255,.8);
+    transition: width .43s cubic-bezier(.2,.9,.25,1), opacity .12s ease, visibility .12s;
+  }
+  .module-face::before {
+    content: ""; position: absolute; inset: calc(.55 * var(--mm)); border-radius: 999px; background: #dbdee8;
+    box-shadow: inset calc(.7 * var(--mm)) calc(.7 * var(--mm)) calc(1.3 * var(--mm)) rgba(139,148,180,.45),
+      inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.8 * var(--mm)) rgba(255,255,255,.6);
+  }
+  .module-face.listening { width: calc(34 * var(--mm)); opacity: 1; visibility: visible; }
+  .module-face .face-eye { width: calc(6.8 * var(--mm)); height: calc(6.8 * var(--mm)); }
+  .module-face .face-eye-l { left: calc(100% - calc(8 * var(--mm))); }
+  .module-face.listening .face-eye-l { left: calc(1.15 * var(--mm)); }
+  .module-face .face-eye-r { right: calc(1.15 * var(--mm)); left: auto; }
+  .module-face.listening .face-eye { transform: translateY(-50%) scale(1); opacity: 1; }
+  .module-face .face-mouth {
+    top: 50%; transform: translate(-50%, -50%) scaleX(.15);
+    transition: transform .34s cubic-bezier(.2,1.6,.4,1) .46s, opacity .3s ease .46s;
+  }
+  .module-face.listening .face-mouth { transform: translate(-50%, -50%) scaleX(1); opacity: 1; }
+
+  /* EdgeGT: garis tipis tepi kanan layar (APK: selalu di atas aplikasi; #8B94B4 alfa) */
+  .edge-handle {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: calc(.85 * var(--mm)); height: calc(32 * var(--mm));
+    border-radius: calc(.7 * var(--mm)) 0 0 calc(.7 * var(--mm));
+    background: rgba(139,148,180,.78); z-index: 40;
+    transition: opacity .25s ease, background .25s ease;
+  }
+  .edge-handle.off { opacity: 0; pointer-events: none; }
+
+  /* Island: pil mengambang di sekitar kamera depan */
+  .island-pill {
+    position: absolute; top: calc(1.5 * var(--mm)); left: 50%; transform: translateX(-50%);
+    height: calc(3.5 * var(--mm)); min-width: calc(21 * var(--mm)); max-width: calc(54 * var(--mm));
+    padding: 0 calc(1.5 * var(--mm)); border-radius: 999px; border: 0;
+    background: #141416; color: #f2f2f4; cursor: pointer;
+    display: flex; align-items: center; gap: calc(1 * var(--mm)); z-index: 41;
+    font: 500 calc(1.85 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif;
+    box-shadow: 0 calc(.4 * var(--mm)) calc(1.4 * var(--mm)) rgba(0,0,0,.38);
+    overflow: hidden; white-space: nowrap; transition: min-width .3s ease, height .3s ease;
+  }
+  .island-pill[hidden] { display: none; }
+  .island-pill .island-dot { width: calc(1.55 * var(--mm)); height: calc(1.55 * var(--mm)); border-radius: 50%; background: #f97316; flex: none; animation: islandPulse 1.6s ease-in-out infinite; }
+  @keyframes islandPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .island-pill .island-app { color: #ffd9c4; font-weight: 700; flex: none; }
+  .island-pill .island-text { opacity: .92; overflow: hidden; text-overflow: ellipsis; }
+  .island-pill.expanded { min-width: calc(44 * var(--mm)); height: calc(4.4 * var(--mm)); }
+
+  /* EdgeGT: baris gesture (ketuk = pilih aksi) */
+  .gesture-row {
+    display: flex; align-items: center; justify-content: space-between; gap: calc(1.5 * var(--mm));
+    width: 100%; padding: calc(1.15 * var(--mm)) calc(.2 * var(--mm));
+    background: none; border: 0; border-bottom: 1px solid rgba(20,22,26,.07);
+    cursor: pointer; text-align: left; font: inherit; color: inherit;
+  }
+  .gesture-row:last-child { border-bottom: 0; }
+  .gesture-row .perm-title { margin: 0; }
+  .gesture-action { color: #b5765f; font: 700 calc(1.9 * var(--mm))/1.3 'Nunito Sans', system-ui, sans-serif; text-align: right; flex: none; }
 </style>
 </head>
 <body>
@@ -821,11 +871,6 @@
     <div class="grid-bar" role="group" aria-label="Grid">
       <button type="button" id="gridToggle" aria-pressed="true" aria-label="Sembunyikan grid" title="Tampilkan / sembunyikan grid">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.33h16M4 14.67h16M9.33 4v16M14.67 4v16"/></svg>
-      </button>
-    </div>
-    <div class="kbd-bar" role="group" aria-label="Pratinjau">
-      <button type="button" id="kbdPreviewToggle" aria-pressed="false" aria-label="Pratinjau keyboard GT-30PRO" title="Pratinjau keyboard GT-30PRO">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="1.6"/><path d="M6 10.4h.01M9.6 10.4h.01M13.2 10.4h.01M16.8 10.4h.01M6 13.6h.01M18 13.6h.01M9.2 13.6h5.6"/></svg>
       </button>
     </div>
   </div>
@@ -845,6 +890,8 @@
       <div class="screen">
         <div class="punch-hole" aria-hidden="true"></div>
         <div class="nav-line" aria-hidden="true"></div>
+        <div class="edge-handle" id="edgeHandle" role="presentation" aria-hidden="true"></div>
+        <button class="island-pill" id="islandPill" type="button" role="status" aria-label="Island aktif — ketuk untuk perbesar"><span class="island-dot" aria-hidden="true"></span><span class="island-app" id="islandApp">Musik</span><span class="island-text" id="islandText" style="display:none">♪ Midnight Drive (Demo)</span></button>
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
           <div class="sa-pager" id="saPager" aria-label="Halaman Super App dan App Drawer">
             <div class="sa-track" id="saTrack">
@@ -868,14 +915,22 @@
             <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
           </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
+          <div class="settings-tabs" role="tablist" aria-label="Bagian pengaturan">
+            <button class="settings-tab on" id="settingsTabLauncher" type="button" role="tab" aria-selected="true" aria-controls="settingsPanelLauncher">Launcher</button>
+            <button class="settings-tab" id="settingsTabKeyboard" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelKeyboard">KeyboardGT</button>
+            <button class="settings-tab" id="settingsTabEdge" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelEdge">EdgeGT</button>
+            <button class="settings-tab" id="settingsTabIsland" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelIsland">Island</button>
+          </div>
+
+          <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersion">1.115 (117)</p>
+          <p class="settings-value" id="settingsVersionText">1.167 (169)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
-          <div class="perm-row"><div><p class="perm-title">Launcher default</p><p class="perm-desc">Jadikan GT30 Pro Launcher sebagai layar utama (tombol Home) perangkat.</p><p class="perm-status" id="defaultLauncherStatus">Status: Belum default</p></div><button class="perm-action" id="defaultLauncherAction" type="button">Jadikan</button></div>
-          <div class="perm-row"><div><p class="perm-title">Baca &amp; klik layar (Aksesibilitas)</p><p class="perm-desc">Diperlukan untuk perintah suara &quot;baca layar&quot; dan &quot;klik/ketuk/tekan tombol &lt;teks&gt;&quot; — di Super App maupun aplikasi lain. Layanan ini membaca &amp; mengeklik elemen yang Anda sebut; tidak ada aksi lain.</p><p class="perm-status">Status: Belum aktif (opsional)</p></div><button class="perm-action" type="button" data-toast="Membuka Pengaturan Aksesibilitas…">Aktifkan</button></div>
-          <div class="perm-row"><div><p class="perm-title">Izin aplikasi launcher</p><p class="perm-desc">Ganti ikon disimpan lokal (tanpa izin); uninstall &amp; App info lewat dialog sistem. Semua izin lain di Pengaturan Android.</p></div><button class="perm-action" type="button" data-toast="Membuka Pengaturan Android…">Buka</button></div>
+          <div class="perm-row"><div><p class="perm-title">Launcher default</p><p class="perm-desc">Jadikan LauncherGT sebagai layar utama (tombol Home) perangkat.</p><p class="perm-status" id="defaultLauncherStatus">Status: Belum default</p></div><button class="perm-action" id="defaultLauncherAction" type="button">Jadikan</button></div>
+          <div class="perm-row"><div><p class="perm-title">Baca &amp; klik layar (Aksesibilitas)</p><p class="perm-desc">Diperlukan untuk perintah suara &quot;baca layar&quot; dan &quot;klik/ketuk/tekan tombol &lt;teks&gt;&quot; — di Super App maupun aplikasi lain. Layanan ini membaca &amp; mengeklik elemen yang Anda sebut; tidak ada aksi lain. Bisa dimatikan kapan saja.</p><p class="perm-status" id="permAccStatus">Status: Belum aktif (opsional)</p></div><button class="perm-action" id="permAccAction" type="button" data-toast="Membuka Pengaturan Aksesibilitas…">Aktifkan</button></div>
+          <div class="perm-row"><div><p class="perm-title">Izin aplikasi launcher</p><p class="perm-desc">Ganti ikon disimpan lokal (tanpa izin); uninstall &amp; App info lewat dialog sistem. Semua izin lain di Pengaturan Android.</p></div><button class="perm-action" id="permSystemButton" type="button" data-toast="Membuka Pengaturan Android…">Buka</button></div>
           <div class="settings-divider"></div>
           <p class="settings-label">Tampilan App Drawer</p>
           <div class="step-row"><p class="step-title">Jumlah kolom</p><button class="step-btn" type="button" data-step="cols|-1" aria-label="Kurangi kolom">−</button><span class="step-value" id="colsValue">5</span><button class="step-btn" type="button" data-step="cols|1" aria-label="Tambah kolom">+</button></div>
@@ -883,20 +938,82 @@
           <div class="settings-divider"></div>
           <p class="settings-label">Fitur</p>
           <div class="feat-row"><div><p class="perm-title">Double tap = kunci layar</p><p class="perm-desc">Ketuk dua kali area kosong di homescreen atau Super App.</p></div><button class="mini-toggle on" id="lockToggle" type="button" role="switch" aria-checked="true" aria-label="Double tap kunci layar"><span class="mini-knob"></span></button></div>
-          <div class="feat-row"><div><p class="perm-title">Auto-buka hasil pencarian tunggal</p><p class="perm-desc">Saat hanya ada 1 aplikasi cocok di pencarian, langsung buka.</p></div><button class="mini-toggle on" id="autoOpenToggle" type="button" role="switch" aria-checked="true" aria-label="Auto-buka hasil tunggal"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Keluaran suara</p><p class="perm-desc">Matikan untuk dijawab dengan teks di layar, tanpa suara.</p></div><button class="mini-toggle on" id="voiceOutputToggle" type="button" role="switch" aria-checked="true" aria-label="Keluaran suara"><span class="mini-knob"></span></button></div>
-          <div class="feat-row"><div><p class="perm-title">Tombol mata melayang</p><p class="perm-desc">Selama mengontrol aplikasi lain, tombol mata mengambang; ketuk = hentikan sesi suara. Butuh izin &quot;Tampil di atas aplikasi lain&quot;.</p><p class="perm-status"><button class="perm-action" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="eyeOverlayToggle" type="button" role="switch" aria-checked="true" aria-label="Tombol mata melayang"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Tombol mata melayang</p><p class="perm-desc">Selama mengontrol aplikasi lain, tombol mata mengambang di atas aplikasi; ketuk = hentikan sesi suara. Butuh izin &quot;Tampil di atas aplikasi lain&quot;.</p><p class="perm-status"><button class="perm-action" id="overlayPermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="eyeOverlayToggle" type="button" role="switch" aria-checked="true" aria-label="Tombol mata melayang"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Reset ikon kustom</p><p class="perm-desc">Kembalikan semua ikon aplikasi yang diganti ke ikon bawaan.</p></div><button class="perm-action" id="resetIconsButton" type="button">Reset</button></div>
           <div class="settings-divider"></div>
           <p class="settings-label">Suara saya</p>
-          <div class="feat-row"><div><p class="perm-title">Voice Match</p><p class="perm-desc">Hanya suara Anda yang menjalankan perintah; suara orang lain diabaikan sunyi. Dikelola di perangkat (tanpa internet).</p></div><button class="mini-toggle on" id="voiceMatchToggle" type="button" role="switch" aria-checked="true" aria-label="Voice Match"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Voice Match</p><p class="perm-desc">Hanya suara Anda yang menjalankan perintah; suara orang lain diabaikan sunyi. Dikelola sepenuhnya di perangkat (tanpa internet). Akurasi terbaik saat bicara dengan jarak &amp; nada normal.</p></div><button class="mini-toggle on" id="voiceMatchToggle" type="button" role="switch" aria-checked="true" aria-label="Voice Match"><span class="mini-knob"></span></button></div>
           <p class="perm-status" style="margin:2px 0 0" id="voiceMatchStatus">Belum dilatih — ketuk Latih (6 rekaman)</p>
-          <div style="display:flex;gap:14px;margin:2px 0 0"><button class="perm-action" type="button" data-toast="Membuka latihan Voice Match…">Latih suara</button><button class="perm-action" id="voiceMatchClear" type="button" data-toast="Menghapus template suara…" style="color:#C0504D">Hapus</button></div>
-          <div class="feat-row"><div><p class="perm-title">Asisten digital</p><p class="perm-desc">GT30 Pro Launcher sebagai asisten digital: tahan tombol Home / gesture asisten perangkat untuk langsung membuka sesi suara.</p><p class="perm-status" id="assistantStatus">Status: Belum dipilih</p></div><button class="perm-action" id="assistantAction" type="button" data-toast="Membuka Pengaturan asisten digital…">Jadikan</button></div>
-          <div class="feat-row"><div><p class="perm-title">GTKeyboard</p><p class="perm-desc">10-key GT-30PRO: gestur gesek/ketuk, prediksi Bahasa Indonesia (±31 ribu kata), dan tombol voice typing 🎤 — keyboard bawaan super app.</p><p class="perm-status" id="t9KeyboardStatus">Status: Belum diaktifkan</p></div><div style="display:flex;flex-direction:column"><button class="perm-action" id="t9KeyboardDefault" type="button" data-toast="Membuka pemilih keyboard…">Jadikan default</button><button class="perm-action" id="t9KeyboardAction" type="button" data-toast="Membuka setelan keyboard…">Aktifkan</button></div></div>
-          <div class="feat-row"><div><p class="perm-title">Reset ikon kustom</p><p class="perm-desc">Kembalikan semua ikon aplikasi yang diganti ke ikon bawaan.</p></div><button class="perm-action" id="resetIcons" type="button">Reset</button></div>
+          <div style="display:flex;gap:14px;margin:2px 0 0"><button class="perm-action" id="voiceMatchTrain" type="button" data-toast="Membuka latihan Voice Match…">Latih suara</button><button class="perm-action" id="voiceMatchClear" type="button" data-toast="Menghapus template suara…" style="color:#C0504D">Hapus</button></div>
+          <div class="feat-row"><div><p class="perm-title">Asisten digital</p><p class="perm-desc">Jadikan LauncherGT asisten digital: tahan tombol Home / gesture asisten perangkat untuk langsung membuka sesi suara — di layar mana pun.</p><p class="perm-status" id="assistantStatus">Status: Belum dipilih</p></div><button class="perm-action" id="assistantAction" type="button" data-toast="Membuka Pengaturan asisten digital…">Jadikan</button></div>
           <div class="settings-divider"></div>
           <p class="settings-label">Aplikasi tersembunyi</p>
-          <p class="hidden-empty">Tidak ada aplikasi tersembunyi</p>
+          <p class="hidden-empty" id="hiddenAppsList">Tidak ada aplikasi tersembunyi</p>
+          </div>
+
+          <div class="settings-panel" id="settingsPanelKeyboard" role="tabpanel" aria-labelledby="settingsTabKeyboard" hidden>
+          <div style="display:flex;align-items:center;gap:16px;margin:4px 0 16px">
+            <span id="t9BigIcon" aria-hidden="true"><svg viewBox="0 0 108 108" width="64" height="64" aria-hidden="true"><path d="M22,8 H86 A14,14 0 0,1 100,22 V86 A14,14 0 0,1 86,100 H22 A14,14 0 0,1 8,86 V22 A14,14 0 0,1 22,8 Z" fill="#14171C" stroke="#2E2D2A" stroke-width="2"/><rect x="12.5" y="12" width="83" height="25.5" rx="4.5" fill="#1B1A17" stroke="#3A3835" stroke-width="1.4"/><path d="M48.2 19.7 A6.1 6.1 0 1 0 48.2 29.1" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><path d="M50.4 24.4 H44.5" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><path d="M59.3 18.9 H70.1" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><path d="M64.7 18.9 V29.6" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><rect x="5.7" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="5.7" y="62" width="20" height="14" rx="3.3" fill="#F97316"/><rect x="29.45" y="62" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="62" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="62" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="5.7" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/></svg></span>
+            <div>
+              <p class="settings-title" style="font-size:26px;margin:0">KeyboardGT</p>
+              <p class="perm-desc" style="margin-top:2px">10-key ala Nokia — bawaan LauncherGT</p>
+            </div>
+          </div>
+          <p class="perm-desc">GT-30PRO: gestur gesek/ketuk per tuts, prediksi Bahasa Indonesia (±31 ribu kata), panel Simbol &amp; Emoji, voice typing 🎤 — terpasang di launcher, tanpa keyboard tambahan.</p>
+          <p class="perm-status" id="t9InfoStatus" style="margin-top:6px">Status: Belum diaktifkan</p>
+          <div style="display:flex;gap:10px;margin-top:8px"><button class="perm-action" id="t9EnableButton" type="button" data-toast="Membuka setelan keyboard…" style="flex:1">Aktifkan keyboard</button><button class="perm-action" id="t9DefaultButton" type="button" data-toast="Membuka pemilih keyboard…" style="flex:1">Jadikan default</button></div>
+          <p class="settings-label" style="margin-top:16px">Perizinan</p>
+          <div class="feat-row"><div><p class="perm-title">Mikrofon (voice typing)</p><p class="perm-desc">Diperlukan untuk dikte; audio diproses oleh recognizer sistem (tidak disimpan).</p><p class="perm-status" id="t9MicStatus">Status: Belum diizinkan</p></div><button class="perm-action" id="t9MicAction" type="button" data-toast="Meminta izin mikrofon…">Izinkan</button></div>
+          <p class="settings-label" style="margin-top:16px">Pengaturan keyboard</p>
+          <div class="feat-row"><div><p class="perm-title">Voice typing 🎤</p><p class="perm-desc">Tampilkan tombol mikrofon; dikte Bahasa Indonesia, tanpa gerbang Voice Match.</p></div><button class="mini-toggle on" id="t9VoiceToggle" type="button" role="switch" aria-checked="true" aria-label="Voice typing"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Masuk otomatis (voice)</p><p class="perm-desc">Hasil dikte tampil di layar lalu masuk sendiri setelah hitung mundur; ketuk voice = masuk langsung, tahan = hapus.</p></div><button class="mini-toggle on" id="t9VoiceAutoToggle" type="button" role="switch" aria-checked="true" aria-label="Masuk otomatis (voice)"><span class="mini-knob"></span></button></div>
+          <div class="feat-row" style="flex-direction:column;align-items:stretch"><div><p class="perm-title">Detik hitung mundur</p><p class="perm-desc">Jeda sebelum teks suara masuk sendiri (hanya bila masuk otomatis aktif).</p></div>
+            <div style="display:flex;gap:8px;margin-top:8px" id="t9AutoSecGroup"><button class="gta-chip on" id="t9AutoSec1" type="button">1 detik</button><button class="gta-chip" id="t9AutoSec2" type="button">2 detik</button><button class="gta-chip" id="t9AutoSec5" type="button">5 detik</button></div></div>
+          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">3 kandidat diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="t9SuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Kapital otomatis</p><p class="perm-desc">Huruf besar di awal kalimat.</p></div><button class="mini-toggle on" id="t9AutoCapsToggle" type="button" role="switch" aria-checked="true" aria-label="Kapital otomatis"><span class="mini-knob"></span></button></div>
+          <p class="settings-label" style="margin-top:16px">GT-30PRO</p>
+          <div class="feat-row"><div><p class="perm-title">Umpan balik haptik</p><p class="perm-desc">Getar ringan setiap ketukan tuts. Mengaktifkan toggle memicu getar uji.</p></div><button class="mini-toggle on" id="t9HapticToggle" type="button" role="switch" aria-checked="true" aria-label="Umpan balik haptik"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Klik tuts mekanikal</p><p class="perm-desc">Bunyi klik berbeda untuk ketuk dan gesek.</p></div><button class="mini-toggle" id="t9ClickToggle" type="button" role="switch" aria-checked="false" aria-label="Klik tuts mekanikal"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Balik tata letak (tangan kiri)</p><p class="perm-desc">Layar hitam, tombol oranye, dan NAV pindah ke sisi kanan.</p></div><button class="mini-toggle" id="t9FlipToggle" type="button" role="switch" aria-checked="false" aria-label="Balik tata letak"><span class="mini-knob"></span></button></div>
+          <div class="feat-row" style="flex-direction:column;align-items:stretch"><div><p class="perm-title">Satu tangan</p><p class="perm-desc">Perkecil lebar keyboard agar mudah dijangkau satu jempol.</p></div>
+            <div style="display:flex;gap:8px;margin-top:8px" id="t9OneHandGroup"><button class="gta-chip on" id="t9OneHandOff" type="button">Nonaktif</button><button class="gta-chip" id="t9OneHandLeft" type="button">Kiri</button><button class="gta-chip" id="t9OneHandRight" type="button">Kanan</button></div></div>
+          <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Jarak gesek (dp)</p><p class="perm-desc" id="t9SwipeValue" style="margin:0">18 dp</p></div><input type="range" class="gta-range" id="t9SwipeSeek" min="12" max="30" step="1" value="18" aria-label="Jarak gesek"><p class="perm-desc">Seberapa jauh jari harus digeser sebelum dianggap gesekan (12–30 dp).</p></div>
+          <div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Kecepatan double-tap (ms)</p><p class="perm-desc" id="t9DoubleTapValue" style="margin:0">320 ms</p></div><input type="range" class="gta-range" id="t9DoubleTapSeek" min="180" max="500" step="10" value="320" aria-label="Kecepatan double-tap"><p class="perm-desc">Jeda maksimal dua ketukan agar dihitung satu aksi double-tap (180–500 ms).</p></div>
+          <p class="perm-desc" style="margin-top:14px">Perubahan tata letak (flip / satu tangan) berlaku saat keyboard dibuka kembali.</p>
+          <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik</p>
+          <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75" id="t9CreditText">LauncherGT — KeyboardGT</p>
+          </div>
+
+          <div class="settings-panel" id="settingsPanelEdge" role="tabpanel" aria-labelledby="settingsTabEdge" hidden>
+          <p class="perm-desc" style="margin-top:4px">Handle di tepi kanan layar — selalu tampil di atas aplikasi.</p>
+          <div class="feat-row"><div><p class="perm-title">Panel tepi EdgeGT</p><p class="perm-desc">Garis tipis di tepi kanan layar: gesek atas/bawah setengah atas = volume, setengah bawah = kecerahan. Ketuk membuka panel volume &amp; kecerahan; tekan lama membuka panel semua volume + Jangan ganggu. Butuh izin &quot;Tampil di atas aplikasi lain&quot;.</p><p class="perm-status"><button class="perm-action" id="edgePermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="smartEdgeToggle" type="button" role="switch" aria-checked="true" aria-label="Panel tepi EdgeGT"><span class="mini-knob"></span></button></div>
+          <p class="settings-label" style="margin-top:16px">AKSI GESTURE</p>
+          <button class="gesture-row" id="smartEdgeRowTap" type="button"><span class="perm-title">Ketuk</span><span class="gesture-action" id="smartEdgeActionTap">Buka/tutup panel</span></button>
+          <button class="gesture-row" id="smartEdgeRowDoubleTap" type="button"><span class="perm-title">Ketuk 2×</span><span class="gesture-action" id="smartEdgeActionDoubleTap">Bisu media (toggle)</span></button>
+          <button class="gesture-row" id="smartEdgeRowHold" type="button"><span class="perm-title">Tekan lama</span><span class="gesture-action" id="smartEdgeActionHold">Panel audio lengkap</span></button>
+          <button class="gesture-row" id="smartEdgeRowSwipeLeft" type="button"><span class="perm-title">Geser ke kiri</span><span class="gesture-action" id="smartEdgeActionSwipeLeft">Kecerahan turun</span></button>
+          <button class="gesture-row" id="smartEdgeRowSwipeRight" type="button"><span class="perm-title">Geser ke kanan</span><span class="gesture-action" id="smartEdgeActionSwipeRight">Kecerahan naik</span></button>
+          <button class="gesture-row" id="smartEdgeRowSwipeUp" type="button"><span class="perm-title">Geser ke atas</span><span class="gesture-action" id="smartEdgeActionSwipeUp">Volume naik</span></button>
+          <button class="gesture-row" id="smartEdgeRowSwipeDown" type="button"><span class="perm-title">Geser ke bawah</span><span class="gesture-action" id="smartEdgeActionSwipeDown">Volume turun</span></button>
+          <p class="perm-desc" style="margin-top:10px">Geser atas/bawah di bagian bawah handle bawaannya mengatur kecerahan. Jika diatur sendiri di atas, aksinya berlaku untuk kedua bagian.</p>
+          <div class="feat-row" style="margin-top:10px"><div><p class="perm-title">Posisi handle</p><p class="perm-desc">Tahan handle lalu geser ke atas/bawah untuk memindahkannya.</p></div><button class="perm-action" id="smartEdgeResetPosition" type="button" data-toast="Handle dikembalikan ke tengah">Ke tengah</button></div>
+          <div class="feat-row"><div><p class="perm-title">Reset gesture</p><p class="perm-desc">Kembalikan semua aksi gesture ke bawaan.</p></div><button class="perm-action" id="smartEdgeResetGestures" type="button" data-toast="Gesture dikembalikan ke bawaan">Reset</button></div>
+          <p class="perm-desc" style="margin-top:14px">Kecerahan &amp; Jangan ganggu meminta izin khusus (&quot;Ubah setelan sistem&quot; dan &quot;Akses Jangan ganggu&quot;) saat pertama kali dipakai — cukup sekali.</p>
+          </div>
+
+          <div class="settings-panel" id="settingsPanelIsland" role="tabpanel" aria-labelledby="settingsTabIsland" hidden>
+          <p class="perm-desc" style="margin-top:4px">Pil mengambang di sekitar kamera depan — hanya muncul saat ada aktivitas (musik, panggilan, sesi suara, notifikasi yang diizinkan, mengisi daya).</p>
+          <div class="feat-row"><div><p class="perm-title">Island</p><p class="perm-desc">Ketuk untuk perbesar · gesek atas untuk tutup · gesek kiri/kanan untuk pindah antar aktivitas.</p><p class="perm-status"><button class="perm-action" id="islandPermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="islandMasterToggle" type="button" role="switch" aria-checked="true" aria-label="Island"><span class="mini-knob"></span></button></div>
+          <p class="settings-label" style="margin-top:16px">MUSIK &amp; NOTIFIKASI</p>
+          <div class="feat-row"><div><p class="perm-title">Akses notifikasi</p><p class="perm-desc">Dibutuhkan agar Island bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim.</p><p class="perm-status" id="islandNotifStatus">Status: Belum diizinkan</p></div><button class="perm-action" id="islandNotifAction" type="button" data-toast="Membuka Setelan akses notifikasi…">Buka Setelan akses notifikasi</button></div>
+          <div class="feat-row"><div><p class="perm-title">Tampilkan isi teks</p><p class="perm-desc">Bawaan mati — Island hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah.</p></div><button class="mini-toggle" id="islandContentToggle" type="button" role="switch" aria-checked="false" aria-label="Tampilkan isi teks"><span class="mini-knob"></span></button></div>
+          <button class="gesture-row" id="islandAllowlistRow" type="button"><span class="perm-title">Aplikasi yang boleh tampil<br><span class="perm-desc" id="islandAllowlistSummary" style="font-size:1em;font-weight:400">Tidak ada — hanya musik &amp; notifikasi ongoing</span></span><span class="gesture-action" style="color:#2b2f36">Pilih</span></button>
+          <p class="perm-desc" style="margin-top:10px">Musik &amp; panggilan/navigasi/progres (ongoing) selalu tampil tanpa perlu dipilih. Notifikasi aplikasi lain hanya tampil bila aplikasi dipilih di atas — isinya tidak pernah disimpan atau dikirim ke luar perangkat.</p>
+          </div>
+
+          <button class="module-voice" id="settingsVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
+          <button class="module-face" id="settingsModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
         </section>
         <div class="pop-dim" id="appPopupDim" aria-hidden="true"></div>
         <div class="app-popup" id="appPopup" role="menu" aria-hidden="true" aria-label="Aksi aplikasi">
@@ -951,6 +1068,8 @@
             <div class="jam-time" id="jamTime">00:00</div>
             <div class="jam-date" id="jamDate">—</div>
           </div>
+          <button class="module-voice" id="jamVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
+          <button class="module-face" id="jamModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
         </section>
         <section class="gtk-screen" id="gtkScreen" aria-hidden="true" aria-label="GTKeyboard">
           <button class="jam-back" id="gtkBack" type="button" aria-label="Kembali ke Super App">
@@ -965,28 +1084,32 @@
             <span id="gtkBigIcon" aria-hidden="true"></span>
             <div>
               <p class="settings-title" style="font-size:26px;margin:0">GTKeyboard</p>
-              <p class="perm-desc" style="margin-top:2px">10-key ala Nokia — bawaan Super App</p>
+              <p class="perm-desc" style="margin-top:2px">10-key ala Nokia — bawaan LauncherGT</p>
             </div>
           </div>
-          <p class="perm-desc">Gestur gesek/ketuk per tuts (GT-30PRO), prediksi Bahasa Indonesia (±31 ribu kata), panel Simbol &amp; Emoji, dan voice typing 🎤 — tanpa keyboard tambahan.</p>
-          <div class="feat-row" style="margin-top:12px"><div><p class="perm-title">Status</p><p class="perm-desc">Terpasang; pemilihan default wajib dipilih Anda di sistem.</p><p class="perm-status" id="gtkInfoStatus">Status: Belum diaktifkan</p></div><button class="perm-action" id="gtkEnableAction" type="button" data-toast="Membuka setelan keyboard…" style="margin-left:0">Aktifkan</button></div>
-          <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="perm-action" id="gtkDefaultAction" type="button" style="margin-left:0">Jadikan default</button></div>
+          <p class="perm-desc">GT-30PRO: gestur gesek/ketuk per tuts, prediksi Bahasa Indonesia (±31 ribu kata), panel Simbol &amp; Emoji, voice typing 🎤 — terpasang di launcher, tanpa keyboard tambahan.</p>
+          <p class="perm-status" id="gtkInfoStatus" style="margin-top:8px">Status: Belum diaktifkan</p>
+          <div style="display:flex;gap:10px;margin-top:8px"><button class="perm-action" id="gtkEnableAction" type="button" data-toast="Membuka setelan keyboard…" style="flex:1;margin-left:0">Aktifkan keyboard</button><button class="perm-action" id="gtkDefaultAction" type="button" style="flex:1;margin-left:0">Jadikan default</button></div>
+          <p class="settings-label" style="margin-top:16px">Perizinan</p>
+          <div class="feat-row"><div><p class="perm-title">Mikrofon (voice typing)</p><p class="perm-desc">Diperlukan untuk dikte; audio diproses oleh recognizer sistem (tidak disimpan).</p><p class="perm-status" id="gtkMicStatus">Status: Belum diizinkan</p></div><button class="perm-action" id="gtkMicAction" type="button" data-toast="Meminta izin mikrofon…">Izinkan</button></div>
           <p class="settings-label" style="margin-top:16px">Pengaturan keyboard</p>
           <div class="feat-row"><div><p class="perm-title">Voice typing 🎤</p><p class="perm-desc">Tombol mikrofon; dikte Bahasa Indonesia, tanpa gerbang Voice Match.</p></div><button class="mini-toggle on" id="gtkVoiceToggle" type="button" role="switch" aria-checked="true" aria-label="Voice typing"><span class="mini-knob"></span></button></div>
-          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">9 kandidat (3×3) diurutkan dari yang paling sering Anda pilih; ketuk kata di layar untuk memilihnya — spasi hanya menyisipkan spasi.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Saran kata</p><p class="perm-desc">3 kandidat diurutkan dari yang paling sering Anda pilih; spasi komit saran teratas.</p></div><button class="mini-toggle on" id="gtkSuggestToggle" type="button" role="switch" aria-checked="true" aria-label="Saran kata"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Kapital otomatis</p><p class="perm-desc">Huruf besar di awal kalimat.</p></div><button class="mini-toggle on" id="gtkAutoCapsToggle" type="button" role="switch" aria-checked="true" aria-label="Kapital otomatis"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Masuk otomatis (voice)</p><p class="perm-desc">Hasil dikte tampil di layar lalu masuk sendiri setelah hitung mundur; ketuk voice = masuk langsung, tahan = hapus.</p></div><button class="mini-toggle on" id="gtkVoiceAutoToggle" type="button" role="switch" aria-checked="true" aria-label="Masuk otomatis (voice)"><span class="mini-knob"></span></button></div>
           <div class="feat-row" style="flex-direction:column;align-items:stretch"><div><p class="perm-title">Detik hitung mundur</p><p class="perm-desc">Jeda sebelum teks suara masuk sendiri (hanya bila masuk otomatis aktif).</p></div>
             <div style="display:flex;gap:8px;margin-top:8px"><button class="gta-chip on" id="gtkAutoSec1" type="button">1 detik</button><button class="gta-chip" id="gtkAutoSec2" type="button">2 detik</button><button class="gta-chip" id="gtkAutoSec5" type="button">5 detik</button></div></div>
           <p class="settings-label" style="margin-top:16px">GT-30PRO</p>
-          <div class="feat-row"><div><p class="perm-title">Umpan balik haptik</p><p class="perm-desc">Getar ringan setiap ketukan tuts.</p></div><button class="mini-toggle on" id="gtkHapticToggle" type="button" role="switch" aria-checked="true" aria-label="Umpan balik haptik"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Umpan balik haptik</p><p class="perm-desc">Getar ringan setiap ketukan tuts. Mengaktifkan toggle memicu getar uji.</p></div><button class="mini-toggle on" id="gtkHapticToggle" type="button" role="switch" aria-checked="true" aria-label="Umpan balik haptik"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Klik tuts mekanikal</p><p class="perm-desc">Bunyi klik berbeda untuk ketuk dan gesek.</p></div><button class="mini-toggle" id="gtkClickToggle" type="button" role="switch" aria-checked="false" aria-label="Klik tuts mekanikal"><span class="mini-knob"></span></button></div>
           <div class="feat-row"><div><p class="perm-title">Balik tata letak (tangan kiri)</p><p class="perm-desc">Layar hitam, tombol oranye, dan NAV pindah ke sisi kanan.</p></div><button class="mini-toggle" id="gtkFlipToggle" type="button" role="switch" aria-checked="false" aria-label="Balik tata letak"><span class="mini-knob"></span></button></div>
           <div class="feat-row" style="flex-direction:column;align-items:stretch"><div><p class="perm-title">Satu tangan</p><p class="perm-desc">Perkecil lebar keyboard agar mudah dijangkau satu jempol.</p></div>
             <div style="display:flex;gap:8px;margin-top:8px"><button class="gta-chip on" id="gtkHandOff" type="button">Nonaktif</button><button class="gta-chip" id="gtkHandLeft" type="button">Kiri</button><button class="gta-chip" id="gtkHandRight" type="button">Kanan</button></div></div>
-          <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Jarak gesek</p><p class="perm-desc" id="gtkSlopVal" style="margin:0">18 dp</p></div><input type="range" class="gta-range" id="gtkSlop" min="12" max="30" step="1" value="18" aria-label="Jarak gesek"><p class="perm-desc">Ambang gesekan sebelum dianggap swipe (12–30 dp).</p></div>
-          <div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Kecepatan double-tap</p><p class="perm-desc" id="gtkDoubleTapVal" style="margin:0">320 ms</p></div><input type="range" class="gta-range" id="gtkDoubleTap" min="180" max="500" step="10" value="320" aria-label="Kecepatan double-tap"><p class="perm-desc">Jeda maksimal dua ketukan untuk satu aksi double-tap.</p></div>
-          <p class="perm-desc" style="margin-top:14px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · tap koin saran = sisipkan</p>
+          <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Jarak gesek (dp)</p><p class="perm-desc" id="gtkSlopVal" style="margin:0">18 dp</p></div><input type="range" class="gta-range" id="gtkSlop" min="12" max="30" step="1" value="18" aria-label="Jarak gesek"><p class="perm-desc">Seberapa jauh jari harus digeser sebelum dianggap gesekan (12–30 dp).</p></div>
+          <div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Kecepatan double-tap</p><p class="perm-desc" id="gtkDoubleTapVal" style="margin:0">320 ms</p></div><input type="range" class="gta-range" id="gtkDoubleTap" min="180" max="500" step="10" value="320" aria-label="Kecepatan double-tap"><p class="perm-desc">Jeda maksimal dua ketukan agar dihitung satu aksi double-tap (180–500 ms).</p></div>
+          <p class="perm-desc" style="margin-top:14px">Perubahan tata letak (flip / satu tangan) berlaku saat keyboard dibuka kembali.</p>
+          <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik</p>
+          <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75">LauncherGT — KeyboardGT</p>
           </div>
           <div id="gtkPaneTry" hidden>
             <textarea id="gtkKbField" class="gta-fieldrow" rows="2" placeholder="Ketik di sini…" aria-label="Coba ketik"></textarea>
@@ -1057,11 +1180,6 @@
             <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 1 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
-        <div class="kbd-overlay" id="kbdOverlay" aria-hidden="true" role="dialog" aria-label="Pratinjau keyboard GT-30PRO">
-          <button class="kbd-overlay-backdrop" id="kbdOverlayBackdrop" type="button" aria-label="Tutup pratinjau keyboard"></button>
-          <div class="kbd-overlay-field" id="kbdOverlayField"><span class="kbd-overlay-field-text is-empty" id="kbdOverlayFieldText">Ketik di sini…</span></div>
-          <div class="kbd-overlay-slot" id="kbdOverlaySlot"></div>
-        </div>
       </div>
     </div>
 
@@ -1102,7 +1220,7 @@
     if (open) requestAnimationFrame(jamLoop);
   }
   document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
-  /* Modul GTKeyboard (cermin APK v1.114) */
+  /* Modul GTKeyboard (cermin APK v1.167) */
   var gtk = document.getElementById('gtkScreen');
   var gtkOpen = false;
   function setGtk(open) {
@@ -1124,7 +1242,7 @@
   }
   gtkTabManage.addEventListener('click', function () { gtkSwitchTab('manage'); });
   gtkTabTry.addEventListener('click', function () { gtkSwitchTab('try'); });
-  document.getElementById('gtkBack').addEventListener('click', function () { setGtk(false); syncKbdPreviewToggle(); });
+  document.getElementById('gtkBack').addEventListener('click', function () { setGtk(false); });
   function positionBezelExtras() {
     var kbd = document.getElementById('gtaKbd');
     if (!kbd) return;
@@ -1145,38 +1263,7 @@
     hole.style.left = (origin + 5.5 * pitch - hole.offsetWidth / 2) + 'px';
   }
   window.addEventListener('resize', positionBezelExtras);
-  var kbdPreviewBtn = document.getElementById('kbdPreviewToggle');
-  var kbdOverlay = document.getElementById('kbdOverlay');
-  var kbdOverlaySlot = document.getElementById('kbdOverlaySlot');
-  var kbdOverlayField = document.getElementById('gtkKbField');
-  var kbdOverlayFieldText = document.getElementById('kbdOverlayFieldText');
-  var kbdLive = document.getElementById('gtaKbd');
-  var kbdLiveHome = kbdLive ? kbdLive.parentNode : null;
-  var kbdOverlayOpen = false;
-  var kbdOverlayTimer = null;
-  function syncKbdOverlayField() {
-    if (!kbdOverlayFieldText || !kbdOverlayField) return;
-    var v = kbdOverlayField.value;
-    kbdOverlayFieldText.textContent = v || 'Ketik di sini…';
-    kbdOverlayFieldText.classList.toggle('is-empty', !v);
-  }
-  function syncKbdPreviewToggle() { if (kbdPreviewBtn) kbdPreviewBtn.setAttribute('aria-pressed', String(kbdOverlayOpen)); }
-  function setKbdOverlay(open) {
-    if (!kbdOverlay || !kbdLive || !kbdLiveHome) return;
-    kbdOverlayOpen = open;
-    if (open) { kbdOverlaySlot.appendChild(kbdLive); }
-    else { kbdLiveHome.appendChild(kbdLive); }
-    kbdOverlay.classList.toggle('open', open);
-    kbdOverlay.setAttribute('aria-hidden', String(!open));
-    requestAnimationFrame(positionBezelExtras); setTimeout(positionBezelExtras, 80);
-    if (open) { syncKbdOverlayField(); if (kbdOverlayTimer) clearInterval(kbdOverlayTimer); kbdOverlayTimer = setInterval(syncKbdOverlayField, 140); }
-    else if (kbdOverlayTimer) { clearInterval(kbdOverlayTimer); kbdOverlayTimer = null; }
-    syncKbdPreviewToggle();
-  }
-  if (kbdPreviewBtn) kbdPreviewBtn.addEventListener('click', function () { setKbdOverlay(!kbdOverlayOpen); });
-  var kbdOverlayBackdrop = document.getElementById('kbdOverlayBackdrop');
-  if (kbdOverlayBackdrop) kbdOverlayBackdrop.addEventListener('click', function () { setKbdOverlay(false); });
-  /* GTKeyboard interaktif di preview — GT-30PRO (mirror APK v1.116) */
+  /* GTKeyboard interaktif di preview — GT-30PRO (mirror APK v1.167) */
   (function () {
     var field = document.getElementById('gtkKbField');
     var kbd = document.getElementById('gtaKbd');
@@ -2084,7 +2171,7 @@
     if (!btn) return;
     if (Math.abs(dragDX) > 8) return; /* abaikan tap setelah drag */
     if (btn.id === 'jamAppIcon' || btn.getAttribute('data-name') === 'jam') { setJam(true); return; }
-    if (btn.id === 'gtkAppIcon' || btn.getAttribute('data-name') === 'gtkeyboard') { setGtk(true); syncKbdPreviewToggle(); return; }
+    if (btn.id === 'gtkAppIcon' || btn.getAttribute('data-name') === 'gtkeyboard') { setGtk(true); return; }
     var q = (btn.getAttribute('aria-label') || '').replace(/^Buka\s*/, '');
     if (q) flashToast('Membuka ' + q + '…');
   });
@@ -2215,11 +2302,103 @@
   document.querySelectorAll('[data-toast]').forEach(function (b) {
     b.addEventListener('click', function () { flashToast(b.getAttribute('data-toast')); });
   });
-  var resetBtn = document.getElementById('resetIcons');
+  var resetBtn = document.getElementById('resetIconsButton');
   if (resetBtn) resetBtn.addEventListener('click', function () { flashToast('Ikon kustom direset'); });
 
   applyTrack(false);
   syncKnob();
+
+  /* === Sinkronisasi Android v1.167 — tab Pengaturan, voice modul, Island, EdgeGT === */
+  var settingsTabs = [
+    { tab: 'settingsTabLauncher', panel: 'settingsPanelLauncher' },
+    { tab: 'settingsTabKeyboard', panel: 'settingsPanelKeyboard' },
+    { tab: 'settingsTabEdge', panel: 'settingsPanelEdge' },
+    { tab: 'settingsTabIsland', panel: 'settingsPanelIsland' }
+  ];
+  function activateSettingsTab(activeTabId) {
+    settingsTabs.forEach(function (t) {
+      var tab = document.getElementById(t.tab);
+      var panel = document.getElementById(t.panel);
+      if (!tab || !panel) return;
+      var on = t.tab === activeTabId;
+      tab.classList.toggle('on', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      panel.hidden = !on;
+    });
+  }
+  settingsTabs.forEach(function (t) {
+    var tab = document.getElementById(t.tab);
+    if (tab) tab.addEventListener('click', function () { activateSettingsTab(t.tab); });
+  });
+
+  /* Voice modul di JamGT & Pengaturan (APK v1.161) + wajah sesi tengah-bawah (APK v1.165) */
+  function wireModuleVoice(btnId, faceId) {
+    var btn = document.getElementById(btnId);
+    var face = document.getElementById(faceId);
+    if (!btn || !face) return;
+    btn.addEventListener('click', function () {
+      face.classList.add('listening');
+      btn.hidden = true;
+      flashToast('Mendengarkan… \'buka <aplikasi>\' atau \'baca layar\'');
+    });
+    face.addEventListener('click', function () {
+      face.classList.remove('listening');
+      btn.hidden = false;
+    });
+  }
+  wireModuleVoice('jamVoice', 'jamModuleFace');
+  wireModuleVoice('settingsVoice', 'settingsModuleFace');
+
+  /* EdgeGT: toggle mematikan handle tepi; baris gesture memunculkan hint (dialog aksi ada di APK) */
+  var edgeHandleEl = document.getElementById('edgeHandle');
+  var smartEdgeToggleEl = document.getElementById('smartEdgeToggle');
+  if (smartEdgeToggleEl && edgeHandleEl) {
+    smartEdgeToggleEl.addEventListener('click', function () {
+      var on = smartEdgeToggleEl.classList.contains('on');
+      edgeHandleEl.classList.toggle('off', !on);
+      flashToast(on ? 'EdgeGT aktif' : 'EdgeGT dimatikan');
+    });
+  }
+  ['smartEdgeRowTap','smartEdgeRowDoubleTap','smartEdgeRowHold','smartEdgeRowSwipeLeft','smartEdgeRowSwipeRight','smartEdgeRowSwipeUp','smartEdgeRowSwipeDown'].forEach(function (id) {
+    var row = document.getElementById(id);
+    if (row) row.addEventListener('click', function () { flashToast('Dialog aksi gesture — ada di APK'); });
+  });
+
+  /* Island: pill demo — master toggle menyembunyikan pill; "Tampilkan isi teks" menampilkan judul; ketuk = perbesar */
+  var islandPillEl = document.getElementById('islandPill');
+  var islandTextEl = document.getElementById('islandText');
+  var islandMasterEl = document.getElementById('islandMasterToggle');
+  var islandContentEl = document.getElementById('islandContentToggle');
+  if (islandMasterEl && islandPillEl) {
+    islandMasterEl.addEventListener('click', function () {
+      var on = islandMasterEl.classList.contains('on');
+      islandPillEl.hidden = !on;
+      flashToast(on ? 'Island aktif' : 'Island dimatikan');
+    });
+  }
+  if (islandContentEl && islandTextEl) {
+    islandContentEl.addEventListener('click', function () {
+      var on = islandContentEl.classList.contains('on');
+      islandTextEl.style.display = on ? '' : 'none';
+    });
+  }
+  if (islandPillEl) islandPillEl.addEventListener('click', function () { islandPillEl.classList.toggle('expanded'); });
+  var islandAllowlistEl = document.getElementById('islandAllowlistRow');
+  if (islandAllowlistEl) islandAllowlistEl.addEventListener('click', function () { flashToast('Pemilih aplikasi — ada di APK'); });
+
+  /* KeyboardGT (tab Pengaturan): chip eksklusif per grup + slider */
+  [['t9AutoSec1','t9AutoSec2','t9AutoSec5'], ['t9OneHandOff','t9OneHandLeft','t9OneHandRight']].forEach(function (group) {
+    var els = group.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    els.forEach(function (el) {
+      el.addEventListener('click', function () {
+        els.forEach(function (other) { other.classList.toggle('on', other === el); });
+      });
+    });
+  });
+  var t9Swipe = document.getElementById('t9SwipeSeek'), t9SwipeVal = document.getElementById('t9SwipeValue');
+  if (t9Swipe && t9SwipeVal) { var t9SwipeApply = function () { t9SwipeVal.textContent = t9Swipe.value + ' dp'; }; t9Swipe.addEventListener('input', t9SwipeApply); t9SwipeApply(); }
+  var t9DTap = document.getElementById('t9DoubleTapSeek'), t9DTapVal = document.getElementById('t9DoubleTapValue');
+  if (t9DTap && t9DTapVal) { var t9DTapApply = function () { t9DTapVal.textContent = t9DTap.value + ' ms'; }; t9DTap.addEventListener('input', t9DTapApply); t9DTapApply(); }
 
   /* Mesin jam analog */
   var NS = 'http://www.w3.org/2000/svg';
@@ -2265,9 +2444,8 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (kbdOverlayOpen) { setKbdOverlay(false); return; }
     if (jamOpen) setJam(false);
-    else if (gtkOpen) { setGtk(false); syncKbdPreviewToggle(); }
+    else if (gtkOpen) { setGtk(false); }
     else setSA(false);
   });
 
@@ -2279,7 +2457,7 @@
     var dy = y - startY, dx = x - startX;
     if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
       if (jamOpen && dy > 24) setJam(false);
-      else if (gtkOpen && dy > 24) { setGtk(false); syncKbdPreviewToggle(); }
+      else if (gtkOpen && dy > 24) { setGtk(false); }
       else if (!jamOpen && !gtkOpen && !saOpen && dy < -24) setSA(true);
       else if (!jamOpen && !gtkOpen && saOpen && dy > 24) setSA(false);
     }

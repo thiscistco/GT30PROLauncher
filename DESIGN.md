@@ -1490,3 +1490,48 @@ Diterapkan:
 - Pratinjau web (index.html) ikut disinkronkan: lingkaran SVG dial diganti path
   squircle literal (outer/inner/rim, n=4.5, 128 sampel, viewBox 300).
 Bump VC169 / "1.167".
+## Pratinjau web v1.167 — Sinkron dengan APK; tombol "Pratinjau keyboard" dihapus
+
+Permintaan: "Sesuaikan tampilkan preview dengan android, hapus tabel keyboard
+pada tampilkan preview."
+
+Diterapkan di index.html (pratinjau interaktif di repo root):
+
+- DIHAPUS: overlay "Pratinjau keyboard GT-30PRO" (kbdOverlay + tombol .kbd-bar
+  "Pratinjau keyboard GT-30PRO" di bawah tombol grid, CSS .kbd-overlay*,
+  JS reparenting gtaKbd + timer field). Keyboard interaktif tetap ada di
+  modul GTKeyboard (tab "Coba keyboard").
+- Teks & versi disamakan v1.167: settingsVersion → 1.167 (169); modul
+  GTKeyboard & keterangan kamus disamakan dengan APK (bawaan LauncherGT,
+  Deskripsi GT-30PRO, saran 3 kandidat / spasi komit saran teratas,
+  haptik + getar uji, Jarak gesek (dp), Kecepatan double-tap (180–500 ms),
+  catatan perubahan tata letak, footer "LauncherGT — KeyboardGT").
+- Pengaturan Launcher ditulis ulang menjadi 4 tab ala APK (role=tablist):
+  **Launcher | KeyboardGT | EdgeGT | Island** (tab aktif oranye #F97316).
+  Tab Launcher: teks APK (Launcher default, Asisten digital, Voice Match
+  lengkap), baris "Auto-buka hasil tunggal" DIHAPUS (tidak ada di APK),
+  baris GTKeyboard dipindah ke tab sendiri, "Reset ikon kustom" pindah ke
+  bagian Fitur, baris Aksesibilitas kini punya status + tombol Aktifkan.
+  Tab KeyboardGT: konten APK 1:1 (ikon, status, Aktifkan/Jadikan default,
+  Perizinan mikrofon, Pengaturan keyboard, GT-30PRO, kredit kamus).
+  Tab EdgeGT: handle tepi kanan — toggle Panel tepi EdgeGT, AKSI GESTURE
+  (Ketuk→Buka/tutup panel, Ketuk 2×→Bisu media, Tekan lama→Panel audio
+  lengkap, Geser kiri/kanan→Kecerahan −/+, Geser atas/bawah→Volume +/−),
+  Posisi handle (Ke tengah), Reset gesture, catatan izin khusus.
+  Tab Island: intro, toggle Island (master), Akses notifikasi (status +
+  tombol), Tampilkan isi teks (bawaan mati), Aplikasi yang boleh tampil
+  (summary + Pilih), catatan hukum teks.
+- JamGT & Pengaturan: tombol voice modul kanan-bawah + wajah suara sesi
+  tengah-bawah (APK v1.161/v1.165) — ketuk voice = mulai sesi, ketuk wajah =
+  berhenti (sembunyikan tombol saat sesi aktif).
+- EdgeGT: garis tipis tepi kanan layar (idle #8B94B4 alfa) di atas semua
+  halaman; toggle EdgeGT mematikan/menghidupkan garis.
+- Island: pil mengambang di sekitar kamera depan (demo: "Musik"); tampil saat
+  master toggle aktif; ketuk = perbesar; "Tampilkan isi teks" menampilkan
+  judul demo.
+- Super App: catatan — ikon GTKeyboard tetap tampil sebagai pintu masuk demo
+  keyboard interaktif (di APK tidak ada ikon itu; Super App hanya menampilkan
+  JamGT). Sengaja dipertahankan agar demo "Coba keyboard" tetap dapat
+  dijangkau; hapus bila pratinjau harus identik 1:1.
+- Verifikasi: JS lolos node --check; HTML lolos tag-balance check; tidak ada
+  id ganda; semua getElementById terjawab.
