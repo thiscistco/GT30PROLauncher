@@ -1360,3 +1360,22 @@ Diterapkan:
 - Zona tak terlihat dipertahankan (setengah atas = volume, setengah bawah = kecerahan;
   gesture & reposisi tidak berubah). Teks setelan EdgeGT diperbarui.
 Bump VC164 / "1.162".
+
+## Launcher v1.163 (VC165) — Panel penuh: ikon sejajar per slider, ukuran = panel normal, panel solid
+
+Permintaan: "Sesuaikan ukuran ikon panel penuh agar sama dengan ukuran ikon panel
+normal. Jangan buat panel transparan. sesuaikan juga ikon untuk setiap slider pada
+panel penuh. posisikan icon tepat di bawah slider."
+
+Diterapkan:
+
+- Kartu panel `gta_edge_panel_card` kini putih solid opak (#FFF7F8FB), tidak lagi
+  transparan (quick panel ikut solid).
+- Ikon per-slider disusun dalam kolom ber-weight yang sejajar persis dengan kolom
+  slider (speaker→media, bel→dering, alarm→alarm, notifikasi→notifikasi,
+  matahari→kecerahan), masing-masing dibungkus sel FrameLayout; ImageView dipaksa
+  24dp (padding 3dp → glyph 18dp) — identik dengan ikon panel normal di kedua mode.
+- Aksi global Jangan ganggu & Bisu semua pindah ke baris `auxIconRow` (di tengah)
+  khusus mode lebar; tampil hanya di panel penuh.
+- `extraViews()` sekarang mengontrol sel (`cellBell/cellAlarm/cellNotif`) & `auxIconRow`.
+Bump VC165 / "1.163".

@@ -541,7 +541,8 @@ class SmartEdgeController(
     /** Id tampilan ekstra khusus mode melebar (volume lengkap + DND + Bisu semua). */
     private fun extraViews(): List<Int> = listOf(
         R.id.ringSlider, R.id.alarmSlider, R.id.notifSlider,
-        R.id.bellIcon, R.id.alarmIcon, R.id.notifIcon, R.id.dndIcon, R.id.muteAllIcon,
+        R.id.cellBell, R.id.cellAlarm, R.id.cellNotif,
+        R.id.auxIconRow,
     )
 
     /** Animasikan lebar kartu; tampilan ekstra slide/fade mengikuti (anchor kanan). */
