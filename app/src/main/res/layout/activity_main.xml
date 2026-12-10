@@ -2102,4 +2102,14 @@
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
+    <!-- Wajah suara overlay untuk halaman modul (JamGT/Pengaturan) —
+         identik VoiceFaceView di bar Super App, tampil di atas modul saat sesi suara. -->
+    <com.gt30pro.launcher.VoiceFaceView
+        android:id="@+id/moduleVoiceFace"
+        android:layout_width="match_parent"
+        android:layout_height="124dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:visibility="gone" />
+
 </FrameLayout>

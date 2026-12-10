@@ -1403,3 +1403,25 @@ Diterapkan:
   & `setTypeface(typeface, BOLD)` diganti `resources.getFont(R.font.nunito_bold)`.
   KeyboardGT (ime_t9.xml) sudah eksplisit Nunito sejak awal.
 Bump VC166 / "1.164".
+
+## Launcher v1.165 (VC167) — Wajah suara tampil juga di halaman aplikasi bawaan (JamGT/Pengaturan)
+
+Permintaan: "Kenapa tombol voice command di aplikasi jam tidak punya animasi
+yg sama seperti di halaman super app?"
+
+Akar masalah: wajah suara (VoiceFaceView — animasi mata/bingkai/mulut spring)
+hidup di dalam bar Super App; saat JamGT/Pengaturan terbuka (opaque, menutupi
+Super App), wajah tetap jalan tapi tidak terlihat — tombol voice modul hanya
+menampilkan sink press biasa, tanpa umpan balik sesi.
+
+Diterapkan:
+
+- `moduleVoiceFace` (VoiceFaceView kedua) ditambahkan di homeRoot, gravity
+  bottom|center_horizontal, marginBottom 14dp — ukuran & animasi identik wajah
+  bar Super App; tampil HANYA saat sesi suara dimulai dari modul (jamOpen atau
+  settingsOpen); `onFaceTap` = hentikan sesi.
+- Saat modul + sesi aktif: tombol voice modul disembunyikan (seperti wajah yang
+  menutupi tombol di bar Super App), dikembalikan saat sesi berakhir.
+- Kartu jawaban/TTS: kartu hanya tampil di layar Super App; di modul jawaban
+  lewat Toast (teks) atau TTS (jika aktif).
+Bump VC167 / "1.165".

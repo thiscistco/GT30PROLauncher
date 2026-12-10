@@ -1381,6 +1381,17 @@ class MainActivity : Activity() {
     private fun beginVoiceSession() {
         voiceActive = true
         islandController?.setVoiceActive(true)
+        val onModule = jamOpen || settingsOpen
+        findViewById<View>(R.id.moduleVoiceJam).visibility = if (onModule) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceSettings).visibility = if (onModule) View.GONE else View.VISIBLE
+        if (onModule) {
+            findViewById<VoiceFaceView>(R.id.moduleVoiceFace).apply {
+                onFaceTap = { stopVoiceSession() }
+                enter()
+            }
+        } else {
+            findViewById<VoiceFaceView>(R.id.moduleVoiceFace).exit()
+        }
         silenceStrikes = 0
         pendingStopAfterAnswer = false
         overlayHintShown = false
@@ -1495,6 +1506,9 @@ class MainActivity : Activity() {
         discardVoiceMatchCapture()
         removeEyeOverlay()
         findViewById<VoiceFaceView>(R.id.voiceFace).exit()
+        findViewById<VoiceFaceView>(R.id.moduleVoiceFace).exit()
+        findViewById<View>(R.id.moduleVoiceJam).visibility = View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceSettings).visibility = View.VISIBLE
     }
 
     private fun normalizeVoice(s: String): String =
@@ -1775,7 +1789,7 @@ class MainActivity : Activity() {
         // Mode teks: wajah tetap tampil dengan ekspresi konteks; jawaban tampil sebagai kartu/toast.
         face.setViseme(VoiceFaceView.VISEME_SILENT)
         islandController?.setVoiceSpeaking(false)
-        if (launcherVisible) {
+        if (launcherVisible && !jamOpen && !settingsOpen) {
             showAnswerCard(text)
         } else {
             Toast.makeText(this, text.take(320), Toast.LENGTH_LONG).show()
