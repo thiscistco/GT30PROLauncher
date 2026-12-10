@@ -171,7 +171,7 @@ class AnalogClockView @JvmOverloads constructor(
         digitalPaint.letterSpacing = 0.02f
         digitalPaint.color = 0xE63B4048.toInt()
 
-        val wCy = cy + radius * 0.48f
+        val wCy = cy + radius * 0.40f
         val wh = radius * 0.26f
         val ww = radius * 0.58f
         val wr = wh / 2f

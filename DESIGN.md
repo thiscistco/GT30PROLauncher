@@ -1601,3 +1601,65 @@ harus selalu selaras):
   mengisi tanggal).
 
 Bump VC171 / "1.169". Pratinjau: label versi Pengaturan → "1.169 (171)".
+## Launcher v1.170 (VC172) — JamGT: toolbar alat 4-glyph dalam bingkai toggle selebar wajah jam, knob squircle sesumbu glyph, daftar kota jam dunia dalam kartu cembung (APK + pratinjau)
+
+Permintaan beruntun (sesi revisi toolbar JamGT):
+
+1. Hari/tanggal paling atas halaman JamGT & jam digital di dalam dial — sudah ada di v1.169.
+2. "Naikkan lagi posisi jam digital" → jendela digital di dial dipindah dari 0,48R → 0,40R dari pusat.
+3. "Tambahkan 4 glyph ikon dengan gaya seperti glyph ikon pada pengaturan launcher…
+   ikon jam dunia, alarm, timer, stopwatch" → toolbar 4 alat di bawah wajah jam.
+4. "Terkecil ikon. Bingkai seperti bingkai jam digital dengan lebar sampai sisi kiri
+   dan kanan hudud jam. Tambahkan lingkaran seperti pada toggle di posisi jam dunia.
+   Di bawahnya tambahkan daftar kota seperti pada jam dunia."
+5. Revisi: knob selalu sesumbu glyph; ikon diperbesar; bingkai dipersempit sejajar
+   sisi samping wajah jam; nama kota dibuat BOLD (bukan bola/badge); label daftar
+   kota di-engrave cekung; bingkai kartu cembung; font dikonfirmasi Nunito Sans.
+
+Diterapkan (preview index.html + Android, sesuai aturan pratinjau & APK
+harus selalu selaras):
+
+- Android (ToggleFrameView BARU): lapisan bingkai alat = bingkai jendela jam
+  digital (sekarang dipakai ulang programmatically, software layer): ring stadium
+  RAISED #F7F8FC + dual shadow (gelap bawah-kanan, glow putih atas-kiri) + channel
+  CEKUNG #DBDEE8 (inset periwinkle op.38 + tepi putih op.7, stroke 0,72dp blur,
+  clipPath). Bukan lagi raised pill datar (jam_tools_pill.xml dihapus).
+- Android (activity_main.xml + MainActivity): 4 glyph flat monochrome #8B94B4
+  (ic_world_clock BARU: globe; ic_alarm/ic_timer/ic_stopwatch dipakai apa adanya),
+  gaya Pengaturan (stroke-2). Padding slot 11dp → 16dp (terkecil) → 12dp → 9dp
+  (ikon ~29dp). Lebar bingkai awal match_parent → 300dp → **264dp** (= 0,44R×2,
+  sisi samping wajah jam analog, sesumbu dengan squircle).
+- Knob: View putih #FCFCFE @drawable/knob_squircle BARU (kotak membulat radius
+  15dp) — evolusi 33,5dp → 46dp (terlalu besar/terjepit) → 40dp → oval 56×46dp →
+  **SQUIRCLE 54×34dp, celah ±6dp terhadap sisi dalam channel**. Knob selalu
+  sesumbu dengan glyph alat aktif: Android mengukur `icon.left + width/2` setelah
+  layout (translation = pusatGlyph(target) − pusatGlyph(jam dunia)), bukan
+  aritmetika slot; preview mengukur `offsetLeft + offsetWidth/2` tombol
+  (re-measure saat resize). Alat aktif bergeser 240ms (DecelerateInterpolator
+  1,6f); glyph alat aktif oranye #F97316 / idle #8B94B4 (pola Pengaturan).
+- Interaksi toolbar: tap alat → knob bergeser sesumbu glyph + ganti konten.
+  Jam dunia → daftar kota; Alarm/Timer/Stopwatch → kartu placeholder raised
+  dengan teks terukir "… — segera hadir". `ImageView` icons: click listeners
+  `setActiveJamTool(index, animate)`.
+- Android (MainActivity): daftar kota jam dunia (JamGMT) di bawah bingkai:
+  6 kota (Jakarta·lokal, Tokyo, Singapura, Sydney, London, New York), nama kota
+  BOLD 17sp Nunito, GMT offset live + indikator besok/kemarin (berbasis kalender),
+  jam HH:mm live (refresh 30s saat JamGT terbuka; timer berhenti saat ditutup),
+  label mikro (GMT/besok) Nunito Medium #5F636A engrave cekung (setShadowLayer:
+  shadow putih op.230 offset bawah 1,05dp radius 0,8dp). Divider diukir ganda
+  (garis gelap op.26 di atas garis putih op.140). Seluruh daftar dibungkus
+  **kartu cembung (raised) #F7F8FC radius 16dp** selebar wajah jam (elevation
+  4dp; @drawable/jw_frame BARU). Badge bola (lingkaran berisi nama kota) sempat
+  dibuat lalu dihapus atas permintaan ("di bold bukan bola").
+- Pratinjau (index.html): `.jam-tools` ring raised + `::after` channel cekung;
+  `.jam-knob` squircle (border-radius 2,38mm) dengan transisi left; 4 tombol
+  `.jam-tool` (aria-pressed, stroke #8B94B4 → #f97316 saat .active); JS
+  `wireJamTools()` mengukur tombol & memindahkan knob; `.jam-world` kartu raised
+  + `.jw-row` (nama 800 weight 2,55mm bold, jam tabular-nums, mikro `.jw-gmt`/
+  `.jw-day` engrave text-shadow putih); `.jw-divider` diukir; `.jam-placeholder`
+  raised + teks terukir; `<meta>` no-cache ditambahkan agar preview tidak
+  menampilkan versi kedil.
+- Verifikasi: aapt2 compile+link OK; kotlinc exit 0; JS node --check OK;
+  XML ElementTree OK; preview http 200.
+
+Bump VC172 / "1.170". Pratinjau: label versi Pengaturan → "1.170 (172)".

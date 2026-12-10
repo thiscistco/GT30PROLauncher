@@ -3,6 +3,7 @@ package com.gt30pro.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
+import android.graphics.PorterDuff
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -44,6 +45,7 @@ import android.speech.tts.UtteranceProgressListener
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 import java.io.File
 import kotlin.math.abs
 
@@ -233,6 +235,26 @@ class MainActivity : Activity() {
 
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
+    // ===== Jam dunia (daftar kota di bawah bingkai alat) =====
+    private val worldTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val worldCities = listOf(
+        Triple("Jakarta", "Asia/Jakarta", true),
+        Triple("Tokyo", "Asia/Tokyo", false),
+        Triple("Singapura", "Asia/Singapore", false),
+        Triple("Sydney", "Australia/Sydney", false),
+        Triple("London", "Europe/London", false),
+        Triple("New York", "America/New_York", false),
+    )
+    private val worldRows = mutableListOf<Triple<TextView, TextView, TextView>>()
+    private val worldClockHandler = Handler(Looper.getMainLooper())
+    private val worldClockTick = object : Runnable {
+        override fun run() {
+            if (!jamOpen) return
+            refreshWorldClock()
+            worldClockHandler.postDelayed(this, 30_000L)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installCrashCapture()
         val previousCrash = try {
@@ -284,6 +306,13 @@ class MainActivity : Activity() {
         superAppScreen = findViewById(R.id.superAppScreen)
         jamScreen = findViewById(R.id.jamScreen)
         dateText = findViewById(R.id.dateText)
+        // Toolbar alat jam: knob toggle bergeser & sesumbu dengan ikon alat aktif
+        listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
+            .forEachIndexed { index, id ->
+                findViewById<ImageView>(id).setOnClickListener { setActiveJamTool(index) }
+            }
+        setActiveJamTool(0, animate = false)
+        buildWorldClockRows()
 
         if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
             intent.removeExtra(EXTRA_START_VOICE)
@@ -1364,6 +1393,14 @@ class MainActivity : Activity() {
 
     /** Nunito Sans Bold dari resources (canvas/typeface eksplisit). */
     private fun nunitoBold(): android.graphics.Typeface = resources.getFont(R.font.nunito_bold)
+    private fun nunitoMedium(): android.graphics.Typeface = resources.getFont(R.font.nunito_medium)
+
+    /** Teks engrave (cekung): teks gelap + shadow putih offset bawah — terkesan terukir di kartu. */
+    private fun engrave(tv: TextView, base: Int, shadow: Int, radiusDp: Float, dyDp: Float) {
+        tv.setTextColor(base)
+        val d = resources.displayMetrics.density
+        tv.setShadowLayer(d * radiusDp, 0f, d * dyDp, shadow)
+    }
 
     // ===== Perintah suara (tombol suara di bar bawah) =====
 
@@ -3353,6 +3390,9 @@ class MainActivity : Activity() {
         jamOpen = true
         positionJamClock()
         updateDigitalTime()
+        refreshWorldClock()
+        worldClockHandler.removeCallbacks(worldClockTick)
+        worldClockHandler.postDelayed(worldClockTick, 30_000L)
         jamScreen.visibility = View.VISIBLE
         jamScreen.post {
             jamScreen.translationY = jamScreen.height.toFloat()
@@ -3369,6 +3409,7 @@ class MainActivity : Activity() {
     private fun closeJam() {
         if (!jamOpen) return
         jamOpen = false
+        worldClockHandler.removeCallbacks(worldClockTick)
         jamScreen.animate()
             .translationY(jamScreen.height.toFloat())
             .alpha(0.9f)
@@ -3397,6 +3438,158 @@ class MainActivity : Activity() {
                 lp.height = (targetTop - above).coerceAtLeast(0)
                 spacer.layoutParams = lp
             } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** Baris daftar kota jam dunia: nama kota BOLD (jelas sekilas pandang) + GMT di
+     *  kiri; jam HH:mm + indikator besok/kemarin di kanan. Divider diukir (engraved). */
+    private fun buildWorldClockRows() {
+        val container = findViewById<LinearLayout>(R.id.jamWorldList) ?: return
+        if (worldRows.isNotEmpty()) return
+        worldCities.forEachIndexed { index, (name, _, local) ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(46)
+            }
+            val left = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val city = TextView(this).apply {
+                text = name
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 17f
+                typeface = nunitoBold()
+                letterSpacing = 0.01f
+            }
+            val gmt = TextView(this).apply {
+                textSize = 10.5f
+                typeface = nunitoMedium()
+                letterSpacing = 0.04f
+                setPadding(0, dp(1), 0, 0)
+            }
+            engrave(gmt, Color.parseColor("#5F636A"), Color.argb(230, 255, 255, 255), 0.8f, 1.05f)
+            left.addView(city)
+            left.addView(gmt)
+            val right = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.END
+            }
+            val time = TextView(this).apply {
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 18f
+                typeface = nunitoBold()
+                letterSpacing = 0.02f
+            }
+            val day = TextView(this).apply {
+                textSize = 10.5f
+                typeface = nunitoMedium()
+                letterSpacing = 0.04f
+                gravity = Gravity.END
+                minHeight = dp(13)
+                setPadding(0, dp(1), 0, 0)
+            }
+            engrave(day, Color.parseColor("#5F636A"), Color.argb(230, 255, 255, 255), 0.8f, 1.05f)
+            right.addView(time)
+            right.addView(day)
+            row.addView(left)
+            row.addView(right)
+            row.contentDescription = name
+            container.addView(row)
+            if (index < worldCities.size - 1) {
+                // Divider terukir: garis gelap di atas garis putih
+                container.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                    setBackgroundColor(Color.argb(26, 43, 47, 54))
+                })
+                container.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                    setBackgroundColor(Color.argb(140, 255, 255, 255))
+                })
+            }
+            worldRows.add(Triple(gmt, time, day))
+        }
+        refreshWorldClock()
+    }
+
+    private fun refreshWorldClock() {
+        if (worldRows.isEmpty()) return
+        val nowMs = System.currentTimeMillis()
+        val here = Calendar.getInstance()
+        val dHere = here.get(Calendar.YEAR) * 10000 + here.get(Calendar.DAY_OF_YEAR)
+        worldRows.forEachIndexed { i, (gmtView, timeView, dayView) ->
+            val (_, tzId, local) = worldCities[i]
+            val tz = TimeZone.getTimeZone(tzId)
+            val there = Calendar.getInstance(tz)
+            worldTimeFormat.timeZone = tz
+            timeView.text = worldTimeFormat.format(there.time)
+            val offMin = tz.getOffset(nowMs) / 60000
+            val sign = if (offMin >= 0) "+" else "-"
+            val absMin = kotlin.math.abs(offMin)
+            val gmt = "GMT" + sign + (absMin / 60) + if (absMin % 60 == 0) "" else ":%02d".format(absMin % 60)
+            gmtView.text = gmt + if (local) " · lokal" else ""
+            val dThere = there.get(Calendar.YEAR) * 10000 + there.get(Calendar.DAY_OF_YEAR)
+            dayView.text = when {
+                dThere > dHere -> "besok"
+                dThere < dHere -> "kemarin"
+                else -> ""
+            }
+        }
+    }
+
+    private var activeJamTool = 0
+
+    private val jamToolIds = listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
+
+    /** Pusat knob selalu sesumbu dengan glyph: kembalikan translationX knob (relatif posisinya
+     *  sekarang) yang memindahkan pusatnya ke pusat glyph alat [index]. Diukur dari layout
+     *  aktual — bukan aritmetika slot — sehingga selalu sejajar di kerapatan layar mana pun. */
+    private fun knobTranslationFor(index: Int): Float {
+        val base = findViewById<View>(jamToolIds[0]) ?: return 0f
+        val target = findViewById<View>(jamToolIds[index]) ?: return 0f
+        val baseCenter = base.left + base.width / 2f
+        val targetCenter = target.left + target.width / 2f
+        // translation diukur dari posisi dasar (marginStart = sesumbu glyph pertama), jadi absolut
+        return targetCenter - baseCenter
+    }
+
+    /** Alat aktif toolbar JamGT: knob digeser sesumbu ikon (toggle), glyph aktif oranye #F97316,
+     *  konten: jam dunia = daftar kota; alat lain = placeholder "segera hadir". */
+    private fun setActiveJamTool(index: Int, animate: Boolean = true) {
+        activeJamTool = index
+        val knob = findViewById<View>(R.id.jamToolKnob) ?: return
+        // Ukur setelah layout agar posisi tengah glyph akurat (termasuk setelah rotasi/ubahan kerapatan)
+        knob.post {
+            val target = knobTranslationFor(index)
+            if (animate) {
+                knob.animate().translationX(target)
+                    .setDuration(240L)
+                    .setInterpolator(DecelerateInterpolator(1.6f))
+                    .start()
+            } else {
+                knob.translationX = target
+            }
+        }
+        jamToolIds.forEachIndexed { i, id ->
+            val icon = findViewById<ImageView>(id) ?: return@forEachIndexed
+            if (i == index) icon.setColorFilter(0xFFF97316.toInt(), PorterDuff.Mode.SRC_IN)
+            else icon.clearColorFilter()
+        }
+        val world = findViewById<View>(R.id.jamWorldList)
+        val placeholder = findViewById<TextView>(R.id.jamToolPlaceholder)
+        if (index == 0) {
+            world?.visibility = View.VISIBLE
+            placeholder?.visibility = View.GONE
+        } else {
+            world?.visibility = View.GONE
+            placeholder?.visibility = View.VISIBLE
+            placeholder?.text = listOf("Jam dunia", "Alarm", "Timer", "Stopwatch")[index] + " — segera hadir"
+            placeholder?.let {
+                it.typeface = nunitoMedium()
+                it.letterSpacing = 0.04f
+                engrave(it, Color.parseColor("#5F636A"), Color.argb(230, 255, 255, 255), 0.8f, 1.05f)
             }
         }
     }
