@@ -141,8 +141,8 @@ jobs:
           gh release delete latest --cleanup-tag -y || true
           gh release create latest \
             --prerelease \
-            --title "GT30 Pro Launcher — latest (v${VN}, versionCode ${VC})" \
-            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani kunci tetap repo (LAUNCHER_KEYSTORE_*) bila secret tersedia, sehingga update bisa dipasang di atas versi lama tanpa uninstall; bila tidak ada, memakai debug key. Nama file berisi versi: GT30PROLauncher-v${VN}-vc${VC}-release.apk (cek Settings > Apps > GT30 Pro Launcher > versionCode = ${VC}). SHA-256 release: $RS — SHA-256 debug: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile GT30PROLauncher-v${VN}-vc${VC}-release.apk SHA256)." \
+            --title "LauncherGT — latest (v${VN}, versionCode ${VC})" \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani kunci tetap repo (LAUNCHER_KEYSTORE_*) bila secret tersedia, sehingga update bisa dipasang di atas versi lama tanpa uninstall; bila tidak ada, memakai debug key. Nama file berisi versi: GT30PROLauncher-v${VN}-vc${VC}-release.apk (cek Settings > Apps > LauncherGT > versionCode = ${VC}). SHA-256 release: $RS — SHA-256 debug: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile GT30PROLauncher-v${VN}-vc${VC}-release.apk SHA256)." \
             dist/GT30PROLauncher-v${VN}-vc${VC}-release.apk \
             dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk \
             dist/app-release.apk \
