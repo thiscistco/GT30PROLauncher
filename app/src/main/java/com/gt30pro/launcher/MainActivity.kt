@@ -3349,6 +3349,7 @@ class MainActivity : Activity() {
         if (jamOpen) return
         recordAppOpen("jam")
         jamOpen = true
+        positionJamClock()
         updateDigitalTime()
         jamScreen.visibility = View.VISIBLE
         jamScreen.post {
@@ -3373,6 +3374,30 @@ class MainActivity : Activity() {
             .setInterpolator(AccelerateInterpolator(1.3f))
             .withEndAction { jamScreen.visibility = View.GONE }
             .start()
+    }
+
+    /**
+     * Posisikan wajah jam (AnalogClockView): sisi ATAS wajah tepat 14 cm dari
+     * tepi bawah layar (dihitung runtime — 1 dp = 1/160 inci = 0,15875 mm).
+     */
+    private fun positionJamClock() {
+        jamScreen.post {
+            try {
+                val spacer = findViewById<View>(R.id.jamTopSpacer) ?: return@post
+                // jamScreen sendiri bisa GONE & belum pernah diukur saat pertama dibuka —
+                // pakai tinggi parent (homeRoot, selalu ter-layout) sebagai tinggi layar.
+                val h = (jamScreen.parent as? View)?.height ?: jamScreen.height
+                if (h <= 0) return@post
+                val pxPerMm = resources.displayMetrics.density * (160f / 25.4f)
+                val back = findViewById<View>(R.id.jamBackButton)
+                val above = back?.bottom ?: 0
+                val targetTop = (h - 140f * pxPerMm).toInt()
+                val lp = spacer.layoutParams
+                lp.height = (targetTop - above).coerceAtLeast(0)
+                spacer.layoutParams = lp
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun updateDigitalTime() {

@@ -247,9 +247,9 @@
                 android:focusable="true" />
 
             <View
+                android:id="@+id/jamTopSpacer"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_height="0dp" />
 
             <com.gt30pro.launcher.AnalogClockView
                 android:id="@+id/analogClock"

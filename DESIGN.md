@@ -1535,3 +1535,23 @@ Diterapkan di index.html (pratinjau interaktif di repo root):
   dijangkau; hapus bila pratinjau harus identik 1:1.
 - Verifikasi: JS lolos node --check; HTML lolos tag-balance check; tidak ada
   id ganda; semua getElementById terjawab.
+## Launcher v1.168 (VC170) — JamGT: sisi atas wajah jam tepat 14 cm dari tepi bawah layar (APK + pratinjau)
+
+Permintaan: "Naikkan posisi hud-nya jam hingga sisi atasnya berada pada
+14cm dari layar bawah" — berlaku untuk pratinjau (index.html) dan Android.
+
+Diterapkan:
+
+- Android (layout + MainActivity): spacer atas (`jamTopSpacer`, tanpa weight)
+  tinggi-nya dihitung runtime di `positionJamClock()` saat JamGT dibuka:
+  `targetTop = H_layar − 140 mm` (1 dp = 0,15875 mm; pxPerMm =
+  density × 160/25,4); tinggi spacer = targetTop − posisi bawah tombol back.
+  H diambil dari tinggi parent homeRoot (selalu ter-layout, juga saat
+  JamGT pertama dibuka), fallback ke tinggi jamScreen. Spacer bawah
+  (weight 1.15) menyerap sisa. Pada layar sempit/kecil spacer nihil minimum 0.
+- Pratinjau (index.html): `.jam-wrap` kini justify-content flex-start;
+  `.jam-face` diberi margin-top 4.975mm — sisi atas wajah jam tepat
+  157,04 − 140 = 17,04 mm dari atas layar (= 140 mm dari tepi bawah;
+  konteks: padding-top 4,7625 + back 7,3 = 12,06). Digital time & tanggal
+  ikut naik mengikuti wajah.
+Bump VC170 / "1.168".

@@ -746,10 +746,10 @@
       calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
   }
   .jam-back:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
-  .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(4.6 * var(--mm)); }
+  .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-bottom: calc(4.6 * var(--mm)); } /* posisi jam dihitung: sisi atas 14 cm dari tepi bawah layar */
   .jam-time { margin-top: calc(4.1275 * var(--mm)); } /* 26dp, sama dengan APK */
   .jam-date { margin-top: calc(0.3175 * var(--mm)); } /* 2dp */
-  .jam-face { width: calc(47.625 * var(--mm)); height: calc(47.625 * var(--mm)); overflow: visible; } /* view 300dp; halo tak terpotong */
+  .jam-face { width: calc(47.625 * var(--mm)); height: calc(47.625 * var(--mm)); overflow: visible; margin-top: calc(4.975 * var(--mm)); } /* view 300dp; sisi atas tepat 140 mm dari tepi bawah layar (157.04 - 140 = 17.04 dari atas; konteks: padding-top 4.7625 + tombol back 7.3 = 12.06) */
   .jam-time { font-size: calc(7.3 * var(--mm)); font-weight: 700; color: #2b2f36; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
   .jam-date { font-size: calc(2.06 * var(--mm)); color: #7b7f88; white-space: nowrap; }
   .nav-line {
