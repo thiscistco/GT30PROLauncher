@@ -1379,3 +1379,27 @@ Diterapkan:
   khusus mode lebar; tampil hanya di panel penuh.
 - `extraViews()` sekarang mengontrol sel (`cellBell/cellAlarm/cellNotif`) & `auxIconRow`.
 Bump VC165 / "1.163".
+
+## Launcher v1.164 (VC166) — Tombol voice modul = posisi & animasi bar Super App; seluruh launcher pakai Nunito Sans
+
+Permintaan: "Samakan posisi dan animasi tombol voice command di halaman
+aplikasi bawaan agar sama seperti posisi dan animasi tombol voice command di
+halaman super app. Selalu gunakan font nunito Sans untuk semua font di
+launcher, termasuk di aplikasi bawaan."
+
+Diterapkan:
+
+- Tombol voice di JamGT & Pengaturan dipindah dari baris atas (v1.161) ke
+  **kanan-bawah** — posisi, ukuran (47.25dp + padding 12dp), margin
+  (end 35.7dp / bottom 39.4dp, identik bar Super App), elevasi 5dp, ripple
+  borderless, dan animasi sink 0.94 + latar oval raised #F2F3F7
+  (ikut `applyRaisedButtonStyle`) persis tombol `superAppVoice`.
+- Font: keluarga tunggal **Nunito Sans** (OFL) via `res/font/nunito_sans.xml`
+  (300/400/500/600/700 → nunito_light..bold), diterapkan di tema
+  `Theme.GT30ProLauncher` (`android:fontFamily`) sehingga SELURUH teks XML &
+  TextView bawaan (termasuk JamGT/Pengaturan/dialog) mewarisinya; bobot bold
+  dipilih otomatis (weight mapping, minSdk 28). Teks canvas (IslandView)
+  eksplisit `nunito_bold/nunito_regular`; sisa `Typeface.create(DEFAULT,BOLD)`
+  & `setTypeface(typeface, BOLD)` diganti `resources.getFont(R.font.nunito_bold)`.
+  KeyboardGT (ime_t9.xml) sudah eksplisit Nunito sejak awal.
+Bump VC166 / "1.164".

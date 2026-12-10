@@ -67,11 +67,12 @@ class IslandView @JvmOverloads constructor(
     private val pTitle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FFF5F5F7")
         textSize = 12.5f * dp
-        isFakeBoldText = true
+        typeface = resources.getFont(R.font.nunito_bold)
     }
     private val pSub = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FFA6A6AD")
         textSize = 10f * dp
+        typeface = resources.getFont(R.font.nunito_regular)
     }
     private val pGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FFF5F5F7")
@@ -283,7 +284,7 @@ class IslandView @JvmOverloads constructor(
             color = Color.parseColor("#FFF5F5F7")
             textSize = size * 0.46f
             textAlign = Paint.Align.CENTER
-            isFakeBoldText = true
+            typeface = resources.getFont(R.font.nunito_bold)
         }
         canvas.drawText(letter, cx, cy + lp.textSize / 3f, lp)
     }

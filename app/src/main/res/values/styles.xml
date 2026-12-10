@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.GT30ProLauncher" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <!-- Semua teks launcher memakai Nunito Sans (OFL) — termasuk aplikasi bawaan. -->
+    <style name="Theme.GT30ProLauncher" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">@font/nunito_sans</item>
+    </style>
 </resources>

@@ -1352,12 +1352,15 @@ class MainActivity : Activity() {
                 text = "Tampilkan"
                 setTextColor(Color.parseColor("#FFB5765F"))
                 textSize = 13f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                typeface = nunitoBold()
                 setPadding(mm(1.6f), mm(0.4f), 0, mm(0.4f))
             })
             container.addView(row)
         }
     }
+
+    /** Nunito Sans Bold dari resources (canvas/typeface eksplisit). */
+    private fun nunitoBold(): android.graphics.Typeface = resources.getFont(R.font.nunito_bold)
 
     // ===== Perintah suara (tombol suara di bar bawah) =====
 
@@ -1818,7 +1821,7 @@ class MainActivity : Activity() {
             this.text = "Jawaban"
             setTextColor(Color.parseColor("#FF8B94B4"))
             textSize = 11f
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            typeface = nunitoBold()
             letterSpacing = 0.08f
         }
         val body = TextView(this).apply {
@@ -1980,7 +1983,7 @@ class MainActivity : Activity() {
             text = "Latih suara saya"
             setTextColor(Color.parseColor("#FF8B94B4"))
             textSize = 11f
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            typeface = nunitoBold()
             letterSpacing = 0.08f
         }
         val instruction = TextView(this).apply {
@@ -2019,7 +2022,7 @@ class MainActivity : Activity() {
             text = "Batal"
             setTextColor(Color.parseColor("#FFC0504D"))
             textSize = 13f
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            typeface = nunitoBold()
             layoutParams = LinearLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
                     .apply { gravity = Gravity.END }
@@ -2407,7 +2410,7 @@ class MainActivity : Activity() {
                         text = app.label
                         setTextColor(Color.parseColor("#2B2F36"))
                         textSize = 16.5f
-                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        typeface = nunitoBold()
                         maxLines = 1
                         ellipsize = android.text.TextUtils.TruncateAt.END
                         gravity = Gravity.CENTER_VERTICAL
@@ -2496,7 +2499,7 @@ class MainActivity : Activity() {
             text = label
             setTextColor(Color.parseColor(colorHex))
             textSize = 13.5f
-            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (bold) typeface = nunitoBold()
             isClickable = true
             isFocusable = true
             background = rippleBackground()
@@ -2556,7 +2559,7 @@ class MainActivity : Activity() {
             text = "Ubah nama aplikasi"
             setTextColor(Color.parseColor("#2B2F36"))
             textSize = 17f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            typeface = nunitoBold()
         })
         card.addView(input, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
