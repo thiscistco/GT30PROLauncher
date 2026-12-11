@@ -554,7 +554,7 @@
                             android:src="@drawable/ic_add"
                             android:clickable="true"
                             android:focusable="true"
-                            android:background="@drawable/jw_chip_selector"
+                            android:background="@drawable/jw_circle_raised_selector"
                             android:contentDescription="Tambah alarm" />
                     </LinearLayout>
 

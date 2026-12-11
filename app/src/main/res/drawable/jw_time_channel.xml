@@ -1,23 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Channel CEKUNG (timer & alarm: jam:menit) — gradient pudar + inset gelap atas /
-     terang bawah, selaras preview .ja-timeunit -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:bottom="2.4dp">
+    <item android:top="2.6dp">
         <shape android:shape="rectangle">
-            <solid android:color="#738B94B4" />
             <corners android:radius="29dp" />
+            <solid android:color="#739AA5B1" />
         </shape>
     </item>
-    <item android:top="2.2dp">
+    <item android:bottom="2.0dp">
         <shape android:shape="rectangle">
-            <solid android:color="#CCFFFFFF" />
             <corners android:radius="29dp" />
+            <solid android:color="#E6FFFFFF" />
         </shape>
     </item>
-    <item android:top="2.2dp" android:bottom="2.6dp">
+    <item android:top="1.9dp" android:bottom="2.6dp">
         <shape android:shape="rectangle">
-            <gradient android:startColor="#CDD1DD" android:endColor="#E3E4EB" android:angle="270" />
-            <corners android:radius="27.8dp" />
+            <corners android:radius="29dp" />
+            <solid android:color="#F7F8FC" />
+        </shape>
+    </item>
+    <item android:top="5.2dp" android:bottom="5.9dp" android:left="3.2dp" android:right="3.2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <solid android:color="#EEF0F5" />
+        </shape>
+    </item>
+    <item android:top="5.2dp" android:bottom="5.9dp" android:left="3.2dp" android:right="3.2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <gradient android:startColor="#668B94B4" android:centerColor="#008B94B4" android:endColor="#008B94B4" android:angle="270" />
+        </shape>
+    </item>
+    <item android:top="5.2dp" android:bottom="5.9dp" android:left="3.2dp" android:right="3.2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <gradient android:startColor="#00FFFFFF" android:centerColor="#00FFFFFF" android:endColor="#CCFFFFFF" android:angle="270" />
         </shape>
     </item>
 </layer-list>

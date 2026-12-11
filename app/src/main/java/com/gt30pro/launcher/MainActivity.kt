@@ -3987,7 +3987,7 @@ class MainActivity : Activity() {
             val next = Calendar.getInstance().apply { add(Calendar.MINUTE, 60) }
             alarmEditorHour = next.get(Calendar.HOUR_OF_DAY)
             alarmEditorMinute = 0
-            alarmEditorMask = 0b1111111 // default: setiap hari
+            alarmEditorMask = 0 // default: tidak ada hari yang dipilih
             alarmEditorEnabled = true
         }
         findViewById<ImageView>(R.id.jamAlarmDelete)?.visibility =
@@ -4074,7 +4074,7 @@ class MainActivity : Activity() {
     /** Wiring panel alarm (dipanggil sekali di onCreate). */
     private fun setupAlarmPanel() {
         findViewById<ImageView>(R.id.jamAlarmAdd)?.apply {
-            setBackgroundResource(R.drawable.jw_chip_selector)
+            setBackgroundResource(R.drawable.jw_circle_raised_selector)
             setOnClickListener { openAlarmEditor(null) }
         }
         findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { closeAlarmEditor() }
