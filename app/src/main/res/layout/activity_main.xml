@@ -239,12 +239,13 @@
                 android:id="@+id/dateText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="0dp"
+                android:includeFontPadding="false"
                 android:gravity="center"
                 android:text="—"
                 android:fontFamily="@font/nunito_bold"
                 android:textColor="#FF6F747E"
-                android:textSize="17sp" />
+                android:textSize="13sp" />
 
 
             <View
@@ -256,6 +257,7 @@
                 android:id="@+id/analogClock"
                 android:layout_width="300dp"
                 android:layout_height="300dp"
+                android:layout_marginTop="24dp"
                 android:layout_gravity="center_horizontal" />
 
             <!-- 4 glyph alat dalam 1 bingkai toggle (ring + channel, identik bingkai
@@ -266,7 +268,7 @@
                 android:id="@+id/jamToolsPill"
                 android:layout_width="264dp"
                 android:layout_height="47.25dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="30dp"
                 android:layout_gravity="center_horizontal"
                 android:clipChildren="false"
                 android:clipToPadding="false">
@@ -348,28 +350,26 @@
             <LinearLayout
                 android:id="@+id/jamWorldList"
                 android:layout_width="264dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"
                 android:gravity="center_vertical"
                 android:background="@drawable/jw_frame"
                 android:elevation="4dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp"
+                android:paddingStart="25dp"
+                android:paddingEnd="25dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
                 android:clipToPadding="false" />
 
             <!-- Placeholder alat belum tersedia (jam dunia menampilkan daftar kota; lainnya segera) -->
             <TextView
                 android:id="@+id/jamToolPlaceholder"
                 android:layout_width="264dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="365dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:visibility="gone"
                 android:text="Segera hadir"
@@ -381,59 +381,58 @@
             <LinearLayout
                 android:id="@+id/jamTimerPanel"
                 android:layout_width="264dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:background="@drawable/jw_frame"
                 android:elevation="4dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:visibility="gone">
 
                 <!-- Chip preset menit: 2 baris lingkaran (1,5,15,30 / 45,60,90,120) -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="88dp"
+                    android:layout_height="90dp"
                     android:orientation="vertical"
                     android:gravity="center">
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="40dp"
+                        android:layout_height="41dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
-                        <TextView android:id="@+id/jamTimerPreset1" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="1" android:textSize="15sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset1" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="1" android:textSize="12.5sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 1 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset5" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="5" android:textSize="15sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset5" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="5" android:textSize="12.5sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 5 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset15" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="15" android:textSize="15sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset15" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="15" android:textSize="12.5sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 15 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset30" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="30" android:textSize="15sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset30" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="30" android:textSize="12.5sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 30 menit" />
                     </LinearLayout>
                     <View android:layout_width="1dp" android:layout_height="8dp" />
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="40dp"
+                        android:layout_height="41dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
-                        <TextView android:id="@+id/jamTimerPreset45" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="45" android:textSize="15sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset45" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="45" android:textSize="12.5sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 45 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset60" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="60" android:textSize="15sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset60" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="60" android:textSize="12.5sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 60 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset90" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="90" android:textSize="14sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset90" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="90" android:textSize="12.5sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 90 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset120" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="120" android:textSize="13.5sp" android:elevation="2dp"
+                        <TextView android:id="@+id/jamTimerPreset120" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="120" android:textSize="11sp" android:elevation="2dp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 120 menit (2 jam)" />
                     </LinearLayout>
                 </LinearLayout>
@@ -444,7 +443,7 @@
                     android:id="@+id/jamTimerPicker"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:background="@drawable/jw_time_channel"
@@ -459,8 +458,9 @@
                         android:layout_height="wrap_content"
                         android:text="00"
                         android:textColor="@color/sa_text"
-                        android:textSize="40sp"
+                        android:textSize="35sp"
                         android:textStyle="bold"
+                        android:fontFamily="@font/nunito_bold"
                         android:letterSpacing="0.02"
                         android:paddingStart="10dp"
                         android:paddingEnd="10dp"
@@ -475,7 +475,7 @@
                         android:layout_height="wrap_content"
                         android:text=":"
                         android:textColor="@color/sa_muted"
-                        android:textSize="34sp"
+                        android:textSize="33sp"
                         android:textStyle="bold" />
                     <TextView
                         android:id="@+id/jamTimerMinute"
@@ -483,8 +483,9 @@
                         android:layout_height="wrap_content"
                         android:text="05"
                         android:textColor="@color/sa_text"
-                        android:textSize="40sp"
+                        android:textSize="35sp"
                         android:textStyle="bold"
+                        android:fontFamily="@font/nunito_bold"
                         android:letterSpacing="0.02"
                         android:paddingStart="10dp"
                         android:paddingEnd="10dp"
@@ -499,13 +500,13 @@
                 <!-- Aksi utama -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="50dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginTop="10dp">
-                    <ImageView android:id="@+id/jamTimerReset" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.82" android:scaleType="centerInside" android:padding="15dp" android:elevation="3dp" android:src="@drawable/ic_reset" android:clickable="true" android:focusable="true" android:contentDescription="Reset timer" />
+                    android:layout_marginTop="12dp">
+                    <ImageView android:id="@+id/jamTimerReset" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="0.82" android:scaleType="centerInside" android:padding="9dp" android:elevation="3dp" android:src="@drawable/ic_reset" android:background="@drawable/jw_pill_raised_selector" android:clickable="true" android:focusable="true" android:contentDescription="Reset timer" />
                     <View android:layout_width="10dp" android:layout_height="1dp" />
-                    <ImageView android:id="@+id/jamTimerStart" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.18" android:scaleType="centerInside" android:padding="13dp" android:elevation="5dp" android:src="@drawable/ic_play" android:clickable="true" android:focusable="true" android:contentDescription="Mulai atau jeda timer" />
+                    <ImageView android:id="@+id/jamTimerStart" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1.18" android:scaleType="centerInside" android:padding="11dp" android:elevation="5dp" android:src="@drawable/ic_play" android:clickable="true" android:focusable="true" android:contentDescription="Mulai atau jeda timer" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -514,25 +515,23 @@
             <LinearLayout
                 android:id="@+id/jamAlarmPanel"
                 android:layout_width="264dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"
                 android:background="@drawable/jw_frame"
                 android:elevation="4dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:paddingTop="10dp"
-                android:paddingBottom="10dp"
+                android:paddingBottom="11dp"
                 android:visibility="gone">
 
                 <!-- ===== MODE DAFTAR ===== -->
                 <LinearLayout
                     android:id="@+id/jamAlarmListMode"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -546,14 +545,14 @@
                             android:layout_weight="1"
                             android:text="ALARM"
                             android:textColor="@color/sa_muted"
-                            android:textSize="10.5sp"
+                            android:textSize="11sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.2" />
                         <ImageView
                             android:id="@+id/jamAlarmAdd"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:padding="9dp"
+                            android:layout_width="47dp"
+                            android:layout_height="47dp"
+                            android:padding="11dp"
                             android:scaleType="centerInside"
                             android:src="@drawable/ic_add"
                             android:clickable="true"
@@ -571,16 +570,20 @@
                         android:text="Belum ada alarm
 Ketuk + untuk menambah"
                         android:textColor="@color/sa_muted"
-                        android:textSize="13sp"
+                        android:textSize="14.5sp"
                         android:textAlignment="center"
                         android:lineSpacingMultiplier="1.35"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="30dp"
+                        android:paddingBottom="30dp"
                         android:visibility="gone" />
 
                     <ScrollView
                         android:id="@+id/jamAlarmListScroll"
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:maxHeight="328dp"
                         android:fillViewport="true"
                         android:scrollbars="none"
                         android:visibility="gone">
@@ -596,8 +599,7 @@ Ketuk + untuk menambah"
                 <LinearLayout
                     android:id="@+id/jamAlarmEditorMode"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:visibility="gone">
 
@@ -609,9 +611,9 @@ Ketuk + untuk menambah"
                         android:layout_marginBottom="2dp">
                         <ImageView
                             android:id="@+id/jamAlarmBack"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:padding="7dp"
+                            android:layout_width="43dp"
+                            android:layout_height="43dp"
+                            android:padding="8dp"
                             android:scaleType="centerInside"
                             android:src="@drawable/ic_arrow_left"
                             android:clickable="true"
@@ -623,9 +625,9 @@ Ketuk + untuk menambah"
                             android:layout_weight="1" />
                         <ImageView
                             android:id="@+id/jamAlarmDelete"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:padding="7dp"
+                            android:layout_width="43dp"
+                            android:layout_height="43dp"
+                            android:padding="8dp"
                             android:scaleType="centerInside"
                             android:src="@drawable/ic_delete"
                             android:tint="#FF9AA0AD"
@@ -634,8 +636,8 @@ Ketuk + untuk menambah"
                             android:contentDescription="Hapus alarm ini" />
                         <ImageView
                             android:id="@+id/jamAlarmSave"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
+                            android:layout_width="53dp"
+                            android:layout_height="53dp"
                             android:layout_marginStart="6dp"
                             android:padding="6dp"
                             android:scaleType="centerInside"
@@ -649,8 +651,8 @@ Ketuk + untuk menambah"
 
                     <ScrollView
                         android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:maxHeight="420dp"
                         android:scrollbars="none">
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -684,8 +686,9 @@ Ketuk + untuk menambah"
                                         android:layout_height="wrap_content"
                                         android:text="07"
                                         android:textColor="@color/sa_text"
-                                        android:textSize="40sp"
+                                        android:textSize="35sp"
                                         android:textStyle="bold"
+                                        android:fontFamily="@font/nunito_bold"
                                         android:letterSpacing="0.02"
                                         android:paddingStart="10dp"
                                         android:paddingEnd="10dp"
@@ -700,7 +703,7 @@ Ketuk + untuk menambah"
                                         android:layout_height="wrap_content"
                                         android:text=":"
                                         android:textColor="@color/sa_muted"
-                                        android:textSize="34sp"
+                                        android:textSize="33sp"
                                         android:textStyle="bold" />
                                     <TextView
                                         android:id="@+id/jamAlarmMinute"
@@ -708,8 +711,9 @@ Ketuk + untuk menambah"
                                         android:layout_height="wrap_content"
                                         android:text="30"
                                         android:textColor="@color/sa_text"
-                                        android:textSize="40sp"
+                                        android:textSize="35sp"
                                         android:textStyle="bold"
+                                        android:fontFamily="@font/nunito_bold"
                                         android:letterSpacing="0.02"
                                         android:paddingStart="10dp"
                                         android:paddingEnd="10dp"
@@ -726,10 +730,10 @@ Ketuk + untuk menambah"
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="10dp"
+                                android:layout_marginTop="4dp"
                                 android:text="PENGULANGAN"
                                 android:textColor="@color/sa_muted"
-                                android:textSize="10.5sp"
+                                android:textSize="10sp"
                                 android:textStyle="bold"
                                 android:letterSpacing="0.2" />
                             <LinearLayout
@@ -744,8 +748,8 @@ Ketuk + untuk menambah"
                                     android:gravity="center_horizontal">
                                     <TextView
                                         android:id="@+id/jamAlarmDayMon"
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="31dp"
+                                        android:layout_height="31dp"
                                         android:layout_marginStart="2dp"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
@@ -758,8 +762,8 @@ Ketuk + untuk menambah"
                                         android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDayTue"
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="31dp"
+                                        android:layout_height="31dp"
                                         android:layout_marginStart="2dp"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
@@ -772,8 +776,8 @@ Ketuk + untuk menambah"
                                         android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDayWed"
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="31dp"
+                                        android:layout_height="31dp"
                                         android:layout_marginStart="2dp"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
@@ -786,8 +790,8 @@ Ketuk + untuk menambah"
                                         android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDayThu"
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="31dp"
+                                        android:layout_height="31dp"
                                         android:layout_marginStart="2dp"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
@@ -807,8 +811,8 @@ Ketuk + untuk menambah"
                                     android:gravity="center_horizontal">
                                     <TextView
                                         android:id="@+id/jamAlarmDayFri"
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="31dp"
+                                        android:layout_height="31dp"
                                         android:layout_marginStart="2dp"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
@@ -821,8 +825,8 @@ Ketuk + untuk menambah"
                                         android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDaySat"
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="31dp"
+                                        android:layout_height="31dp"
                                         android:layout_marginStart="2dp"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
@@ -835,8 +839,8 @@ Ketuk + untuk menambah"
                                         android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDaySun"
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="31dp"
+                                        android:layout_height="31dp"
                                         android:layout_marginStart="2dp"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
@@ -858,7 +862,7 @@ Ketuk + untuk menambah"
                                 android:gravity="center"
                                 android:text="Sekali"
                                 android:textColor="@color/sa_muted"
-                                android:textSize="10.5sp" />
+                                android:textSize="10sp" />
 
                             <!-- sakelar alarm -->
                             <LinearLayout
@@ -873,7 +877,7 @@ Ketuk + untuk menambah"
                                     android:layout_weight="1"
                                     android:text="Alarm aktif"
                                     android:textColor="@color/sa_text"
-                                    android:textSize="14sp" />
+                                    android:textSize="15sp" />
                                 <com.gt30pro.launcher.ToggleView
                                     android:id="@+id/jamAlarmToggle"
                                     android:layout_width="wrap_content"
@@ -893,28 +897,27 @@ Ketuk + untuk menambah"
             <LinearLayout
                 android:id="@+id/jamStopwatchPanel"
                 android:layout_width="264dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="365dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:orientation="vertical"
                 android:background="@drawable/jw_frame"
                 android:elevation="4dp"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:paddingTop="10dp"
-                android:paddingBottom="10dp"
+                android:paddingBottom="11dp"
                 android:visibility="gone">
 
                 <TextView
                     android:id="@+id/jamStopwatchTime"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:text="00:00.00"
                     android:textColor="@color/sa_text"
-                    android:textSize="44sp"
+                    android:textSize="40sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/nunito_bold"
                     android:letterSpacing="0.01"
@@ -923,26 +926,26 @@ Ketuk + untuk menambah"
                     android:id="@+id/jamStopwatchState"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="3dp"
                     android:gravity="center"
                     android:text="SIAP"
                     android:textColor="@color/sa_muted"
-                    android:textSize="9.5sp"
+                    android:textSize="8.5sp"
                     android:textStyle="bold"
-                    android:letterSpacing="0.24" />
+                    android:letterSpacing="0.26" />
 
                 <!-- baris tombol: Reset (ikon) · Mulai/Jeda (CTA oranye) · Lap (bendera) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal"
                     android:gravity="center">
                     <ImageView
                         android:id="@+id/jamStopwatchReset"
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
-                        android:padding="13dp"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:padding="12dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_reset"
                         android:background="@drawable/jw_circle_raised_selector"
@@ -952,11 +955,11 @@ Ketuk + untuk menambah"
                         android:contentDescription="Reset stopwatch" />
                     <ImageView
                         android:id="@+id/jamStopwatchToggle"
-                        android:layout_width="68dp"
-                        android:layout_height="68dp"
+                        android:layout_width="63dp"
+                        android:layout_height="63dp"
                         android:layout_marginStart="16dp"
                         android:layout_marginEnd="16dp"
-                        android:padding="17dp"
+                        android:padding="16dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_play"
                         android:elevation="5dp"
@@ -966,9 +969,9 @@ Ketuk + untuk menambah"
                         android:contentDescription="Mulai stopwatch" />
                     <ImageView
                         android:id="@+id/jamStopwatchLap"
-                        android:layout_width="54dp"
-                        android:layout_height="54dp"
-                        android:padding="13dp"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:padding="12dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_flag"
                         android:background="@drawable/jw_circle_raised_selector"
@@ -982,11 +985,11 @@ Ketuk + untuk menambah"
                     android:id="@+id/jamStopwatchLapsLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:layout_marginStart="2dp"
                     android:text="PUTARAN"
                     android:textColor="@color/sa_muted"
-                    android:textSize="9.5sp"
+                    android:textSize="8.5sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.22"
                     android:visibility="gone" />
@@ -999,6 +1002,7 @@ Ketuk + untuk menambah"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
+                    android:layout_marginTop="5dp"
                     android:scrollbars="none"
                     android:visibility="gone">
                     <LinearLayout

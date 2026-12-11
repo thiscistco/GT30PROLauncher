@@ -57,8 +57,8 @@ class ToggleView @JvmOverloads constructor(
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
     private fun mm(v: Float): Float = dp(v * 6.3f)
-    private fun trackW() = when { mini -> dp(40f); compact -> dp(54f); else -> dp(81f) }
-    private fun trackH() = when { mini -> dp(19f); compact -> dp(26f); else -> dp(47.25f) }
+    private fun trackW() = when { mini -> dp(50f); compact -> dp(54f); else -> dp(81f) }
+    private fun trackH() = when { mini -> dp(29f); compact -> dp(26f); else -> dp(47.25f) }
     private fun pad() = when { mini -> mm(1.0f); compact -> mm(2.0f); else -> mm(3.2f) }
     private fun ringInset() = mm(0.55f) // tebal ring varian penuh — disamakan dengan bingkai searchbar (v1.105)
 

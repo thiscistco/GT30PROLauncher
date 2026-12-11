@@ -241,7 +241,7 @@ class MainActivity : Activity() {
     private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
 
     // ===== Jam dunia (daftar kota di bawah bingkai alat) =====
-    private val worldTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val worldTimeFormat = SimpleDateFormat("HH.mm", java.util.Locale.forLanguageTag("id-ID"))
     private val worldCities = listOf(
         Triple("Jakarta", "Asia/Jakarta", true),
         Triple("Tokyo", "Asia/Tokyo", false),
@@ -2952,6 +2952,45 @@ class MainActivity : Activity() {
         return cell
     }
 
+    // Geser horizontal di modul JamGT (ala pratinjau): diamati di dispatchTouchEvent —
+    // SEBELUM anak mana pun memproses — sehingga geseran yang mulai di atas tombol/chip/wajah
+    // jam tetap dikenali. Observe-only: tap & gestur vertikal/picker tidak terganggu.
+    private var jamSwipeDownX = 0f
+    private var jamSwipeDownY = 0f
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        try {
+            if (jamOpen) {
+                when (ev.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        jamSwipeDownX = ev.rawX
+                        jamSwipeDownY = ev.rawY
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        val dx = ev.rawX - jamSwipeDownX
+                        val dy = ev.rawY - jamSwipeDownY
+                        val delta = kotlin.math.max(
+                            resources.displayMetrics.widthPixels * 0.10f,
+                            dp(26).toFloat(),
+                        )
+                        if (kotlin.math.abs(dx) > delta &&
+                            kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.4f
+                        ) {
+                            if (dx < 0f) {
+                                if (activeJamTool < 3) setActiveJamTool(activeJamTool + 1)
+                            } else {
+                                if (activeJamTool > 0) setActiveJamTool(activeJamTool - 1)
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // jangan pernah mengganggu aliran sentuh demi deteksi geser
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     /** Swipe atas di homescreen membuka Super App; swipe bawah menutup Jam / Super App. */
     private fun installSwipeGestures() {
         val root = findViewById<View>(R.id.homeRoot)
@@ -2988,17 +3027,6 @@ class MainActivity : Activity() {
                                 lastBlankTapX = event.rawX
                                 lastBlankTapY = event.rawY
                             }
-                        }
-                    }
-                    // Swipe horizontal di modul Jam: kiri = alat berikutnya (Jam → Alarm → Timer → Stopwatch)
-                    val dx = event.rawX - touchDownX
-                    val vx = velocityTracker?.xVelocity ?: 0f
-                    if (!isVertical && jamOpen && event.actionMasked == MotionEvent.ACTION_UP) {
-                        val delta = threshold * 1.2f
-                        if (dx < -delta || vx < -700f) {
-                            if (activeJamTool < 3) setActiveJamTool(activeJamTool + 1)
-                        } else if (dx > delta || vx > 700f) {
-                            if (activeJamTool > 0) setActiveJamTool(activeJamTool - 1)
                         }
                     }
                     if (isVertical) {
@@ -3644,7 +3672,7 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(46)
+                minimumHeight = dp(54)
             }
             val left = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -3653,12 +3681,12 @@ class MainActivity : Activity() {
             val city = TextView(this).apply {
                 text = name
                 setTextColor(Color.parseColor("#2B2F36"))
-                textSize = 17f
+                textSize = 16f
                 typeface = nunitoBold()
                 letterSpacing = 0.01f
             }
             val gmt = TextView(this).apply {
-                textSize = 10.5f
+                textSize = 10f
                 typeface = nunitoMedium()
                 letterSpacing = 0.04f
                 setPadding(0, dp(1), 0, 0)
@@ -3677,7 +3705,7 @@ class MainActivity : Activity() {
                 letterSpacing = 0.02f
             }
             val day = TextView(this).apply {
-                textSize = 10.5f
+                textSize = 10f
                 typeface = nunitoMedium()
                 letterSpacing = 0.04f
                 gravity = Gravity.END
@@ -3694,11 +3722,17 @@ class MainActivity : Activity() {
             if (index < worldCities.size - 1) {
                 // Divider terukir: garis gelap di atas garis putih
                 container.addView(View(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                        marginStart = dp(3)
+                        marginEnd = dp(3)
+                    }
                     setBackgroundColor(Color.argb(26, 43, 47, 54))
                 })
                 container.addView(View(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                        marginStart = dp(3)
+                        marginEnd = dp(3)
+                    }
                     setBackgroundColor(Color.argb(140, 255, 255, 255))
                 })
             }
@@ -3975,7 +4009,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setBackgroundResource(R.drawable.jw_card) // kartu putih di atas bingkai panel
-                setPadding(dp(14), dp(10), dp(14), dp(10))
+                setPadding(dp(13), dp(10), dp(13), dp(10))
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -3994,14 +4028,14 @@ class MainActivity : Activity() {
             texts.addView(TextView(this).apply {
                 text = item.timeLabel()
                 setTextColor(Color.parseColor("#2B2F36"))
-                textSize = 30f
+                textSize = 31.5f
                 typeface = nunitoBold()
                 letterSpacing = 0.02f
             })
             val summary = TextView(this).apply {
                 text = item.repeatSummary() + if (item.enabled) "" else " · mati"
                 setTextColor(Color.parseColor(if (item.enabled) "#8B909E" else "#B9BCC6"))
-                textSize = 10.5f
+                textSize = 10f
                 letterSpacing = 0.06f
             }
             texts.addView(summary)
@@ -4460,7 +4494,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setBackgroundResource(R.drawable.jw_card)
-                setPadding(dp(12), dp(7), dp(12), dp(7))
+                setPadding(dp(10), dp(8), dp(10), dp(8))
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -4472,22 +4506,22 @@ class MainActivity : Activity() {
             row.addView(TextView(this).apply {
                 text = "PUTARAN ${lap.n}"
                 setTextColor(Color.parseColor("#8B909E"))
-                textSize = 10.5f
-                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-                letterSpacing = 0.12f
+                textSize = 9f
+                typeface = nunitoBold()
+                letterSpacing = 0.1f
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             row.addView(TextView(this).apply {
                 text = formatStopwatch(lap.lapMs)
                 setTextColor(Color.parseColor(lapColor))
-                textSize = 15f
-                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                textSize = 13.5f
+                typeface = nunitoBold()
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
             })
             row.addView(TextView(this).apply {
                 text = formatStopwatch(lap.totalMs)
                 setTextColor(Color.parseColor("#8B909E"))
-                textSize = 12f
+                textSize = 10f
                 gravity = android.view.Gravity.END
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
             })
