@@ -5,11 +5,6 @@
             <solid android:color="#739AA5B1" />
         </shape>
     </item>
-    <item android:bottom="2.0dp">
-        <shape android:shape="oval">
-            <solid android:color="#E6FFFFFF" />
-        </shape>
-    </item>
     <item android:top="1.9dp" android:bottom="2.6dp">
         <shape android:shape="oval">
             <solid android:color="#FFFFFF" />

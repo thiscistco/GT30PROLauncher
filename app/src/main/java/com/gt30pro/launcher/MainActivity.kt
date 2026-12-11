@@ -4090,6 +4090,7 @@ class MainActivity : Activity() {
             }
         }
         findViewById<ImageView>(R.id.jamAlarmSave)?.let { save ->
+            installCtaPress(save)
             save.setOnClickListener {
                 val id = alarmEditorId
                 if (id != null) {
