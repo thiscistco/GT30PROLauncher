@@ -6,6 +6,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Paket ikon (icon pack) format appfilter: deteksi paket ikon terpasang -->
+        <intent>
+            <action android:name="com.fede.launcher.appfilter" />
+        </intent>
     </queries>
 
     <!-- Mikrofon untuk perintah suara (hanya saat sesi suara aktif). -->

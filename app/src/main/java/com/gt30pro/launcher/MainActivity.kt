@@ -153,6 +153,24 @@ class MainActivity : Activity() {
     private fun gridRows(): Int = gridPrefs.getInt("drawer_rows", 10).coerceIn(2, 10)
     private fun setGridCols(v: Int) = gridPrefs.edit().putInt("drawer_cols", v.coerceIn(3, 7)).apply()
     private fun setGridRows(v: Int) = gridPrefs.edit().putInt("drawer_rows", v.coerceIn(2, 10)).apply()
+    // ===== Paket ikon (icon pack, format appfilter) =====
+    private fun iconPackPkg(): String? =
+        gridPrefs.getString("icon_pack", null)?.takeIf { it.isNotBlank() }
+            ?.takeIf { runCatching { IconPack.packInfo(packageManager, it) }.getOrNull() != null }
+
+    private fun setIconPackPkg(pkg: String?) {
+        gridPrefs.edit().apply {
+            if (pkg.isNullOrBlank()) remove("icon_pack") else putString("icon_pack", pkg)
+        }.apply()
+        IconPack.invalidateCache()
+    }
+
+    private fun iconPackLabel(): String =
+        iconPackPkg()?.let { IconPack.labelOf(packageManager, it) } ?: "Bawaan"
+
+    private fun updateIconPackDisplay() {
+        findViewById<TextView>(R.id.iconPackValue)?.text = iconPackLabel()
+    }
     private fun doubleTapLockEnabled(): Boolean = gridPrefs.getBoolean("double_tap_lock", true)
     private fun voiceOutputEnabled(): Boolean = gridPrefs.getBoolean("voice_output", true)
 
@@ -336,6 +354,7 @@ class MainActivity : Activity() {
         wireEdgeTab()
         wireIslandTab()
         intent?.let { handleOpenSettingsTabExtra(it) }
+        intent?.let { handleApplyIconPackIntent(it) }
         // Gear: halaman Super App -> Pengaturan Launcher; halaman App Drawer -> Pengaturan perangkat
         findViewById<View>(R.id.superAppSettings).setOnClickListener {
             val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
@@ -542,6 +561,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         intent?.let { handleOpenSettingsTabExtra(it) }
+        intent?.let { handleApplyIconPackIntent(it) }
         smartEdge?.refresh()
         if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
             intent.removeExtra(EXTRA_START_VOICE)
@@ -1015,6 +1035,7 @@ class MainActivity : Activity() {
         return try {
             val pm = packageManager
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val activeIconPack = iconPackPkg()
             @Suppress("DEPRECATION")
             val list = pm.queryIntentActivities(intent, 0)
                 .asSequence()
@@ -1024,7 +1045,10 @@ class MainActivity : Activity() {
                     val ai = ri.activityInfo ?: return@mapNotNull null
                     val sysLabel = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
                     val label = customLabel(ai.packageName) ?: sysLabel
-                    DrawerApp(label, ai.packageName, ai.name, ri.loadIcon(pm))
+                    val packed = activeIconPack?.let {
+                        try { IconPack.iconFor(this, pm, it, ai.packageName, ai.name) } catch (_: Exception) { null }
+                    }
+                    DrawerApp(label, ai.packageName, ai.name, packed ?: ri.loadIcon(pm))
                 }
                 .toList()
             val saved = loadOrder("drawer_order")
@@ -2423,6 +2447,7 @@ class MainActivity : Activity() {
     }
 
     private fun updateGridDisplay() {
+        updateIconPackDisplay()
         findViewById<TextView>(R.id.colsValue).text = gridCols().toString()
         findViewById<TextView>(R.id.rowsValue).text = gridRows().toString()
     }
@@ -2461,6 +2486,8 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.rowsPlus).setOnClickListener {
             setGridRows(gridRows() + 1); updateGridDisplay(); rebuildDrawer()
         }
+        // paket ikon
+        findViewById<View>(R.id.iconPackRow).setOnClickListener { showIconPackDialog() }
         updateGridDisplay()
         // toggle double tap kunci layar
         val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
@@ -3084,6 +3111,45 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             Toast.makeText(this, "Tidak dapat membuka Pengaturan perangkat", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Dialog pemilih paket ikon (format appfilter). */
+    private fun showIconPackDialog() {
+        val packs = try { IconPack.installedPacks(packageManager) } catch (_: Exception) { emptyList() }
+        val current = iconPackPkg()
+        val labels = mutableListOf("Bawaan (ikon aplikasi)")
+        val values = mutableListOf<String?>(null)
+        for (pack in packs) {
+            labels += pack.label
+            values += pack.pkg
+        }
+        val checked = values.indexOfFirst { it == current }.takeIf { it >= 0 } ?: 0
+        AlertDialog.Builder(this)
+            .setTitle("Paket ikon")
+            .setSingleChoiceItems(labels.toTypedArray(), checked) { dialog, which ->
+                setIconPackPkg(values[which])
+                updateIconPackDisplay()
+                rebuildDrawer()
+                dialog.dismiss()
+                Toast.makeText(this, if (values[which] == null) "Ikon bawaan dipakai" else "Paket ikon diterapkan: ${labels[which]}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Tutup", null)
+            .show()
+    }
+
+    /** Tangani intent APPLY_ICON_PACK dari aplikasi paket ikon (mis. GT-30 Icons). */
+    private fun handleApplyIconPackIntent(intent: Intent?) {
+        if (intent?.action != "com.gt30pro.launcher.APPLY_ICON_PACK") return
+        val pack = intent.getStringExtra("pack") ?: return
+        val info = try { IconPack.packInfo(packageManager, pack) } catch (_: Exception) { null }
+        if (info == null) {
+            Toast.makeText(this, "Paket ikon tidak ditemukan: $pack", Toast.LENGTH_LONG).show()
+            return
+        }
+        setIconPackPkg(info.pkg)
+        updateIconPackDisplay()
+        rebuildDrawer()
+        Toast.makeText(this, "Paket ikon diterapkan: ${info.label}", Toast.LENGTH_LONG).show()
     }
 
     /** Gear di halaman Super App: buka Pengaturan Launcher (tab opsional). */

@@ -33,7 +33,7 @@ jobs:
       - name: Build debug APK
         run: |
           code=0
-          gradle :app:assembleDebug --no-daemon --stacktrace > /tmp/build-debug.log 2>&1 || code=$?
+          gradle :app:assembleDebug :iconpack:assembleDebug --no-daemon --stacktrace > /tmp/build-debug.log 2>&1 || code=$?
           if [ $code -ne 0 ]; then
             grep -iE "FAILURE|What went wrong|Caused by|error|FAILED|GradleException" /tmp/build-debug.log | head -60 | while IFS= read -r line; do
               esc=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
@@ -64,7 +64,7 @@ jobs:
           LAUNCHER_KEYSTORE_PASSWORD: ${{ secrets.LAUNCHER_KEYSTORE_PASSWORD }}
           LAUNCHER_KEY_ALIAS: ${{ secrets.LAUNCHER_KEY_ALIAS }}
           LAUNCHER_KEY_PASSWORD: ${{ secrets.LAUNCHER_KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleRelease :iconpack:assembleRelease --no-daemon --stacktrace
 
       - name: Compute release info
         id: rel
@@ -78,7 +78,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import glob, hashlib, zipfile
-          for p in sorted(glob.glob('app/build/outputs/apk/*/*.apk')):
+          for p in sorted(glob.glob('app/build/outputs/apk/*/*.apk') + glob.glob('iconpack/build/outputs/apk/*/*.apk')):
               data = open(p, 'rb').read()
               z = zipfile.ZipFile(p)
               bad = z.testzip()
@@ -98,7 +98,7 @@ jobs:
             echo "apksigner tidak tersedia, lewati cek signature"
             exit 0
           fi
-          for a in app/build/outputs/apk/*/*.apk; do
+          for a in app/build/outputs/apk/*/*.apk iconpack/build/outputs/apk/*/*.apk; do
             "$APKSIGNER" verify --print-certs "$a" || exit 1
           done
 
@@ -110,11 +110,27 @@ jobs:
           if-no-files-found: error
           retention-days: 400
 
+      - name: Upload icon pack debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gt30pro-iconpack-debug
+          path: iconpack/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 400
+
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: gt30pro-launcher-release
           path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 400
+
+      - name: Upload icon pack release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gt30pro-iconpack-release
+          path: iconpack/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 400
 
@@ -129,6 +145,12 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk "dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk"
           cp app/build/outputs/apk/release/*.apk dist/app-release.apk
           cp app/build/outputs/apk/debug/*.apk dist/app-debug.apk
+          PKVN=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' iconpack/build.gradle.kts)
+          PKVC=$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' iconpack/build.gradle.kts)
+          cp iconpack/build/outputs/apk/release/*.apk "dist/GT30Icons-v${PKVN}-vc${PKVC}-release.apk"
+          cp iconpack/build/outputs/apk/debug/*.apk "dist/GT30Icons-v${PKVN}-vc${PKVC}-debug.apk"
+          cp iconpack/build/outputs/apk/release/*.apk dist/iconpack-release.apk
+          cp iconpack/build/outputs/apk/debug/*.apk dist/iconpack-debug.apk
 
       - name: Publish rolling "latest" prerelease
         env:
@@ -138,12 +160,17 @@ jobs:
           VC=${{ steps.rel.outputs.versionCode }}
           RS=$(sha256sum dist/GT30PROLauncher-v${VN}-vc${VC}-release.apk | awk '{print $1}')
           DS=$(sha256sum dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk | awk '{print $1}')
+          PS=$(sha256sum dist/GT30Icons-v*-release.apk | awk '{print $1}')
           gh release delete latest --cleanup-tag -y || true
           gh release create latest \
             --prerelease \
             --title "LauncherGT — latest (v${VN}, versionCode ${VC})" \
-            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani kunci tetap repo (LAUNCHER_KEYSTORE_*) bila secret tersedia, sehingga update bisa dipasang di atas versi lama tanpa uninstall; bila tidak ada, memakai debug key. Nama file berisi versi: GT30PROLauncher-v${VN}-vc${VC}-release.apk (cek Settings > Apps > LauncherGT > versionCode = ${VC}). SHA-256 release: $RS — SHA-256 debug: $DS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile GT30PROLauncher-v${VN}-vc${VC}-release.apk SHA256)." \
+            --notes "Build terbaru dari branch arena/f57090c0-gt30prolauncher (CI #${{ github.run_number }}). APK release ditandatangani kunci tetap repo (LAUNCHER_KEYSTORE_*) bila secret tersedia, sehingga update bisa dipasang di atas versi lama tanpa uninstall; bila tidak ada, memakai debug key. Nama file berisi versi: GT30PROLauncher-v${VN}-vc${VC}-release.apk (cek Settings > Apps > LauncherGT > versionCode = ${VC}). Paket ikon GT-30 Icons (GT30Icons-v*-release.apk) memakai format appfilter standar dan ditandatangani kunci yang sama; GT30Icons-debug.apk bila ingin mencoba sebelum rilis. SHA-256 release: $RS — SHA-256 debug: $DS — SHA-256 GT-30 Icons release: $PS. Cocokkan dengan file hasil unduhan Anda (sha256sum / certutil -hashfile GT30PROLauncher-v${VN}-vc${VC}-release.apk SHA256)." \
             dist/GT30PROLauncher-v${VN}-vc${VC}-release.apk \
             dist/GT30PROLauncher-v${VN}-vc${VC}-debug.apk \
             dist/app-release.apk \
-            dist/app-debug.apk
+            dist/app-debug.apk \
+            dist/GT30Icons-v*-release.apk \
+            dist/GT30Icons-v*-debug.apk \
+            dist/iconpack-release.apk \
+            dist/iconpack-debug.apk

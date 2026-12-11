@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "GT30ProLauncher"
 include(":app")
+include(":iconpack")

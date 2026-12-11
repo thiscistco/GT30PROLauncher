@@ -1524,6 +1524,33 @@ Ketuk + untuk menambah"
                         android:foreground="?android:attr/selectableItemBackgroundBorderless" />
                 </LinearLayout>
 
+                <!-- Paket ikon -->
+                <LinearLayout
+                    android:id="@+id/iconPackRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Paket ikon"
+                        android:textColor="@color/sa_text"
+                        android:textSize="14sp" />
+                    <TextView
+                        android:id="@+id/iconPackValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bawaan"
+                        android:textColor="@color/sa_subtext"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"

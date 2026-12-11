@@ -3,6 +3,7 @@
     <!-- Homescreen: #EBECF0 (background layar dipasang sebagai literal hex di layout). -->
     <!-- Super App + built-in apps: light neumorphism. -->
     <color name="sa_text">#FF2B2F36</color>
+    <color name="sa_subtext">#FF8B909E</color>
     <color name="sa_muted">#FF7B7F88</color>
     <color name="sa_card">#FFF2F3F7</color>
     <!-- Copper accent sampled from the GT 30 Pro Shadow Ash back panel (#b5765f). -->
