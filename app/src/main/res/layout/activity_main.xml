@@ -1037,8 +1037,9 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
-    <!-- Modul IkonGT: halaman bawaan (aplikasi bawaan seperti JamGT).
-         Pratinjau 48 ikon + tombol terapkan paket ikon bawaan. -->
+    <!-- Modul IkonGT: halaman bawaan — halaman bersih.
+         Hanya overlay tombol voice command; gaya & animasi identik tombol voice
+         modul Jam/Pengaturan dan bar Super App (wajah suara dipakai bersama, root-level). -->
     <FrameLayout
         android:id="@+id/iconsScreen"
         android:layout_width="match_parent"
@@ -1049,98 +1050,20 @@ Ketuk + untuk menambah"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:paddingTop="26dp"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="22dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-                <TextView
-                    android:id="@+id/iconsClose"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:gravity="center"
-                    android:text="×"
-                    android:textSize="30sp"
-                    android:textColor="#8B94B4"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackgroundBorderless" />
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="IkonGT"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/sa_text"
-                    android:gravity="center" />
-                <View
-                    android:layout_width="44dp"
-                    android:layout_height="44dp" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center"
-                android:text="48 ikon neumorphic untuk aplikasi populer &amp; sistem"
-                android:textSize="12sp"
-                android:textColor="@color/sa_subtext" />
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="12dp"
-                android:clipToPadding="false">
-                <android.widget.GridLayout
-                    android:id="@+id/iconsGrid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:columnCount="6"
-                    android:alignmentMode="alignBounds" />
-            </ScrollView>
-
-            <TextView
-                android:id="@+id/iconsStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="Status: belum diterapkan"
-                android:textSize="12sp"
-                android:textColor="@color/sa_subtext" />
-
-            <TextView
-                android:id="@+id/iconsApplyButton"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:text="Terapkan paket ikon"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFFFF"
-                android:clickable="true"
-                android:focusable="true" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center"
-                android:text="Aplikasi tanpa pemetaan tetap memakai ikon bawaan."
-                android:textSize="11sp"
-                android:textColor="@color/sa_subtext" />
-        </LinearLayout>
+        <ImageView
+            android:id="@+id/moduleVoiceIcons"
+            android:layout_width="47.25dp"
+            android:layout_height="47.25dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="35.7dp"
+            android:layout_marginBottom="39.4dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_voice"
+            android:foreground="?android:attr/selectableItemBackgroundBorderless"
+            android:elevation="5dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Perintah suara" />
     </FrameLayout>
 
     <!-- Modul Pengaturan Launcher: halaman penuh (dibuka dari gear di halaman Super App). -->

@@ -1,11 +1,15 @@
 package com.gt30pro.launcher
 
-import com.gt30pro.icons.IconsCatalog
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PorterDuff
+import android.graphics.Typeface
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -75,7 +79,6 @@ class MainActivity : Activity() {
     private var superAppOpen = false
     private var jamOpen = false
     private var iconsOpen = false
-    private var iconsGridFilled = false
     private var settingsOpen = false
     private var pagerSyncing = false
     private var lastBlankTapTime = 0L
@@ -336,7 +339,6 @@ class MainActivity : Activity() {
         jamScreen = findViewById(R.id.jamScreen)
         iconsScreen = findViewById(R.id.iconsScreen)
         dateText = findViewById(R.id.dateText)
-        wireIconsScreen()
         // Toolbar alat jam: knob toggle bergeser & sesumbu dengan ikon alat aktif
         listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
             .forEachIndexed { index, id ->
@@ -387,6 +389,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.superAppVoice).setOnClickListener { onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceIcons).setOnClickListener { onVoiceButtonTapped() }
         smartEdge = SmartEdgeController(
             this, gridPrefs,
             onOpenLauncherSettings = {
@@ -942,10 +945,11 @@ class MainActivity : Activity() {
         return items.sortedWith(compareBy({ orderIndex(saved, it.key) }, { it.label }))
     }
 
-    /** Halaman Super App: satu baris ikon bawaan, menempel di bawah (sama seperti sebelumnya). */
+    /** Halaman Super App: ikon bawaan menempel di bawah; baris terbawah diisi kiri→kanan
+     *  sampai penuh, aplikasi berikutnya membuat baris baru DI ATAS baris yang ada. */
     private fun buildSuperAppPage(): View {
         val page = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.BOTTOM
             setBackgroundColor(Color.parseColor("#EBECF0"))
             clipChildren = false
@@ -961,7 +965,9 @@ class MainActivity : Activity() {
             )
         }
         val cols = gridCols()
-        for (chunk in superAppItems().chunked(cols)) {
+        // Baris diisi dari bawah ke atas: chunk pertama menempel di tepi bawah,
+        // chunk berikutnya (urutan item lebih jauh) menjadi baris baru di atasnya.
+        for (chunk in superAppItems().chunked(cols).asReversed()) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -993,6 +999,7 @@ class MainActivity : Activity() {
             R.id.superAppVoice,
             R.id.moduleVoiceJam,
             R.id.moduleVoiceSettings,
+            R.id.moduleVoiceIcons,
         )
         for (id in raisedIds) {
             val v = findViewById<View>(id)
@@ -1055,8 +1062,12 @@ class MainActivity : Activity() {
                     val ai = ri.activityInfo ?: return@mapNotNull null
                     val sysLabel = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
                     val label = customLabel(ai.packageName) ?: sysLabel
-                    val packed = activeIconPack?.let {
-                        try { IconPack.iconFor(this, pm, it, ai.packageName, ai.name) } catch (_: Exception) { null }
+                    val packed = when {
+                        activeIconPack == packageName ->
+                            try { jamStyleIcon(ri, pm, label) } catch (_: Exception) { null }
+                        activeIconPack != null ->
+                            try { IconPack.iconFor(this, pm, activeIconPack, ai.packageName, ai.name) } catch (_: Exception) { null }
+                        else -> null
                     }
                     DrawerApp(label, ai.packageName, ai.name, packed ?: ri.loadIcon(pm))
                 }
@@ -1398,6 +1409,58 @@ class MainActivity : Activity() {
     private fun customIconFile(pkg: String) =
         java.io.File(iconDir, pkg.replace(Regex("[^A-Za-z0-9_.-]"), "_") + ".png")
 
+    /** Cache ikon Jam-style runtime (lingkaran periwinkle + glif putih). */
+    private val jamStyleIconCache = mutableMapOf<String, Drawable>()
+
+    /**
+     * Gaya ikon Jam: lingkaran #8B94B4 + glyph monochrome putih dari adaptive icon
+     * aplikasi (API 33+). Fallback: lingkaran putih + inisial putih bila monochrome
+     * tidak tersedia. Hasil di-cache per packageName.
+     */
+    private fun jamStyleIcon(ri: android.content.pm.ResolveInfo, pm: PackageManager, label: String): Drawable {
+        val pkg = ri.activityInfo?.packageName ?: return ri.loadIcon(pm)
+        jamStyleIconCache[pkg]?.let { return it }
+        val size = dp(108)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        // lingkaran dasar
+        canvas.drawCircle(
+            size / 2f, size / 2f, size / 2f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#8B94B4") },
+        )
+
+        // glif monochrome dari adaptive icon (tema ikon) — API 33+
+        var mono: Drawable? = null
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            mono = try {
+                (pm.getApplicationIcon(pkg) as? AdaptiveIconDrawable)?.monochrome
+            } catch (_: Exception) {
+                null
+            }
+        }
+        if (mono != null) {
+            val glyph = mono.mutate()
+            glyph.setTint(Color.WHITE)
+            val s = ((size * 0.62f)).toInt()
+            glyph.setBounds((size - s) / 2, (size - s) / 2, (size + s) / 2, (size + s) / 2)
+            glyph.draw(canvas)
+        } else {
+            // fallback: inisial label putih di tengah
+            val initial = label.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar() ?: '?'
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = size * 0.40f
+                textAlign = Paint.Align.CENTER
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
+            val fm = textPaint.fontMetrics
+            val baseline = size / 2f - (fm.ascent + fm.descent) / 2f
+            canvas.drawText(initial.toString(), size / 2f, baseline, textPaint)
+        }
+        return android.graphics.drawable.BitmapDrawable(resources, bitmap).also { jamStyleIconCache[pkg] = it }
+    }
+
     /** Ikon aplikasi: pakai ikon kustom bila ada, kalau tidak pakai ikon bawaan. */
     private fun iconFor(app: DrawerApp): Drawable {
         val f = customIconFile(app.pkg)
@@ -1413,6 +1476,7 @@ class MainActivity : Activity() {
 
     /** Bangun ulang seluruh isi pager (Super App + App Drawer), mempertahankan halaman aktif. */
     private fun rebuildDrawer() {
+        jamStyleIconCache.clear()
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         val keep = pager.pageIndex
         pager.removeAllViews()
@@ -1502,9 +1566,10 @@ class MainActivity : Activity() {
     private fun beginVoiceSession() {
         voiceActive = true
         islandController?.setVoiceActive(true)
-        val onModule = jamOpen || settingsOpen
+        val onModule = jamOpen || settingsOpen || iconsOpen
         findViewById<View>(R.id.moduleVoiceJam).visibility = if (onModule) View.GONE else View.VISIBLE
         findViewById<View>(R.id.moduleVoiceSettings).visibility = if (onModule) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceIcons).visibility = if (onModule) View.GONE else View.VISIBLE
         if (onModule) {
             findViewById<VoiceFaceView>(R.id.moduleVoiceFace).apply {
                 onFaceTap = { stopVoiceSession() }
@@ -1630,6 +1695,7 @@ class MainActivity : Activity() {
         findViewById<VoiceFaceView>(R.id.moduleVoiceFace).exit()
         findViewById<View>(R.id.moduleVoiceJam).visibility = View.VISIBLE
         findViewById<View>(R.id.moduleVoiceSettings).visibility = View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceIcons).visibility = View.VISIBLE
     }
 
     private fun normalizeVoice(s: String): String =
@@ -3720,88 +3786,10 @@ class MainActivity : Activity() {
     }
 
     // ===== IkonGT (aplikasi bawaan) =====
-    private fun wireIconsScreen() {
-        findViewById<TextView>(R.id.iconsClose).setOnClickListener { closeIconsApp() }
-        findViewById<TextView>(R.id.iconsApplyButton).setOnClickListener { onIconsApplyClicked() }
-    }
-
-    private fun fillIconsGrid() {
-        if (iconsGridFilled) return
-        iconsGridFilled = true
-        val grid = findViewById<android.widget.GridLayout>(R.id.iconsGrid)
-        val size = dp(46)
-        for (entry in IconsCatalog.ALL) {
-            val cell = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                layoutParams = android.widget.GridLayout.LayoutParams().apply {
-                    width = dp(52)
-                    height = dp(58)
-                }
-            }
-            cell.addView(ImageView(this).apply {
-                setImageResource(entry.res)
-                contentDescription = entry.label
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                layoutParams = LinearLayout.LayoutParams(size, size)
-            })
-            cell.addView(TextView(this).apply {
-                text = entry.label
-                textSize = 7.5f
-                gravity = Gravity.CENTER
-                maxLines = 1
-                setTextColor(Color.parseColor("#8B909E"))
-            })
-            grid.addView(cell)
-        }
-    }
-
-    private fun refreshIconsScreen() {
-        fillIconsGrid()
-        val applying = iconPackPkg() == packageName
-        val status = findViewById<TextView>(R.id.iconsStatus)
-        val button = findViewById<TextView>(R.id.iconsApplyButton)
-        if (applying) {
-            status.text = "Status: IkonGT (bawaan) sedang diterapkan"
-            status.setTextColor(Color.parseColor("#F97316"))
-            button.text = "Gunakan ikon aplikasi bawaan"
-            button.setTextColor(Color.parseColor("#3A3F4A"))
-            button.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(25).toFloat()
-                setColor(Color.parseColor("#F2F3F7"))
-            }
-        } else {
-            status.text = "Status: belum diterapkan"
-            status.setTextColor(Color.parseColor("#8B909E"))
-            button.text = "Terapkan paket ikon"
-            button.setTextColor(Color.parseColor("#FFFFFFFF"))
-            button.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(25).toFloat()
-                setColor(Color.parseColor("#F97316"))
-            }
-        }
-    }
-
-    private fun onIconsApplyClicked() {
-        val applying = iconPackPkg() == packageName
-        setIconPackPkg(if (applying) null else packageName)
-        updateIconPackDisplay()
-        refreshIconsScreen()
-        rebuildDrawer()
-        Toast.makeText(
-            this,
-            if (applying) "Ikon bawaan aplikasi dipakai" else "Paket ikon IkonGT (bawaan) diterapkan",
-            Toast.LENGTH_SHORT,
-        ).show()
-    }
-
     private fun openIconsApp() {
         if (iconsOpen) return
         recordAppOpen("icons")
         iconsOpen = true
-        refreshIconsScreen()
         iconsScreen.visibility = View.VISIBLE
         iconsScreen.post {
             iconsScreen.translationY = iconsScreen.height.toFloat()

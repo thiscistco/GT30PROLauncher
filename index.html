@@ -272,7 +272,8 @@
   html.grid-hidden .screen { background: #ebecf0; }
   html.grid-hidden .super-app,
   html.grid-hidden .jam-screen,
-  html.grid-hidden .gtk-screen {
+  html.grid-hidden .gtk-screen,
+  html.grid-hidden .icons-screen {
     /* shorthand agar background-size 5 mm tidak ikut terpotong sehingga gradient dasar tidak berulang */
     background: #ebecf0;
   }
@@ -625,6 +626,16 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  /* IkonGT (cermin APK v1.188): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  .icons-screen {
+    position: absolute; inset: 0; z-index: 3;
+    background: #ebecf0;
+    transform: translateY(103%);
+    transition: transform .34s cubic-bezier(.2, .9, .25, 1);
+    pointer-events: none; visibility: hidden;
+    overflow: hidden;
+  }
+  .icons-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
   .gtk-tabs { display: flex; gap: calc(2 * var(--mm)); margin: calc(1 * var(--mm)) 0 calc(1.4 * var(--mm)); border-bottom: 1px solid #d8d9e0; flex: none; }
   .gtk-tab { border: 0; background: transparent; font: 700 calc(2.15 * var(--mm))/1.2 system-ui, sans-serif; color: #7b7f88; padding: calc(1 * var(--mm)) calc(2.4 * var(--mm)) calc(1 * var(--mm)); border-bottom: calc(.45 * var(--mm)) solid transparent; cursor: pointer; }
   .gtk-tab.on { color: #2b2f36; border-bottom-color: #b5765f; }
@@ -1082,7 +1093,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.170 (172)</p>
+          <p class="settings-value" id="settingsVersionText">1.188 (190)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1530,6 +1541,10 @@
             <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 1 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
+        <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="IkonGT">
+          <button class="module-voice" id="iconsVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
+          <button class="module-face" id="iconsModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
+        </section>
       </div>
     </div>
 
@@ -1576,6 +1591,14 @@
     gtkOpen = open;
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
+  }
+  /* Modul IkonGT (cermin APK v1.188): halaman bersih — latar netral + tombol voice */
+  var iconsScr = document.getElementById('iconsScreen');
+  var iconsOpen = false;
+  function setIcons(open) {
+    iconsOpen = open;
+    iconsScr.classList.toggle('open', open);
+    iconsScr.setAttribute('aria-hidden', String(!open));
   }
   /* Tab Kelola | Coba keyboard */
   var gtkTabManage = document.getElementById('gtkTabManage');
@@ -2412,11 +2435,25 @@
     + '<rect x="5.7" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/>'
     + '</svg>';
   document.getElementById('gtkBigIcon').innerHTML = GTKEYBOARD_ICON.replace('width="27" height="27"', 'width="64" height="64"');
-  /* Halaman Super App: ikon Jam + GTKeyboard (seperti APK) */
+  /* Ikon IkonGT: lingkaran periwinkle ala ikon Jam + kisi titik 3x3 putih (identik ic_sa_icons APK) */
+  var IKON_ICON = '<svg viewBox="0 0 48 48" width="27" height="27" fill="none" aria-hidden="true">'
+    + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
+    + '<circle cx="24" cy="24" r="19" fill="#8B94B4"/>'
+    + '<g fill="#EBECF0">'
+    + '<circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/>'
+    + '<circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/>'
+    + '<circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/>'
+    + '</g>'
+    + '</g>'
+    + '</svg>';
+  /* Halaman Super App: Jam + IkonGT (seperti APK), lalu GTKeyboard (khusus preview).
+     Urutan isi = baris terbawah kiri ke kanan. */
   var superPage = document.querySelector('.sa-page-super');
   superPage.innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'
     + JAM_ICON + '</span></button>'
+    + '<button class="app-icon" id="iconsAppIcon" type="button" data-name="icongt" aria-label="Buka IkonGT"><span class="ic">'
+    + IKON_ICON + '</span></button>'
     + '<button class="app-icon" id="gtkAppIcon" type="button" data-name="gtkeyboard" aria-label="Buka GTKeyboard"><span class="ic">'
     + GTKEYBOARD_ICON + '</span></button>';
 
@@ -2518,6 +2555,7 @@
     if (!btn) return;
     if (Math.abs(dragDX) > 8) return; /* abaikan tap setelah drag */
     if (btn.id === 'jamAppIcon' || btn.getAttribute('data-name') === 'jam') { setJam(true); return; }
+    if (btn.id === 'iconsAppIcon' || btn.getAttribute('data-name') === 'icongt') { setIcons(true); return; }
     if (btn.id === 'gtkAppIcon' || btn.getAttribute('data-name') === 'gtkeyboard') { setGtk(true); return; }
     var q = (btn.getAttribute('aria-label') || '').replace(/^Buka\s*/, '');
     if (q) flashToast('Membuka ' + q + '…');
@@ -2695,6 +2733,7 @@
   }
   wireModuleVoice('jamVoice', 'jamModuleFace');
   wireModuleVoice('settingsVoice', 'settingsModuleFace');
+  wireModuleVoice('iconsVoice', 'iconsModuleFace');
 
   /* EdgeGT: toggle mematikan handle tepi; baris gesture memunculkan hint (dialog aksi ada di APK) */
   var edgeHandleEl = document.getElementById('edgeHandle');
@@ -3575,6 +3614,7 @@
     if (e.key !== 'Escape') return;
     if (jamOpen) setJam(false);
     else if (gtkOpen) { setGtk(false); }
+    else if (iconsOpen) { setIcons(false); }
     else setSA(false);
   });
 
@@ -3587,8 +3627,9 @@
     if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
       if (jamOpen && dy > 24) setJam(false);
       else if (gtkOpen && dy > 24) { setGtk(false); }
-      else if (!jamOpen && !gtkOpen && !saOpen && dy < -24) setSA(true);
-      else if (!jamOpen && !gtkOpen && saOpen && dy > 24) setSA(false);
+      else if (iconsOpen && dy > 24) { setIcons(false); }
+      else if (!jamOpen && !gtkOpen && !iconsOpen && !saOpen && dy < -24) setSA(true);
+      else if (!jamOpen && !gtkOpen && !iconsOpen && saOpen && dy > 24) setSA(false);
     } else if (jamOpen && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
       if (window.jamToolSwipe) window.jamToolSwipe(dx);
     }
