@@ -46,6 +46,11 @@
         android:theme="@style/Theme.GT30ProLauncher"
         android:allowBackup="false"
         android:supportsRtl="true">
+        <!-- LauncherGT juga membawa paket ikon GT-30 Icons (bawaan): meta-data appfilter
+             standar + 48 ikon — launcher ini sendiri bisa dipakai sebagai icon pack
+             (dan oleh launcher lain yang membaca appfilter). -->
+        <meta-data android:name="com.fede.launcher.appfilter"
+            android:resource="@xml/appfilter" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

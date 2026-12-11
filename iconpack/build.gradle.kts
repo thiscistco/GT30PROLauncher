@@ -52,5 +52,5 @@ kotlin {
 }
 
 dependencies {
-    // Intentionally empty: platform Android APIs only, no third-party libraries.
+    implementation(project(":icons"))
 }

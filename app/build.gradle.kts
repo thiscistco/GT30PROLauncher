@@ -11,8 +11,8 @@ android {
         applicationId = "com.gt30pro.launcher"
         minSdk = 28
         targetSdk = 35
-        versionCode = 185
-        versionName = "1.183"
+        versionCode = 186
+        versionName = "1.184"
     }
 
     // Kunci rilis tetap dari secret repo (LAUNCHER_KEYSTORE_B64 dkk) bila tersedia,
@@ -57,5 +57,5 @@ kotlin {
 }
 
 dependencies {
-    // Intentionally empty: platform Android APIs only, no third-party libraries.
+    implementation(project(":icons"))
 }

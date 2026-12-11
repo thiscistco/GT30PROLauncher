@@ -1,5 +1,7 @@
 package com.gt30pro.launcher
 
+import com.gt30pro.icons.IconsCatalog
+
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
@@ -65,12 +67,15 @@ class MainActivity : Activity() {
 
     private lateinit var superAppScreen: View
     private lateinit var jamScreen: View
+    private lateinit var iconsScreen: View
     private lateinit var dateText: TextView
 
     private var smartEdge: SmartEdgeController? = null
     private var islandController: IslandController? = null
     private var superAppOpen = false
     private var jamOpen = false
+    private var iconsOpen = false
+    private var iconsGridFilled = false
     private var settingsOpen = false
     private var pagerSyncing = false
     private var lastBlankTapTime = 0L
@@ -166,7 +171,8 @@ class MainActivity : Activity() {
     }
 
     private fun iconPackLabel(): String =
-        iconPackPkg()?.let { IconPack.labelOf(packageManager, it) } ?: "Bawaan"
+        if (iconPackPkg() == packageName) "GT-30 Icons (bawaan)"
+        else iconPackPkg()?.let { IconPack.labelOf(packageManager, it) } ?: "Bawaan"
 
     private fun updateIconPackDisplay() {
         findViewById<TextView>(R.id.iconPackValue)?.text = iconPackLabel()
@@ -328,7 +334,9 @@ class MainActivity : Activity() {
         applyRaisedButtonStyle()
         superAppScreen = findViewById(R.id.superAppScreen)
         jamScreen = findViewById(R.id.jamScreen)
+        iconsScreen = findViewById(R.id.iconsScreen)
         dateText = findViewById(R.id.dateText)
+        wireIconsScreen()
         // Toolbar alat jam: knob toggle bergeser & sesumbu dengan ikon alat aktif
         listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
             .forEachIndexed { index, id ->
@@ -927,6 +935,7 @@ class MainActivity : Activity() {
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
             SuperAppItem("jam", R.drawable.ic_sa_jam, "JamGT"),
+            SuperAppItem("icons", R.drawable.ic_sa_icons, "GT-30 Icons"),
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
@@ -968,6 +977,7 @@ class MainActivity : Activity() {
                 row.addView(createAppIconCell(item.iconRes, item.label, item.key) {
                     when (item.key) {
                         "jam" -> openJam()
+                        "icons" -> openIconsApp()
                     }
                 })
             }
@@ -1876,6 +1886,7 @@ class MainActivity : Activity() {
         if (!accessibilityEnabled()) {
             when {
                 jamOpen -> closeJam()
+                iconsOpen -> closeIconsApp()
                 settingsOpen -> closeSettings()
                 superAppOpen -> closeSuperApp()
                 else -> say("Untuk perintah kembali di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT")
@@ -3059,6 +3070,8 @@ class MainActivity : Activity() {
                     if (isVertical) {
                                 if (jamOpen) {
                             if (dy > threshold || vy > 700f) closeJam()
+                        } else if (iconsOpen) {
+                            if (dy > threshold || vy > 700f) closeIconsApp()
                         } else if (settingsOpen) {
                             if (dy > threshold || vy > 700f) closeSettings()
                         } else if (!superAppOpen) {
@@ -3117,9 +3130,10 @@ class MainActivity : Activity() {
     private fun showIconPackDialog() {
         val packs = try { IconPack.installedPacks(packageManager) } catch (_: Exception) { emptyList() }
         val current = iconPackPkg()
-        val labels = mutableListOf("Bawaan (ikon aplikasi)")
-        val values = mutableListOf<String?>(null)
+        val labels = mutableListOf("Bawaan (ikon aplikasi)", "GT-30 Icons (bawaan)")
+        val values = mutableListOf<String?>(null, packageName)
         for (pack in packs) {
+            if (pack.pkg == packageName) continue
             labels += pack.label
             values += pack.pkg
         }
@@ -3702,6 +3716,114 @@ class MainActivity : Activity() {
             .setDuration(240)
             .setInterpolator(AccelerateInterpolator(1.3f))
             .withEndAction { jamScreen.visibility = View.GONE }
+            .start()
+    }
+
+    // ===== GT-30 Icons (aplikasi bawaan) =====
+    private fun wireIconsScreen() {
+        findViewById<TextView>(R.id.iconsClose).setOnClickListener { closeIconsApp() }
+        findViewById<TextView>(R.id.iconsApplyButton).setOnClickListener { onIconsApplyClicked() }
+    }
+
+    private fun fillIconsGrid() {
+        if (iconsGridFilled) return
+        iconsGridFilled = true
+        val grid = findViewById<android.widget.GridLayout>(R.id.iconsGrid)
+        val size = dp(46)
+        for (entry in IconsCatalog.ALL) {
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = android.widget.GridLayout.LayoutParams().apply {
+                    width = dp(52)
+                    height = dp(58)
+                }
+            }
+            cell.addView(ImageView(this).apply {
+                setImageResource(entry.res)
+                contentDescription = entry.label
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                layoutParams = LinearLayout.LayoutParams(size, size)
+            })
+            cell.addView(TextView(this).apply {
+                text = entry.label
+                textSize = 7.5f
+                gravity = Gravity.CENTER
+                maxLines = 1
+                setTextColor(Color.parseColor("#8B909E"))
+            })
+            grid.addView(cell)
+        }
+    }
+
+    private fun refreshIconsScreen() {
+        fillIconsGrid()
+        val applying = iconPackPkg() == packageName
+        val status = findViewById<TextView>(R.id.iconsStatus)
+        val button = findViewById<TextView>(R.id.iconsApplyButton)
+        if (applying) {
+            status.text = "Status: GT-30 Icons (bawaan) sedang diterapkan"
+            status.setTextColor(Color.parseColor("#F97316"))
+            button.text = "Gunakan ikon aplikasi bawaan"
+            button.setTextColor(Color.parseColor("#3A3F4A"))
+            button.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(25).toFloat()
+                setColor(Color.parseColor("#F2F3F7"))
+            }
+        } else {
+            status.text = "Status: belum diterapkan"
+            status.setTextColor(Color.parseColor("#8B909E"))
+            button.text = "Terapkan paket ikon"
+            button.setTextColor(Color.parseColor("#FFFFFFFF"))
+            button.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(25).toFloat()
+                setColor(Color.parseColor("#F97316"))
+            }
+        }
+    }
+
+    private fun onIconsApplyClicked() {
+        val applying = iconPackPkg() == packageName
+        setIconPackPkg(if (applying) null else packageName)
+        updateIconPackDisplay()
+        refreshIconsScreen()
+        rebuildDrawer()
+        Toast.makeText(
+            this,
+            if (applying) "Ikon bawaan aplikasi dipakai" else "Paket ikon GT-30 Icons (bawaan) diterapkan",
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
+
+    private fun openIconsApp() {
+        if (iconsOpen) return
+        recordAppOpen("icons")
+        iconsOpen = true
+        refreshIconsScreen()
+        iconsScreen.visibility = View.VISIBLE
+        iconsScreen.post {
+            iconsScreen.translationY = iconsScreen.height.toFloat()
+            iconsScreen.alpha = 0.9f
+            iconsScreen.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(340)
+                .setInterpolator(DecelerateInterpolator(1.4f))
+                .start()
+        }
+    }
+
+    private fun closeIconsApp() {
+        if (!iconsOpen) return
+        iconsOpen = false
+        iconsScreen.animate()
+            .translationY(iconsScreen.height.toFloat())
+            .alpha(0.9f)
+            .setDuration(240)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction { iconsScreen.visibility = View.GONE }
             .start()
     }
 
@@ -4704,6 +4826,7 @@ class MainActivity : Activity() {
         when {
             voiceActive -> stopVoiceSession()
             jamOpen -> closeJam()
+            iconsOpen -> closeIconsApp()
             settingsOpen -> closeSettings()
             superAppOpen -> closeSuperApp()
             else -> super.onBackPressed()

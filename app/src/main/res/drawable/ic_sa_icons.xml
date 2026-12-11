@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon GT-30 Icons (Super App): lingkaran #8B94B4 ala ikon JamGT + kisi 3x3 titik
+     putih — gaya icon pack. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="47.25dp" android:height="47.25dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:scaleX="1.05" android:scaleY="1.05" android:pivotX="24" android:pivotY="24">
+    <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0"
+        android:fillColor="#8B94B4" android:strokeColor="#00000000" />
+    <path android:pathData="M16.9,16.9a1.5,1.5 0 1,0 0.001,0z
+        M24,16.9a1.5,1.5 0 1,0 0.001,0z
+        M31.1,16.9a1.5,1.5 0 1,0 0.001,0z
+        M16.9,24a1.5,1.5 0 1,0 0.001,0z
+        M24,24a1.5,1.5 0 1,0 0.001,0z
+        M31.1,24a1.5,1.5 0 1,0 0.001,0z
+        M16.9,31.1a1.5,1.5 0 1,0 0.001,0z
+        M24,31.1a1.5,1.5 0 1,0 0.001,0z
+        M31.1,31.1a1.5,1.5 0 1,0 0.001,0z"
+        android:fillColor="#EBECF0" />
+    </group>
+</vector>
