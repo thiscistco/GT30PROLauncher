@@ -9,9 +9,15 @@ class JamAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             JamScheduler.ACTION_JAM_ALARM -> {
-                // alarm harian: pasang ulang untuk besok/beranda berikutnya
-                JamScheduler.scheduleAlarm(context)
-                JamAlarmService.startRinging(context, JamAlarmService.Ring.ALARM)
+                val alarmId = intent.getLongExtra(JamScheduler.EXTRA_ALARM_ID, -1L)
+                if (alarmId > 0) {
+                    // Sekali -> dimatikan; berulang -> dijadwalkan periode berikutnya
+                    JamScheduler.onAlarmFired(context, alarmId)
+                    JamAlarmService.startRinging(context, JamAlarmService.Ring.ALARM, alarmId)
+                } else {
+                    JamScheduler.scheduleAllAlarms(context)
+                    JamAlarmService.startRinging(context, JamAlarmService.Ring.ALARM)
+                }
             }
             JamScheduler.ACTION_JAM_TIMER -> {
                 JamScheduler.markTimerDone(context)

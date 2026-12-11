@@ -22,8 +22,10 @@ import android.view.animation.DecelerateInterpolator
  *   OFF (knob kiri) menampilkan bintang Super App di kanan, ON (knob kanan) menampilkan
  *   grid titik App Drawer di kiri.
  * - Varian COMPACT (`compact = true`, halaman Pengaturan): tanpa ring, ukuran kecil,
- *   channel ON terracotta #B5765F, tanpa glyph — dipertahankan seperti v1.98.
- * Frame varian penuh 81 x 47.25 dp = 12.86 x 7.5 mm; compact 54 x 26 dp.
+ *   channel ON oranye copper lebih terang #E08A5A, tanpa glyph — dipertahankan seperti v1.98.
+ * - Varian MINI (`mini = true`, baris daftar alarm): tanpa ring/glyph, channel ON sama,
+ *   lebih kecil lagi agar tidak menabrak label waktu.
+ * Frame varian penuh 81 x 47.25 dp = 12.86 x 7.5 mm; compact 54 x 26 dp; mini 40 x 19 dp.
  */
 class ToggleView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -43,11 +45,21 @@ class ToggleView @JvmOverloads constructor(
             }
         }
 
+    /** true = varian super-kecil untuk baris daftar alarm; menimpa tampilan compact. */
+    var mini: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                requestLayout()
+                invalidate()
+            }
+        }
+
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
     private fun mm(v: Float): Float = dp(v * 6.3f)
-    private fun trackW() = if (compact) dp(54f) else dp(81f)
-    private fun trackH() = if (compact) dp(26f) else dp(47.25f)
-    private fun pad() = if (compact) mm(2.0f) else mm(3.2f)
+    private fun trackW() = when { mini -> dp(40f); compact -> dp(54f); else -> dp(81f) }
+    private fun trackH() = when { mini -> dp(19f); compact -> dp(26f); else -> dp(47.25f) }
+    private fun pad() = when { mini -> mm(1.0f); compact -> mm(2.0f); else -> mm(3.2f) }
     private fun ringInset() = mm(0.55f) // tebal ring varian penuh — disamakan dengan bingkai searchbar (v1.105)
 
     // ---- ring RAISED (varian penuh) ----
@@ -74,7 +86,7 @@ class ToggleView @JvmOverloads constructor(
         strokeWidth = mm(1.3f)
         maskFilter = BlurMaskFilter(mm(1.2f), BlurMaskFilter.Blur.NORMAL)
     }
-    private val pTrackOn = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#B5765F") }
+    private val pTrackOn = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E08A5A") }
     // ---- glyph (hanya varian penuh) ----
     private val pKnobGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F97316") }
     private val pGlyph = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#8B94B4") }
@@ -113,7 +125,7 @@ class ToggleView @JvmOverloads constructor(
 
         // ---- ring RAISED (hanya varian penuh) ----
         var track = RectF(p, p + fh * 0.06f, p + fw, p + fh * 0.94f)
-        if (!compact) {
+        if (!compact && !mini) {
             val frame = RectF(p, p, p + fw, p + fh)
             val fr = fh / 2f
             canvas.drawRoundRect(
@@ -141,7 +153,7 @@ class ToggleView @JvmOverloads constructor(
         canvas.restore()
 
         // ---- channel ON (fill aksen, alpha sesuai progres knob) — hanya varian COMPACT ----
-        if (compact && knobProg > 0f) {
+        if ((compact || mini) && knobProg > 0f) {
             pTrackOn.alpha = (knobProg * 255f).toInt().coerceIn(0, 255)
             canvas.drawRoundRect(track, tr, tr, pTrackOn)
         }
@@ -156,7 +168,7 @@ class ToggleView @JvmOverloads constructor(
         canvas.drawCircle(cx + mm(0.3f), knobY + mm(0.35f), knobR, pKnobDown)
         canvas.drawCircle(cx - mm(0.18f), knobY - mm(0.2f), knobR, pKnobUp)
         canvas.drawCircle(cx, knobY, knobR, pKnob)
-        if (!compact) {
+        if (!compact && !mini) {
             // glyph di sisi track yang kosong (berlawanan arah knob) — seperti toggle kit asli
             if (isOn) {
                 drawAppDrawerGlyph(canvas, cx0, knobY)

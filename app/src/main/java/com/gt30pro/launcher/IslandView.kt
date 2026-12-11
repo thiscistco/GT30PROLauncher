@@ -28,7 +28,7 @@ class IslandView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
-    enum class Action { PREV, PLAY_PAUSE, NEXT, OPEN, STOP_VOICE }
+    enum class Action { PREV, PLAY_PAUSE, NEXT, OPEN, STOP_VOICE, STOP_TIMER, OPEN_TIMER, STOP_STOPWATCH, OPEN_STOPWATCH }
 
     var current: IslandController.IslandActivity? = null
         private set
@@ -42,10 +42,10 @@ class IslandView @JvmOverloads constructor(
     private val swipePx = 30f * dp
     private val tapMs = 280L
 
-    private val compactWidth = 172f * dp
-    private val expandedWidth = 292f * dp
-    private val compactHeight = 38f * dp
-    private val expandedHeight = 92f * dp
+    private var compactWidth = 172f * dp
+    private var expandedWidth = 292f * dp
+    private var compactHeight = 38f * dp
+    private var expandedHeight = 92f * dp
 
     private var animWidth = compactWidth
     private var animHeight = compactHeight
@@ -145,6 +145,27 @@ class IslandView @JvmOverloads constructor(
 
     fun isExpanded(): Boolean = expanded
 
+    /** Ukuran pil dari Pengaturan → Island (lebar maks = selebar layar; tinggi maks 5 cm). */
+    fun setIslandSize(widthDp: Float, heightDp: Float) {
+        val screenW = resources.displayMetrics.widthPixels.toFloat()
+        compactWidth = widthDp * dp
+        compactHeight = heightDp * dp
+        expandedWidth = minOf(screenW, compactWidth + 120f * dp)
+        expandedHeight = minOf(315f * dp, compactHeight + 54f * dp) // 315dp = 5 cm
+        if (expanded) {
+            animWidth = expandedWidth
+            animHeight = expandedHeight
+        } else {
+            animWidth = compactWidth
+            animHeight = compactHeight
+        }
+        resizeFromW = animWidth
+        resizeFromH = animHeight
+        resizeAnimator.cancel()
+        requestLayout()
+        invalidate()
+    }
+
     private fun applyAnimationState(activity: IslandController.IslandActivity) {
         val wantsEq = when (activity.kind) {
             IslandController.Kind.MEDIA -> activity.isPlaying
@@ -216,6 +237,8 @@ class IslandView @JvmOverloads constructor(
         val textX = iconCx + iconSize / 2f + 12f * dp
         val controlsW = when (a.kind) {
             IslandController.Kind.MEDIA -> 104f * dp
+            IslandController.Kind.TIMER -> 80f * dp
+            IslandController.Kind.STOPWATCH -> 80f * dp
             else -> 40f * dp
         }
         val textMaxW = w - pad - textX - controlsW - 4f * dp
@@ -224,7 +247,7 @@ class IslandView @JvmOverloads constructor(
         if (a.subtitle != null) {
             canvas.drawText(ellipsize(a.subtitle, pSub, textMaxW), textX, titleY + 14f * dp, pSub)
         }
-        if (a.progress01 >= 0f && a.kind == IslandController.Kind.MEDIA) {
+        if (a.progress01 >= 0f && (a.kind == IslandController.Kind.MEDIA || a.kind == IslandController.Kind.TIMER)) {
             val barTop = h * 0.62f
             val barW = textMaxW.coerceAtLeast(30f * dp)
             canvas.drawRoundRect(RectF(textX, barTop, textX + barW, barTop + 3f * dp), 1.5f * dp, 1.5f * dp, pTrack)
@@ -248,6 +271,28 @@ class IslandView @JvmOverloads constructor(
             IslandController.Kind.VOICE -> {
                 val zone = 36f * dp
                 drawGlyphButton(canvas, w - pad - zone / 2f, cy, zone, Action.STOP_VOICE) { cx, gy ->
+                    canvas.drawRoundRect(RectF(cx - 5.5f * dp, gy - 5.5f * dp, cx + 5.5f * dp, gy + 5.5f * dp), 2f * dp, 2f * dp, pGlyphFill)
+                }
+            }
+            IslandController.Kind.TIMER -> {
+                val zone = 34.6f * dp
+                // area teks juga jadi tombol "buka JamGT" (tap di luar glyph pun membuka Jam)
+                actionZones += RectF(0f, 0f, w - pad - controlsW, h) to Action.OPEN_TIMER
+                drawGlyphButton(canvas, w - pad - controlsW + zone * 0.5f, cy - 2f * dp, zone, Action.PLAY_PAUSE) { cx, gy ->
+                    if (a.isPlaying) drawPauseGlyph(canvas, cx, gy) else drawPlayGlyph(canvas, cx, gy)
+                }
+                drawGlyphButton(canvas, w - pad - controlsW + zone * 1.5f, cy - 2f * dp, zone, Action.STOP_TIMER) { cx, gy ->
+                    canvas.drawRoundRect(RectF(cx - 5.5f * dp, gy - 5.5f * dp, cx + 5.5f * dp, gy + 5.5f * dp), 2f * dp, 2f * dp, pGlyphFill)
+                }
+            }
+            IslandController.Kind.STOPWATCH -> {
+                val zone = 34.6f * dp
+                // area teks juga jadi tombol "buka JamGT" (tap di luar glyph pun membuka Jam)
+                actionZones += RectF(0f, 0f, w - pad - controlsW, h) to Action.OPEN_STOPWATCH
+                drawGlyphButton(canvas, w - pad - controlsW + zone * 0.5f, cy - 2f * dp, zone, Action.PLAY_PAUSE) { cx, gy ->
+                    if (a.isPlaying) drawPauseGlyph(canvas, cx, gy) else drawPlayGlyph(canvas, cx, gy)
+                }
+                drawGlyphButton(canvas, w - pad - controlsW + zone * 1.5f, cy - 2f * dp, zone, Action.STOP_STOPWATCH) { cx, gy ->
                     canvas.drawRoundRect(RectF(cx - 5.5f * dp, gy - 5.5f * dp, cx + 5.5f * dp, gy + 5.5f * dp), 2f * dp, 2f * dp, pGlyphFill)
                 }
             }

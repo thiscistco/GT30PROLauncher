@@ -29,16 +29,18 @@ class JamAlarmService : Service() {
         const val ACTION_STOP = "com.gt30pro.launcher.action.JAM_STOP"
         const val ACTION_SNOOZE = "com.gt30pro.launcher.action.JAM_SNOOZE"
         const val EXTRA_RING = "ring_type"
+        const val EXTRA_ALARM_ID = "alarm_id"
 
         private const val CHANNEL_ID = "jam_gt_alarm"
         private const val NOTIF_ID = 6101
         private const val MAX_RING_MS = 5 * 60_000L
 
-        fun startRinging(context: Context, ring: Ring) {
+        fun startRinging(context: Context, ring: Ring, alarmId: Long? = null) {
             try {
                 val intent = Intent(context, JamAlarmService::class.java).apply {
                     action = ACTION_RING
                     putExtra(EXTRA_RING, ring.name)
+                    if (alarmId != null && alarmId > 0) putExtra(EXTRA_ALARM_ID, alarmId)
                 }
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent)
                 else context.startService(intent)
@@ -56,6 +58,9 @@ class JamAlarmService : Service() {
 
     private var player: MediaPlayer? = null
     private var wakeLock: PowerManager.WakeLock? = null
+
+    /** Id alarm yang sedang berbunyi (untuk tombol "Tunda"). -1 = timer/tidak diketahui. */
+    private var lastAlarmId: Long = -1L
     private val autoStop = android.os.Handler(android.os.Looper.getMainLooper())
     private val autoStopRunnable = Runnable { stopRinging() }
 
@@ -65,7 +70,9 @@ class JamAlarmService : Service() {
         when (intent?.action) {
             ACTION_STOP -> stopRinging()
             ACTION_SNOOZE -> {
-                try { JamScheduler.snoozeAlarm(this, 5) } catch (_: Exception) {}
+                try {
+                    if (lastAlarmId > 0) JamScheduler.snoozeAlarmById(this, lastAlarmId, 5)
+                } catch (_: Exception) {}
                 stopRinging()
             }
             else -> {
@@ -74,6 +81,7 @@ class JamAlarmService : Service() {
                 } catch (_: Exception) {
                     Ring.ALARM
                 }
+                lastAlarmId = intent?.getLongExtra(EXTRA_ALARM_ID, -1L) ?: -1L
                 startRinging(ring)
             }
         }

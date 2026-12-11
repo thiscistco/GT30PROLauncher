@@ -11,10 +11,9 @@ import android.util.AttributeSet
 import android.view.View
 
 /**
- * Bingkai toggle RAISED + channel CEKUNG (identik bingkai switch Super App dan
- * bingkai jendela jam digital di dial): ring stadium #F7F8FC dengan dual shadow
- * (gelap bawah-kanan, glow putih atas-kiri) + channel #DBDEE8 dengan shadow
- * dalam (tepi atas gelap, tepi bawah terang). Dipakai sebagai lapisan bawah
+ * Bingkai toggle RAISED + interior CEMBUNG (selaras referensi tab bar & halaman penuh:
+ * ring stadium putih mengambang, isi #EEF0F5 nyaris putih, highlight di TEPI ATAS dan
+ * bayangan lembut di TEPI BAWAH = kesan cembung). Dipakai sebagai lapisan bawah
  * toolbar "Alat jam" di halaman JamGT.
  */
 class ToggleFrameView @JvmOverloads constructor(
@@ -30,9 +29,9 @@ class ToggleFrameView @JvmOverloads constructor(
         maskFilter = BlurMaskFilter(dp(1.1f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F7F8FC") }
-    private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DBDEE8") }
+    private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#EEF0F5") }
     private val pInsetDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(96, 139, 148, 180)
+        color = Color.argb(56, 139, 148, 180)
         style = Paint.Style.STROKE
         strokeWidth = dp(0.72f)
         maskFilter = BlurMaskFilter(dp(0.7f), BlurMaskFilter.Blur.NORMAL)
@@ -70,7 +69,7 @@ class ToggleFrameView @JvmOverloads constructor(
             r, r, pRingGlow,
         )
         canvas.drawRoundRect(ring, r, r, pRing)
-        // channel CEKUNG: isian + shadow dalam (tepi atas gelap / tepi bawah terang)
+        // interior CEMBUNG: isian terang + highlight tepi atas + shadow lembut tepi bawah
         val ri = dp(0.55f)
         val channel = RectF(ring.left + ri, ring.top + ri, ring.right - ri, ring.bottom - ri)
         val cr = channel.height() / 2f
@@ -82,11 +81,11 @@ class ToggleFrameView @JvmOverloads constructor(
         val dOff = dp(0.45f)
         canvas.drawRoundRect(
             RectF(channel.left, channel.top + dOff, channel.right, channel.bottom + dOff),
-            cr, cr, pInsetDark,
+            cr, cr, pInsetLight,
         )
         canvas.drawRoundRect(
             RectF(channel.left, channel.top - dOff, channel.right, channel.bottom - dOff),
-            cr, cr, pInsetLight,
+            cr, cr, pInsetDark,
         )
         canvas.restore()
     }

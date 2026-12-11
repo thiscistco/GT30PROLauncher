@@ -733,21 +733,14 @@
   .step-value { width: calc(9 * var(--mm)); text-align: center; font: 700 calc(3 * var(--mm))/1 system-ui, sans-serif; color: #2b2f36; }
   .mini-toggle { width: calc(11 * var(--mm)); height: calc(6.2 * var(--mm)); border-radius: calc(3.1 * var(--mm)); border: 0; background: #dbdee8; position: relative; cursor: pointer; transition: background .18s ease; margin-left: auto; }
   .mini-toggle .mini-knob { position: absolute; top: calc(.7 * var(--mm)); left: calc(.8 * var(--mm)); width: calc(4.8 * var(--mm)); height: calc(4.8 * var(--mm)); border-radius: 50%; background: #fcfcfe; box-shadow: 0 2px 4px rgba(80,86,100,.45); transition: left .18s ease; }
-  .mini-toggle.on { background: #b5765f; }
+  .mini-toggle.on { background: #e08a5a; }
   .mini-toggle.on .mini-knob { left: calc(5.4 * var(--mm)); }
   .settings-title { margin-top: calc(3.6 * var(--mm)); font: 700 calc(3.8 * var(--mm))/1.2 system-ui, sans-serif; color: #2b2f36; }
   .settings-label { margin-top: calc(4.2 * var(--mm)); font: 700 calc(2.4 * var(--mm))/1.3 system-ui, sans-serif; color: #2b2f36; }
   .settings-value { margin-top: calc(.3 * var(--mm)); font: 400 calc(2.1 * var(--mm))/1.3 system-ui, sans-serif; color: #7b7f88; }
   .settings-divider { margin: calc(2.9 * var(--mm)) 0; height: 1px; background: #e0e1e8; }
-  .jam-back {
-    width: calc(7.3 * var(--mm)); height: calc(7.3 * var(--mm)); border-radius: 50%; border: 0; background: #f2f3f7;
-    display: grid; place-items: center; cursor: pointer; padding: 0;
-    box-shadow: calc(.45 * var(--mm)) calc(.45 * var(--mm)) calc(.9 * var(--mm)) rgba(80,86,100,.45),
-      calc(-.2 * var(--mm)) calc(-.2 * var(--mm)) calc(.5 * var(--mm)) rgba(255,255,255,.9);
-  }
-  .jam-back:active { box-shadow: inset 5px 6px 12px rgba(139,143,153,.65), inset -5px -6px 12px rgba(255,255,255,.95); }
   .jam-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-bottom: calc(4.6 * var(--mm)); } /* posisi jam dihitung: sisi atas 14 cm dari tepi bawah layar */
-  .jam-date-top { position: absolute; top: calc(14.29 * var(--mm)); left: 0; right: 0; text-align: center; font-size: calc(2.06 * var(--mm)); color: #7b7f88; white-space: nowrap; }
+  .jam-date-top { position: absolute; top: calc(4.7625 * var(--mm)); left: 0; right: 0; text-align: center; font-size: calc(2.75 * var(--mm)); font-weight: 800; letter-spacing: .01em; color: #6f747e; white-space: nowrap; text-shadow: 0 calc(.2 * var(--mm)) calc(.35 * var(--mm)) rgba(255,255,255,.85); }
   /* 4 glyph alat (terkecil) dalam 1 bingkai toggle identik jendela jam digital:
      ring RAISED #f7f8fc + channel CEKUNG #dbdee8; lebar = lebar wajah jam; knob putih ala toggle di slot jam dunia */
   .jam-tools {
@@ -758,18 +751,20 @@
       calc(-.9 * var(--mm)) calc(-1 * var(--mm)) calc(2.1 * var(--mm)) rgba(255,255,255,.9);
   }
   .jam-tools::after {
-    content: ""; position: absolute; inset: calc(.55 * var(--mm)); border-radius: 999px; background: #dbdee8;
-    box-shadow: inset calc(.75 * var(--mm)) calc(.7 * var(--mm)) calc(1.25 * var(--mm)) rgba(139,148,180,.5),
-      inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.8 * var(--mm)) rgba(255,255,255,.65);
+    content: ""; position: absolute; inset: calc(.55 * var(--mm)); border-radius: 999px; background: #eef0f5;
+    box-shadow: inset 0 calc(.5 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.95),
+      inset 0 calc(-.5 * var(--mm)) calc(.7 * var(--mm)) rgba(139,148,180,.3);
   }
   .jam-knob {
     position: absolute; left: calc(.95 * var(--mm)); top: 50%; transform: translateY(-50%); transition: left .24s cubic-bezier(.22,1.35,.32,1);
-    width: calc(8.57 * var(--mm)); height: calc(5.40 * var(--mm)); border-radius: calc(2.38 * var(--mm)); background: #fcfcfc; z-index: 1;
-    box-shadow: 0 calc(.32 * var(--mm)) calc(.7 * var(--mm)) rgba(60,50,40,.4), calc(-.15 * var(--mm)) calc(-.17 * var(--mm)) calc(.42 * var(--mm)) rgba(255,255,255,.85);
+    width: calc(8.57 * var(--mm)); height: calc(5.40 * var(--mm)); border-radius: calc(2.7 * var(--mm)); z-index: 1;
+    background: linear-gradient(180deg, #cdd3e0 0%, #dde1ea 45%, #e4e7ee 100%);
+    box-shadow: inset calc(.55 * var(--mm)) calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(110,119,146,.6),
+      inset calc(-.4 * var(--mm)) calc(-.4 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7);
   }
   .jam-tool { flex: 1 1 0; border: 0; background: transparent; border-radius: 999px; display: grid; place-items: center; cursor: pointer; padding: 0; position: relative; z-index: 2; }
   .jam-tool:active { background: rgba(139,148,180,.18); }
-  .jam-tool svg { width: calc(4.64 * var(--mm)); height: calc(4.64 * var(--mm)); }
+  .jam-tool svg { width: calc(4.64 * var(--mm)); height: calc(4.64 * var(--mm)); stroke: #6a7284; }
   .jam-tool.active svg { stroke: #f97316; }
   /* Daftar kota jam dunia — di bawah bingkai alat, selebar wajah jam */
   .jam-placeholder { width: calc(41.91 * var(--mm)); flex: none; margin-top: calc(1.9 * var(--mm)); height: calc(58 * var(--mm)); display: none; align-items: center; justify-content: center; background: #f7f8fc; border-radius: calc(5 * var(--mm)); box-sizing: border-box;
@@ -787,7 +782,138 @@
   .jw-day { font-size: calc(1.55 * var(--mm)); font-weight: 600; letter-spacing: .04em; color: #5f636a; min-height: calc(1.9 * var(--mm)); margin-top: calc(.3 * var(--mm)); text-shadow: 0 calc(.28 * var(--mm)) calc(.42 * var(--mm)) rgba(255,255,255,.95); }
   .jw-divider { height: calc(.25 * var(--mm)); background: rgba(43,47,54,.09); margin: 0 calc(.5 * var(--mm)); }
   .jw-divider::after { content: ""; display: block; height: calc(.25 * var(--mm)); background: rgba(255,255,255,.8); }
-  .jam-face { width: calc(47.625 * var(--mm)); height: calc(47.625 * var(--mm)); overflow: visible; margin-top: calc(4.975 * var(--mm)); } /* view 300dp; sisi atas tepat 140 mm dari tepi bawah layar (157.04 - 140 = 17.04 dari atas; konteks: padding-top 4.7625 + tombol back 7.3 = 12.06) */
+  /* Panel kontrol timer — kartu cembung selebar wajah jam, di bawah bingkai alat */
+  .jam-alarm-panel { width: calc(41.91 * var(--mm)); flex: none; margin-top: calc(1.9 * var(--mm)); display: none; flex-direction: column; gap: calc(1.15 * var(--mm)); background: #f7f8fc; border-radius: calc(5 * var(--mm)); padding: calc(1.6 * var(--mm)) calc(1.6 * var(--mm)) calc(1.8 * var(--mm)); box-sizing: border-box;
+    box-shadow: calc(1.4 * var(--mm)) calc(1.5 * var(--mm)) calc(2.3 * var(--mm)) rgba(154,165,177,.45), calc(-.9 * var(--mm)) calc(-1 * var(--mm)) calc(2.1 * var(--mm)) rgba(255,255,255,.9); }
+  .jam-alarm-panel.show { display: flex; }
+  .ja-list-mode { display: flex; flex-direction: column; gap: calc(1.3 * var(--mm)); }
+  .ja-editor-mode { display: none; flex-direction: column; gap: calc(1 * var(--mm)); }
+  .jam-alarm-panel.editing .ja-list-mode { display: none; }
+  .jam-alarm-panel.editing .ja-editor-mode { display: flex; }
+  .ja-listhead { display: flex; align-items: center; }
+  .ja-listtitle { flex: 1; font: 800 calc(1.8 * var(--mm))/1.3 system-ui, sans-serif; letter-spacing: .2em; color: #8b909e; }
+  .ja-add { width: calc(7.4 * var(--mm)); height: calc(7.4 * var(--mm)); border: 0; border-radius: calc(2.6 * var(--mm)); background: #f7f8fc; cursor: pointer; display: grid; place-items: center;
+    box-shadow: calc(.4 * var(--mm)) calc(.5 * var(--mm)) calc(1 * var(--mm)) rgba(154,165,177,.55), calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.9 * var(--mm)) rgba(255,255,255,.9); }
+  .ja-add svg { width: calc(3.9 * var(--mm)); height: calc(3.9 * var(--mm)); display: block; }
+  .ja-add:active { background: #e2e3e9;
+    box-shadow: inset calc(.4 * var(--mm)) calc(.4 * var(--mm)) calc(.85 * var(--mm)) rgba(139,148,180,.55); transform: scale(.95); }
+  .ja-empty { text-align: center; padding: calc(5 * var(--mm)) calc(2 * var(--mm)); font: 400 calc(2.3 * var(--mm))/1.5 'Nunito Sans', system-ui, sans-serif; color: #8b909e; }
+  .ja-list { display: flex; flex-direction: column; gap: calc(1.5 * var(--mm)); max-height: calc(52 * var(--mm)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .ja-list::-webkit-scrollbar { display: none; }
+  .ja-row { display: flex; align-items: center; gap: calc(1.6 * var(--mm)); padding: calc(1.5 * var(--mm)) calc(2 * var(--mm)); border: 1px solid #e4e5ec; border-radius: calc(3.4 * var(--mm)); background: #ffffff; cursor: pointer; text-align: left; }
+  .ja-row:active { box-shadow: inset calc(.45 * var(--mm)) calc(.4 * var(--mm)) calc(.9 * var(--mm)) rgba(139,148,180,.5); }
+  .ja-row-texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(.2 * var(--mm)); }
+  .ja-row-time { font: 800 calc(5 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; color: #2b2f36; letter-spacing: .02em; }
+  .ja-row-repeat { font: 600 calc(1.55 * var(--mm))/1.35 system-ui, sans-serif; letter-spacing: .06em; color: #8b909e; }
+  .ja-row-repeat.off { color: #b9bcc6; }
+  .ja-row .mini-toggle { flex: none; width: calc(8 * var(--mm)); height: calc(4.6 * var(--mm)); border-radius: calc(2.3 * var(--mm)); }
+  .ja-row .mini-toggle .mini-knob { top: calc(.5 * var(--mm)); left: calc(.55 * var(--mm)); width: calc(3.6 * var(--mm)); height: calc(3.6 * var(--mm)); box-shadow: 0 1px 3px rgba(80,86,100,.45); }
+  .ja-row .mini-toggle.on .mini-knob { left: calc(3.85 * var(--mm)); }
+  .ja-del { flex: none; width: calc(8.4 * var(--mm)); height: calc(8.4 * var(--mm)); border: 0; border-radius: 999px; background: transparent; cursor: pointer; display: grid; place-items: center; color: #9aa0ad; transition: color .18s ease; }
+  .ja-del svg { width: calc(4.4 * var(--mm)); height: calc(4.4 * var(--mm)); display: block; }
+  .ja-del:hover { color: #c2410c; }
+  .ja-del:active { color: #c2410c; background: #f1ece7; }
+  .ja-editorhead { display: flex; align-items: center; gap: calc(1.4 * var(--mm)); margin-bottom: calc(.4 * var(--mm)); }
+  .ja-iconbtn { width: calc(6.8 * var(--mm)); height: calc(6.8 * var(--mm)); border: 0; border-radius: calc(2.4 * var(--mm)); background: transparent; cursor: pointer; display: grid; place-items: center; }
+  .ja-iconbtn svg { width: calc(4 * var(--mm)); height: calc(4 * var(--mm)); display: block; }
+  .ja-iconbtn:active { background: #e7e8ee; border-radius: calc(2.4 * var(--mm)); }
+  .ja-editorhead-spacer { flex: 1; }
+  .ja-dayslabel { margin-top: calc(.2 * var(--mm)); font: 800 calc(1.6 * var(--mm))/1.3 system-ui, sans-serif; letter-spacing: .2em; color: #8b909e; }
+  .ja-days { display: flex; flex-direction: column; gap: calc(1.2 * var(--mm)); }
+  .ja-days-row { display: flex; justify-content: center; gap: calc(1.1 * var(--mm)); }
+  .ja-day { width: calc(4.9 * var(--mm)); height: calc(4.9 * var(--mm)); border-radius: 50%; border: 1.25px solid #d8d9e0; background: #f7f8fc; color: #6f747e; font: 800 calc(.8 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; letter-spacing: .01em; cursor: pointer; padding: 0;
+    box-shadow: calc(.25 * var(--mm)) calc(.35 * var(--mm)) calc(.7 * var(--mm)) rgba(154,165,177,.5), calc(-.2 * var(--mm)) calc(-.25 * var(--mm)) calc(.6 * var(--mm)) rgba(255,255,255,.9); }
+  .ja-day.on { background: #2b2f36; border-color: #3a3e45; color: #f2f3f7; box-shadow: inset 0 calc(.2 * var(--mm)) calc(.3 * var(--mm)) rgba(0,0,0,.35); }
+  .ja-repeat-hint { text-align: center; font: 400 calc(1.6 * var(--mm))/1.3 system-ui, sans-serif; color: #8b909e; min-height: calc(2.2 * var(--mm)); }
+  .ja-save { width: calc(8.4 * var(--mm)); height: calc(8.4 * var(--mm)); border: 0; border-radius: 50%; background: linear-gradient(180deg,#ff8a3d 0%,#f97316 60%,#c2540a 100%); color: #ffffff; cursor: pointer; display: grid; place-items: center; margin-left: calc(1.2 * var(--mm));
+    box-shadow: 0 calc(.6 * var(--mm)) calc(1.1 * var(--mm)) rgba(84,29,0,.4), inset 0 1px 1px rgba(255,255,255,.45); }
+  .ja-save svg { width: 57%; height: 57%; display: block; }
+  .ja-save:active { filter: brightness(.92); transform: translateY(calc(.2 * var(--mm))); }
+  .ja-picker { display: flex; align-items: center; justify-content: center; gap: calc(2.4 * var(--mm)); }
+  .ja-timeunit { display: flex; align-items: center; gap: calc(1.1 * var(--mm)); background: linear-gradient(180deg,#c9cedd 0%,#e6e8ef 100%); border-radius: calc(4.6 * var(--mm)); padding: calc(.55 * var(--mm)) calc(1.4 * var(--mm));
+    box-shadow: inset calc(.35 * var(--mm)) calc(.35 * var(--mm)) calc(.8 * var(--mm)) rgba(139,148,180,.55), inset calc(-.3 * var(--mm)) calc(-.3 * var(--mm)) calc(.72 * var(--mm)) rgba(255,255,255,.78); }
+  .ja-timeunit .ja-value { background: transparent; box-shadow: none; border-radius: calc(3.4 * var(--mm)); padding: calc(.7 * var(--mm)) calc(1.6 * var(--mm)); }
+  .ja-timeunit .ja-value:active { background: rgba(43,47,54,.1); box-shadow: none; }
+  .ja-timeunit .ja-colon { color: #5f636a; padding-bottom: 0; }
+  .ja-arrow { width: calc(9.6 * var(--mm)); height: calc(5.8 * var(--mm)); border: 0; border-radius: calc(2.6 * var(--mm)); background: #f7f8fc; cursor: pointer; display: grid; place-items: center;
+    box-shadow: calc(.32 * var(--mm)) calc(.42 * var(--mm)) calc(.9 * var(--mm)) rgba(154,165,177,.55), calc(-.3 * var(--mm)) calc(-.32 * var(--mm)) calc(.9 * var(--mm)) rgba(255,255,255,.9); }
+  .ja-arrow svg { width: calc(3.4 * var(--mm)); height: calc(3.4 * var(--mm)); display: block; }
+  .ja-arrow:active { background: #e2e3e9;
+    box-shadow: inset calc(.4 * var(--mm)) calc(.4 * var(--mm)) calc(.85 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7); transform: scale(.95); }
+  .ja-value { font: 800 calc(5.6 * var(--mm))/1 'Nunito Sans', system-ui, sans-serif; color: #2b2f36; text-align: center; padding: calc(.9 * var(--mm)) calc(2.6 * var(--mm)); letter-spacing: .02em; border: 0; border-radius: calc(3 * var(--mm)); background: #f7f8fc; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+    box-shadow: calc(.32 * var(--mm)) calc(.42 * var(--mm)) calc(.9 * var(--mm)) rgba(154,165,177,.55), calc(-.3 * var(--mm)) calc(-.32 * var(--mm)) calc(.9 * var(--mm)) rgba(255,255,255,.9); }
+  .ja-value:active { background: #e2e3e9;
+    box-shadow: inset calc(.42 * var(--mm)) calc(.4 * var(--mm)) calc(.85 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7); }
+  .ja-colon { font: 800 calc(6 * var(--mm))/1 system-ui, sans-serif; color: #8b909e; padding-bottom: calc(6.2 * var(--mm)); }
+  .ja-colon.big { font-size: calc(5.2 * var(--mm)); padding-bottom: 0; }
+  .ja-picker.big { margin-top: calc(1.6 * var(--mm)); gap: calc(2 * var(--mm)); }
+  .ja-toggle-row { display: flex; align-items: center; gap: calc(1.6 * var(--mm)); padding: calc(.6 * var(--mm)) .2em 0; }
+  .ja-label { flex: 1; font: 400 calc(2.4 * var(--mm))/1.3 system-ui, sans-serif; color: #2b2f36; margin: 0; }
+  .jam-timer-panel { width: calc(41.91 * var(--mm)); flex: none; margin-top: calc(1.9 * var(--mm)); display: none; flex-direction: column; gap: calc(1.35 * var(--mm)); background: #f7f8fc; border-radius: calc(5 * var(--mm)); padding: calc(1.4 * var(--mm)) calc(1.6 * var(--mm)) calc(1.6 * var(--mm)); box-sizing: border-box;
+    box-shadow: calc(1.4 * var(--mm)) calc(1.5 * var(--mm)) calc(2.4 * var(--mm)) rgba(154,165,177,.45), calc(-.9 * var(--mm)) calc(-1 * var(--mm)) calc(2.1 * var(--mm)) rgba(255,255,255,.9); }
+  .jam-timer-panel.show { display: flex; }
+  .jam-stopwatch-panel { width: calc(41.91 * var(--mm)); flex: none; margin-top: calc(1.9 * var(--mm)); display: none; flex-direction: column; background: #f7f8fc; border-radius: calc(5 * var(--mm)); padding: calc(1.6 * var(--mm)) calc(1.6 * var(--mm)) calc(1.8 * var(--mm)); box-sizing: border-box; height: calc(58 * var(--mm));
+    box-shadow: calc(1.4 * var(--mm)) calc(1.5 * var(--mm)) calc(2.4 * var(--mm)) rgba(154,165,177,.45), calc(-.9 * var(--mm)) calc(-1 * var(--mm)) calc(2.1 * var(--mm)) rgba(255,255,255,.9); }
+  .jam-stopwatch-panel.show { display: flex; }
+  #jwTime { text-align: center; font-size: calc(6.4 * var(--mm)); line-height: 1.04; font-weight: 900; color: #2b2f36; letter-spacing: .01em; font-variant-numeric: tabular-nums; margin-top: calc(.9 * var(--mm)); }
+  .jw-state { text-align: center; font-size: calc(1.35 * var(--mm)); font-weight: 800; letter-spacing: .26em; color: #8b909e; margin-top: calc(.5 * var(--mm)); }
+  .jw-btnrow { display: flex; justify-content: center; align-items: center; gap: calc(2.6 * var(--mm)); margin-top: calc(1.6 * var(--mm)); }
+  .sw-btn { width: calc(7.9 * var(--mm)); height: calc(7.9 * var(--mm)); border: 0; border-radius: 999px; background: #f7f8fc; display: grid; place-items: center; cursor: pointer; padding: calc(2 * var(--mm)); transition: transform .15s ease, opacity .2s ease;
+    box-shadow: calc(.32 * var(--mm)) calc(.42 * var(--mm)) calc(.9 * var(--mm)) rgba(154,165,177,.55), calc(-.3 * var(--mm)) calc(-.32 * var(--mm)) calc(.9 * var(--mm)) rgba(255,255,255,.9); }
+  .sw-btn svg { width: 100%; height: 100%; display: block; }
+  .sw-btn:active { box-shadow: inset calc(.4 * var(--mm)) calc(.4 * var(--mm)) calc(.85 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7); transform: scale(.94); }
+  .sw-btn.off { opacity: .3; cursor: default; }
+  .sw-cta { width: calc(10 * var(--mm)); height: calc(10 * var(--mm)); border: 0; border-radius: 999px; background: #f97316; display: grid; place-items: center; cursor: pointer; padding: calc(2.5 * var(--mm)); transition: transform .15s ease, filter .1s ease;
+    box-shadow: calc(.5 * var(--mm)) calc(.6 * var(--mm)) calc(1.3 * var(--mm)) rgba(249,115,22,.4), inset calc(.25 * var(--mm)) calc(.28 * var(--mm)) calc(.6 * var(--mm)) rgba(255,255,255,.35), inset calc(-.3 * var(--mm)) calc(-.34 * var(--mm)) calc(.8 * var(--mm)) rgba(194,65,12,.5); }
+  .sw-cta:active { transform: scale(.94); filter: brightness(.88); }
+  .sw-cta svg { width: 100%; height: 100%; display: block; }
+  .sw-cta.pause-state { background: #dbdee8;
+    box-shadow: inset calc(.5 * var(--mm)) calc(.45 * var(--mm)) calc(.95 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7); }
+  .sw-lapslabel { font-size: calc(1.3 * var(--mm)); font-weight: 800; letter-spacing: .22em; color: #8b909e; margin-top: calc(1.6 * var(--mm)); margin-left: calc(.3 * var(--mm)); }
+  .sw-spacer { flex: 0; height: 0; }
+  .sw-lapsscroll { flex: 1; overflow-y: auto; margin-top: calc(.8 * var(--mm)); scrollbar-width: none; }
+  .sw-lapsscroll::-webkit-scrollbar { display: none; }
+  .sw-laps { display: flex; flex-direction: column; gap: calc(.9 * var(--mm)); }
+  .sw-lap { display: flex; align-items: center; gap: calc(1.4 * var(--mm)); padding: calc(1.15 * var(--mm)) calc(1.6 * var(--mm)); border: 1px solid #e4e5ec; border-radius: calc(2.3 * var(--mm)); background: #ffffff; }
+  .sw-lap-n { flex: 1.1; font-size: calc(1.4 * var(--mm)); font-weight: 800; color: #8b909e; letter-spacing: .1em; }
+  .sw-lap-t { flex: 1.35; font-size: calc(2.15 * var(--mm)); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .sw-lap-total { flex: 1.35; font-size: calc(1.6 * var(--mm)); color: #8b909e; text-align: right; font-variant-numeric: tabular-nums; }
+  .jt-row { display: flex; gap: calc(.9 * var(--mm)); }
+  .jt-col { display: flex; flex-direction: column; gap: calc(1.3 * var(--mm)); }
+  .jt-col .jt-row { justify-content: space-between; gap: 0; }
+  .jt-timeunit { align-self: center; margin-top: calc(.2 * var(--mm)); }
+  .jt-timeunit.off { opacity: .55; }
+  .jt-chip { flex: none; width: calc(6.5 * var(--mm)); height: calc(6.5 * var(--mm)); border: 0; border-radius: 999px; background: #f7f8fc; color: #2b2f36; font-family: inherit; font-weight: 900; font-size: calc(2 * var(--mm)); letter-spacing: .02em; cursor: pointer;
+    box-shadow: calc(.32 * var(--mm)) calc(.42 * var(--mm)) calc(.9 * var(--mm)) rgba(154,165,177,.55), calc(-.3 * var(--mm)) calc(-.32 * var(--mm)) calc(.9 * var(--mm)) rgba(255,255,255,.9); }
+  .jt-chip:active { box-shadow: inset calc(.4 * var(--mm)) calc(.4 * var(--mm)) calc(.8 * var(--mm)) rgba(154,165,177,.5), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.8 * var(--mm)) rgba(255,255,255,.8); }
+  .jt-chip.wide { font-size: calc(1.72 * var(--mm)); }
+  .jt-chip.on { background: #e7e4ea; color: #f97316; font-weight: 800;
+    box-shadow: inset calc(.5 * var(--mm)) calc(.45 * var(--mm)) calc(.95 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7); }
+  .jt-chip.off, .jt-btn.off { opacity: .55; }
+  .jt-btn { flex: 1; height: calc(6.6 * var(--mm)); border: 0; border-radius: calc(3.3 * var(--mm)); background: #f7f8fc; color: #2b2f36; font-family: inherit; font-weight: 600; font-size: calc(2.05 * var(--mm)); cursor: pointer; display: grid; place-items: center;
+    box-shadow: calc(.32 * var(--mm)) calc(.42 * var(--mm)) calc(.9 * var(--mm)) rgba(154,165,177,.55), calc(-.3 * var(--mm)) calc(-.32 * var(--mm)) calc(.9 * var(--mm)) rgba(255,255,255,.9); }
+  .jt-btn:active { background: #e2e3e9;
+    box-shadow: inset calc(.4 * var(--mm)) calc(.4 * var(--mm)) calc(.85 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7); transform: scale(.95); }
+  .jt-btn svg { width: calc(3.6 * var(--mm)); height: calc(3.6 * var(--mm)); display: block; }
+  .jt-btn.reset { flex: .82; color: #5f636a; letter-spacing: .04em; text-shadow: 0 calc(.28 * var(--mm)) calc(.42 * var(--mm)) rgba(255,255,255,.95);
+    transition: transform .15s ease; }
+  .jt-btn.reset:active { flex: .82; color: #5f636a;
+    background: #e2e3e9;
+    box-shadow: inset calc(.4 * var(--mm)) calc(.4 * var(--mm)) calc(.85 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7);
+    transform: scale(.94); text-shadow: none; }
+  .jt-cta { flex: 1.18; height: calc(7.9 * var(--mm)); font-size: calc(2.5 * var(--mm)); font-weight: 800; letter-spacing: .03em; color: #ffffff; background: #f97316; border: 0; border-radius: calc(4 * var(--mm)); font-family: inherit; cursor: pointer; display: grid; place-items: center;
+    transition: transform .15s ease, filter .1s ease;
+    box-shadow: calc(.5 * var(--mm)) calc(.6 * var(--mm)) calc(1.3 * var(--mm)) rgba(249,115,22,.4), inset calc(.25 * var(--mm)) calc(.28 * var(--mm)) calc(.6 * var(--mm)) rgba(255,255,255,.35), inset calc(-.3 * var(--mm)) calc(-.34 * var(--mm)) calc(.8 * var(--mm)) rgba(194,65,12,.5); }
+  .jt-cta:active { transform: scale(.94); filter: brightness(.88); }
+  .jt-cta svg { width: calc(4.3 * var(--mm)); height: calc(4.3 * var(--mm)); display: block; }
+  #jamFaceTime, #jamHudTime { touch-action: none; cursor: ns-resize; }
+  #jamSwChromeHit .jam-hit { cursor: pointer; }
+  #jamSwChromeHit .jam-hit:focus-visible { fill-opacity: .16; outline: none; }
+  .jt-cta.pause-state { background: #dbdee8; color: #f97316;
+    box-shadow: inset calc(.5 * var(--mm)) calc(.45 * var(--mm)) calc(.95 * var(--mm)) rgba(139,148,180,.55), inset calc(-.35 * var(--mm)) calc(-.35 * var(--mm)) calc(.75 * var(--mm)) rgba(255,255,255,.7); }
+  .jt-col.shake, .jt-row.shake { animation: jt-shake .38s ease; }
+  @keyframes jt-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .jam-face { width: calc(47.625 * var(--mm)); height: calc(47.625 * var(--mm)); overflow: visible; margin-top: calc(7 * var(--mm)); } /* diturunkan sedikikit — bersih dari label tanggal (gap ~3,4 mm / ~18 dp) */
   .nav-line {
     position: absolute;
     left: 50%;
@@ -862,6 +988,8 @@
     transition: opacity .25s ease, background .25s ease;
   }
   .edge-handle.off { opacity: 0; pointer-events: none; }
+
+  .island-seek { width: 100%; accent-color: #f97316; margin: calc(.6 * var(--mm)) 0 calc(.9 * var(--mm)); }
 
   /* Island: pil mengambang di sekitar kamera depan */
   .island-pill {
@@ -944,9 +1072,6 @@
           </div>
         </section>
         <section class="settings-screen" id="settingsScreen" aria-hidden="true" aria-label="Pengaturan Launcher">
-          <button class="jam-back" id="settingsBack" type="button" aria-label="Kembali ke Super App">
-            <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
-          </button>
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <div class="settings-tabs" role="tablist" aria-label="Bagian pengaturan">
             <button class="settings-tab on" id="settingsTabLauncher" type="button" role="tab" aria-selected="true" aria-controls="settingsPanelLauncher">Launcher</button>
@@ -1036,8 +1161,16 @@
           </div>
 
           <div class="settings-panel" id="settingsPanelIsland" role="tabpanel" aria-labelledby="settingsTabIsland" hidden>
-          <p class="perm-desc" style="margin-top:4px">Pil mengambang di sekitar kamera depan — hanya muncul saat ada aktivitas (musik, panggilan, sesi suara, notifikasi yang diizinkan, mengisi daya).</p>
+          <p class="perm-desc" style="margin-top:4px">Pil mengambang di sekitar kamera depan — hanya muncul saat ada aktivitas (musik, panggilan, sesi suara, timer berjalan, notifikasi yang diizinkan, mengisi daya).</p>
           <div class="feat-row"><div><p class="perm-title">Island</p><p class="perm-desc">Ketuk untuk perbesar · gesek atas untuk tutup · gesek kiri/kanan untuk pindah antar aktivitas.</p><p class="perm-status"><button class="perm-action" id="islandPermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="islandMasterToggle" type="button" role="switch" aria-checked="true" aria-label="Island"><span class="mini-knob"></span></button></div>
+          <p class="settings-label" style="margin-top:16px">TAMPILAN</p>
+          <div class="step-row" style="padding-bottom:2px"><p class="step-title">Lebar pil</p><span class="step-value" id="islandWidthValue">172 dp</span></div>
+          <input type="range" class="island-seek" id="islandWidthSeek" min="120" max="393" step="1" value="172" aria-label="Lebar pil Island">
+          <p class="perm-desc" style="margin:0">Geser ke kanan untuk melebarkan pil — maksimal selebar layar.</p>
+          <div class="step-row" style="padding-bottom:2px;margin-top:6px"><p class="step-title">Tinggi pil</p><span class="step-value" id="islandHeightValue">38 dp</span></div>
+          <input type="range" class="island-seek" id="islandHeightSeek" min="28" max="315" step="1" value="38" aria-label="Tinggi pil Island">
+          <p class="perm-desc" style="margin:0">Tinggi maksimal 5 cm.</p>
+          <button class="perm-action" id="islandSizeReset" type="button" style="margin-top:6px">Kembalikan ukuran ke bawaan (172 × 38 dp)</button>
           <p class="settings-label" style="margin-top:16px">MUSIK &amp; NOTIFIKASI</p>
           <div class="feat-row"><div><p class="perm-title">Akses notifikasi</p><p class="perm-desc">Dibutuhkan agar Island bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim.</p><p class="perm-status" id="islandNotifStatus">Status: Belum diizinkan</p></div><button class="perm-action" id="islandNotifAction" type="button" data-toast="Membuka Setelan akses notifikasi…">Buka Setelan akses notifikasi</button></div>
           <div class="feat-row"><div><p class="perm-title">Tampilkan isi teks</p><p class="perm-desc">Bawaan mati — Island hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah.</p></div><button class="mini-toggle" id="islandContentToggle" type="button" role="switch" aria-checked="false" aria-label="Tampilkan isi teks"><span class="mini-knob"></span></button></div>
@@ -1066,9 +1199,6 @@
           <button class="pop-row" type="button" data-action="uninstall"><svg class="pop-glyph" viewBox="0 0 24 24" fill="#8b94b4" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>Uninstall</button>
         </div>
         <section class="jam-screen" id="jamScreen" aria-hidden="true" aria-label="Jam">
-          <button class="jam-back" id="jamBack" type="button" aria-label="Kembali ke Super App">
-            <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
-          </button>
           <div class="jam-date-top" id="jamDate">—</div>
           <div class="jam-wrap">
             <svg class="jam-face" id="jamClock" viewBox="0 0 300 300" role="img" aria-label="Jam analog">
@@ -1089,14 +1219,63 @@
                   <feGaussianBlur stdDeviation="2.7"/>
                 </filter>
                 <clipPath id="winChan"><rect x="115.02" y="188.94" width="69.96" height="27.72" rx="13.86"/></clipPath>
+                <clipPath id="winChanBadge"><circle cx="150" cy="150" r="76.4"/></clipPath>
               </defs>
-              <path d="M 282.00 150.00 L 281.93 184.57 L 281.72 197.02 L 281.36 206.25 L 280.87 213.84 L 280.23 220.39 L 279.44 226.18 L 278.51 231.39 L 277.44 236.13 L 276.21 240.48 L 274.83 244.50 L 273.30 248.21 L 271.60 251.65 L 269.75 254.85 L 267.73 257.83 L 265.53 260.59 L 263.16 263.16 L 260.59 265.53 L 257.83 267.73 L 254.85 269.75 L 251.65 271.60 L 248.21 273.30 L 244.50 274.83 L 240.48 276.21 L 236.13 277.44 L 231.39 278.51 L 226.18 279.44 L 220.39 280.23 L 213.84 280.87 L 206.25 281.36 L 197.02 281.72 L 184.57 281.93 L 150.00 282.00 L 115.43 281.93 L 102.98 281.72 L 93.75 281.36 L 86.16 280.87 L 79.61 280.23 L 73.82 279.44 L 68.61 278.51 L 63.87 277.44 L 59.52 276.21 L 55.50 274.83 L 51.79 273.30 L 48.35 271.60 L 45.15 269.75 L 42.17 267.73 L 39.41 265.53 L 36.84 263.16 L 34.47 260.59 L 32.27 257.83 L 30.25 254.85 L 28.40 251.65 L 26.70 248.21 L 25.17 244.50 L 23.79 240.48 L 22.56 236.13 L 21.49 231.39 L 20.56 226.18 L 19.77 220.39 L 19.13 213.84 L 18.64 206.25 L 18.28 197.02 L 18.07 184.57 L 18.00 150.00 L 18.07 115.43 L 18.28 102.98 L 18.64 93.75 L 19.13 86.16 L 19.77 79.61 L 20.56 73.82 L 21.49 68.61 L 22.56 63.87 L 23.79 59.52 L 25.17 55.50 L 26.70 51.79 L 28.40 48.35 L 30.25 45.15 L 32.27 42.17 L 34.47 39.41 L 36.84 36.84 L 39.41 34.47 L 42.17 32.27 L 45.15 30.25 L 48.35 28.40 L 51.79 26.70 L 55.50 25.17 L 59.52 23.79 L 63.87 22.56 L 68.61 21.49 L 73.82 20.56 L 79.61 19.77 L 86.16 19.13 L 93.75 18.64 L 102.98 18.28 L 115.43 18.07 L 150.00 18.00 L 184.57 18.07 L 197.02 18.28 L 206.25 18.64 L 213.84 19.13 L 220.39 19.77 L 226.18 20.56 L 231.39 21.49 L 236.13 22.56 L 240.48 23.79 L 244.50 25.17 L 248.21 26.70 L 251.65 28.40 L 254.85 30.25 L 257.83 32.27 L 260.59 34.47 L 263.16 36.84 L 265.53 39.41 L 267.73 42.17 L 269.75 45.15 L 271.60 48.35 L 273.30 51.79 L 274.83 55.50 L 276.21 59.52 L 277.44 63.87 L 278.51 68.61 L 279.44 73.82 L 280.23 79.61 L 280.87 86.16 L 281.36 93.75 L 281.72 102.98 L 281.93 115.43 L 282.00 150.00 Z" fill="#f2f3f7" filter="url(#shDown)"/>
+              <g id="jamSwDial">
+                <g id="jamSwChrome" style="display:none">
+                    <g transform="translate(0 4)">
+                    <!-- ring tali (lanyard loop) — kecil & proporsional ala referensi -->
+                    <rect x="127.3" y="-27.6" width="46.5" height="21" rx="8.6" fill="none" stroke="#9aa5b1" stroke-opacity=".7" stroke-width="8.5" filter="url(#winBlur)"/>
+                    <rect x="124.6" y="-28.6" width="46.5" height="21" rx="8.6" fill="none" stroke="#ffffff" stroke-opacity=".9" stroke-width="8.5" filter="url(#winBlur)"/>
+                    <rect x="125.7" y="-30" width="46.5" height="21" rx="8.5" fill="none" stroke="#eef0f5" stroke-width="8"/>
+                    <rect x="120.7" y="-33.9" width="57.6" height="28.6" rx="12.6" fill="none" stroke="#6e7590" stroke-width="2"/>
+                    <rect x="129.7" y="-26" width="38.6" height="13" rx="4.2" fill="none" stroke="#6e7590" stroke-width="2"/>
+                    <!-- batang ring ke mahkota -->
+                    <rect x="138.5" y="-13" width="23" height="16.5" rx="4.5" fill="#dbdee8"/>
+                    <!-- mahkota: knob lebar (T) + 5 alur grip vertikal -->
+                    <g>
+                    <rect x="123.5" y="0.6" width="53" height="27" rx="7.5" fill="#9aa5b1" fill-opacity=".7" filter="url(#winBlur)"/>
+                    <rect x="118.9" y="-4.1" width="53" height="27" rx="7.5" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
+                    <rect x="120.6" y="-1.9" width="53" height="27" rx="7.5" fill="#eef0f5" stroke="#6e7590" stroke-width="2.2" stroke-linejoin="round"/>
+                    <line x1="131.7" y1="3.1" x2="131.7" y2="19.9" stroke="#5f6680" stroke-width="2.7" stroke-linecap="round"/>
+                    <line x1="141" y1="3.1" x2="141" y2="19.9" stroke="#5f6680" stroke-width="2.7" stroke-linecap="round"/>
+                    <line x1="150" y1="3.1" x2="150" y2="19.9" stroke="#5f6680" stroke-width="2.7" stroke-linecap="round"/>
+                    <line x1="159" y1="3.1" x2="159" y2="19.9" stroke="#5f6680" stroke-width="2.7" stroke-linecap="round"/>
+                    <line x1="168.3" y1="3.1" x2="168.3" y2="19.9" stroke="#5f6680" stroke-width="2.7" stroke-linecap="round"/>
+                    </g>
+                    <!-- pusher kiri (miring -38°, silinder + tutup lebar) -->
+                    <g transform="translate(73 44.5) rotate(-38)">
+                      <rect x="-11.5" y="-33.6" width="28" height="38.2" rx="9.5" fill="#9aa5b1" fill-opacity=".7" filter="url(#winBlur)"/>
+                      <rect x="-16.2" y="-39.6" width="28" height="38.2" rx="9.5" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
+                      <rect x="-14.2" y="-37.1" width="28" height="38.2" rx="9.5" fill="#eef0f5" stroke="#6e7590" stroke-width="2.2" stroke-linejoin="round"/>
+                      <rect x="-15.5" y="-44.4" width="36" height="15.2" rx="7" fill="#9aa5b1" fill-opacity=".7" filter="url(#winBlur)"/>
+                      <rect x="-20.4" y="-50.4" width="36" height="15.2" rx="7" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
+                      <rect x="-18.3" y="-47.8" width="36" height="15.2" rx="7" fill="#eef0f5" stroke="#6e7590" stroke-width="2.2" stroke-linejoin="round"/>
+                      <line x1="-6.6" y1="-43.8" x2="-6.6" y2="-36.9" stroke="#5f6680" stroke-width="2.5" stroke-linecap="round"/>
+                      <line x1="6.6" y1="-43.8" x2="6.6" y2="-36.9" stroke="#5f6680" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                    <!-- pusher kanan (miring +38°, silinder + tutup lebar) -->
+                    <g transform="translate(227 44.5) rotate(38)">
+                      <rect x="-11.5" y="-33.6" width="28" height="38.2" rx="9.5" fill="#9aa5b1" fill-opacity=".7" filter="url(#winBlur)"/>
+                      <rect x="-16.2" y="-39.6" width="28" height="38.2" rx="9.5" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
+                      <rect x="-14.2" y="-37.1" width="28" height="38.2" rx="9.5" fill="#eef0f5" stroke="#6e7590" stroke-width="2.2" stroke-linejoin="round"/>
+                      <rect x="-15.5" y="-44.4" width="36" height="15.2" rx="7" fill="#9aa5b1" fill-opacity=".7" filter="url(#winBlur)"/>
+                      <rect x="-20.4" y="-50.4" width="36" height="15.2" rx="7" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
+                      <rect x="-18.3" y="-47.8" width="36" height="15.2" rx="7" fill="#eef0f5" stroke="#6e7590" stroke-width="2.2" stroke-linejoin="round"/>
+                      <line x1="-6.6" y1="-43.8" x2="-6.6" y2="-36.9" stroke="#5f6680" stroke-width="2.5" stroke-linecap="round"/>
+                      <line x1="6.6" y1="-43.8" x2="6.6" y2="-36.9" stroke="#5f6680" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                    </g>
+                </g>
+                <path d="M 282.00 150.00 L 281.93 184.57 L 281.72 197.02 L 281.36 206.25 L 280.87 213.84 L 280.23 220.39 L 279.44 226.18 L 278.51 231.39 L 277.44 236.13 L 276.21 240.48 L 274.83 244.50 L 273.30 248.21 L 271.60 251.65 L 269.75 254.85 L 267.73 257.83 L 265.53 260.59 L 263.16 263.16 L 260.59 265.53 L 257.83 267.73 L 254.85 269.75 L 251.65 271.60 L 248.21 273.30 L 244.50 274.83 L 240.48 276.21 L 236.13 277.44 L 231.39 278.51 L 226.18 279.44 L 220.39 280.23 L 213.84 280.87 L 206.25 281.36 L 197.02 281.72 L 184.57 281.93 L 150.00 282.00 L 115.43 281.93 L 102.98 281.72 L 93.75 281.36 L 86.16 280.87 L 79.61 280.23 L 73.82 279.44 L 68.61 278.51 L 63.87 277.44 L 59.52 276.21 L 55.50 274.83 L 51.79 273.30 L 48.35 271.60 L 45.15 269.75 L 42.17 267.73 L 39.41 265.53 L 36.84 263.16 L 34.47 260.59 L 32.27 257.83 L 30.25 254.85 L 28.40 251.65 L 26.70 248.21 L 25.17 244.50 L 23.79 240.48 L 22.56 236.13 L 21.49 231.39 L 20.56 226.18 L 19.77 220.39 L 19.13 213.84 L 18.64 206.25 L 18.28 197.02 L 18.07 184.57 L 18.00 150.00 L 18.07 115.43 L 18.28 102.98 L 18.64 93.75 L 19.13 86.16 L 19.77 79.61 L 20.56 73.82 L 21.49 68.61 L 22.56 63.87 L 23.79 59.52 L 25.17 55.50 L 26.70 51.79 L 28.40 48.35 L 30.25 45.15 L 32.27 42.17 L 34.47 39.41 L 36.84 36.84 L 39.41 34.47 L 42.17 32.27 L 45.15 30.25 L 48.35 28.40 L 51.79 26.70 L 55.50 25.17 L 59.52 23.79 L 63.87 22.56 L 68.61 21.49 L 73.82 20.56 L 79.61 19.77 L 86.16 19.13 L 93.75 18.64 L 102.98 18.28 L 115.43 18.07 L 150.00 18.00 L 184.57 18.07 L 197.02 18.28 L 206.25 18.64 L 213.84 19.13 L 220.39 19.77 L 226.18 20.56 L 231.39 21.49 L 236.13 22.56 L 240.48 23.79 L 244.50 25.17 L 248.21 26.70 L 251.65 28.40 L 254.85 30.25 L 257.83 32.27 L 260.59 34.47 L 263.16 36.84 L 265.53 39.41 L 267.73 42.17 L 269.75 45.15 L 271.60 48.35 L 273.30 51.79 L 274.83 55.50 L 276.21 59.52 L 277.44 63.87 L 278.51 68.61 L 279.44 73.82 L 280.23 79.61 L 280.87 86.16 L 281.36 93.75 L 281.72 102.98 L 281.93 115.43 L 282.00 150.00 Z" fill="#f2f3f7" filter="url(#shDown)"/>
               <path d="M 282.00 150.00 L 281.93 184.57 L 281.72 197.02 L 281.36 206.25 L 280.87 213.84 L 280.23 220.39 L 279.44 226.18 L 278.51 231.39 L 277.44 236.13 L 276.21 240.48 L 274.83 244.50 L 273.30 248.21 L 271.60 251.65 L 269.75 254.85 L 267.73 257.83 L 265.53 260.59 L 263.16 263.16 L 260.59 265.53 L 257.83 267.73 L 254.85 269.75 L 251.65 271.60 L 248.21 273.30 L 244.50 274.83 L 240.48 276.21 L 236.13 277.44 L 231.39 278.51 L 226.18 279.44 L 220.39 280.23 L 213.84 280.87 L 206.25 281.36 L 197.02 281.72 L 184.57 281.93 L 150.00 282.00 L 115.43 281.93 L 102.98 281.72 L 93.75 281.36 L 86.16 280.87 L 79.61 280.23 L 73.82 279.44 L 68.61 278.51 L 63.87 277.44 L 59.52 276.21 L 55.50 274.83 L 51.79 273.30 L 48.35 271.60 L 45.15 269.75 L 42.17 267.73 L 39.41 265.53 L 36.84 263.16 L 34.47 260.59 L 32.27 257.83 L 30.25 254.85 L 28.40 251.65 L 26.70 248.21 L 25.17 244.50 L 23.79 240.48 L 22.56 236.13 L 21.49 231.39 L 20.56 226.18 L 19.77 220.39 L 19.13 213.84 L 18.64 206.25 L 18.28 197.02 L 18.07 184.57 L 18.00 150.00 L 18.07 115.43 L 18.28 102.98 L 18.64 93.75 L 19.13 86.16 L 19.77 79.61 L 20.56 73.82 L 21.49 68.61 L 22.56 63.87 L 23.79 59.52 L 25.17 55.50 L 26.70 51.79 L 28.40 48.35 L 30.25 45.15 L 32.27 42.17 L 34.47 39.41 L 36.84 36.84 L 39.41 34.47 L 42.17 32.27 L 45.15 30.25 L 48.35 28.40 L 51.79 26.70 L 55.50 25.17 L 59.52 23.79 L 63.87 22.56 L 68.61 21.49 L 73.82 20.56 L 79.61 19.77 L 86.16 19.13 L 93.75 18.64 L 102.98 18.28 L 115.43 18.07 L 150.00 18.00 L 184.57 18.07 L 197.02 18.28 L 206.25 18.64 L 213.84 19.13 L 220.39 19.77 L 226.18 20.56 L 231.39 21.49 L 236.13 22.56 L 240.48 23.79 L 244.50 25.17 L 248.21 26.70 L 251.65 28.40 L 254.85 30.25 L 257.83 32.27 L 260.59 34.47 L 263.16 36.84 L 265.53 39.41 L 267.73 42.17 L 269.75 45.15 L 271.60 48.35 L 273.30 51.79 L 274.83 55.50 L 276.21 59.52 L 277.44 63.87 L 278.51 68.61 L 279.44 73.82 L 280.23 79.61 L 280.87 86.16 L 281.36 93.75 L 281.72 102.98 L 281.93 115.43 L 282.00 150.00 Z" fill="#f2f3f7" filter="url(#shUp)"/>
               <path d="M 282.00 150.00 L 281.93 184.57 L 281.72 197.02 L 281.36 206.25 L 280.87 213.84 L 280.23 220.39 L 279.44 226.18 L 278.51 231.39 L 277.44 236.13 L 276.21 240.48 L 274.83 244.50 L 273.30 248.21 L 271.60 251.65 L 269.75 254.85 L 267.73 257.83 L 265.53 260.59 L 263.16 263.16 L 260.59 265.53 L 257.83 267.73 L 254.85 269.75 L 251.65 271.60 L 248.21 273.30 L 244.50 274.83 L 240.48 276.21 L 236.13 277.44 L 231.39 278.51 L 226.18 279.44 L 220.39 280.23 L 213.84 280.87 L 206.25 281.36 L 197.02 281.72 L 184.57 281.93 L 150.00 282.00 L 115.43 281.93 L 102.98 281.72 L 93.75 281.36 L 86.16 280.87 L 79.61 280.23 L 73.82 279.44 L 68.61 278.51 L 63.87 277.44 L 59.52 276.21 L 55.50 274.83 L 51.79 273.30 L 48.35 271.60 L 45.15 269.75 L 42.17 267.73 L 39.41 265.53 L 36.84 263.16 L 34.47 260.59 L 32.27 257.83 L 30.25 254.85 L 28.40 251.65 L 26.70 248.21 L 25.17 244.50 L 23.79 240.48 L 22.56 236.13 L 21.49 231.39 L 20.56 226.18 L 19.77 220.39 L 19.13 213.84 L 18.64 206.25 L 18.28 197.02 L 18.07 184.57 L 18.00 150.00 L 18.07 115.43 L 18.28 102.98 L 18.64 93.75 L 19.13 86.16 L 19.77 79.61 L 20.56 73.82 L 21.49 68.61 L 22.56 63.87 L 23.79 59.52 L 25.17 55.50 L 26.70 51.79 L 28.40 48.35 L 30.25 45.15 L 32.27 42.17 L 34.47 39.41 L 36.84 36.84 L 39.41 34.47 L 42.17 32.27 L 45.15 30.25 L 48.35 28.40 L 51.79 26.70 L 55.50 25.17 L 59.52 23.79 L 63.87 22.56 L 68.61 21.49 L 73.82 20.56 L 79.61 19.77 L 86.16 19.13 L 93.75 18.64 L 102.98 18.28 L 115.43 18.07 L 150.00 18.00 L 184.57 18.07 L 197.02 18.28 L 206.25 18.64 L 213.84 19.13 L 220.39 19.77 L 226.18 20.56 L 231.39 21.49 L 236.13 22.56 L 240.48 23.79 L 244.50 25.17 L 248.21 26.70 L 251.65 28.40 L 254.85 30.25 L 257.83 32.27 L 260.59 34.47 L 263.16 36.84 L 265.53 39.41 L 267.73 42.17 L 269.75 45.15 L 271.60 48.35 L 273.30 51.79 L 274.83 55.50 L 276.21 59.52 L 277.44 63.87 L 278.51 68.61 L 279.44 73.82 L 280.23 79.61 L 280.87 86.16 L 281.36 93.75 L 281.72 102.98 L 281.93 115.43 L 282.00 150.00 Z" fill="#f2f3f7"/>
               <path d="M 266.16 150.00 L 266.10 180.42 L 265.91 191.38 L 265.60 199.50 L 265.16 206.18 L 264.60 211.94 L 263.91 217.04 L 263.09 221.62 L 262.14 225.80 L 261.06 229.63 L 259.85 233.16 L 258.50 236.42 L 257.01 239.46 L 255.38 242.27 L 253.60 244.89 L 251.67 247.32 L 249.58 249.58 L 247.32 251.67 L 244.89 253.60 L 242.27 255.38 L 239.46 257.01 L 236.42 258.50 L 233.16 259.85 L 229.63 261.06 L 225.80 262.14 L 221.62 263.09 L 217.04 263.91 L 211.94 264.60 L 206.18 265.16 L 199.50 265.60 L 191.38 265.91 L 180.42 266.10 L 150.00 266.16 L 119.58 266.10 L 108.62 265.91 L 100.50 265.60 L 93.82 265.16 L 88.06 264.60 L 82.96 263.91 L 78.38 263.09 L 74.20 262.14 L 70.37 261.06 L 66.84 259.85 L 63.58 258.50 L 60.54 257.01 L 57.73 255.38 L 55.11 253.60 L 52.68 251.67 L 50.42 249.58 L 48.33 247.32 L 46.40 244.89 L 44.62 242.27 L 42.99 239.46 L 41.50 236.42 L 40.15 233.16 L 38.94 229.63 L 37.86 225.80 L 36.91 221.62 L 36.09 217.04 L 35.40 211.94 L 34.84 206.18 L 34.40 199.50 L 34.09 191.38 L 33.90 180.42 L 33.84 150.00 L 33.90 119.58 L 34.09 108.62 L 34.40 100.50 L 34.84 93.82 L 35.40 88.06 L 36.09 82.96 L 36.91 78.38 L 37.86 74.20 L 38.94 70.37 L 40.15 66.84 L 41.50 63.58 L 42.99 60.54 L 44.62 57.73 L 46.40 55.11 L 48.33 52.68 L 50.42 50.42 L 52.68 48.33 L 55.11 46.40 L 57.73 44.62 L 60.54 42.99 L 63.58 41.50 L 66.84 40.15 L 70.37 38.94 L 74.20 37.86 L 78.38 36.91 L 82.96 36.09 L 88.06 35.40 L 93.82 34.84 L 100.50 34.40 L 108.62 34.09 L 119.58 33.90 L 150.00 33.84 L 180.42 33.90 L 191.38 34.09 L 199.50 34.40 L 206.18 34.84 L 211.94 35.40 L 217.04 36.09 L 221.62 36.91 L 225.80 37.86 L 229.63 38.94 L 233.16 40.15 L 236.42 41.50 L 239.46 42.99 L 242.27 44.62 L 244.89 46.40 L 247.32 48.33 L 249.58 50.42 L 251.67 52.68 L 253.60 55.11 L 255.38 57.73 L 257.01 60.54 L 258.50 63.58 L 259.85 66.84 L 261.06 70.37 L 262.14 74.20 L 263.09 78.38 L 263.91 82.96 L 264.60 88.06 L 265.16 93.82 L 265.60 100.50 L 265.91 108.62 L 266.10 119.58 L 266.16 150.00 Z" fill="url(#dialGrad)"/>
               <path d="M 43.43 81.99 L 43.77 80.43 L 44.12 78.93 L 44.50 77.48 L 44.89 76.07 L 45.31 74.71 L 45.74 73.39 L 46.19 72.11 L 46.66 70.86 L 47.15 69.66 L 47.66 68.49 L 48.19 67.35 L 48.74 66.24 L 49.32 65.17 L 49.91 64.13 L 50.52 63.11 L 51.15 62.13 L 51.81 61.17 L 52.48 60.24 L 53.18 59.33 L 53.90 58.46 L 54.64 57.60 L 55.41 56.77 L 56.19 55.97 L 57.01 55.19 L 57.84 54.43 L 58.70 53.69 L 59.59 52.98 L 60.50 52.29 L 61.44 51.62 L 62.41 50.97 L 63.40 50.34 L 64.42 49.74 L 65.47 49.15 L 66.56 48.59 L 67.67 48.04 L 68.82 47.52 L 70.00 47.01 L 71.21 46.53 L 72.47 46.06 L 73.76 45.61 L 75.09 45.19 L 76.47 44.78 L 77.89 44.39 L 79.35 44.02 L 80.87 43.67 L 82.45 43.33 L 84.08 43.02 L 85.77 42.72 L 87.54 42.45 L 89.38 42.19 L 91.30 41.94 L 93.31 41.72 L 95.43 41.52 L 97.66 41.33 L 100.03 41.16 L 102.56 41.01 L 105.27 40.88 L 108.22 40.76 L 111.46 40.66 L 115.09 40.58 L 119.27 40.52 L 124.34 40.48 L 131.14 40.45 L 150.00 40.44 L 168.86 40.45 L 175.66 40.48 L 180.73 40.52 L 184.91 40.58 L 188.54 40.66 L 191.78 40.76 L 194.73 40.88 L 197.44 41.01 L 199.97 41.16 L 202.34 41.33 L 204.57 41.52 L 206.69 41.72 L 208.70 41.94 L 210.62 42.19 L 212.46 42.45 L 214.23 42.72 L 215.92 43.02 L 217.55 43.33 L 219.13 43.67 L 220.65 44.02 L 222.11 44.39 L 223.53 44.78 L 224.91 45.19 L 226.24 45.61 L 227.53 46.06 L 228.79 46.53 L 230.00 47.01 L 231.18 47.52 L 232.33 48.04 L 233.44 48.59 L 234.53 49.15 L 235.58 49.74 L 236.60 50.34 L 237.59 50.97 L 238.56 51.62 L 239.50 52.29 L 240.41 52.98 L 241.30 53.69 L 242.16 54.43 L 242.99 55.19 L 243.81 55.97 L 244.59 56.77 L 245.36 57.60 L 246.10 58.46 L 246.82 59.33 L 247.52 60.24 L 248.19 61.17 L 248.85 62.13 L 249.48 63.11 L 250.09 64.13 L 250.68 65.17 L 251.26 66.24 L 251.81 67.35 L 252.34 68.49 L 252.85 69.66 L 253.34 70.86 L 253.81 72.11 L 254.26 73.39 L 254.69 74.71 L 255.11 76.07 L 255.50 77.48 L 255.88 78.93 L 256.23 80.43 L 256.57 81.99" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.8" stroke-linecap="round"/>
               <g id="jamTicks"></g>
+              <path id="jamSwWedge" fill="#f97316" style="display:none"/>
               <circle cx="150" cy="59.58" r="4.2" fill="#b5765f"/>
+              <g id="jamWindow">
               <rect x="115.02" y="189.54" width="76.56" height="34.32" rx="17.16" fill="#9aa5b1" fill-opacity=".45" filter="url(#winBlur)"/>
               <rect x="109.32" y="182.94" width="76.56" height="34.32" rx="17.16" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
               <rect x="111.72" y="185.64" width="76.56" height="34.32" rx="17.16" fill="#f7f8fc"/>
@@ -1108,14 +1287,46 @@
                 <rect x="115.02" y="187.14" width="69.96" height="27.72" rx="13.86" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2.7"/>
               </g>
               <text id="jamFaceTime" x="150" y="202.80" dominant-baseline="central" text-anchor="middle" font-family="'Nunito Sans', system-ui, sans-serif" font-weight="700" font-size="19.8" letter-spacing="0.4" fill="#3B4048" fill-opacity="0.9">00:00</text>
+              </g>
+              <g id="jamTimerCircle" style="display:none">
+                <circle cx="152.4" cy="154.6" r="79.7" fill="#9aa5b1" fill-opacity=".45" filter="url(#winBlur)"/>
+                <circle cx="147.6" cy="146.9" r="79.7" fill="#ffffff" fill-opacity=".9" filter="url(#winBlur)"/>
+                <circle cx="150" cy="150" r="79.7" fill="#f7f8fc"/>
+                <circle cx="150" cy="150" r="76.4" fill="#dbdee8"/>
+                <g clip-path="url(#winChanBadge)" filter="url(#winChanBlur)">
+                  <circle cx="150" cy="152.2" r="76.4" fill="none" stroke="#8b94b4" stroke-opacity=".38" stroke-width="2.7"/>
+                </g>
+                <g clip-path="url(#winChanBadge)" filter="url(#winChanBlur)">
+                  <circle cx="150" cy="146.8" r="76.4" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2.7"/>
+                </g>
+                <text id="jamHudTime" x="150" y="150.6" dominant-baseline="central" text-anchor="middle" font-family="'Nunito Sans', system-ui, sans-serif" font-weight="800" font-size="46" letter-spacing="1.5" fill="#3B4048" fill-opacity="0.92">00:00</text>
+              </g>
+<g id="jamTimerHud" style="display:none">
+                <circle id="jtTrack" cx="150" cy="150" r="90" fill="none" stroke="#dbdee8" stroke-width="8.4"/>
+                <circle id="jtArc" cx="150" cy="150" r="90" fill="none" stroke="#f97316" stroke-width="8.4" stroke-linecap="round" stroke-dasharray="565.487" stroke-dashoffset="0" transform="rotate(-90 150 150)"/>
+                <circle id="jtTip" cx="150" cy="60" r="6.35" fill="#f97316"/>
+                <circle id="jtTipCore" cx="150" cy="60" r="2.8" fill="#ffffff" fill-opacity=".9"/>
+              </g>
               <line id="jamHour" x1="150" y1="158.87" x2="150" y2="94.56" stroke="#2b2f36" stroke-width="11.4" stroke-linecap="round"/>
               <line id="jamMinute" x1="150" y1="163.73" x2="150" y2="64.2" stroke="#2b2f36" stroke-width="7.2" stroke-linecap="round"/>
               <g id="jamSecondG">
                 <line id="jamSecond" x1="150" y1="172.44" x2="150" y2="54.96" stroke="#b5765f" stroke-width="3.3" stroke-linecap="round"/>
                 <circle cx="150" cy="172.44" r="3.6" fill="#b5765f"/>
               </g>
-              <circle cx="150" cy="150" r="9" fill="#2b2f36"/>
-              <circle cx="150" cy="150" r="4.2" fill="#b5765f"/>
+              <g id="jamStopwatchSecondG" style="display:none">
+                <line id="jamStopwatchSecond" x1="150" y1="167.2" x2="150" y2="77.4" stroke="#2b2f36" stroke-width="7.2" stroke-linecap="round"/>
+              </g>
+              <circle id="jamPinOuter" cx="150" cy="150" r="9" fill="#2b2f36"/>
+              <circle id="jamPinInner" cx="150" cy="150" r="4.2" fill="#b5765f"/>
+              </g>
+              <!-- layer hit tak terlihat utk 3 tombol chrome stopwatch (visual identik dgn sebelumnya) -->
+              <g id="jamSwChromeHit" pointer-events="all" style="display:none" fill="#ffffff" fill-opacity="0" stroke="none">
+                <g transform="translate(0 4)">
+                  <rect class="jam-hit" id="jamHitCrown" role="button" tabindex="0" aria-label="Mulai atau jeda stopwatch" x="118" y="-4.4" width="65" height="33" rx="7.5"></rect>
+                  <g class="jam-hit" id="jamHitLeft" role="button" tabindex="0" aria-label="Reset stopwatch" transform="translate(73 44.5) rotate(-38)"><rect x="-20.5" y="-50.5" width="40.5" height="52" rx="7"></rect></g>
+                  <g class="jam-hit" id="jamHitRight" role="button" tabindex="0" aria-label="Catat putaran stopwatch" transform="translate(227 44.5) rotate(38)"><rect x="-20.5" y="-50.5" width="40.5" height="52" rx="7"></rect></g>
+                </g>
+              </g>
             </svg>
             <div class="jam-tools" role="toolbar" aria-label="Alat jam">
               <span class="jam-knob" aria-hidden="true"></span>
@@ -1125,15 +1336,95 @@
               <button class="jam-tool" id="jamToolStopwatch" type="button" aria-label="Stopwatch"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.3" r="7.3"/><path d="M12,9.6 L12,13.2 L14.5,14.6"/><path d="M9.5,2.6 L14.5,2.6 M12,2.6 L12,6"/></svg></button>
             </div>
             <div class="jam-world" id="jamWorld" role="list" aria-label="Jam dunia"></div>
+            <div class="jam-timer-panel" id="jamTimerPanel" role="group" aria-label="Kontrol timer">
+              <div class="jt-col" id="jtPresets">
+                <div class="jt-row">
+                  <button type="button" class="jt-chip" data-min="1" aria-label="Timer 1 menit">1</button>
+                  <button type="button" class="jt-chip on" data-min="5" aria-label="Timer 5 menit">5</button>
+                  <button type="button" class="jt-chip" data-min="15" aria-label="Timer 15 menit">15</button>
+                  <button type="button" class="jt-chip" data-min="30" aria-label="Timer 30 menit">30</button>
+                </div>
+                <div class="jt-row">
+                  <button type="button" class="jt-chip" data-min="45" aria-label="Timer 45 menit">45</button>
+                  <button type="button" class="jt-chip" data-min="60" aria-label="Timer 60 menit">60</button>
+                  <button type="button" class="jt-chip" data-min="90" aria-label="Timer 90 menit">90</button>
+                  <button type="button" class="jt-chip wide" data-min="120" aria-label="Timer 120 menit">120</button>
+                </div>
+              </div>
+              <div class="ja-timeunit jt-timeunit" id="jtTimeUnit" role="group" aria-label="Durasi timer — jam dan menit; geser vertikal angka untuk mengubah">
+                <button type="button" class="ja-value ja-drag" id="jtHour" aria-label="Jam timer — geser vertikal untuk mengubah; ketuk untuk menambah satu">00</button>
+                <span class="ja-colon big" aria-hidden="true">:</span>
+                <button type="button" class="ja-value ja-drag" id="jtMinute" aria-label="Menit timer — geser vertikal untuk mengubah; ketuk untuk menambah satu">05</button>
+              </div>
+              <div class="jt-row">
+                <button type="button" class="jt-btn reset" id="jtReset" aria-label="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5f636a" d="M17.65,6.35 A7.958,7.958 0 0 0,12 4 C7.58,4 4.01,7.58 4.01,12 S7.58,20 12,20 a7.93,7.93 0 0 0,7.73-6 h-2.08 A5.99,5.99 0 0 1,12 18 a6,6 0 0 1,-6-6 a6,6 0 0 1,6-6 c1.66,0 3.14,0.69 4.22,1.78 L13,11 h7 V4 Z"/></svg></button>
+                <button type="button" class="jt-cta" id="jtStart" aria-label="Mulai timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M8,5.14 L19,12 L8,18.86 Z"/></svg></button>
+              </div>
+            </div>
+            <div class="jam-alarm-panel" id="jamAlarmPanel" role="group" aria-label="Alarm JamGT">
+              <!-- MODE DAFTAR -->
+              <div class="ja-list-mode" id="jaListMode">
+                <div class="ja-listhead">
+                  <span class="ja-listtitle">ALARM</span>
+                  <button type="button" class="ja-add" id="jaAdd" aria-label="Tambah alarm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13 h-6 v6 h-2 v-6 H5 v-2 h6 V5 h2 v6 h6 Z" fill="#5f636a"/></svg></button>
+                </div>
+                <div class="ja-empty" id="jaEmpty">Belum ada alarm<br>Ketuk + untuk menambah</div>
+                <div class="ja-list" id="jaList" aria-label="Daftar alarm"></div>
+              </div>
+              <!-- MODE EDITOR: pengaturan tambah/edit alarm -->
+              <div class="ja-editor-mode" id="jaEditorMode">
+                <div class="ja-editorhead">
+                  <button type="button" class="ja-iconbtn" id="jaBack" aria-label="Kembali ke daftar alarm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11 H7.83 L13.42 5.41 L12 4 L4 12 L12 20 L13.41 18.59 L7.83 13 H20 Z" fill="#5f636a"/></svg></button>
+                  <span class="ja-editorhead-spacer"></span>
+                  <button type="button" class="ja-iconbtn" id="jaDelete" aria-label="Hapus alarm ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19 c0 1.1 .9 2 2 2 h8 c1.1 0 2 -.9 2 -2 V7 H6 Z M19 4 h-3.5 l-1 -1 h-5 l-1 1 H5 V6 h14 Z" fill="#c2410c"/></svg></button>
+                  <button type="button" class="ja-save" id="jaSave" aria-label="Tambah alarm"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M9.55,16.17 L4.88,11.5 L3.47,12.91 L9.55,19 L21.06,7.48 L19.65,6.07 Z"/></svg></button>
+                </div>
+                <div class="ja-picker big">
+                  <div class="ja-timeunit" role="group" aria-label="Waktu alarm — geser vertikal angka untuk mengubah">
+                    <button type="button" class="ja-value ja-drag" id="jaHour" aria-label="Jam alarm — geser vertikal untuk mengubah; ketuk untuk menambah satu">07</button>
+                    <span class="ja-colon big" aria-hidden="true">:</span>
+                    <button type="button" class="ja-value ja-drag" id="jaMinute" aria-label="Menit alarm — geser vertikal untuk mengubah; ketuk untuk menambah satu">30</button>
+                  </div>
+                </div>
+                <div class="ja-dayslabel">PENGULANGAN</div>
+                <div class="ja-days" id="jaDaysRow" role="group" aria-label="Hari pengulangan">
+                  <div class="ja-days-row">
+                    <button type="button" class="ja-day" data-day="1" aria-label="Senin" aria-pressed="false">SEN</button>
+                    <button type="button" class="ja-day" data-day="2" aria-label="Selasa" aria-pressed="false">SEL</button>
+                    <button type="button" class="ja-day" data-day="3" aria-label="Rabu" aria-pressed="false">RAB</button>
+                    <button type="button" class="ja-day" data-day="4" aria-label="Kamis" aria-pressed="false">KAM</button>
+                  </div>
+                  <div class="ja-days-row">
+                    <button type="button" class="ja-day" data-day="5" aria-label="Jumat" aria-pressed="false">JUM</button>
+                    <button type="button" class="ja-day" data-day="6" aria-label="Sabtu" aria-pressed="false">SAB</button>
+                    <button type="button" class="ja-day" data-day="0" aria-label="Minggu" aria-pressed="false">MIN</button>
+                  </div>
+                </div>
+                <div class="ja-repeat-hint" id="jaRepeatHint">Sekali</div>
+                <div class="ja-toggle-row">
+                  <p class="ja-label">Alarm aktif</p>
+                  <button type="button" class="mini-toggle" id="jaToggle" role="switch" aria-checked="false" aria-label="Alarm aktif"><span class="mini-knob"></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="jam-stopwatch-panel" id="jamStopwatchPanel" role="group" aria-label="Stopwatch JamGT">
+              <div class="jw-time" id="jwTime">00:00.00</div>
+              <div class="jw-state" id="jwState">SIAP</div>
+              <div class="jw-btnrow">
+                <button type="button" class="sw-btn sw-reset off" id="jwReset" aria-label="Reset stopwatch" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5f636a" d="M17.65,6.35 A7.958,7.958 0 0 0,12 4 C7.58,4 4.01,7.58 4.01,12 S7.58,20 12,20 a7.93,7.93 0 0 0,7.73-6 h-2.08 A5.99,5.99 0 0 1,12 18 a6,6 0 0 1,-6-6 a6,6 0 0 1,6-6 c1.66,0 3.14,0.69 4.22,1.78 L13,11 h7 V4 Z"/></svg></button>
+                <button type="button" class="sw-cta" id="jwToggle" aria-label="Mulai stopwatch"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M8,5.14 L19,12 L8,18.86 Z"/></svg></button>
+                <button type="button" class="sw-btn sw-lap off" id="jwLap" aria-label="Catat putaran" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5f636a" d="M14.4,6 L14,4 L5,4 L5,20 L7,20 L7,13.5 L13.6,13.5 L14,15.5 L20,15.5 L20,6 Z"/></svg></button>
+              </div>
+              <div class="sw-lapslabel" id="jwLapsLabel" hidden>PUTARAN</div>
+              <div class="sw-spacer" aria-hidden="true"></div>
+              <div class="sw-lapsscroll" id="jwLapsScroll" hidden><div class="sw-laps" id="jwLaps" aria-label="Daftar putaran"></div></div>
+            </div>
             <div class="jam-placeholder" id="jamPlaceholder" role="status">Segera hadir</div>
           </div>
           <button class="module-voice" id="jamVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
           <button class="module-face" id="jamModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
         </section>
         <section class="gtk-screen" id="gtkScreen" aria-hidden="true" aria-label="GTKeyboard">
-          <button class="jam-back" id="gtkBack" type="button" aria-label="Kembali ke Super App">
-            <svg viewBox="0 0 24 24" width="50%" height="50%" fill="none" stroke="#2b2f36" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
-          </button>
           <div class="gtk-tabs" role="tablist" aria-label="GTKeyboard">
             <button class="gtk-tab on" id="gtkTabManage" type="button" role="tab">Kelola</button>
             <button class="gtk-tab" id="gtkTabTry" type="button" role="tab">Coba keyboard</button>
@@ -1278,7 +1569,6 @@
     jam.setAttribute('aria-hidden', String(!open));
     if (open) requestAnimationFrame(jamLoop);
   }
-  document.getElementById('jamBack').addEventListener('click', function () { setJam(false); });
   /* Modul GTKeyboard (cermin APK v1.167) */
   var gtk = document.getElementById('gtkScreen');
   var gtkOpen = false;
@@ -1301,7 +1591,6 @@
   }
   gtkTabManage.addEventListener('click', function () { gtkSwitchTab('manage'); });
   gtkTabTry.addEventListener('click', function () { gtkSwitchTab('try'); });
-  document.getElementById('gtkBack').addEventListener('click', function () { setGtk(false); });
   function positionBezelExtras() {
     var kbd = document.getElementById('gtaKbd');
     if (!kbd) return;
@@ -2095,7 +2384,6 @@
   });
   voiceFace.addEventListener('click', function () { voiceFace.classList.remove('listening'); });
 
-  document.getElementById('settingsBack').addEventListener('click', function () { setSettings(false); });
   document.getElementById('saGear').addEventListener('click', function () {
     if (logicalPage === 0) setSettings(true);
     else flashToast('Membuka Pengaturan perangkat…');
@@ -2442,6 +2730,73 @@
     });
   }
   if (islandPillEl) islandPillEl.addEventListener('click', function () { islandPillEl.classList.toggle('expanded'); });
+
+  /* TAMPILAN: slider lebar/tinggi pil — diterapkan langsung ke pill (maks selebar layar / 5 cm) */
+  var islandWidthSeekEl = document.getElementById('islandWidthSeek');
+  var islandHeightSeekEl = document.getElementById('islandHeightSeek');
+  var islandWidthValueEl = document.getElementById('islandWidthValue');
+  var islandHeightValueEl = document.getElementById('islandHeightValue');
+  var islandSizeResetEl = document.getElementById('islandSizeReset');
+  function islandCm(dp) { return (dp * 2.54 / 160).toFixed(1).replace('.', ','); }
+  function islandDpToMM(dp) { return dp * 0.15875; }
+  function applyIslandSize(wDp, hDp) {
+    if (!islandPillEl) return;
+    islandPillEl.style.minWidth = 'calc(var(--mm) * ' + islandDpToMM(wDp).toFixed(2) + ')';
+    islandPillEl.style.width = 'calc(var(--mm) * ' + islandDpToMM(wDp).toFixed(2) + ')';
+    islandPillEl.style.maxWidth = 'none';
+    islandPillEl.style.height = 'calc(var(--mm) * ' + islandDpToMM(hDp).toFixed(2) + ')';
+  }
+  function refreshIslandSizeUi() {
+    var w = islandWidthSeekEl ? +islandWidthSeekEl.value : 172;
+    var h = islandHeightSeekEl ? +islandHeightSeekEl.value : 38;
+    if (islandWidthValueEl) islandWidthValueEl.textContent = w + ' dp (≈' + islandCm(w) + ' cm)';
+    if (islandHeightValueEl) islandHeightValueEl.textContent = h + ' dp (≈' + islandCm(h) + ' cm)';
+    applyIslandSize(w, h);
+  }
+  if (islandWidthSeekEl) islandWidthSeekEl.addEventListener('input', refreshIslandSizeUi);
+  if (islandHeightSeekEl) islandHeightSeekEl.addEventListener('input', refreshIslandSizeUi);
+  if (islandSizeResetEl) islandSizeResetEl.addEventListener('click', function () {
+    if (islandWidthSeekEl) islandWidthSeekEl.value = '172';
+    if (islandHeightSeekEl) islandHeightSeekEl.value = '38';
+    refreshIslandSizeUi();
+    flashToast('Ukuran Island dikembalikan ke bawaan');
+  });
+  refreshIslandSizeUi();
+
+  /* Timer berjalan → Island menampilkan hitung mundur (seperti live activity di APK) */
+  var islandAppEl = document.getElementById('islandApp');
+  var islandPillSource = { timer: null, stopwatch: null };
+  function applyIslandPill() {
+    if (!islandPillEl || !islandAppEl || !islandTextEl) return;
+    var masterOn = islandMasterEl ? islandMasterEl.classList.contains('on') : true;
+    if (!masterOn) { islandPillEl.hidden = true; return; }
+    if (islandPillSource.stopwatch) {
+      islandPillEl.hidden = false;
+      islandAppEl.textContent = 'Stopwatch';
+      islandTextEl.textContent = (islandPillSource.stopwatch.state === 'paused' ? 'Dijeda · ' : '') + islandPillSource.stopwatch.text;
+      islandTextEl.style.display = '';
+      return;
+    }
+    if (islandPillSource.timer) {
+      var t = islandPillSource.timer;
+      islandPillEl.hidden = false;
+      islandAppEl.textContent = 'Timer';
+      islandTextEl.textContent = t.state === 'done' ? 'Selesai' : ((t.state === 'paused' ? 'Dijeda · ' : '') + t.text);
+      islandTextEl.style.display = '';
+      return;
+    }
+    islandAppEl.textContent = 'Musik';
+    islandTextEl.textContent = '♪ Midnight Drive (Demo)';
+    islandTextEl.style.display = (islandContentEl && islandContentEl.classList.contains('on')) ? '' : 'none';
+  }
+  window.updateIslandTimerPill = function (state, text) {
+    islandPillSource.timer = (state === 'running' || state === 'paused' || state === 'done') ? { state: state, text: text } : null;
+    applyIslandPill();
+  };
+  window.updateIslandStopwatchPill = function (state, text) {
+    islandPillSource.stopwatch = (state === 'running' || state === 'paused') ? { state: state, text: text } : null;
+    applyIslandPill();
+  };
   var islandAllowlistEl = document.getElementById('islandAllowlistRow');
   if (islandAllowlistEl) islandAllowlistEl.addEventListener('click', function () { flashToast('Pemilih aplikasi — ada di APK'); });
 
@@ -2571,17 +2926,621 @@
         var b = document.getElementById(t.id);
         if (b) { b.classList.toggle('active', j === i); b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }
       });
-      if (world && ph) {
-        if (i === 0) { world.style.display = ''; ph.classList.remove('show'); }
-        else { world.style.display = 'none'; ph.textContent = tools[i].label + ' — segera hadir'; ph.classList.add('show'); }
+      var tp = document.getElementById('jamTimerPanel');
+      var ap = document.getElementById('jamAlarmPanel');
+      var sp = document.getElementById('jamStopwatchPanel');
+      if (world && ph && tp) {
+        world.style.display = 'none';
+        ph.classList.remove('show');
+        tp.classList.remove('show');
+        if (sp) sp.classList.remove('show');
+        if (ap) {
+          ap.classList.remove('show');
+          if (i !== 1) ap.classList.remove('editing'); // selalu tampil MODE DAFTAR saat masuk alat
+        }
+        if (i === 0) { world.style.display = ''; }
+        else if (i === 1) { if (ap) ap.classList.add('show'); }
+        else if (i === 2) { tp.classList.add('show'); }
+        else if (sp) { sp.classList.add('show'); if (window.refreshJamStopwatchUi) window.refreshJamStopwatchUi(); }
       }
+      if (window.refreshJamTimerUi) window.refreshJamTimerUi();
     }
+    window.jamToolActivate = activate;
+    window.currentJamTool = function () { return activeIdx; };
+    window.jamToolSwipe = function (dx) {
+      // Urutan: Jam -> Alarm -> Timer -> Stopwatch (dan sebaliknya)
+      if (dx < 0 && activeIdx < 3) activate(activeIdx + 1, true);  // gesek KIRI = alat berikutnya
+      else if (dx > 0 && activeIdx > 0) activate(activeIdx - 1, true); // gesek KANAN = alat sebelumnya
+    };
     tools.forEach(function (t, i) {
       var b = document.getElementById(t.id);
       if (b) b.addEventListener('click', function () { activate(i, true); });
     });
     window.addEventListener('resize', function () { activate(activeIdx, false); });
     activate(0, false);
+  })();
+  // ---------- Alarm JamGT (cermin APK: daftar banyak alarm + pengaturan: waktu & pengulangan) ----------
+  (function wireJamAlarm() {
+    var KEY = 'launchergt.jam.alarm.v2';
+    var LEGACY_KEY = 'launchergt.jam.alarm.v1';
+    function f2(n) { return (n < 10 ? '0' : '') + n; }
+    function elA(id) { return document.getElementById(id); }
+
+    // Bit hari sesuai Date.getDay(): Min=bit0 ... Sab=bit6 (sama dengan pola Calendar di APK)
+
+    function migrateLegacy() {
+      try {
+        var raw = localStorage.getItem(LEGACY_KEY);
+        if (!raw) return null;
+        var v = JSON.parse(raw);
+        if (!v || typeof v.hour !== 'number') return null;
+        return [{ id: Date.now(), hour: v.hour | 0, minute: v.minute | 0, enabled: !!v.on, repeat: 127 }];
+      } catch (e) { return null; }
+    }
+    function load() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            return arr.map(function (a) {
+              return { id: a.id | 0 || (Date.now() + Math.floor(Math.random() * 1000)), hour: Math.min(23, Math.max(0, a.hour | 0)), minute: Math.min(59, Math.max(0, a.minute | 0)), enabled: !!a.enabled, repeat: a.repeat & 127 };
+            });
+          }
+        }
+      } catch (e) {}
+      var legacy = migrateLegacy();
+      if (legacy) { try { localStorage.setItem(KEY, JSON.stringify(legacy)); localStorage.removeItem(LEGACY_KEY); } catch (e) {} return legacy; }
+      return [];
+    }
+    var alarms = load();
+    var editingId = null;      // null = mode tambah baru; angka = sedang edit alarm id
+    var work = { hour: 7, minute: 30, repeat: 127, enabled: true };
+
+    function persist() { try { localStorage.setItem(KEY, JSON.stringify(alarms)); } catch (e) {} }
+    function sortAlarms() { alarms.sort(function (a, b) { return (a.hour * 60 + a.minute) - (b.hour * 60 + b.minute); }); }
+
+    function repeatSummary(mask) {
+      if (mask === 0) return 'Sekali';
+      if (mask === 127) return 'Setiap hari';
+      if (mask === 62) return 'Hari kerja';
+      if (mask === 65) return 'Akhir pekan';
+      var names = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+      var out = [];
+      for (var i = 0; i < 7; i++) { if (mask & (1 << i)) out.push(names[i]); }
+      return out.map(function (n) { return n.charAt(0) + n.slice(1).toLowerCase(); }).join(', ');
+    }
+    function nextTriggerDate(hour, minute, mask) {
+      var now = new Date();
+      for (var d = 0; d <= 7; d++) {
+        var t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, hour, minute, 0, 0);
+        if (t.getTime() <= now.getTime()) continue;
+        if (mask === 0) return d === 0 ? t : null;
+        if (mask & (1 << t.getDay())) return t;
+      }
+      return null;
+    }
+    function statusLabel(hour, minute, mask) {
+      var at = nextTriggerDate(hour, minute, mask);
+      if (!at) return 'Sekali — waktunya sudah lewat';
+      var now = new Date();
+      var sameDay = at.toDateString() === now.toDateString();
+      var tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var isTomorrow = at.toDateString() === tmr.toDateString();
+      var day = sameDay ? 'hari ini' : (isTomorrow ? 'besok' : at.toLocaleDateString('id-ID', { weekday: 'long' }));
+      return 'Berbunyi ' + day + ' pukul ' + f2(hour) + '.' + f2(minute);
+    }
+
+    // ---------- MODE DAFTAR ----------
+    function renderList() {
+      sortAlarms();
+      var list = elA('jaList'); if (!list) return;
+      var empty = elA('jaEmpty');
+      list.innerHTML = '';
+      alarms.forEach(function (a) {
+        var row = document.createElement('div');
+        row.className = 'ja-row';
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('aria-label', 'Ubah alarm ' + f2(a.hour) + ':' + f2(a.minute));
+        row.dataset.id = String(a.id);
+        row.innerHTML =
+          '<span class="ja-row-texts">' +
+            '<span class="ja-row-time">' + f2(a.hour) + ':' + f2(a.minute) + '</span>' +
+            '<span class="ja-row-repeat' + (a.enabled ? '' : ' off') + '">' + repeatSummary(a.repeat) + (a.enabled ? '' : ' · mati') + '</span>' +
+          '</span>' +
+          '<button type="button" class="mini-toggle' + (a.enabled ? ' on' : '') + '" role="switch" aria-checked="' + String(a.enabled) + '" aria-label="' + (a.enabled ? 'Matikan alarm' : 'Aktifkan alarm') + '"><span class="mini-knob"></span></button>' +
+          '<button type="button" class="ja-del" aria-label="Hapus alarm ' + f2(a.hour) + ':' + f2(a.minute) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19 c0 1.1 .9 2 2 2 h8 c1.1 0 2 -.9 2 -2 V7 H6 Z M19 4 h-3.5 l-1 -1 h-5 l-1 1 H5 V6 h14 Z"/></svg></button>';
+        row.addEventListener('click', function () { openEditor(a.id); });
+        row.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEditor(a.id); } });
+        var tgl = row.querySelector('.mini-toggle');
+        tgl.addEventListener('click', function (e) {
+          e.stopPropagation();
+          a.enabled = !a.enabled;
+          persist(); renderList();
+          flashToast(a.enabled ? 'Alarm aktif' : 'Alarm dimatikan');
+        });
+        var delRow = row.querySelector('.ja-del');
+        delRow.addEventListener('click', function (e) {
+          e.stopPropagation();
+          alarms = alarms.filter(function (x) { return x.id !== a.id; });
+          persist(); renderList();
+          flashToast('Alarm ' + f2(a.hour) + ':' + f2(a.minute) + ' dihapus');
+        });
+        list.appendChild(row);
+      });
+      if (empty) empty.style.display = alarms.length ? 'none' : '';
+    }
+
+    // ---------- MODE EDITOR ----------
+    function renderEditor() {
+      var h = elA('jaHour'); if (h) h.textContent = f2(work.hour);
+      var m = elA('jaMinute'); if (m) m.textContent = f2(work.minute);
+      document.querySelectorAll('#jaDaysRow .ja-day').forEach(function (btn) {
+        var bit = 1 << parseInt(btn.getAttribute('data-day'), 10);
+        var on = (work.repeat & bit) !== 0;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      var hint = elA('jaRepeatHint'); if (hint) hint.textContent = repeatSummary(work.repeat);
+      var tg = elA('jaToggle'); if (tg) { tg.classList.toggle('on', work.enabled); tg.setAttribute('aria-checked', String(work.enabled)); }
+      var del = elA('jaDelete'); if (del) del.style.visibility = editingId === null ? 'hidden' : 'visible';
+      var save = elA('jaSave'); if (save) save.setAttribute('aria-label', editingId === null ? 'Tambah alarm' : 'Simpan alarm');
+    }
+    function openEditor(id) {
+      var existing = id === null ? null : alarms.find(function (a) { return a.id === id; });
+      editingId = existing ? existing.id : null;
+      if (existing) {
+        work = { hour: existing.hour, minute: existing.minute, repeat: existing.repeat, enabled: existing.enabled };
+      } else {
+        var next = new Date(Date.now() + 60 * 60 * 1000);
+        work = { hour: next.getHours(), minute: 0, repeat: 127, enabled: true };
+      }
+      var panel = elA('jamAlarmPanel');
+      if (panel) panel.classList.add('editing');
+      renderEditor();
+    }
+    function closeEditor() {
+      editingId = null;
+      var panel = elA('jamAlarmPanel');
+      if (panel) panel.classList.remove('editing');
+      renderList();
+    }
+    function adjust(dh, dm) {
+      work.hour = (work.hour + dh + 240) % 24;
+      work.minute = (work.minute + dm + 600) % 60;
+      renderEditor();
+    }
+
+    // Geser VERTIKAL angka untuk menambah/mengurangi (setiap ~22 px = 1 langkah); ketuk = +1
+    function wireDrag(id, fn) {
+      var b = elA(id);
+      if (!b) return;
+      var THRESHOLD = 22, lastY = 0, acc = 0, dragged = false;
+      b.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        lastY = e.clientY;
+        acc = 0;
+        dragged = false;
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      b.addEventListener('pointermove', function (e) {
+        if (e.buttons === 0) { lastY = 0; return; }
+        var dy = lastY - e.clientY;
+        lastY = e.clientY;
+        acc += dy;
+        while (acc >= THRESHOLD) { fn(1); acc -= THRESHOLD; dragged = true; }
+        while (acc <= -THRESHOLD) { fn(-1); acc += THRESHOLD; dragged = true; }
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+        b.addEventListener(ev, function () { lastY = 0; acc = 0; });
+      });
+      b.addEventListener('click', function () {
+        if (dragged) { dragged = false; return; } // geser tidak boleh memicu +1
+        fn(1);
+      });
+    }
+    wireDrag('jaHour', function (d) { adjust(d, 0); });
+    wireDrag('jaMinute', function (d) { adjust(0, d); });
+
+    var addBtn = elA('jaAdd');
+    if (addBtn) addBtn.addEventListener('click', function () { openEditor(null); });
+    var backBtn = elA('jaBack');
+    if (backBtn) backBtn.addEventListener('click', closeEditor);
+    var delBtn = elA('jaDelete');
+    if (delBtn) delBtn.addEventListener('click', function () {
+      if (editingId === null) { closeEditor(); return; }
+      alarms = alarms.filter(function (a) { return a.id !== editingId; });
+      persist();
+      flashToast('Alarm dihapus');
+      closeEditor();
+    });
+    document.querySelectorAll('#jaDaysRow .ja-day').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var bit = 1 << parseInt(btn.getAttribute('data-day'), 10);
+        work.repeat = work.repeat ^ bit;
+        renderEditor();
+      });
+    });
+    var toggleEl = elA('jaToggle');
+    if (toggleEl) toggleEl.addEventListener('click', function () {
+      work.enabled = !work.enabled;
+      renderEditor();
+    });
+    var saveBtn = elA('jaSave');
+    if (saveBtn) saveBtn.addEventListener('click', function () {
+      if (editingId === null) {
+        alarms.push({ id: Date.now(), hour: work.hour, minute: work.minute, enabled: work.enabled, repeat: work.repeat });
+      } else {
+        alarms = alarms.map(function (a) {
+          return a.id === editingId ? { id: a.id, hour: work.hour, minute: work.minute, enabled: work.enabled, repeat: work.repeat } : a;
+        });
+      }
+      persist();
+      flashToast(work.enabled
+        ? 'Alarm tersimpan — ' + statusLabel(work.hour, work.minute, work.repeat)
+        : 'Alarm tersimpan — mati');
+      closeEditor();
+    });
+    renderList();
+  })();
+
+  // ---------- Timer JamGT (cermin perilaku APK: chip preset + step 1 menit, Jeda/Lanjut, selesai) ----------
+  (function wireJamTimer() {
+    var TRACK_C = 2 * Math.PI * 90; /* 565.487 */
+    var KEY = 'launchergt.jam.timer.v1';
+    var MIN_TOTAL = 60000, MAX_TOTAL = 120 * 60000, DEFAULT_TOTAL = 5 * 60000;
+    function clampTotal(ms) { return Math.min(MAX_TOTAL, Math.max(MIN_TOTAL, ms || DEFAULT_TOTAL)); }
+    function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+    var saved = load();
+    var timerTotalMs = clampTotal(saved && saved.totalMs);
+    var timerState = saved ? saved.state : 'idle';
+    var timerEndAt = saved && saved.endAt ? saved.endAt : 0;
+    var timerPausedMs = saved && typeof saved.pausedMs === 'number' ? Math.max(0, saved.pausedMs) : timerTotalMs;
+    if (timerState === 'running' && Date.now() >= timerEndAt) { timerState = 'done'; timerPausedMs = 0; timerEndAt = 0; }
+    if (timerState !== 'running' && timerState !== 'paused' && timerState !== 'done') { timerState = 'idle'; timerPausedMs = timerTotalMs; }
+    if (timerState === 'paused' && timerPausedMs <= 0) timerState = 'idle';
+    function save() { try { localStorage.setItem(KEY, JSON.stringify({ totalMs: timerTotalMs, state: timerState, endAt: timerEndAt, pausedMs: timerPausedMs })); } catch (e) {} }
+    function remaining() { return timerState === 'running' ? Math.max(0, timerEndAt - Date.now()) : Math.max(0, timerPausedMs); }
+    function fmt(ms) { var s = Math.floor(ms / 1000); var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return h > 0 ? (h + ':' + (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r) : ((m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r); }
+    function fitFaceFont(len) { return Math.max(30, Math.min(46, Math.floor(148 / (len * 0.615)))); }
+    function el(id) { return document.getElementById(id); }
+    function f2(n) { return (n < 10 ? '0' : '') + n; }
+    var panel = el('jamTimerPanel');
+    var chipEls = Array.prototype.slice.call(panel ? panel.querySelectorAll('.jt-chip') : []);
+    var presetsRow = el('jtPresets');
+    var pickerWrap = el('jtTimeUnit'), hourEl = el('jtHour'), minuteEl = el('jtMinute');
+    var resetBtn = el('jtReset'), startBtn = el('jtStart');
+    var arc = el('jtArc'), tip = el('jtTip'), tipCore = el('jtTipCore'), hudG = el('jamTimerHud');
+    var doneScheduled = false;
+    var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M8,5.14 L19,12 L8,18.86 Z"/></svg>';
+    var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f97316" d="M7,5 H10.5 V19 H7 Z M13.5,5 H17 V19 H13.5 Z"/></svg>';
+    var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M9.55,16.17 L4.88,11.5 L3.47,12.91 L9.55,19 L21.06,7.48 L19.65,6.07 Z"/></svg>';
+    function beep() {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        var ctx = new AC(); var t = ctx.currentTime;
+        [0, 0.32, 0.64].forEach(function (off) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = 880;
+          o.connect(g); g.connect(ctx.destination);
+          g.gain.setValueAtTime(0.0001, t + off);
+          g.gain.exponentialRampToValueAtTime(0.22, t + off + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.3);
+          o.start(t + off); o.stop(t + off + 0.32);
+        });
+      } catch (e) {}
+    }
+    function setPending(ms) {
+      timerTotalMs = clampTotal(ms);
+      timerPausedMs = timerTotalMs;
+      timerState = 'idle'; timerEndAt = 0; doneScheduled = false;
+      save(); refreshJamTimerUi();
+    }
+    window.refreshJamTimerUi = refreshJamTimerUi;
+    function refreshJamTimerUi() {
+      var rem = remaining();
+      var tool = window.currentJamTool ? window.currentJamTool() : 0;
+      var on = tool === 2;
+      window.jamTimerHudOn = on;
+      if (hudG) hudG.style.display = on ? '' : 'none';
+      if (on) {
+        var total = Math.max(1000, timerTotalMs);
+        var frac = Math.max(0, Math.min(1, rem / total));
+        if (arc) arc.style.strokeDashoffset = String(TRACK_C * (1 - frac));
+        var ang = (-90 + 360 * frac) * Math.PI / 180;
+        var cx = 150 + Math.cos(ang) * 90, cy = 150 + Math.sin(ang) * 90;
+        if (tip) { tip.setAttribute('cx', String(cx)); tip.setAttribute('cy', String(cy)); }
+        if (tipCore) { tipCore.setAttribute('cx', String(cx)); tipCore.setAttribute('cy', String(cy)); }
+        var ft = el('jamHudTime'); if (ft) { var t = fmt(rem); ft.textContent = t; ft.setAttribute('font-size', String(fitFaceFont(t.length))); }
+      }
+      if (timerState === 'running' && rem <= 0) {
+        timerState = 'done'; timerPausedMs = 0; timerEndAt = 0; save();
+        try { if (navigator.vibrate) navigator.vibrate([320, 160, 320, 160, 320]); } catch (e) {}
+        beep();
+      }
+      if (timerState === 'done' && !doneScheduled) {
+        doneScheduled = true;
+        setTimeout(function () { if (timerState === 'done') setPending(timerTotalMs); }, 5000);
+      }
+      if (window.updateIslandTimerPill) window.updateIslandTimerPill(timerState, fmt(rem));
+      var editable = timerState !== 'running';
+      chipEls.forEach(function (c) {
+        var min = +c.getAttribute('data-min');
+        c.classList.toggle('on', editable && timerTotalMs === min * 60000);
+        c.classList.toggle('off', !editable);
+      });
+      if (pickerWrap) pickerWrap.classList.toggle('off', !editable);
+      if (hourEl) hourEl.textContent = f2(Math.floor(timerTotalMs / 3600000));
+      if (minuteEl) minuteEl.textContent = f2(Math.floor((timerTotalMs % 3600000) / 60000));
+      if (startBtn) {
+        if (timerState === 'running') { startBtn.innerHTML = ICON_PAUSE; startBtn.classList.add('pause-state'); startBtn.setAttribute('aria-label', 'Jeda timer'); }
+        else if (timerState === 'paused') { startBtn.innerHTML = ICON_PLAY; startBtn.classList.remove('pause-state'); startBtn.setAttribute('aria-label', 'Lanjutkan timer'); }
+        else if (timerState === 'done') { startBtn.innerHTML = ICON_CHECK; startBtn.classList.remove('pause-state'); startBtn.setAttribute('aria-label', 'Timer selesai'); }
+        else { startBtn.innerHTML = ICON_PLAY; startBtn.classList.remove('pause-state'); startBtn.setAttribute('aria-label', 'Mulai timer'); }
+      }
+    }
+    function shakePresets() { if (!presetsRow) return; presetsRow.classList.remove('shake'); void presetsRow.offsetWidth; presetsRow.classList.add('shake'); }
+    chipEls.forEach(function (c) {
+      c.addEventListener('click', function () {
+        if (timerState === 'running') { shakePresets(); return; }
+        setPending(+c.getAttribute('data-min') * 60000);
+      });
+    });
+    function stepPicker(deltaMs) {
+      if (timerState === 'running') { shakePresets(); return; }
+      setPending(timerTotalMs + deltaMs);
+    }
+    function wirePickerDrag(elm, deltaMs) {
+      if (!elm) return;
+      var THRESHOLD = 22, lastY = 0, acc = 0, dragged = false;
+      elm.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        lastY = e.clientY;
+        acc = 0;
+        dragged = false;
+        try { elm.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      elm.addEventListener('pointermove', function (e) {
+        if (e.buttons === 0) { lastY = 0; return; }
+        var dy = lastY - e.clientY;
+        lastY = e.clientY;
+        acc += dy;
+        while (acc >= THRESHOLD) { stepPicker(deltaMs); acc -= THRESHOLD; dragged = true; }
+        while (acc <= -THRESHOLD) { stepPicker(-deltaMs); acc += THRESHOLD; dragged = true; }
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+        elm.addEventListener(ev, function () { lastY = 0; acc = 0; });
+      });
+      elm.addEventListener('click', function () {
+        if (dragged) { dragged = false; return; } // geser tidak boleh memicu +1
+        stepPicker(deltaMs);
+      });
+    }
+    wirePickerDrag(hourEl, 3600000);
+    wirePickerDrag(minuteEl, 60000);
+    (function wireWindowDrag() {
+      var faceTime = el('jamHudTime');
+      if (!faceTime) return;
+      var drag = null;
+      function pos(e) { return e.touches && e.touches.length ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY }; }
+      function onDown(e) {
+        if (!window.jamTimerHudOn || timerState === 'running') return;
+        var rect = faceTime.getBoundingClientRect();
+        var p = pos(e);
+        drag = { lastY: p.y, accum: 0, segment: p.x < rect.left + rect.width / 2 ? 0 : 1 };
+        if (e.preventDefault) e.preventDefault();
+      }
+      function onMove(e) {
+        if (!drag) return;
+        var p = pos(e);
+        drag.accum += p.y - drag.lastY; drag.lastY = p.y;
+        var step = drag.segment === 0 ? 26 : 13;
+        var unit = drag.segment === 0 ? 60000 : 1000;
+        var guard = 0;
+        while ((drag.accum <= -step || drag.accum >= step) && guard++ < 120) {
+          if (drag.accum <= -step) { drag.accum += step; setPending(timerTotalMs + unit); }
+          else { drag.accum -= step; setPending(timerTotalMs - unit); }
+        }
+        if (e.preventDefault) e.preventDefault();
+      }
+      function onUp() { drag = null; }
+      faceTime.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      faceTime.addEventListener('touchstart', onDown, { passive: false });
+      faceTime.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+      window.addEventListener('touchcancel', onUp);
+    })();
+    if (resetBtn) resetBtn.addEventListener('click', function () { setPending(timerTotalMs); });
+    if (startBtn) startBtn.addEventListener('click', function () {
+      if (timerState === 'running') { timerPausedMs = remaining(); timerState = 'paused'; timerEndAt = 0; }
+      else if (timerState === 'paused') { timerEndAt = Date.now() + timerPausedMs; timerState = 'running'; }
+      else if (timerState === 'done') { setPending(timerTotalMs); return; }
+      else { timerEndAt = Date.now() + timerTotalMs; timerPausedMs = timerTotalMs; timerState = 'running'; }
+      save(); refreshJamTimerUi();
+    });
+    setInterval(refreshJamTimerUi, 250);
+    refreshJamTimerUi();
+  })();
+  // ---------- Stopwatch JamGT (cermin APK: mm:ss.cc, Mulai/Jeda oranye, Reset & Lap ikon, daftar putaran) ----------
+  (function wireJamStopwatch() {
+    var KEY = 'launchergt.jam.stopwatch.v1';
+    function f2(n) { return (n < 10 ? '0' : '') + n; }
+    function el(id) { return document.getElementById(id); }
+    var baseMs = 0, startedAt = 0, running = false, laps = [];
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var v = JSON.parse(raw);
+        baseMs = +v.baseMs || 0; startedAt = +v.startedAt || 0;
+        running = !!v.running; laps = Array.isArray(v.laps) ? v.laps : [];
+      }
+    } catch (e) {}
+    function elapsed() { return running ? baseMs + Math.max(0, Date.now() - startedAt) : baseMs; }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify({ baseMs: baseMs, startedAt: startedAt, running: running, laps: laps })); } catch (e) {} }
+    function fmt(ms) {
+      ms = Math.max(0, ms | 0);
+      var cs = Math.floor((ms % 1000) / 10), s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return h > 0 ? (h + ':' + f2(m) + ':' + f2(r)) : (f2(m) + ':' + f2(r) + '.' + f2(cs));
+    }
+    function fmtIsl(ms) { // mm:ss tanpa centidetik untuk pill Island
+      var s = Math.floor(Math.max(0, ms) / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return h > 0 ? (h + ':' + f2(m) + ':' + f2(r)) : (f2(m) + ':' + f2(r));
+    }
+    function fmtFace(ms) { // mm:ss.cc (atau h:mm:ss) untuk jendela wajah jam
+      ms = Math.max(0, ms | 0);
+      var cs = Math.floor((ms % 1000) / 10), s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return h > 0 ? (h + ':' + f2(m) + ':' + f2(r)) : (f2(m) + ':' + f2(r) + '.' + f2(cs));
+    }
+    function wedgeD(r, frac) { // sektor pie dari posisi 12 searah jarum jam
+      var a0 = -Math.PI / 2, a1 = a0 + frac * Math.PI * 2;
+      var x0 = 150 + r * Math.cos(a0), y0 = 150 + r * Math.sin(a0);
+      var x1 = 150 + r * Math.cos(a1), y1 = 150 + r * Math.sin(a1);
+      var large = frac > 0.5 ? 1 : 0;
+      return 'M 150 150 L ' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' Z';
+    }
+    function renderFace() { // HUD stopwatch di wajah jam (saat alat stopwatch aktif)
+      var hourEl = el('jamHour'), minEl = el('jamMinute'), secEl = el('jamSecondG'), swEl = el('jamStopwatchSecondG'), wedgeEl = el('jamSwWedge');
+      var dialWrap = el('jamSwDial'), chromeEl = el('jamSwChrome'), hitEl = el('jamSwChromeHit'), windowEl = el('jamWindow'), hudCirc = el('jamTimerCircle');
+      var pinOuter = el('jamPinOuter'), pinInner = el('jamPinInner');
+      var tool = window.currentJamTool ? window.currentJamTool() : 0;
+      var handsOff = (tool === 2 || tool === 3); // jarum disembunyikan di timer & stopwatch
+      [hourEl, minEl, secEl].forEach(function (e) { if (e) e.style.display = handsOff ? 'none' : ''; });
+      // ---- alat 2 (timer): jendela digital besar di tengah, tanpa jarum/pin; teks ditulis refreshJamTimerUi
+      if (tool === 2) {
+        if (swEl) swEl.style.display = 'none';
+        if (wedgeEl) wedgeEl.style.display = 'none';
+        if (chromeEl) chromeEl.style.display = 'none';
+        if (hitEl) { hitEl.style.display = 'none'; hitEl.removeAttribute('transform'); }
+        if (dialWrap) dialWrap.removeAttribute('transform');
+        if (windowEl) windowEl.style.display = 'none';
+        if (hudCirc) hudCirc.style.display = '';
+        if (pinOuter) pinOuter.style.display = 'none';
+        if (pinInner) pinInner.style.display = 'none';
+        return;
+      }
+      // ---- alat 3 (stopwatch): TANPA jarum — jendela digital mm:ss.cc besar di tengah; tick tetap
+      if (tool === 3) {
+        window.stopwatchHudOn = true;
+        if (swEl) swEl.style.display = 'none';
+        var e = elapsed();
+        var fracW = (e % 60000) / 60000;
+        if (wedgeEl) { // wedge oranye terisi dari 12 mengikuti detik berjalan
+          if (fracW > 0.002) { wedgeEl.style.display = ''; wedgeEl.setAttribute('d', wedgeD(84.5, fracW)); }
+          else wedgeEl.style.display = 'none';
+        }
+        if (chromeEl) chromeEl.style.display = '';
+        if (hitEl) { hitEl.style.display = ''; hitEl.setAttribute('transform', 'translate(150 155.1) scale(0.86) translate(-150 -150)'); }
+        if (dialWrap) dialWrap.setAttribute('transform', 'translate(150 155.1) scale(0.86) translate(-150 -150)');
+        if (windowEl) windowEl.style.display = 'none';
+        if (hudCirc) hudCirc.style.display = '';
+        if (pinOuter) pinOuter.style.display = 'none';
+        if (pinInner) pinInner.style.display = 'none';
+        var ft = el('jamHudTime');
+        if (ft) {
+          var txt = fmtFace(e);
+          ft.textContent = txt;
+          ft.setAttribute('font-size', String(Math.max(28, Math.min(46, Math.floor(148 / (txt.length * 0.615))))));
+        }
+        return;
+      }
+      // ---- alat 0/1 (jam dunia & alarm): wajah normal
+      window.stopwatchHudOn = false;
+      if (swEl) swEl.style.display = 'none';
+      if (wedgeEl) wedgeEl.style.display = 'none';
+      if (chromeEl) chromeEl.style.display = 'none';
+      if (hitEl) { hitEl.style.display = 'none'; hitEl.removeAttribute('transform'); }
+      if (dialWrap) dialWrap.removeAttribute('transform');
+      if (windowEl) windowEl.style.display = '';
+      if (hudCirc) hudCirc.style.display = 'none';
+      if (pinOuter) pinOuter.style.display = '';
+      if (pinInner) pinInner.style.display = '';
+    }
+    var panel = el('jamStopwatchPanel');
+    var timeEl = el('jwTime'), stateEl = el('jwState');
+    var toggleBtn = el('jwToggle'), resetBtn = el('jwReset'), lapBtn = el('jwLap');
+    var lapsLabel = el('jwLapsLabel'), lapsScroll = el('jwLapsScroll'), lapsBox = el('jwLaps');
+    var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M8,5.14 L19,12 L8,18.86 Z"/></svg>';
+    var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f97316" d="M7,5 H10.5 V19 H7 Z M13.5,5 H17 V19 H13.5 Z"/></svg>';
+    var lastFp = '';
+    function renderIsland(force) {
+      if (!window.updateIslandStopwatchPill) return;
+      var e = elapsed();
+      var state = running ? 'running' : (e > 0 ? 'paused' : 'idle');
+      window.updateIslandStopwatchPill(state, fmtIsl(e));
+    }
+    function renderLaps() {
+      var fp = laps.map(function (l) { return l.n + ':' + l.lap + ':' + l.total; }).join('|');
+      if (fp === lastFp) return;
+      lastFp = fp;
+      if (lapsLabel) lapsLabel.hidden = laps.length === 0;
+      if (lapsScroll) lapsScroll.hidden = laps.length === 0;
+      if (!lapsBox) return;
+      lapsBox.innerHTML = '';
+      if (!laps.length) return;
+      var lapTimes = laps.map(function (l) { return l.lap; });
+      var fastest = Math.min.apply(null, lapTimes), slowest = Math.max.apply(null, lapTimes);
+      var best = laps.length >= 2;
+      laps.slice().reverse().forEach(function (l) {
+        var lapColor = '#2b2f36';
+        if (best) { if (l.lap === fastest) lapColor = '#141519'; else if (l.lap === slowest) lapColor = '#b5765f'; }
+        var row = document.createElement('div');
+        row.className = 'sw-lap';
+        row.setAttribute('aria-label', 'Putaran ' + l.n + ', ' + fmt(l.lap));
+        row.innerHTML = '<span class="sw-lap-n">PUTARAN ' + l.n + '</span><span class="sw-lap-t" style="color:' + lapColor + '">' + fmt(l.lap) + '</span><span class="sw-lap-total">' + fmt(l.total) + '</span>';
+        lapsBox.appendChild(row);
+      });
+    }
+    function refresh() {
+      var e = elapsed();
+      if (timeEl) timeEl.textContent = fmt(e);
+      if (stateEl) stateEl.textContent = running ? 'BERJALAN' : (e > 0 ? 'DIJEDA' : 'SIAP');
+      if (toggleBtn) {
+        toggleBtn.innerHTML = running ? ICON_PAUSE : ICON_PLAY;
+        toggleBtn.classList.toggle('pause-state', running);
+        toggleBtn.setAttribute('aria-label', running ? 'Jeda stopwatch' : (e > 0 ? 'Lanjutkan stopwatch' : 'Mulai stopwatch'));
+      }
+      var canReset = !running && e > 0; // Reset hanya muncul saat berhenti
+      if (resetBtn) { resetBtn.classList.toggle('off', !canReset); resetBtn.setAttribute('aria-disabled', canReset ? 'false' : 'true'); }
+      if (lapBtn) { lapBtn.classList.toggle('off', !running); lapBtn.setAttribute('aria-disabled', running ? 'false' : 'true'); }
+      // samakan redupnya tombol chrome di atas HUD (kiri = Reset, kanan = Lap; mahkota selalu aktif)
+      renderLaps();
+      renderIsland(false);
+      renderFace();
+    }
+    window.refreshJamStopwatchUi = refresh;
+    if (toggleBtn) toggleBtn.addEventListener('click', function () {
+      if (running) { baseMs = elapsed(); running = false; } else { startedAt = Date.now(); running = true; }
+      save(); refresh(); renderIsland(true);
+    });
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      if (running || elapsed() <= 0) return; // Reset hanya aktif saat berhenti & ada waktu
+      baseMs = 0; startedAt = 0; running = false; laps = []; lastFp = '';
+      save(); refresh(); renderIsland(true);
+    });
+    if (lapBtn) lapBtn.addEventListener('click', function () {
+      if (!running) return;
+      var e = elapsed();
+      var prev = laps.length ? laps[laps.length - 1].total : 0;
+      laps.push({ n: laps.length + 1, lap: Math.max(0, e - prev), total: e });
+      save(); refresh();
+    });
+    // 3 tombol di atas HUD (pusher kiri = Reset, mahkota = Mulai/Jeda, pusher kanan = Lap)
+    // — area hit tak terlihat; klik = klik tombol panel (guard & umpan balik terbawa)
+    [['jamHitLeft', 'jwReset'], ['jamHitCrown', 'jwToggle'], ['jamHitRight', 'jwLap']].forEach(function (pair) {
+      var g = el(pair[0]); if (!g) return;
+      g.addEventListener('click', function () {
+        var b = el(pair[1]); if (b) b.click();
+      });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var b = el(pair[1]); if (b) b.click(); }
+      });
+    });
+    setInterval(refresh, 47); // tick cepat centidetik (hanya menggambar ulang teks)
+    refresh();
   })();
   var H = document.getElementById('jamHour');
   var M = document.getElementById('jamMinute');
@@ -2598,7 +3557,12 @@
     M.setAttribute('transform', 'rotate(' + (min * 6).toFixed(2) + ' 150 150)');
     S.setAttribute('transform', 'rotate(' + (sec * 6).toFixed(2) + ' 150 150)');
     var faceTimeEl = document.getElementById('jamFaceTime');
-    if (faceTimeEl) faceTimeEl.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    if (faceTimeEl && !window.jamTimerHudOn && !window.stopwatchHudOn) {
+      faceTimeEl.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      faceTimeEl.setAttribute('font-size', '19.8');
+      faceTimeEl.removeAttribute('textLength');
+      faceTimeEl.removeAttribute('lengthAdjust');
+    }
     dateEl.textContent = HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear();
   }
   function jamLoop() {
@@ -2625,6 +3589,8 @@
       else if (gtkOpen && dy > 24) { setGtk(false); }
       else if (!jamOpen && !gtkOpen && !saOpen && dy < -24) setSA(true);
       else if (!jamOpen && !gtkOpen && saOpen && dy > 24) setSA(false);
+    } else if (jamOpen && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+      if (window.jamToolSwipe) window.jamToolSwipe(dx);
     }
     startY = null;
   }

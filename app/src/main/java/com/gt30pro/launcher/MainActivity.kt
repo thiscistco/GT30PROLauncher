@@ -131,7 +131,12 @@ class MainActivity : Activity() {
     private val uiHandler = Handler(Looper.getMainLooper())
     private val clockTicker = object : Runnable {
         override fun run() {
-            if (jamOpen) updateDigitalTime()
+            if (jamOpen) {
+                updateDigitalTime()
+                refreshJamTimerUi()
+            }
+            refreshTimerIsland()
+            refreshStopwatchIsland()
             uiHandler.postDelayed(this, 500)
         }
     }
@@ -311,6 +316,9 @@ class MainActivity : Activity() {
             .forEachIndexed { index, id ->
                 findViewById<ImageView>(id).setOnClickListener { setActiveJamTool(index) }
             }
+        setupJamTimerPanel()
+        setupAlarmPanel()
+        setupJamStopwatchPanel()
         setActiveJamTool(0, animate = false)
         buildWorldClockRows()
 
@@ -318,8 +326,7 @@ class MainActivity : Activity() {
             intent.removeExtra(EXTRA_START_VOICE)
             uiHandler.post { uiHandler.postDelayed({ if (!voiceActive) onVoiceButtonTapped() }, 350) }
         }
-        findViewById<View>(R.id.jamBackButton).setOnClickListener { closeJam() }
-        findViewById<View>(R.id.settingsBackButton).setOnClickListener { closeSettings() }
+        // Tombol panah kembali dihapus (v1.171): tutup modul lewat swipe bawah / tombol Back sistem
         // Tab setelan: Launcher / KeyboardGT / EdgeGT
         findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { selectSettingsTab("launcher") }
         findViewById<View>(R.id.settingsTabBtnKeyboard).setOnClickListener { selectSettingsTab("keyboard") }
@@ -367,8 +374,50 @@ class MainActivity : Activity() {
         islandController = IslandController(this, gridPrefs).also { controller ->
             IslandController.instance = controller
             controller.onStopVoice = { uiHandler.post { stopVoiceSession() } }
+            // Timer JamGT di Island: tombol play/pause = jeda/lanjut, kotak = hentikan
+            controller.onToggleTimer = { uiHandler.post { jamTimerStartPressed() } }
+            controller.onStopTimer = {
+                uiHandler.post {
+                    JamScheduler.cancelTimer(this@MainActivity)
+                    jamTimerDoneBuzzed = false
+                    jamTimerDoneResetPosted = false
+                    refreshJamTimerUi()
+                    refreshTimerIsland()
+                }
+            }
+            controller.onOpenTimer = {
+                uiHandler.post {
+                    if (jamOpen) {
+                        setActiveJamTool(2)
+                    } else {
+                        openJam()
+                        uiHandler.postDelayed({ setActiveJamTool(2) }, 120)
+                    }
+                }
+            }
+            // Stopwatch JamGT di Island: tombol play/jeda = jeda/lanjut, kotak = reset, ketuk teks = buka alat stopwatch
+            controller.onToggleStopwatch = { uiHandler.post { stopwatchTogglePressed() } }
+            controller.onStopStopwatch = {
+                uiHandler.post {
+                    JamScheduler.resetStopwatch(this@MainActivity)
+                    refreshStopwatchUi()
+                    refreshStopwatchIsland(force = true)
+                }
+            }
+            controller.onOpenStopwatch = {
+                uiHandler.post {
+                    if (jamOpen) {
+                        setActiveJamTool(3)
+                    } else {
+                        openJam()
+                        uiHandler.postDelayed({ setActiveJamTool(3) }, 120)
+                    }
+                }
+            }
+            IslandController.sizeFromPrefs(this, gridPrefs).let { (w, h) -> controller.setSize(w, h) }
             controller.start()
         }
+        uiHandler.postDelayed({ refreshTimerIsland(); refreshStopwatchIsland(force = true) }, 300)
         findViewById<VoiceFaceView>(R.id.voiceFace).onFaceTap = { stopVoiceSession() }
         ensureTts()
         uiHandler.post(clockTicker)
@@ -914,8 +963,6 @@ class MainActivity : Activity() {
             R.id.superAppVoice,
             R.id.moduleVoiceJam,
             R.id.moduleVoiceSettings,
-            R.id.jamBackButton,
-            R.id.settingsBackButton,
         )
         for (id in raisedIds) {
             val v = findViewById<View>(id)
@@ -1610,6 +1657,83 @@ class MainActivity : Activity() {
         }
         if (cmd.contains("tanggal berapa") || cmd.contains("hari apa") || cmd == "tanggal" || cmd == "hari ini") {
             say(dateFormat.format(Calendar.getInstance().time))
+            return
+        }
+        // Perintah timer JamGT: setel / sisa / jeda / lanjut / batal (harus sebelum cabang "buka …")
+        val timerMatch = Regex("^(?:setel|atur|pasang|mulai|jalankan|set)?\\s*timer\\s+(\\d{1,3})\\s*(menit|mnt|jam|detik|dtk)?$").find(cmd)
+        if (timerMatch != null) {
+            val n = timerMatch.groupValues[1].toIntOrNull() ?: 0
+            val unit = timerMatch.groupValues[2].ifEmpty { "menit" }
+            val ms = when (unit) {
+                "jam" -> n * 3_600_000L
+                "detik", "dtk" -> n * 1_000L
+                else -> n * 60_000L
+            }
+            when {
+                n <= 0 || ms < 1_000L -> say("Durasi timer tidak valid")
+                ms > 120L * 60_000L -> say("Maksimal timer 120 menit")
+                else -> {
+                    JamScheduler.startTimerMs(this, ms)
+                    if (!jamOpen) openJam()
+                    setActiveJamTool(2)
+                    refreshJamTimerUi()
+                    val label = when (unit) {
+                        "jam" -> "$n jam"
+                        "detik", "dtk" -> "$n detik"
+                        else -> "$n menit"
+                    }
+                    say("Timer $label dimulai")
+                }
+            }
+            return
+        }
+        if (cmd == "sisa timer" || cmd == "sisa waktu timer" || cmd == "timer berapa" ||
+            cmd == "timer berapa menit lagi" || cmd == "berapa sisa timer" || cmd == "berapa menit lagi"
+        ) {
+            val st = JamScheduler.timerState(this)
+            if (st == "running" || st == "paused") {
+                val totalSec = JamScheduler.timerRemainingMs(this) / 1000L
+                val menit = totalSec / 60L
+                val detik = totalSec % 60L
+                say(if (menit > 0) "Sisa timer $menit menit $detik detik" else "Sisa timer $detik detik")
+            } else {
+                say("Tidak ada timer yang berjalan")
+            }
+            return
+        }
+        if (cmd == "jeda timer" || cmd == "pause timer" || cmd == "tahan timer") {
+            if (JamScheduler.timerState(this) == "running") {
+                JamScheduler.pauseTimer(this)
+                refreshJamTimerUi()
+                say("Timer dijeda")
+            } else {
+                say("Timer tidak sedang berjalan")
+            }
+            return
+        }
+        if (cmd == "lanjutkan timer" || cmd == "lanjut timer" || cmd == "resume timer" || cmd == "terusin timer") {
+            if (JamScheduler.resumeTimer(this)) {
+                refreshJamTimerUi()
+                say("Timer dilanjutkan")
+            } else {
+                say("Tidak ada timer yang dijeda")
+            }
+            return
+        }
+        if (cmd == "batal timer" || cmd == "batalkan timer" || cmd == "hentikan timer" ||
+            cmd == "matikan timer" || cmd == "stop timer"
+        ) {
+            JamScheduler.cancelTimer(this)
+            refreshJamTimerUi()
+            say("Timer dibatalkan")
+            return
+        }
+        if (cmd == "buka timer" || cmd == "buka halaman timer" || cmd == "halaman timer" ||
+            cmd == "buka jam timer"
+        ) {
+            if (!jamOpen) openJam()
+            setActiveJamTool(2)
+            say("Halaman timer dibuka")
             return
         }
         // Buka modul/halaman launcher
@@ -2706,6 +2830,7 @@ class MainActivity : Activity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_POST_NOTIFICATIONS) return
         if (requestCode == REQ_T9_MIC) {
             refreshKeyboardTabStatus()
             return
@@ -2863,6 +2988,17 @@ class MainActivity : Activity() {
                                 lastBlankTapX = event.rawX
                                 lastBlankTapY = event.rawY
                             }
+                        }
+                    }
+                    // Swipe horizontal di modul Jam: kiri = alat berikutnya (Jam → Alarm → Timer → Stopwatch)
+                    val dx = event.rawX - touchDownX
+                    val vx = velocityTracker?.xVelocity ?: 0f
+                    if (!isVertical && jamOpen && event.actionMasked == MotionEvent.ACTION_UP) {
+                        val delta = threshold * 1.2f
+                        if (dx < -delta || vx < -700f) {
+                            if (activeJamTool < 3) setActiveJamTool(activeJamTool + 1)
+                        } else if (dx > delta || vx > 700f) {
+                            if (activeJamTool > 0) setActiveJamTool(activeJamTool - 1)
                         }
                     }
                     if (isVertical) {
@@ -3302,6 +3438,62 @@ class MainActivity : Activity() {
             }
         }
         findViewById<View>(R.id.islandAllowlistRow)?.setOnClickListener { showIslandAllowlistDialog() }
+
+        // --- ukuran pil (lebar maks selebar layar; tinggi maks 5 cm) — diterapkan LANGSUNG ---
+        val widthSeek = findViewById<android.widget.SeekBar>(R.id.islandWidthSeek)
+        val widthValue = findViewById<android.widget.TextView>(R.id.islandWidthValue)
+        val heightSeek = findViewById<android.widget.SeekBar>(R.id.islandHeightSeek)
+        val heightValue = findViewById<android.widget.TextView>(R.id.islandHeightValue)
+        fun cmOf(dpValue: Float): String = String.format(Locale("id", "ID"), "%.1f", dpValue * 2.54f / 160f)
+        fun refreshSizeSliders() {
+            val (w, h) = IslandController.sizeFromPrefs(this, gridPrefs)
+            val wMax = (IslandController.screenWidthDp(this) - IslandController.MIN_WIDTH_DP).toInt().coerceAtLeast(1)
+            if (widthSeek != null && widthValue != null) {
+                widthSeek.max = wMax
+                widthSeek.progress = (w - IslandController.MIN_WIDTH_DP).toInt().coerceIn(0, wMax)
+                widthValue.text = "${w.toInt()} dp (≈${cmOf(w)} cm)"
+            }
+            if (heightSeek != null && heightValue != null) {
+                heightSeek.max = (IslandController.MAX_HEIGHT_DP - IslandController.MIN_HEIGHT_DP).toInt()
+                heightSeek.progress = (h - IslandController.MIN_HEIGHT_DP).toInt().coerceIn(0, heightSeek.max)
+                heightValue.text = "${h.toInt()} dp (≈${cmOf(h)} cm)"
+            }
+        }
+        widthSeek?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
+                val w = IslandController.MIN_WIDTH_DP + p
+                widthValue?.text = "${w.toInt()} dp (≈${cmOf(w)} cm)"
+                if (fromUser) {
+                    gridPrefs.edit().putFloat(IslandController.PREF_WIDTH_DP, w).apply()
+                    islandController?.setSize(w, IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).second)
+                }
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
+        })
+        heightSeek?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
+                val h = IslandController.MIN_HEIGHT_DP + p
+                heightValue?.text = "${h.toInt()} dp (≈${cmOf(h)} cm)"
+                if (fromUser) {
+                    gridPrefs.edit().putFloat(IslandController.PREF_HEIGHT_DP, h).apply()
+                    islandController?.setSize(IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).first, h)
+                }
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
+        })
+        findViewById<View>(R.id.islandSizeReset)?.setOnClickListener {
+            gridPrefs.edit()
+                .remove(IslandController.PREF_WIDTH_DP)
+                .remove(IslandController.PREF_HEIGHT_DP)
+                .apply()
+            val (w, h) = IslandController.sizeFromPrefs(this, gridPrefs)
+            islandController?.setSize(w, h)
+            refreshSizeSliders()
+            Toast.makeText(this, "Ukuran Island dikembalikan ke bawaan (172 × 38 dp)", Toast.LENGTH_SHORT).show()
+        }
+        refreshSizeSliders()
     }
 
     private fun refreshIslandTab() {
@@ -3435,7 +3627,8 @@ class MainActivity : Activity() {
                 val above = dateText.bottom
                 val targetTop = (h - 140f * pxPerMm).toInt()
                 val lp = spacer.layoutParams
-                lp.height = (targetTop - above).coerceAtLeast(0)
+                // minimal 18 dp di bawah label tanggal — jangan sampai bertabrakan
+                lp.height = (targetTop - above).coerceAtLeast(dp(18))
                 spacer.layoutParams = lp
             } catch (_: Exception) {
             }
@@ -3539,6 +3732,10 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Glyph datar monokrom (seperti referensi tab bar); warna via tint: aktif oranye #F97316, idle slate. */
+    private val jamToolGlyphBase = intArrayOf(
+        R.drawable.ic_world_clock, R.drawable.ic_alarm, R.drawable.ic_timer, R.drawable.ic_stopwatch,
+    )
     private var activeJamTool = 0
 
     private val jamToolIds = listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
@@ -3556,7 +3753,7 @@ class MainActivity : Activity() {
     }
 
     /** Alat aktif toolbar JamGT: knob digeser sesumbu ikon (toggle), glyph aktif oranye #F97316,
-     *  konten: jam dunia = daftar kota; alat lain = placeholder "segera hadir". */
+     *  konten: jam dunia = daftar kota; Alarm = panel pengaturan alarm; Stopwatch = panel stopwatch. */
     private fun setActiveJamTool(index: Int, animate: Boolean = true) {
         activeJamTool = index
         val knob = findViewById<View>(R.id.jamToolKnob) ?: return
@@ -3574,23 +3771,803 @@ class MainActivity : Activity() {
         }
         jamToolIds.forEachIndexed { i, id ->
             val icon = findViewById<ImageView>(id) ?: return@forEachIndexed
-            if (i == index) icon.setColorFilter(0xFFF97316.toInt(), PorterDuff.Mode.SRC_IN)
-            else icon.clearColorFilter()
+            icon.setImageResource(jamToolGlyphBase[i])
+            icon.setColorFilter(
+                if (i == index) 0xFFF97316.toInt() else 0xFF6A7284.toInt(),
+                PorterDuff.Mode.SRC_IN,
+            )
         }
         val world = findViewById<View>(R.id.jamWorldList)
         val placeholder = findViewById<TextView>(R.id.jamToolPlaceholder)
-        if (index == 0) {
-            world?.visibility = View.VISIBLE
-            placeholder?.visibility = View.GONE
-        } else {
-            world?.visibility = View.GONE
-            placeholder?.visibility = View.VISIBLE
-            placeholder?.text = listOf("Jam dunia", "Alarm", "Timer", "Stopwatch")[index] + " — segera hadir"
-            placeholder?.let {
-                it.typeface = nunitoMedium()
-                it.letterSpacing = 0.04f
-                engrave(it, Color.parseColor("#5F636A"), Color.argb(230, 255, 255, 255), 0.8f, 1.05f)
+        val timerPanel = findViewById<View>(R.id.jamTimerPanel)
+        val alarmPanel = findViewById<View>(R.id.jamAlarmPanel)
+        val stopwatchPanel = findViewById<View>(R.id.jamStopwatchPanel)
+        world?.visibility = View.GONE
+        placeholder?.visibility = View.GONE
+        timerPanel?.visibility = View.GONE
+        alarmPanel?.visibility = View.GONE
+        stopwatchPanel?.visibility = View.GONE
+        // Wajah jam: normal, HUD countdown (alat timer), atau HUD stopwatch (alat stopwatch)
+        findViewById<AnalogClockView>(R.id.analogClock)?.let { clock ->
+            when (index) {
+                2 -> {
+                    clock.setStopwatchHud(false, false, 0L)
+                    applyJamTimerHud(clock)
+                }
+                3 -> {
+                    clock.setTimerHud(false, 5L * 60_000L, 0L, 0L)
+                    applyJamStopwatchHud(clock)
+                }
+                else -> {
+                    clock.setTimerHud(false, 5L * 60_000L, 0L, 0L)
+                    clock.setStopwatchHud(false, false, 0L)
+                }
             }
+        }
+        when (index) {
+            0 -> world?.visibility = View.VISIBLE
+            1 -> {
+                alarmPanel?.visibility = View.VISIBLE
+                closeAlarmEditor()
+                refreshAlarmList()
+            }
+            2 -> timerPanel?.visibility = View.VISIBLE
+            else -> {
+                stopwatchPanel?.visibility = View.VISIBLE
+                refreshStopwatchUi()
+                ensureStopwatchTicker()
+            }
+        }
+        refreshJamTimerUi()
+    }
+
+    // ---------------- Alarm JamGT (daftar + pengaturan) ----------------
+
+    /** Id alarm yang sedang dibuka di editor; null = belum ada editor (mode daftar). */
+    private var alarmEditorId: Long? = null
+
+    /** Baris/hari chip: id tampilan -> bit Calendar. */
+    private val alarmDayChips = linkedMapOf(
+        R.id.jamAlarmDayMon to Calendar.MONDAY,
+        R.id.jamAlarmDayTue to Calendar.TUESDAY,
+        R.id.jamAlarmDayWed to Calendar.WEDNESDAY,
+        R.id.jamAlarmDayThu to Calendar.THURSDAY,
+        R.id.jamAlarmDayFri to Calendar.FRIDAY,
+        R.id.jamAlarmDaySat to Calendar.SATURDAY,
+        R.id.jamAlarmDaySun to Calendar.SUNDAY,
+    )
+
+    private fun dayBit(calDay: Int): Int = 1 shl (calDay - 1)
+
+    /** Ringkasan “Berbunyi hari ini/besok/...” untuk toast setelah simpan alarm. */
+    private fun alarmNextLabel(hour: Int, minute: Int, repeatMask: Int): String {
+        val at = JamScheduler.nextAlarmTriggerAt(hour, minute, repeatMask)
+        if (at == 0L) return "Sekali — waktunya sudah lewat"
+        val now = Calendar.getInstance()
+        val target = Calendar.getInstance().apply { timeInMillis = at }
+        val sameDay = now.get(Calendar.YEAR) == target.get(Calendar.YEAR) &&
+            now.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
+        val tomorrow = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+        val isTomorrow = tomorrow.get(Calendar.YEAR) == target.get(Calendar.YEAR) &&
+            tomorrow.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
+        val day = when {
+            sameDay -> "hari ini"
+            isTomorrow -> "besok"
+            else -> target.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, java.util.Locale("id", "ID")) ?: ""
+        }
+        return String.format(java.util.Locale.ROOT, "Berbunyi %s pukul %02d.%02d", day, hour, minute)
+    }
+
+    /** Warna & teks chip hari sesuai bit mask. */
+    private fun paintAlarmDayChips(repeatMask: Int) {
+        for ((viewId, calDay) in alarmDayChips) {
+            val on = repeatMask and dayBit(calDay) != 0
+            findViewById<TextView>(viewId)?.apply {
+                setBackgroundResource(if (on) R.drawable.jw_day_on else R.drawable.jw_day_off)
+                setTextColor(Color.parseColor(if (on) "#F2F3F7" else "#6F747E"))
+            }
+        }
+        findViewById<TextView>(R.id.jamAlarmRepeatHint)?.text =
+            JamAlarmItem(0L, 0, 0, true, repeatMask).repeatSummary()
+    }
+
+    /** Editor: nilai jam/menit/mask/enabled dibaca dari working copy di prefs? Tidak —
+     *  dari field lokal {@code alarmEditor...} agar belum tersimpan sampai "Simpan". */
+    private var alarmEditorHour = 7
+    private var alarmEditorMinute = 30
+    private var alarmEditorMask = 0
+    private var alarmEditorEnabled = true
+
+    private fun refreshAlarmEditorViews() {
+        findViewById<TextView>(R.id.jamAlarmHour)?.text =
+            String.format(java.util.Locale.ROOT, "%02d", alarmEditorHour)
+        findViewById<TextView>(R.id.jamAlarmMinute)?.text =
+            String.format(java.util.Locale.ROOT, "%02d", alarmEditorMinute)
+        paintAlarmDayChips(alarmEditorMask)
+        findViewById<ToggleView>(R.id.jamAlarmToggle)?.let { t ->
+            t.compact = true
+            t.setSwitchState(alarmEditorEnabled, animate = false)
+        }
+    }
+
+    private fun adjustAlarmEditor(dHour: Int = 0, dMinute: Int = 0) {
+        alarmEditorHour = (alarmEditorHour + dHour).mod(24)
+        alarmEditorMinute = (alarmEditorMinute + dMinute).mod(60)
+        refreshAlarmEditorViews()
+    }
+
+    /** Geser VERTIKAL angka untuk menambah/mengurangi; ketuk = +1 (untuk TalkBack).
+     *  Setiap 22 dp geser vertikal = 1 langkah (waktu berubah saat angka digeser). */
+    private fun setDragStepListener(view: View, step: (Int) -> Unit) {
+        val density = resources.displayMetrics.density
+        val threshold = 22f * density
+        var lastY = 0f
+        var acc = 0f
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    lastY = event.rawY
+                    acc = 0f
+                    v.isPressed = true
+                    // ScrollView induk tidak boleh merebut geseran vertikal pada angka
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = lastY - event.rawY
+                    lastY = event.rawY
+                    acc += dy
+                    while (acc >= threshold) { step(+1); acc -= threshold }
+                    while (acc <= -threshold) { step(-1); acc += threshold }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
+                    true
+                }
+                else -> false
+            }
+        }
+        view.setOnClickListener { step(+1) }
+    }
+
+    /** Buka layar pengaturan (daftar -> editor). null = alarm baru (default sejam dari sekarang). */
+    private fun openAlarmEditor(id: Long?) {
+        val existing = id?.let { JamAlarmStore.byId(this, it) }
+        alarmEditorId = existing?.id
+        if (existing != null) {
+            alarmEditorHour = existing.hour
+            alarmEditorMinute = existing.minute
+            alarmEditorMask = existing.repeatMask
+            alarmEditorEnabled = existing.enabled
+        } else {
+            val next = Calendar.getInstance().apply { add(Calendar.MINUTE, 60) }
+            alarmEditorHour = next.get(Calendar.HOUR_OF_DAY)
+            alarmEditorMinute = 0
+            alarmEditorMask = 0b1111111 // default: setiap hari
+            alarmEditorEnabled = true
+        }
+        findViewById<ImageView>(R.id.jamAlarmDelete)?.visibility =
+            if (existing != null) View.VISIBLE else View.GONE
+        findViewById<ImageView>(R.id.jamAlarmSave)?.contentDescription =
+            if (existing != null) "Simpan alarm" else "Tambah alarm"
+        findViewById<View>(R.id.jamAlarmListMode)?.visibility = View.GONE
+        findViewById<View>(R.id.jamAlarmEditorMode)?.visibility = View.VISIBLE
+        refreshAlarmEditorViews()
+    }
+
+    private fun closeAlarmEditor() {
+        alarmEditorId = null
+        findViewById<View>(R.id.jamAlarmEditorMode)?.visibility = View.GONE
+        findViewById<View>(R.id.jamAlarmListMode)?.visibility = View.VISIBLE
+        refreshAlarmList()
+    }
+
+    /** Baca daftar dari prefs, gambar ulang barisan baris. */
+    private fun refreshAlarmList() {
+        val list = findViewById<LinearLayout>(R.id.jamAlarmList) ?: return
+        val empty = findViewById<TextView>(R.id.jamAlarmEmpty)
+        val scroll = findViewById<View>(R.id.jamAlarmListScroll)
+        val alarms = JamAlarmStore.all(this)
+        list.removeAllViews()
+        for (item in alarms) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.jw_card) // kartu putih di atas bingkai panel
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+                lp.bottomMargin = dp(10)
+                layoutParams = lp
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Ubah alarm ${item.timeLabel()}"
+                setOnClickListener { openAlarmEditor(item.id) }
+            }
+            val texts = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            texts.addView(TextView(this).apply {
+                text = item.timeLabel()
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 26f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                letterSpacing = 0.02f
+            })
+            val summary = TextView(this).apply {
+                text = item.repeatSummary() + if (item.enabled) "" else " · mati"
+                setTextColor(Color.parseColor(if (item.enabled) "#8B909E" else "#B9BCC6"))
+                textSize = 10.5f
+                letterSpacing = 0.06f
+            }
+            texts.addView(summary)
+            row.addView(texts)
+            val toggle = ToggleView(this).apply {
+                mini = true // lebih kecil: tidak menabrak label waktu di baris daftar
+                setSwitchState(item.enabled, animate = false)
+                contentDescription = if (item.enabled) "Matikan alarm" else "Aktifkan alarm"
+                setOnSwitchListener { on ->
+                    JamScheduler.setAlarmEnabled(this@MainActivity, item.id, on)
+                    summary.text = item.repeatSummary() + if (on) "" else " · mati"
+                    summary.setTextColor(Color.parseColor(if (on) "#8B909E" else "#B9BCC6"))
+                    Toast.makeText(
+                        this@MainActivity,
+                        if (on) "Alarm aktif" else "Alarm dimatikan",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+            row.addView(toggle)
+            row.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_delete)
+                contentDescription = "Hapus alarm ${item.timeLabel()}"
+                setBackgroundResource(R.drawable.jw_chip_selector)
+                setPadding(dp(7), dp(7), dp(7), dp(7))
+                val lp = LinearLayout.LayoutParams(dp(38), dp(38))
+                lp.marginStart = dp(4)
+                layoutParams = lp
+                setOnClickListener {
+                    JamAlarmStore.remove(this@MainActivity, item.id)
+                    JamScheduler.scheduleAllAlarms(this@MainActivity)
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Alarm ${item.timeLabel()} dihapus",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    refreshAlarmList()
+                }
+            })
+            list.addView(row)
+        }
+        empty?.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
+        scroll?.visibility = if (alarms.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** Wiring panel alarm (dipanggil sekali di onCreate). */
+    private fun setupAlarmPanel() {
+        findViewById<ImageView>(R.id.jamAlarmAdd)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            setOnClickListener { openAlarmEditor(null) }
+        }
+        findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { closeAlarmEditor() }
+        findViewById<ImageView>(R.id.jamAlarmDelete)?.apply {
+            setOnClickListener {
+                alarmEditorId?.let { id ->
+                    val target = JamAlarmStore.byId(this@MainActivity, id)
+                    JamAlarmStore.remove(this@MainActivity, id)
+                    JamScheduler.scheduleAllAlarms(this@MainActivity)
+                    Toast.makeText(this@MainActivity, "Alarm ${target?.timeLabel() ?: ""} dihapus", Toast.LENGTH_SHORT).show()
+                    closeAlarmEditor()
+                }
+            }
+        }
+        findViewById<ImageView>(R.id.jamAlarmSave)?.let { save ->
+            save.setOnClickListener {
+                val id = alarmEditorId
+                if (id != null) {
+                    val item = JamAlarmItem(id, alarmEditorHour, alarmEditorMinute, alarmEditorEnabled, alarmEditorMask)
+                    JamAlarmStore.update(this, item)
+                } else {
+                    JamAlarmStore.add(this, alarmEditorHour, alarmEditorMinute, alarmEditorMask, alarmEditorEnabled)
+                }
+                JamScheduler.scheduleAllAlarms(this)
+                Toast.makeText(
+                    this,
+                    if (alarmEditorEnabled) "Alarm tersimpan — " + alarmNextLabel(alarmEditorHour, alarmEditorMinute, alarmEditorMask) else "Alarm tersimpan — mati",
+                    Toast.LENGTH_SHORT,
+                ).show()
+                closeAlarmEditor()
+            }
+        }
+        findViewById<TextView>(R.id.jamAlarmHour)?.setBackgroundResource(R.drawable.jw_chip_selector)
+        findViewById<TextView>(R.id.jamAlarmMinute)?.setBackgroundResource(R.drawable.jw_chip_selector)
+        findViewById<TextView>(R.id.jamAlarmHour)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dHour = d) } }
+        findViewById<TextView>(R.id.jamAlarmMinute)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dMinute = d) } }
+        for ((viewId, calDay) in alarmDayChips) {
+            findViewById<TextView>(viewId)?.setOnClickListener {
+                val bit = dayBit(calDay)
+                alarmEditorMask = alarmEditorMask xor bit
+                refreshAlarmEditorViews()
+            }
+        }
+        findViewById<ToggleView>(R.id.jamAlarmToggle)?.let { toggle ->
+            toggle.compact = true
+            toggle.setOnSwitchListener { on ->
+                alarmEditorEnabled = on
+                refreshAlarmEditorViews()
+            }
+        }
+        refreshAlarmList()
+    }
+
+    // ---------------- Timer JamGT ----------------
+
+    private val jamTimerPresetMin = intArrayOf(1, 5, 15, 30, 45, 60, 90, 120)
+    private val jamTimerPresetIds = intArrayOf(
+        R.id.jamTimerPreset1, R.id.jamTimerPreset5, R.id.jamTimerPreset15, R.id.jamTimerPreset30,
+        R.id.jamTimerPreset45, R.id.jamTimerPreset60, R.id.jamTimerPreset90, R.id.jamTimerPreset120,
+    )
+    private var jamTimerDoneBuzzed = false
+    private var jamTimerDoneResetPosted = false
+
+    private fun jamTimerPrefs() = getSharedPreferences("jam_prefs", MODE_PRIVATE)
+
+    private fun jamTimerPendingTotalMs(): Long =
+        jamTimerPrefs().getLong("timer_total_ms", 5L * 60_000L).coerceIn(60_000L, 120L * 60_000L)
+
+    /** Sinkron live activity Timer di Island (dipanggil berkala; no-op bila island nonaktif). */
+    private fun refreshTimerIsland() {
+        val controller = islandController ?: return
+        val state = JamScheduler.timerState(this)
+        controller.setTimerState(state, JamScheduler.timerRemainingMs(this), JamScheduler.timerTotalMs(this))
+    }
+
+    /** Terapkan/perbarui HUD countdown pada wajah jam. */
+    private fun applyJamTimerHud(clock: AnalogClockView) {
+        val state = JamScheduler.timerState(this)
+        val total = jamTimerPendingTotalMs()
+        val endAt = if (state == "running") JamScheduler.timerEndAt(this) else 0L
+        val paused = if (state == "running") 0L else JamScheduler.timerRemainingMs(this)
+        clock.setTimerHud(true, total, endAt, paused)
+    }
+
+    /** Render angka pemilih durasi (jam:menit) dari durasi pending. */
+    private fun refreshJamTimerPicker(totalMs: Long) {
+        String.format(java.util.Locale.ROOT, "%02d", (totalMs / 3_600_000L).coerceIn(0, 99))
+            .also { findViewById<TextView>(R.id.jamTimerHour)?.text = it }
+        String.format(java.util.Locale.ROOT, "%02d", ((totalMs % 3_600_000L) / 60_000L))
+            .also { findViewById<TextView>(R.id.jamTimerMinute)?.text = it }
+    }
+
+    private fun setJamTimerPending(totalMs: Long) {
+        val clamped = totalMs.coerceIn(60_000L, 120L * 60_000L)
+        jamTimerPrefs().edit()
+            .putLong("timer_total_ms", clamped)
+            .putLong("timer_paused_remaining_ms", clamped)
+            .putString("timer_state", "idle")
+            .putBoolean("timer_enabled", false)
+            .apply()
+        try { JamScheduler.cancelTimer(this) } catch (_: Exception) {}
+        jamTimerDoneBuzzed = false
+        jamTimerDoneResetPosted = false
+        refreshJamTimerUi()
+    }
+
+    private fun jamTimerPresetPressed(minutes: Int) {
+        if (JamScheduler.timerState(this) == "running") {
+            Toast.makeText(this, "Jeda timer dulu untuk mengubah durasi", Toast.LENGTH_SHORT).show()
+            return
+        }
+        setJamTimerPending(minutes * 60_000L)
+    }
+
+    /** Animasi sink scale saat CTA ditekan (identik tombol raised lain). Klik tetap menyala. */
+    private fun installCtaPress(v: View) {
+        v.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.animate().scaleX(0.94f).scaleY(0.94f).setDuration(90).start()
+                    false
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+                    false
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun jamTimerBuzzOnce() {
+        if (jamTimerDoneBuzzed) return
+        jamTimerDoneBuzzed = true
+        try {
+            val vib = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                (getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            }
+            if (vib != null && vib.hasVibrator()) {
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    vib.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 320, 160, 320, 160, 320), -1))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vib.vibrate(longArrayOf(0, 320, 160, 320, 160, 320), -1)
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun maybeRequestTimerNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun jamTimerStartPressed() {
+        when (JamScheduler.timerState(this)) {
+            "running" -> JamScheduler.pauseTimer(this)
+            "paused" -> JamScheduler.resumeTimer(this)
+            "done" -> { JamScheduler.resetTimer(this); jamTimerDoneBuzzed = false; jamTimerDoneResetPosted = false }
+            else -> {
+                maybeRequestTimerNotificationPermission()
+                JamScheduler.startTimerMs(this, jamTimerPendingTotalMs())
+                jamTimerDoneBuzzed = false
+                jamTimerDoneResetPosted = false
+            }
+        }
+        refreshJamTimerUi()
+    }
+
+    /** Gaya statis panel timer (sekali) + handler klik. */
+    private fun setupJamTimerPanel() {
+        jamTimerPresetIds.forEachIndexed { i, id ->
+            findViewById<TextView>(id)?.apply {
+                typeface = nunitoBold()
+                paint.isFakeBoldText = true // label lebih tebal dari nunitoBold biasa
+                letterSpacing = 0.02f
+                setBackgroundResource(R.drawable.jw_circle)
+                setOnClickListener { jamTimerPresetPressed(jamTimerPresetMin[i]) }
+            }
+        }
+        // Pemilih durasi jam:menit (pola unit waktu alarm): geser vertikal/ketuk;
+        // saat timer berjalan penyesuaian diabaikan (selaras geser di HUD wajah jam)
+        findViewById<TextView>(R.id.jamTimerHour)?.let { v ->
+            setDragStepListener(v) { delta -> adjustJamTimerFromDrag(delta * 60, 0) }
+        }
+        findViewById<TextView>(R.id.jamTimerMinute)?.let { v ->
+            setDragStepListener(v) { delta -> adjustJamTimerFromDrag(delta, 0) }
+        }
+        findViewById<ImageView>(R.id.jamTimerReset)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            installCtaPress(this)
+            setOnClickListener { JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
+        }
+        findViewById<ImageView>(R.id.jamTimerStart)?.apply {
+            setBackgroundResource(R.drawable.jw_start_selector)
+            installCtaPress(this)
+            setOnClickListener { jamTimerStartPressed() }
+        }
+        // Geser vertikal di jendela waktu untuk mengatur durasi secara manual
+        // (separuh kiri = menit, separuh kanan = detik; saat tidak berjalan)
+        findViewById<AnalogClockView>(R.id.analogClock)?.onTimerAdjust = { dMinutes, dSeconds ->
+            adjustJamTimerFromDrag(dMinutes, dSeconds)
+        }
+    }
+
+    /** Sesuaikan durasi pending dari geser manual (menit/detik). */
+    private fun adjustJamTimerFromDrag(dMinutes: Int, dSeconds: Int) {
+        if (JamScheduler.timerState(this) == "running") return
+        val total = jamTimerPendingTotalMs()
+        val next = (total + dMinutes * 60_000L + dSeconds * 1_000L).coerceIn(60_000L, 120L * 60_000L)
+        if (next == total) return
+        setJamTimerPending(next)
+    }
+
+    /** Perbarui panel + indikator + HUD wajah jam dari state tersimpan (prefs). */
+    private fun refreshJamTimerUi() {
+        val state = JamScheduler.timerState(this)
+        val total = jamTimerPendingTotalMs()
+
+        if (activeJamTool == 2) {
+            findViewById<AnalogClockView>(R.id.analogClock)?.let { applyJamTimerHud(it) }
+        }
+
+        // Status "done": getar sebentar, lalu otomatis kembali ke idle setelah 5 dtk
+        if (state == "done") {
+            jamTimerBuzzOnce()
+            if (!jamTimerDoneResetPosted) {
+                jamTimerDoneResetPosted = true
+                uiHandler.postDelayed({
+                    jamTimerDoneResetPosted = false
+                    if (JamScheduler.timerState(this) == "done") {
+                        JamScheduler.resetTimer(this)
+                        jamTimerDoneBuzzed = false
+                        refreshJamTimerUi()
+                    }
+                }, 5000L)
+            }
+        }
+
+        val panel = findViewById<View>(R.id.jamTimerPanel)
+        if (panel != null && panel.visibility == View.VISIBLE) {
+            val editable = state != "running"
+            jamTimerPresetIds.forEachIndexed { i, id ->
+                val chip = findViewById<TextView>(id) ?: return@forEachIndexed
+                val presetMs = jamTimerPresetMin[i] * 60_000L
+                val selected = editable && total == presetMs
+                chip.setBackgroundResource(if (selected) R.drawable.jw_circle_on else R.drawable.jw_circle)
+                chip.typeface = nunitoBold()
+                chip.setTextColor(if (selected) Color.parseColor("#F97316") else Color.parseColor("#2B2F36"))
+                chip.alpha = if (editable) 1f else 0.55f
+            }
+            findViewById<View>(R.id.jamTimerPicker)?.alpha = if (editable) 1f else 0.55f
+            refreshJamTimerPicker(total)
+            refreshTimerIsland() // tombol play/jeda/reset menyinkronkan island seketika
+            findViewById<ImageView>(R.id.jamTimerStart)?.apply {
+                when (state) {
+                    "running" -> {
+                        setImageResource(R.drawable.ic_pause)
+                        setColorFilter(0xFFF97316.toInt(), PorterDuff.Mode.SRC_IN)
+                        setBackgroundResource(R.drawable.jw_pause_selector)
+                        contentDescription = "Jeda timer"
+                    }
+                    "done" -> {
+                        setImageResource(R.drawable.ic_check)
+                        clearColorFilter()
+                        setBackgroundResource(R.drawable.jw_start_selector)
+                        contentDescription = "Timer selesai"
+                    }
+                    "paused" -> {
+                        setImageResource(R.drawable.ic_play)
+                        clearColorFilter()
+                        setBackgroundResource(R.drawable.jw_start_selector)
+                        contentDescription = "Lanjutkan timer"
+                    }
+                    else -> {
+                        setImageResource(R.drawable.ic_play)
+                        clearColorFilter()
+                        setBackgroundResource(R.drawable.jw_start_selector)
+                        contentDescription = "Mulai timer"
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------- Stopwatch JamGT ----------------
+
+    /** Tick cepat (centidetik) — aktif hanya saat stopwatch berjalan; berhenti sendiri bila dijeda. */
+    private val stopwatchTicker = object : Runnable {
+        override fun run() {
+            refreshStopwatchUi()
+            if (JamScheduler.stopwatchRunning(this@MainActivity)) {
+                uiHandler.postDelayed(this, 47L)
+            }
+        }
+    }
+
+    /** Pastikan tick cepat stopwatch hidup (aman dipanggil berulang). */
+    private fun ensureStopwatchTicker() {
+        uiHandler.removeCallbacks(stopwatchTicker)
+        uiHandler.post(stopwatchTicker)
+    }
+
+    /** Format mm:ss.cc (atau h:mm:ss bila ≥ 1 jam). */
+    private fun formatStopwatch(ms: Long): String {
+        val clamped = ms.coerceAtLeast(0L)
+        val centis = (clamped % 1000L) / 10L
+        var totalSec = clamped / 1000L
+        val hours = totalSec / 3600L
+        totalSec %= 3600L
+        val minutes = totalSec / 60L
+        val seconds = totalSec % 60L
+        return if (hours > 0) {
+            String.format(java.util.Locale.ROOT, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(java.util.Locale.ROOT, "%02d:%02d.%02d", minutes, seconds, centis)
+        }
+    }
+
+    private var stopwatchIslandSyncMs = 0L
+    private var stopwatchIslandLastState = ""
+
+    /** Sinkron live activity Stopwatch di Island (throttle 450 ms; paksa bila perlu). */
+    private fun refreshStopwatchIsland(force: Boolean = false) {
+        val controller = islandController ?: return
+        val running = JamScheduler.stopwatchRunning(this)
+        val elapsed = JamScheduler.stopwatchElapsedMs(this)
+        val state = when {
+            running -> "running"
+            elapsed > 0L -> "paused"
+            else -> "idle"
+        }
+        val now = System.currentTimeMillis()
+        if (!force && now - stopwatchIslandSyncMs < 450L && state == stopwatchIslandLastState) return
+        stopwatchIslandSyncMs = now
+        stopwatchIslandLastState = state
+        controller.setStopwatchState(state, elapsed)
+    }
+
+    /** Sidik jari daftar lap yang sedang digambar (hindari rebuild tiap tick 47 ms). */
+    private var stopwatchLapsFingerprint = ""
+
+    /** Perbarui panel + tombol + daftar putaran dari state prefs. */
+    private fun refreshStopwatchUi() {
+        val running = JamScheduler.stopwatchRunning(this)
+        val elapsed = JamScheduler.stopwatchElapsedMs(this)
+        if (findViewById<View>(R.id.jamStopwatchPanel)?.visibility == View.VISIBLE) {
+            findViewById<TextView>(R.id.jamStopwatchTime)?.text = formatStopwatch(elapsed)
+            findViewById<TextView>(R.id.jamStopwatchState)?.text = when {
+                running -> "BERJALAN"
+                elapsed > 0L -> "DIJEDA"
+                else -> "SIAP"
+            }
+            findViewById<ImageView>(R.id.jamStopwatchToggle)?.apply {
+                if (running) {
+                    setImageResource(R.drawable.ic_pause)
+                    // glif putih → tint oranye di atas latar inset abu (pola tombol jeda timer)
+                    setColorFilter(0xFFF97316.toInt(), PorterDuff.Mode.SRC_IN)
+                    setBackgroundResource(R.drawable.jw_pause_selector)
+                    contentDescription = "Jeda stopwatch"
+                } else {
+                    setImageResource(R.drawable.ic_play)
+                    clearColorFilter() // glif putih di atas oranye — tanpa tint
+                    setBackgroundResource(R.drawable.jw_start_selector)
+                    contentDescription = if (elapsed > 0L) "Lanjutkan stopwatch" else "Mulai stopwatch"
+                }
+            }
+            // Reset hanya muncul saat berhenti; Lap hanya aktif saat berjalan
+            findViewById<View>(R.id.jamStopwatchReset)?.apply {
+                val active = !running && elapsed > 0L
+                alpha = if (active) 1f else 0.30f
+                isEnabled = active
+                isClickable = active
+            }
+            findViewById<View>(R.id.jamStopwatchLap)?.apply {
+                alpha = if (running) 1f else 0.30f
+                isEnabled = running
+                isClickable = running
+            }
+            refreshStopwatchLaps()
+        }
+        if (activeJamTool == 3) {
+            findViewById<AnalogClockView>(R.id.analogClock)?.let { applyJamStopwatchHud(it) }
+        }
+        refreshStopwatchIsland()
+    }
+
+    /** Terapkan/perbarui HUD stopwatch pada wajah jam (anchor dihitung ulang di view). */
+    private fun applyJamStopwatchHud(clock: AnalogClockView) {
+        clock.setStopwatchHud(true, JamScheduler.stopwatchRunning(this), JamScheduler.stopwatchElapsedMs(this))
+    }
+
+    /** Gambar ulang daftar putaran (lap terbaru di atas) — hanya saat isinya berubah.
+     *  Lap tercepat = teks gelap; lap terlambat = terracotta (gaya TEN frames). */
+    private fun refreshStopwatchLaps() {
+        val laps = JamScheduler.stopwatchLaps(this)
+        val fingerprint = laps.joinToString("|") { "${it.n}:${it.lapMs}:${it.totalMs}" }
+        if (fingerprint == stopwatchLapsFingerprint) return
+        stopwatchLapsFingerprint = fingerprint
+        val label = findViewById<View>(R.id.jamStopwatchLapsLabel)
+        val scroll = findViewById<View>(R.id.jamStopwatchLapsScroll)
+        val container = findViewById<LinearLayout>(R.id.jamStopwatchLaps)
+        label?.visibility = if (laps.isEmpty()) View.GONE else View.VISIBLE
+        scroll?.visibility = if (laps.isEmpty()) View.GONE else View.VISIBLE
+        container?.removeAllViews()
+        if (container == null || laps.isEmpty()) return
+        val markBest = laps.size >= 2
+        val fastest = laps.minOf { it.lapMs }
+        val slowest = laps.maxOf { it.lapMs }
+        for (lap in laps.asReversed()) {
+            val isFastest = markBest && lap.lapMs == fastest
+            val isSlowest = markBest && lap.lapMs == slowest
+            val lapColor = when {
+                isFastest -> "#141519"  // tercepat = hitam
+                isSlowest -> "#B5765F"  // terlambat = terracotta
+                else -> "#2B2F36"
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.jw_card)
+                setPadding(dp(12), dp(7), dp(12), dp(7))
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+                lp.bottomMargin = dp(6)
+                layoutParams = lp
+                contentDescription = "Putaran ${lap.n}, ${formatStopwatch(lap.lapMs)}"
+            }
+            row.addView(TextView(this).apply {
+                text = "PUTARAN ${lap.n}"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 10.5f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                letterSpacing = 0.12f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(this).apply {
+                text = formatStopwatch(lap.lapMs)
+                setTextColor(Color.parseColor(lapColor))
+                textSize = 15f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
+            })
+            row.addView(TextView(this).apply {
+                text = formatStopwatch(lap.totalMs)
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 12f
+                gravity = android.view.Gravity.END
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
+            })
+            container.addView(row)
+        }
+    }
+
+    private fun stopwatchBuzz(view: View?) {
+        view?.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    private fun stopwatchTogglePressed() {
+        JamScheduler.toggleStopwatch(this)
+        stopwatchBuzz(findViewById(R.id.jamStopwatchToggle))
+        refreshStopwatchUi()
+        refreshStopwatchIsland(force = true)
+        ensureStopwatchTicker()
+    }
+
+    private fun stopwatchResetPressed() {
+        if (JamScheduler.stopwatchRunning(this)) return // Reset hanya saat berhenti
+        if (JamScheduler.stopwatchElapsedMs(this) <= 0L) return
+        JamScheduler.resetStopwatch(this)
+        stopwatchBuzz(findViewById(R.id.jamStopwatchReset))
+        refreshStopwatchUi()
+        refreshStopwatchIsland(force = true)
+    }
+
+    private fun stopwatchLapPressed() {
+        if (!JamScheduler.stopwatchRunning(this)) return // Lap hanya saat berjalan
+        val lap = JamScheduler.addStopwatchLap(this)
+        if (lap != null) {
+            stopwatchBuzz(findViewById(R.id.jamStopwatchLap))
+            refreshStopwatchUi()
+        }
+    }
+
+    /** Wiring panel stopwatch (dipanggil sekali di onCreate). */
+    private fun setupJamStopwatchPanel() {
+        // 3 tombol di atas HUD stopwatch (pusher kiri = Reset, mahkota = Mulai/Jeda, pusher kanan = Lap)
+        findViewById<AnalogClockView>(R.id.analogClock)?.onStopwatchChromeButton = { which ->
+            when (which) {
+                0 -> stopwatchResetPressed()
+                1 -> stopwatchTogglePressed()
+                2 -> stopwatchLapPressed()
+            }
+        }
+        findViewById<ImageView>(R.id.jamStopwatchToggle)?.apply {
+            setBackgroundResource(R.drawable.jw_start_selector)
+            installCtaPress(this)
+            setOnClickListener { stopwatchTogglePressed() }
+        }
+        findViewById<ImageView>(R.id.jamStopwatchReset)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            installCtaPress(this)
+            setOnClickListener { stopwatchResetPressed() }
+        }
+        findViewById<ImageView>(R.id.jamStopwatchLap)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            installCtaPress(this)
+            setOnClickListener { stopwatchLapPressed() }
         }
     }
 
@@ -3623,6 +4600,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(clockTicker)
+        uiHandler.removeCallbacks(stopwatchTicker)
         discardVoiceMatchCapture()
         dismissVoiceMatchTraining()
         removeEyeOverlay()
@@ -3655,6 +4633,7 @@ class MainActivity : Activity() {
         const val EXTRA_START_VOICE = "extra_start_voice"
         const val EXTRA_OPEN_SETTINGS_TAB = "extra_open_settings_tab"
         const val REQ_T9_MIC = 7704
+        const val REQ_POST_NOTIFICATIONS = 7705
         private const val VM_RECORD_MS = 2300L
     }
 

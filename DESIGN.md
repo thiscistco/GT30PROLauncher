@@ -1663,3 +1663,371 @@ harus selalu selaras):
   XML ElementTree OK; preview http 200.
 
 Bump VC172 / "1.170". Pratinjau: label versi Pengaturan → "1.170 (172)".
+
+
+## Launcher v1.171 (VC173) — Stopwatch JamGT lengkap + Island (Putaran 9)
+
+Permintaan (Putaran 9, scope dipilih "Lengkap + Island"): halaman stopwatch
+penuh di modul JamGT — angka besar mm:ss.cc (centidetik, tick ~47 ms /
+≈21 Hz), tombol Mulai/Jeda oranye, Reset & Catat Putaran (bendera) ikon-only
+cembung, dan daftar putaran dengan penanda lap tercepat (gelap) & terlambat
+(terracotta) — plus tampil sebagai live activity di Island saat berjalan.
+
+- Model data (JamScheduler.kt, DI REWROTE): prefs `jam_prefs`, timestamp absolut
+  — `sw_running` (bool), `sw_started_at` (ms), `sw_base_ms` (akumulasi sebelum
+  segmen berjalan). `stopwatchElapsedMs()` = base + (now − startedAt) saat
+  berjalan; tahan proses dimatikan / reboot / layar mati. API: `stopwatchRunning`,
+  `stopwatchElapsedMs`, `startStopwatch`, `pauseStopwatch`, `toggleStopwatch`
+  (return true = kini berjalan), `resetStopwatch` (sekalian menghapus putaran),
+  `addStopwatchLap` (lapMs vs total putaran sebelumnya; null bila tidak berjalan),
+  `stopwatchLaps` (JSON `sw_laps_json` → `JamStopwatchLap(n, lapMs, totalMs)`).
+  Variabel lama `stopwatch_running`/`stopwatch_started_at` dihapus.
+- Panel (activity_main.xml `jamStopwatchPanel`, selebar bingkai 264dp, `jw_frame`,
+  padding 14dp, match pola panel timer/alarm): `jamStopwatchTime` 44sp bold
+  Nunito (tabular-nums, `sa_text`) angka mm:ss.cc; `jamStopwatchState` mikro
+  9.5sp huruf terentang (SIAP/BERJALAN/DIJEDA, `sa_muted`); baris tombol:
+  Reset (ic_reset, 54dp, `jw_chip_selector`) · CTA Mulai/Jeda (ic_play/ic_pause,
+  68dp, `jw_start_selector` / `jw_pause_selector`, ikon oranye #F97316 saat
+  jeda — pola tombol mulai timer) · Lap (ic_flag BARU, 54dp, `jw_chip_selector`);
+  label `jamStopwatchLapsLabel` "PUTARAN" (mikro terentang, tampil hanya bila ada
+  putaran); `jamStopwatchLapsEmpty` — teks ajakan ("Ketuk bendera saat berjalan
+  untuk mencatat putaran") saat kosong; `jamStopwatchLapsScroll` (ScrollView,
+  bar tersembunyi) berisi `jamStopwatchLaps`.
+  Tombol sekunder: Reset hanya aktif/muncul saat stopwatch berhenti & waktu > 0
+  (alpha .30 + disabled saat tidak aktif); Lap hanya aktif saat berjalan.
+- Daftar putaran (MainActivity `refreshStopwatchLaps`): lap terbaru di atas;
+  rebuild hanya saat sidik-jari konten berubah (n/lap/total), bukan tiap tick.
+  Baris = kartu putih `jw_card` (radius 14dp, stroke #E4E5EC), padding 12×7dp,
+  gap 6dp; kolom: "PUTARAN n" mikro 10.5sp #8B909E letterSpacing .12 → waktu lap
+  15sp bold (`#141519` tercepat / `#B5765F` terracotta terlambat / `#2B2F36`
+  biasa; penanda hanya bila ≥ 2 putaran) → total mm:ss.cc 12sp #8B909E rata kanan.
+- Logika UI (MainActivity): `stopwatchTicker` (postDelayed 47 ms) hanya hidup
+  saat berjalan — mati sendiri saat dijeda; `refreshStopwatchUi()` menggambar
+  ulang teks waktu/state/tombol/list dari prefs (idempoten, aman dipanggil dari
+  mana pun); `ensureStopwatchTicker()` dipanggil saat masuk alat stopwatch &
+  setiap toggle (agar centidetik hidup lagi setelah lanjut). `refreshStopwatchIsland()`
+  di-throttle 450 ms (paksa via `force = true` saat aksi) dan ikut dipanggil
+  `clockTicker` (500 ms) — pola `refreshTimerIsland()`. `onDestroy` meng-cancel
+  ticker. `setActiveJamTool(3)` kini menampilkan panel stopwatch (placeholder
+  "Stopwatch — segera hadir" dihapus dari jalur kode; swipe alat 0→1→2→3 tetap).
+- Island (Kind STOPWATCH(2), menggeser rank MEDIA/NOTIFICATION/CHARGING):
+  `setStopwatchState("running"|"paused"|…, elapsedMs)` — tayang hanya saat
+  berjalan/dijeda (hilang saat reset/idle); judul "Stopwatch mm:ss" (formatClock
+  bawaan, h:mm:ss bila ≥ 1 jam), subtitle "Stopwatch berjalan"/"Stopwatch dijeda",
+  ikon ic_stopwatch, tanpa progress bar (progress01 = -1f; durasi tak berbatas),
+  ongoing + expiresAt MAX_VALUE, update harian (`silent`).
+  Expanded: area teks = OPEN_STOPWATCH (ketuk membuka JamGT alat stopwatch),
+  tombol play/jeda (PLAY_PAUSE → `onToggleStopwatch` → toggle stopwatch) dan
+  kotak stop (STOP_STOPWATCH → `onStopStopwatch` → reset ke nol + hapus putaran);
+  kontrolW 80dp seperti Timer. Action enum +`STOP_STOPWATCH`,`OPEN_STOPWATCH`;
+  handleAction dipetakan; compact = ikon + judul saja (tanpa equalizer).
+  Wiring MainActivity: onToggleStopwatch → stopwatchTogglePressed(); onStopStopwatch
+  → resetStopwatch + refresh; onOpenStopwatch → openJam + setActiveJamTool(3).
+- Pratinjau (index.html): `.jam-stopwatch-panel` (tinggi 58mm, pola frame raised
+  timer/alarm) + `.jw-time` (6.4mm bold tabular-nums), `.jw-state` mikro .26 em,
+  `.sw-cta` lingkaran oranye #F97316 (pause-state = inset abu #DBDEE8 + glyph
+  oranye, seperti jt-cta.pause-state), `.sw-btn` cembung putih, `.sw-lap*` kartu
+  putih ber-border (fastest #141519 / slowest #B5765F); state tersimpan di
+  localStorage `launchergt.jam.stopwatch.v1`; tick 47 ms; pill Island dibagi
+  sumber `islandPillSource` (stopwatch > timer > media) via `applyIslandPill()`;
+  tap alat ke-4 di `wireJamTools` menampilkan panel (placeholder disembunyikan).
+- Verifikasi statis: XML ElementTree OK (activity_main), Python balanced-brace
+  check, JS `node -e new Function` untuk seluruh <script> — OK. **Belum** ada
+  JVM di sandbox → kotlinc/CI belum dijalankan; belum rilis.
+
+### Addendum Putaran 9b — HUD stopwatch di wajah jam (permintaan pengguna: "Ganti hud jam jadi hud stopwatch")
+
+Halaman stopwatch kini memakai wajah jam analog sebagai HUD (bukan lagi jam
+biasa), searah pola HUD timer. Desain final (dipilih pengguna dari 3 referensi;
+ilham utama = gambar 2 "wedge + jarum", semua dalam palet launcher & neumorphism):
+
+- Android (AnalogClockView): mode baru `stopwatchMode` — saling eksklusif dengan
+  `timerMode` (setMode satu mematikan yang lain). `setStopwatchHud(mode, running,
+  elapsedMs)` menyimpan anchor (`stopwatchElapsedAtSyncMs`/`stopwatchSyncAtMs`);
+  draw menghitung ulang elapsed = anchor + (now − syncAt) bila berjalan, sehingga
+  sapuan tetap halus tanpa sinkron berkala dari caller. Tampilan:
+  **WEDGE ORANYE #F97316** (sektor pie solid terisi dari posisi 12 searah jarum
+  jam, 1 putaran / 60 detik, radius 0.64×radius wajah, digambar SEBELUM jendela —
+  di bawah jendela & jarum; ala gambar 2) + **JARUM GELAP TEBAL #2B2F36** (stroke
+  0.024×size, panjang 0.55R, ekor 0.13R, tanpa titik penyeimbang) menyapu halus;
+  TANPA jarum jam/menit; ring tick + titik copper 12 tetap; pin tengah gelap +
+  copper seperti mode lain. Jendela digital menampilkan **mm:ss.cc** (h:mm:ss bila
+  ≥ 1 jam) — teks di-auto-fit (disusutkan maks. 88% lebar jendela) agar muat.
+  Draw berkelanjutan via `postOnAnimation`. `onTouchEvent` (drag jendela) tetap
+  eksklusif mode timer. contentDescription: "Hud stopwatch berjalan/dijeda".
+- MainActivity: `setActiveJamTool` memakai `when` per alat — index 2 → timer
+  (stopwatch HUD off), index 3 → timer off + `applyJamStopwatchHud(clock)`,
+  selain itu keduanya off. `refreshStopwatchUi()` memanggil `applyJamStopwatchHud`
+  saat alat aktif == 3 (anchor me-resync tiap aksi/tick 47 ms — aman karena draw
+  menghitung ulang dari anchor).
+- Pratinjau (index.html): `jamSwWedge` (`<path>` sektor pie oranye, radius 84,5,
+  digambar setelah `jamTicks`) + `jamStopwatchSecondG` kini jarum gelap #2b2f36
+  tebal (8.4px) tanpa titik ekor; `refresh()` memanggil `renderFace()` yang saat
+  alat == 3 menyembunyikan `jamHour`/`jamMinute`/`jamSecondG`, mengisi `d` wedge
+  dari fraksi detik berjalan, memutar jarum, dan mengisi `jamFaceTime` dengan
+  **mm:ss.cc** (font-size 13.6 + textLength 66 spacingAndGlyphs; < 1 menit 19.8);
+  `renderJam` tidak menimpa jendela saat stopwatch aktif dan memulihkan
+  font-size/textLength saat kembali ke mode normal. `window.stopwatchHudOn`
+  dipakai renderJam sebagai penjaga.
+
+### Addendum Putaran 9c — Chrome stopwatch (ring + mahkota knob + pusher) HUD stopwatch
+
+Permintaan user: "tambahkan seperti tombol di atas dan di sudut kanan kiri atas"
+(referensi: stopwatch klasik — loop tali di puncak, mahkota knob lebar T,
+2 pusher silindris miring, badan bundar). HUD tetap neumorphism & warna
+launcher (navy gelap referensi sengaja TIDAK dipakai); yang diambil dari
+referensi adalah SILUETnya.
+
+- Wajah stopwatch dikecilkan & diturunkan (Android: `canvas.translate(cx, cy +
+  0.017·size); scale(0.86)`; pratinjau: `jamSwDial` di-transform `translate(150
+  155.1) scale(.86)`) — WAJIB karena canvas Android tidak overflow; di dalam
+  transform itu digambar chrome SEBELUM dial (basisnya tersembunyi di balik
+  bingkai wajah). Chrome juga dibungkus `translate(0, 4u)` (u = radius/132)
+  agar ujung atas ring tetap di dalam kanvas/viewBox:
+  - **Ring tali (lanyard loop)**: stroke rounded-rect #EEF0F5 (stroke 8u) dengan
+    dual shadow (gelap #A69AA5B1 + glow putih, blur) + 2 outline edge #6E7590
+    (luar/dalam); kecil & proporsional ala referensi (±46×21u).
+  - **Batang ring → mahkota**: inset #DBDEE8 (jembatan antara ring & knob).
+  - **Mahkota**: knob lebar T (53×27u, radius 7.5u) fill #EEF0F5 + outline
+    #6E7590 + 3-layer dual shadow, 5 alur grip vertikal #5F6680 (2.7u).
+  - **2 pusher silindris miring ±38°**: bodi 28×38u + tutup lebar 36×15u
+    (radius 7u), keduanya #EEF0F5 + outline #6E7590, 2 alur grip (#5F6680);
+    poros di ±77u dari pusat, sejajar posisi sudut stopwatch referensi.
+  - Pratinjau TikTok-chrome: `.jamSwChrome`/`jamSwChrome` berisi ketiga elemen;
+    `renderFace()` menampilkan/menyembunyikan pada alat 3 (transform dial &
+    display chrome dilepas saat keluar alat). Geometri web disamakan persis
+    dengan APK lewat unit yang sama (APK: u = radius/132; web: viewBox 300).
+- Catatan revisi:
+  1. Kontras awal terlalu lembut (#F7F8FC + alur #C9CCD6 @45%) — tombol
+     nyaris tak terlihat di latar #EBECF0. Dinaikkan ke #EEF0F5 + outline
+     #6E7590 + alpha bayangan ≈.65–.7; pratinjau dirender headless (resvg)
+     sebelum dilaporkan.
+  2. Siluet diperbarui mengikuti referensi user: ring tali + knob lebar
+     (semula stadium tinggi beralur 4) + pusher 40°→38° & lebih silindris.
+### Addendum Putaran 9d — Stopwatch HUD: tanpa jarum, jendela digital besar di tengah, daftar lap dinaikkan, bug waktu jam dunia
+
+Permintaan user (Putaran 12, sesi lanjut):
+1. "Kenapa waktu pada jam dunia terlihat lebih besar?" — Bug CSS di pratinjau:
+   aturan `.jw-time{font-size:6.4mm;font-weight:900;...}` (milik waktu besar
+   panel stopwatch) specificity-nya sama dengan `.jw-time{2.85mm}` milik baris
+   jam dunia dan menang karena lebih akhir → semua waktu jam dunia ikut besar.
+   Diperbaiki: aturan stopwatch di-scope ke `#jwTime`. APK tidak terdampak
+   (jam dunia 18sp vs stopwatch 44sp, di XML terpisah).
+2. "Pada HUD stopwatch, hilangkan garis jam, menit, dan detik." (dikonfirmasi
+   via ask_user: opsi "tangan" = semua garis menyerupai jarum; tick tetap) —
+   HUD stopwatch kini TANPA jarum sama sekali: jarum analog jam/menit (sudah
+   disembunyikan) tetap sembunyi, dan jarum detik stopwatch gelap tebal
+   DIHAPUS (APK: blok gambar jarum + pin tengah di stopwatchMode dihapus;
+   pratinjau: `jamStopwatchSecondG` selalu display:none). Pin tengah (gelap +
+   copper) juga disembunyikan saat stopwatch agar tidak menutupi jendela
+   (web: `jamPinOuter`/`jamPinInner` display:none; APK: pin tidak digambar).
+3. "Perbesar tampilan jam digital dan posisikan tepat di tengah." — jendela
+   digital mm:ss.cc: pratinjau `jamFaceTime` dibungkus `<g id="jamWindow">`
+   bersama pill/channel; alat 3 memberi transform `translate(150 150)
+   scale(1.4) translate(-150 -202.8)` (teks ~27.7px, pill ~48px tinggi, tepat di
+   pusat dial 150,150). APK: `drawDigitalWindow` dipanggil pada (cx, cy)
+   dengan `canvas.scale(1.4)` di sekitar pusat. Timer (alat 2) & mode jam
+   (alat 0/1) tetap: posisi jendela asli di y = cy + 0.40r, tanpa scale.
+4. "Untuk daftar lap, bisa lebih dinaikkan." — spacer fleksibel di antara
+   label PUTARAN dan daftar putaran di-nol-kan (web `.sw-spacer{flex:0}`,
+   APK Space layout_weight 1→0) sehingga daftar langsung menempel di bawah
+   label. Batas atas: berat label/scroll sendiri tetap.
+5. Perbaikan penulisan jarum jam ganda (latent): `renderFace` (alat 3) dan
+   `refreshJamTimerUi` (alat 2) sama-sama menulis `display` jarum → dipangkas;
+   sekarang SATU penulis: `renderFace` (47ms) mematikan jarum saat alat 2|3
+   (jadikan timer/stopwatch), menampilkan selain itu. `refreshJamTimerUi`
+   tidak lagi menyentuh visibility jarum.
+- Konsekuensi: wedge oranye tetap (pilihan opsi A) menyapu dari 12; chrome
+  (ring + knob + pusher) tetap; tick tetap; jendela mm:ss.cc kini elemen
+  sentral ala angka "1:00" di referensi stopwatch digital.
+- Catatan render headless: resvg di sandbox TIDAK menggambar teks (tidak ada
+  fontconfig; font_files yang dimuat pun tak menghasilkan glyph) — teks SVG
+  tidak bisa diverifikasi visual di sini; struktur text element tidak berubah
+  & path transform diverifikasi numerik (teks memetakan ke (150,150)).
+
+- HUD tetap: wedge oranye terisi dari 12 + jendela mm:ss.cc (auto-fit); timer &
+  mode jam tidak berubah sama sekali (chrome + transform hanya aktif saat
+  `stopwatchMode`).
+
+Penghapusan label "Ketuk bendera saat berjalan untuk mencatat putaran"
+(atas permintaan): empty-state TextView `jamStopwatchLapsEmpty` dihapus dari
+activity_main.xml (diganti `<Space>` weight=1 tanpa id agar isi panel tetap
+seimbang), seluruh referensinya di MainActivity dihapus; pratinjau: `.sw-lapseempty`
+dihapus (diganti `.sw-spacer`), `jwLapsEmpty` & logika hidden-nya dibersihkan.
+
+### Addendum Putaran 9e — Alarm editor: unit waktu tergabung, toggle lebih terang, glyph centang lebih besar
+
+Permintaan user (Putaran 12, sesi lanjut): "Pada pengaturan alarm, gabungkan jam
+dan menit, perbaiki warna oranye gelap pada toggle agar lebih terang, terbesar
+ikon glyph centang pada set alarm" (terbesar = perbesar).
+
+1. **Jam & menit digabung jadi SATU unit waktu**: web `.ja-picker.big` kini
+   berisi `.ja-timeunit` — pill inset CEKUNG (gradient #C9CEDD→#E6E8EF +
+   dual inset shadow, radius 4.6mm) berisi [07][:][30] tanpa caption JAM/MENIT
+   & tanpa chip raised terpisah; digits tetap 5.6mm, drag vertikal/ketuk +1
+   per segmen (ids jaHour/jaMinute tak berubah; hint "GESER ANGKA UNTUK
+   MENGUBAH" tetap). APK: blok dua kolom LinearLayout (+caption JAM/MENIT +
+   kolon dengan marginBottom) diganti satu LinearLayout horizontal ber-
+   background `@drawable/jw_time_channel` (layer-list inset gradient launcher,
+   radius 18dp) berisi jamAlarmHour + ":" + jamAlarmMinute 40sp (naikan dari
+   34sp), background angka @android:color/transparent; ids & wiring drag
+   (setDragStepListener) tak berubah.
+2. **Toggle oranye gelap → lebih terang**: `.mini-toggle.on` web `#b5765f →
+   #e08a5a`; APK `ToggleView` compact `pTrackOn` `#B5765F → #E08A5A`
+   (covers toggle "Alarm aktif" editor & toggle per-baris daftar alarm —
+   keduanya ToggleView compact). Warna tetap oranye copper, hanya dinaikkan
+   cahayanya; channel OFF tetap #DBDEE8.
+3. **Ikon glyph centang tombol set alarm (save) diperbesar**: web
+   `.ja-save svg` 42% → 57%; APK `jamAlarmSave` padding 8dp → 5dp
+   (tombol 40dp tetap, glyph 22dp → 30dp ≈ +33%).
+
+Catatan: di pratinjau headless, kedua toggle berubah untuk SEMUA .mini-toggle
+(bukan hanya alarm) — konsisten dengan APK yang juga berbagi ToggleView
+compact di halaman Pengaturan.
+
+### Addendum Putaran 9j — Ikon alat JamGT aktif = oranye
+
+Permintaan user (sesi lanjut 6): "Untuk 4 ikon figur jam, buat ikon aktif
+berwarna orange, ikon tidak aktif tetap seperti ini."
+
+- Web: `.jam-tool.active svg { stroke: #f97316 }` (sebelumnya `#3b4256`);
+  ikon nonaktif tetap `#6a7284` via `.jam-tool svg`.
+- APK: `setActiveJamTool` — `setColorFilter` ikon aktif `0xFFF97316`, idle
+  `0xFF6A7284` (sebelumnya aktif `0xFF3B4256`). Sejalan dengan komentar
+  `setActiveJamTool` yang sudah menyebut "glyph aktif oranye #F97316".
+- Knob toggle tak diubah.
+
+### Addendum Putaran 9i — Tombol chrome stopwatch di atas HUD bisa diklik
+
+Permintaan user (Putaran 12, sesi lanjut 6): "Untuk stopwatch 3 tombol di atas
+hud bisa di klik dengan fungsi yang sama dengan reset untuk tombol kiri,
+play/pause untuk tombol tengah dan lap untuk tombol kanan."
+
+Pemetaan (dipotret dari layout chrome stopwatch di wajah jam):
+- **Pusher kiri** (silinder miring −38°) → sama dengan tombol **Reset**
+  (web `jwReset`; APK `jamStopwatchReset`): hanya aktif saat berhenti & ada
+  waktu (`!running && elapsed > 0`); guard dipindah ke dalam
+  `stopwatchResetPressed()` agar jalur panel & chrome sama-sama aman.
+- **Mahkota tengah** (knob lebar/T) → sama dengan tombol **Mulai/Jeda**
+  (web `jwToggle`; APK `jamStopwatchToggle`): `toggleStopwatch` + refresh +
+  island + ticker — `stopwatchTogglePressed()`.
+- **Pusher kanan** (+38°) → sama dengan tombol **Lap**
+  (web `jwLap`; APK `jamStopwatchLap`): hanya saat berjalan —
+  `stopwatchLapPressed()` kini juga menjaga langsung.
+
+Web: chrome TIDAK diubah sama sekali (tetap di dalam `<g id="jamSwDial">`,
+muncul dari belakang bezel seperti desain sebelumnya — user eksplisit menolak
+versi "tombol overlay" yang diundi paling atas + peredup opacity). Klik/tap
+ditangani lewat **layer hit tak terlihat** `#jamSwChromeHit` (anak terakhir
+`<svg>`, di atas segalanya, `fill-opacity=0`, `pointer-events=all`): tiga area
+`#jamHitLeft` (pusher kiri), `#jamHitCrown` (mahkota), `#jamHitRight`
+(pusher kanan) — role=button, tabindex=0, aria-label, Enter/Space = klik,
+`:focus-visible` stroke samar utk keyboard. `renderFace` memberi transform
+IDENTIK dengan dial (`translate(150 155.1) scale(0.86) translate(-150 -150)`
+saat alat stopwatch; di-reset di mode lain). Klik = `.click()` tombol panel
+(`jwReset`/`jwToggle`/`jwLap`) → guard, umpan balik & island terbawa otomatis.
+
+APK: `AnalogClockView` merekam area hit saat menggambar chrome
+(`ChromeHit`: pivot + sudut rotasi + rect lokal ber-skala u; mahkota = rect
+biasa — dihitung ulang tiap `onDraw`, termasuk offset translate 4u).
+Karena SELURUH wajah (chrome + dial) digambar di dalam satu canvas ber-transform
+(`translate(cx, cy + 0.017·size) → scale(0.86) → translate(-cx,-cy)` pada mode
+stopwatch), hit disimpan dalam koordinat LOKAL (sebelum transform);
+`hitStopwatchChrome()` mengonversi titik view → lokal
+(`local = (view − (cx, cy + δ))/0.86 + (cx, cy)`) sebelum menguji
+mahkota → 1, pusher kiri → 0, pusher kanan → 2.
+`onTouchEvent(ACTION_DOWN)` pada `stopwatchMode` memanggil
+`onStopwatchChromeButton`;
+`MainActivity.setupJamStopwatchPanel()` memetakan 0/1/2 ke handler panel yang
+sama. Redup versi sebelumnya (web `.sw-chrome-off` / APK `saveLayerAlpha`)
+dihapus — redup bukan bagian dari desain sebelumnya & user tidak memintanya;
+guard saja yang menentukan aktif/nonaktif (sama seperti tombol panel: no-op saat
+buntu). Haptic final tetap dari handler (bukan dari view — menghindari getar
+ganda). A11y: contentDescription HUD stopwatch menyebut fungsi tiap tombol.
+
+### Addendum Putaran 9h — Bingkai jam digital TIMER & STOPWATCH menjadi lingkaran
+
+Koreksi user (Putaran 12, sesi lanjut 5): yang dimaksud sebelumnya bukan alarm
+& timer, melainkan **timer & stopwatch**; jendela kecil di jam dunia & alarm
+**dikembalikan ke pill** seperti semula.
+
+- **Mode jam dunia & Alarm**: jendela HH:MM kecil di bawah dial — pill 76.56×34.32
+  seperti semula (dibatalkan jadi lingkaran pada 9h versi awal; dibatalkan
+  kembali). Web: `#jamWindow` rect + clip `winChan` rect; APK:
+  `else -> drawDigitalWindow(canvas, cx, wCy, size, radius, winText)`.
+- **Mode TIMER** (tetap lingkaran seperti 9h versi awal): lingkaran d ≈ 160
+  di tengah dial, `#jamTimerCircle` / `drawDigitalBadge(badgeScale = 2.1f)`,
+  nyaris selebar ring track.
+- **Mode STOPWATCH** (baru): ikut jadi lingkaran di tengah dial, badgeScale
+  1.4f (d ≈ 0.81R, padanan lebar pill 1.4x yang lama). Teksnya berbagi
+  `#jamHudTime` (web) / `drawDigitalBadge` (APK) dengan timer; pin tetap hilang.
+- Catatan urutan kerja: 9h versi awal (lingkaran untuk jam kecil & timer)
+  sempat dikerjakan, lalu dikoreksi user di sesi sama sebelum dirilis —
+  keadaan akhir = pill untuk jam/alarm/dunia + lingkaran besar untuk
+  timer & stopwatch.
+
+### Addendum Putaran 9g — Koreksi unit pemilih timer (jam:menit), toggle daftar alarm mini, HUD timer TERBESAR
+
+Putaran 12 sesi lanjut 3 (klarifikasi user):
+
+1. **Timer: pemilih durasi menjadi JAM:MENIT ala pemilih set alarm** (mengoreksi
+   menit:detik di 9f atas). Segmen JAM (00–02, ketuk/seret ±1 jam) & segmen MENIT
+   (00–59, ketuk/seret ±1 menit); total tetap terkunci 60 dtk–120 mnt; geser di
+   HUD wajah jam (menit/detik) tidak berubah. Format sisa tampil h:mm:ss bila ≥ 1
+   jam (HUD wajah, pill Island, jam digital di face normal tidak terpengaruh).
+   Web: `jtHour:jtMinute` menggantikan `jtMinute:jtSecond`; `MIN_TOTAL` kembali
+   60 000 md. APK: `jamTimerHour` (dari `jamTimerSecond`), clamp kembali
+   60 000 md, `refreshJamTimerPicker` jam/menit.
+2. **Daftar alarm: toggle tampilan diperkecil agar tidak menabrak label waktu**:
+   web `.ja-row .mini-toggle` 11→8 mm track (knob 3.6 mm); APK varian baru
+   `ToggleView.mini` (track 40×19 dp, pad 1 mm, tanpa ring/glyph, channel ON
+   #E08A5A) — editor & Pengaturan tetap varian compact (54×26 dp).
+3. **HUD timer: jam digital TERBESAR + bingkai nyaris selebar lingkaran dalam**:
+   jendela digital timer dipindah ke TENGAH dial, diperbesar scale 2.1×
+   (lebar bingkai ≈ 1.22R ≈ 161 unit viewBox — hampir selebar ring track
+   r = 0.68R diameter 180), font besar (auto-fit), PIN TENGAH dihilangkan;
+   ring track/busur oranye/titik ujung tetap. Teks ≥ 1 jam = h:mm:ss.
+   Web: `#jamTimerWindow` baru (`#jamHudTime`, clip `winChanTimer`) — dipakai
+   timer & stopwatch; `#jamWindow` kecil kembali khusus mode jam normal
+   (HH:MM); drag geser HUD memakai `jamHudTime`.
+   APK: `drawDigitalWindow(..., scale: Float = 1f)`; timer memanggil
+   `scale = 2.1f` di (cx, cy); pin tengah tidak digambar di timerMode.
+
+### Addendum Putaran 9f — Alarm: daftar ber-tombol hapus, editor dirampingkan; Timer: pemilih menit:detik
+
+Permintaan user (Putaran 12, sesi lanjut 2): "Pada pengaturan alarm, hapus
+label GESER ANGKA UNTUK MENGUBAH dan keterangan Berbunyi hari ini pukul 10.00.
+pada daftar alarm, tambahkan tombol hapus dengan glyph ikon yg sesuai di kanan
+toggle. pada timer, ganti tombol panah atas bawah dengan pemilih waktu yg sama
+dengan di pengaturan set alarm."
+
+1. **Editor alarm dirampingkan (web + APK)**: label/caption "GESER ANGKA
+   UNTUK MENGUBAH" DIHAPUS; baris keterangan/status "Berbunyi hari ini pukul
+   HH.MM" (web `#jaStatus` / APK `jamAlarmStatus`) DIHAPUS — sisa info
+   pengulangan (`.ja-repeat-hint` / `jamAlarmRepeatHint`) tetap. `statusLabel`/
+   `alarmNextLabel` tetap dipakai untuk toast "Alarm tersimpan — ..." setelah
+   simpan (screen editor bersih; notifikasi singkat tetap informatif). APK:
+   fungsi `alarmNextLabel` dipertahankan (hanya pemanggil di 
+
+   `refreshAlarmEditorViews` yang dicabut).
+2. **Daftar alarm: tombol hapus tong-sampah di kanan toggle (web + APK)**:
+   glyph `ic_delete` (tong sampah terracotta #C2410C, bentuk SAMA dengan tombol
+   hapus editor). Web: tombol `.ja-del` datar (ikon #9AA0AD → hover/active
+   #C2410C) disisipkan setelah `.mini-toggle`; APK: `ImageView` 38dp (ikon
+   24dp) + background `jw_chip_selector`, setelah `ToggleView`. Klik = hapus
+   langsung dari store + `scheduleAllAlarms` + refresh daftar + toast "Alarm
+   HH:MM dihapus"; `stopPropagation`/terpisah dari zona buka editor.
+3. **Timer: tombol panah ▲▼ diganti pemilih menit:detik tergabung** (pola
+   persis unit waktu alarm / `.ja-timeunit` / `jw_time_channel`): segmen MENIT
+   (ketuk +1 menit / seret vertikal ±1 menit, tampil s.d. 120) & segmen DETIK
+   (ketuk +5 dtk / seret ±5 dtk) — geser/tap diabaikan saat timer berjalan
+   (selaras geser di HUD; chips tetap “getar” sebagai umpan balik). Rentang
+   total diperluas 60 dtk → 1 dtk (selaras geser-detik HUD). Web: markup
+   `#jtTimeUnit > #jtMinute:#jtSecond` + handler `wirePickerDrag`; APK:
+   `jamTimerPicker` berisi `jamTimerMinute`/`jamTimerSecond` via
+   `setDragStepListener`; panah `jamTimerMinus`/`jamTimerPlus`,
+   `setHoldRepeatListener`, `jamTimerStepPressed` dan ikon chevron dihapus.
+   Chips 1–120 menit, Reset & Mulai/Jeda tetap.
+
+Kandidat kenaikan: VC173 / "1.171" (live VC172 / 1.170). JANGAN bump/commit/rilis
+tanpa perintah "Rilis".

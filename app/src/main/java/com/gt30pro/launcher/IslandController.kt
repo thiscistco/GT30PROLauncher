@@ -44,6 +44,25 @@ class IslandController(
         const val PREF_ENABLED = "island_enabled"
         const val PREF_SHOW_CONTENT = "island_show_content"
         const val PREF_ALLOW = "island_allowlist" // Set<String> nama paket yang boleh tampil
+        const val PREF_WIDTH_DP = "island_width_dp"
+        const val PREF_HEIGHT_DP = "island_height_dp"
+        const val DEFAULT_WIDTH_DP = 172f
+        const val DEFAULT_HEIGHT_DP = 38f
+        const val MIN_WIDTH_DP = 120f
+        const val MIN_HEIGHT_DP = 28f
+        const val MAX_HEIGHT_DP = 315f // 5 cm (160 dp = 1 inci)
+
+        /** Lebar maksimal pil = selebar layar (dp). */
+        fun screenWidthDp(context: Context): Float =
+            context.resources.displayMetrics.widthPixels / context.resources.displayMetrics.density
+
+        /** Ukuran pil dari prefs (sudah dijepit ke batas yang berlaku). */
+        fun sizeFromPrefs(context: Context, p: SharedPreferences): Pair<Float, Float> {
+            val maxW = screenWidthDp(context)
+            val w = p.getFloat(PREF_WIDTH_DP, DEFAULT_WIDTH_DP).coerceIn(MIN_WIDTH_DP, maxW)
+            val h = p.getFloat(PREF_HEIGHT_DP, DEFAULT_HEIGHT_DP).coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP)
+            return w to h
+        }
 
         fun isEnabled(p: SharedPreferences): Boolean = p.getBoolean(PREF_ENABLED, true)
 
@@ -61,7 +80,7 @@ class IslandController(
         }
     }
 
-    enum class Kind(val rank: Int) { VOICE(0), MEDIA(1), NOTIFICATION(2), CHARGING(3) }
+    enum class Kind(val rank: Int) { VOICE(0), TIMER(1), STOPWATCH(2), MEDIA(3), NOTIFICATION(4), CHARGING(5) }
 
     data class IslandActivity(
         val id: String,
@@ -85,6 +104,10 @@ class IslandController(
     private val activities = LinkedHashMap<String, IslandActivity>()
     private var destroyed = false
 
+    // ukuran pil (dp) — dari prefs, bisa diubah dari Pengaturan → Island
+    private var sizeWidthDp: Float = DEFAULT_WIDTH_DP
+    private var sizeHeightDp: Float = DEFAULT_HEIGHT_DP
+
     // media
     private var mediaManager: MediaSessionManager? = null
     private var activeSessionsListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
@@ -107,10 +130,22 @@ class IslandController(
     /** Dipakai MainActivity: sesi suara akan dihentikan saat tombol stop di island diketuk. */
     var onStopVoice: (() -> Unit)? = null
 
+    /** Timer JamGT: jeda/lanjutkan (tombol play-pause di island) & hentikan (tombol stop). */
+    var onToggleTimer: (() -> Unit)? = null
+    var onStopTimer: (() -> Unit)? = null
+    /** Ketuk area teks saat timer tayang → buka halaman JamGT (alat Timer). */
+    var onOpenTimer: (() -> Unit)? = null
+    /** Stopwatch JamGT: jeda/lanjutkan, reset (kembali ke nol) & buka alat stopwatch. */
+    var onToggleStopwatch: (() -> Unit)? = null
+    var onStopStopwatch: (() -> Unit)? = null
+    /** Ketuk area teks saat stopwatch tayang → buka halaman JamGT (alat Stopwatch). */
+    var onOpenStopwatch: (() -> Unit)? = null
+
     // ---------------------------------------------------------- lifecycle
 
     fun start() {
         if (destroyed) return
+        sizeFromPrefs(context, prefs).let { (w, h) -> sizeWidthDp = w; sizeHeightDp = h }
         registerBatteryReceiver()
         if (isEnabled(prefs)) {
             refreshMediaSessions()
@@ -330,6 +365,120 @@ class IslandController(
         mainHandler.removeCallbacks(mediaProgressPoller)
     }
 
+    // ------------------------------------------------------------ timer
+
+    /** Format mm:ss (atau j:mm:ss bila ≥ 1 jam). */
+    private fun formatClock(ms: Long): String {
+        var totalSec = (ms / 1000L).coerceAtLeast(0L)
+        val h = totalSec / 3600
+        totalSec %= 3600
+        val m = totalSec / 60
+        val sec = totalSec % 60
+        return if (h > 0) String.format(java.util.Locale.ROOT, "%d:%02d:%02d", h, m, sec)
+        else String.format(java.util.Locale.ROOT, "%02d:%02d", m, sec)
+    }
+
+    /**
+     * Sinkron "Island live activity Timer" dari MainActivity (dipanggil berkala).
+     * state: "running" | "paused" | "done" | lainnya (timer tidak tayang → disembunyikan).
+     */
+    fun setTimerState(state: String, remainingMs: Long, totalMs: Long) {
+        if (destroyed) return
+        if (!isEnabled(prefs)) { // island dimatikan → jangan tinggalkan timer basi
+            removeActivity("timer")
+            return
+        }
+        when (state) {
+            "running", "paused" -> {
+                val total = totalMs.coerceAtLeast(1_000L)
+                val remaining = remainingMs.coerceIn(0L, total)
+                val elapsed01 = (1f - remaining.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                val had = activities.containsKey("timer")
+                putActivity(
+                    IslandActivity(
+                        id = "timer",
+                        kind = Kind.TIMER,
+                        pkg = context.packageName,
+                        appName = "Timer",
+                        title = "Timer ${formatClock(remaining)}",
+                        subtitle = if (state == "running") "Timer berjalan" else "Timer dijeda",
+                        icon = drawable(R.drawable.ic_timer),
+                        ongoing = true,
+                        expiresAt = Long.MAX_VALUE,
+                        progress01 = elapsed01,
+                        isPlaying = state == "running",
+                    ),
+                    silent = had, // update harian berjalan diam-diam; kemunculan pertama memicu attach
+                )
+            }
+            "done" -> {
+                val had = activities.containsKey("timer")
+                putActivity(
+                    IslandActivity(
+                        id = "timer",
+                        kind = Kind.TIMER,
+                        pkg = context.packageName,
+                        appName = "Timer",
+                        title = "Timer selesai",
+                        subtitle = "Ketuk untuk membuka JamGT",
+                        icon = drawable(R.drawable.ic_timer),
+                        ongoing = false,
+                        expiresAt = System.currentTimeMillis() + 5000L,
+                        progress01 = 1f,
+                        isPlaying = false,
+                    ),
+                    silent = had,
+                )
+            }
+            else -> removeActivity("timer")
+        }
+    }
+
+    // ------------------------------------------------------------ stopwatch
+
+    /**
+     * Sinkron "Island live activity Stopwatch" dari MainActivity (dipanggil berkala).
+     * state: "running" | "paused" | lainnya (stopwatch tidak tayang → disembunyikan).
+     * (Waktu dihitung ulang dari prefs bertimestamp absolut — tahan reboot.)
+     */
+    fun setStopwatchState(state: String, elapsedMs: Long) {
+        if (destroyed) return
+        if (!isEnabled(prefs)) { // island dimatikan → jangan tinggalkan stopwatch basi
+            removeActivity("stopwatch")
+            return
+        }
+        when (state) {
+            "running", "paused" -> {
+                val had = activities.containsKey("stopwatch")
+                putActivity(
+                    IslandActivity(
+                        id = "stopwatch",
+                        kind = Kind.STOPWATCH,
+                        pkg = context.packageName,
+                        appName = "Stopwatch",
+                        title = "Stopwatch ${formatClock(elapsedMs)}",
+                        subtitle = if (state == "running") "Stopwatch berjalan" else "Stopwatch dijeda",
+                        icon = drawable(R.drawable.ic_stopwatch),
+                        ongoing = true,
+                        expiresAt = Long.MAX_VALUE,
+                        progress01 = -1f, // tanpa progress bar — durasi tak berbatas
+                        isPlaying = state == "running",
+                    ),
+                    silent = had,
+                )
+            }
+            else -> removeActivity("stopwatch")
+        }
+    }
+
+    /** Ubah ukuran pil saat pengguna menggeser slider (tanpa restart). */
+    fun setSize(widthDp: Float, heightDp: Float) {
+        val maxW = screenWidthDp(context)
+        sizeWidthDp = widthDp.coerceIn(MIN_WIDTH_DP, maxW)
+        sizeHeightDp = heightDp.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP)
+        islandView?.setIslandSize(sizeWidthDp, sizeHeightDp)
+    }
+
     // ------------------------------------------------------------- voice
 
     fun setVoiceActive(active: Boolean) {
@@ -514,6 +663,7 @@ class IslandController(
             manager.addView(view, params)
             islandView = view
             islandParams = params
+            view.setIslandSize(sizeWidthDp, sizeHeightDp)
             view.post { snapToCutout(view) }
         } catch (_: Exception) {
             islandView = null
@@ -546,11 +696,31 @@ class IslandController(
     private fun handleAction(activity: IslandActivity, action: IslandView.Action) {
         when (action) {
             IslandView.Action.PLAY_PAUSE -> {
+                if (activity.kind == Kind.TIMER) {
+                    onToggleTimer?.invoke()
+                    return
+                }
+                if (activity.kind == Kind.STOPWATCH) {
+                    onToggleStopwatch?.invoke()
+                    return
+                }
                 val controller = mediaController ?: return
                 val playing = activity.isPlaying
                 try {
                     if (playing) controller.transportControls.pause() else controller.transportControls.play()
                 } catch (_: Exception) {}
+            }
+            IslandView.Action.STOP_TIMER -> {
+                if (activity.kind == Kind.TIMER) onStopTimer?.invoke()
+            }
+            IslandView.Action.OPEN_TIMER -> {
+                if (activity.kind == Kind.TIMER) onOpenTimer?.invoke()
+            }
+            IslandView.Action.STOP_STOPWATCH -> {
+                if (activity.kind == Kind.STOPWATCH) onStopStopwatch?.invoke()
+            }
+            IslandView.Action.OPEN_STOPWATCH -> {
+                if (activity.kind == Kind.STOPWATCH) onOpenStopwatch?.invoke()
             }
             IslandView.Action.NEXT -> try { mediaController?.transportControls?.skipToNext() } catch (_: Exception) {}
             IslandView.Action.PREV -> try { mediaController?.transportControls?.skipToPrevious() } catch (_: Exception) {}
