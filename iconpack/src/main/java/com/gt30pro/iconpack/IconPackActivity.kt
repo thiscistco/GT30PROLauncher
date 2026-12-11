@@ -5,7 +5,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
-import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
@@ -30,7 +29,7 @@ class IconPackActivity : Activity() {
         fun dp(v: Int) = (v * density).toInt()
 
         val bg = 0xFFEBECF0.toInt()
-        val text = 0xFF3A3F4A.toInt()
+        val bodyText = 0xFF3A3F4A.toInt()
         val sub = 0xFF8B909E.toInt()
         val accent = 0xFFF97316.toInt()
 
@@ -42,7 +41,7 @@ class IconPackActivity : Activity() {
 
         root.addView(TextView(this).apply {
             setText(R.string.app_name)
-            setTextColor(text)
+            setTextColor(bodyText)
             textSize = 26f
             setTypeface(typeface, Typeface.BOLD)
         })
@@ -54,7 +53,7 @@ class IconPackActivity : Activity() {
 
         root.addView(TextView(this).apply {
             text = "Cara menerapkan"
-            setTextColor(text)
+            setTextColor(bodyText)
             textSize = 17f
             setTypeface(typeface, Typeface.BOLD)
             setPadding(0, dp(22), 0, dp(6))
@@ -64,7 +63,7 @@ class IconPackActivity : Activity() {
                 "2. Ketuk “Paket ikon” dan pilih “GT-30 Icons”.\n\n" +
                 "Atau ketuk tombol di bawah — LauncherGT akan langsung menerapkan paket ini.\n\n" +
                 "Launcher lain yang mendukung paket ikon standar (appfilter) juga bisa memakai paket ini."
-            setTextColor(text)
+            setTextColor(bodyText)
             textSize = 14f
             setLineSpacing(4f, 1f)
         })
