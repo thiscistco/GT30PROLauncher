@@ -1037,7 +1037,7 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
-    <!-- Modul GT-30 Icons: halaman bawaan (aplikasi bawaan seperti JamGT).
+    <!-- Modul IkonGT: halaman bawaan (aplikasi bawaan seperti JamGT).
          Pratinjau 48 ikon + tombol terapkan paket ikon bawaan. -->
     <FrameLayout
         android:id="@+id/iconsScreen"
@@ -1045,7 +1045,7 @@ Ketuk + untuk menambah"
         android:layout_height="match_parent"
         android:background="#EBECF0"
         android:visibility="gone"
-        android:contentDescription="GT-30 Icons"
+        android:contentDescription="IkonGT"
         android:clipChildren="false"
         android:clipToPadding="false">
 
@@ -1077,7 +1077,7 @@ Ketuk + untuk menambah"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="GT-30 Icons"
+                    android:text="IkonGT"
                     android:textSize="20sp"
                     android:textStyle="bold"
                     android:textColor="@color/sa_text"

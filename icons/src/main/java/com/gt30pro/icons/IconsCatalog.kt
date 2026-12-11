@@ -1,6 +1,6 @@
 package com.gt30pro.icons
 
-/** Katalog 48 ikon GT-30 — dipakai pratinjau di dalam aplikasi (bersama :app dan :iconpack). */
+/** Katalog 48 ikon IkonGT — dipakai pratinjau di dalam aplikasi (bersama :app dan :iconpack). */
 object IconsCatalog {
     data class Entry(val res: Int, val label: String)
 

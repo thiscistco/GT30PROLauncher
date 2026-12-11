@@ -171,7 +171,7 @@ class MainActivity : Activity() {
     }
 
     private fun iconPackLabel(): String =
-        if (iconPackPkg() == packageName) "GT-30 Icons (bawaan)"
+        if (iconPackPkg() == packageName) "IkonGT (bawaan)"
         else iconPackPkg()?.let { IconPack.labelOf(packageManager, it) } ?: "Bawaan"
 
     private fun updateIconPackDisplay() {
@@ -935,7 +935,7 @@ class MainActivity : Activity() {
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
             SuperAppItem("jam", R.drawable.ic_sa_jam, "JamGT"),
-            SuperAppItem("icons", R.drawable.ic_sa_icons, "GT-30 Icons"),
+            SuperAppItem("icons", R.drawable.ic_sa_icons, "IkonGT"),
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
@@ -3130,7 +3130,7 @@ class MainActivity : Activity() {
     private fun showIconPackDialog() {
         val packs = try { IconPack.installedPacks(packageManager) } catch (_: Exception) { emptyList() }
         val current = iconPackPkg()
-        val labels = mutableListOf("Bawaan (ikon aplikasi)", "GT-30 Icons (bawaan)")
+        val labels = mutableListOf("Bawaan (ikon aplikasi)", "IkonGT (bawaan)")
         val values = mutableListOf<String?>(null, packageName)
         for (pack in packs) {
             if (pack.pkg == packageName) continue
@@ -3151,7 +3151,7 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Tangani intent APPLY_ICON_PACK dari aplikasi paket ikon (mis. GT-30 Icons). */
+    /** Tangani intent APPLY_ICON_PACK dari aplikasi paket ikon (mis. IkonGT). */
     private fun handleApplyIconPackIntent(intent: Intent?) {
         if (intent?.action != "com.gt30pro.launcher.APPLY_ICON_PACK") return
         val pack = intent.getStringExtra("pack") ?: return
@@ -3719,7 +3719,7 @@ class MainActivity : Activity() {
             .start()
     }
 
-    // ===== GT-30 Icons (aplikasi bawaan) =====
+    // ===== IkonGT (aplikasi bawaan) =====
     private fun wireIconsScreen() {
         findViewById<TextView>(R.id.iconsClose).setOnClickListener { closeIconsApp() }
         findViewById<TextView>(R.id.iconsApplyButton).setOnClickListener { onIconsApplyClicked() }
@@ -3762,7 +3762,7 @@ class MainActivity : Activity() {
         val status = findViewById<TextView>(R.id.iconsStatus)
         val button = findViewById<TextView>(R.id.iconsApplyButton)
         if (applying) {
-            status.text = "Status: GT-30 Icons (bawaan) sedang diterapkan"
+            status.text = "Status: IkonGT (bawaan) sedang diterapkan"
             status.setTextColor(Color.parseColor("#F97316"))
             button.text = "Gunakan ikon aplikasi bawaan"
             button.setTextColor(Color.parseColor("#3A3F4A"))
@@ -3792,7 +3792,7 @@ class MainActivity : Activity() {
         rebuildDrawer()
         Toast.makeText(
             this,
-            if (applying) "Ikon bawaan aplikasi dipakai" else "Paket ikon GT-30 Icons (bawaan) diterapkan",
+            if (applying) "Ikon bawaan aplikasi dipakai" else "Paket ikon IkonGT (bawaan) diterapkan",
             Toast.LENGTH_SHORT,
         ).show()
     }

@@ -13,7 +13,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Halaman kecil GT-30 Icons: menjelaskan cara menerapkan + tombol pintasan
+ * Halaman kecil IkonGT: menjelaskan cara menerapkan + tombol pintasan
  * ke pengaturan LauncherGT (ikon paket ini).
  */
 class IconPackActivity : Activity() {
@@ -60,7 +60,7 @@ class IconPackActivity : Activity() {
         })
         root.addView(TextView(this).apply {
             text = "1. Buka LauncherGT → Pengaturan Launcher → Tampilan App Drawer.\n" +
-                "2. Ketuk “Paket ikon” dan pilih “GT-30 Icons”.\n\n" +
+                "2. Ketuk “Paket ikon” dan pilih “IkonGT”.\n\n" +
                 "Atau ketuk tombol di bawah — LauncherGT akan langsung menerapkan paket ini.\n\n" +
                 "Launcher lain yang mendukung paket ikon standar (appfilter) juga bisa memakai paket ini."
             setTextColor(bodyText)
