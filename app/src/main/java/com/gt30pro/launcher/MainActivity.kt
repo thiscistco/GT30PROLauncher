@@ -4009,6 +4009,8 @@ class MainActivity : Activity() {
     /** Baca daftar dari prefs, gambar ulang barisan baris. */
     private fun refreshAlarmList() {
         val list = findViewById<LinearLayout>(R.id.jamAlarmList) ?: return
+        list.clipChildren = false
+        list.clipToPadding = false
         val empty = findViewById<TextView>(R.id.jamAlarmEmpty)
         val scroll = findViewById<View>(R.id.jamAlarmListScroll)
         val alarms = JamAlarmStore.all(this)
@@ -4017,6 +4019,8 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
+                clipChildren = false
+                clipToPadding = false
                 setBackgroundResource(R.drawable.jw_card) // kartu putih di atas bingkai panel
                 setPadding(dp(13), dp(10), dp(13), dp(10))
                 val lp = LinearLayout.LayoutParams(
@@ -4075,6 +4079,7 @@ class MainActivity : Activity() {
                 }
                 isClickable = true
                 isFocusable = true
+                elevation = dp(5).toFloat()
                 contentDescription = "Hapus alarm ${item.timeLabel()}"
                 setOnClickListener {
                     JamAlarmStore.remove(this@MainActivity, item.id)
