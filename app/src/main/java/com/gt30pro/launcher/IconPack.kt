@@ -104,7 +104,6 @@ object IconPack {
                     }
                     event = parser.next()
                 }
-                parser.close()
                 cacheKey = key
                 cacheResources = res
                 cacheTheme = packContext.theme
