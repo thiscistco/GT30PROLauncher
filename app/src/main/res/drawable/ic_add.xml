@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tambah alarm (plus) -->
+<!-- Monoline outline #9D9DA9 (gaya referensi ikon monoline), stroke tunggal 1.8, ujung membulat -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FF5F636A" android:pathData="M19,13 h-6 v6 h-2 v-6 H5 v-2 h6 V5 h2 v6 h6 Z" />
+    <path android:pathData="M12,4.2 a7.8,7.8 0 1,0 0.001,0z" android:strokeColor="#9D9DA9" android:strokeWidth="1.8"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M8.3,12h7.4 M12,8.3v7.4" android:strokeColor="#9D9DA9" android:strokeWidth="1.8"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

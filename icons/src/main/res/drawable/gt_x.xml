@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon monoline #9D9DA9 (gaya referensi ikon: outline tipis, ujung membulat) di atas ubin terang besar -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-
-    <path android:pathData="M16,2.5h76A13.5,13.5 0,0 1,105.5 16v76A13.5,13.5 0,0 1,92 105.5H16A13.5,13.5 0,0 1,2.5 92V16A13.5,13.5 0,0 1,16 2.5z"
-        android:fillColor="#F7F8FC" />
-    <path android:pathData="M16,2.5h76A13.5,13.5 0,0 1,105.5 16v76A13.5,13.5 0,0 1,92 105.5H16A13.5,13.5 0,0 1,2.5 92V16A13.5,13.5 0,0 1,16 2.5z"
-        android:fillColor="#00000000" android:strokeColor="#E2E4EA" android:strokeWidth="2.4" />
-    <path android:pathData="M18,6.5h72"
-        android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" />
-    <path android:pathData="M32,28L76,80M76,28L32,80" android:strokeColor="#3A3F4A" android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M26,2.5 h56 A23.5,23.5 0 0 1 105.5,26 v56 A23.5,23.5 0 0 1 82,105.5 H26 A23.5,23.5 0 0 1 2.5,82 V26 A23.5,23.5 0 0 1 26,2.5 z"
+        android:fillColor="#FBFBFD" />
+    <path android:pathData="M26,2.5 h56 A23.5,23.5 0 0 1 105.5,26 v56 A23.5,23.5 0 0 1 82,105.5 H26 A23.5,23.5 0 0 1 2.5,82 V26 A23.5,23.5 0 0 1 26,2.5 z"
+        android:fillColor="#00000000" android:strokeColor="#E7E8ED" android:strokeWidth="2.3" />
+    <path android:pathData="M21,6.8 h66" android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" />
+    <path android:pathData="M33,27L75,81 M75,27L33,81" android:strokeColor="#9D9DA9" android:strokeWidth="9"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

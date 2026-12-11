@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hapus alarm (tong sampah) -->
+<!-- Monoline outline #9D9DA9 (gaya referensi ikon monoline), stroke tunggal 1.8, ujung membulat -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFC2410C" android:pathData="M6,19 c0,1.1 0.9,2 2,2 h8 c1.1,0 2,-0.9 2,-2 L18,7 L6,7 Z M19,4 h-3.5 l-1,-1 h-5 l-1,1 L5,4 L5,6 h14 Z" />
+    <path android:pathData="M6,7.5 L19,7.5" android:strokeColor="#9D9DA9" android:strokeWidth="1.8"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9.5,7.5 L9.5,5.6 A1.5,1.5 0 0 1 11,4.1 L14,4.1 A1.5,1.5 0 0 1 15.5,5.6 L15.5,7.5" android:strokeColor="#9D9DA9" android:strokeWidth="1.8"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M8,7.5 L8,17.6 A2.4,2.4 0 0 0 10.4,20 L14.6,20 A2.4,2.4 0 0 0 17,17.6 L17,7.5" android:strokeColor="#9D9DA9" android:strokeWidth="1.8"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M10.3,11 L10.3,16.2 M14.7,11 L14.7,16.2" android:strokeColor="#9D9DA9" android:strokeWidth="1.8"
+        android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>
