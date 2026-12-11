@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bingkai cembung (raised) daftar kota jam dunia: kartu #F7F8FC radius 16dp,
+     elevasi 4dp di layout memberi dual-tone shadow silhouette (neumorphism). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F7F8FC" />
+    <corners android:radius="16dp" />
+</shape>

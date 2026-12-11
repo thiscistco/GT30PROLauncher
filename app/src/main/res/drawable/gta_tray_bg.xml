@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Baki hitam pekat (celah antar tuts pada referensi) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#FF0F0F0F" android:endColor="#FF040404" android:angle="90" />
+    <corners android:radius="10dp" />
+</shape>

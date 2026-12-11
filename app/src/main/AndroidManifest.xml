@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <!-- Mikrofon untuk perintah suara (hanya saat sesi suara aktif). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Getar pada ketukan tuts (Vibrator API; tidak bergantung setelan touch feedback sistem). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Tombol mata melayang (overlay di atas aplikasi lain) selama sesi suara lintas aplikasi;
+         pengguna menyetujuinya secara sadar lewat Pengaturan (Tampil di atas aplikasi lain). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- EdgeGT: slider kecerahan & kecerahan otomatis menulis nilai ke Settings.System.
+         Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Ubah setelan sistem" di Pengaturan Android. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- EdgeGT (panel audio lengkap): toggle Jangan ganggu.
+         Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Akses khusus > Jangan ganggu". -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!-- JamGT: deringan alarm & timer tetap jalan walau launcher ditutup. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- A launcher declares itself with CATEGORY_HOME; it replaces the stock home screen. -->
+    <application
+        android:label="LauncherGT"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
+        android:theme="@style/Theme.GT30ProLauncher"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Bukan aplikasi: trampoline untuk roda gigi IME (Pengaturan -> Keyboard -> gear).
+             Langsung membuka MainActivity tab KeyboardGT lalu selesai — tidak tampil di
+             laci aplikasi maupun sebagai ikon aplikasi. -->
+        <activity
+            android:name=".T9KeyboardActivity"
+            android:exported="true"
+            android:label="KeyboardGT"
+            android:theme="@style/Theme.GT30ProLauncher" />
+        <receiver
+            android:name=".AdminReceiver"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <meta-data android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+        <!-- Asisten digital resmi: tahan Home / gesture asisten membuka sesi suara launcher -->
+        <service
+            android:name=".GT30VoiceInteractionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:label="LauncherGT — Asisten suara">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+            <meta-data android:name="android.voice_interaction"
+                android:resource="@xml/voice_interaction_service" />
+        </service>
+        <!-- Stub RecognitionService: WAJIB ada karena voice-interaction-service.xml mewajibkan
+             atribut recognitionService. Sesi suara TIDAK memakainya (pengenalan suara berjalan
+             di MainActivity lewat SpeechRecognizer); stub ini tidak mendaftarkan intent-filter
+             STT, hanya diperlukan agar binding asisten valid. -->
+        <service
+            android:name=".GT30RecognitionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_RECOGNITION_SERVICE" />
+        <!-- KeyboardGT: keyboard GT-30PRO — gestur T9, prediksi Bahasa Indonesia, voice typing -->
+        <service
+            android:name=".T9InputMethodService"
+            android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:supportsSwitchingToNextInputMethod="true"
+            android:label="KeyboardGT">
+            <!-- WAJIB: daftar On-Screen Keyboard dibangun sistem via
+                 queryIntentServices(new Intent("android.view.InputMethod")) — tanpa
+                 intent-filter ini layanan tidak pernah muncul di daftar, walau meta-data lengkap. -->
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/method" />
+        </service>
+        <service
+            android:name=".GT30VoiceInteractionSessionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_SESSION"
+            android:label="LauncherGT — Asisten suara">
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionSessionService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".VoiceAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:label="LauncherGT — Baca &amp; klik layar">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+        <!-- JamGT: alarm/timer — receiver dering (internal) & pasang ulang setelah boot -->
+        <receiver
+            android:name=".JamAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".JamBootReceiver"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".JamAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <!-- Island: jembatan izin "Akses notifikasi". Hanya memilah notifikasi ke Island;
+             tidak menyimpan atau mengirim isi notifikasi ke mana pun. Pengguna harus
+             mengaktifkannya secara manual lewat Setelan → Island → Akses notifikasi. -->
+        <service
+            android:name=".IslandNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:label="LauncherGT — Island (notifikasi)">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>

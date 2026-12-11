@@ -1,0 +1,4656 @@
+package com.gt30pro.launcher
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.PorterDuff
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.VelocityTracker
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.text.TextUtils
+import android.view.inputmethod.InputMethodManager
+import android.content.Context
+import android.view.WindowManager
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.view.inputmethod.EditorInfo
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.content.Intent
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.widget.Toast
+import android.text.TextWatcher
+import android.provider.Settings
+import android.net.Uri
+import android.os.SystemClock
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+import java.io.File
+import kotlin.math.abs
+
+/**
+ * GT30 Pro home screen + Super App + App Drawer.
+ *
+ * Homescreen adalah solid #EBECF0 (referensi kit neumorphic). Swipe up membuka
+ * Super App — built-in launcher apps shown as app icons. The first built-in
+ * app is Jam: a full-screen neumorphic analog clock with digital time + date.
+ * Tombol switch di bar bawah: knob KIRI = halaman Super App, knob KANAN = halaman
+ * App Drawer (daftar aplikasi terpasang di perangkat, dipaginasi 5x5 per halaman).
+ * Geser horizontal di area ikon mengganti halaman / posisi knob; loop sirkular —
+ * swipe kiri dari halaman terakhir App Drawer kembali ke halaman Super App.
+ * Swipe down / Back closes the Jam screen, then the Super App.
+ */
+class MainActivity : Activity() {
+
+    private lateinit var superAppScreen: View
+    private lateinit var jamScreen: View
+    private lateinit var dateText: TextView
+
+    private var smartEdge: SmartEdgeController? = null
+    private var islandController: IslandController? = null
+    private var superAppOpen = false
+    private var jamOpen = false
+    private var settingsOpen = false
+    private var pagerSyncing = false
+    private var lastBlankTapTime = 0L
+    private var lastBlankTapX = 0f
+    private var lastBlankTapY = 0f
+    private var editingIconPkg: String? = null
+    // Perintah suara
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var voiceActive = false
+    // --- lip-sync & ekspresi wajah suara ---
+    private var currentUtterance: String? = null
+    private var rangeStartSeen = false          // engine TTS mengirim onRangeStart?
+    private var visemeFeed: Runnable? = null    // ticker viseme cadangan (tanpa onRangeStart)
+    private var answerCardView: View? = null    // kartu jawaban teks (Keluaran suara = nonaktif)
+
+    // --- sesi suara lintas aplikasi ---
+    private var launcherVisible = true
+    private var silenceStrikes = 0
+    private var pendingStopAfterAnswer = false
+    private var overlayHintShown = false
+    private var eyeOverlayView: View? = null
+    private val idleRunnable = Runnable {
+        if (voiceActive) {
+            Toast.makeText(this@MainActivity, "Sesi suara berakhir", Toast.LENGTH_SHORT).show()
+            stopVoiceSession()
+        }
+    }
+
+    // --- Voice Match (verifikasi suara pembicara, on-device) ---
+    private var pcmCapture: PcmCapture? = null
+    private var voiceMatchUnavailableNotified = false
+    private var vmDim: View? = null
+    private var vmCard: LinearLayout? = null
+    private var vmStatusText: TextView? = null
+    private var vmMicButton: View? = null
+    private var vmSessionCount = 0
+    private var vmBusy = false
+    private var pendingVoicePermission = false
+    private var pendingVoiceMatchTraining = false
+    private var drawerPageLabels: List<List<String>> = emptyList()
+    private var popupDim: View? = null
+    private var popupCard: View? = null
+    private data class SearchSuggestion(
+        val key: String,
+        val label: String,
+        val nameLower: String,
+        val icon: android.graphics.drawable.Drawable?,
+        val iconRes: Int,
+        val open: () -> Unit,
+    )
+    private val searchSuggestions = mutableListOf<SearchSuggestion>()
+    private var touchDownY = 0f
+    private var touchDownX = 0f
+    private var velocityTracker: VelocityTracker? = null
+
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val clockTicker = object : Runnable {
+        override fun run() {
+            if (jamOpen) {
+                updateDigitalTime()
+                refreshJamTimerUi()
+            }
+            refreshTimerIsland()
+            refreshStopwatchIsland()
+            uiHandler.postDelayed(this, 500)
+        }
+    }
+
+    private val gridPrefs by lazy { getSharedPreferences("launcher_settings", MODE_PRIVATE) }
+
+    private fun appOpenFreq(key: String): Int = gridPrefs.getInt("app_open_freq_$key", 0)
+
+    private fun recordAppOpen(key: String) {
+        gridPrefs.edit().putInt("app_open_freq_$key", appOpenFreq(key) + 1).apply()
+    }
+
+    private fun gridCols(): Int = gridPrefs.getInt("drawer_cols", 5).coerceIn(3, 7)
+    private fun gridRows(): Int = gridPrefs.getInt("drawer_rows", 10).coerceIn(2, 10)
+    private fun setGridCols(v: Int) = gridPrefs.edit().putInt("drawer_cols", v.coerceIn(3, 7)).apply()
+    private fun setGridRows(v: Int) = gridPrefs.edit().putInt("drawer_rows", v.coerceIn(2, 10)).apply()
+    private fun doubleTapLockEnabled(): Boolean = gridPrefs.getBoolean("double_tap_lock", true)
+    private fun voiceOutputEnabled(): Boolean = gridPrefs.getBoolean("voice_output", true)
+
+    /** Ekspresi mata dari konteks teks jawaban — aturan kata kunci lokal (deterministik, offline). */
+    private fun faceExpressionFor(text: String): Int {
+        val t = text.lowercase(Locale("in", "ID"))
+        return when {
+            t.contains("?") -> VoiceFaceView.EXPR_CONFUSED
+            listOf(
+                "gagal (kode", "tidak tersedia", "izin mikrofon", "tidak diizinkan",
+            ).any { t.contains(it) } -> VoiceFaceView.EXPR_ANGRY              // error serius / tegas
+            listOf(
+                "maaf", "tidak ditemukan", "tidak ada", "bermasalah", "tidak bisa",
+                "tidak dikenali", "tidak mendengar", "tidak dapat", "tidak membaca", "tidak bisa",
+            ).any { t.contains(it) } -> VoiceFaceView.EXPR_SAD                // menyesal / gagal ringan
+            t.contains("!") ||
+                listOf("wah", "wow", "hebat", "mantap", "keren").any { t.contains(it) } ->
+                VoiceFaceView.EXPR_SURPRISED                                    // kaget
+            listOf(
+                "membuka", "berhasil", "selamat", "tentu", "siap", "baik", "mengklik",
+            ).any { t.contains(it) } -> VoiceFaceView.EXPR_HAPPY              // senang
+            else -> VoiceFaceView.EXPR_NEUTRAL
+        }
+    }
+
+    /** Viseme untuk satu karakter (peta fonem Indonesia — bentuk mengikuti peta viseme wajah). */
+    private fun visemeForChar(c: Char): Int = when (Character.toLowerCase(c)) {
+        'a' -> VoiceFaceView.VISEME_A
+        'e', 'i', 'é' -> VoiceFaceView.VISEME_E
+        'o', 'u' -> VoiceFaceView.VISEME_O
+        'b', 'c', 'd', 'p', 'm' -> VoiceFaceView.VISEME_BCD
+        'g', 'k', 'n', 's', 'z', 'x' -> VoiceFaceView.VISEME_GKNI
+        'f', 'v', 'y', 'j' -> VoiceFaceView.VISEME_FVY
+        'q', 'w' -> VoiceFaceView.VISEME_QWY
+        't', 'h' -> VoiceFaceView.VISEME_TH
+        'r' -> VoiceFaceView.VISEME_R
+        'l' -> VoiceFaceView.VISEME_L
+        else -> VoiceFaceView.VISEME_SILENT
+    }
+
+    /** Bentuk mulut untuk rentang teks (tanpa viseme SILENT bila ada viseme suara). */
+    private fun visemeForRange(text: String, from: Int, to: Int): Int {
+        val s = from.coerceIn(0, text.length)
+        val e = to.coerceIn(s, text.length)
+        for (i in s until e) {
+            val v = visemeForChar(text[i])
+            if (v != VoiceFaceView.VISEME_SILENT) return v
+        }
+        return VoiceFaceView.VISEME_SILENT
+    }
+
+    /** Seluruh wajah suara (Super App + modul JamGT/Pengaturan) menerima event yang sama,
+        sehingga animasi di halaman modul persis seperti di Super App. */
+    private fun forEachFace(action: (VoiceFaceView) -> Unit) {
+        action(findViewById(R.id.voiceFace))
+        action(findViewById(R.id.moduleVoiceFace))
+    }
+
+    /** Render berputar: ucapkan viseme satu per satu bila engine tidak mengirim onRangeStart. */
+    private fun startVisemeFallback(text: String) {
+        stopVisemeFallback()
+        val seq = text.map { visemeForChar(it) }.filter { it != VoiceFaceView.VISEME_SILENT }
+        if (seq.isEmpty()) return
+        var i = 0
+        val tick = object : Runnable {
+            override fun run() {
+                if (i >= seq.size) {
+                    forEachFace { it.setViseme(VoiceFaceView.VISEME_SILENT) }
+                    return
+                }
+                val vis = seq[i]
+                forEachFace { it.setViseme(vis) }
+                i++
+                uiHandler.postDelayed(this, 118L)
+            }
+        }
+        visemeFeed = tick
+        uiHandler.postDelayed(tick, 60L)
+    }
+
+    private fun stopVisemeFallback() {
+        visemeFeed?.let { uiHandler.removeCallbacks(it) }
+        visemeFeed = null
+    }
+
+    private val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
+
+    // ===== Jam dunia (daftar kota di bawah bingkai alat) =====
+    private val worldTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val worldCities = listOf(
+        Triple("Jakarta", "Asia/Jakarta", true),
+        Triple("Tokyo", "Asia/Tokyo", false),
+        Triple("Singapura", "Asia/Singapore", false),
+        Triple("Sydney", "Australia/Sydney", false),
+        Triple("London", "Europe/London", false),
+        Triple("New York", "America/New_York", false),
+    )
+    private val worldRows = mutableListOf<Triple<TextView, TextView, TextView>>()
+    private val worldClockHandler = Handler(Looper.getMainLooper())
+    private val worldClockTick = object : Runnable {
+        override fun run() {
+            if (!jamOpen) return
+            refreshWorldClock()
+            worldClockHandler.postDelayed(this, 30_000L)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installCrashCapture()
+        val previousCrash = try {
+            File(filesDir, "crash.txt").takeIf { it.exists() && it.length() > 0 }?.readText()
+        } catch (_: Exception) {
+            null
+        }
+        super.onCreate(savedInstanceState)
+
+        try {
+        window.apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                setDecorFitsSystemWindows(false)
+            } else {
+                @Suppress("DEPRECATION")
+                addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+            }
+            statusBarColor = Color.TRANSPARENT
+            navigationBarColor = Color.TRANSPARENT
+        }
+
+        setContentView(R.layout.activity_main)
+        // Angkat konten ke atas keyboard (keyboard tidak menutupi searchbar/switch)
+        findViewById<View>(R.id.homeRoot).setOnApplyWindowInsetsListener { v, insets ->
+            // PENTING: hanya beri padding bila keyboard BENAR-BENAR terlihat.
+            // ROM tertentu melaporkan ime() != 0 walaupun keyboard tertutup,
+            // sehingga tinggi konten menjadi lebih pendek dari layar dan
+            // semua bayangan di dalam jendela terpotong di garis tepi jendela.
+            val imeVisible = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.isVisible(WindowInsets.Type.ime())
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetBottom > 0
+            }
+            val imeBottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.ime()).bottom
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetBottom
+            }
+            v.setPadding(0, 0, 0, if (imeVisible) imeBottom else 0)
+            insets
+        }
+        applySystemBars()
+        // Tombol raised: background oval & animasi terpencet dipasang dari KODE
+        // (bukan file resource) agar tetap tampil walau file drawable/animator di APK
+        // tidak bisa dibaca pada sebagian perangkat.
+        applyRaisedButtonStyle()
+        superAppScreen = findViewById(R.id.superAppScreen)
+        jamScreen = findViewById(R.id.jamScreen)
+        dateText = findViewById(R.id.dateText)
+        // Toolbar alat jam: knob toggle bergeser & sesumbu dengan ikon alat aktif
+        listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
+            .forEachIndexed { index, id ->
+                findViewById<ImageView>(id).setOnClickListener { setActiveJamTool(index) }
+            }
+        setupJamTimerPanel()
+        setupAlarmPanel()
+        setupJamStopwatchPanel()
+        setActiveJamTool(0, animate = false)
+        buildWorldClockRows()
+
+        if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
+            intent.removeExtra(EXTRA_START_VOICE)
+            uiHandler.post { uiHandler.postDelayed({ if (!voiceActive) onVoiceButtonTapped() }, 350) }
+        }
+        // Tombol panah kembali dihapus (v1.171): tutup modul lewat swipe bawah / tombol Back sistem
+        // Tab setelan: Launcher / KeyboardGT / EdgeGT
+        findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { selectSettingsTab("launcher") }
+        findViewById<View>(R.id.settingsTabBtnKeyboard).setOnClickListener { selectSettingsTab("keyboard") }
+        findViewById<View>(R.id.settingsTabBtnEdge).setOnClickListener { selectSettingsTab("edge") }
+        findViewById<View>(R.id.settingsTabBtnIsland).setOnClickListener { selectSettingsTab("island") }
+        wireKeyboardTab()
+        wireEdgeTab()
+        wireIslandTab()
+        intent?.let { handleOpenSettingsTabExtra(it) }
+        // Gear: halaman Super App -> Pengaturan Launcher; halaman App Drawer -> Pengaturan perangkat
+        findViewById<View>(R.id.superAppSettings).setOnClickListener {
+            val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+            if (pager.pageIndex == 0) openSettings() else openDeviceSettings()
+        }
+        try {
+            val pi = packageManager.getPackageInfo(packageName, 0)
+            findViewById<android.widget.TextView>(R.id.settingsVersionText).text =
+                "${pi.versionName} (${pi.longVersionCode})"
+        } catch (_: Exception) {
+        }
+        refreshHiddenAppsSection()
+        initSettingsControls()
+        findViewById<HorizontalPagerView>(R.id.superAppPager).setOnDoubleTapListener {
+            if (superAppOpen) lockScreen()
+        }
+        // tombol cari kini di dalam searchbar (ikon magnifier, ketuk = cari aplikasi)
+        buildPagerPages()
+        wireSwitchAndPager()
+        installSearchFilter()
+        installSwipeGestures()
+        findViewById<View>(R.id.superAppVoice).setOnClickListener { onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { onVoiceButtonTapped() }
+        smartEdge = SmartEdgeController(
+            this, gridPrefs,
+            onOpenLauncherSettings = {
+                bringLauncherToFront()
+                uiHandler.postDelayed({ openSettings() }, 180)
+            },
+            onOpenSuperApp = {
+                bringLauncherToFront()
+                uiHandler.postDelayed({ closeSettings(); closeJam(); if (!superAppOpen) openSuperApp() }, 180)
+            },
+        ).also { SmartEdgeController.instance = it; it.start() }
+        islandController = IslandController(this, gridPrefs).also { controller ->
+            IslandController.instance = controller
+            controller.onStopVoice = { uiHandler.post { stopVoiceSession() } }
+            // Timer JamGT di Island: tombol play/pause = jeda/lanjut, kotak = hentikan
+            controller.onToggleTimer = { uiHandler.post { jamTimerStartPressed() } }
+            controller.onStopTimer = {
+                uiHandler.post {
+                    JamScheduler.cancelTimer(this@MainActivity)
+                    jamTimerDoneBuzzed = false
+                    jamTimerDoneResetPosted = false
+                    refreshJamTimerUi()
+                    refreshTimerIsland()
+                }
+            }
+            controller.onOpenTimer = {
+                uiHandler.post {
+                    if (jamOpen) {
+                        setActiveJamTool(2)
+                    } else {
+                        openJam()
+                        uiHandler.postDelayed({ setActiveJamTool(2) }, 120)
+                    }
+                }
+            }
+            // Stopwatch JamGT di Island: tombol play/jeda = jeda/lanjut, kotak = reset, ketuk teks = buka alat stopwatch
+            controller.onToggleStopwatch = { uiHandler.post { stopwatchTogglePressed() } }
+            controller.onStopStopwatch = {
+                uiHandler.post {
+                    JamScheduler.resetStopwatch(this@MainActivity)
+                    refreshStopwatchUi()
+                    refreshStopwatchIsland(force = true)
+                }
+            }
+            controller.onOpenStopwatch = {
+                uiHandler.post {
+                    if (jamOpen) {
+                        setActiveJamTool(3)
+                    } else {
+                        openJam()
+                        uiHandler.postDelayed({ setActiveJamTool(3) }, 120)
+                    }
+                }
+            }
+            IslandController.sizeFromPrefs(this, gridPrefs).let { (w, h) -> controller.setSize(w, h) }
+            controller.start()
+        }
+        uiHandler.postDelayed({ refreshTimerIsland(); refreshStopwatchIsland(force = true) }, 300)
+        findViewById<VoiceFaceView>(R.id.voiceFace).onFaceTap = { stopVoiceSession() }
+        ensureTts()
+        uiHandler.post(clockTicker)
+        } catch (t: Throwable) {
+            try {
+                File(filesDir, "crash.txt").writeText(t.stackTraceToString())
+            } catch (_: Exception) {
+            }
+            showFatalError(t)
+            return
+        }
+        if (previousCrash != null) showPreviousCrashDialog(previousCrash)
+    }
+
+    /**
+     * Penangkap crash global: simpan stack trace ke file internal `crash.txt`
+     * lalu teruskan ke handler bawaan agar sistem tetap menampilkan "berhenti".
+     */
+    private fun installCrashCapture() {
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                val info = packageManager.getPackageInfo(packageName, 0)
+                File(filesDir, "crash.txt").writeText(
+                    "LauncherGT v${info.versionName} (code ${info.longVersionCode})\n\n${error.stackTraceToString()}",
+                )
+            } catch (_: Exception) {
+            }
+            prev?.uncaughtException(thread, error)
+        }
+    }
+
+    /** Tampilkan crash yang tercatat sebelumnya (bila ada), lalu hapus catatannya. */
+    private fun showPreviousCrashDialog(text: String) {
+        try {
+            AlertDialog.Builder(this)
+                .setTitle("Crash terakhir tercatat")
+                .setMessage(text.take(4000))
+                .setPositiveButton("Salin & tutup") { _, _ ->
+                    try {
+                        val clip = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clip.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
+                    } catch (_: Exception) {
+                    }
+                }
+                .setOnDismissListener {
+                    try {
+                        File(filesDir, "crash.txt").delete()
+                    } catch (_: Exception) {
+                    }
+                }
+                .show()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Tampilkan kesalahan fatal di layar alih-alih menutup diam-diam. */
+    private fun showFatalError(t: Throwable) {
+        try {
+            AlertDialog.Builder(this)
+                .setTitle("Terjadi kesalahan")
+                .setMessage(t.stackTraceToString().take(4000))
+                .setPositiveButton("Tutup") { _, _ -> finish() }
+                .setOnCancelListener { finish() }
+                .show()
+        } catch (_: Exception) {
+            finish()
+        }
+    }
+
+    /**
+     * Atur tampilan bilah sistem (ikon gelap + layar penuh).
+     * HARUS dipanggil SETELAH setContentView: DecorView belum ada sebelumnya,
+     * sehingga window.insetsController melempar NullPointerException
+     * di Android 16 (PhoneWindow.getInsetsController).
+     */
+    private fun applySystemBars() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.insetsController?.setSystemBarsAppearance(
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            }
+            hideStatusBar()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Sembunyikan status bar (layar penuh). Dipanggil lagi setiap window fokus. */
+    private fun hideStatusBar() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                window.insetsController?.hide(WindowInsets.Type.statusBars())
+            } else {
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility =
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            hideStatusBar()
+            if (settingsOpen) {
+                refreshPermissionsSection()
+                refreshIslandTab()
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent?.let { handleOpenSettingsTabExtra(it) }
+        smartEdge?.refresh()
+        if (intent?.getBooleanExtra(EXTRA_START_VOICE, false) == true) {
+            intent.removeExtra(EXTRA_START_VOICE)
+            uiHandler.post { if (!voiceActive) onVoiceButtonTapped() }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        launcherVisible = true
+        updateEyeOverlay()
+        smartEdge?.refresh()
+        if (settingsOpen) refreshVoiceMatchSection()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        launcherVisible = false
+        updateEyeOverlay()
+    }
+
+    private fun eyeOverlayEnabled(): Boolean = gridPrefs.getBoolean("eye_overlay", true)
+    private fun canDrawOverlaysCompat(): Boolean = try {
+        Settings.canDrawOverlays(this)
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun scheduleIdleTimer() {
+        uiHandler.removeCallbacks(idleRunnable)
+        if (voiceActive) uiHandler.postDelayed(idleRunnable, 45_000L)
+    }
+
+    /** Mulai mendengar lagi (sesi suara "menempel" sampai ditutup/diam). */
+    private fun rearmSoon(delayMs: Long = 320L) {
+        uiHandler.postDelayed({ if (voiceActive) startListening() }, delayMs)
+    }
+
+    private fun voiceMatchEnabled(): Boolean = gridPrefs.getBoolean("voice_match", true)
+
+    /** Capture PCM paralel untuk verifikasi suara (dilewati bila mic tidak bisa dibuka ganda). */
+    private fun startVoiceMatchCapture() {
+        discardVoiceMatchCapture()
+        if (!voiceMatchEnabled() || !VoiceMatch.isEnrolled(this)) return
+        val cap = PcmCapture()
+        if (cap.start()) {
+            pcmCapture = cap
+        } else if (!voiceMatchUnavailableNotified) {
+            voiceMatchUnavailableNotified = true
+            Toast.makeText(this, "Verifikasi suara nonaktif sesi ini (mic dipakai pengenalan)", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Hentikan capture & kembalikan PCM (atau null). */
+    private fun takeVoiceMatchCapture(): FloatArray? {
+        val cap = pcmCapture ?: return null
+        pcmCapture = null
+        return cap.stop()
+    }
+
+    private fun discardVoiceMatchCapture() {
+        pcmCapture?.stop()
+        pcmCapture = null
+    }
+
+    /** Suara tidak cocok → tolak sunyi, tampilkan ekspresi marah sejenak, lalu dengar lagi. */
+    private fun rejectByVoiceMatch() {
+        forEachFace { it.setExpression(VoiceFaceView.EXPR_ANGRY) }
+        uiHandler.postDelayed({ if (voiceActive) forEachFace { it.setExpression(VoiceFaceView.EXPR_LISTENING) } }, 1400L)
+        rearmSoon(1500L)
+    }
+
+    private fun updateEyeOverlay() {
+        val want = voiceActive && !launcherVisible && eyeOverlayEnabled()
+        if (want && !canDrawOverlaysCompat()) {
+            if (!overlayHintShown) {
+                overlayHintShown = true
+                uiHandler.post {
+                    Toast.makeText(
+                        this,
+                        "Ucapkan \"berhenti\" untuk mengakhiri sesi, atau aktifkan 'Tampil di atas aplikasi lain' untuk tombol mata melayang",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
+        if (want && canDrawOverlaysCompat()) showEyeOverlay() else removeEyeOverlay()
+    }
+
+    private fun showEyeOverlay() {
+        if (eyeOverlayView != null) return
+        val wm = getSystemService(WINDOW_SERVICE) as? WindowManager ?: return
+        val view = EyeOverlayView(this).apply {
+            onTap = {
+                uiHandler.post {
+                    Toast.makeText(this@MainActivity, "Sesi suara dihentikan", Toast.LENGTH_SHORT).show()
+                    stopVoiceSession()
+                }
+            }
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            android.graphics.PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.END
+            x = mm(3.2f)
+            y = mm(10.5f)
+        }
+        try {
+            wm.addView(view, params)
+            eyeOverlayView = view
+        } catch (_: Exception) {
+            eyeOverlayView = null
+        }
+    }
+
+    private fun removeEyeOverlay() {
+        val view = eyeOverlayView ?: return
+        eyeOverlayView = null
+        try {
+            (getSystemService(WINDOW_SERVICE) as? WindowManager)?.removeView(view)
+        } catch (_: Exception) {
+        }
+    }
+
+    /**
+     * Aplikasi SELALU tampil di halamannya — mengetik di search bar tidak lagi
+     * menyembunyikan ikon di grid. Sebagai gantinya muncul baris saran aplikasi
+     * di ATAS search bar (ikon + nama, scroll horizontal): ketuk = kosongkan
+     * kolom cari lalu buka aplikasi. Bila tidak ada yang cocok tampil teks redup.
+     * Tombol Search di keyboard membuka hasil teratas (bila ada).
+     */
+    private fun installSearchFilter() {
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { updateSearchSuggestionRow(s?.toString().orEmpty()) }
+        })
+        input.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
+                // frekuensi ikut menentukan saran teratas saat tombol Search ditekan
+                val top = searchSuggestions
+                    .filter { it.nameLower.contains(q) }
+                    .sortedByDescending { appOpenFreq(it.key) }
+                    .firstOrNull()
+                if (q.isNotEmpty() && top != null) {
+                    input.text?.clear()
+                    openSearchSuggestion(top)
+                }
+                true
+            } else {
+                false
+            }
+        }
+        // tombol × di search bar: kosongkan query (baris saran ikut hilang)
+        findViewById<View>(R.id.superAppSearchClear).setOnClickListener {
+            input.text?.clear()
+        }
+        // gesek ke bawah pada baris saran = tutup baris + keyboard
+        val suggestScroll = findViewById<HorizontalScrollView>(R.id.superAppSuggestScroll)
+        var downX = 0f
+        var downY = 0f
+        suggestScroll.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = event.rawY - downY
+                    val dx = event.rawX - downX
+                    if (dy > dp(14).toFloat() && dy > kotlin.math.abs(dx)) {
+                        hideSearchSuggestionRow()
+                        hideSearchKeyboard()
+                        true
+                    } else {
+                        false
+                    }
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun updateSearchSuggestionRow(query: String) {
+        val scroll = findViewById<HorizontalScrollView>(R.id.superAppSuggestScroll)
+        val row = findViewById<LinearLayout>(R.id.superAppSuggestRow)
+        row.removeAllViews()
+        val q = query.trim().lowercase(Locale.getDefault())
+        if (q.isEmpty()) {
+            scroll.visibility = View.GONE
+            try { findViewById<View>(R.id.superAppSearchClear).visibility = View.GONE } catch (_: Exception) {}
+            return
+        }
+        findViewById<View>(R.id.superAppSearchClear).visibility = View.VISIBLE
+        // saran diurutkan dari aplikasi yang paling sering dibuka
+        val matches = searchSuggestions
+            .filter { it.nameLower.contains(q) }
+            .sortedByDescending { appOpenFreq(it.key) }
+            .take(8)
+        if (matches.isEmpty()) {
+            row.addView(TextView(this).apply {
+                text = "Tidak ada aplikasi cocok"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 12f
+                setPadding(dp(10), dp(10), dp(6), dp(10))
+                gravity = Gravity.CENTER_VERTICAL
+            })
+        } else {
+            for (m in matches) row.addView(createSearchSuggestionChip(m))
+        }
+        // chip terakhir: cari query di Google
+        row.addView(createGoogleSearchChip(query.trim()))
+        scroll.visibility = View.VISIBLE
+    }
+
+    private fun hideSearchSuggestionRow() {
+        try { findViewById<HorizontalScrollView>(R.id.superAppSuggestScroll).visibility = View.GONE } catch (_: Exception) {}
+        try { findViewById<View>(R.id.superAppSearchClear).visibility = View.GONE } catch (_: Exception) {}
+    }
+
+    private fun hideSearchKeyboard() {
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        try {
+            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.hideSoftInputFromWindow(input.windowToken, 0)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun openGoogleSearch(q: String) {
+        hideSearchSuggestionRow()
+        hideSearchKeyboard()
+        try {
+            val intent = Intent(Intent.ACTION_WEB_SEARCH).apply {
+                putExtra(android.app.SearchManager.QUERY, q)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+                    "https://www.google.com/search?q=" + android.net.Uri.encode(q))))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun createGoogleSearchChip(q: String): View {
+        val iconBox = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(11).toFloat()
+                setColor(Color.parseColor("#F2F3F7"))
+            }
+        }
+        iconBox.addView(ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(22), dp(22)).apply { gravity = Gravity.CENTER }
+            setImageDrawable(getDrawable(R.drawable.ic_search))
+        })
+        val chip = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(6), dp(2), dp(6), dp(2))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            contentDescription = "Cari \"$q\" di Google"
+            setOnClickListener {
+                findViewById<EditText>(R.id.superAppSearch).text?.clear()
+                openGoogleSearch(q)
+            }
+        }
+        chip.addView(iconBox)
+        chip.addView(TextView(this).apply {
+            text = "Cari"
+            textSize = 9.5f
+            setTextColor(Color.parseColor("#37342F"))
+            maxLines = 1
+            gravity = Gravity.CENTER
+            setPadding(0, dp(2), 0, 0)
+        })
+        return chip
+    }
+
+    private fun openSearchSuggestion(s: SearchSuggestion) {
+        hideSearchSuggestionRow()
+        hideSearchKeyboard()
+        s.open()
+    }
+
+    private fun createSearchSuggestionChip(s: SearchSuggestion): View {
+        val iconBox = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(46), dp(46))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(11).toFloat()
+                setColor(Color.parseColor("#F2F3F7"))
+            }
+        }
+        val iconView = ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(30), dp(30)).apply { gravity = Gravity.CENTER }
+            setImageDrawable(s.icon ?: runCatching { getDrawable(s.iconRes) }.getOrNull())
+        }
+        iconBox.addView(iconView)
+        val chip = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(6), dp(2), dp(6), dp(2))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            contentDescription = "Buka ${s.label}"
+            setOnClickListener {
+                val input = findViewById<EditText>(R.id.superAppSearch)
+                input.text?.clear() // kolom cari dikosongkan setelah saran dipilih
+                openSearchSuggestion(s)
+            }
+        }
+        chip.addView(iconBox)
+        chip.addView(TextView(this).apply {
+            text = s.label
+            textSize = 9.5f
+            setTextColor(Color.parseColor("#37342F"))
+            maxLines = 1
+            maxWidth = dp(66)
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
+            setPadding(0, dp(2), 0, 0)
+        })
+        return chip
+    }
+
+    private data class DrawerApp(val label: String, val pkg: String, val act: String, val icon: Drawable)
+
+    /** Halaman 0 = Super App (ikon bawaan); halaman 1..N = App Drawer (aplikasi terpasang). */
+    private fun buildPagerPages() {
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        iconCells.clear()
+        iconCells.clear()
+        currentBuildPage = 0
+        pager.addView(buildSuperAppPage())
+        buildDrawerPages().forEachIndexed { idx, page ->
+            pager.addView(page)
+        }
+        currentBuildPage = 0
+    }
+
+    private data class SuperAppItem(val key: String, val iconRes: Int, val label: String)
+
+    private fun superAppItems(): List<SuperAppItem> {
+        val items = listOf(
+            SuperAppItem("jam", R.drawable.ic_sa_jam, "JamGT"),
+        )
+        val saved = loadOrder("super_order")
+        if (saved.isEmpty()) return items
+        return items.sortedWith(compareBy({ orderIndex(saved, it.key) }, { it.label }))
+    }
+
+    /** Halaman Super App: satu baris ikon bawaan, menempel di bawah (sama seperti sebelumnya). */
+    private fun buildSuperAppPage(): View {
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+            setBackgroundColor(Color.parseColor("#EBECF0"))
+            clipChildren = false
+            clipToPadding = false
+            // ruang bayangan ikon di tepi bawah (atas-bawah) saja; horizontal flush (sejajar switch & voice)
+            // clip di level halaman = batas akhir shadow (tidak tembus ke halaman lain)
+            clipChildren = true
+            clipToPadding = true
+            setPadding(0, 0, 0, mm(2f))
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        }
+        val cols = gridCols()
+        for (chunk in superAppItems().chunked(cols)) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                clipChildren = false
+                clipToPadding = false
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            chunk.forEachIndexed { i, item ->
+                if (i > 0) row.addView(createRowSpacer())
+                row.addView(createAppIconCell(item.iconRes, item.label, item.key) {
+                    when (item.key) {
+                        "jam" -> openJam()
+                    }
+                })
+            }
+            page.addView(row)
+        }
+        return page
+    }
+
+    /** Oval raised #F2F3F7 + animasi sink (scale) saat terpencet — semuanya lewat kode. */
+    private fun applyRaisedButtonStyle() {
+        val raisedIds = intArrayOf(
+            R.id.superAppSettings,
+            R.id.superAppVoice,
+            R.id.moduleVoiceJam,
+            R.id.moduleVoiceSettings,
+        )
+        for (id in raisedIds) {
+            val v = findViewById<View>(id)
+            v.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#F2F3F7"))
+            }
+            v.setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        view.animate().scaleX(0.94f).scaleY(0.94f).setDuration(90).start()
+                        false
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        view.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+                        false
+                    }
+                    else -> false
+                }
+            }
+        }
+    }
+
+    /** Sinkron dua arah: tap switch <-> halaman pager (loop kedua arah). */
+    private fun wireSwitchAndPager() {
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        val toggle = findViewById<ToggleView>(R.id.superAppToggle)
+        pager.setOnPageChangeListener { page ->
+            if (pagerSyncing) return@setOnPageChangeListener
+            pagerSyncing = true
+            toggle.setSwitchState(page != 0, true)
+            pagerSyncing = false
+        }
+        toggle.setOnSwitchListener { on ->
+            if (pagerSyncing) return@setOnSwitchListener
+            pagerSyncing = true
+            pager.setPage(if (on) 1 else 0)
+            pagerSyncing = false
+        }
+        // Area kosong pager: swipe bawah menutup Super App (sama seperti area lain)
+        pager.setOnVerticalSwipeListener { dy, vy ->
+            val threshold = dp(72).toFloat()
+            if (dy > threshold || vy > 700f) closeSuperApp()
+        }
+    }
+
+    /** Daftar aplikasi LAUNCHER terpasang (mengecualikan launcher ini sendiri), dipaginasi 5x5. */
+    /** Daftar aplikasi drawer (tersortir mengikuti urutan kustom drag & drop, lalu alfabet). */
+    private fun computeDrawerApps(): List<DrawerApp> {
+        return try {
+            val pm = packageManager
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            @Suppress("DEPRECATION")
+            val list = pm.queryIntentActivities(intent, 0)
+                .asSequence()
+                .filter { it.activityInfo?.packageName != packageName || it.activityInfo?.name != MainActivity::class.java.name }
+                .filter { it.activityInfo?.packageName !in hiddenApps() }
+                .mapNotNull { ri ->
+                    val ai = ri.activityInfo ?: return@mapNotNull null
+                    val sysLabel = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
+                    val label = customLabel(ai.packageName) ?: sysLabel
+                    DrawerApp(label, ai.packageName, ai.name, ri.loadIcon(pm))
+                }
+                .toList()
+            val saved = loadOrder("drawer_order")
+            list.sortedWith(
+                compareBy(
+                    { orderIndex(saved, it.pkg) },
+                    { it.label.lowercase(Locale.getDefault()) },
+                )
+            )
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun buildDrawerPages(): List<View> {
+        val apps = computeDrawerApps()
+        if (apps.isEmpty()) {
+            val page = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setBackgroundColor(Color.parseColor("#EBECF0"))
+                clipChildren = false
+                clipToPadding = false
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+            }
+            page.addView(TextView(this).apply {
+                text = "Tidak ada aplikasi terpasang"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 13f
+                gravity = Gravity.CENTER
+            })
+            drawerPageLabels = emptyList()
+            return listOf(page)
+        }
+        val cols = gridCols()
+        val rowsPerPage = gridRows()
+        val perPage = cols * rowsPerPage
+        drawerPageLabels = apps.chunked(perPage).map { chunk -> chunk.map { it.label } }
+        return apps.chunked(perPage).mapIndexed { pageIdx, chunk ->
+            currentBuildPage = pageIdx + 1   // 1..N (0 = Super App)
+            // Grid diisi dari BARIS ATAS ke bawah (sesuai permintaan: urutan mulai baris pertama/paling atas);
+            // tinggi baris mengikuti ikon, bukan diregangkan.
+            val page = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.TOP
+                setBackgroundColor(Color.parseColor("#EBECF0"))
+                clipChildren = false
+                clipToPadding = false
+                setPadding(0, mm(2f), 0, 0)
+                clipChildren = true
+                clipToPadding = true
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+            }
+            val rows = (chunk.size + cols - 1) / cols
+            for (r in 0 until rows) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    clipChildren = false
+                    clipToPadding = false
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                }
+                val rowApps = chunk.drop(r * cols).take(cols)
+                rowApps.forEachIndexed { i, app ->
+                    if (i > 0) row.addView(createRowSpacer())
+                    row.addView(createDrawerIconCell(app))
+                }
+                page.addView(row)
+            }
+            page
+        }
+    }
+
+    private fun createRowSpacer(): View = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+    }
+
+    /** Sel App Drawer: tile raised (ikon asli aplikasi), tanpa label teks. */
+    private fun createDrawerIconCell(app: DrawerApp): View {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            clipChildren = false
+            clipToPadding = false
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            tag = app.label.lowercase(Locale.getDefault())
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Buka ${app.label}"
+        }
+        cell.addView(SoftTileView(this).apply {
+            glyphScale = 0.75f
+            setGlyphDrawable(iconFor(app))
+        })
+        searchSuggestions.add(SearchSuggestion(app.pkg, app.label, app.label.lowercase(Locale.getDefault()), iconFor(app), 0) { launchDrawerApp(app) })
+        attachIconReorder(cell, "drawer", app.pkg, { launchDrawerApp(app) }, { showAppPopup(app) })
+        return cell
+    }
+
+    private fun launchDrawerApp(app: DrawerApp) {
+        try {
+            recordAppOpen(app.pkg)
+            startActivity(
+                Intent(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setComponent(ComponentName(app.pkg, app.act))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
+            )
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat membuka ${app.label}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // ===== Persistensi ikon kustom, nama kustom & aplikasi tersembunyi =====
+
+    // ===== Urutan ikon (drag & drop) =====
+
+    private val orderPrefs by lazy { getSharedPreferences("app_order", MODE_PRIVATE) }
+
+    private fun loadOrder(key: String): List<String> =
+        orderPrefs.getString(key, "")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
+    private fun saveOrder(key: String, order: List<String>) {
+        orderPrefs.edit().putString(key, order.joinToString(",")).apply()
+    }
+
+    private fun orderIndex(order: List<String>, key: String): Int =
+        order.indexOf(key).let { if (it < 0) Int.MAX_VALUE else it }
+
+    private data class IconCellRef(val cell: View, val scope: String, val key: String, val page: Int)
+    private val iconCells = mutableListOf<IconCellRef>()
+    // halaman yang sedang dibangun (0 = Super App, 1..N = App Drawer) — dipakai tag page pada IconCellRef
+    private var currentBuildPage = 0
+
+    private fun findDropTarget(dragged: View, scope: String, key: String, rawX: Float, rawY: Float): IconCellRef? {
+        var best: IconCellRef? = null
+        var bestDist = Float.MAX_VALUE
+        val loc = IntArray(2)
+        val currentPage = findViewById<HorizontalPagerView>(R.id.superAppPager).pageIndex
+        for (ref in iconCells) {
+            if (ref.scope != scope || ref.key == key || ref.cell === dragged || ref.page != currentPage) continue
+            ref.cell.getLocationOnScreen(loc)
+            val cx = loc[0] + ref.cell.width / 2f
+            val cy = loc[1] + ref.cell.height / 2f
+            val d = kotlin.math.hypot((cx - rawX).toDouble(), (cy - rawY).toDouble()).toFloat()
+            if (d < bestDist) { bestDist = d; best = ref }
+        }
+        return if (bestDist < dp(52).toFloat()) best else null
+    }
+
+    private fun reorderIcons(scope: String, draggedKey: String, targetKey: String) {
+        val current = if (scope == "drawer") computeDrawerApps().map { it.pkg }
+                      else superAppItems().map { it.key }
+        val list = current.toMutableList()
+        // simpan juga key yang belum tercantum (mis. app baru) agar urutan stabil
+        if (draggedKey !in list) list.add(draggedKey)
+        if (targetKey !in list) list.add(targetKey)
+        val i = list.indexOf(draggedKey); val j = list.indexOf(targetKey)
+        if (i < 0 || j < 0) return
+        // INSERT: ikon yang dipindahkan mengambil posisi target; ikon di antaranya bergeser satu slot.
+        // Bukan SWAP — posisi ikon lain tidak dipertukarkan.
+        list.removeAt(i)
+        list.add(j.coerceIn(0, list.size), draggedKey)
+        saveOrder(if (scope == "drawer") "drawer_order" else "super_order", list)
+        rebuildDrawer()
+    }
+
+    /** Pasang interaksi ikon: tap = buka, tahan+geser = drag & drop urutkan, tahan diam = long-press aksi. */
+    private fun attachIconReorder(
+        cell: View,
+        scope: String,
+        key: String,
+        onClick: () -> Unit,
+        onLongPress: (() -> Unit)?,
+    ) {
+        iconCells.add(IconCellRef(cell, scope, key, currentBuildPage))
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        var downX = 0f
+        var downY = 0f
+        var armed = false
+        var dragging = false
+        var lp: Runnable? = null
+        var highlight: View? = null
+        var edgeDir = 0
+        var edgeRunnable: Runnable? = null
+
+        fun cancelLp() {
+            lp?.let { uiHandler.removeCallbacks(it) }
+            lp = null
+        }
+        fun cancelEdgeSwitch() {
+            edgeRunnable?.let { uiHandler.removeCallbacks(it) }
+            edgeRunnable = null
+            edgeDir = 0
+        }
+
+        fun resetVisuals() {
+            cancelEdgeSwitch()
+            cell.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start()
+            cell.translationX = 0f
+            cell.translationY = 0f
+            cell.translationZ = 0f
+            highlight?.let { it.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start() }
+            highlight = null
+        }
+
+        cell.isClickable = true
+        cell.isFocusable = true
+        cell.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX; downY = event.rawY
+                    armed = false; dragging = false
+                    val r = Runnable {
+                        armed = true
+                        v.animate().scaleX(1.12f).scaleY(1.12f).alpha(0.92f).setDuration(140).start()
+                        v.translationZ = dp(8).toFloat()
+                    }
+                    lp = r
+                    uiHandler.postDelayed(r, 420)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downX
+                    val dy = event.rawY - downY
+                    if (!dragging) {
+                        if (armed) {
+                            if (abs(dx) > dp(6) || abs(dy) > dp(6)) {
+                                dragging = true
+                                pager.lockTouch = true
+                            }
+                        } else if (abs(dx) > dp(10) || abs(dy) > dp(10)) {
+                            cancelLp()
+                        }
+                    }
+                    if (dragging) {
+                        v.translationX = dx
+                        v.translationY = dy
+                        // Auto pindah halaman: tahan di tepi kiri/kanan pager ~750ms (hanya App Drawer)
+                        if (scope == "drawer") {
+                            val pagerW = (pager.width.takeIf { it > 0 }
+                                ?: resources.displayMetrics.widthPixels).toFloat()
+                            val edgeBand = dp(36).toFloat()
+                            val dir = when {
+                                event.rawX < edgeBand -> -1
+                                event.rawX > pagerW - edgeBand -> 1
+                                else -> 0
+                            }
+                            if (dir == 0) {
+                                cancelEdgeSwitch()
+                            } else if (edgeDir != dir || edgeRunnable == null) {
+                                cancelEdgeSwitch()
+                                edgeDir = dir
+                                val r = Runnable {
+                                    edgeRunnable = null
+                                    edgeDir = 0
+                                    val p = pager.pageIndex + dir
+                                    if (p in 0 until pager.pageCount) pager.setPage(p)
+                                }
+                                edgeRunnable = r
+                                uiHandler.postDelayed(r, 750)
+                            }
+                        }
+                        val target = findDropTarget(v, scope, key, event.rawX, event.rawY)
+                        if (target?.cell !== highlight) {
+                            highlight?.let { it.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start() }
+                            highlight = target?.cell
+                            target?.cell?.let {
+                                it.animate().scaleX(1.1f).scaleY(1.1f).alpha(0.7f).setDuration(120).start()
+                            }
+                        }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    cancelLp()
+                    val wasDragging = dragging
+                    val wasArmed = armed
+                    dragging = false
+                    armed = false
+                    pager.lockTouch = false
+                    val isUp = event.actionMasked == MotionEvent.ACTION_UP
+                    if (isUp && wasDragging) {
+                        val target = findDropTarget(v, scope, key, event.rawX, event.rawY)
+                        resetVisuals()
+                        if (target != null && target.key != key) reorderIcons(scope, key, target.key)
+                    } else if (isUp && wasArmed) {
+                        resetVisuals()
+                        onLongPress?.invoke()
+                    } else if (isUp && abs(event.rawX - downX) < dp(10) && abs(event.rawY - downY) < dp(10)) {
+                        resetVisuals()
+                        onClick()
+                    } else {
+                        resetVisuals()
+                    }
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
+    private val labelPrefs by lazy { getSharedPreferences("custom_labels", MODE_PRIVATE) }
+
+    private fun customLabel(pkg: String): String? =
+        labelPrefs.getString(pkg, null)?.takeIf { it.isNotBlank() }
+
+    private fun setCustomLabel(pkg: String, label: String?) {
+        labelPrefs.edit().apply {
+            if (label.isNullOrBlank()) remove(pkg) else putString(pkg, label.take(48))
+        }.apply()
+    }
+
+    private val hiddenPrefs by lazy { getSharedPreferences("hidden_apps", MODE_PRIVATE) }
+
+    private fun hiddenApps(): Set<String> =
+        hiddenPrefs.getStringSet("pkgs", emptySet()) ?: emptySet()
+
+    private fun setHiddenApps(value: Set<String>) {
+        hiddenPrefs.edit().putStringSet("pkgs", value).apply()
+    }
+
+    private val iconDir by lazy { java.io.File(filesDir, "icons").apply { mkdirs() } }
+
+    private fun customIconFile(pkg: String) =
+        java.io.File(iconDir, pkg.replace(Regex("[^A-Za-z0-9_.-]"), "_") + ".png")
+
+    /** Ikon aplikasi: pakai ikon kustom bila ada, kalau tidak pakai ikon bawaan. */
+    private fun iconFor(app: DrawerApp): Drawable {
+        val f = customIconFile(app.pkg)
+        if (f.exists()) {
+            try {
+                val bmp = android.graphics.BitmapFactory.decodeFile(f.absolutePath)
+                if (bmp != null) return android.graphics.drawable.BitmapDrawable(resources, bmp)
+            } catch (_: Exception) {
+            }
+        }
+        return app.icon
+    }
+
+    /** Bangun ulang seluruh isi pager (Super App + App Drawer), mempertahankan halaman aktif. */
+    private fun rebuildDrawer() {
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        val keep = pager.pageIndex
+        pager.removeAllViews()
+        searchSuggestions.clear()
+        buildPagerPages()
+        val target = keep.coerceIn(0, pager.pageCount - 1)
+        pager.setPage(target, animate = false)
+        refreshHiddenAppsSection()
+    }
+
+    /** Daftar aplikasi tersembunyi di Pengaturan Launcher (untuk menampilkan kembali). */
+    private fun refreshHiddenAppsSection() {
+        val container = findViewById<LinearLayout>(R.id.hiddenAppsList)
+        container.removeAllViews()
+        val hidden = hiddenApps().toList().sorted()
+        if (hidden.isEmpty()) {
+            container.addView(TextView(this).apply {
+                text = "Tidak ada aplikasi tersembunyi"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 13f
+            })
+            return
+        }
+        val pm = packageManager
+        for (pkg in hidden) {
+            val label: String = try {
+                val ai = pm.getApplicationInfo(pkg, 0)
+                pm.getApplicationLabel(ai)?.toString()?.trim().orEmpty().ifEmpty { pkg }
+            } catch (_: Exception) {
+                pkg
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                isFocusable = true
+                setPadding(0, mm(0.7f), 0, mm(0.7f))
+                setOnClickListener {
+                    setHiddenApps(hiddenApps() - pkg)
+                    rebuildDrawer()
+                }
+            }
+            row.addView(TextView(this).apply {
+                text = label
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 14f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(this).apply {
+                text = "Tampilkan"
+                setTextColor(Color.parseColor("#FFB5765F"))
+                textSize = 13f
+                typeface = nunitoBold()
+                setPadding(mm(1.6f), mm(0.4f), 0, mm(0.4f))
+            })
+            container.addView(row)
+        }
+    }
+
+    /** Nunito Sans Bold dari resources (canvas/typeface eksplisit). */
+    private fun nunitoBold(): android.graphics.Typeface = resources.getFont(R.font.nunito_bold)
+    private fun nunitoMedium(): android.graphics.Typeface = resources.getFont(R.font.nunito_medium)
+
+    /** Teks engrave (cekung): teks gelap + shadow putih offset bawah — terkesan terukir di kartu. */
+    private fun engrave(tv: TextView, base: Int, shadow: Int, radiusDp: Float, dyDp: Float) {
+        tv.setTextColor(base)
+        val d = resources.displayMetrics.density
+        tv.setShadowLayer(d * radiusDp, 0f, d * dyDp, shadow)
+    }
+
+    // ===== Perintah suara (tombol suara di bar bawah) =====
+
+    private fun onVoiceButtonTapped() {
+        if (voiceActive) {
+            stopVoiceSession()
+            return
+        }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingVoicePermission = true
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_RECORD_AUDIO)
+            return
+        }
+        beginVoiceSession()
+    }
+
+    /** Mulai sesi suara: tampilkan wajah suara (animasi) lalu mulai mendengar. */
+    private fun beginVoiceSession() {
+        voiceActive = true
+        islandController?.setVoiceActive(true)
+        val onModule = jamOpen || settingsOpen
+        findViewById<View>(R.id.moduleVoiceJam).visibility = if (onModule) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceSettings).visibility = if (onModule) View.GONE else View.VISIBLE
+        if (onModule) {
+            findViewById<VoiceFaceView>(R.id.moduleVoiceFace).apply {
+                onFaceTap = { stopVoiceSession() }
+                enter()
+            }
+        } else {
+            findViewById<VoiceFaceView>(R.id.moduleVoiceFace).exit()
+        }
+        silenceStrikes = 0
+        pendingStopAfterAnswer = false
+        overlayHintShown = false
+        // keyboard tidak boleh tampil saat wajah suara aktif
+        try {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+        } catch (_: Exception) {
+        }
+        findViewById<VoiceFaceView>(R.id.voiceFace).enter()
+        scheduleIdleTimer()
+        updateEyeOverlay()
+        startListening()
+    }
+
+    private fun startListening() {
+        startVoiceMatchCapture()
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            say("Pengenalan suara tidak tersedia di perangkat ini")
+            return
+        }
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        speechRecognizer = recognizer
+        recognizer.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: android.os.Bundle?) {}
+            override fun onBeginningOfSpeech() {
+                silenceStrikes = 0
+                scheduleIdleTimer()
+            }
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {
+                scheduleIdleTimer()
+            }
+            override fun onError(error: Int) {
+                val message = when (error) {
+                    SpeechRecognizer.ERROR_NO_MATCH -> "Maaf, perintah tidak dikenali"
+                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Tidak ada suara yang terdengar"
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Izin mikrofon belum diberikan"
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Koneksi bermasalah, coba lagi"
+                    else -> "Pengenalan suara gagal (kode $error)"
+                }
+                discardVoiceMatchCapture()
+                silenceStrikes += 1
+                scheduleIdleTimer()
+                if (silenceStrikes >= 3) {
+                    if (!launcherVisible) {
+                        Toast.makeText(this@MainActivity, "Sesi suara berakhir (3x gagal dengar)", Toast.LENGTH_SHORT).show()
+                    }
+                    stopVoiceSession()
+                    return
+                }
+                if (error != SpeechRecognizer.ERROR_NO_MATCH && error != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                    say(message)          // jawaban dibacakan/kartu, lalu re-arm di onDone
+                } else {
+                    rearmSoon(380L)       // hening/tidak cocok: diam sebentar lalu dengar lagi
+                }
+            }
+            override fun onResults(results: android.os.Bundle?) {
+                silenceStrikes = 0
+                scheduleIdleTimer()
+                val pcm = takeVoiceMatchCapture()
+                if (!VoiceMatch.verify(this@MainActivity, pcm)) {
+                    rejectByVoiceMatch()
+                    return
+                }
+                val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                handleVoiceCommand(matches.firstOrNull().orEmpty())
+            }
+            override fun onPartialResults(partialResults: android.os.Bundle?) {}
+            override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        }
+        try {
+            recognizer.startListening(intent)
+        } catch (_: Exception) {
+            say("Pengenalan suara tidak bisa dimulai")
+        }
+    }
+
+    /** Hentikan sesi suara: batalkan pendengaran, kembalikan bar bawah. */
+    private fun stopVoiceSession() {
+        if (!voiceActive) return
+        voiceActive = false
+        islandController?.setVoiceActive(false)
+        stopVisemeFallback()
+        currentUtterance = null
+        dismissAnswerCard()
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        speechRecognizer = null
+        try {
+            tts?.stop()
+        } catch (_: Exception) {
+        }
+        uiHandler.removeCallbacks(idleRunnable)
+        silenceStrikes = 0
+        pendingStopAfterAnswer = false
+        discardVoiceMatchCapture()
+        removeEyeOverlay()
+        findViewById<VoiceFaceView>(R.id.voiceFace).exit()
+        findViewById<VoiceFaceView>(R.id.moduleVoiceFace).exit()
+        findViewById<View>(R.id.moduleVoiceJam).visibility = View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceSettings).visibility = View.VISIBLE
+    }
+
+    private fun normalizeVoice(s: String): String =
+        s.lowercase(Locale.getDefault())
+            .replace(Regex("[\\p{Punct}]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    /** Jalankan perintah suara hasil pengenalan. */
+    private fun handleVoiceCommand(raw: String) {
+        val cmd = normalizeVoice(raw)
+        if (cmd.isEmpty()) {
+            say("Maaf, saya tidak mendengar apa pun")
+            return
+        }
+        // Perintah: hentikan sesi
+        if (cmd == "berhenti" || cmd == "selesai" || cmd == "keluar" || cmd == "matikan" ||
+            cmd == "stop" || cmd == "matikan suara" || cmd == "tutup sesi"
+        ) {
+            pendingStopAfterAnswer = true
+            say("Sesi suara dihentikan")
+            return
+        }
+        // Perintah: baca layar
+        if (cmd.contains("baca")) {
+            readScreenAloud()
+            return
+        }
+        // Perintah: klik/ketuk/tekan/pencet/sentuh [tombol] <label> — semua layar (di semua aplikasi)
+        val clickMatch = Regex("^(klik|ketuk|tekan|pencet|sentuh)(\\s+tombol)?\\s+(.{2,})$").find(cmd)
+        if (clickMatch != null) {
+            voiceClick(clickMatch.groupValues[3].trim())
+            return
+        }
+        // Perintah modul: tutup Jam / Pengaturan
+        if (cmd == "tutup jam") {
+            if (jamOpen) { closeJam(); say("Jam GT ditutup") } else say("Jam GT tidak sedang dibuka")
+            return
+        }
+        if (cmd == "tutup pengaturan") {
+            if (settingsOpen) { closeSettings(); say("Pengaturan ditutup") } else say("Pengaturan tidak sedang dibuka")
+            return
+        }
+        // Navigasi global (butuh aksesibilitas untuk aplikasi lain)
+        if (cmd == "kembali" || cmd == "back" || cmd == "tutup") {
+            globalBackCommand()
+            return
+        }
+        if (cmd == "beranda" || cmd == "home" || cmd == "homescreen" || cmd == "layar utama") {
+            globalHomeCommand()
+            return
+        }
+        // Waktu & tanggal (di mana pun)
+        if (cmd.contains("jam berapa") || cmd.contains("pukul berapa")) {
+            val now = Calendar.getInstance()
+            val t = SimpleDateFormat("HH.mm", Locale("in", "ID")).format(now.time)
+            say("Sekarang pukul $t")
+            return
+        }
+        if (cmd.contains("tanggal berapa") || cmd.contains("hari apa") || cmd == "tanggal" || cmd == "hari ini") {
+            say(dateFormat.format(Calendar.getInstance().time))
+            return
+        }
+        // Perintah timer JamGT: setel / sisa / jeda / lanjut / batal (harus sebelum cabang "buka …")
+        val timerMatch = Regex("^(?:setel|atur|pasang|mulai|jalankan|set)?\\s*timer\\s+(\\d{1,3})\\s*(menit|mnt|jam|detik|dtk)?$").find(cmd)
+        if (timerMatch != null) {
+            val n = timerMatch.groupValues[1].toIntOrNull() ?: 0
+            val unit = timerMatch.groupValues[2].ifEmpty { "menit" }
+            val ms = when (unit) {
+                "jam" -> n * 3_600_000L
+                "detik", "dtk" -> n * 1_000L
+                else -> n * 60_000L
+            }
+            when {
+                n <= 0 || ms < 1_000L -> say("Durasi timer tidak valid")
+                ms > 120L * 60_000L -> say("Maksimal timer 120 menit")
+                else -> {
+                    JamScheduler.startTimerMs(this, ms)
+                    if (!jamOpen) openJam()
+                    setActiveJamTool(2)
+                    refreshJamTimerUi()
+                    val label = when (unit) {
+                        "jam" -> "$n jam"
+                        "detik", "dtk" -> "$n detik"
+                        else -> "$n menit"
+                    }
+                    say("Timer $label dimulai")
+                }
+            }
+            return
+        }
+        if (cmd == "sisa timer" || cmd == "sisa waktu timer" || cmd == "timer berapa" ||
+            cmd == "timer berapa menit lagi" || cmd == "berapa sisa timer" || cmd == "berapa menit lagi"
+        ) {
+            val st = JamScheduler.timerState(this)
+            if (st == "running" || st == "paused") {
+                val totalSec = JamScheduler.timerRemainingMs(this) / 1000L
+                val menit = totalSec / 60L
+                val detik = totalSec % 60L
+                say(if (menit > 0) "Sisa timer $menit menit $detik detik" else "Sisa timer $detik detik")
+            } else {
+                say("Tidak ada timer yang berjalan")
+            }
+            return
+        }
+        if (cmd == "jeda timer" || cmd == "pause timer" || cmd == "tahan timer") {
+            if (JamScheduler.timerState(this) == "running") {
+                JamScheduler.pauseTimer(this)
+                refreshJamTimerUi()
+                say("Timer dijeda")
+            } else {
+                say("Timer tidak sedang berjalan")
+            }
+            return
+        }
+        if (cmd == "lanjutkan timer" || cmd == "lanjut timer" || cmd == "resume timer" || cmd == "terusin timer") {
+            if (JamScheduler.resumeTimer(this)) {
+                refreshJamTimerUi()
+                say("Timer dilanjutkan")
+            } else {
+                say("Tidak ada timer yang dijeda")
+            }
+            return
+        }
+        if (cmd == "batal timer" || cmd == "batalkan timer" || cmd == "hentikan timer" ||
+            cmd == "matikan timer" || cmd == "stop timer"
+        ) {
+            JamScheduler.cancelTimer(this)
+            refreshJamTimerUi()
+            say("Timer dibatalkan")
+            return
+        }
+        if (cmd == "buka timer" || cmd == "buka halaman timer" || cmd == "halaman timer" ||
+            cmd == "buka jam timer"
+        ) {
+            if (!jamOpen) openJam()
+            setActiveJamTool(2)
+            say("Halaman timer dibuka")
+            return
+        }
+        // Buka modul/halaman launcher
+        if (cmd == "buka jam" || cmd == "buka aplikasi jam" || cmd == "buka modul jam") {
+            say("Membuka Jam GT"); openJam(); return
+        }
+        if (cmd == "buka keyboardgt" || cmd == "buka keyboard gt" || cmd == "buka keyboard" || cmd == "buka gtkeyboard") {
+            say("Membuka KeyboardGT"); openSettings("keyboard"); return
+        }
+        if (cmd == "buka edgegt" || cmd == "buka edge gt" || cmd == "buka edge" || cmd == "buka smart edge") {
+            say("Membuka EdgeGT"); openSettings("edge"); return
+        }
+        if (cmd == "buka super app" || cmd == "buka halaman super app") {
+            say("Membuka Super App"); openSuperApp(); return
+        }
+        if (cmd == "buka pengaturan" || cmd == "buka pengaturan launcher" || cmd == "buka setelan" || cmd == "buka setelan launcher" || cmd == "pengaturan") {
+            say("Membuka Pengaturan Launcher"); openSettings(); return
+        }
+        if (cmd == "buka pengaturan perangkat" || cmd == "buka pengaturan android" || cmd == "buka pengaturan sistem" ||
+            cmd == "buka setelan android" || cmd == "buka setelan sistem" || cmd == "buka setelan perangkat"
+        ) {
+            say("Membuka Pengaturan perangkat"); openDeviceSettings(); return
+        }
+        // Cari aplikasi
+        if (cmd == "cari") {
+            say("Cari aplikasi apa?")
+            return
+        }
+        if (cmd.startsWith("cari ")) {
+            voiceSearch(cmd.removePrefix("cari ").trim())
+            return
+        }
+        // Perintah: buka aplikasi
+        val cleaned = cmd
+            .removePrefix("tolong ")
+            .removePrefix("buka aplikasi ")
+            .removePrefix("buka ")
+            .removePrefix("bukakan ")
+            .removePrefix("jalankan ")
+            .removePrefix("tampilkan ")
+            .removePrefix("aplikasi ")
+            .trim()
+        if (cleaned.isEmpty()) {
+            say("Aplikasi apa yang ingin dibuka?")
+            return
+        }
+        val match = matchAppForVoice(cleaned)
+        if (match != null) {
+            say("Membuka ${match.first}")
+            match.second()
+            return
+        }
+        say("Aplikasi $cleaned tidak ditemukan")
+    }
+
+    /** Cocokkan nama aplikasi (built-in Super App + semua aplikasi terpasang). */
+    private fun matchAppForVoice(query: String): Pair<String, () -> Unit>? {
+        fun scoreOf(label: String): Int {
+            val n = normalizeVoice(label)
+            if (n.isEmpty()) return 0
+            return when {
+                n == query -> 4
+                n.startsWith(query) -> 3
+                n.contains(query) -> 2
+                query.length >= 3 && query.contains(n) -> 1
+                else -> 0
+            }
+        }
+        val candidates = mutableListOf<Triple<String, String, Int>>() // label, aksiKey, skor
+        for (item in superAppItems()) {
+            val sc = scoreOf(item.label)
+            if (sc > 0) candidates += Triple(item.label, "builtin:${item.key}", sc)
+        }
+        val apps = computeDrawerApps()
+        for (app in apps) {
+            val sc = scoreOf(app.label)
+            if (sc > 0) candidates += Triple(app.label, "pkg:${app.pkg}|${app.act}", sc)
+        }
+        if (candidates.isEmpty()) return null
+        val bestScore = candidates.maxOf { it.third }
+        val best = candidates.filter { it.third == bestScore }.minByOrNull { it.first.length }!!
+        val label = best.first
+        val action: () -> Unit =
+            if (best.second.startsWith("builtin:")) {
+                when (best.second.removePrefix("builtin:")) {
+                    "jam" -> ({ openJam() })
+                    else -> ({})
+                }
+            } else {
+                val raw = best.second.removePrefix("pkg:")
+                val sep = raw.indexOf('|')
+                val pkg = raw.substring(0, sep)
+                val act = raw.substring(sep + 1)
+                val app = apps.firstOrNull { it.pkg == pkg && it.act == act }
+                ({ app?.let { launchDrawerApp(it) } })
+            }
+        return label to action
+    }
+
+    /** Jalankan aksi AccessibilityService lewat bridge; false bila layanan nonaktif. */
+    private fun voiceClick(query: String) {
+        if (!accessibilityEnabled()) {
+            say("Untuk mengeklik lewat suara, aktifkan layanan aksesibilitas LauncherGT di Pengaturan")
+            uiHandler.postDelayed({ openAccessibilitySettings() }, 1600)
+            return
+        }
+        Thread {
+            val clicked = ScreenActionBridge.click(query)
+            uiHandler.post {
+                if (clicked != null) say("Mengklik $clicked") else say("Tombol $query tidak ditemukan di layar")
+            }
+        }.start()
+    }
+
+    private fun globalBackCommand() {
+        if (!accessibilityEnabled()) {
+            when {
+                jamOpen -> closeJam()
+                settingsOpen -> closeSettings()
+                superAppOpen -> closeSuperApp()
+                else -> say("Untuk perintah kembali di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT")
+            }
+            return
+        }
+        if (!ScreenActionBridge.globalBack()) say("Tidak bisa kembali")
+    }
+
+    private fun globalHomeCommand() {
+        if (!accessibilityEnabled()) {
+            say("Untuk perintah ini di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT")
+            return
+        }
+        if (!ScreenActionBridge.globalHome()) say("Tidak bisa ke beranda")
+    }
+
+    private fun voiceSearch(query: String) {
+        if (query.isBlank()) {
+            say("Cari aplikasi apa?")
+            return
+        }
+        if (!launcherVisible) {
+            say("Pencarian tersedia saat halaman Super App terbuka")
+            return
+        }
+        openSuperApp()
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        input.setText(query)
+        input.setSelection(query.length)
+        say("Mencari $query")
+    }
+
+    /** Bacakan isi layar saat ini (Super App / Jam / Pengaturan / home; di aplikasi lain lewat aksesibilitas). */
+    private fun readScreenAloud() {
+        if (launcherVisible) {
+            say(currentScreenText())
+            return
+        }
+        // Lintas aplikasi: teks jendela aktif lewat aksesibilitas (fallback cache event)
+        val fresh = if (accessibilityEnabled()) {
+            ScreenActionBridge.dumpText() ?: ScreenTextBridge.freshText(15000L)
+        } else {
+            null
+        }
+        if (!fresh.isNullOrBlank()) {
+            say(fresh)
+            return
+        }
+        if (!accessibilityEnabled()) {
+            say("Untuk membaca layar di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT di Pengaturan")
+            uiHandler.postDelayed({ openAccessibilitySettings() }, 1600)
+            return
+        }
+        say("Tidak ada teks yang bisa dibaca di layar")
+    }
+
+    /** Ringkasan teks layar launcher saat ini (dibacakan TTS). */
+    private fun currentScreenText(): String = when {
+        jamOpen -> {
+            val now = Calendar.getInstance()
+            val time = SimpleDateFormat("HH mm", Locale("in", "ID")).format(now.time)
+            "Sekarang pukul $time. ${dateFormat.format(now.time)}"
+        }
+        settingsOpen ->
+            "Pengaturan Launcher. Di sini ada versi aplikasi, izin dan persetujuan, tampilan App Drawer, serta aplikasi tersembunyi."
+        superAppOpen -> {
+            val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+            if (pager.pageIndex == 0) {
+                "Halaman Super App. Berisi aplikasi bawaan: Jam GT. Geser ke kiri untuk membuka App Drawer."
+            } else {
+                val labels = drawerPageLabels.getOrNull(pager.pageIndex - 1).orEmpty()
+                if (labels.isEmpty()) {
+                    "Halaman App Drawer ${pager.pageIndex}. Tidak ada aplikasi."
+                } else {
+                    "Halaman App Drawer ${pager.pageIndex}. Berisi: ${labels.joinToString(", ")}"
+                }
+            }
+        }
+        else -> "Layar utama. Geser ke atas untuk membuka Super App."
+    }
+
+    /** Ucapkan teks lewat TTS (bila Keluaran suara nonaktif/gagal: tampilkan kartu teks). */
+    private fun say(text: String) {
+        forEachFace { it.setExpression(faceExpressionFor(text)) }
+        currentUtterance = text
+        rangeStartSeen = false
+        islandController?.setVoiceSpeaking(true)
+        ensureTts()
+        val engine = tts
+        if (voiceOutputEnabled() && engine != null && ttsReady) {
+            try {
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gt30_voice")
+                return
+            } catch (_: Exception) {
+            }
+        }
+        // Mode teks: wajah tetap tampil dengan ekspresi konteks; jawaban tampil sebagai kartu/toast.
+        forEachFace { it.setViseme(VoiceFaceView.VISEME_SILENT) }
+        islandController?.setVoiceSpeaking(false)
+        if (launcherVisible && !jamOpen && !settingsOpen) {
+            showAnswerCard(text)
+        } else {
+            Toast.makeText(this, text.take(320), Toast.LENGTH_LONG).show()
+        }
+        if (pendingStopAfterAnswer) {
+            pendingStopAfterAnswer = false
+            stopVoiceSession()
+            return
+        }
+        scheduleIdleTimer()
+        rearmSoon(450L)
+    }
+
+    /** Kartu jawaban teks (dipakai saat Keluaran suara nonaktif / TTS tidak tersedia). */
+    private fun showAnswerCard(text: String) {
+        dismissAnswerCard()
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        val dim = View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            setBackgroundColor(Color.argb(80, 18, 20, 28))
+            setOnClickListener { dismissAnswerCard() }
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val lp = FrameLayout.LayoutParams(
+                (resources.displayMetrics.widthPixels * 0.84f).toInt(),
+                FrameLayout.LayoutParams.WRAP_CONTENT)
+            lp.gravity = Gravity.CENTER
+            layoutParams = lp
+            val pad = mm(5.2f)
+            setPadding(pad, (pad * 0.8f).toInt(), pad, (pad * 0.7f).toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(4.6f).toFloat()
+            }
+            elevation = dp(10).toFloat()
+            setOnClickListener { dismissAnswerCard() }
+            contentDescription = "Jawaban. Ketuk untuk menutup."
+        }
+        val title = TextView(this).apply {
+            this.text = "Jawaban"
+            setTextColor(Color.parseColor("#FF8B94B4"))
+            textSize = 11f
+            typeface = nunitoBold()
+            letterSpacing = 0.08f
+        }
+        val body = TextView(this).apply {
+            this.text = text
+            setTextColor(Color.parseColor("#FF333947"))
+            textSize = 15f
+            setLineSpacing(mm(1.1f).toFloat(), 1.0f)
+            setPadding(0, mm(1.6f).toInt(), 0, 0)
+        }
+        val hint = TextView(this).apply {
+            this.text = "Ketuk di mana pun untuk menutup"
+            setTextColor(Color.parseColor("#FFA3A8B2"))
+            textSize = 10.5f
+            setPadding(0, mm(2.0f).toInt(), 0, 0)
+        }
+        card.addView(title); card.addView(body); card.addView(hint)
+        root.addView(dim); root.addView(card)
+        answerCardView = card
+        card.tag = dim
+        card.alpha = 0f
+        card.scaleX = 0.92f; card.scaleY = 0.92f
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220L).start()
+    }
+
+    private fun dismissAnswerCard() {
+        val card = answerCardView ?: return
+        answerCardView = null
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        val dim = card.tag as? View
+        try {
+            root.removeView(card)
+            if (dim != null) root.removeView(dim)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun ensureTts() {
+        if (tts != null) return
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                try {
+                    tts?.language = Locale("in", "ID")
+                } catch (_: Exception) {
+                }
+                ttsReady = true
+                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {
+                        if (utteranceId != "gt30_voice") return
+                        // Bila 800 ms kemudian belum ada event onRangeStart, pakai ticker viseme estimasi.
+                        uiHandler.postDelayed({
+                            if (!rangeStartSeen && voiceActive) {
+                                currentUtterance?.let { startVisemeFallback(it) }
+                            }
+                        }, 800L)
+                    }
+                    override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frameRate: Int) {
+                        if (utteranceId != "gt30_voice") return
+                        rangeStartSeen = true
+                        stopVisemeFallback()
+                        val text = currentUtterance ?: return
+                        val vis = visemeForRange(text, start, end)
+                        uiHandler.post { forEachFace { f -> f.setViseme(vis) } }
+                    }
+                    override fun onDone(utteranceId: String?) {
+                        stopVisemeFallback()
+                        uiHandler.post {
+                            islandController?.setVoiceSpeaking(false)
+                            forEachFace { f -> f.setViseme(VoiceFaceView.VISEME_SILENT) }
+                            if (pendingStopAfterAnswer) {
+                                pendingStopAfterAnswer = false
+                                stopVoiceSession()
+                                return@post
+                            }
+                            scheduleIdleTimer()
+                            if (voiceActive) rearmSoon(320L)
+                        }
+                    }
+                    override fun onError(utteranceId: String?) {
+                        stopVisemeFallback()
+                        uiHandler.post {
+                            islandController?.setVoiceSpeaking(false)
+                            forEachFace { f -> f.setViseme(VoiceFaceView.VISEME_SILENT) }
+                            if (pendingStopAfterAnswer) {
+                                pendingStopAfterAnswer = false
+                                stopVoiceSession()
+                                return@post
+                            }
+                            scheduleIdleTimer()
+                            if (voiceActive) rearmSoon(320L)
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    /** Apakah layanan aksesibilitas baca-layar pengguna aktif? */
+    private fun accessibilityEnabled(): Boolean {
+        return try {
+            val enabled = Settings.Secure.getString(
+                contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            ) ?: return false
+            val component = "$packageName/${VoiceAccessibilityService::class.java.name}"
+            enabled.split(':').any { it.equals(component, ignoreCase = true) || it.equals("$packageName/.VoiceAccessibilityService", ignoreCase = true) }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    // ===== Pengaturan: izin & persetujuan, grid, fitur =====
+
+    // ===== Voice Match: latihan & status (Pengaturan → Suara saya) =====
+
+    private fun openVoiceMatchTraining() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            pendingVoiceMatchTraining = true
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_RECORD_AUDIO)
+            return
+        }
+        dismissVoiceMatchTraining()
+        vmSessionCount = 0
+        vmBusy = false
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        val dim = View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            setBackgroundColor(Color.argb(80, 18, 20, 28))
+            setOnClickListener { dismissVoiceMatchTraining() }
+        }
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val lp = FrameLayout.LayoutParams(
+                (resources.displayMetrics.widthPixels * 0.86f).toInt(),
+                FrameLayout.LayoutParams.WRAP_CONTENT)
+            lp.gravity = Gravity.CENTER
+            layoutParams = lp
+            val pad = mm(5.2f)
+            setPadding(pad, (pad * 0.85f).toInt(), pad, (pad * 0.75f).toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(4.6f).toFloat()
+            }
+            elevation = dp(10).toFloat()
+        }
+        val title = TextView(this).apply {
+            text = "Latih suara saya"
+            setTextColor(Color.parseColor("#FF8B94B4"))
+            textSize = 11f
+            typeface = nunitoBold()
+            letterSpacing = 0.08f
+        }
+        val instruction = TextView(this).apply {
+            text = "Ucapkan dengan wajar: \"Hadir, ini suara saya.\" Ketuk mikrofon sebanyak 6 kali. Template tidak pernah meninggalkan perangkat."
+            setTextColor(Color.parseColor("#FF333947"))
+            textSize = 13.5f
+            setPadding(0, mm(1.8f), 0, 0)
+            setLineSpacing(mm(1.1f).toFloat(), 1.0f)
+        }
+        val status = TextView(this).apply {
+            text = "Rekaman 0 dari 6"
+            setTextColor(Color.parseColor("#FF8B94B4"))
+            textSize = 12f
+            setPadding(0, mm(2.0f), 0, 0)
+        }
+        val micSize = mm(15.5f)
+        val mic = ImageView(this).apply {
+            setImageResource(R.drawable.ic_voice)
+            setColorFilter(Color.parseColor("#FF8B94B4"))
+            layoutParams = LinearLayout.LayoutParams(micSize, micSize).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = mm(2.6f); bottomMargin = mm(2.2f)
+            }
+            val padBox = mm(2.6f)
+            setPadding(padBox, padBox, padBox, padBox)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#DBDEE8"))
+            }
+            elevation = dp(6).toFloat()
+            contentDescription = "Rekam contoh suara"
+            isClickable = true; isFocusable = true
+            setOnClickListener { vmRecordOnce() }
+        }
+        val cancel = TextView(this).apply {
+            text = "Batal"
+            setTextColor(Color.parseColor("#FFC0504D"))
+            textSize = 13f
+            typeface = nunitoBold()
+            layoutParams = LinearLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { gravity = Gravity.END }
+            setPadding(mm(3f), mm(1.5f), mm(1f), mm(1.5f))
+            isClickable = true; isFocusable = true
+            setOnClickListener { dismissVoiceMatchTraining() }
+        }
+        card.addView(title); card.addView(instruction); card.addView(status); card.addView(mic); card.addView(cancel)
+        root.addView(dim); root.addView(card)
+        vmDim = dim; vmCard = card; vmStatusText = status; vmMicButton = mic
+        card.alpha = 0f; card.scaleX = 0.92f; card.scaleY = 0.92f
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220L).start()
+    }
+
+    private fun vmRecordOnce() {
+        if (vmBusy) return
+        vmBusy = true
+        val status = vmStatusText
+        status?.text = "Merekam… bicara sekarang"
+        val cap = PcmCapture()
+        if (!cap.start()) {
+            status?.text = "Mikrofon dipakai aplikasi lain — tutup aplikasi lain lalu coba lagi"
+            vmBusy = false
+            return
+        }
+        uiHandler.postDelayed({
+            val pcm = cap.stop()
+            val ok = VoiceMatch.addSample(this, pcm)
+            if (!ok) {
+                status?.text = "Kurang jelas — ketuk mikrofon untuk coba lagi"
+                vmBusy = false
+                return@postDelayed
+            }
+            vmSessionCount += 1
+            if (vmSessionCount >= 6) {
+                status?.text = "Tersimpan ✓ — verifikasi suara aktif"
+                uiHandler.postDelayed({
+                    dismissVoiceMatchTraining()
+                    refreshVoiceMatchSection()
+                }, 1200L)
+            } else {
+                status?.text = "Rekaman $vmSessionCount dari 6 — lanjutkan"
+                vmBusy = false
+            }
+        }, VM_RECORD_MS)
+    }
+
+    private fun dismissVoiceMatchTraining() {
+        val card = vmCard ?: return
+        vmBusy = false
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        try {
+            root.removeView(card)
+            vmDim?.let { root.removeView(it) }
+        } catch (_: Exception) {
+        }
+        vmCard = null; vmDim = null; vmStatusText = null; vmMicButton = null
+        refreshVoiceMatchSection()
+    }
+
+    private fun openT9KeyboardSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+        } catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
+        }
+        Toast.makeText(this, "Aktifkan lalu pilih 'KeyboardGT'", Toast.LENGTH_LONG).show()
+        uiHandler.postDelayed({ if (settingsOpen) refreshKeyboardTabStatus() }, 2500L)
+    }
+
+    private fun openT9KeyboardDefault() {
+        try {
+            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.showInputMethodPicker()
+        } catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } catch (_: Exception) {}
+            Toast.makeText(this, "Pilih 'KeyboardGT' di daftar keyboard", Toast.LENGTH_LONG).show()
+        }
+        uiHandler.postDelayed({ if (settingsOpen) refreshKeyboardTabStatus() }, 2500L)
+    }
+
+    private fun refreshVoiceMatchSection() {
+        val enrolled = VoiceMatch.isEnrolled(this)
+        val statusView = findViewById<TextView>(R.id.voiceMatchStatus)
+        val clearBtn = findViewById<TextView>(R.id.voiceMatchClear)
+        if (statusView != null) {
+            statusView.text = if (enrolled) {
+                "Terdaftar (${VoiceMatch.enrolledCount(this)} rekaman) — suara lain akan diabaikan sunyi"
+            } else {
+                "Belum dilatih — ketuk Latih (6 rekaman)"
+            }
+        }
+        if (clearBtn != null) clearBtn.visibility = if (enrolled) View.VISIBLE else View.GONE
+        val vmToggle = findViewById<ToggleView>(R.id.voiceMatchToggle)
+        vmToggle?.setSwitchState(voiceMatchEnabled(), animate = false)
+        val aStatus = findViewById<TextView>(R.id.assistantStatus)
+        val aAction = findViewById<TextView>(R.id.assistantAction)
+        if (aStatus != null && aAction != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
+                    val rm = getSystemService(android.app.role.RoleManager::class.java)
+                    val held = rm?.isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT) == true
+                    aStatus.text = if (held) "Status: Aktif (tahan Home / gesture asisten)" else "Status: Belum dipilih"
+                    aStatus.setTextColor(Color.parseColor(if (held) "#FF4E8B5E" else "#8B909E"))
+                    aAction.text = if (held) "Kelola" else "Jadikan"
+                } catch (_: Exception) {
+                    aStatus.text = "Status: —"
+                }
+            } else {
+                aStatus.text = "Status: tidak tersedia (butuh Android 10+)"
+            }
+        }
+    }
+
+    private fun requestAssistantRole() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val rm = getSystemService(android.app.role.RoleManager::class.java)
+                if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_ASSISTANT)) {
+                    startActivity(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_ASSISTANT))
+                    uiHandler.postDelayed({ if (settingsOpen) refreshVoiceMatchSection() }, 2500L)
+                    return
+                }
+            } catch (_: Exception) {
+            }
+        }
+        try {
+            startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+            }
+        }
+        Toast.makeText(this, "Pilih 'Asisten digital' → LauncherGT", Toast.LENGTH_LONG).show()
+    }
+
+    private fun refreshPermissionsSection() {
+        val status = findViewById<TextView>(R.id.permAdminStatus)
+        val action = findViewById<TextView>(R.id.permAdminAction)
+        if (adminActive()) {
+            status.text = "Status: Aktif"
+            status.setTextColor(Color.parseColor("#FF4E8B5E"))
+            action.text = "Kelola"
+        } else {
+            status.text = "Status: Belum aktif (double tap meminta aktivasi)"
+            status.setTextColor(Color.parseColor("#8B909E"))
+            action.text = "Aktifkan"
+        }
+        val dStatus = findViewById<TextView>(R.id.defaultLauncherStatus)
+        val dAction = findViewById<TextView>(R.id.defaultLauncherAction)
+        if (isDefaultLauncher()) {
+            dStatus.text = "Status: Default (layar utama perangkat)"
+            dStatus.setTextColor(Color.parseColor("#FF4E8B5E"))
+            dAction.text = "Kelola"
+        } else {
+            dStatus.text = "Status: Belum default"
+            dStatus.setTextColor(Color.parseColor("#8B909E"))
+            dAction.text = "Jadikan"
+        }
+        val aStatus = findViewById<TextView>(R.id.permAccStatus)
+        val aAction = findViewById<TextView>(R.id.permAccAction)
+        if (accessibilityEnabled()) {
+            aStatus.text = "Status: Aktif"
+            aStatus.setTextColor(Color.parseColor("#FF4E8B5E"))
+            aAction.text = "Kelola"
+        } else {
+            aStatus.text = "Status: Belum aktif (opsional)"
+            aStatus.setTextColor(Color.parseColor("#8B909E"))
+            aAction.text = "Aktifkan"
+        }
+    }
+
+    private fun isDefaultLauncher(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val rm = getSystemService(android.app.role.RoleManager::class.java)
+                if (rm != null) return rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)
+            } catch (_: Exception) {
+            }
+        }
+        return try {
+            @Suppress("DEPRECATION")
+            val res = packageManager.resolveActivity(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY,
+            )
+            res?.activityInfo?.packageName == packageName
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openDefaultLauncherSettings() {
+        if (isDefaultLauncher()) {
+            try {
+                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+            } catch (_: Exception) {
+                openDeviceSettings()
+            }
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val rm = getSystemService(android.app.role.RoleManager::class.java)
+                if (rm != null) {
+                    startActivityForResult(
+                        rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME),
+                        REQ_DEFAULT_HOME,
+                    )
+                    return
+                }
+            } catch (_: Exception) {
+            }
+        }
+        try {
+            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+        } catch (_: Exception) {
+            openDeviceSettings()
+        }
+    }
+
+    private fun updateGridDisplay() {
+        findViewById<TextView>(R.id.colsValue).text = gridCols().toString()
+        findViewById<TextView>(R.id.rowsValue).text = gridRows().toString()
+    }
+
+    private fun initSettingsControls() {
+        // izin admin
+        findViewById<TextView>(R.id.permAdminAction).setOnClickListener {
+            if (adminActive()) openDeviceSecurity() else requestAdmin()
+        }
+        findViewById<TextView>(R.id.defaultLauncherAction).setOnClickListener {
+            openDefaultLauncherSettings()
+        }
+        findViewById<TextView>(R.id.permAccAction).setOnClickListener {
+            openAccessibilitySettings()
+        }
+        findViewById<TextView>(R.id.permSystemButton).setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+                )
+            } catch (_: Exception) {
+                openDeviceSettings()
+            }
+        }
+        refreshPermissionsSection()
+        // grid kolom/baris
+        findViewById<TextView>(R.id.colsMinus).setOnClickListener {
+            setGridCols(gridCols() - 1); updateGridDisplay(); rebuildDrawer()
+        }
+        findViewById<TextView>(R.id.colsPlus).setOnClickListener {
+            setGridCols(gridCols() + 1); updateGridDisplay(); rebuildDrawer()
+        }
+        findViewById<TextView>(R.id.rowsMinus).setOnClickListener {
+            setGridRows(gridRows() - 1); updateGridDisplay(); rebuildDrawer()
+        }
+        findViewById<TextView>(R.id.rowsPlus).setOnClickListener {
+            setGridRows(gridRows() + 1); updateGridDisplay(); rebuildDrawer()
+        }
+        updateGridDisplay()
+        // toggle double tap kunci layar
+        val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
+        lockToggle.compact = true
+        lockToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("double_tap_lock", on).apply() }
+        lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
+        // toggle keluaran suara: nonaktif = jawaban dijawab dengan kartu teks
+        val voiceToggle = findViewById<ToggleView>(R.id.voiceOutputToggle)
+        voiceToggle.compact = true
+        voiceToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("voice_output", on).apply() }
+        voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
+        // toggle tombol mata melayang + pintasan izin overlay
+        val eyeToggle = findViewById<ToggleView>(R.id.eyeOverlayToggle)
+        eyeToggle.compact = true
+        eyeToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("eye_overlay", on).apply() }
+        eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
+        findViewById<TextView>(R.id.overlayPermissionAction).setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
+            }
+        }
+        // Voice Match: toggle, latihan, hapus
+        val vmToggle = findViewById<ToggleView>(R.id.voiceMatchToggle)
+        vmToggle.compact = true
+        vmToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("voice_match", on).apply() }
+        vmToggle.setSwitchState(voiceMatchEnabled(), animate = false)
+        findViewById<TextView>(R.id.voiceMatchTrain).setOnClickListener { openVoiceMatchTraining() }
+        findViewById<TextView>(R.id.voiceMatchClear).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Hapus template suara?")
+                .setMessage("Perintah suara tidak lagi memfilter suara Anda. Lanjutkan?")
+                .setPositiveButton("Hapus") { _, _ -> VoiceMatch.clear(this); refreshVoiceMatchSection() }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+        // Asisten digital
+        findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
+        // KeyboardGT kini tab tersendiri di Pengaturan — lihat wireKeyboardTab()
+        refreshVoiceMatchSection()
+        // reset ikon kustom
+        findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Reset ikon kustom")
+                .setMessage("Semua ikon aplikasi yang diganti akan kembali ke ikon bawaan. Lanjutkan?")
+                .setPositiveButton("Reset") { _, _ ->
+                    try {
+                        iconDir.listFiles()?.forEach { f -> runCatching { f.delete() } }
+                        rebuildDrawer()
+                        Toast.makeText(this, "Ikon kustom direset", Toast.LENGTH_SHORT).show()
+                    } catch (_: Exception) {
+                        Toast.makeText(this, "Gagal mereset ikon", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+    }
+
+    // ===== Popup aksi aplikasi (neumorphism) =====
+
+    private fun showAppPopup(app: DrawerApp) {
+        hideAppPopup()
+        val root = findViewById<FrameLayout>(R.id.homeRoot)
+        // latar redup
+        val dim = View(this)
+        dim.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        dim.setBackgroundColor(Color.argb(70, 20, 22, 30))
+        dim.setOnClickListener { hideAppPopup() }
+        root.addView(dim)
+        // kartu raised (rounded, #F2F3F7, elevation) — lebar tetap ringkas, tengah
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(3.2f).toFloat()
+            }
+            elevation = dp(16).toFloat()
+            layoutParams = FrameLayout.LayoutParams(
+                mm(54f),
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER,
+            )
+            setPadding(mm(1.4f), mm(1.4f), mm(1.4f), mm(1.2f))
+        }
+        // header: ikon (TAP TAHAN = ubah ikon) + nama aplikasi + glyph pensil (ubah nama)
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(mm(0.6f), 0, mm(0.6f), mm(0.8f))
+            val iconCell = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                clipChildren = false
+                isLongClickable = true
+                contentDescription = "Tahan untuk ubah ikon ${app.label}"
+                setOnLongClickListener {
+                    hideAppPopup()
+                    startEditIcon(app.pkg)
+                    true
+                }
+            }
+            iconCell.addView(SoftTileView(this@MainActivity).apply {
+                glyphScale = 0.75f
+                setGlyphDrawable(iconFor(app))
+            })
+            addView(iconCell)
+            // kolom nama + petunjuk aksi
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = mm(1.6f)
+                }
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(TextView(this@MainActivity).apply {
+                        text = app.label
+                        setTextColor(Color.parseColor("#2B2F36"))
+                        textSize = 16.5f
+                        typeface = nunitoBold()
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        gravity = Gravity.CENTER_VERTICAL
+                        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    })
+                    addView(ImageView(this@MainActivity).apply {
+                        setImageResource(R.drawable.ic_pencil)
+                        contentDescription = "Ubah nama aplikasi"
+                        isClickable = true
+                        isFocusable = true
+                        background = rippleBackground()
+                        setPadding(mm(0.7f), mm(0.7f), mm(0.7f), mm(0.7f))
+                        layoutParams = LinearLayout.LayoutParams(mm(4.4f), mm(4.4f)).apply {
+                            marginStart = mm(0.8f)
+                        }
+                        setOnClickListener {
+                            hideAppPopup()
+                            startRenameApp(app)
+                        }
+                    })
+                })
+                addView(TextView(this@MainActivity).apply {
+                    text = "Tahan ikon: ubah icon"
+                    setTextColor(Color.parseColor("#A3A8B2"))
+                    textSize = 10.5f
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        topMargin = mm(0.3f)
+                    }
+                })
+            })
+        })
+        card.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply {
+                topMargin = mm(0.4f); bottomMargin = mm(0.4f)
+            }
+            setBackgroundColor(Color.parseColor("#E2E3EA"))
+        })
+        addPopupRow(card, R.drawable.ic_hide, "Hide app") { hideAppPopup(); hideApp(app.pkg) }
+        addPopupRow(card, R.drawable.ic_info, "App info") { hideAppPopup(); openAppInfo(app.pkg) }
+        addPopupRow(card, R.drawable.ic_trash, "Uninstall") { hideAppPopup(); requestUninstall(app) }
+        root.addView(card)
+        popupDim = dim
+        popupCard = card
+        card.translationY = mm(2.2f).toFloat()
+        card.alpha = 0f
+        card.animate().translationY(0f).alpha(1f).setDuration(160).start()
+    }
+
+    private fun rippleBackground(): android.graphics.drawable.Drawable? {
+        val attrs = intArrayOf(android.R.attr.selectableItemBackgroundBorderless)
+        val ta = obtainStyledAttributes(attrs)
+        val ripple = ta.getDrawable(0)
+        ta.recycle()
+        return ripple
+    }
+
+    private fun addPopupRow(card: LinearLayout, glyphRes: Int, label: String, onClick: () -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            background = rippleBackground()
+            setPadding(mm(0.6f), mm(1.05f), mm(0.6f), mm(1.05f))
+            contentDescription = label
+            setOnClickListener { onClick() }
+        }
+        row.addView(ImageView(this).apply {
+            setImageResource(glyphRes)
+            layoutParams = LinearLayout.LayoutParams(mm(4.6f), mm(4.6f)).apply {
+                marginEnd = mm(1.8f)
+            }
+        })
+        row.addView(TextView(this).apply {
+            text = label
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 14.5f
+        })
+        card.addView(row)
+    }
+
+    /** Tombol teks bergaya launcher (ripple, aksi warna, tanpa border). */
+    private fun dialogButton(label: String, colorHex: String, bold: Boolean = true, onClick: () -> Unit): TextView =
+        TextView(this).apply {
+            text = label
+            setTextColor(Color.parseColor(colorHex))
+            textSize = 13.5f
+            if (bold) typeface = nunitoBold()
+            isClickable = true
+            isFocusable = true
+            background = rippleBackground()
+            setPadding(mm(1.7f), mm(1.1f), mm(1.7f), mm(1.1f))
+            contentDescription = label
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            setOnClickListener { onClick() }
+        }
+
+    /** Dialog ubah nama aplikasi bergaya neumorphism launcher (bukan dialog material bawaan). */
+    private fun startRenameApp(app: DrawerApp) {
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+
+        val input = EditText(this).apply {
+            setText(app.label)
+            setSelection(text.length)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            maxLines = 1
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 16f
+            // field cekung: fill gelap-lembut rounded, tanpa garis bawah material
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#E4E6EC"))
+                cornerRadius = mm(2.2f).toFloat()
+            }
+            setPadding(mm(1.7f), mm(1.2f), mm(1.7f), mm(1.2f))
+            imeOptions = EditorInfo.IME_ACTION_DONE
+        }
+
+        val doSave: (String?) -> Unit = { override ->
+            val t = (override ?: input.text?.toString())?.trim().orEmpty()
+            setCustomLabel(app.pkg, t.ifBlank { null })
+            rebuildDrawer()
+            Toast.makeText(
+                this,
+                if (t.isBlank()) "Nama dikembalikan ke bawaan" else "Nama aplikasi diubah",
+                Toast.LENGTH_SHORT,
+            ).show()
+            dialog.dismiss()
+        }
+        input.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) { doSave(null); true } else false
+        }
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(4f).toFloat()
+            }
+            setPadding(mm(2.4f), mm(2.3f), mm(2.4f), mm(1.5f))
+        }
+        card.addView(TextView(this).apply {
+            text = "Ubah nama aplikasi"
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 17f
+            typeface = nunitoBold()
+        })
+        card.addView(input, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = mm(1.7f)
+        })
+        // baris tombol aksi (rona periwinkle + aksen terracotta launcher)
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, mm(0.9f), 0, 0)
+            if (customLabel(app.pkg) != null) {
+                addView(dialogButton("Kembalikan ke bawaan", "#8B94B4", bold = false) {
+                    setCustomLabel(app.pkg, null)
+                    rebuildDrawer()
+                    Toast.makeText(this@MainActivity, "Nama dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                })
+            }
+            addView(View(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+            })
+            addView(dialogButton("Batal", "#8B94B4") { dialog.dismiss() })
+            addView(dialogButton("Simpan", "#B5765F") { doSave(null) })
+        })
+
+        try {
+            dialog.setContentView(card)
+            dialog.window?.apply {
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                setFlags(
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+                )
+                setDimAmount(0.45f)
+                setGravity(Gravity.CENTER)
+                setLayout(
+                    resources.displayMetrics.widthPixels - 2 * mm(3.5f),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            dialog.setCancelable(true)
+            dialog.show()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun hideAppPopup() {
+        popupDim?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        popupCard?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        popupDim = null
+        popupCard = null
+    }
+
+    private fun hideApp(pkg: String) {
+        setHiddenApps(hiddenApps() + pkg)
+        rebuildDrawer()
+    }
+
+    private fun openAppInfo(pkg: String) {
+        try {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)),
+            )
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat membuka info aplikasi", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun requestUninstall(app: DrawerApp) {
+        try {
+            startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.pkg}")))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat menghapus ${app.label}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun startEditIcon(pkg: String) {
+        editingIconPkg = pkg
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), REQ_PICK_ICON)
+        } catch (_: Exception) {
+            editingIconPkg = null
+            Toast.makeText(this, "Tidak ada aplikasi galeri", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_POST_NOTIFICATIONS) return
+        if (requestCode == REQ_T9_MIC) {
+            refreshKeyboardTabStatus()
+            return
+        }
+        if (requestCode != REQ_RECORD_AUDIO) return
+        val granted = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        if (granted && pendingVoicePermission) {
+            pendingVoicePermission = false
+            beginVoiceSession()
+            return
+        }
+        if (granted && pendingVoiceMatchTraining) {
+            pendingVoiceMatchTraining = false
+            openVoiceMatchTraining()
+            return
+        }
+        if (pendingVoicePermission || pendingVoiceMatchTraining) {
+            pendingVoicePermission = false
+            pendingVoiceMatchTraining = false
+            Toast.makeText(this, "Izin mikrofon diperlukan", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_DEFAULT_HOME) {
+            // pengguna kembali dari pemilihan role HOME (atau halaman pengaturan)
+            refreshPermissionsSection()
+            return
+        }
+        if (requestCode != REQ_PICK_ICON) return
+        val pkg = editingIconPkg
+        editingIconPkg = null
+        if (resultCode != RESULT_OK || pkg.isNullOrBlank()) return
+        val uri = data?.data ?: return
+        try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                val bmp = android.graphics.BitmapFactory.decodeStream(input) ?: return
+                val tmp = java.io.File(iconDir, "tmp_upload.png")
+                java.io.FileOutputStream(tmp).use { f ->
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f)
+                }
+                tmp.renameTo(customIconFile(pkg))
+            }
+            rebuildDrawer()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Gagal menyimpan ikon", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // ===== Double tap = kunci layar =====
+
+    private fun adminComponent() = ComponentName(this, AdminReceiver::class.java)
+
+    private fun adminActive(): Boolean = try {
+        (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager)
+            .isAdminActive(adminComponent())
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun requestAdmin() {
+        try {
+            val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent())
+                .putExtra(
+                    android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    "LauncherGT butuh akses admin untuk mengunci layar (double tap). Kebijakan yang diminta hanya: kunci layar. Tidak ada data yang dihapus.",
+                )
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat mengaktifkan admin", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openDeviceSecurity() {
+        try {
+            startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+        } catch (_: Exception) {
+            openDeviceSettings()
+        }
+    }
+
+    private fun lockScreen() {
+        if (!doubleTapLockEnabled()) return
+        if (adminActive()) {
+            try {
+                (getSystemService(DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager).lockNow()
+            } catch (_: Exception) {
+            }
+            return
+        }
+        requestAdmin()
+    }
+
+    private fun createAppIconCell(
+        iconRes: Int,
+        label: String,
+        key: String,
+        onClick: () -> Unit,
+    ): View {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            clipChildren = false
+            clipToPadding = false
+            tag = label.lowercase(Locale.getDefault())
+            // wrap_content agar sel membungkus ikon; jarak kolom diatur spacer (flush dua tepi)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            contentDescription = "Buka $label"
+        }
+        searchSuggestions.add(SearchSuggestion(key, label, label.lowercase(Locale.getDefault()), null, iconRes) { onClick() })
+        /* SoftTileView: bounds 47.25dp + ruang bayangan internal (artwork 0.75cm); glyph ikon aplikasi 75% */
+        cell.addView(SoftTileView(this, iconRes = iconRes).apply { glyphScale = 0.75f })
+        attachIconReorder(cell, "super", key, onClick, null)
+        return cell
+    }
+
+    /** Swipe atas di homescreen membuka Super App; swipe bawah menutup Jam / Super App. */
+    private fun installSwipeGestures() {
+        val root = findViewById<View>(R.id.homeRoot)
+        root.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    touchDownY = event.rawY
+                    touchDownX = event.rawX
+                    velocityTracker?.recycle()
+                    velocityTracker = VelocityTracker.obtain().apply { addMovement(event) }
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    velocityTracker?.addMovement(event)
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    velocityTracker?.apply { addMovement(event); computeCurrentVelocity(1000) }
+                    val dy = event.rawY - touchDownY
+                    val vy = velocityTracker?.yVelocity ?: 0f
+                    val threshold = dp(72).toFloat()
+                    val isVertical = abs(dy) > dp(24) && abs(dy) > abs(event.rawX - touchDownX)
+                    if (!isVertical && event.actionMasked == MotionEvent.ACTION_UP) {
+                        // double-tap di area kosong homescreen = kunci layar
+                        if (!jamOpen && !settingsOpen && !superAppOpen) {
+                            val now = SystemClock.uptimeMillis()
+                            val dxT = event.rawX - lastBlankTapX
+                            val dyT = event.rawY - lastBlankTapY
+                            if (now - lastBlankTapTime < 320 && abs(dxT) < dp(24) && abs(dyT) < dp(24)) {
+                                lastBlankTapTime = 0L
+                                lockScreen()
+                            } else {
+                                lastBlankTapTime = now
+                                lastBlankTapX = event.rawX
+                                lastBlankTapY = event.rawY
+                            }
+                        }
+                    }
+                    // Swipe horizontal di modul Jam: kiri = alat berikutnya (Jam → Alarm → Timer → Stopwatch)
+                    val dx = event.rawX - touchDownX
+                    val vx = velocityTracker?.xVelocity ?: 0f
+                    if (!isVertical && jamOpen && event.actionMasked == MotionEvent.ACTION_UP) {
+                        val delta = threshold * 1.2f
+                        if (dx < -delta || vx < -700f) {
+                            if (activeJamTool < 3) setActiveJamTool(activeJamTool + 1)
+                        } else if (dx > delta || vx > 700f) {
+                            if (activeJamTool > 0) setActiveJamTool(activeJamTool - 1)
+                        }
+                    }
+                    if (isVertical) {
+                                if (jamOpen) {
+                            if (dy > threshold || vy > 700f) closeJam()
+                        } else if (settingsOpen) {
+                            if (dy > threshold || vy > 700f) closeSettings()
+                        } else if (!superAppOpen) {
+                            if (dy < -threshold || vy < -700f) openSuperApp()
+                        } else {
+                            if (dy > threshold || vy > 700f) closeSuperApp()
+                        }
+                    }
+                    velocityTracker?.recycle()
+                    velocityTracker = null
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun openSuperApp() {
+        if (superAppOpen) return
+        superAppOpen = true
+        superAppScreen.visibility = View.VISIBLE
+        superAppScreen.post {
+            superAppScreen.translationY = superAppScreen.height.toFloat()
+            superAppScreen.alpha = 0.9f
+            superAppScreen.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(380)
+                .setInterpolator(DecelerateInterpolator(1.5f))
+                .start()
+        }
+    }
+
+    private fun closeSuperApp() {
+        if (!superAppOpen) return
+        superAppOpen = false
+        superAppScreen.animate()
+            .translationY(superAppScreen.height.toFloat())
+            .alpha(0.9f)
+            .setDuration(260)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction { superAppScreen.visibility = View.GONE }
+            .start()
+    }
+
+    /** Gear di halaman App Drawer: buka Pengaturan perangkat. */
+    private fun openDeviceSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak dapat membuka Pengaturan perangkat", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Gear di halaman Super App: buka Pengaturan Launcher (tab opsional). */
+    private fun openSettings(tab: String = "launcher") {
+        if (settingsOpen) { selectSettingsTab(tab); return }
+        settingsOpen = true
+        refreshPermissionsSection()
+        updateGridDisplay()
+        val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
+        lockToggle.setSwitchState(doubleTapLockEnabled(), animate = false)
+        val voiceToggle = findViewById<ToggleView>(R.id.voiceOutputToggle)
+        voiceToggle.setSwitchState(voiceOutputEnabled(), animate = false)
+        val eyeToggle = findViewById<ToggleView>(R.id.eyeOverlayToggle)
+        eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
+        smartEdge?.refresh()
+        refreshVoiceMatchSection()
+        selectSettingsTab(tab)
+        if (tab == "keyboard") refreshKeyboardTabStatus()
+        if (tab == "edge") refreshEdgeGestureLabels()
+        if (tab == "island") refreshIslandTab()
+        val settingsScreen = findViewById<View>(R.id.settingsScreen)
+        settingsScreen.visibility = View.VISIBLE
+        settingsScreen.post {
+            settingsScreen.translationY = settingsScreen.height.toFloat()
+            settingsScreen.alpha = 0.9f
+            settingsScreen.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(340)
+                .setInterpolator(DecelerateInterpolator(1.4f))
+                .start()
+        }
+    }
+
+    private fun closeSettings() {
+        if (!settingsOpen) return
+        settingsOpen = false
+        dismissVoiceMatchTraining()
+        val settingsScreen = findViewById<View>(R.id.settingsScreen)
+        settingsScreen.animate()
+            .translationY(settingsScreen.height.toFloat())
+            .alpha(0.9f)
+            .setDuration(240)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction { settingsScreen.visibility = View.GONE }
+            .start()
+    }
+
+    /** Trampoline T9KeyboardActivity / voice: pastikan Pengaturan terbuka di tab yang diminta. */
+    private fun handleOpenSettingsTabExtra(intent: Intent): Boolean {
+        val tab = intent.getStringExtra(EXTRA_OPEN_SETTINGS_TAB) ?: return false
+        if (tab !in setOf("launcher", "keyboard", "edge", "island")) return false
+        openSettings(tab)
+        return true
+    }
+
+    // ---------------- Tab setelan (Launcher / KeyboardGT / EdgeGT) ----------------
+
+    private fun selectSettingsTab(tab: String) {
+        val launcherPanel = findViewById<View>(R.id.settingsPanelLauncher)
+        val keyboardPanel = findViewById<View>(R.id.settingsPanelKeyboard)
+        val edgePanel = findViewById<View>(R.id.settingsPanelEdge)
+        val islandPanel = findViewById<View>(R.id.settingsPanelIsland)
+        launcherPanel.visibility = if (tab == "launcher") View.VISIBLE else View.GONE
+        keyboardPanel.visibility = if (tab == "keyboard") View.VISIBLE else View.GONE
+        edgePanel.visibility = if (tab == "edge") View.VISIBLE else View.GONE
+        islandPanel.visibility = if (tab == "island") View.VISIBLE else View.GONE
+        val active = 0xFFB5765F.toInt()
+        val idleText = 0xFF8B909E.toInt()
+        val idleBar = 0x00B5765F
+        val bars = listOf("launcher" to R.id.settingsTabBarLauncher, "keyboard" to R.id.settingsTabBarKeyboard, "edge" to R.id.settingsTabBarEdge, "island" to R.id.settingsTabBarIsland)
+        for ((key, id) in bars) findViewById<View>(id).setBackgroundColor(if (key == tab) active else idleBar)
+        val texts = listOf("launcher" to R.id.settingsTabBtnLauncher, "keyboard" to R.id.settingsTabBtnKeyboard, "edge" to R.id.settingsTabBtnEdge, "island" to R.id.settingsTabBtnIsland)
+        for ((key, id) in texts) {
+            val cell = findViewById<View>(id) as? android.widget.LinearLayout ?: continue
+            val tv = cell.getChildAt(0) as? android.widget.TextView ?: continue
+            tv.setTextColor(if (key == tab) active else idleText)
+        }
+        // segarkan status tab yang baru terlihat
+        if (tab == "keyboard") refreshKeyboardTabStatus()
+        if (tab == "edge") refreshEdgeGestureLabels()
+        if (tab == "island") refreshIslandTab()
+    }
+
+
+    // ---- tab KeyboardGT ----
+
+    private fun t9Prefs() = getSharedPreferences("t9_prefs", android.content.Context.MODE_PRIVATE)
+
+    private fun wireKeyboardTab() {
+        findViewById<View>(R.id.t9MicAction)?.setOnClickListener {
+            try {
+                requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_T9_MIC)
+            } catch (_: Exception) {
+            }
+        }
+        findViewById<View>(R.id.t9EnableButton)?.setOnClickListener { openT9KeyboardSettings() }
+        findViewById<View>(R.id.t9DefaultButton)?.setOnClickListener { openT9KeyboardDefault() }
+
+        fun bindToggle(id: Int, key: String, default: Boolean, onEnable: (() -> Unit)? = null) {
+            val t = findViewById<ToggleView>(id) ?: return
+            t.compact = true
+            t.setOnSwitchListener { on ->
+                t9Prefs().edit().putBoolean(key, on).apply()
+                if (on) onEnable?.invoke()
+            }
+            t.setSwitchState(t9Prefs().getBoolean(key, default), animate = false)
+        }
+        bindToggle(R.id.t9VoiceToggle, "voice_button", true)
+        bindToggle(R.id.t9SuggestToggle, "suggestions", true)
+        bindToggle(R.id.t9AutoCapsToggle, "auto_caps", true)
+        bindToggle(R.id.t9VoiceAutoToggle, "voice_auto_commit", true)
+        bindToggle(R.id.t9HapticToggle, "haptic", true) { testT9Haptic() }
+        bindToggle(R.id.t9ClickToggle, "key_click", false)
+        bindToggle(R.id.t9FlipToggle, "flip_layout", false)
+
+        findViewById<View>(R.id.t9OneHandOff)?.setOnClickListener { setT9OneHand(0) }
+        findViewById<View>(R.id.t9OneHandLeft)?.setOnClickListener { setT9OneHand(1) }
+        findViewById<View>(R.id.t9OneHandRight)?.setOnClickListener { setT9OneHand(2) }
+        updateT9OneHandChips()
+
+        findViewById<View>(R.id.t9AutoSec1)?.setOnClickListener { setT9AutoCommitSec(1) }
+        findViewById<View>(R.id.t9AutoSec2)?.setOnClickListener { setT9AutoCommitSec(2) }
+        findViewById<View>(R.id.t9AutoSec5)?.setOnClickListener { setT9AutoCommitSec(5) }
+        updateT9AutoSecChips()
+
+        val swipeSeek = findViewById<android.widget.SeekBar>(R.id.t9SwipeSeek)
+        val swipeValue = findViewById<android.widget.TextView>(R.id.t9SwipeValue)
+        if (swipeSeek != null && swipeValue != null) {
+            val swipeDp = t9Prefs().getInt("swipe_slop_dp", 18).coerceIn(12, 30)
+            swipeSeek.progress = swipeDp - 12
+            swipeValue.text = "$swipeDp dp"
+            swipeSeek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                    val value = 12 + progress
+                    swipeValue.text = "$value dp"
+                    if (fromUser) t9Prefs().edit().putInt("swipe_slop_dp", value).apply()
+                }
+                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
+                override fun onStopTrackingTouch(seekBar: android.widget.SeekBar) {}
+            })
+        }
+
+        val doubleTapSeek = findViewById<android.widget.SeekBar>(R.id.t9DoubleTapSeek)
+        val doubleTapValue = findViewById<android.widget.TextView>(R.id.t9DoubleTapValue)
+        if (doubleTapSeek != null && doubleTapValue != null) {
+            val doubleTapMs = t9Prefs().getInt("double_tap_ms", 320).coerceIn(180, 500)
+            doubleTapSeek.progress = doubleTapMs - 180
+            doubleTapValue.text = "$doubleTapMs ms"
+            doubleTapSeek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                    val value = 180 + progress
+                    doubleTapValue.text = "$value ms"
+                    if (fromUser) t9Prefs().edit().putInt("double_tap_ms", value).apply()
+                }
+                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
+                override fun onStopTrackingTouch(seekBar: android.widget.SeekBar) {}
+            })
+        }
+
+        try {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            findViewById<android.widget.TextView>(R.id.t9CreditText)?.text =
+                "LauncherGT v${info.versionName} (VC${info.longVersionCode}) — KeyboardGT"
+        } catch (_: Exception) {
+        }
+        refreshKeyboardTabStatus()
+    }
+
+    private fun imeKeyboardState(): Int {
+        val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager ?: return 0
+        val enabled = try {
+            imm.enabledInputMethodList.any { it.packageName == packageName }
+        } catch (_: Exception) { false }
+        val current = try {
+            Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        } catch (_: Exception) { null }
+        return when {
+            current != null && current.contains(packageName) -> 2
+            enabled -> 1
+            else -> 0
+        }
+    }
+
+    private fun refreshKeyboardTabStatus() {
+        val statusText = findViewById<android.widget.TextView>(R.id.t9InfoStatus) ?: return
+        val enableButton = findViewById<android.widget.TextView>(R.id.t9EnableButton)
+        when (imeKeyboardState()) {
+            2 -> {
+                statusText.text = "Status: Aktif — dipakai sebagai keyboard perangkat"
+                statusText.setTextColor(android.graphics.Color.parseColor("#FF4E8B5E"))
+                enableButton?.text = "Kelola keyboard"
+            }
+            1 -> {
+                statusText.text = "Status: Terpasang — belum dipilih sebagai keyboard default"
+                statusText.setTextColor(android.graphics.Color.parseColor("#FF8B909E"))
+                enableButton?.text = "Kelola keyboard"
+            }
+            else -> {
+                statusText.text = "Status: Belum diaktifkan — ketuk Aktifkan lalu pilih KeyboardGT"
+                statusText.setTextColor(android.graphics.Color.parseColor("#FF8B909E"))
+                enableButton?.text = "Aktifkan keyboard"
+            }
+        }
+        // status mikrofon (voice typing)
+        try {
+            val micStatus = findViewById<android.widget.TextView>(R.id.t9MicStatus)
+            val micAction = findViewById<android.widget.TextView>(R.id.t9MicAction)
+            val granted = checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            micStatus?.text = if (granted) "Status: Diizinkan" else "Status: Belum diizinkan"
+            micStatus?.setTextColor(android.graphics.Color.parseColor(if (granted) "#FF4E8B5E" else "#FF8B909E"))
+            micAction?.text = if (granted) "✓" else "Izinkan"
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Getar uji saat toggle haptic KeyboardGT dihidupkan. */
+    private fun testT9Haptic() {
+        try {
+            val vib = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                (getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            }
+            if (vib != null && vib.hasVibrator()) {
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    vib.vibrate(android.os.VibrationEffect.createOneShot(250L, 255))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vib.vibrate(250L)
+                }
+                return
+            }
+        } catch (_: Exception) {
+        }
+        try {
+            window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun setT9OneHand(mode: Int) {
+        t9Prefs().edit().putInt("one_hand", mode).apply()
+        updateT9OneHandChips()
+    }
+
+    private fun updateT9OneHandChips() {
+        val mode = t9Prefs().getInt("one_hand", 0)
+        val chips = listOf(R.id.t9OneHandOff, R.id.t9OneHandLeft, R.id.t9OneHandRight).mapNotNull { findViewById<android.widget.TextView>(it) }
+        chips.forEachIndexed { index, chip ->
+            val sel = index == mode
+            chip.setBackgroundResource(if (sel) R.drawable.gta_key_orange_bg else R.drawable.gta_chip_off)
+            chip.setTextColor(if (sel) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
+        }
+    }
+
+    private fun setT9AutoCommitSec(sec: Int) {
+        t9Prefs().edit().putInt("voice_auto_commit_sec", sec).apply()
+        updateT9AutoSecChips()
+    }
+
+    private fun updateT9AutoSecChips() {
+        val sec = t9Prefs().getInt("voice_auto_commit_sec", 1).coerceIn(1, 5)
+        val chips = listOf(1 to R.id.t9AutoSec1, 2 to R.id.t9AutoSec2, 5 to R.id.t9AutoSec5)
+        chips.forEach { (value, id) ->
+            val chip = findViewById<android.widget.TextView>(id) ?: return@forEach
+            val sel = value == sec
+            chip.setBackgroundResource(if (sel) R.drawable.gta_chip_on else R.drawable.gta_chip_off)
+            chip.setTextColor(if (sel) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
+        }
+    }
+
+    // ---- tab EdgeGT ----
+
+    private val edgeGestureRows: List<Triple<String, Int, Int>> = listOf(
+        Triple("tap", R.id.smartEdgeRowTap, R.id.smartEdgeActionTap),
+        Triple("double_tap", R.id.smartEdgeRowDoubleTap, R.id.smartEdgeActionDoubleTap),
+        Triple("hold", R.id.smartEdgeRowHold, R.id.smartEdgeActionHold),
+        Triple("swipe_left", R.id.smartEdgeRowSwipeLeft, R.id.smartEdgeActionSwipeLeft),
+        Triple("swipe_right", R.id.smartEdgeRowSwipeRight, R.id.smartEdgeActionSwipeRight),
+        Triple("swipe_up", R.id.smartEdgeRowSwipeUp, R.id.smartEdgeActionSwipeUp),
+        Triple("swipe_down", R.id.smartEdgeRowSwipeDown, R.id.smartEdgeActionSwipeDown),
+    )
+
+    private fun wireEdgeTab() {
+        val toggle = findViewById<ToggleView>(R.id.smartEdgeToggle) ?: return
+        toggle.compact = true
+        toggle.setSwitchState(gridPrefs.getBoolean(SmartEdgeController.PREF_ENABLED, true), animate = false)
+        toggle.setOnSwitchListener { on ->
+            gridPrefs.edit().putBoolean(SmartEdgeController.PREF_ENABLED, on).apply()
+            SmartEdgeController.instance?.setEnabled(on)
+            Toast.makeText(this, if (on) "EdgeGT aktif" else "EdgeGT dimatikan", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View>(R.id.edgePermissionAction)?.setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
+            }
+        }
+        edgeGestureRows.forEach { (key, rowId, _) ->
+            findViewById<View>(rowId)?.setOnClickListener { showEdgeGestureDialog(key) }
+        }
+        refreshEdgeGestureLabels()
+        findViewById<View>(R.id.smartEdgeResetPosition)?.setOnClickListener {
+            val controller = SmartEdgeController.instance
+            if (controller != null) {
+                controller.resetPosition()
+            } else {
+                gridPrefs.edit().remove(SmartEdgeController.PREF_Y).apply()
+            }
+            Toast.makeText(this, "Handle dikembalikan ke tengah", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View>(R.id.smartEdgeResetGestures)?.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Reset gesture?")
+                .setMessage("Semua aksi gesture EdgeGT dikembalikan ke bawaan.")
+                .setPositiveButton("Reset") { _, _ ->
+                    SmartEdgeController.resetGestures(gridPrefs)
+                    refreshEdgeGestureLabels()
+                    Toast.makeText(this, "Gesture dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+    }
+
+    private fun refreshEdgeGestureLabels() {
+        edgeGestureRows.forEach { (key, _, valueId) ->
+            findViewById<android.widget.TextView>(valueId)?.text =
+                SmartEdgeController.ACTION_LABELS[SmartEdgeController.gestureAction(gridPrefs, key)] ?: "—"
+        }
+    }
+
+    // ---- tab Island ----
+
+    private fun wireIslandTab() {
+        val master = findViewById<ToggleView>(R.id.islandMasterToggle) ?: return
+        master.compact = true
+        master.setSwitchState(gridPrefs.getBoolean(IslandController.PREF_ENABLED, true), animate = false)
+        master.setOnSwitchListener { on ->
+            gridPrefs.edit().putBoolean(IslandController.PREF_ENABLED, on).apply()
+            IslandController.instance?.setEnabled(on)
+            refreshIslandTab()
+            Toast.makeText(this, if (on) "Island aktif" else "Island dimatikan", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<ToggleView>(R.id.islandContentToggle)?.let { toggle ->
+            toggle.compact = true
+            toggle.setSwitchState(gridPrefs.getBoolean(IslandController.PREF_SHOW_CONTENT, false), animate = false)
+            toggle.setOnSwitchListener { on ->
+                gridPrefs.edit().putBoolean(IslandController.PREF_SHOW_CONTENT, on).apply()
+                Toast.makeText(
+                    this,
+                    if (on) "Isi teks notifikasi tampil di Island" else "Isi teks disembunyikan — hanya nama aplikasi",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+        findViewById<View>(R.id.islandPermissionAction)?.setOnClickListener {
+            try {
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
+            }
+        }
+        findViewById<View>(R.id.islandNotifAction)?.setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            } catch (_: Exception) {
+                try {
+                    startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Tidak dapat membuka Setelan akses notifikasi", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        findViewById<View>(R.id.islandAllowlistRow)?.setOnClickListener { showIslandAllowlistDialog() }
+
+        // --- ukuran pil (lebar maks selebar layar; tinggi maks 5 cm) — diterapkan LANGSUNG ---
+        val widthSeek = findViewById<android.widget.SeekBar>(R.id.islandWidthSeek)
+        val widthValue = findViewById<android.widget.TextView>(R.id.islandWidthValue)
+        val heightSeek = findViewById<android.widget.SeekBar>(R.id.islandHeightSeek)
+        val heightValue = findViewById<android.widget.TextView>(R.id.islandHeightValue)
+        fun cmOf(dpValue: Float): String = String.format(Locale("id", "ID"), "%.1f", dpValue * 2.54f / 160f)
+        fun refreshSizeSliders() {
+            val (w, h) = IslandController.sizeFromPrefs(this, gridPrefs)
+            val wMax = (IslandController.screenWidthDp(this) - IslandController.MIN_WIDTH_DP).toInt().coerceAtLeast(1)
+            if (widthSeek != null && widthValue != null) {
+                widthSeek.max = wMax
+                widthSeek.progress = (w - IslandController.MIN_WIDTH_DP).toInt().coerceIn(0, wMax)
+                widthValue.text = "${w.toInt()} dp (≈${cmOf(w)} cm)"
+            }
+            if (heightSeek != null && heightValue != null) {
+                heightSeek.max = (IslandController.MAX_HEIGHT_DP - IslandController.MIN_HEIGHT_DP).toInt()
+                heightSeek.progress = (h - IslandController.MIN_HEIGHT_DP).toInt().coerceIn(0, heightSeek.max)
+                heightValue.text = "${h.toInt()} dp (≈${cmOf(h)} cm)"
+            }
+        }
+        widthSeek?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
+                val w = IslandController.MIN_WIDTH_DP + p
+                widthValue?.text = "${w.toInt()} dp (≈${cmOf(w)} cm)"
+                if (fromUser) {
+                    gridPrefs.edit().putFloat(IslandController.PREF_WIDTH_DP, w).apply()
+                    islandController?.setSize(w, IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).second)
+                }
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
+        })
+        heightSeek?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
+                val h = IslandController.MIN_HEIGHT_DP + p
+                heightValue?.text = "${h.toInt()} dp (≈${cmOf(h)} cm)"
+                if (fromUser) {
+                    gridPrefs.edit().putFloat(IslandController.PREF_HEIGHT_DP, h).apply()
+                    islandController?.setSize(IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).first, h)
+                }
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
+        })
+        findViewById<View>(R.id.islandSizeReset)?.setOnClickListener {
+            gridPrefs.edit()
+                .remove(IslandController.PREF_WIDTH_DP)
+                .remove(IslandController.PREF_HEIGHT_DP)
+                .apply()
+            val (w, h) = IslandController.sizeFromPrefs(this, gridPrefs)
+            islandController?.setSize(w, h)
+            refreshSizeSliders()
+            Toast.makeText(this, "Ukuran Island dikembalikan ke bawaan (172 × 38 dp)", Toast.LENGTH_SHORT).show()
+        }
+        refreshSizeSliders()
+    }
+
+    private fun refreshIslandTab() {
+        findViewById<ToggleView>(R.id.islandMasterToggle)?.setSwitchState(
+            gridPrefs.getBoolean(IslandController.PREF_ENABLED, true),
+            animate = false,
+        )
+        findViewById<ToggleView>(R.id.islandContentToggle)?.setSwitchState(
+            gridPrefs.getBoolean(IslandController.PREF_SHOW_CONTENT, false),
+            animate = false,
+        )
+        findViewById<android.widget.TextView>(R.id.islandNotifStatus)?.text =
+            if (IslandController.isNotificationAccessGranted(this)) "Status: diizinkan" else "Status: belum diizinkan"
+        refreshIslandAllowlistSummary()
+    }
+
+    private fun refreshIslandAllowlistSummary() {
+        val count = gridPrefs.getStringSet(IslandController.PREF_ALLOW, emptySet())?.size ?: 0
+        findViewById<android.widget.TextView>(R.id.islandAllowlistSummary)?.text =
+            if (count == 0) "Tidak ada — hanya musik & notifikasi ongoing" else "$count aplikasi diizinkan"
+    }
+
+    private fun showIslandAllowlistDialog() {
+        val pm = packageManager
+        data class AllowApp(val pkg: String, val label: String)
+        val apps: List<AllowApp> = try {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            @Suppress("DEPRECATION")
+            pm.queryIntentActivities(intent, 0)
+                .mapNotNull { ri ->
+                    val ai = ri.activityInfo ?: return@mapNotNull null
+                    if (ai.packageName == packageName) return@mapNotNull null
+                    val label = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.packageName }
+                    AllowApp(ai.packageName, label)
+                }
+                .distinctBy { it.pkg }
+                .sortedBy { it.label.lowercase(Locale.getDefault()) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (apps.isEmpty()) {
+            Toast.makeText(this, "Tidak ada aplikasi terpasang", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val allowed = (gridPrefs.getStringSet(IslandController.PREF_ALLOW, emptySet()) ?: emptySet()).toMutableSet()
+        val checked = BooleanArray(apps.size) { allowed.contains(apps[it].pkg) }
+        AlertDialog.Builder(this)
+            .setTitle("Aplikasi yang boleh tampil")
+            .setMultiChoiceItems(apps.map { it.label }.toTypedArray(), checked) { _, which, isChecked ->
+                if (isChecked) allowed.add(apps[which].pkg) else allowed.remove(apps[which].pkg)
+            }
+            .setPositiveButton("Simpan") { _, _ ->
+                gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, allowed).apply()
+                refreshIslandAllowlistSummary()
+                Toast.makeText(this, "Daftar aplikasi Island disimpan", Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton("Kosongkan") { _, _ ->
+                gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, emptySet()).apply()
+                refreshIslandAllowlistSummary()
+                Toast.makeText(this, "Daftar aplikasi Island dikosongkan", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun showEdgeGestureDialog(gestureKey: String) {
+        val label = SmartEdgeController.GESTURES.firstOrNull { it.first == gestureKey }?.second ?: gestureKey
+        val keys = SmartEdgeController.ACTION_KEYS
+        val current = SmartEdgeController.gestureAction(gridPrefs, gestureKey)
+        AlertDialog.Builder(this)
+            .setTitle("Aksi — $label")
+            .setSingleChoiceItems(
+                keys.map { SmartEdgeController.ACTION_LABELS[it] ?: it }.toTypedArray(),
+                keys.indexOf(current).coerceAtLeast(0),
+            ) { dialog, which ->
+                gridPrefs.edit().putString("smart_edge_gesture_$gestureKey", keys[which]).apply()
+                refreshEdgeGestureLabels()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+    private fun openJam() {
+        if (jamOpen) return
+        recordAppOpen("jam")
+        jamOpen = true
+        positionJamClock()
+        updateDigitalTime()
+        refreshWorldClock()
+        worldClockHandler.removeCallbacks(worldClockTick)
+        worldClockHandler.postDelayed(worldClockTick, 30_000L)
+        jamScreen.visibility = View.VISIBLE
+        jamScreen.post {
+            jamScreen.translationY = jamScreen.height.toFloat()
+            jamScreen.alpha = 0.9f
+            jamScreen.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(340)
+                .setInterpolator(DecelerateInterpolator(1.4f))
+                .start()
+        }
+    }
+
+    private fun closeJam() {
+        if (!jamOpen) return
+        jamOpen = false
+        worldClockHandler.removeCallbacks(worldClockTick)
+        jamScreen.animate()
+            .translationY(jamScreen.height.toFloat())
+            .alpha(0.9f)
+            .setDuration(240)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction { jamScreen.visibility = View.GONE }
+            .start()
+    }
+
+    /**
+     * Posisikan wajah jam (AnalogClockView): sisi ATAS wajah tepat 14 cm dari
+     * tepi bawah layar (dihitung runtime — 1 dp = 1/160 inci = 0,15875 mm).
+     */
+    private fun positionJamClock() {
+        jamScreen.post {
+            try {
+                val spacer = findViewById<View>(R.id.jamTopSpacer) ?: return@post
+                // jamScreen sendiri bisa GONE & belum pernah diukur saat pertama dibuka —
+                // pakai tinggi parent (homeRoot, selalu ter-layout) sebagai tinggi layar.
+                val h = (jamScreen.parent as? View)?.height ?: jamScreen.height
+                if (h <= 0) return@post
+                val pxPerMm = resources.displayMetrics.density * (160f / 25.4f)
+                val above = dateText.bottom
+                val targetTop = (h - 140f * pxPerMm).toInt()
+                val lp = spacer.layoutParams
+                // minimal 18 dp di bawah label tanggal — jangan sampai bertabrakan
+                lp.height = (targetTop - above).coerceAtLeast(dp(18))
+                spacer.layoutParams = lp
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** Baris daftar kota jam dunia: nama kota BOLD (jelas sekilas pandang) + GMT di
+     *  kiri; jam HH:mm + indikator besok/kemarin di kanan. Divider diukir (engraved). */
+    private fun buildWorldClockRows() {
+        val container = findViewById<LinearLayout>(R.id.jamWorldList) ?: return
+        if (worldRows.isNotEmpty()) return
+        worldCities.forEachIndexed { index, (name, _, local) ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(46)
+            }
+            val left = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val city = TextView(this).apply {
+                text = name
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 17f
+                typeface = nunitoBold()
+                letterSpacing = 0.01f
+            }
+            val gmt = TextView(this).apply {
+                textSize = 10.5f
+                typeface = nunitoMedium()
+                letterSpacing = 0.04f
+                setPadding(0, dp(1), 0, 0)
+            }
+            engrave(gmt, Color.parseColor("#5F636A"), Color.argb(230, 255, 255, 255), 0.8f, 1.05f)
+            left.addView(city)
+            left.addView(gmt)
+            val right = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.END
+            }
+            val time = TextView(this).apply {
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 18f
+                typeface = nunitoBold()
+                letterSpacing = 0.02f
+            }
+            val day = TextView(this).apply {
+                textSize = 10.5f
+                typeface = nunitoMedium()
+                letterSpacing = 0.04f
+                gravity = Gravity.END
+                minHeight = dp(13)
+                setPadding(0, dp(1), 0, 0)
+            }
+            engrave(day, Color.parseColor("#5F636A"), Color.argb(230, 255, 255, 255), 0.8f, 1.05f)
+            right.addView(time)
+            right.addView(day)
+            row.addView(left)
+            row.addView(right)
+            row.contentDescription = name
+            container.addView(row)
+            if (index < worldCities.size - 1) {
+                // Divider terukir: garis gelap di atas garis putih
+                container.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                    setBackgroundColor(Color.argb(26, 43, 47, 54))
+                })
+                container.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                    setBackgroundColor(Color.argb(140, 255, 255, 255))
+                })
+            }
+            worldRows.add(Triple(gmt, time, day))
+        }
+        refreshWorldClock()
+    }
+
+    private fun refreshWorldClock() {
+        if (worldRows.isEmpty()) return
+        val nowMs = System.currentTimeMillis()
+        val here = Calendar.getInstance()
+        val dHere = here.get(Calendar.YEAR) * 10000 + here.get(Calendar.DAY_OF_YEAR)
+        worldRows.forEachIndexed { i, (gmtView, timeView, dayView) ->
+            val (_, tzId, local) = worldCities[i]
+            val tz = TimeZone.getTimeZone(tzId)
+            val there = Calendar.getInstance(tz)
+            worldTimeFormat.timeZone = tz
+            timeView.text = worldTimeFormat.format(there.time)
+            val offMin = tz.getOffset(nowMs) / 60000
+            val sign = if (offMin >= 0) "+" else "-"
+            val absMin = kotlin.math.abs(offMin)
+            val gmt = "GMT" + sign + (absMin / 60) + if (absMin % 60 == 0) "" else ":%02d".format(absMin % 60)
+            gmtView.text = gmt + if (local) " · lokal" else ""
+            val dThere = there.get(Calendar.YEAR) * 10000 + there.get(Calendar.DAY_OF_YEAR)
+            dayView.text = when {
+                dThere > dHere -> "besok"
+                dThere < dHere -> "kemarin"
+                else -> ""
+            }
+        }
+    }
+
+    /** Glyph datar monokrom (seperti referensi tab bar); warna via tint: aktif oranye #F97316, idle slate. */
+    private val jamToolGlyphBase = intArrayOf(
+        R.drawable.ic_world_clock, R.drawable.ic_alarm, R.drawable.ic_timer, R.drawable.ic_stopwatch,
+    )
+    private var activeJamTool = 0
+
+    private val jamToolIds = listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
+
+    /** Pusat knob selalu sesumbu dengan glyph: kembalikan translationX knob (relatif posisinya
+     *  sekarang) yang memindahkan pusatnya ke pusat glyph alat [index]. Diukur dari layout
+     *  aktual — bukan aritmetika slot — sehingga selalu sejajar di kerapatan layar mana pun. */
+    private fun knobTranslationFor(index: Int): Float {
+        val base = findViewById<View>(jamToolIds[0]) ?: return 0f
+        val target = findViewById<View>(jamToolIds[index]) ?: return 0f
+        val baseCenter = base.left + base.width / 2f
+        val targetCenter = target.left + target.width / 2f
+        // translation diukur dari posisi dasar (marginStart = sesumbu glyph pertama), jadi absolut
+        return targetCenter - baseCenter
+    }
+
+    /** Alat aktif toolbar JamGT: knob digeser sesumbu ikon (toggle), glyph aktif oranye #F97316,
+     *  konten: jam dunia = daftar kota; Alarm = panel pengaturan alarm; Stopwatch = panel stopwatch. */
+    private fun setActiveJamTool(index: Int, animate: Boolean = true) {
+        activeJamTool = index
+        val knob = findViewById<View>(R.id.jamToolKnob) ?: return
+        // Ukur setelah layout agar posisi tengah glyph akurat (termasuk setelah rotasi/ubahan kerapatan)
+        knob.post {
+            val target = knobTranslationFor(index)
+            if (animate) {
+                knob.animate().translationX(target)
+                    .setDuration(240L)
+                    .setInterpolator(DecelerateInterpolator(1.6f))
+                    .start()
+            } else {
+                knob.translationX = target
+            }
+        }
+        jamToolIds.forEachIndexed { i, id ->
+            val icon = findViewById<ImageView>(id) ?: return@forEachIndexed
+            icon.setImageResource(jamToolGlyphBase[i])
+            icon.setColorFilter(
+                if (i == index) 0xFFF97316.toInt() else 0xFF6A7284.toInt(),
+                PorterDuff.Mode.SRC_IN,
+            )
+        }
+        val world = findViewById<View>(R.id.jamWorldList)
+        val placeholder = findViewById<TextView>(R.id.jamToolPlaceholder)
+        val timerPanel = findViewById<View>(R.id.jamTimerPanel)
+        val alarmPanel = findViewById<View>(R.id.jamAlarmPanel)
+        val stopwatchPanel = findViewById<View>(R.id.jamStopwatchPanel)
+        world?.visibility = View.GONE
+        placeholder?.visibility = View.GONE
+        timerPanel?.visibility = View.GONE
+        alarmPanel?.visibility = View.GONE
+        stopwatchPanel?.visibility = View.GONE
+        // Wajah jam: normal, HUD countdown (alat timer), atau HUD stopwatch (alat stopwatch)
+        findViewById<AnalogClockView>(R.id.analogClock)?.let { clock ->
+            when (index) {
+                2 -> {
+                    clock.setStopwatchHud(false, false, 0L)
+                    applyJamTimerHud(clock)
+                }
+                3 -> {
+                    clock.setTimerHud(false, 5L * 60_000L, 0L, 0L)
+                    applyJamStopwatchHud(clock)
+                }
+                else -> {
+                    clock.setTimerHud(false, 5L * 60_000L, 0L, 0L)
+                    clock.setStopwatchHud(false, false, 0L)
+                }
+            }
+        }
+        when (index) {
+            0 -> world?.visibility = View.VISIBLE
+            1 -> {
+                alarmPanel?.visibility = View.VISIBLE
+                closeAlarmEditor()
+                refreshAlarmList()
+            }
+            2 -> timerPanel?.visibility = View.VISIBLE
+            else -> {
+                stopwatchPanel?.visibility = View.VISIBLE
+                refreshStopwatchUi()
+                ensureStopwatchTicker()
+            }
+        }
+        refreshJamTimerUi()
+    }
+
+    // ---------------- Alarm JamGT (daftar + pengaturan) ----------------
+
+    /** Id alarm yang sedang dibuka di editor; null = belum ada editor (mode daftar). */
+    private var alarmEditorId: Long? = null
+
+    /** Baris/hari chip: id tampilan -> bit Calendar. */
+    private val alarmDayChips = linkedMapOf(
+        R.id.jamAlarmDayMon to Calendar.MONDAY,
+        R.id.jamAlarmDayTue to Calendar.TUESDAY,
+        R.id.jamAlarmDayWed to Calendar.WEDNESDAY,
+        R.id.jamAlarmDayThu to Calendar.THURSDAY,
+        R.id.jamAlarmDayFri to Calendar.FRIDAY,
+        R.id.jamAlarmDaySat to Calendar.SATURDAY,
+        R.id.jamAlarmDaySun to Calendar.SUNDAY,
+    )
+
+    private fun dayBit(calDay: Int): Int = 1 shl (calDay - 1)
+
+    /** Ringkasan “Berbunyi hari ini/besok/...” untuk toast setelah simpan alarm. */
+    private fun alarmNextLabel(hour: Int, minute: Int, repeatMask: Int): String {
+        val at = JamScheduler.nextAlarmTriggerAt(hour, minute, repeatMask)
+        if (at == 0L) return "Sekali — waktunya sudah lewat"
+        val now = Calendar.getInstance()
+        val target = Calendar.getInstance().apply { timeInMillis = at }
+        val sameDay = now.get(Calendar.YEAR) == target.get(Calendar.YEAR) &&
+            now.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
+        val tomorrow = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+        val isTomorrow = tomorrow.get(Calendar.YEAR) == target.get(Calendar.YEAR) &&
+            tomorrow.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR)
+        val day = when {
+            sameDay -> "hari ini"
+            isTomorrow -> "besok"
+            else -> target.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, java.util.Locale("id", "ID")) ?: ""
+        }
+        return String.format(java.util.Locale.ROOT, "Berbunyi %s pukul %02d.%02d", day, hour, minute)
+    }
+
+    /** Warna & teks chip hari sesuai bit mask. */
+    private fun paintAlarmDayChips(repeatMask: Int) {
+        for ((viewId, calDay) in alarmDayChips) {
+            val on = repeatMask and dayBit(calDay) != 0
+            findViewById<TextView>(viewId)?.apply {
+                setBackgroundResource(if (on) R.drawable.jw_day_on else R.drawable.jw_day_off)
+                setTextColor(Color.parseColor(if (on) "#F2F3F7" else "#6F747E"))
+            }
+        }
+        findViewById<TextView>(R.id.jamAlarmRepeatHint)?.text =
+            JamAlarmItem(0L, 0, 0, true, repeatMask).repeatSummary()
+    }
+
+    /** Editor: nilai jam/menit/mask/enabled dibaca dari working copy di prefs? Tidak —
+     *  dari field lokal {@code alarmEditor...} agar belum tersimpan sampai "Simpan". */
+    private var alarmEditorHour = 7
+    private var alarmEditorMinute = 30
+    private var alarmEditorMask = 0
+    private var alarmEditorEnabled = true
+
+    private fun refreshAlarmEditorViews() {
+        findViewById<TextView>(R.id.jamAlarmHour)?.text =
+            String.format(java.util.Locale.ROOT, "%02d", alarmEditorHour)
+        findViewById<TextView>(R.id.jamAlarmMinute)?.text =
+            String.format(java.util.Locale.ROOT, "%02d", alarmEditorMinute)
+        paintAlarmDayChips(alarmEditorMask)
+        findViewById<ToggleView>(R.id.jamAlarmToggle)?.let { t ->
+            t.compact = true
+            t.setSwitchState(alarmEditorEnabled, animate = false)
+        }
+    }
+
+    private fun adjustAlarmEditor(dHour: Int = 0, dMinute: Int = 0) {
+        alarmEditorHour = (alarmEditorHour + dHour).mod(24)
+        alarmEditorMinute = (alarmEditorMinute + dMinute).mod(60)
+        refreshAlarmEditorViews()
+    }
+
+    /** Geser VERTIKAL angka untuk menambah/mengurangi; ketuk = +1 (untuk TalkBack).
+     *  Setiap 22 dp geser vertikal = 1 langkah (waktu berubah saat angka digeser). */
+    private fun setDragStepListener(view: View, step: (Int) -> Unit) {
+        val density = resources.displayMetrics.density
+        val threshold = 22f * density
+        var lastY = 0f
+        var acc = 0f
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    lastY = event.rawY
+                    acc = 0f
+                    v.isPressed = true
+                    // ScrollView induk tidak boleh merebut geseran vertikal pada angka
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = lastY - event.rawY
+                    lastY = event.rawY
+                    acc += dy
+                    while (acc >= threshold) { step(+1); acc -= threshold }
+                    while (acc <= -threshold) { step(-1); acc += threshold }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
+                    true
+                }
+                else -> false
+            }
+        }
+        view.setOnClickListener { step(+1) }
+    }
+
+    /** Buka layar pengaturan (daftar -> editor). null = alarm baru (default sejam dari sekarang). */
+    private fun openAlarmEditor(id: Long?) {
+        val existing = id?.let { JamAlarmStore.byId(this, it) }
+        alarmEditorId = existing?.id
+        if (existing != null) {
+            alarmEditorHour = existing.hour
+            alarmEditorMinute = existing.minute
+            alarmEditorMask = existing.repeatMask
+            alarmEditorEnabled = existing.enabled
+        } else {
+            val next = Calendar.getInstance().apply { add(Calendar.MINUTE, 60) }
+            alarmEditorHour = next.get(Calendar.HOUR_OF_DAY)
+            alarmEditorMinute = 0
+            alarmEditorMask = 0b1111111 // default: setiap hari
+            alarmEditorEnabled = true
+        }
+        findViewById<ImageView>(R.id.jamAlarmDelete)?.visibility =
+            if (existing != null) View.VISIBLE else View.GONE
+        findViewById<ImageView>(R.id.jamAlarmSave)?.contentDescription =
+            if (existing != null) "Simpan alarm" else "Tambah alarm"
+        findViewById<View>(R.id.jamAlarmListMode)?.visibility = View.GONE
+        findViewById<View>(R.id.jamAlarmEditorMode)?.visibility = View.VISIBLE
+        refreshAlarmEditorViews()
+    }
+
+    private fun closeAlarmEditor() {
+        alarmEditorId = null
+        findViewById<View>(R.id.jamAlarmEditorMode)?.visibility = View.GONE
+        findViewById<View>(R.id.jamAlarmListMode)?.visibility = View.VISIBLE
+        refreshAlarmList()
+    }
+
+    /** Baca daftar dari prefs, gambar ulang barisan baris. */
+    private fun refreshAlarmList() {
+        val list = findViewById<LinearLayout>(R.id.jamAlarmList) ?: return
+        val empty = findViewById<TextView>(R.id.jamAlarmEmpty)
+        val scroll = findViewById<View>(R.id.jamAlarmListScroll)
+        val alarms = JamAlarmStore.all(this)
+        list.removeAllViews()
+        for (item in alarms) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.jw_card) // kartu putih di atas bingkai panel
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+                lp.bottomMargin = dp(10)
+                layoutParams = lp
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Ubah alarm ${item.timeLabel()}"
+                setOnClickListener { openAlarmEditor(item.id) }
+            }
+            val texts = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            texts.addView(TextView(this).apply {
+                text = item.timeLabel()
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 26f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                letterSpacing = 0.02f
+            })
+            val summary = TextView(this).apply {
+                text = item.repeatSummary() + if (item.enabled) "" else " · mati"
+                setTextColor(Color.parseColor(if (item.enabled) "#8B909E" else "#B9BCC6"))
+                textSize = 10.5f
+                letterSpacing = 0.06f
+            }
+            texts.addView(summary)
+            row.addView(texts)
+            val toggle = ToggleView(this).apply {
+                mini = true // lebih kecil: tidak menabrak label waktu di baris daftar
+                setSwitchState(item.enabled, animate = false)
+                contentDescription = if (item.enabled) "Matikan alarm" else "Aktifkan alarm"
+                setOnSwitchListener { on ->
+                    JamScheduler.setAlarmEnabled(this@MainActivity, item.id, on)
+                    summary.text = item.repeatSummary() + if (on) "" else " · mati"
+                    summary.setTextColor(Color.parseColor(if (on) "#8B909E" else "#B9BCC6"))
+                    Toast.makeText(
+                        this@MainActivity,
+                        if (on) "Alarm aktif" else "Alarm dimatikan",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+            row.addView(toggle)
+            row.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_delete)
+                contentDescription = "Hapus alarm ${item.timeLabel()}"
+                setBackgroundResource(R.drawable.jw_chip_selector)
+                setPadding(dp(7), dp(7), dp(7), dp(7))
+                val lp = LinearLayout.LayoutParams(dp(38), dp(38))
+                lp.marginStart = dp(4)
+                layoutParams = lp
+                setOnClickListener {
+                    JamAlarmStore.remove(this@MainActivity, item.id)
+                    JamScheduler.scheduleAllAlarms(this@MainActivity)
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Alarm ${item.timeLabel()} dihapus",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    refreshAlarmList()
+                }
+            })
+            list.addView(row)
+        }
+        empty?.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
+        scroll?.visibility = if (alarms.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    /** Wiring panel alarm (dipanggil sekali di onCreate). */
+    private fun setupAlarmPanel() {
+        findViewById<ImageView>(R.id.jamAlarmAdd)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            setOnClickListener { openAlarmEditor(null) }
+        }
+        findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { closeAlarmEditor() }
+        findViewById<ImageView>(R.id.jamAlarmDelete)?.apply {
+            setOnClickListener {
+                alarmEditorId?.let { id ->
+                    val target = JamAlarmStore.byId(this@MainActivity, id)
+                    JamAlarmStore.remove(this@MainActivity, id)
+                    JamScheduler.scheduleAllAlarms(this@MainActivity)
+                    Toast.makeText(this@MainActivity, "Alarm ${target?.timeLabel() ?: ""} dihapus", Toast.LENGTH_SHORT).show()
+                    closeAlarmEditor()
+                }
+            }
+        }
+        findViewById<ImageView>(R.id.jamAlarmSave)?.let { save ->
+            save.setOnClickListener {
+                val id = alarmEditorId
+                if (id != null) {
+                    val item = JamAlarmItem(id, alarmEditorHour, alarmEditorMinute, alarmEditorEnabled, alarmEditorMask)
+                    JamAlarmStore.update(this, item)
+                } else {
+                    JamAlarmStore.add(this, alarmEditorHour, alarmEditorMinute, alarmEditorMask, alarmEditorEnabled)
+                }
+                JamScheduler.scheduleAllAlarms(this)
+                Toast.makeText(
+                    this,
+                    if (alarmEditorEnabled) "Alarm tersimpan — " + alarmNextLabel(alarmEditorHour, alarmEditorMinute, alarmEditorMask) else "Alarm tersimpan — mati",
+                    Toast.LENGTH_SHORT,
+                ).show()
+                closeAlarmEditor()
+            }
+        }
+        findViewById<TextView>(R.id.jamAlarmHour)?.setBackgroundResource(R.drawable.jw_chip_selector)
+        findViewById<TextView>(R.id.jamAlarmMinute)?.setBackgroundResource(R.drawable.jw_chip_selector)
+        findViewById<TextView>(R.id.jamAlarmHour)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dHour = d) } }
+        findViewById<TextView>(R.id.jamAlarmMinute)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dMinute = d) } }
+        for ((viewId, calDay) in alarmDayChips) {
+            findViewById<TextView>(viewId)?.setOnClickListener {
+                val bit = dayBit(calDay)
+                alarmEditorMask = alarmEditorMask xor bit
+                refreshAlarmEditorViews()
+            }
+        }
+        findViewById<ToggleView>(R.id.jamAlarmToggle)?.let { toggle ->
+            toggle.compact = true
+            toggle.setOnSwitchListener { on ->
+                alarmEditorEnabled = on
+                refreshAlarmEditorViews()
+            }
+        }
+        refreshAlarmList()
+    }
+
+    // ---------------- Timer JamGT ----------------
+
+    private val jamTimerPresetMin = intArrayOf(1, 5, 15, 30, 45, 60, 90, 120)
+    private val jamTimerPresetIds = intArrayOf(
+        R.id.jamTimerPreset1, R.id.jamTimerPreset5, R.id.jamTimerPreset15, R.id.jamTimerPreset30,
+        R.id.jamTimerPreset45, R.id.jamTimerPreset60, R.id.jamTimerPreset90, R.id.jamTimerPreset120,
+    )
+    private var jamTimerDoneBuzzed = false
+    private var jamTimerDoneResetPosted = false
+
+    private fun jamTimerPrefs() = getSharedPreferences("jam_prefs", MODE_PRIVATE)
+
+    private fun jamTimerPendingTotalMs(): Long =
+        jamTimerPrefs().getLong("timer_total_ms", 5L * 60_000L).coerceIn(60_000L, 120L * 60_000L)
+
+    /** Sinkron live activity Timer di Island (dipanggil berkala; no-op bila island nonaktif). */
+    private fun refreshTimerIsland() {
+        val controller = islandController ?: return
+        val state = JamScheduler.timerState(this)
+        controller.setTimerState(state, JamScheduler.timerRemainingMs(this), JamScheduler.timerTotalMs(this))
+    }
+
+    /** Terapkan/perbarui HUD countdown pada wajah jam. */
+    private fun applyJamTimerHud(clock: AnalogClockView) {
+        val state = JamScheduler.timerState(this)
+        val total = jamTimerPendingTotalMs()
+        val endAt = if (state == "running") JamScheduler.timerEndAt(this) else 0L
+        val paused = if (state == "running") 0L else JamScheduler.timerRemainingMs(this)
+        clock.setTimerHud(true, total, endAt, paused)
+    }
+
+    /** Render angka pemilih durasi (jam:menit) dari durasi pending. */
+    private fun refreshJamTimerPicker(totalMs: Long) {
+        String.format(java.util.Locale.ROOT, "%02d", (totalMs / 3_600_000L).coerceIn(0, 99))
+            .also { findViewById<TextView>(R.id.jamTimerHour)?.text = it }
+        String.format(java.util.Locale.ROOT, "%02d", ((totalMs % 3_600_000L) / 60_000L))
+            .also { findViewById<TextView>(R.id.jamTimerMinute)?.text = it }
+    }
+
+    private fun setJamTimerPending(totalMs: Long) {
+        val clamped = totalMs.coerceIn(60_000L, 120L * 60_000L)
+        jamTimerPrefs().edit()
+            .putLong("timer_total_ms", clamped)
+            .putLong("timer_paused_remaining_ms", clamped)
+            .putString("timer_state", "idle")
+            .putBoolean("timer_enabled", false)
+            .apply()
+        try { JamScheduler.cancelTimer(this) } catch (_: Exception) {}
+        jamTimerDoneBuzzed = false
+        jamTimerDoneResetPosted = false
+        refreshJamTimerUi()
+    }
+
+    private fun jamTimerPresetPressed(minutes: Int) {
+        if (JamScheduler.timerState(this) == "running") {
+            Toast.makeText(this, "Jeda timer dulu untuk mengubah durasi", Toast.LENGTH_SHORT).show()
+            return
+        }
+        setJamTimerPending(minutes * 60_000L)
+    }
+
+    /** Animasi sink scale saat CTA ditekan (identik tombol raised lain). Klik tetap menyala. */
+    private fun installCtaPress(v: View) {
+        v.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.animate().scaleX(0.94f).scaleY(0.94f).setDuration(90).start()
+                    false
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+                    false
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun jamTimerBuzzOnce() {
+        if (jamTimerDoneBuzzed) return
+        jamTimerDoneBuzzed = true
+        try {
+            val vib = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                (getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            }
+            if (vib != null && vib.hasVibrator()) {
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    vib.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 320, 160, 320, 160, 320), -1))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vib.vibrate(longArrayOf(0, 320, 160, 320, 160, 320), -1)
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun maybeRequestTimerNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun jamTimerStartPressed() {
+        when (JamScheduler.timerState(this)) {
+            "running" -> JamScheduler.pauseTimer(this)
+            "paused" -> JamScheduler.resumeTimer(this)
+            "done" -> { JamScheduler.resetTimer(this); jamTimerDoneBuzzed = false; jamTimerDoneResetPosted = false }
+            else -> {
+                maybeRequestTimerNotificationPermission()
+                JamScheduler.startTimerMs(this, jamTimerPendingTotalMs())
+                jamTimerDoneBuzzed = false
+                jamTimerDoneResetPosted = false
+            }
+        }
+        refreshJamTimerUi()
+    }
+
+    /** Gaya statis panel timer (sekali) + handler klik. */
+    private fun setupJamTimerPanel() {
+        jamTimerPresetIds.forEachIndexed { i, id ->
+            findViewById<TextView>(id)?.apply {
+                typeface = nunitoBold()
+                paint.isFakeBoldText = true // label lebih tebal dari nunitoBold biasa
+                letterSpacing = 0.02f
+                setBackgroundResource(R.drawable.jw_circle)
+                setOnClickListener { jamTimerPresetPressed(jamTimerPresetMin[i]) }
+            }
+        }
+        // Pemilih durasi jam:menit (pola unit waktu alarm): geser vertikal/ketuk;
+        // saat timer berjalan penyesuaian diabaikan (selaras geser di HUD wajah jam)
+        findViewById<TextView>(R.id.jamTimerHour)?.let { v ->
+            setDragStepListener(v) { delta -> adjustJamTimerFromDrag(delta * 60, 0) }
+        }
+        findViewById<TextView>(R.id.jamTimerMinute)?.let { v ->
+            setDragStepListener(v) { delta -> adjustJamTimerFromDrag(delta, 0) }
+        }
+        findViewById<ImageView>(R.id.jamTimerReset)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            installCtaPress(this)
+            setOnClickListener { JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
+        }
+        findViewById<ImageView>(R.id.jamTimerStart)?.apply {
+            setBackgroundResource(R.drawable.jw_start_selector)
+            installCtaPress(this)
+            setOnClickListener { jamTimerStartPressed() }
+        }
+        // Geser vertikal di jendela waktu untuk mengatur durasi secara manual
+        // (separuh kiri = menit, separuh kanan = detik; saat tidak berjalan)
+        findViewById<AnalogClockView>(R.id.analogClock)?.onTimerAdjust = { dMinutes, dSeconds ->
+            adjustJamTimerFromDrag(dMinutes, dSeconds)
+        }
+    }
+
+    /** Sesuaikan durasi pending dari geser manual (menit/detik). */
+    private fun adjustJamTimerFromDrag(dMinutes: Int, dSeconds: Int) {
+        if (JamScheduler.timerState(this) == "running") return
+        val total = jamTimerPendingTotalMs()
+        val next = (total + dMinutes * 60_000L + dSeconds * 1_000L).coerceIn(60_000L, 120L * 60_000L)
+        if (next == total) return
+        setJamTimerPending(next)
+    }
+
+    /** Perbarui panel + indikator + HUD wajah jam dari state tersimpan (prefs). */
+    private fun refreshJamTimerUi() {
+        val state = JamScheduler.timerState(this)
+        val total = jamTimerPendingTotalMs()
+
+        if (activeJamTool == 2) {
+            findViewById<AnalogClockView>(R.id.analogClock)?.let { applyJamTimerHud(it) }
+        }
+
+        // Status "done": getar sebentar, lalu otomatis kembali ke idle setelah 5 dtk
+        if (state == "done") {
+            jamTimerBuzzOnce()
+            if (!jamTimerDoneResetPosted) {
+                jamTimerDoneResetPosted = true
+                uiHandler.postDelayed({
+                    jamTimerDoneResetPosted = false
+                    if (JamScheduler.timerState(this) == "done") {
+                        JamScheduler.resetTimer(this)
+                        jamTimerDoneBuzzed = false
+                        refreshJamTimerUi()
+                    }
+                }, 5000L)
+            }
+        }
+
+        val panel = findViewById<View>(R.id.jamTimerPanel)
+        if (panel != null && panel.visibility == View.VISIBLE) {
+            val editable = state != "running"
+            jamTimerPresetIds.forEachIndexed { i, id ->
+                val chip = findViewById<TextView>(id) ?: return@forEachIndexed
+                val presetMs = jamTimerPresetMin[i] * 60_000L
+                val selected = editable && total == presetMs
+                chip.setBackgroundResource(if (selected) R.drawable.jw_circle_on else R.drawable.jw_circle)
+                chip.typeface = nunitoBold()
+                chip.setTextColor(if (selected) Color.parseColor("#F97316") else Color.parseColor("#2B2F36"))
+                chip.alpha = if (editable) 1f else 0.55f
+            }
+            findViewById<View>(R.id.jamTimerPicker)?.alpha = if (editable) 1f else 0.55f
+            refreshJamTimerPicker(total)
+            refreshTimerIsland() // tombol play/jeda/reset menyinkronkan island seketika
+            findViewById<ImageView>(R.id.jamTimerStart)?.apply {
+                when (state) {
+                    "running" -> {
+                        setImageResource(R.drawable.ic_pause)
+                        setColorFilter(0xFFF97316.toInt(), PorterDuff.Mode.SRC_IN)
+                        setBackgroundResource(R.drawable.jw_pause_selector)
+                        contentDescription = "Jeda timer"
+                    }
+                    "done" -> {
+                        setImageResource(R.drawable.ic_check)
+                        clearColorFilter()
+                        setBackgroundResource(R.drawable.jw_start_selector)
+                        contentDescription = "Timer selesai"
+                    }
+                    "paused" -> {
+                        setImageResource(R.drawable.ic_play)
+                        clearColorFilter()
+                        setBackgroundResource(R.drawable.jw_start_selector)
+                        contentDescription = "Lanjutkan timer"
+                    }
+                    else -> {
+                        setImageResource(R.drawable.ic_play)
+                        clearColorFilter()
+                        setBackgroundResource(R.drawable.jw_start_selector)
+                        contentDescription = "Mulai timer"
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------- Stopwatch JamGT ----------------
+
+    /** Tick cepat (centidetik) — aktif hanya saat stopwatch berjalan; berhenti sendiri bila dijeda. */
+    private val stopwatchTicker = object : Runnable {
+        override fun run() {
+            refreshStopwatchUi()
+            if (JamScheduler.stopwatchRunning(this@MainActivity)) {
+                uiHandler.postDelayed(this, 47L)
+            }
+        }
+    }
+
+    /** Pastikan tick cepat stopwatch hidup (aman dipanggil berulang). */
+    private fun ensureStopwatchTicker() {
+        uiHandler.removeCallbacks(stopwatchTicker)
+        uiHandler.post(stopwatchTicker)
+    }
+
+    /** Format mm:ss.cc (atau h:mm:ss bila ≥ 1 jam). */
+    private fun formatStopwatch(ms: Long): String {
+        val clamped = ms.coerceAtLeast(0L)
+        val centis = (clamped % 1000L) / 10L
+        var totalSec = clamped / 1000L
+        val hours = totalSec / 3600L
+        totalSec %= 3600L
+        val minutes = totalSec / 60L
+        val seconds = totalSec % 60L
+        return if (hours > 0) {
+            String.format(java.util.Locale.ROOT, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(java.util.Locale.ROOT, "%02d:%02d.%02d", minutes, seconds, centis)
+        }
+    }
+
+    private var stopwatchIslandSyncMs = 0L
+    private var stopwatchIslandLastState = ""
+
+    /** Sinkron live activity Stopwatch di Island (throttle 450 ms; paksa bila perlu). */
+    private fun refreshStopwatchIsland(force: Boolean = false) {
+        val controller = islandController ?: return
+        val running = JamScheduler.stopwatchRunning(this)
+        val elapsed = JamScheduler.stopwatchElapsedMs(this)
+        val state = when {
+            running -> "running"
+            elapsed > 0L -> "paused"
+            else -> "idle"
+        }
+        val now = System.currentTimeMillis()
+        if (!force && now - stopwatchIslandSyncMs < 450L && state == stopwatchIslandLastState) return
+        stopwatchIslandSyncMs = now
+        stopwatchIslandLastState = state
+        controller.setStopwatchState(state, elapsed)
+    }
+
+    /** Sidik jari daftar lap yang sedang digambar (hindari rebuild tiap tick 47 ms). */
+    private var stopwatchLapsFingerprint = ""
+
+    /** Perbarui panel + tombol + daftar putaran dari state prefs. */
+    private fun refreshStopwatchUi() {
+        val running = JamScheduler.stopwatchRunning(this)
+        val elapsed = JamScheduler.stopwatchElapsedMs(this)
+        if (findViewById<View>(R.id.jamStopwatchPanel)?.visibility == View.VISIBLE) {
+            findViewById<TextView>(R.id.jamStopwatchTime)?.text = formatStopwatch(elapsed)
+            findViewById<TextView>(R.id.jamStopwatchState)?.text = when {
+                running -> "BERJALAN"
+                elapsed > 0L -> "DIJEDA"
+                else -> "SIAP"
+            }
+            findViewById<ImageView>(R.id.jamStopwatchToggle)?.apply {
+                if (running) {
+                    setImageResource(R.drawable.ic_pause)
+                    // glif putih → tint oranye di atas latar inset abu (pola tombol jeda timer)
+                    setColorFilter(0xFFF97316.toInt(), PorterDuff.Mode.SRC_IN)
+                    setBackgroundResource(R.drawable.jw_pause_selector)
+                    contentDescription = "Jeda stopwatch"
+                } else {
+                    setImageResource(R.drawable.ic_play)
+                    clearColorFilter() // glif putih di atas oranye — tanpa tint
+                    setBackgroundResource(R.drawable.jw_start_selector)
+                    contentDescription = if (elapsed > 0L) "Lanjutkan stopwatch" else "Mulai stopwatch"
+                }
+            }
+            // Reset hanya muncul saat berhenti; Lap hanya aktif saat berjalan
+            findViewById<View>(R.id.jamStopwatchReset)?.apply {
+                val active = !running && elapsed > 0L
+                alpha = if (active) 1f else 0.30f
+                isEnabled = active
+                isClickable = active
+            }
+            findViewById<View>(R.id.jamStopwatchLap)?.apply {
+                alpha = if (running) 1f else 0.30f
+                isEnabled = running
+                isClickable = running
+            }
+            refreshStopwatchLaps()
+        }
+        if (activeJamTool == 3) {
+            findViewById<AnalogClockView>(R.id.analogClock)?.let { applyJamStopwatchHud(it) }
+        }
+        refreshStopwatchIsland()
+    }
+
+    /** Terapkan/perbarui HUD stopwatch pada wajah jam (anchor dihitung ulang di view). */
+    private fun applyJamStopwatchHud(clock: AnalogClockView) {
+        clock.setStopwatchHud(true, JamScheduler.stopwatchRunning(this), JamScheduler.stopwatchElapsedMs(this))
+    }
+
+    /** Gambar ulang daftar putaran (lap terbaru di atas) — hanya saat isinya berubah.
+     *  Lap tercepat = teks gelap; lap terlambat = terracotta (gaya TEN frames). */
+    private fun refreshStopwatchLaps() {
+        val laps = JamScheduler.stopwatchLaps(this)
+        val fingerprint = laps.joinToString("|") { "${it.n}:${it.lapMs}:${it.totalMs}" }
+        if (fingerprint == stopwatchLapsFingerprint) return
+        stopwatchLapsFingerprint = fingerprint
+        val label = findViewById<View>(R.id.jamStopwatchLapsLabel)
+        val scroll = findViewById<View>(R.id.jamStopwatchLapsScroll)
+        val container = findViewById<LinearLayout>(R.id.jamStopwatchLaps)
+        label?.visibility = if (laps.isEmpty()) View.GONE else View.VISIBLE
+        scroll?.visibility = if (laps.isEmpty()) View.GONE else View.VISIBLE
+        container?.removeAllViews()
+        if (container == null || laps.isEmpty()) return
+        val markBest = laps.size >= 2
+        val fastest = laps.minOf { it.lapMs }
+        val slowest = laps.maxOf { it.lapMs }
+        for (lap in laps.asReversed()) {
+            val isFastest = markBest && lap.lapMs == fastest
+            val isSlowest = markBest && lap.lapMs == slowest
+            val lapColor = when {
+                isFastest -> "#141519"  // tercepat = hitam
+                isSlowest -> "#B5765F"  // terlambat = terracotta
+                else -> "#2B2F36"
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.jw_card)
+                setPadding(dp(12), dp(7), dp(12), dp(7))
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                )
+                lp.bottomMargin = dp(6)
+                layoutParams = lp
+                contentDescription = "Putaran ${lap.n}, ${formatStopwatch(lap.lapMs)}"
+            }
+            row.addView(TextView(this).apply {
+                text = "PUTARAN ${lap.n}"
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 10.5f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                letterSpacing = 0.12f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(this).apply {
+                text = formatStopwatch(lap.lapMs)
+                setTextColor(Color.parseColor(lapColor))
+                textSize = 15f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
+            })
+            row.addView(TextView(this).apply {
+                text = formatStopwatch(lap.totalMs)
+                setTextColor(Color.parseColor("#8B909E"))
+                textSize = 12f
+                gravity = android.view.Gravity.END
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
+            })
+            container.addView(row)
+        }
+    }
+
+    private fun stopwatchBuzz(view: View?) {
+        view?.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    private fun stopwatchTogglePressed() {
+        JamScheduler.toggleStopwatch(this)
+        stopwatchBuzz(findViewById(R.id.jamStopwatchToggle))
+        refreshStopwatchUi()
+        refreshStopwatchIsland(force = true)
+        ensureStopwatchTicker()
+    }
+
+    private fun stopwatchResetPressed() {
+        if (JamScheduler.stopwatchRunning(this)) return // Reset hanya saat berhenti
+        if (JamScheduler.stopwatchElapsedMs(this) <= 0L) return
+        JamScheduler.resetStopwatch(this)
+        stopwatchBuzz(findViewById(R.id.jamStopwatchReset))
+        refreshStopwatchUi()
+        refreshStopwatchIsland(force = true)
+    }
+
+    private fun stopwatchLapPressed() {
+        if (!JamScheduler.stopwatchRunning(this)) return // Lap hanya saat berjalan
+        val lap = JamScheduler.addStopwatchLap(this)
+        if (lap != null) {
+            stopwatchBuzz(findViewById(R.id.jamStopwatchLap))
+            refreshStopwatchUi()
+        }
+    }
+
+    /** Wiring panel stopwatch (dipanggil sekali di onCreate). */
+    private fun setupJamStopwatchPanel() {
+        // 3 tombol di atas HUD stopwatch (pusher kiri = Reset, mahkota = Mulai/Jeda, pusher kanan = Lap)
+        findViewById<AnalogClockView>(R.id.analogClock)?.onStopwatchChromeButton = { which ->
+            when (which) {
+                0 -> stopwatchResetPressed()
+                1 -> stopwatchTogglePressed()
+                2 -> stopwatchLapPressed()
+            }
+        }
+        findViewById<ImageView>(R.id.jamStopwatchToggle)?.apply {
+            setBackgroundResource(R.drawable.jw_start_selector)
+            installCtaPress(this)
+            setOnClickListener { stopwatchTogglePressed() }
+        }
+        findViewById<ImageView>(R.id.jamStopwatchReset)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            installCtaPress(this)
+            setOnClickListener { stopwatchResetPressed() }
+        }
+        findViewById<ImageView>(R.id.jamStopwatchLap)?.apply {
+            setBackgroundResource(R.drawable.jw_chip_selector)
+            installCtaPress(this)
+            setOnClickListener { stopwatchLapPressed() }
+        }
+    }
+
+    private fun updateDigitalTime() {
+        val now = Calendar.getInstance().time
+        dateText.text = dateFormat.format(now).replaceFirstChar { it.uppercase(Locale("id", "ID")) }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        // Jika kursor di searchbar: back = lepaskan fokus (bukan menutup layar)
+        val input = findViewById<EditText>(R.id.superAppSearch)
+        if (input.hasFocus()) {
+            input.clearFocus()
+            try {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                imm.hideSoftInputFromWindow(input.windowToken, 0)
+            } catch (_: Exception) {
+            }
+            return
+        }
+        when {
+            voiceActive -> stopVoiceSession()
+            jamOpen -> closeJam()
+            settingsOpen -> closeSettings()
+            superAppOpen -> closeSuperApp()
+            else -> super.onBackPressed()
+        }
+    }
+
+    override fun onDestroy() {
+        uiHandler.removeCallbacks(clockTicker)
+        uiHandler.removeCallbacks(stopwatchTicker)
+        discardVoiceMatchCapture()
+        dismissVoiceMatchTraining()
+        removeEyeOverlay()
+        smartEdge?.destroy()
+        SmartEdgeController.instance = null
+        smartEdge = null
+        islandController?.destroy()
+        IslandController.instance = null
+        islandController = null
+        try {
+            speechRecognizer?.cancel()
+            speechRecognizer?.destroy()
+        } catch (_: Exception) {
+        }
+        speechRecognizer = null
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
+        tts = null
+        ttsReady = false
+        super.onDestroy()
+    }
+
+    companion object {
+        const val REQ_PICK_ICON = 7701
+        const val REQ_DEFAULT_HOME = 7702
+        const val REQ_RECORD_AUDIO = 7703
+        const val EXTRA_START_VOICE = "extra_start_voice"
+        const val EXTRA_OPEN_SETTINGS_TAB = "extra_open_settings_tab"
+        const val REQ_T9_MIC = 7704
+        const val REQ_POST_NOTIFICATIONS = 7705
+        private const val VM_RECORD_MS = 2300L
+    }
+
+    private fun bringLauncherToFront() {
+        try {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun mm(value: Float): Int =
+        (value * 6.3f * resources.displayMetrics.density).toInt()
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+}
