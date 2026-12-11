@@ -274,9 +274,13 @@
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
+                <!-- Kanvas lebih besar (276 x 59dp) dengan ring digambar di inset 6dp,
+                     supaya shadow blur ToggleFrameView tidak terpotong tepi view -->
                 <com.gt30pro.launcher.ToggleFrameView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_width="276dp"
+                    android:layout_height="59.25dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="-6dp" />
 
                 <!-- knob alat AKTIF: channel CEKUNG ala referensi tab bar;
                      selalu sesumbu dengan glyph alat aktif, bergeser saat ganti alat -->
@@ -405,20 +409,16 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical" clipChildren="false" clipToPadding="false">
                         <TextView android:id="@+id/jamTimerPreset1" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="1" android:textSize="12.5sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 1 menit"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 1 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                         <TextView android:id="@+id/jamTimerPreset5" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="5" android:textSize="12.5sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 5 menit"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 5 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                         <TextView android:id="@+id/jamTimerPreset15" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="15" android:textSize="12.5sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 15 menit"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 15 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                         <TextView android:id="@+id/jamTimerPreset30" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="30" android:textSize="12.5sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 30 menit"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 30 menit" />
                     </LinearLayout>
                     <View android:layout_width="1dp" android:layout_height="8dp" />
                     <LinearLayout
@@ -427,20 +427,16 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical" clipChildren="false" clipToPadding="false">
                         <TextView android:id="@+id/jamTimerPreset45" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="45" android:textSize="12.5sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 45 menit"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 45 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                         <TextView android:id="@+id/jamTimerPreset60" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="60" android:textSize="12.5sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 60 menit"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 60 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                         <TextView android:id="@+id/jamTimerPreset90" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="90" android:textSize="12.5sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 90 menit"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 90 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                         <TextView android:id="@+id/jamTimerPreset120" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="120" android:textSize="11sp"
-                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 120 menit (2 jam)"
-                            android:elevation="5dp" />
+                        android:clickable="true" android:focusable="true" android:contentDescription="Timer 120 menit (2 jam)" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -511,12 +507,9 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:layout_marginTop="12dp" clipChildren="false" clipToPadding="false">
-                    <ImageView android:id="@+id/jamTimerReset" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="0.82" android:scaleType="centerInside" android:padding="9dp" android:src="@drawable/ic_reset" android:background="@drawable/jw_pill_raised_selector" android:clickable="true" android:focusable="true" android:contentDescription="Reset timer"
-                            android:elevation="5dp" />
+                    <ImageView android:id="@+id/jamTimerReset" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="0.82" android:scaleType="centerInside" android:padding="9dp" android:src="@drawable/ic_reset" android:background="@drawable/jw_pill_raised_selector" android:clickable="true" android:focusable="true" android:contentDescription="Reset timer" />
                     <View android:layout_width="10dp" android:layout_height="1dp" />
-                    <ImageView android:id="@+id/jamTimerStart" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1.18" android:scaleType="centerInside" android:padding="11dp" android:src="@drawable/ic_play" android:clickable="true" android:focusable="true" android:contentDescription="Mulai atau jeda timer"
-                            android:elevation="5dp"
-                            android:outlineSpotShadowColor="#F97316" />
+                    <ImageView android:id="@+id/jamTimerStart" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1.18" android:scaleType="centerInside" android:padding="11dp" android:src="@drawable/ic_play" android:clickable="true" android:focusable="true" android:contentDescription="Mulai atau jeda timer" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -569,8 +562,7 @@
                             android:clickable="true"
                             android:focusable="true"
                             android:background="@drawable/jw_circle_raised_selector"
-                            android:contentDescription="Tambah alarm"
-                            android:elevation="5dp" />
+                            android:contentDescription="Tambah alarm" />
                     </LinearLayout>
 
                     <TextView
@@ -635,8 +627,7 @@ Ketuk + untuk menambah"
                             android:background="@drawable/jw_circle_raised_selector"
                             android:clickable="true"
                             android:focusable="true"
-                            android:contentDescription="Kembali ke daftar alarm"
-                            android:elevation="5dp" />
+                            android:contentDescription="Kembali ke daftar alarm" />
                         <View
                             android:layout_width="0dp"
                             android:layout_height="1dp"
@@ -652,8 +643,7 @@ Ketuk + untuk menambah"
                             android:background="@drawable/jw_circle_raised_selector"
                             android:clickable="true"
                             android:focusable="true"
-                            android:contentDescription="Hapus alarm ini"
-                            android:elevation="5dp" />
+                            android:contentDescription="Hapus alarm ini" />
                         <ImageView
                             android:id="@+id/jamAlarmSave"
                             android:layout_width="53dp"
@@ -665,9 +655,7 @@ Ketuk + untuk menambah"
                             android:clickable="true"
                             android:focusable="true"
                             android:background="@drawable/jw_save_cta_selector"
-                            android:contentDescription="Tambah alarm"
-                            android:elevation="5dp"
-                            android:outlineSpotShadowColor="#F97316" />
+                            android:contentDescription="Tambah alarm" />
                     </LinearLayout>
 
                     <ScrollView
@@ -780,8 +768,7 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Senin"
-                                        android:background="@drawable/jw_day_off"
-                            android:elevation="5dp" />
+                                        android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDayTue"
                                         android:layout_width="31dp"
@@ -795,8 +782,7 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Selasa"
-                                        android:background="@drawable/jw_day_off"
-                            android:elevation="5dp" />
+                                        android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDayWed"
                                         android:layout_width="31dp"
@@ -810,8 +796,7 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Rabu"
-                                        android:background="@drawable/jw_day_off"
-                            android:elevation="5dp" />
+                                        android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDayThu"
                                         android:layout_width="31dp"
@@ -825,8 +810,7 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Kamis"
-                                        android:background="@drawable/jw_day_off"
-                            android:elevation="5dp" />
+                                        android:background="@drawable/jw_day_off" />
                                 </LinearLayout>
                                 <LinearLayout
                                     android:layout_width="match_parent"
@@ -847,8 +831,7 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Jumat"
-                                        android:background="@drawable/jw_day_off"
-                            android:elevation="5dp" />
+                                        android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDaySat"
                                         android:layout_width="31dp"
@@ -862,8 +845,7 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Sabtu"
-                                        android:background="@drawable/jw_day_off"
-                            android:elevation="5dp" />
+                                        android:background="@drawable/jw_day_off" />
                                     <TextView
                                         android:id="@+id/jamAlarmDaySun"
                                         android:layout_width="31dp"
@@ -877,8 +859,7 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Minggu"
-                                        android:background="@drawable/jw_day_off"
-                            android:elevation="5dp" />
+                                        android:background="@drawable/jw_day_off" />
                                 </LinearLayout>
                             </LinearLayout>
 
@@ -979,8 +960,7 @@ Ketuk + untuk menambah"
                         android:background="@drawable/jw_circle_raised_selector"
                         android:clickable="true"
                         android:focusable="true"
-                        android:contentDescription="Reset stopwatch"
-                            android:elevation="5dp" />
+                        android:contentDescription="Reset stopwatch" />
                     <ImageView
                         android:id="@+id/jamStopwatchToggle"
                         android:layout_width="63dp"
@@ -993,9 +973,7 @@ Ketuk + untuk menambah"
                         android:background="@drawable/jw_cta_circle_selector"
                         android:clickable="true"
                         android:focusable="true"
-                        android:contentDescription="Mulai stopwatch"
-                            android:elevation="5dp"
-                            android:outlineSpotShadowColor="#F97316" />
+                        android:contentDescription="Mulai stopwatch" />
                     <ImageView
                         android:id="@+id/jamStopwatchLap"
                         android:layout_width="50dp"
@@ -1006,8 +984,7 @@ Ketuk + untuk menambah"
                         android:background="@drawable/jw_circle_raised_selector"
                         android:clickable="true"
                         android:focusable="true"
-                        android:contentDescription="Catat putaran"
-                            android:elevation="5dp" />
+                        android:contentDescription="Catat putaran" />
                 </LinearLayout>
 
                 <TextView

@@ -4079,7 +4079,6 @@ class MainActivity : Activity() {
                 }
                 isClickable = true
                 isFocusable = true
-                elevation = dp(5).toFloat()
                 contentDescription = "Hapus alarm ${item.timeLabel()}"
                 setOnClickListener {
                     JamAlarmStore.remove(this@MainActivity, item.id)

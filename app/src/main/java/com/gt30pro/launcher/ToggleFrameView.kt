@@ -57,8 +57,10 @@ class ToggleFrameView @JvmOverloads constructor(
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
-        val r = h / 2f
-        val ring = RectF(0f, 0f, w, h)
+        // kanvas lebih besar dari ring (inset 6dp) agar shadow/glow blur tidak terpotong
+        val inset = dp(6f)
+        val ring = RectF(inset, inset, w - inset, h - inset)
+        val r = ring.height() / 2f
         // ring RAISED: shadow gelap (bawah-kanan) + glow putih (atas-kiri) + isian
         canvas.drawRoundRect(
             RectF(ring.left, ring.top + dp(1.6f), ring.right, ring.bottom + dp(1.6f)),
