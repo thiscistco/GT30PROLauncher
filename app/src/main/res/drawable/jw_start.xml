@@ -3,22 +3,28 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />
-            <solid android:color="#2EF97316" />
+            <solid android:color="#26F97316" />
         </shape>
     </item>
-    <item android:top="1.5dp" android:bottom="1.5dp">
+    <item android:left="1dp" android:right="1dp" android:top="1.5dp" android:bottom="1.5dp">
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />
-            <solid android:color="#4AF97316" />
+            <solid android:color="#3DF97316" />
         </shape>
     </item>
-    <item android:top="3dp" android:bottom="3dp">
+    <item android:left="2dp" android:right="1.6dp" android:top="3dp" android:bottom="3dp">
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />
-            <solid android:color="#6BF97316" />
+            <solid android:color="#5CF97316" />
         </shape>
     </item>
-    <item android:left="2.25dp" android:right="2.25dp" android:bottom="4.5dp">
+    <item android:left="1.2dp" android:right="3.3dp" android:top="0.8dp" android:bottom="3.0dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="25.2dp" />
+            <solid android:color="#CCFFFFFF" />
+        </shape>
+    </item>
+    <item android:left="2.25dp" android:right="2.25dp" android:top="1.6dp" android:bottom="2.9dp">
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />
             <gradient android:startColor="#FF8A3D" android:centerColor="#F97316" android:endColor="#E05F0C" android:angle="270" />
