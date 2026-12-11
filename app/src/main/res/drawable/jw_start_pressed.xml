@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:bottom="2.4dp">
+    <item android:bottom="4dp">
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />
-            <solid android:color="#73C2570A" />
+            <solid android:color="#A6C2570A" />
         </shape>
     </item>
-    <item android:top="2.2dp">
+    <item android:top="4dp">
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />
-            <solid android:color="#B3FFFFFF" />
+            <solid android:color="#E6FFFFFF" />
         </shape>
     </item>
-    <item android:top="2.2dp" android:bottom="2.6dp">
+    <item android:top="4dp" android:bottom="4dp">
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />
             <solid android:color="#DE5F0B" />

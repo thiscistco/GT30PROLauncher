@@ -3907,7 +3907,7 @@ class MainActivity : Activity() {
             val on = repeatMask and dayBit(calDay) != 0
             findViewById<TextView>(viewId)?.apply {
                 setBackgroundResource(if (on) R.drawable.jw_day_on else R.drawable.jw_day_off)
-                setTextColor(Color.parseColor(if (on) "#F2F3F7" else "#6F747E"))
+                setTextColor(Color.parseColor(if (on) "#F97316" else "#6F747E"))
             }
         }
         findViewById<TextView>(R.id.jamAlarmRepeatHint)?.text =
@@ -4065,6 +4065,25 @@ class MainActivity : Activity() {
                 }
             }
             row.addView(toggle)
+            val delete = ImageView(this).apply {
+                setImageResource(R.drawable.ic_trash)
+                setColorFilter(Color.parseColor("#FF9AA0AD"), android.graphics.PorterDuff.Mode.SRC_IN)
+                setBackgroundResource(R.drawable.jw_circle_raised_selector)
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                    marginStart = dp(8)
+                }
+                isClickable = true
+                isFocusable = true
+                contentDescription = "Hapus alarm ${item.timeLabel()}"
+                setOnClickListener {
+                    JamAlarmStore.remove(this@MainActivity, item.id)
+                    JamScheduler.scheduleAllAlarms(this@MainActivity)
+                    Toast.makeText(this@MainActivity, "Alarm ${item.timeLabel()} dihapus", Toast.LENGTH_SHORT).show()
+                    refreshAlarmList()
+                }
+            }
+            row.addView(delete)
             list.addView(row)
         }
         empty?.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE

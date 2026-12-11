@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CTA simpan alarm: centang putih di cakram oranye penuh -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="#F97316" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="2dp" android:right="2dp" android:top="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#A6F97316" />
+        </shape>
+    </item>
+    <item android:left="2dp" android:right="2dp" android:bottom="4dp">
+        <shape android:shape="oval">
+            <gradient android:startColor="#FF8A3D" android:centerColor="#F97316" android:endColor="#E05F0C" android:angle="270" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:top="2.6dp">
+    <item android:left="2dp" android:right="2dp" android:bottom="4dp">
         <shape android:shape="oval">
-            <solid android:color="#739AA5B1" />
+            <solid android:color="#A68B94B4" />
         </shape>
     </item>
-    <item android:top="1.9dp" android:bottom="2.6dp">
+    <item android:left="2dp" android:right="2dp" android:top="4dp">
         <shape android:shape="oval">
-            <solid android:color="#F97316" />
+            <solid android:color="#E6FFFFFF" />
+        </shape>
+    </item>
+    <item android:left="4dp" android:right="4dp" android:top="4dp" android:bottom="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#E7E4EA" />
         </shape>
     </item>
 </layer-list>
