@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="2.4dp">
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="#D2D3DC" />
-</shape>
+        <solid android:color="#998B94B4" />
+    </shape>
+    </item>
+    <item android:top="2.2dp">
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+        <solid android:color="#B3FFFFFF" />
+    </shape>
+    </item>
+    <item android:top="2.2dp" android:bottom="2.6dp">
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+        <solid android:color="#CBCDD6" />
+    </shape>
+    </item>
+</layer-list>

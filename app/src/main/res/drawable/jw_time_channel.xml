@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Unit waktu alarm tergabung (jam:menit) — channel CEKUNG launcher (pola jendela digital):
-     inset gelap-atas ke terang-bawah, radius besar, tanpa elevasi. -->
+<!-- Channel CEKUNG (timer & alarm: jam:menit) — gradient pudar + inset gelap atas /
+     terang bawah, selaras preview .ja-timeunit -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-            <gradient android:startColor="#C9CED9" android:endColor="#E6E8EF" android:angle="270" />
+    <item android:bottom="2.4dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#738B94B4" />
             <corners android:radius="29dp" />
         </shape>
     </item>
-    <item android:left="1.2dp" android:right="1.2dp" android:top="1.2dp" android:bottom="1.2dp">
-        <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-            <gradient android:startColor="#D4D7E0" android:endColor="#DBDEE8" android:angle="270" />
+    <item android:top="2.2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#CCFFFFFF" />
+            <corners android:radius="29dp" />
+        </shape>
+    </item>
+    <item android:top="2.2dp" android:bottom="2.6dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#CDD1DD" android:endColor="#E3E4EB" android:angle="270" />
             <corners android:radius="27.8dp" />
         </shape>
     </item>

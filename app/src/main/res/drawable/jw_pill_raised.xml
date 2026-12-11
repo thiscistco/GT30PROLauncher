@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pill cembung terang — tombol Reset timer JamGT (.jt-btn.reset pratinjau) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="2.6dp">
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#F7F8FC" />
-    <corners android:radius="20.8dp" />
-</shape>
+        <corners android:radius="20.8dp" />
+        <solid android:color="#739AA5B1" />
+    </shape>
+    </item>
+    <item android:bottom="2.0dp">
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+        <corners android:radius="20.8dp" />
+        <solid android:color="#E6FFFFFF" />
+    </shape>
+    </item>
+    <item android:top="1.9dp" android:bottom="2.6dp">
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+        <corners android:radius="20.8dp" />
+        <solid android:color="#F7F8FC" />
+    </shape>
+    </item>
+</layer-list>

@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CTA simpan alarm: cakram gradasi oranye (#ff8a3d→#f97316→#c2540a) ala .ja-save pratinjau -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient android:startColor="#FF8A3D" android:centerColor="#F97316" android:endColor="#C2540A" android:angle="270" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="3.2dp">
+        <shape android:shape="oval">
+            <solid android:color="#66F97316" />
+        </shape>
+    </item>
+    <item android:top="1.9dp" android:bottom="3.2dp">
+        <shape android:shape="oval">
+        <gradient android:startColor="#FF8A3D" android:centerColor="#F97316" android:endColor="#C2540A" android:angle="270" />
+        </shape>
+    </item>
+    <item android:top="1.9dp" android:bottom="3.2dp">
+        <shape android:shape="oval">
+            <gradient android:startColor="#4DFFFFFF" android:centerColor="#0DFFFFFF" android:endColor="#00FFFFFF" android:angle="270" />
+        </shape>
+    </item>
+</layer-list>

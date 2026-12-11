@@ -3642,6 +3642,8 @@ class MainActivity : Activity() {
     /**
      * Posisikan wajah jam (AnalogClockView): sisi ATAS wajah tepat 14 cm dari
      * tepi bawah layar (dihitung runtime — 1 dp = 1/160 inci = 0,15875 mm).
+     * Label hari & tanggal diletakkan TEPAT DI ATAS wajah — spacer dihitung
+     * dari tinggi label itu sendiri supaya tanggal menempel ke wajah.
      */
     private fun positionJamClock() {
         jamScreen.post {
@@ -3652,11 +3654,18 @@ class MainActivity : Activity() {
                 val h = (jamScreen.parent as? View)?.height ?: jamScreen.height
                 if (h <= 0) return@post
                 val pxPerMm = resources.displayMetrics.density * (160f / 25.4f)
-                val above = dateText.bottom
+                val container = findViewById<LinearLayout>(R.id.jamClockColumn) ?: return@post
+                val padTop = container.paddingTop
                 val targetTop = (h - 140f * pxPerMm).toInt()
+                // label berada di antara spacer dan wajah — ukur tingginya dulu
+                val wSpec = View.MeasureSpec.makeMeasureSpec(container.width, View.MeasureSpec.EXACTLY)
+                val hSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                dateText.measure(wSpec, hSpec)
+                val labelH = dateText.measuredHeight
+                val margin = (dateText.layoutParams as? LinearLayout.LayoutParams)?.bottomMargin ?: 0
                 val lp = spacer.layoutParams
-                // minimal 18 dp di bawah label tanggal — jangan sampai bertabrakan
-                lp.height = (targetTop - above).coerceAtLeast(dp(18))
+                // total jarak dari atas konten ke tepi atas wajah = padTop + spacer + label + margin
+                lp.height = (targetTop - padTop - labelH - margin).coerceAtLeast(dp(18))
                 spacer.layoutParams = lp
             } catch (_: Exception) {
             }
@@ -3672,7 +3681,7 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                minimumHeight = dp(54)
+                minimumHeight = dp(48)
             }
             val left = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -3681,12 +3690,12 @@ class MainActivity : Activity() {
             val city = TextView(this).apply {
                 text = name
                 setTextColor(Color.parseColor("#2B2F36"))
-                textSize = 16f
+                textSize = 13.5f
                 typeface = nunitoBold()
                 letterSpacing = 0.01f
             }
             val gmt = TextView(this).apply {
-                textSize = 10f
+                textSize = 9f
                 typeface = nunitoMedium()
                 letterSpacing = 0.04f
                 setPadding(0, dp(1), 0, 0)
@@ -3700,12 +3709,12 @@ class MainActivity : Activity() {
             }
             val time = TextView(this).apply {
                 setTextColor(Color.parseColor("#2B2F36"))
-                textSize = 18f
+                textSize = 15f
                 typeface = nunitoBold()
                 letterSpacing = 0.02f
             }
             val day = TextView(this).apply {
-                textSize = 10f
+                textSize = 9f
                 typeface = nunitoMedium()
                 letterSpacing = 0.04f
                 gravity = Gravity.END
@@ -4098,8 +4107,6 @@ class MainActivity : Activity() {
                 closeAlarmEditor()
             }
         }
-        findViewById<TextView>(R.id.jamAlarmHour)?.setBackgroundResource(R.drawable.jw_chip_selector)
-        findViewById<TextView>(R.id.jamAlarmMinute)?.setBackgroundResource(R.drawable.jw_chip_selector)
         findViewById<TextView>(R.id.jamAlarmHour)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dHour = d) } }
         findViewById<TextView>(R.id.jamAlarmMinute)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dMinute = d) } }
         for ((viewId, calDay) in alarmDayChips) {
@@ -4262,7 +4269,7 @@ class MainActivity : Activity() {
             setDragStepListener(v) { delta -> adjustJamTimerFromDrag(delta, 0) }
         }
         findViewById<ImageView>(R.id.jamTimerReset)?.apply {
-            setBackgroundResource(R.drawable.jw_chip_selector)
+            setBackgroundResource(R.drawable.jw_pill_raised_selector)
             installCtaPress(this)
             setOnClickListener { JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
         }
@@ -4575,12 +4582,12 @@ class MainActivity : Activity() {
             setOnClickListener { stopwatchTogglePressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchReset)?.apply {
-            setBackgroundResource(R.drawable.jw_chip_selector)
+            setBackgroundResource(R.drawable.jw_circle_raised_selector)
             installCtaPress(this)
             setOnClickListener { stopwatchResetPressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchLap)?.apply {
-            setBackgroundResource(R.drawable.jw_chip_selector)
+            setBackgroundResource(R.drawable.jw_circle_raised_selector)
             installCtaPress(this)
             setOnClickListener { stopwatchLapPressed() }
         }
