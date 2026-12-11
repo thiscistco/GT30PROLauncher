@@ -3,5 +3,5 @@
      elevasi 4dp di layout memberi dual-tone shadow silhouette (neumorphism). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#F7F8FC" />
-    <corners android:radius="16dp" />
+    <corners android:radius="22dp" />
 </shape>

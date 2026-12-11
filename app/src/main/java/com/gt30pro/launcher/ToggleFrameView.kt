@@ -21,26 +21,26 @@ class ToggleFrameView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val pRingShadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(153, 139, 148, 180)
-        maskFilter = BlurMaskFilter(dp(1.3f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb(115, 154, 165, 177)
+        maskFilter = BlurMaskFilter(dp(3.2f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRingGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(115, 255, 255, 255)
-        maskFilter = BlurMaskFilter(dp(1.1f), BlurMaskFilter.Blur.NORMAL)
+        color = Color.argb(230, 255, 255, 255)
+        maskFilter = BlurMaskFilter(dp(2.6f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pRing = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F7F8FC") }
     private val pTrack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#EEF0F5") }
     private val pInsetDark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(56, 139, 148, 180)
+        color = Color.argb(77, 139, 148, 180)
         style = Paint.Style.STROKE
-        strokeWidth = dp(0.72f)
-        maskFilter = BlurMaskFilter(dp(0.7f), BlurMaskFilter.Blur.NORMAL)
+        strokeWidth = dp(1.6f)
+        maskFilter = BlurMaskFilter(dp(1.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val pInsetLight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(180, 255, 255, 255)
+        color = Color.argb(242, 255, 255, 255)
         style = Paint.Style.STROKE
-        strokeWidth = dp(0.72f)
-        maskFilter = BlurMaskFilter(dp(0.7f), BlurMaskFilter.Blur.NORMAL)
+        strokeWidth = dp(1.6f)
+        maskFilter = BlurMaskFilter(dp(1.5f), BlurMaskFilter.Blur.NORMAL)
     }
     private val clip = Path()
 
@@ -61,16 +61,16 @@ class ToggleFrameView @JvmOverloads constructor(
         val ring = RectF(0f, 0f, w, h)
         // ring RAISED: shadow gelap (bawah-kanan) + glow putih (atas-kiri) + isian
         canvas.drawRoundRect(
-            RectF(ring.left + dp(0.9f), ring.top + dp(1.0f), ring.right + dp(0.9f), ring.bottom + dp(1.0f)),
+            RectF(ring.left, ring.top + dp(1.6f), ring.right, ring.bottom + dp(1.6f)),
             r, r, pRingShadow,
         )
         canvas.drawRoundRect(
-            RectF(ring.left - dp(0.6f), ring.top - dp(0.65f), ring.right - dp(0.6f), ring.bottom - dp(0.65f)),
+            RectF(ring.left, ring.top - dp(1.2f), ring.right, ring.bottom - dp(1.2f)),
             r, r, pRingGlow,
         )
         canvas.drawRoundRect(ring, r, r, pRing)
         // interior CEMBUNG: isian terang + highlight tepi atas + shadow lembut tepi bawah
-        val ri = dp(0.55f)
+        val ri = dp(3.0f)
         val channel = RectF(ring.left + ri, ring.top + ri, ring.right - ri, ring.bottom - ri)
         val cr = channel.height() / 2f
         canvas.drawRoundRect(channel, cr, cr, pTrack)
@@ -78,7 +78,7 @@ class ToggleFrameView @JvmOverloads constructor(
         clip.addRoundRect(channel, cr, cr, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
-        val dOff = dp(0.45f)
+        val dOff = dp(1.6f)
         canvas.drawRoundRect(
             RectF(channel.left, channel.top + dOff, channel.right, channel.bottom + dOff),
             cr, cr, pInsetLight,

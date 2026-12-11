@@ -2,5 +2,5 @@
 <!-- CTA Mulai ditekan: copper lebih gelap (dip) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#DE5F0B" />
-    <corners android:radius="16dp" />
+    <corners android:radius="22dp" />
 </shape>

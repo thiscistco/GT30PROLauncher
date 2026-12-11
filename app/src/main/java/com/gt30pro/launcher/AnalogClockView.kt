@@ -228,9 +228,9 @@ class AnalogClockView @JvmOverloads constructor(
         // 1) Raised squircle face: dark shadow low, light highlight high (soft UI).
         facePaint.style = Paint.Style.FILL
         facePaint.color = faceColor
-        facePaint.setShadowLayer(radius * 0.15f, 0f, radius * 0.075f, 0x739AA5B1.toInt())
+        facePaint.setShadowLayer(radius * 0.066f, 0f, radius * 0.033f, 0x739AA5B1.toInt())
         canvas.drawPath(superellipsePath(cx, cy, radius, radius), facePaint)
-        facePaint.setShadowLayer(radius * 0.15f, 0f, -radius * 0.060f, 0xE6FFFFFF.toInt())
+        facePaint.setShadowLayer(radius * 0.066f, 0f, -radius * 0.028f, 0xE6FFFFFF.toInt())
         canvas.drawPath(superellipsePath(cx, cy, radius, radius), facePaint)
         facePaint.clearShadowLayer()
 

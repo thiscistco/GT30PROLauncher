@@ -3994,8 +3994,8 @@ class MainActivity : Activity() {
             texts.addView(TextView(this).apply {
                 text = item.timeLabel()
                 setTextColor(Color.parseColor("#2B2F36"))
-                textSize = 26f
-                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+                textSize = 30f
+                typeface = nunitoBold()
                 letterSpacing = 0.02f
             })
             val summary = TextView(this).apply {
@@ -4022,25 +4022,6 @@ class MainActivity : Activity() {
                 }
             }
             row.addView(toggle)
-            row.addView(ImageView(this).apply {
-                setImageResource(R.drawable.ic_delete)
-                contentDescription = "Hapus alarm ${item.timeLabel()}"
-                setBackgroundResource(R.drawable.jw_chip_selector)
-                setPadding(dp(7), dp(7), dp(7), dp(7))
-                val lp = LinearLayout.LayoutParams(dp(38), dp(38))
-                lp.marginStart = dp(4)
-                layoutParams = lp
-                setOnClickListener {
-                    JamAlarmStore.remove(this@MainActivity, item.id)
-                    JamScheduler.scheduleAllAlarms(this@MainActivity)
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Alarm ${item.timeLabel()} dihapus",
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                    refreshAlarmList()
-                }
-            })
             list.addView(row)
         }
         empty?.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
@@ -4416,12 +4397,12 @@ class MainActivity : Activity() {
                     setImageResource(R.drawable.ic_pause)
                     // glif putih → tint oranye di atas latar inset abu (pola tombol jeda timer)
                     setColorFilter(0xFFF97316.toInt(), PorterDuff.Mode.SRC_IN)
-                    setBackgroundResource(R.drawable.jw_pause_selector)
+                    setBackgroundResource(R.drawable.jw_pause_circle_selector)
                     contentDescription = "Jeda stopwatch"
                 } else {
                     setImageResource(R.drawable.ic_play)
                     clearColorFilter() // glif putih di atas oranye — tanpa tint
-                    setBackgroundResource(R.drawable.jw_start_selector)
+                    setBackgroundResource(R.drawable.jw_cta_circle_selector)
                     contentDescription = if (elapsed > 0L) "Lanjutkan stopwatch" else "Mulai stopwatch"
                 }
             }
@@ -4555,7 +4536,7 @@ class MainActivity : Activity() {
             }
         }
         findViewById<ImageView>(R.id.jamStopwatchToggle)?.apply {
-            setBackgroundResource(R.drawable.jw_start_selector)
+            setBackgroundResource(R.drawable.jw_cta_circle_selector)
             installCtaPress(this)
             setOnClickListener { stopwatchTogglePressed() }
         }

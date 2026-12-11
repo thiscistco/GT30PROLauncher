@@ -2,5 +2,5 @@
 <!-- CTA timer (Mulai/Lanjut): copper penuh -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#F97316" />
-    <corners android:radius="16dp" />
+    <corners android:radius="22dp" />
 </shape>

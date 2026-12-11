@@ -2,5 +2,5 @@
 <!-- CTA Jeda ditekan: kanal lebih gelap (dip) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#CBCDD6" />
-    <corners android:radius="16dp" />
+    <corners android:radius="22dp" />
 </shape>
