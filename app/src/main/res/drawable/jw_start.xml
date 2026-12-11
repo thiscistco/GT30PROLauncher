@@ -6,12 +6,6 @@
             <solid android:color="#73F97316" />
         </shape>
     </item>
-    <item android:bottom="2.0dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="25.2dp" />
-            <solid android:color="#E6FFFFFF" />
-        </shape>
-    </item>
     <item android:top="1.9dp" android:bottom="2.6dp">
         <shape android:shape="rectangle">
             <corners android:radius="25.2dp" />

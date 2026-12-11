@@ -1,39 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:top="2.6dp">
+    <item>
         <shape android:shape="rectangle">
             <corners android:radius="29dp" />
-            <solid android:color="#739AA5B1" />
+            <gradient android:startColor="#C7CDDB" android:centerColor="#DDE0EA" android:endColor="#E5E7EF" android:angle="270" />
         </shape>
     </item>
-    <item android:bottom="2.0dp">
+    <item android:top="1.4dp" android:bottom="1.4dp" android:left="1.4dp" android:right="1.4dp">
         <shape android:shape="rectangle">
-            <corners android:radius="29dp" />
-            <solid android:color="#E6FFFFFF" />
+            <corners android:radius="27.6dp" />
+            <gradient android:startColor="#8F97AB" android:endColor="#F5F6FA" android:angle="270" />
         </shape>
     </item>
-    <item android:top="1.9dp" android:bottom="2.6dp">
+    <item android:top="2.8dp" android:bottom="2.8dp" android:left="2.8dp" android:right="2.8dp">
         <shape android:shape="rectangle">
-            <corners android:radius="29dp" />
-            <solid android:color="#F7F8FC" />
-        </shape>
-    </item>
-    <item android:top="5.2dp" android:bottom="5.9dp" android:left="3.2dp" android:right="3.2dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
-            <solid android:color="#EEF0F5" />
-        </shape>
-    </item>
-    <item android:top="5.2dp" android:bottom="5.9dp" android:left="3.2dp" android:right="3.2dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
-            <gradient android:startColor="#668B94B4" android:centerColor="#008B94B4" android:endColor="#008B94B4" android:angle="270" />
-        </shape>
-    </item>
-    <item android:top="5.2dp" android:bottom="5.9dp" android:left="3.2dp" android:right="3.2dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="24dp" />
-            <gradient android:startColor="#00FFFFFF" android:centerColor="#00FFFFFF" android:endColor="#CCFFFFFF" android:angle="270" />
+            <corners android:radius="26.2dp" />
+            <gradient android:startColor="#CDD3E0" android:centerColor="#DDE1EA" android:endColor="#E4E7EE" android:angle="270" />
         </shape>
     </item>
 </layer-list>
