@@ -393,8 +393,7 @@
                 android:paddingEnd="14dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
-                android:visibility="gone"
-                android:description="Panel kontrol timer">
+                android:visibility="gone">
 
                 <!-- Chip preset menit: 2 baris lingkaran (1,5,15,30 / 45,60,90,120) -->
                 <LinearLayout
@@ -518,8 +517,7 @@
                 android:paddingEnd="14dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:visibility="gone"
-                android:description="Panel pengaturan alarm">
+                android:visibility="gone">
 
                 <!-- ===== MODE DAFTAR ===== -->
                 <LinearLayout
@@ -896,8 +894,7 @@ Ketuk + untuk menambah"
                 android:paddingEnd="14dp"
                 android:paddingTop="10dp"
                 android:paddingBottom="10dp"
-                android:visibility="gone"
-                android:description="Panel stopwatch">
+                android:visibility="gone">
 
                 <TextView
                     android:id="@+id/jamStopwatchTime"
