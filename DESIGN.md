@@ -2107,3 +2107,9 @@ kapasitas 5 x 10 = 50 ikon, tanpa label, tile = SoftTileView + glif 75%
 marginStart/End −28dp agar flush meski halaman memakai padding 28dp.
 Preview index.html: `.ig-page` → grid 5 kolom `auto` + `space-between`,
 padding 0 horizontal, padding-top 2mm, align-content start (cermin APK).
+
+Launcher v1.207 (VC209) + IkonGT v1.11 (VC12) — REVERT v1.206 (permintaan
+pengguna "Kembalikan seperti sebelumnya"): halaman IkonGT dikembalikan persis
+kondisi v1.205 (kisi flush 5 kolom x 10 baris, tile SoftTileView glif 75%,
+TANPA bar bawah toggle/gear/search/voice; tombol voice melayang bottom|end
+kembali). Nomor versi dinaikkan agar terpasang di atas v1.206/VC208.
