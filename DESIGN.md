@@ -2046,3 +2046,29 @@ dengan di pengaturan set alarm."
 
 Kandidat kenaikan: VC173 / "1.171" (live VC172 / 1.170). JANGAN bump/commit/rilis
 tanpa perintah "Rilis".
+
+Ikon aplikasi di dalam IkonGT (v1.202): ikon app perangkat dibuat SATU
+PER SATU, diurutkan berdasarkan abjad (berdasarkan nama resource gt_*). Atas
+permintaan, SEMUA ikon lama (48 buah, lingkaran #8B94B4 + glif putih) DIHAPUS —
+tersisa hanya `gt_1111`. Desain barunya = tombol aplikasi di Super App: latar
+penuh #EBECF0 + tile cembung squircle (radius 27.5, dual-shadow: tepi gelap
+#A9AFBD +1.6dp bawah-kanan, highlight #FFFFFF −1.6dp atas-kiri, muka #EBECF0)
++ glif lingkaran periwinkle #8B94B4 (r=45 — persis 83,3% seperti PNG
+`ic_sa_jam`/`ic_sa_icons` APK: bbox 360/432px) berisi numeral "1 pangkat 4"
+knockout #EBECF0 — persis bahasa JAM_ICON / IKON_ICON di pratinjau. Angka 4
+dibaris ulang: kaki diagonal (81,17→60,45), batang vertikal melebihi crossbar
+(81,17→81,56), crossbar (56,45→95,45) — terbaca sebagai "4", bukan palang. `gt_1111` memetakan
+app 1.1.1.1 (Cloudflare, package com.cloudflare.onedotonedotonedotone,
+appfilter → com.cloudflare.app.presentation.main.SplashActivity + fallback
+per-paket). `IconsCatalog.kt` kini hanya 1 entri; `appfilter.xml` kini hanya
+1 pemetaan.
+
+Preview & IkonGT APK (v1.202): halaman IkonGT menampilkan kisi ikon
+(4 kolom, label di bawah, persis tampilan launcher Android). Web: `#iconsScreen`
+di index.html berisi `.ig-scroll` (SVG inline hasil konversi langsung dari
+gt_1111.xml). APK: `IconPackActivity` merender `IconsCatalog.ALL` via
+ImageView + TextView dengan teks header "1 ikon gaya JamGT — dibangun ulang
+bertahap satu per satu, mulai dari 1.1.1.1."
+
+Aturan rilis (2026-12-12, atas permintaan): setiap ada perubahan → langsung
+commit + push (CI) + rilis rolling `latest`, tanpa menunggu batch.

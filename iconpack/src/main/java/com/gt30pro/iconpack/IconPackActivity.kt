@@ -7,14 +7,17 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.gt30pro.icons.IconsCatalog
 
 /**
- * Halaman kecil IkonGT: menjelaskan cara menerapkan + tombol pintasan
- * ke pengaturan LauncherGT (ikon paket ini).
+ * Halaman IkonGT: menjelaskan cara menerapkan + tombol pintasan
+ * ke pengaturan LauncherGT (ikon paket ini), plus pratinjau kisi ikon
+ * bergaya launcher Android (lingkaran + label).
  */
 class IconPackActivity : Activity() {
 
@@ -46,7 +49,7 @@ class IconPackActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "48 ikon neumorphic untuk aplikasi populer & sistem."
+            text = "1 ikon gaya JamGT — dibangun ulang bertahap satu per satu, mulai dari 1.1.1.1."
             setTextColor(sub)
             textSize = 14f
         })
@@ -87,6 +90,49 @@ class IconPackActivity : Activity() {
             textSize = 12f
             setPadding(0, dp(16), 0, 0)
         })
+
+        root.addView(TextView(this).apply {
+            text = "Pratinjau ikon (seperti di Android)"
+            setTextColor(bodyText)
+            textSize = 17f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, dp(26), 0, dp(10))
+        })
+
+        // Kisi 4 kolom — ikon lingkaran penuh + label di bawah, seperti launcher Android.
+        val iconSize = dp(56)
+        var row: LinearLayout? = null
+        IconsCatalog.ALL.forEachIndexed { index, entry ->
+            if (index % 4 == 0) {
+                row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(0, dp(6), 0, dp(6))
+                }
+                root.addView(row, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ))
+            }
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                setPadding(dp(2), 0, dp(2), 0)
+            }
+            cell.addView(ImageView(this).apply {
+                setImageResource(entry.res)
+                layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
+            })
+            cell.addView(TextView(this).apply {
+                text = entry.label
+                setTextColor(bodyText)
+                textSize = 11f
+                gravity = android.view.Gravity.CENTER
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, dp(6), 0, 0)
+            })
+            row!!.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
 
         val scroll = ScrollView(this).apply { addView(root) }
         setContentView(scroll)

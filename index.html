@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.201): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.202): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -637,6 +637,16 @@
     overflow: hidden;
   }
   .icons-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  /* Grid ikon IkonGT — cermin APK: lingkaran penuh + label di bawah (seperti launcher Android) */
+  .ig-head { padding: calc(2.6 * var(--mm)) calc(3.4 * var(--mm)) calc(1 * var(--mm)); }
+  .ig-title { margin: 0; font: 700 calc(2.6 * var(--mm))/1.15 'Nunito Sans', system-ui, sans-serif; color: #2b2f36; letter-spacing: .2px; }
+  .ig-sub { margin: calc(.6 * var(--mm)) 0 0; font: 400 calc(1.35 * var(--mm))/1.35 'Nunito Sans', system-ui, sans-serif; color: #8b909e; }
+  .ig-scroll { position: absolute; inset: calc(9.2 * var(--mm)) 0 0 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: calc(.6 * var(--mm)) calc(2.6 * var(--mm)) calc(3 * var(--mm)); display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(1.6 * var(--mm)) calc(1 * var(--mm)); align-content: start; scrollbar-width: none; }
+  .ig-scroll::-webkit-scrollbar { display: none; }
+  .ig-cell { display: flex; flex-direction: column; align-items: center; gap: calc(.7 * var(--mm)); border: 0; background: transparent; padding: calc(.8 * var(--mm)) calc(.2 * var(--mm)); border-radius: calc(1.6 * var(--mm)); }
+  .ig-cell:active { background: rgba(139, 148, 180, .16); }
+  .ig-ic { width: calc(10.6 * var(--mm)); height: calc(10.6 * var(--mm)); display: block; }
+  .ig-label { max-width: 100%; font: 400 calc(1.25 * var(--mm))/1.25 'Nunito Sans', system-ui, sans-serif; color: #3a3f4a; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gtk-tabs { display: flex; gap: calc(2 * var(--mm)); margin: calc(1 * var(--mm)) 0 calc(1.4 * var(--mm)); border-bottom: 1px solid #d8d9e0; flex: none; }
   .gtk-tab { border: 0; background: transparent; font: 700 calc(2.15 * var(--mm))/1.2 system-ui, sans-serif; color: #7b7f88; padding: calc(1 * var(--mm)) calc(2.4 * var(--mm)) calc(1 * var(--mm)); border-bottom: calc(.45 * var(--mm)) solid transparent; cursor: pointer; }
   .gtk-tab.on { color: #2b2f36; border-bottom-color: #b5765f; }
@@ -1101,7 +1111,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.201 (203)</p>
+          <p class="settings-value" id="settingsVersionText">1.202 (204)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1561,6 +1571,32 @@
         <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="IkonGT">
           <button class="module-voice" id="iconsVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
           <button class="module-face" id="iconsModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
+          <div class="ig-head">
+            <p class="ig-title">IkonGT</p>
+            <p class="ig-sub">1 ikon gaya JamGT — tampilan seperti di Android</p>
+          </div>
+          <div class="ig-scroll" role="list" aria-label="Daftar ikon IkonGT">
+            <div class="ig-cell"><svg class="ig-ic" viewBox="0 0 108 108" role="img" aria-label="1.1.1.1"><path d="M0,0 H108 V108 H0 Z" fill="#EBECF0"/>
+    
+    <g transform="translate(1.6,1.6)">
+        <path d="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" fill="#A9AFBD"/>
+    </g>
+    
+    <g transform="translate(-1.6,-1.6)">
+        <path d="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" fill="#FFFFFF"/>
+    </g>
+    
+    <path d="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" fill="#EBECF0"/>
+    
+    <path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/>
+    
+    <g transform="translate(54,54) scale(0.72,0.72)">
+        <g transform="translate(-54,-54)">
+<path d="M33,38 L50,25 L50,85 M34,85 L66,85" fill="none" stroke="#EBECF0" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M81,17 L60,45 M81,17 L81,56 M56,45 L95,45" fill="none" stroke="#EBECF0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+    </g></svg><span class="ig-label">1.1.1.1</span></div>
+          </div>
         </section>
       </div>
     </div>
@@ -1609,7 +1645,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.201): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.202): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
