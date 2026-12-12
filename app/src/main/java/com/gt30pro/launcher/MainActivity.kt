@@ -1066,7 +1066,11 @@ class MainActivity : Activity() {
         // Area kosong pager: swipe bawah menutup Super App (sama seperti area lain)
         pager.setOnVerticalSwipeListener { dy, vy ->
             val threshold = dp(72).toFloat()
-            if (dy > threshold || vy > 700f) closeSuperApp()
+            if (dy > threshold || vy > 700f) {
+                closeSuperApp()
+            } else if (dy < -threshold || vy < -700f) {
+                goHomeFromAnywhere() // gesek ke atas di area pager = kembali ke homescreen (halaman pertama)
+            }
         }
     }
 
@@ -3390,16 +3394,14 @@ class MainActivity : Activity() {
                         }
                     }
                     if (isVertical) {
-                                if (jamOpen) {
-                            if (dy > threshold || vy > 700f) closeJam()
-                        } else if (iconsOpen) {
-                            if (dy > threshold || vy > 700f) closeIconsApp()
-                        } else if (settingsOpen) {
-                            if (dy > threshold || vy > 700f) closeSettings()
-                        } else if (!superAppOpen) {
-                            if (dy < -threshold || vy < -700f) openSuperApp()
-                        } else {
-                            if (dy > threshold || vy > 700f) closeSuperApp()
+                        val upSwipe = dy < -threshold || vy < -700f
+                        val downSwipe = dy > threshold || vy > 700f
+                        when {
+                            jamOpen -> if (downSwipe) closeJam() else if (upSwipe) goHomeFromAnywhere()
+                            iconsOpen -> if (downSwipe) closeIconsApp() else if (upSwipe) goHomeFromAnywhere()
+                            settingsOpen -> if (downSwipe) closeSettings() else if (upSwipe) goHomeFromAnywhere()
+                            !superAppOpen -> if (upSwipe) openSuperApp() // di homescreen: buka Super App
+                            else -> if (downSwipe || upSwipe) goHomeFromAnywhere() // di Super App: kembali ke homescreen
                         }
                     }
                     velocityTracker?.recycle()

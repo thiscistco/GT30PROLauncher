@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.199): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.200): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1101,7 +1101,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.199 (201)</p>
+          <p class="settings-value" id="settingsVersionText">1.200 (202)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1609,7 +1609,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.199): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.200): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -2807,17 +2807,7 @@
       var t = e.changedTouches[0];
       var dy = startY - t.clientY;
       if (dy < 52) return;
-      var handled = false;
-      var settingsScr = document.getElementById('settingsScreen');
-      if (settingsScr && settingsScr.classList.contains('open')) { setSettings(false); handled = true; }
-      var jamScr = document.getElementById('jamScreen');
-      if (jamScr && jamScr.classList.contains('open')) { setJam(false); handled = true; }
-      var iconsScrEl = document.getElementById('iconsScreen');
-      if (iconsScrEl && iconsScrEl.classList.contains('open')) { setIcons(false); handled = true; }
-      var gtkScr = document.getElementById('gtkScreen');
-      if (gtkScr && gtkScr.classList.contains('open')) { setGtk(false); handled = true; }
-      if (typeof goToLogical === 'function' && logicalPage !== 0) { goToLogical(0); handled = true; }
-      if (handled) haptic(false);
+      goHomePreview();
     }, { passive: true });
   })();
 
@@ -3771,6 +3761,18 @@
     requestAnimationFrame(jamLoop);
   }
 
+  function goHomePreview() {
+    var handled = false;
+    if (jamOpen) { setJam(false); handled = true; }
+    if (gtkOpen) { setGtk(false); handled = true; }
+    if (iconsOpen) { setIcons(false); handled = true; }
+    var settingsScrEl = document.getElementById('settingsScreen');
+    if (settingsScrEl && settingsScrEl.classList.contains('open')) { setSettings(false); handled = true; }
+    if (saOpen) { setSA(false); handled = true; }
+    if (typeof goToLogical === 'function' && logicalPage !== 0) { goToLogical(0); handled = true; }
+    if (handled) haptic(false);
+  }
+
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (jamOpen) setJam(false);
@@ -3785,12 +3787,16 @@
   function up(y, x) {
     if (startY === null) return;
     var dy = y - startY, dx = x - startX;
+    var settingsScrUp = document.getElementById('settingsScreen');
+    var settingsOpenNow = settingsScrUp && settingsScrUp.classList.contains('open');
     if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
-      if (jamOpen && dy > 24) setJam(false);
-      else if (gtkOpen && dy > 24) { setGtk(false); }
-      else if (iconsOpen && dy > 24) { setIcons(false); }
-      else if (!jamOpen && !gtkOpen && !iconsOpen && !saOpen && dy < -24) setSA(true);
-      else if (!jamOpen && !gtkOpen && !iconsOpen && saOpen && dy > 24) setSA(false);
+      var upSwipe = dy < -24, downSwipe = dy > 24;
+      if (jamOpen) { if (downSwipe) setJam(false); else if (upSwipe) goHomePreview(); }
+      else if (gtkOpen) { if (downSwipe) setGtk(false); else if (upSwipe) goHomePreview(); }
+      else if (iconsOpen) { if (downSwipe) setIcons(false); else if (upSwipe) goHomePreview(); }
+      else if (settingsOpenNow) { if (downSwipe) setSettings(false); else if (upSwipe) goHomePreview(); }
+      else if (!saOpen) { if (upSwipe) setSA(true); }
+      else if (downSwipe || upSwipe) goHomePreview();
     } else if (jamOpen && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
       if (window.jamToolSwipe) window.jamToolSwipe(dx);
     }
