@@ -1050,18 +1050,30 @@ Ketuk + untuk menambah"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <!-- Grid ala App Drawer: nol padding horizontal (flush tepi), padding atas
-             mm(2f) seperti halaman drawer, baris dari atas, kolom tetap 5, 10 baris. -->
-        <LinearLayout
-            android:id="@+id/iconsModuleGrid"
+        <!-- AREA tampilan ikon IkonGT: inset 5mm (31.5dp) dari tepi kiri-kanan;
+             vertikal dari 2 cm (126dp) sampai 14,5 cm (913.5dp) dari tepi bawah —
+             tinggi area 12,5 cm (787.5dp), dipatok tepi bawah (layout_gravity=bottom).
+             Kisi ala App Drawer di dalam area: baris dari atas, kolom tetap 5,
+             10 baris, tanpa label, tile flush tepi area. -->
+        <FrameLayout
+            android:id="@+id/iconsModuleArea"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:gravity="top"
-            android:clipChildren="true"
-            android:clipToPadding="true"
-            android:paddingTop="12.6dp"
-            android:paddingBottom="76dp" />
+            android:layout_height="787.5dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="31.5dp"
+            android:layout_marginEnd="31.5dp"
+            android:layout_marginBottom="126dp">
+
+            <LinearLayout
+                android:id="@+id/iconsModuleGrid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="top"
+                android:clipChildren="true"
+                android:clipToPadding="true"
+                android:paddingTop="12.6dp" />
+        </FrameLayout>
 
         <ImageView
             android:id="@+id/moduleVoiceIcons"

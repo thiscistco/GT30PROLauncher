@@ -2113,3 +2113,11 @@ pengguna "Kembalikan seperti sebelumnya"): halaman IkonGT dikembalikan persis
 kondisi v1.205 (kisi flush 5 kolom x 10 baris, tile SoftTileView glif 75%,
 TANPA bar bawah toggle/gear/search/voice; tombol voice melayang bottom|end
 kembali). Nomor versi dinaikkan agar terpasang di atas v1.206/VC208.
+
+Launcher v1.208 (VC210) + IkonGT v1.12 (VC13) — Halaman IkonGT kini punya AREA
+tampilan ikon: inset 5mm (31.5dp) dari tepi kiri-kanan layar; area membentang
+vertikal dari 2 cm (126dp) sampai 14,5 cm (913.5dp) dari tepi bawah (tinggi
+12,5 cm / 787.5dp, dipatok layout_gravity=bottom lewat FrameLayout
+#iconsModuleArea). Kisi di dalam area tetap gaya App Drawer (baris dari atas,
+kolam tetap 5, tanpa label, tile flush tepi area). Preview index.html:
+`.ig-page` absolute dengan left/right 5mm, bottom 20mm, tinggi 12,5cm.
