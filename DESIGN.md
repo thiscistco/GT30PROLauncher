@@ -2132,3 +2132,12 @@ diubah persis mengikuti screenshot App Drawer perangkat (Screenshot_20261213-
   vertikal ~13.95dp; 10 baris => bbox ikon ~598dp (94.9mm) persis gambar.
 - Preview index.html: `.ig-page` absolute left 6.3mm / right 5.7mm / top
   12.2mm / tinggi 97.2mm, grid-auto-rows 9.72mm (cermin APK).
+
+Launcher v1.210 (VC212) + IkonGT v1.14 (VC15) — AREA tampilan ikon IkonGT
+disamakan PERSIS dengan posisi awal ikon App Drawer (jawaban pengguna:
+"Samakan saja persis dengan app drawer (60,15dp spacer + padding drawer di
+kode launcher)"; punchhole = atas-tengah): marginTop area = 60.15dp +
+mm(2f)=12.6dp => ikon mulai 72.75dp dari tepi atas (drawer: superAppScreen
+LinearLayout spacer 60.15dp + HorizontalPagerView -> halaman paddingTop mm2f).
+Inset kiri 39.7dp / kanan 35.9dp dan tinggi sel baris 61.2dp TIDAK berubah.
+Preview index.html: `.ig-page` top = 11.5476mm (9.5476+2).

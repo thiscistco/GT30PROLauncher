@@ -1050,19 +1050,18 @@ Ketuk + untuk menambah"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <!-- AREA tampilan ikon IkonGT — mengikuti screenshot App Drawer perangkat
-             (Screenshot_20261213-001851; skala 47.25dp tile = 156px => 1dp = 3.3px):
-             - inset area: 6,3mm (39.7dp) dari tepi kiri; 5,7mm (35.9dp) dari tepi kanan
-             - area mulai 12,2mm (76.7dp) dari tepi atas, tinggi sel baris 9,72mm (61.2dp)
-               x10 baris (tile 47.25dp + gap vertikal 13.95dp) = bbox ikon ~598dp (94.9mm)
-             Kisi di dalam area: baris dari atas, kolom tetap 5, tanpa label, flush
-             tepi area (pitch kolom ~9,86mm). -->
+        <!-- AREA tampilan ikon IkonGT — mulai PERSIS di posisi awal ikon App Drawer
+             (permintaan pengguna): app drawer = spacer "topi" 60.15dp + padding halaman
+             drawer mm(2f)=12.6dp => ikon pertama di 72.75dp dari tepi atas (punchhole
+             top-center berada di atasnya, seperti di app drawer).
+             Tepi kiri 6,3mm (39.7dp) / kanan 5,7mm (35.9dp) mengikuti screenshot
+             perangkat; tinggi sel baris 9,72mm (61.2dp) — tile 47.25dp + gap ~13.95dp. -->
         <FrameLayout
             android:id="@+id/iconsModuleArea"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top"
-            android:layout_marginTop="76.7dp"
+            android:layout_marginTop="72.75dp"
             android:layout_marginStart="39.7dp"
             android:layout_marginEnd="35.9dp">
 
