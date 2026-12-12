@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.190): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.191): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1094,7 +1094,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.190 (192)</p>
+          <p class="settings-value" id="settingsVersionText">1.191 (193)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1593,7 +1593,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.190): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.191): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -2419,8 +2419,8 @@
     + '<defs>'
     + '<linearGradient id="jtInnerTL" gradientUnits="userSpaceOnUse" x1="15" y1="16" x2="25" y2="26"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
     + '<linearGradient id="jtInnerBR" gradientUnits="userSpaceOnUse" x1="33.5" y1="26" x2="23.5" y2="15.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="jtCircleTL" gradientUnits="userSpaceOnUse" x1="10.5" y1="10.5" x2="24" y2="24"><stop offset="0" stop-color="#141A26" stop-opacity=".46"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="jtCircleBR" gradientUnits="userSpaceOnUse" x1="37.5" y1="37.5" x2="24" y2="24"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="jtCircleTL" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="27.5" y2="27.5"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="jtCircleBR" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="20.5" y2="20.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
     + '</defs>'
     + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
     + '<circle cx="24" cy="24" r="19" fill="#8B94B4"/>'
@@ -2455,8 +2455,8 @@
     + '<defs>'
     + '<linearGradient id="igInnerTL" gradientUnits="userSpaceOnUse" x1="15" y1="15" x2="27" y2="27"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
     + '<linearGradient id="igInnerBR" gradientUnits="userSpaceOnUse" x1="34" y1="34" x2="22" y2="22"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="igCircleTL" gradientUnits="userSpaceOnUse" x1="10.5" y1="10.5" x2="24" y2="24"><stop offset="0" stop-color="#141A26" stop-opacity=".46"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="igCircleBR" gradientUnits="userSpaceOnUse" x1="37.5" y1="37.5" x2="24" y2="24"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="igCircleTL" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="27.5" y2="27.5"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="igCircleBR" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="20.5" y2="20.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
     + '</defs>'
     + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
     + '<circle cx="24" cy="24" r="19" fill="#8B94B4"/>'
