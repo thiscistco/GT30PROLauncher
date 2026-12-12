@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import android.widget.View
+import android.view.View
 import com.gt30pro.icons.IconsCatalog
 import com.gt30pro.icons.SoftTileView
 
