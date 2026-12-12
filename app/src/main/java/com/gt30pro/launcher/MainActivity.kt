@@ -4227,6 +4227,8 @@ class MainActivity : Activity() {
         val cols = 5
         val cells = IconsCatalog.ALL.filter { q.isEmpty() || it.label.lowercase(Locale.getDefault()).contains(q) }
         empty?.visibility = if (cells.isEmpty()) View.VISIBLE else View.GONE
+        // Kolom TETAP 1/cols dengan tile di tengah (seperti halaman Super App):
+        // ikon selalu berurutan dari kolom 1 — baris parsial tidak terdorong ke kanan.
         var row: LinearLayout? = null
         cells.forEachIndexed { index, entry ->
             if (index % cols == 0) {
@@ -4235,8 +4237,7 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER_VERTICAL
                     clipChildren = false
                     clipToPadding = false
-                    // Tata letak seperti screenshot App Drawer: pitch baris 9,72mm
-                    // (202px @1dp=3.3px) — tile 47.25dp + gap vertikal ~13.95dp
+                    // pitch baris 9,72mm (202px @1dp=3.3px) — tile 47.25dp + gap vertikal ~13.95dp
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         mm(9.72f),
@@ -4244,11 +4245,16 @@ class MainActivity : Activity() {
                 }
                 grid.addView(row)
             }
-            val i = index % cols
-            if (i > 0) {
-                row?.addView(View(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-                })
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                clipChildren = false
+                clipToPadding = false
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f,
+                )
             }
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -4265,7 +4271,17 @@ class MainActivity : Activity() {
                 glyphScale = 0.75f
                 contentDescription = entry.label
             })
-            row?.addView(cell)
+            col.addView(cell)
+            row?.addView(col)
+        }
+        // isi sisa kolom pada baris terakhir dengan slot kosong agar alignment kolom tetap
+        val rem = cells.size % cols
+        if (cells.isNotEmpty() && rem != 0) {
+            for (i in rem until cols) {
+                row?.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                })
+            }
         }
     }
 

@@ -2195,3 +2195,11 @@ Catatan: halaman IkonGT sebelumnya menolak bar bawah (v1.206 di-revert oleh
 pengguna 2026-12-13) — penambahan kali ini ATAS permintaan eksplisit
 pengguna ("apakah di ikongt sudah diberi searchbar ... fungsinya hanya
 untuk mencari ikon di dalam ikongt").
+
+Launcher v1.214 (VC216) — FIX kisi IkonGT "tidak urut / meloncat ke kolom 5":
+baris parsial sebelumnya memakai spacer berbobot tanpa spacer penutup, sehingga
+ikon terakhir terdorong ke tepi kanan (posisi kolom 5). Kisi IkonGT kini memakai
+KOLOM TETAP 1/5 layar per kolom dengan tile di tengah (persis halaman Super App) —
+ikon selalu berurutan dari kolom 1; sisa kolom baris terakhir diisi slot kosong
+berbobot sama untuk menjaga alignment. Preview: `.ig-page` grid-template-columns
+repeat(5, 1fr) + justify-items center.
