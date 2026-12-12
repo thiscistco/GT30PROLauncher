@@ -4342,7 +4342,7 @@ class MainActivity : Activity() {
                 setColor(Color.parseColor("#F2F3F7"))
                 cornerRadius = mm(3.2f).toFloat()
             }
-            list.elevation = dp(8f).toFloat()
+            list.elevation = dp(8).toFloat()
         }
         for (entry in matches) {
             val rowV = LinearLayout(this).apply {
