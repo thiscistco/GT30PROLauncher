@@ -643,6 +643,9 @@
      inset 6,3mm kiri / 5,7mm kanan; tinggi 10 x 9,72mm */
   .ig-page { position: absolute; left: calc(6.3 * var(--mm)); right: calc(5.7 * var(--mm)); top: calc(11.5476 * var(--mm)); bottom: auto; height: calc(97.2 * var(--mm)); overflow-y: auto; overscroll-behavior: contain; padding: 0; display: grid; grid-template-columns: repeat(5, auto); grid-auto-rows: calc(9.72 * var(--mm)); row-gap: 0; column-gap: 0; align-content: start; align-items: center; justify-content: space-between; justify-items: center; scrollbar-width: none; }
   .ig-page::-webkit-scrollbar { display: none; }
+  /* Bar bawah IkonGT (cermin APK v1.213): searchbar + voice — desain & posisi bar Super App; cari hanya ikon di dalam IkonGT */
+  .ig-bottom { position: absolute; left: calc(10 * var(--mm)); right: calc(11.3 * var(--mm)); bottom: calc(6.25 * var(--mm)); display: flex; align-items: center; gap: calc(2.25 * var(--mm)); }
+  .ig-empty { position: absolute; top: calc(32 * var(--mm)); left: 0; right: 0; margin: 0; text-align: center; color: #8B909E; font-size: calc(4.4 * var(--mm)); }
 
   /* === GTKeyboard v1.119 — cermin APK: GT-30PRO sesuai foto referensi === */
   .gta-kbd { position: relative; margin-top: calc(1.6 * var(--mm)); padding: 0 calc(1.4 * var(--mm)) calc(1 * var(--mm)); background: transparent; font-family: 'Nunito Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -1105,7 +1108,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.212 (214)</p>
+          <p class="settings-value" id="settingsVersionText">1.213 (215)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1563,7 +1566,13 @@
           </div>
         </section>
         <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="IkonGT">
-          <button class="module-voice" id="iconsVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
+          <p class="ig-empty" id="igEmpty" hidden>Tidak ada ikon cocok</p>
+          <div class="ig-bottom">
+            <div class="sa-search" role="search">
+              <input id="igSearch" type="text" placeholder="cari" autocomplete="off" aria-label="Cari ikon IkonGT">
+            </div>
+            <button class="sa-voice" id="iconsVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
+          </div>
           <button class="module-face" id="iconsModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
           <div class="ig-page" role="list" aria-label="Daftar ikon IkonGT">
             <button class="app-icon" type="button" data-name="1.1.1.1" aria-label="1.1.1.1"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="ig1111ShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="ig1111ShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#ig1111ShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#ig1111ShBR)"/>
@@ -1573,6 +1582,7 @@
 <path d="M81,17 L60,45 M81,17 L81,56 M56,45 L95,45" fill="none" stroke="#EBECF0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
 </g></svg></span></button>
+            <button class="app-icon" type="button" data-name="WhatsApp" aria-label="WhatsApp"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igWAShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igWAShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igWAShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igWAShBR)"/><path fill="#EBECF0" transform="translate(35.25,35.25) scale(1.5625)" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span></button>
           </div>
           </div>
         </section>
@@ -1623,7 +1633,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.205): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.213): latar netral + bar search (khusus ikon IkonGT) + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -2843,6 +2853,23 @@
   wireModuleVoice('jamVoice', 'jamModuleFace');
   wireModuleVoice('settingsVoice', 'settingsModuleFace');
   wireModuleVoice('iconsVoice', 'iconsModuleFace');
+  /* Search bar IkonGT: filter langsung kisi ikon di dalam IkonGT (bukan pencarian aplikasi) */
+  var igSearch = document.getElementById('igSearch');
+  var igEmpty = document.getElementById('igEmpty');
+  var igTiles = Array.prototype.slice.call(document.querySelectorAll('#iconsScreen .app-icon'));
+  if (igSearch) {
+    igSearch.addEventListener('input', function () {
+      var q = igSearch.value.trim().toLowerCase();
+      var visible = 0;
+      igTiles.forEach(function (t) {
+        var name = (t.getAttribute('data-name') || '').toLowerCase();
+        var show = !q || name.indexOf(q) !== -1;
+        t.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (igEmpty) igEmpty.hidden = visible !== 0;
+    });
+  }
 
   /* EdgeGT: toggle mematikan handle tepi; baris gesture memunculkan hint (dialog aksi ada di APK) */
   var edgeHandleEl = document.getElementById('edgeHandle');

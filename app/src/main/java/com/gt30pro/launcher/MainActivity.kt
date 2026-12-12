@@ -93,7 +93,6 @@ class MainActivity : Activity() {
     private var lastBlankTapTime = 0L
     private var lastBlankTapX = 0f
     private var lastBlankTapY = 0f
-    private var editingIconPkg: String? = null
     // Perintah suara
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -394,6 +393,7 @@ class MainActivity : Activity() {
         buildPagerPages()
         wireSwitchAndPager()
         installSearchFilter()
+        installIconsSearchFilter()
         installSwipeGestures()
         findViewById<View>(R.id.superAppVoice).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
@@ -3121,14 +3121,118 @@ class MainActivity : Activity() {
         openAppInfo(app.pkg)
     }
 
+    /** Picker ikon IkonGT untuk aplikasi perangkat: kisi ikon IkonGT, ketuk = terapkan (tanpa galeri). */
     private fun startEditIcon(pkg: String) {
-        editingIconPkg = pkg
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(4f).toFloat()
+            }
+            setPadding(mm(2.4f), mm(2.3f), mm(2.4f), mm(1.5f))
+        }
+        card.addView(TextView(this).apply {
+            text = "Ganti icon"
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 17f
+            typeface = nunitoBold()
+        })
+        card.addView(TextView(this).apply {
+            text = "IkonGT"
+            setTextColor(Color.parseColor("#8B909E"))
+            textSize = 11f
+            setPadding(0, mm(0.2f), 0, mm(1.1f))
+        })
+        // kisi ikon IkonGT (5 kolom, tata letak ala halaman IkonGT): ketuk ikon = terapkan
+        val cols = 5
+        var row: LinearLayout? = null
+        IconsCatalog.ALL.forEachIndexed { index, entry ->
+            if (index % cols == 0) {
+                row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    clipChildren = false
+                    clipToPadding = false
+                }
+                card.addView(row)
+            }
+            val i = index % cols
+            if (i > 0) {
+                row?.addView(View(this@MainActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                })
+            }
+            val cell = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                clipChildren = false
+                clipToPadding = false
+                isClickable = true
+                isFocusable = true
+                background = rippleBackground()
+                setPadding(mm(0.4f), mm(0.35f), mm(0.4f), mm(0.35f))
+                contentDescription = "Pakai ikon ${entry.label}"
+                setOnClickListener { Haptics.tap(this)
+                    if (applyIkongtIcon(entry, pkg)) {
+                        rebuildDrawer()
+                        Toast.makeText(this@MainActivity, "Ikon diganti: ${entry.label}", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this@MainActivity, "Gagal menyimpan ikon", Toast.LENGTH_SHORT).show()
+                    }
+                    dialog.dismiss()
+                }
+            }
+            cell.addView(SoftTileView(this@MainActivity, iconRes = entry.res).apply {
+                glyphScale = 0.75f
+                contentDescription = entry.label
+            })
+            row?.addView(cell)
+        }
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, mm(1.1f), 0, 0)
+            addView(dialogButton("Batal", "#8B94B4") { dialog.dismiss() })
+        })
+
         try {
-            @Suppress("DEPRECATION")
-            startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), REQ_PICK_ICON)
+            dialog.setContentView(card)
+            dialog.window?.apply {
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                setFlags(
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+                )
+                setDimAmount(0.45f)
+                setGravity(Gravity.CENTER)
+                setLayout(
+                    resources.displayMetrics.widthPixels - 2 * mm(3.5f),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            dialog.setCancelable(true)
+            dialog.show()
         } catch (_: Exception) {
-            editingIconPkg = null
-            Toast.makeText(this, "Tidak ada aplikasi galeri", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Render ikon IkonGT (artwork) ke PNG dan simpan sebagai ikon kustom aplikasi (ditampilkan di tile SoftTileView). */
+    private fun applyIkongtIcon(entry: IconsCatalog.Entry, pkg: String): Boolean {
+        return try {
+            val size = 432
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val d = resources.getDrawable(entry.res, theme) ?: return false
+            d.setBounds(0, 0, size, size)
+            d.draw(Canvas(bmp))
+            java.io.FileOutputStream(customIconFile(pkg)).use { f ->
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, f)
+            }
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -3168,24 +3272,6 @@ class MainActivity : Activity() {
             // pengguna kembali dari pemilihan role HOME (atau halaman pengaturan)
             refreshPermissionsSection()
             return
-        }
-        if (requestCode != REQ_PICK_ICON) return
-        val pkg = editingIconPkg
-        editingIconPkg = null
-        if (resultCode != RESULT_OK || pkg.isNullOrBlank()) return
-        val uri = data?.data ?: return
-        try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                val bmp = android.graphics.BitmapFactory.decodeStream(input) ?: return
-                val tmp = java.io.File(iconDir, "tmp_upload.png")
-                java.io.FileOutputStream(tmp).use { f ->
-                    bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f)
-                }
-                tmp.renameTo(customIconFile(pkg))
-            }
-            rebuildDrawer()
-        } catch (_: Exception) {
-            Toast.makeText(this, "Gagal menyimpan ikon", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -4115,6 +4201,7 @@ class MainActivity : Activity() {
 
     // ===== IkonGT (aplikasi bawaan) =====
     private var iconsGridBuilt = false
+    private var iconsQuery = ""
 
     /**
      * Kisi ikon IkonGT — tata letak IDENTIK halaman App Drawer:
@@ -4127,10 +4214,19 @@ class MainActivity : Activity() {
     private fun buildIconsModuleGrid() {
         if (iconsGridBuilt) return
         iconsGridBuilt = true
+        rebuildIconsGrid(iconsQuery)
+    }
+
+    /** Bangun ulang kisi dengan filter opsional (search bar IkonGT — hanya mencari ikon di dalam IkonGT). */
+    private fun rebuildIconsGrid(query: String) {
+        iconsQuery = query
         val grid = findViewById<LinearLayout>(R.id.iconsModuleGrid) ?: return
+        val empty = findViewById<TextView>(R.id.iconsModuleEmpty)
+        grid.removeAllViews()
+        val q = query.trim().lowercase(Locale.getDefault())
         val cols = 5
-        val rowsPerPage = 10
-        val cells = IconsCatalog.ALL.take(cols * rowsPerPage)
+        val cells = IconsCatalog.ALL.filter { q.isEmpty() || it.label.lowercase(Locale.getDefault()).contains(q) }
+        empty?.visibility = if (cells.isEmpty()) View.VISIBLE else View.GONE
         var row: LinearLayout? = null
         cells.forEachIndexed { index, entry ->
             if (index % cols == 0) {
@@ -4170,6 +4266,39 @@ class MainActivity : Activity() {
                 contentDescription = entry.label
             })
             row?.addView(cell)
+        }
+    }
+
+    /** Search bar IkonGT: filter langsung kisi ikon di dalam IkonGT (bukan pencarian aplikasi). */
+    private fun installIconsSearchFilter() {
+        val input = findViewById<EditText>(R.id.iconsSearch) ?: return
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val q = s?.toString().orEmpty()
+                try {
+                    findViewById<View>(R.id.iconsSearchClear).visibility =
+                        if (q.isEmpty()) View.GONE else View.VISIBLE
+                } catch (_: Exception) {
+                }
+                rebuildIconsGrid(q)
+            }
+        })
+        input.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                try {
+                    val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                    imm.hideSoftInputFromWindow(input.windowToken, 0)
+                } catch (_: Exception) {
+                }
+                true
+            } else {
+                false
+            }
+        }
+        findViewById<View>(R.id.iconsSearchClear).setOnClickListener { Haptics.tap(this)
+            input.text?.clear()
         }
     }
 
@@ -5188,6 +5317,17 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
+        // Jika kursor di searchbar IkonGT: back = lepaskan fokus (bukan menutup layar)
+        val iconsInput = findViewById<EditText>(R.id.iconsSearch)
+        if (iconsInput.hasFocus()) {
+            iconsInput.clearFocus()
+            try {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                imm.hideSoftInputFromWindow(iconsInput.windowToken, 0)
+            } catch (_: Exception) {
+            }
+            return
+        }
         // Jika kursor di searchbar: back = lepaskan fokus (bukan menutup layar)
         val input = findViewById<EditText>(R.id.superAppSearch)
         if (input.hasFocus()) {
@@ -5238,7 +5378,6 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val REQ_PICK_ICON = 7701
         const val REQ_DEFAULT_HOME = 7702
         const val REQ_RECORD_AUDIO = 7703
         const val EXTRA_START_VOICE = "extra_start_voice"

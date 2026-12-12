@@ -1037,9 +1037,9 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
-    <!-- Modul IkonGT: halaman bawaan — halaman bersih.
-         Hanya overlay tombol voice command; gaya & animasi identik tombol voice
-         modul Jam/Pengaturan dan bar Super App (wajah suara dipakai bersama, root-level). -->
+    <!-- Modul IkonGT: halaman bawaan — kisi ikon IkonGT + bar bawah (search khusus
+         ikon IkonGT, desain & posisi bar Super App) + tombol voice (gaya & animasi
+         identik Jam/Pengaturan dan bar Super App; wajah suara modul = root-level moduleVoiceFace). -->
     <FrameLayout
         android:id="@+id/iconsScreen"
         android:layout_width="match_parent"
@@ -1075,20 +1075,98 @@ Ketuk + untuk menambah"
                 android:clipToPadding="true" />
         </FrameLayout>
 
-        <ImageView
-            android:id="@+id/moduleVoiceIcons"
-            android:layout_width="47.25dp"
+        <!-- State kosong pencarian ikon -->
+        <TextView
+            android:id="@+id/iconsModuleEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="150dp"
+            android:text="Tidak ada ikon cocok"
+            android:textColor="#8B909E"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <!-- Bar bawah IkonGT: search bar (desain & posisi seperti bar Super App) + tombol voice di kanan.
+             Fungsinya hanya mencari ikon di dalam IkonGT. -->
+        <FrameLayout
+            android:id="@+id/iconsBarContainer"
+            android:layout_width="match_parent"
             android:layout_height="47.25dp"
-            android:layout_gravity="bottom|end"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="31.5dp"
             android:layout_marginEnd="35.7dp"
             android:layout_marginBottom="39.4dp"
-            android:padding="12dp"
-            android:src="@drawable/ic_voice"
-            android:foreground="?android:attr/selectableItemBackgroundBorderless"
-            android:elevation="5dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:contentDescription="Perintah suara" />
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="47.25dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="47.25dp"
+                    android:layout_weight="1"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
+
+                    <com.gt30pro.launcher.SearchBarView
+                        android:layout_width="match_parent"
+                        android:layout_height="75.25dp"
+                        android:layout_marginTop="-14dp"
+                        android:layout_marginStart="-14dp"
+                        android:layout_marginEnd="-14dp" />
+
+                    <EditText
+                        android:id="@+id/iconsSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:paddingStart="19dp"
+                        android:paddingEnd="42dp"
+                        android:hint="cari"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:textColor="@color/sa_text"
+                        android:textColorHint="#FFA3A8B2"
+                        android:textSize="16sp" />
+
+                    <ImageView
+                        android:id="@+id/iconsSearchClear"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_close"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                        android:visibility="gone"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Bersihkan pencarian" />
+                </FrameLayout>
+
+                <!-- Tombol voice command: posisi & gaya identik tombol voice di bar Super App -->
+                <ImageView
+                    android:id="@+id/moduleVoiceIcons"
+                    android:layout_width="47.25dp"
+                    android:layout_height="47.25dp"
+                    android:layout_marginStart="2.25mm"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_voice"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:elevation="5dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Perintah suara" />
+            </LinearLayout>
+        </FrameLayout>
     </FrameLayout>
 
     <!-- Modul Pengaturan Launcher: halaman penuh (dibuka dari gear di halaman Super App). -->

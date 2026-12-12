@@ -2159,3 +2159,39 @@ hands Jam disingkirkan + di-blur 7px untuk mengisi area di bawah numeral).
 Pratinjau web: gradien tile katalog = gradien JamGT web (ig1111ShTL 18,18 ->
 61.875,61.875 #141A26 .5 -> 0; ig1111ShBR 90,90 -> 46.125,46.125 #FFFFFF .62
 -> 0).
+
+Launcher v1.213 (VC215) + IkonGT v1.17 (VC18) — Empat perubahan:
+1. IKON BARU: WhatsApp (`gt_wa`). Aturan pembuatan ikon IkonGT (berlaku
+   untuk semua ikon berikutnya, konsisten): desain 1.1.1.1 = tile cembung
+   #EBECF0 (radius 27.5, dual-shadow #A9AFBD +1.6 / #FFFFFF −1.6, muka
+   #EBECF0, full-bleed `gt_<app>.xml` untuk paket ikon) + glif lingkaran
+   periwinkle #8B94B4 (r=45) dengan inner shadow = shading diagonal yang
+   diekstrak per-pixel dari `ic_sa_jam.png` (lihat v1.212) + glif aplikasi
+   knockout transparan (artwork `gt_<app>_art.png`, supersample 432px/4x).
+   Glif WhatsApp = path resmi simple-icons (CC0) viewBox 24, digambar
+   translate(35.25,35.25) scale(1.5625) — tinggi ≈37.5 unit (42% diameter
+   disc, setara numeral 0.56 milik 1.1.1.1); knockout via subtract mask,
+   tepi knockout blur ~1px. `appfilter.xml`: com.whatsapp/com.whatsapp.HomeActivity
+   → gt_wa (fallback per-paket mencakup activity lain di paket yang sama).
+   `IconsCatalog` kini 2 entri (1.1.1.1, WhatsApp); teks IkonGT app "2 ikon".
+2. GANTI ICON (hold aplikasi perangkat): pemilih gambar dari GALERI DIHAPUS;
+   kini menampilkan kisi ikon IkonGT (dialog #F2F3F7, 5 kolom ala halaman
+   IkonGT, SoftTileView glif 75%). Ketuk ikon = render artwork ke PNG 432px
+   & simpan sebagai ikon kustom aplikasi (draw di tile SoftTileView, persis
+   jalur ikon bawaan/jamStyle). "Kembalikan icon bawaan" tetap tersedia.
+3. SEARCH BAR IKONGT: halaman IkonGT kini punya bar bawah (Cermin bar Super
+   App — SearchBarView ring RAISED + channel cekung #DBDEE8, posisi & margin
+   identik: marginStart 31.5dp, marginEnd 35.7dp, marginBottom 39.4dp;
+   tombol voice di kanan menggantikan tombol voice melayang lama, id
+   `moduleVoiceIcons` dipertahankan). FUNGSI HANYA mencari ikon di dalam
+   IkonGT (filter label katalog live; state kosong = "Tidak ada ikon cocok").
+   Tanpa switch/gear (tidak ada fungsinya di halaman ini). Back di searchbar
+   = lepas fokus. Pratinjau web: `.ig-bottom` (cermin APK) + `#igSearch`.
+4. Preview web (index.html): tile WhatsApp (SVG cermin; gradien igWAShTL/
+   igWAShBR, glif #EBECF0), filter kisi `#igSearch`, `#igEmpty`, bar bawah
+   `.ig-bottom`, teks versi 1.213 (215).
+
+Catatan: halaman IkonGT sebelumnya menolak bar bawah (v1.206 di-revert oleh
+pengguna 2026-12-13) — penambahan kali ini ATAS permintaan eksplisit
+pengguna ("apakah di ikongt sudah diberi searchbar ... fungsinya hanya
+untuk mencari ikon di dalam ikongt").

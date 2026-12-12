@@ -50,7 +50,7 @@ class IconPackActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "1 ikon — dibangun ulang bertahap satu per satu, mulai dari 1.1.1.1."
+            text = "2 ikon — dibangun ulang bertahap satu per satu (1.1.1.1, WhatsApp)."
             setTextColor(sub)
             textSize = 14f
         })
