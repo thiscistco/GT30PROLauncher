@@ -2141,3 +2141,12 @@ mm(2f)=12.6dp => ikon mulai 72.75dp dari tepi atas (drawer: superAppScreen
 LinearLayout spacer 60.15dp + HorizontalPagerView -> halaman paddingTop mm2f).
 Inset kiri 39.7dp / kanan 35.9dp dan tinggi sel baris 61.2dp TIDAK berubah.
 Preview index.html: `.ig-page` top = 11.5476mm (9.5476+2).
+
+Launcher v1.211 (VC213) + IkonGT v1.15 (VC16) — Ikon 1.1.1.1 (dalam aplikasi)
+diperkecil glif "1 pangkat 4"-nya: gt_1111_art.xml DIHAPUS; diganti
+`gt_1111_art.png` (supersample 432px, transparan): bingkai lingkaran TETAP
+r=45 (#8B94B4) + inner shadow gelap #141A26 (blur ~2.6mm arc TL, alpha ~.65)
++ inner shadow terang #FFFFFF (arc BR, alpha ~.8), keduanya clipped ke disc;
+glif numerals diperkecil 0.72 -> 0.56 (knockout transparan). Preview web:
+tile katalog SVG ikut diperbarui (numeral scale 0.56 + 2 gradien inner shadow
+ig1111ShTL/ig1111ShBR). Paket ikon (gt_1111.xml, full-bleed) TIDAK berubah.
