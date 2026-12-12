@@ -2121,3 +2121,14 @@ vertikal dari 2 cm (126dp) sampai 14,5 cm (913.5dp) dari tepi bawah (tinggi
 #iconsModuleArea). Kisi di dalam area tetap gaya App Drawer (baris dari atas,
 kolam tetap 5, tanpa label, tile flush tepi area). Preview index.html:
 `.ig-page` absolute dengan left/right 5mm, bottom 20mm, tinggi 12,5cm.
+
+Launcher v1.209 (VC211) + IkonGT v1.13 (VC14) — AREA tampilan ikon IkonGT
+diubah persis mengikuti screenshot App Drawer perangkat (Screenshot_20261213-
+001851, 1224x2720, skala 47.25dp tile = 156px => 1dp = 3.3px):
+- FrameLayout #iconsModuleArea: inset 39.7dp (6,3mm) tepi kiri, 35.9dp (5,7mm)
+  tepi kanan; dipatok tepi atas (layout_gravity=top) dengan marginTop 76.7dp
+  (12,2mm) — persis posisi baris pertama di screenshot.
+- Tinggi sel baris kisi = mm(9.72f) (61.2dp / 202px) — tile 47.25dp + gap
+  vertikal ~13.95dp; 10 baris => bbox ikon ~598dp (94.9mm) persis gambar.
+- Preview index.html: `.ig-page` absolute left 6.3mm / right 5.7mm / top
+  12.2mm / tinggi 97.2mm, grid-auto-rows 9.72mm (cermin APK).

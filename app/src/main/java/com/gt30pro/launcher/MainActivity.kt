@@ -4139,9 +4139,11 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER_VERTICAL
                     clipChildren = false
                     clipToPadding = false
+                    // Tata letak seperti screenshot App Drawer: pitch baris 9,72mm
+                    // (202px @1dp=3.3px) — tile 47.25dp + gap vertikal ~13.95dp
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        mm(9.72f),
                     )
                 }
                 grid.addView(row)

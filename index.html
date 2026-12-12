@@ -638,9 +638,9 @@
   }
   .icons-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
   /* Halaman IkonGT — tata letak ala App Drawer (kolom tetap 5, dari atas), tombol Super App */
-  /* AREA tampilan ikon IkonGT: 5mm dari tepi kiri-kanan; vertikal dari 2cm sampai 14,5cm
-     dari tepi bawah (tinggi 12,5cm, dipatok bawah) — identik APK */
-  .ig-page { position: absolute; left: calc(5 * var(--mm)); right: calc(5 * var(--mm)); bottom: calc(20 * var(--mm)); height: calc(125 * var(--mm)); overflow-y: auto; overscroll-behavior: contain; padding: calc(2 * var(--mm)) 0 0; display: grid; grid-template-columns: repeat(5, auto); grid-auto-rows: max-content; row-gap: calc(2.2 * var(--mm)); column-gap: 0; align-content: start; align-items: center; justify-content: space-between; justify-items: center; scrollbar-width: none; }
+  /* AREA tampilan ikon IkonGT — identik screenshot App Drawer (Screenshot_20261213-001851):
+     inset 6,3mm kiri / 5,7mm kanan, mulai 12,2mm dari atas, tinggi 10 x 9,72mm (~12,2 + 97,2mm) */
+  .ig-page { position: absolute; left: calc(6.3 * var(--mm)); right: calc(5.7 * var(--mm)); top: calc(12.2 * var(--mm)); bottom: auto; height: calc(97.2 * var(--mm)); overflow-y: auto; overscroll-behavior: contain; padding: 0; display: grid; grid-template-columns: repeat(5, auto); grid-auto-rows: calc(9.72 * var(--mm)); row-gap: 0; column-gap: 0; align-content: start; align-items: center; justify-content: space-between; justify-items: center; scrollbar-width: none; }
   .ig-page::-webkit-scrollbar { display: none; }
 
   /* === GTKeyboard v1.119 — cermin APK: GT-30PRO sesuai foto referensi === */
@@ -1104,7 +1104,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.208 (210)</p>
+          <p class="settings-value" id="settingsVersionText">1.209 (211)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>

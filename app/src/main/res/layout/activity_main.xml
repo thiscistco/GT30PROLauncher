@@ -1050,29 +1050,30 @@ Ketuk + untuk menambah"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <!-- AREA tampilan ikon IkonGT: inset 5mm (31.5dp) dari tepi kiri-kanan;
-             vertikal dari 2 cm (126dp) sampai 14,5 cm (913.5dp) dari tepi bawah —
-             tinggi area 12,5 cm (787.5dp), dipatok tepi bawah (layout_gravity=bottom).
-             Kisi ala App Drawer di dalam area: baris dari atas, kolom tetap 5,
-             10 baris, tanpa label, tile flush tepi area. -->
+        <!-- AREA tampilan ikon IkonGT — mengikuti screenshot App Drawer perangkat
+             (Screenshot_20261213-001851; skala 47.25dp tile = 156px => 1dp = 3.3px):
+             - inset area: 6,3mm (39.7dp) dari tepi kiri; 5,7mm (35.9dp) dari tepi kanan
+             - area mulai 12,2mm (76.7dp) dari tepi atas, tinggi sel baris 9,72mm (61.2dp)
+               x10 baris (tile 47.25dp + gap vertikal 13.95dp) = bbox ikon ~598dp (94.9mm)
+             Kisi di dalam area: baris dari atas, kolom tetap 5, tanpa label, flush
+             tepi area (pitch kolom ~9,86mm). -->
         <FrameLayout
             android:id="@+id/iconsModuleArea"
             android:layout_width="match_parent"
-            android:layout_height="787.5dp"
-            android:layout_gravity="bottom"
-            android:layout_marginStart="31.5dp"
-            android:layout_marginEnd="31.5dp"
-            android:layout_marginBottom="126dp">
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:layout_marginTop="76.7dp"
+            android:layout_marginStart="39.7dp"
+            android:layout_marginEnd="35.9dp">
 
             <LinearLayout
                 android:id="@+id/iconsModuleGrid"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:gravity="top"
                 android:clipChildren="true"
-                android:clipToPadding="true"
-                android:paddingTop="12.6dp" />
+                android:clipToPadding="true" />
         </FrameLayout>
 
         <ImageView
