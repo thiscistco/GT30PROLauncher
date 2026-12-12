@@ -2744,9 +2744,10 @@ class MainActivity : Activity() {
             }
             setBackgroundColor(Color.parseColor("#E2E3EA"))
         })
-        addPopupRow(card, R.drawable.ic_hide, "Hide app") { hideAppPopup(); hideApp(app.pkg) }
-        addPopupRow(card, R.drawable.ic_info, "App info") { hideAppPopup(); openAppInfo(app.pkg) }
-        addPopupRow(card, R.drawable.ic_trash, "Uninstall") { hideAppPopup(); requestUninstall(app) }
+        addPopupRow(card, R.drawable.ic_action_edit, "Edit") { hideAppPopup(); startEditApp(app) }
+        addPopupRow(card, R.drawable.ic_action_hide, "Sembunyikan") { hideAppPopup(); hideApp(app.pkg) }
+        addPopupRow(card, R.drawable.ic_action_info, "Info") { hideAppPopup(); openAppInfo(app.pkg) }
+        addPopupRow(card, R.drawable.ic_action_delete, "Hapus") { hideAppPopup(); requestUninstall(app) }
         root.addView(card)
         popupDim = dim
         popupCard = card
@@ -2763,21 +2764,22 @@ class MainActivity : Activity() {
         return ripple
     }
 
-    private fun addPopupRow(card: LinearLayout, glyphRes: Int, label: String, onClick: () -> Unit) {
+    private fun addPopupRow(card: LinearLayout, iconRes: Int, label: String, onClick: () -> Unit) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             isFocusable = true
             background = rippleBackground()
-            setPadding(mm(0.6f), mm(1.05f), mm(0.6f), mm(1.05f))
+            setPadding(mm(0.6f), mm(0.75f), mm(0.6f), mm(0.75f))
             contentDescription = label
             setOnClickListener { onClick() }
         }
+        // tombol lingkaran periwinkle CEKUNG (inner shadow TL gelap / RB terang) dengan glif #EBECF0 — ala ikon JamGT
         row.addView(ImageView(this).apply {
-            setImageResource(glyphRes)
-            layoutParams = LinearLayout.LayoutParams(mm(4.6f), mm(4.6f)).apply {
-                marginEnd = mm(1.8f)
+            setImageResource(iconRes)
+            layoutParams = LinearLayout.LayoutParams(mm(6.6f), mm(6.6f)).apply {
+                marginEnd = mm(1.9f)
             }
         })
         row.addView(TextView(this).apply {
@@ -2804,6 +2806,145 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setOnClickListener { onClick() }
         }
+
+    /** Dialog Edit gabungan (baris pertama popup aksi aplikasi): ganti icon + ubah nama — bukan dialog material bawaan. */
+    private fun startEditApp(app: DrawerApp) {
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+
+        val input = EditText(this).apply {
+            setText(app.label)
+            setSelection(text.length)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            maxLines = 1
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 16f
+            // field cekung: fill gelap-lembut rounded, tanpa garis bawah material
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#E4E6EC"))
+                cornerRadius = mm(2.2f).toFloat()
+            }
+            setPadding(mm(1.7f), mm(1.2f), mm(1.7f), mm(1.2f))
+            imeOptions = EditorInfo.IME_ACTION_DONE
+        }
+
+        val doSave: () -> Unit = {
+            val t = input.text?.toString()?.trim().orEmpty()
+            setCustomLabel(app.pkg, t.ifBlank { null })
+            rebuildDrawer()
+            Toast.makeText(
+                this,
+                if (t.isBlank()) "Nama dikembalikan ke bawaan" else "Tersimpan",
+                Toast.LENGTH_SHORT,
+            ).show()
+            dialog.dismiss()
+        }
+        input.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) { doSave(); true } else false
+        }
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(4f).toFloat()
+            }
+            setPadding(mm(2.4f), mm(2.3f), mm(2.4f), mm(1.5f))
+        }
+        card.addView(TextView(this).apply {
+            text = "Edit aplikasi"
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 17f
+            typeface = nunitoBold()
+        })
+        // pratinjau ikon saat ini (ikon kustom bila ada, kalau tidak bawaan)
+        card.addView(ImageView(this).apply {
+            setImageDrawable(iconFor(app))
+            contentDescription = "Ikon ${app.label}"
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(mm(12.6f), mm(12.6f)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = mm(1.6f)
+            }
+        })
+        // aksi icon: ganti lewat galeri / kembalikan bawaan bila sedang kustom
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, mm(0.8f), 0, 0)
+            addView(dialogButton("Ganti icon", "#B5765F") {
+                dialog.dismiss()
+                startEditIcon(app.pkg)
+            })
+            if (customIconFile(app.pkg).exists()) {
+                addView(View(this@MainActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(mm(1.2f), 1)
+                })
+                addView(dialogButton("Kembalikan icon bawaan", "#8B94B4", bold = false) {
+                    try { customIconFile(app.pkg).delete() } catch (_: Exception) { }
+                    rebuildDrawer()
+                    Toast.makeText(this@MainActivity, "Ikon dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                })
+            }
+        })
+        // pemisah
+        card.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply {
+                topMargin = mm(1.6f); bottomMargin = mm(1.2f)
+            }
+            setBackgroundColor(Color.parseColor("#E2E3EA"))
+        })
+        card.addView(TextView(this).apply {
+            text = "Nama aplikasi"
+            setTextColor(Color.parseColor("#A3A8B2"))
+            textSize = 10.5f
+        })
+        card.addView(input, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = mm(0.5f)
+        })
+        // baris tombol aksi (rona periwinkle + aksen terracotta launcher)
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, mm(0.9f), 0, 0)
+            if (customLabel(app.pkg) != null) {
+                addView(dialogButton("Kembalikan nama bawaan", "#8B94B4", bold = false) {
+                    setCustomLabel(app.pkg, null)
+                    rebuildDrawer()
+                    Toast.makeText(this@MainActivity, "Nama dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                })
+            }
+            addView(View(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+            })
+            addView(dialogButton("Batal", "#8B94B4") { dialog.dismiss() })
+            addView(dialogButton("Simpan", "#B5765F") { doSave() })
+        })
+
+        try {
+            dialog.setContentView(card)
+            dialog.window?.apply {
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                setFlags(
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+                )
+                setDimAmount(0.45f)
+                setGravity(Gravity.CENTER)
+                setLayout(
+                    resources.displayMetrics.widthPixels - 2 * mm(3.5f),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            dialog.setCancelable(true)
+            dialog.show()
+        } catch (_: Exception) {
+        }
+    }
 
     /** Dialog ubah nama aplikasi bergaya neumorphism launcher (bukan dialog material bawaan). */
     private fun startRenameApp(app: DrawerApp) {
