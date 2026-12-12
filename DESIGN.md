@@ -2150,3 +2150,12 @@ r=45 (#8B94B4) + inner shadow gelap #141A26 (blur ~2.6mm arc TL, alpha ~.65)
 glif numerals diperkecil 0.72 -> 0.56 (knockout transparan). Preview web:
 tile katalog SVG ikut diperbarui (numeral scale 0.56 + 2 gradien inner shadow
 ig1111ShTL/ig1111ShBR). Paket ikon (gt_1111.xml, full-bleed) TIDAK berubah.
+
+Launcher v1.212 (VC214) + IkonGT v1.16 (VC17) — Inner shadow bingkai lingkaran
+ikon 1.1.1.1 DISAMAKAN PERSIS dengan inner shadow ikon JamGT di Super App
+(ic_sa_jam.png): di APK arc-blur diganti shading diagonal yang diekstrak
+PER-PIXEL dari ic_sa_jam.png (Geometri lingkaran identik 432px/r=45; mask
+hands Jam disingkirkan + di-blur 7px untuk mengisi area di bawah numeral).
+Pratinjau web: gradien tile katalog = gradien JamGT web (ig1111ShTL 18,18 ->
+61.875,61.875 #141A26 .5 -> 0; ig1111ShBR 90,90 -> 46.125,46.125 #FFFFFF .62
+-> 0).
