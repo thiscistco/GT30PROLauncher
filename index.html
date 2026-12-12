@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.202): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.203): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1111,7 +1111,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.202 (204)</p>
+          <p class="settings-value" id="settingsVersionText">1.203 (205)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1573,7 +1573,7 @@
           <button class="module-face" id="iconsModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
           <div class="ig-head">
             <p class="ig-title">IkonGT</p>
-            <p class="ig-sub">1 ikon gaya JamGT — tampilan seperti di Android</p>
+            <p class="ig-sub">1 ikon gaya Super App — tampilan seperti di Android</p>
           </div>
           <div class="ig-scroll" role="list" aria-label="Daftar ikon IkonGT">
             <div class="ig-cell"><svg class="ig-ic" viewBox="0 0 108 108" role="img" aria-label="1.1.1.1"><path d="M0,0 H108 V108 H0 Z" fill="#EBECF0"/>
@@ -1645,7 +1645,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.202): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.203): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {

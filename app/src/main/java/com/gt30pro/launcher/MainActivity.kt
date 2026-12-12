@@ -54,6 +54,7 @@ import java.util.Locale
 import java.util.TimeZone
 import java.io.File
 import kotlin.math.abs
+import com.gt30pro.icons.IconsCatalog
 
 /**
  * GT30 Pro home screen + Super App + App Drawer.
@@ -4113,9 +4114,51 @@ class MainActivity : Activity() {
     }
 
     // ===== IkonGT (aplikasi bawaan) =====
+    private var iconsGridBuilt = false
+
+    private fun buildIconsModuleGrid() {
+        if (iconsGridBuilt) return
+        iconsGridBuilt = true
+        val grid = findViewById<LinearLayout>(R.id.iconsModuleGrid) ?: return
+        findViewById<TextView>(R.id.iconsModuleSub)?.text =
+            "${IconsCatalog.ALL.size} ikon gaya Super App — tampilan seperti di Android"
+        val iconSize = dp(56)
+        var row: LinearLayout? = null
+        IconsCatalog.ALL.forEachIndexed { index, entry ->
+            if (index % 4 == 0) {
+                row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(0, dp(7), 0, dp(7))
+                }
+                grid.addView(row)
+            }
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                setPadding(dp(2), 0, dp(2), 0)
+            }
+            cell.addView(ImageView(this).apply {
+                setImageResource(entry.res)
+                layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
+                contentDescription = entry.label
+            })
+            cell.addView(TextView(this).apply {
+                text = entry.label
+                setTextColor(0xFF3A3F4A.toInt())
+                textSize = 11f
+                gravity = android.view.Gravity.CENTER
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(0, dp(6), 0, 0)
+            })
+            row?.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+    }
+
     private fun openIconsApp() {
         if (iconsOpen) return
         recordAppOpen("icons")
+        buildIconsModuleGrid()
         iconsOpen = true
         iconsScreen.visibility = View.VISIBLE
         iconsScreen.post {

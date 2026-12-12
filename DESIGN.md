@@ -2072,3 +2072,12 @@ bertahap satu per satu, mulai dari 1.1.1.1."
 
 Aturan rilis (2026-12-12, atas permintaan): setiap ada perubahan → langsung
 commit + push (CI) + rilis rolling `latest`, tanpa menunggu batch.
+
+Launcher v1.203 (VC205) — Halaman IkonGT di DALAM LauncherGT berisi kisi ikon
+(cermin pratinjau web & kisi IkonGT): ScrollView (#iconsModuleScroll) + header
+"IkonGT" (22sp bold #2B2F36) + subjudul dinamis "N ikon gaya Super App —
+tampilan seperti di Android" (#iconsModuleSub) + kisi 4 kolom ImageView(56dp)
++ label 11sp #3A3F4A (ikon & katalog dari :icons via IconsCatalog.ALL), padding
+bawah 76dp agar tidak tertutup tombol voice. Sebelumnya halaman IkonGT di APK
+hanya halaman bersih (kosong) — ikon hanya ada di pratinjau web & aplikasi
+IkonGT. Dibangun lazy saat openIconsApp() pertama (iconsGridBuilt).
