@@ -398,7 +398,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.superAppVoice).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
-        findViewById<View>(R.id.moduleVoiceIcons).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
+        findViewById<View>(R.id.iconsVoice).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
+        installIconsModuleControls()
         smartEdge = SmartEdgeController(
             this, gridPrefs,
             onOpenLauncherSettings = {
@@ -1024,7 +1025,8 @@ class MainActivity : Activity() {
             R.id.superAppVoice,
             R.id.moduleVoiceJam,
             R.id.moduleVoiceSettings,
-            R.id.moduleVoiceIcons,
+            R.id.iconsSettings,
+            R.id.iconsVoice,
         )
         for (id in raisedIds) {
             val v = findViewById<View>(id)
@@ -1508,6 +1510,8 @@ class MainActivity : Activity() {
     /** Bangun ulang seluruh isi pager (Super App + App Drawer), mempertahankan halaman aktif. */
     private fun rebuildDrawer() {
         jamStyleIconCache.clear()
+        iconsAppsCache = null
+        if (iconsGridBuilt) rebuildIconsModuleGrid()
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         val keep = pager.pageIndex
         pager.removeAllViews()
@@ -1600,7 +1604,7 @@ class MainActivity : Activity() {
         val onModule = jamOpen || settingsOpen || iconsOpen
         findViewById<View>(R.id.moduleVoiceJam).visibility = if (onModule) View.GONE else View.VISIBLE
         findViewById<View>(R.id.moduleVoiceSettings).visibility = if (onModule) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.moduleVoiceIcons).visibility = if (onModule) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.iconsVoice).visibility = if (onModule) View.GONE else View.VISIBLE
         if (onModule) {
             findViewById<VoiceFaceView>(R.id.moduleVoiceFace).apply {
                 onFaceTap = { stopVoiceSession() }
@@ -1726,7 +1730,7 @@ class MainActivity : Activity() {
         findViewById<VoiceFaceView>(R.id.moduleVoiceFace).exit()
         findViewById<View>(R.id.moduleVoiceJam).visibility = View.VISIBLE
         findViewById<View>(R.id.moduleVoiceSettings).visibility = View.VISIBLE
-        findViewById<View>(R.id.moduleVoiceIcons).visibility = View.VISIBLE
+        findViewById<View>(R.id.iconsVoice).visibility = View.VISIBLE
     }
 
     private fun normalizeVoice(s: String): String =
@@ -4115,59 +4119,146 @@ class MainActivity : Activity() {
 
     // ===== IkonGT (aplikasi bawaan) =====
     private var iconsGridBuilt = false
+    /** false = semua aplikasi (default, seperti App Drawer); true = hanya ikon IkonGT yang sudah dibangun. */
+    private var iconsOnlyBuilt = false
+    private var iconsAppsCache: List<DrawerApp>? = null
+
+    private fun iconsDrawerApps(): List<DrawerApp> =
+        iconsAppsCache ?: computeDrawerApps().also { iconsAppsCache = it }
 
     /**
-     * Kisi ikon IkonGT — tata letak IDENTIK halaman App Drawer:
-     * baris dari atas (paddingTop mm(2f)), sel + spacer bobot (flush tepi
-     * kiri-kanan), kolom tetap 5 (kapasitas 5 x 10 = 50 ikon/baris seperti
-     * drawer 5x10), tanpa label, tile = SoftTileView 47.25dp (radius 2mm,
-     * dual-shadow cembung) + glif 75% — persis tombol Super App.
-     * Sumber: IconsCatalog (modul :icons).
+     * Kisi ikon IkonGT — tampilan & tata letak IDENTIK App Drawer (seperti
+     * screenshot): baris dari atas (paddingTop mm(2f)), sel + spacer bobot
+     * (flush tepi kiri-kanan), kolom tetap 5, tanpa label, tile =
+     * SoftTileView 47.25dp + glif 75% — persis tombol Super App.
+     * Sumber: semua aplikasi terpasang (default) atau IconsCatalog
+     * (modul :icons) saat switch aktif. Input "cari" memfilter kisi berdasarkan
+     * nama — fungsi search di bar bawah = MENCARI IKON.
      */
     private fun buildIconsModuleGrid() {
-        if (iconsGridBuilt) return
-        iconsGridBuilt = true
+        rebuildIconsModuleGrid()
+    }
+
+    private fun rebuildIconsModuleGrid() {
         val grid = findViewById<LinearLayout>(R.id.iconsModuleGrid) ?: return
+        grid.removeAllViews()
+        val q = findViewById<EditText>(R.id.iconsSearch)?.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
         val cols = 5
-        val rowsPerPage = 10
-        val cells = IconsCatalog.ALL.take(cols * rowsPerPage)
-        var row: LinearLayout? = null
-        cells.forEachIndexed { index, entry ->
-            if (index % cols == 0) {
-                row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    clipChildren = false
-                    clipToPadding = false
-                    layoutParams = LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                    )
-                }
-                grid.addView(row)
+        val cells = ArrayList<LinearLayout>()
+        if (iconsOnlyBuilt) {
+            for (entry in IconsCatalog.ALL) {
+                val lower = entry.label.lowercase(Locale.getDefault())
+                if (q.isNotEmpty() && !lower.contains(q)) continue
+                cells += createIconsModuleCell(
+                    description = "Ikon ${entry.label}",
+                    tag = lower,
+                    buildTile = { SoftTileView(this, iconRes = entry.res).apply { glyphScale = 0.75f; contentDescription = "Ikon ${entry.label}" } },
+                    onTap = { Toast.makeText(this, "Ikon ${entry.label}", Toast.LENGTH_SHORT).show() },
+                )
             }
-            val i = index % cols
-            if (i > 0) {
-                row?.addView(View(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-                })
+        } else {
+            for (app in iconsDrawerApps()) {
+                val lower = app.label.lowercase(Locale.getDefault())
+                if (q.isNotEmpty() && !lower.contains(q)) continue
+                cells += createIconsModuleCell(
+                    description = "Buka ${app.label}",
+                    tag = lower,
+                    buildTile = { SoftTileView(this).apply { glyphScale = 0.75f; setGlyphDrawable(iconFor(app)); contentDescription = app.label } },
+                    onTap = { launchDrawerApp(app) },
+                )
             }
-            val cell = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
+        }
+        findViewById<TextView>(R.id.iconsModuleEmpty)?.visibility =
+            if (cells.isEmpty()) View.VISIBLE else View.GONE
+        for (chunk in cells.chunked(cols)) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
                 clipChildren = false
                 clipToPadding = false
                 layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
-                contentDescription = entry.label
             }
-            cell.addView(SoftTileView(this, iconRes = entry.res).apply {
-                glyphScale = 0.75f
-                contentDescription = entry.label
-            })
-            row?.addView(cell)
+            chunk.forEachIndexed { i, cell ->
+                if (i > 0) row.addView(createRowSpacer())
+                row.addView(cell)
+            }
+            grid.addView(row)
+        }
+        iconsGridBuilt = true
+    }
+
+    private fun createIconsModuleCell(
+        description: String,
+        tag: String,
+        buildTile: () -> View,
+        onTap: () -> Unit,
+    ): LinearLayout {
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            clipChildren = false
+            clipToPadding = false
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            this.tag = tag
+            isClickable = true
+            isFocusable = true
+            contentDescription = description
+        }
+        cell.addView(buildTile())
+        cell.setOnClickListener { Haptics.tap(this); onTap() }
+        return cell
+    }
+
+    /** Bar bawah halaman IkonGT: switch = hanya ikon IkonGT / semua aplikasi; gear = Pengaturan; search = cari ikon. */
+    private fun installIconsModuleControls() {
+        val input = findViewById<EditText>(R.id.iconsSearch)
+        input?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val t = s?.toString().orEmpty()
+                findViewById<View>(R.id.iconsSearchClear)?.visibility =
+                    if (t.isNotEmpty()) View.VISIBLE else View.GONE
+                rebuildIconsModuleGrid()
+            }
+        })
+        input?.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                val first = findViewById<LinearLayout>(R.id.iconsModuleGrid)?.let { grid ->
+                    for (ri in 0 until grid.childCount) {
+                        val row = grid.getChildAt(ri) as? LinearLayout ?: continue
+                        for (ci in 0 until row.childCount) {
+                            val cell = row.getChildAt(ci)
+                            if (cell.tag is String) return@let cell
+                        }
+                    }
+                    null
+                }
+                // ketuk Search di keyboard = buka ikon teratas yang cocok
+                first?.performClick()
+                true
+            } else {
+                false
+            }
+        }
+        findViewById<View>(R.id.iconsSearchClear)?.setOnClickListener {
+            Haptics.tap(this)
+            input?.text?.clear()
+        }
+        findViewById<ToggleView>(R.id.iconsToggle)?.setOnSwitchListener { on ->
+            Haptics.tap(this)
+            iconsOnlyBuilt = on
+            rebuildIconsModuleGrid()
+        }
+        findViewById<View>(R.id.iconsSettings)?.setOnClickListener {
+            Haptics.tap(this)
+            openSettings("launcher")
         }
     }
 
@@ -5197,11 +5288,21 @@ class MainActivity : Activity() {
             }
             return
         }
+        val iconsInput = findViewById<EditText>(R.id.iconsSearch)
+        if (iconsInput.hasFocus()) {
+            iconsInput.clearFocus()
+            try {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                imm.hideSoftInputFromWindow(iconsInput.windowToken, 0)
+            } catch (_: Exception) {
+            }
+            return
+        }
         when {
             voiceActive -> stopVoiceSession()
             jamOpen -> closeJam()
-            iconsOpen -> closeIconsApp()
             settingsOpen -> closeSettings()
+            iconsOpen -> closeIconsApp()
             superAppOpen -> closeSuperApp()
             else -> super.onBackPressed()
         }
