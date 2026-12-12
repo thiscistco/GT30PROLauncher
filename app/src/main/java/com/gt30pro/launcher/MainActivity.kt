@@ -84,6 +84,9 @@ class MainActivity : Activity() {
     private var settingsSwipeDownX = 0f
     private var settingsSwipeDownY = 0f
     private var settingsSwipeBlocked = false
+    private var homeSwipeDownX = 0f
+    private var homeSwipeDownY = 0f
+    private var homeSwipeFromBottomEdge = false
     private var pagerSyncing = false
     private var lastBlankTapTime = 0L
     private var lastBlankTapX = 0f
@@ -2647,6 +2650,25 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * Swipe-up dari tepi bawah layar = kembali ke halaman homescreen dari mana pun:
+     * tutup Jam / IkonGT / Pengaturan / Super App (semuanya) + App Drawer ke halaman 0.
+     * Observe-only (deteksi di dispatchTouchEvent, tidak menelan event).
+     */
+    private fun goHomeFromAnywhere() {
+        var handled = false
+        if (jamOpen) { closeJam(); handled = true }
+        if (iconsOpen) { closeIconsApp(); handled = true }
+        if (settingsOpen) { closeSettings(); handled = true }
+        if (superAppOpen) { closeSuperApp(); handled = true }
+        val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
+        if (pager.pageIndex != 0) {
+            pager.setPage(0, true)
+            handled = true
+        }
+        if (handled) Haptics.tap(this)
+    }
+
     // ===== Popup aksi aplikasi (neumorphism) =====
 
     private fun showAppPopup(app: DrawerApp) {
@@ -3235,7 +3257,27 @@ class MainActivity : Activity() {
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         try {
-            if (settingsOpen) {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    homeSwipeDownX = ev.rawX
+                    homeSwipeDownY = ev.rawY
+                    homeSwipeFromBottomEdge = ev.rawY >= resources.displayMetrics.heightPixels - dp(30).toFloat()
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (homeSwipeFromBottomEdge) {
+                        val dy = homeSwipeDownY - ev.rawY
+                        val dx = kotlin.math.abs(ev.rawX - homeSwipeDownX)
+                        if (dy > dp(40).toFloat() && dx < dy * 0.75f) {
+                            goHomeFromAnywhere()
+                        }
+                    }
+                    homeSwipeFromBottomEdge = false
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    homeSwipeFromBottomEdge = false
+                }
+            }
+            if (settingsOpen && !homeSwipeFromBottomEdge) {
                 when (ev.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         settingsSwipeDownX = ev.rawX
@@ -3496,7 +3538,7 @@ class MainActivity : Activity() {
             return px >= loc[0] && px <= loc[0] + v.width && py >= loc[1] && py <= loc[1] + v.height
         }
         fun scan(v: View): Boolean {
-            if (v is android.widget.SeekBar && viewContainsPoint(v, x, y)) return true
+            if ((v is NeumorphicSeekView || v is android.widget.SeekBar) && viewContainsPoint(v, x, y)) return true
             if (v is ViewGroup) {
                 for (i in 0 until v.childCount) if (scan(v.getChildAt(i))) return true
             }
@@ -3835,9 +3877,9 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.islandAllowlistRow)?.setOnClickListener { Haptics.tap(this);  showIslandAllowlistDialog() }
 
         // --- ukuran pil (lebar maks selebar layar; tinggi maks 5 cm) — diterapkan LANGSUNG ---
-        val widthSeek = findViewById<android.widget.SeekBar>(R.id.islandWidthSeek)
+        val widthSeek = findViewById<NeumorphicSeekView>(R.id.islandWidthSeek)
         val widthValue = findViewById<android.widget.TextView>(R.id.islandWidthValue)
-        val heightSeek = findViewById<android.widget.SeekBar>(R.id.islandHeightSeek)
+        val heightSeek = findViewById<NeumorphicSeekView>(R.id.islandHeightSeek)
         val heightValue = findViewById<android.widget.TextView>(R.id.islandHeightValue)
         fun cmOf(dpValue: Float): String = String.format(Locale("id", "ID"), "%.1f", dpValue * 2.54f / 160f)
         fun refreshSizeSliders() {
@@ -3845,39 +3887,31 @@ class MainActivity : Activity() {
             val wMax = (IslandController.screenWidthDp(this) - IslandController.MIN_WIDTH_DP).toInt().coerceAtLeast(1)
             if (widthSeek != null && widthValue != null) {
                 widthSeek.max = wMax
-                widthSeek.progress = (w - IslandController.MIN_WIDTH_DP).toInt().coerceIn(0, wMax)
+                widthSeek.setProgressSilently((w - IslandController.MIN_WIDTH_DP).toInt().coerceIn(0, wMax))
                 widthValue.text = "${w.toInt()} dp (≈${cmOf(w)} cm)"
             }
             if (heightSeek != null && heightValue != null) {
                 heightSeek.max = (IslandController.MAX_HEIGHT_DP - IslandController.MIN_HEIGHT_DP).toInt()
-                heightSeek.progress = (h - IslandController.MIN_HEIGHT_DP).toInt().coerceIn(0, heightSeek.max)
+                heightSeek.setProgressSilently((h - IslandController.MIN_HEIGHT_DP).toInt().coerceIn(0, heightSeek.max))
                 heightValue.text = "${h.toInt()} dp (≈${cmOf(h)} cm)"
             }
         }
-        widthSeek?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
-                val w = IslandController.MIN_WIDTH_DP + p
-                widthValue?.text = "${w.toInt()} dp (≈${cmOf(w)} cm)"
-                if (fromUser) {
-                    gridPrefs.edit().putFloat(IslandController.PREF_WIDTH_DP, w).apply()
-                    islandController?.setSize(w, IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).second)
-                }
+        widthSeek?.onProgressChanged = { p, fromUser ->
+            val w = IslandController.MIN_WIDTH_DP + p
+            widthValue?.text = "${w.toInt()} dp (≈${cmOf(w)} cm)"
+            if (fromUser) {
+                gridPrefs.edit().putFloat(IslandController.PREF_WIDTH_DP, w).apply()
+                islandController?.setSize(w, IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).second)
             }
-            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
-            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
-        })
-        heightSeek?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
-                val h = IslandController.MIN_HEIGHT_DP + p
-                heightValue?.text = "${h.toInt()} dp (≈${cmOf(h)} cm)"
-                if (fromUser) {
-                    gridPrefs.edit().putFloat(IslandController.PREF_HEIGHT_DP, h).apply()
-                    islandController?.setSize(IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).first, h)
-                }
+        }
+        heightSeek?.onProgressChanged = { p, fromUser ->
+            val h = IslandController.MIN_HEIGHT_DP + p
+            heightValue?.text = "${h.toInt()} dp (≈${cmOf(h)} cm)"
+            if (fromUser) {
+                gridPrefs.edit().putFloat(IslandController.PREF_HEIGHT_DP, h).apply()
+                islandController?.setSize(IslandController.sizeFromPrefs(this@MainActivity, gridPrefs).first, h)
             }
-            override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
-            override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
-        })
+        }
         findViewById<View>(R.id.islandSizeReset)?.setOnClickListener { Haptics.tap(this); 
             gridPrefs.edit()
                 .remove(IslandController.PREF_WIDTH_DP)

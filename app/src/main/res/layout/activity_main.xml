@@ -2747,15 +2747,12 @@ Ketuk + untuk menambah"
                             android:textColor="@color/sa_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
-                    <SeekBar
+                    <com.gt30pro.launcher.NeumorphicSeekView
                         android:id="@+id/islandWidthSeek"
                         android:layout_width="match_parent"
                         android:layout_height="30dp"
-                        android:max="280"
-                        android:splitTrack="false"
-                        android:thumb="@drawable/island_seek_thumb"
-                        android:progressDrawable="@drawable/island_seek_progress"
-                        android:layout_marginTop="2dp" />
+                        android:layout_marginTop="2dp"
+                        android:contentDescription="Lebar pil Island" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -2784,15 +2781,12 @@ Ketuk + untuk menambah"
                             android:textColor="@color/sa_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
-                    <SeekBar
+                    <com.gt30pro.launcher.NeumorphicSeekView
                         android:id="@+id/islandHeightSeek"
                         android:layout_width="match_parent"
                         android:layout_height="30dp"
-                        android:max="287"
-                        android:splitTrack="false"
-                        android:thumb="@drawable/island_seek_thumb"
-                        android:progressDrawable="@drawable/island_seek_progress"
-                        android:layout_marginTop="2dp" />
+                        android:layout_marginTop="2dp"
+                        android:contentDescription="Tinggi pil Island" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
