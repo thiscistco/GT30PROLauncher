@@ -1050,27 +1050,18 @@ Ketuk + untuk menambah"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <ScrollView
-            android:id="@+id/iconsModuleScroll"
+        <!-- Grid ala App Drawer: nol padding horizontal (flush tepi), padding atas
+             mm(2f) seperti halaman drawer, baris dari atas, kolom tetap 5, 10 baris. -->
+        <LinearLayout
+            android:id="@+id/iconsModuleGrid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scrollbars="none"
-            android:fillViewport="true">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingTop="13dp"
-                android:paddingBottom="76dp">
-
-                <LinearLayout
-                    android:id="@+id/iconsModuleGrid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </LinearLayout>
-        </ScrollView>
+            android:orientation="vertical"
+            android:gravity="top"
+            android:clipChildren="true"
+            android:clipToPadding="true"
+            android:paddingTop="12.6dp"
+            android:paddingBottom="76dp" />
 
         <ImageView
             android:id="@+id/moduleVoiceIcons"

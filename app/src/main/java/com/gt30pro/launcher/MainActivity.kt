@@ -4117,18 +4117,22 @@ class MainActivity : Activity() {
     private var iconsGridBuilt = false
 
     /**
-     * Kisi ikon IkonGT — tata letak seperti halaman App Drawer (baris dari atas,
-     * kolom tetap selebar 1/gridCols, ikon di tengah slot) dengan tombol persis
-     * tombol Super App: SoftTileView 47.25dp (radius 2mm, dual-shadow cembung),
-     * glif 75% (porsi kit), tanpa label. Sumber: IconsCatalog (modul :icons).
+     * Kisi ikon IkonGT — tata letak IDENTIK halaman App Drawer:
+     * baris dari atas (paddingTop mm(2f)), sel + spacer bobot (flush tepi
+     * kiri-kanan), kolom tetap 5 (kapasitas 5 x 10 = 50 ikon/baris seperti
+     * drawer 5x10), tanpa label, tile = SoftTileView 47.25dp (radius 2mm,
+     * dual-shadow cembung) + glif 75% — persis tombol Super App.
+     * Sumber: IconsCatalog (modul :icons).
      */
     private fun buildIconsModuleGrid() {
         if (iconsGridBuilt) return
         iconsGridBuilt = true
         val grid = findViewById<LinearLayout>(R.id.iconsModuleGrid) ?: return
-        val cols = gridCols()
+        val cols = 5
+        val rowsPerPage = 10
+        val cells = IconsCatalog.ALL.take(cols * rowsPerPage)
         var row: LinearLayout? = null
-        IconsCatalog.ALL.forEachIndexed { index, entry ->
+        cells.forEachIndexed { index, entry ->
             if (index % cols == 0) {
                 row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -4142,31 +4146,28 @@ class MainActivity : Activity() {
                 }
                 grid.addView(row)
             }
-            val slot = LinearLayout(this).apply {
+            val i = index % cols
+            if (i > 0) {
+                row?.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                })
+            }
+            val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
+                clipChildren = false
+                clipToPadding = false
                 layoutParams = LinearLayout.LayoutParams(
-                    0,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
-                    1f,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
+                contentDescription = entry.label
             }
-            slot.addView(SoftTileView(this, iconRes = entry.res).apply {
+            cell.addView(SoftTileView(this, iconRes = entry.res).apply {
                 glyphScale = 0.75f
                 contentDescription = entry.label
             })
-            row?.addView(slot)
-        }
-        // Slot kosong pengisi agar kolom tetap lurus pada baris terakhir.
-        val remainder = IconsCatalog.ALL.size % cols
-        if (remainder != 0) {
-            row?.let { r ->
-                repeat(cols - remainder) {
-                    r.addView(View(this).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-                    })
-                }
-            }
+            row?.addView(cell)
         }
     }
 

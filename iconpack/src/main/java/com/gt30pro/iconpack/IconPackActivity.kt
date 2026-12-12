@@ -100,42 +100,52 @@ class IconPackActivity : Activity() {
             setPadding(0, dp(26), 0, dp(10))
         })
 
-        // Kisi 5 kolom — tata letak seperti halaman App Drawer (kolom tetap),
-        // tombol persis tombol Super App: SoftTileView 47.25dp + glif 75%.
+        // Kisi 5 kolom x 10 baris — IDENTIK halaman App Drawer:
+        // nol padding horizontal (flush tepi), sel + spacer bobot, tile Super App.
         val cols = 5
+        val rowsPerPage = 10
+        val cells = IconsCatalog.ALL.take(cols * rowsPerPage)
+        // wrapper full-bleed (flush tepi meski root ber-padding)
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
         var row: LinearLayout? = null
-        IconsCatalog.ALL.forEachIndexed { index, entry ->
+        cells.forEachIndexed { index, entry ->
             if (index % cols == 0) {
                 row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = android.view.Gravity.CENTER_VERTICAL
-                    setPadding(0, dp(6), 0, dp(6))
+                    setPadding(0, dp(4), 0, dp(4))
                 }
-                root.addView(row, LinearLayout.LayoutParams(
+                grid.addView(row, LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ))
             }
-            val slot = LinearLayout(this).apply {
+            val i = index % cols
+            if (i > 0) {
+                row!!.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                })
+            }
+            val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = android.view.Gravity.CENTER
             }
-            slot.addView(SoftTileView(this, iconRes = entry.res).apply {
+            cell.addView(SoftTileView(this, iconRes = entry.res).apply {
                 glyphScale = 0.75f
                 contentDescription = entry.label
             })
-            row!!.addView(slot, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row!!.addView(cell)
         }
-        val remainder = IconsCatalog.ALL.size % cols
-        if (remainder != 0) {
-            row?.let { r ->
-                repeat(cols - remainder) {
-                    r.addView(View(this).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-                    })
-                }
-            }
-        }
+        root.addView(grid, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            // kompensasi padding root 28dp → grid flush tepi (ala App Drawer)
+            marginStart = -dp(28)
+            marginEnd = -dp(28)
+        })
 
         val scroll = ScrollView(this).apply { addView(root) }
         setContentView(scroll)

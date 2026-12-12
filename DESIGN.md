@@ -2097,3 +2097,13 @@ lingkaran periwinkle + numeral 1⁴ knockout; dipakai tombol Super App di kisi).
   dihapus (drawer tak berjudul; tombol voice tetap).
 - Preview index.html: `.ig-page` (grid 5 kolom, `.app-icon` tiles Super App)
   menggantikan `.ig-scroll`/label; label versi 1.204 (206).
+
+Launcher v1.205 (VC207) + IkonGT v1.9 (VC10) — Kisi ikon IkonGT dibuat
+IDENTIK halaman App Drawer: nol padding horizontal (flush tepi kiri-kanan,
+sel + spacer bobot seperti createRowSpacer APK), padding atas mm(2f)
+(≈12.6dp), baris dari atas, kolom tetap 5 (bukan gridCols pengaturan),
+kapasitas 5 x 10 = 50 ikon, tanpa label, tile = SoftTileView + glif 75%
+(persis tombol Super App & sel drawer). App IkonGT: grid dikompensasi
+marginStart/End −28dp agar flush meski halaman memakai padding 28dp.
+Preview index.html: `.ig-page` → grid 5 kolom `auto` + `space-between`,
+padding 0 horizontal, padding-top 2mm, align-content start (cermin APK).
