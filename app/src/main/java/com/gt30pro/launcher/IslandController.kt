@@ -80,7 +80,7 @@ class IslandController(
         }
     }
 
-    enum class Kind(val rank: Int) { VOICE(0), TIMER(1), STOPWATCH(2), MEDIA(3), NOTIFICATION(4), CHARGING(5) }
+    enum class Kind(val rank: Int) { PREVIEW(-1), VOICE(0), TIMER(1), STOPWATCH(2), MEDIA(3), NOTIFICATION(4), CHARGING(5) }
 
     data class IslandActivity(
         val id: String,
@@ -468,6 +468,34 @@ class IslandController(
                 )
             }
             else -> removeActivity("stopwatch")
+        }
+    }
+
+    /**
+     * Pratinjau sementara — dipanggil saat pengguna membuka tab Island di Pengaturan
+     * (menggeser slider ukuran): pil tampil seakan ada aktivitas supaya perubahan
+     * ukuran langsung terlihat. Dihapus begitu keluar tab / aplikasi ke latar /
+     * Pengaturan ditutup. Mengikuti izin overlay & saklar utama Island.
+     */
+    fun setPreview(active: Boolean) {
+        if (active) {
+            putActivity(
+                IslandActivity(
+                    id = "preview",
+                    kind = Kind.PREVIEW,
+                    pkg = context.packageName,
+                    appName = "LauncherGT",
+                    title = "Pratinjau Island",
+                    subtitle = "Ukuran pil langsung terlihat",
+                    icon = drawable(R.drawable.ic_launcher),
+                    ongoing = true,
+                    expiresAt = Long.MAX_VALUE,
+                    progress01 = -1f,
+                    isPlaying = false,
+                ),
+            )
+        } else {
+            removeActivity("preview")
         }
     }
 

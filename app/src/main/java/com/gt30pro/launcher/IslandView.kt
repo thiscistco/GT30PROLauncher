@@ -239,6 +239,7 @@ class IslandView @JvmOverloads constructor(
             IslandController.Kind.MEDIA -> 104f * dp
             IslandController.Kind.TIMER -> 80f * dp
             IslandController.Kind.STOPWATCH -> 80f * dp
+            IslandController.Kind.PREVIEW -> 0f
             else -> 40f * dp
         }
         val textMaxW = w - pad - textX - controlsW - 4f * dp
@@ -296,6 +297,7 @@ class IslandView @JvmOverloads constructor(
                     canvas.drawRoundRect(RectF(cx - 5.5f * dp, gy - 5.5f * dp, cx + 5.5f * dp, gy + 5.5f * dp), 2f * dp, 2f * dp, pGlyphFill)
                 }
             }
+            IslandController.Kind.PREVIEW -> Unit // murni pratinjau — tanpa tombol aksi
             else -> {
                 val zone = 36f * dp
                 drawGlyphButton(canvas, w - pad - zone / 2f, cy, zone, Action.OPEN) { cx, gy ->

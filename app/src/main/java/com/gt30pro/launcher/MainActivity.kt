@@ -593,11 +593,13 @@ class MainActivity : Activity() {
         updateEyeOverlay()
         smartEdge?.refresh()
         if (settingsOpen) refreshVoiceMatchSection()
+        if (settingsOpen && settingsTabNow == "island") islandController?.setPreview(true)
     }
 
     override fun onStop() {
         super.onStop()
         launcherVisible = false
+        islandController?.setPreview(false)
         updateEyeOverlay()
     }
 
@@ -3506,6 +3508,7 @@ class MainActivity : Activity() {
     private fun closeSettings() {
         if (!settingsOpen) return
         settingsOpen = false
+        islandController?.setPreview(false)
         dismissVoiceMatchTraining()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
         settingsScreen.animate()
@@ -3575,6 +3578,7 @@ class MainActivity : Activity() {
         if (tab == "keyboard") refreshKeyboardTabStatus()
         if (tab == "edge") refreshEdgeGestureLabels()
         if (tab == "island") refreshIslandTab()
+        islandController?.setPreview(tab == "island")
     }
 
 

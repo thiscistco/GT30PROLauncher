@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.196): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.197): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1101,7 +1101,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.196 (198)</p>
+          <p class="settings-value" id="settingsVersionText">1.197 (199)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1601,7 +1601,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.196): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.197): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -2412,6 +2412,7 @@
   function setSettings(open) {
     settings.classList.toggle('open', open);
     settings.setAttribute('aria-hidden', String(!open));
+    if (typeof syncIslandPreview === 'function') syncIslandPreview();
   }
   /* Tombol suara (cermin APK v1.104): ketuk = masuk mode perintah suara — wajah suara muncul; ketuk wajah = berhenti */
   var voiceFace = document.getElementById('voiceFace');
@@ -2745,6 +2746,7 @@
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
       panel.hidden = !on;
     });
+    if (typeof syncIslandPreview === 'function') syncIslandPreview();
   }
   settingsTabs.forEach(function (t) {
     var tab = document.getElementById(t.tab);
@@ -2845,22 +2847,39 @@
     if (row) row.addEventListener('click', function () { flashToast('Dialog aksi gesture — ada di APK'); });
   });
 
+  /* Island: saat Pengaturan terbuka di tab Island, pill tampil sebagai PRATINJAU
+     (seperti pil pratinjau di APK v1.197) agar ukuran live bisa langsung dilihat */
+  function syncIslandPreview() {
+    if (!islandPillEl || !islandAppEl || !islandTextEl) return;
+    var open = settings && settings.classList.contains('open');
+    var islandTabBtn = document.getElementById('settingsTabIsland');
+    var islandTabOn = islandTabBtn ? islandTabBtn.classList.contains('on') : false;
+    var masterOn = islandMasterEl ? islandMasterEl.classList.contains('on') : true;
+    if (open && islandTabOn && masterOn) {
+      islandPillEl.hidden = false;
+      islandAppEl.textContent = 'Pratinjau';
+      islandTextEl.textContent = 'Ukuran pil langsung terlihat';
+      islandTextEl.style.display = '';
+      return;
+    }
+    applyIslandPill();
+  }
   /* Island: pill demo — master toggle menyembunyikan pill; "Tampilkan isi teks" menampilkan judul; ketuk = perbesar */
   var islandPillEl = document.getElementById('islandPill');
+  var islandAppEl = document.getElementById('islandApp');
   var islandTextEl = document.getElementById('islandText');
   var islandMasterEl = document.getElementById('islandMasterToggle');
   var islandContentEl = document.getElementById('islandContentToggle');
   if (islandMasterEl && islandPillEl) {
     islandMasterEl.addEventListener('click', function () {
       var on = islandMasterEl.classList.contains('on');
-      islandPillEl.hidden = !on;
+      if (typeof syncIslandPreview === 'function') syncIslandPreview();
       flashToast(on ? 'Island aktif' : 'Island dimatikan');
     });
   }
   if (islandContentEl && islandTextEl) {
     islandContentEl.addEventListener('click', function () {
-      var on = islandContentEl.classList.contains('on');
-      islandTextEl.style.display = on ? '' : 'none';
+      if (typeof syncIslandPreview === 'function') syncIslandPreview();
     });
   }
   if (islandPillEl) islandPillEl.addEventListener('click', function () { islandPillEl.classList.toggle('expanded'); });
@@ -2909,7 +2928,6 @@
   refreshIslandSizeUi();
 
   /* Timer berjalan → Island menampilkan hitung mundur (seperti live activity di APK) */
-  var islandAppEl = document.getElementById('islandApp');
   var islandPillSource = { timer: null, stopwatch: null };
   function applyIslandPill() {
     if (!islandPillEl || !islandAppEl || !islandTextEl) return;
