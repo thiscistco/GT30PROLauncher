@@ -342,7 +342,7 @@ class MainActivity : Activity() {
         // Toolbar alat jam: knob toggle bergeser & sesumbu dengan ikon alat aktif
         listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
             .forEachIndexed { index, id ->
-                findViewById<ImageView>(id).setOnClickListener { setActiveJamTool(index) }
+                findViewById<ImageView>(id).setOnClickListener { Haptics.tap(this);  setActiveJamTool(index) }
             }
         setupJamTimerPanel()
         setupAlarmPanel()
@@ -356,17 +356,17 @@ class MainActivity : Activity() {
         }
         // Tombol panah kembali dihapus (v1.171): tutup modul lewat swipe bawah / tombol Back sistem
         // Tab setelan: Launcher / KeyboardGT / EdgeGT
-        findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { selectSettingsTab("launcher") }
-        findViewById<View>(R.id.settingsTabBtnKeyboard).setOnClickListener { selectSettingsTab("keyboard") }
-        findViewById<View>(R.id.settingsTabBtnEdge).setOnClickListener { selectSettingsTab("edge") }
-        findViewById<View>(R.id.settingsTabBtnIsland).setOnClickListener { selectSettingsTab("island") }
+        findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { Haptics.tap(this);  selectSettingsTab("launcher") }
+        findViewById<View>(R.id.settingsTabBtnKeyboard).setOnClickListener { Haptics.tap(this);  selectSettingsTab("keyboard") }
+        findViewById<View>(R.id.settingsTabBtnEdge).setOnClickListener { Haptics.tap(this);  selectSettingsTab("edge") }
+        findViewById<View>(R.id.settingsTabBtnIsland).setOnClickListener { Haptics.tap(this);  selectSettingsTab("island") }
         wireKeyboardTab()
         wireEdgeTab()
         wireIslandTab()
         intent?.let { handleOpenSettingsTabExtra(it) }
         intent?.let { handleApplyIconPackIntent(it) }
         // Gear: halaman Super App -> Pengaturan Launcher; halaman App Drawer -> Pengaturan perangkat
-        findViewById<View>(R.id.superAppSettings).setOnClickListener {
+        findViewById<View>(R.id.superAppSettings).setOnClickListener { Haptics.tap(this); 
             val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
             if (pager.pageIndex == 0) openSettings() else openDeviceSettings()
         }
@@ -386,10 +386,10 @@ class MainActivity : Activity() {
         wireSwitchAndPager()
         installSearchFilter()
         installSwipeGestures()
-        findViewById<View>(R.id.superAppVoice).setOnClickListener { onVoiceButtonTapped() }
-        findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { onVoiceButtonTapped() }
-        findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { onVoiceButtonTapped() }
-        findViewById<View>(R.id.moduleVoiceIcons).setOnClickListener { onVoiceButtonTapped() }
+        findViewById<View>(R.id.superAppVoice).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceIcons).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         smartEdge = SmartEdgeController(
             this, gridPrefs,
             onOpenLauncherSettings = {
@@ -733,7 +733,7 @@ class MainActivity : Activity() {
             }
         }
         // tombol × di search bar: kosongkan query (baris saran ikut hilang)
-        findViewById<View>(R.id.superAppSearchClear).setOnClickListener {
+        findViewById<View>(R.id.superAppSearchClear).setOnClickListener { Haptics.tap(this); 
             input.text?.clear()
         }
         // gesek ke bawah pada baris saran = tutup baris + keyboard
@@ -850,7 +850,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
             contentDescription = "Cari \"$q\" di Google"
-            setOnClickListener {
+            setOnClickListener { Haptics.tap(this); 
                 findViewById<EditText>(R.id.superAppSearch).text?.clear()
                 openGoogleSearch(q)
             }
@@ -898,7 +898,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
             contentDescription = "Buka ${s.label}"
-            setOnClickListener {
+            setOnClickListener { Haptics.tap(this); 
                 val input = findViewById<EditText>(R.id.superAppSearch)
                 input.text?.clear() // kolom cari dikosongkan setelah saran dipilih
                 openSearchSuggestion(s)
@@ -1309,8 +1309,10 @@ class MainActivity : Activity() {
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.rawX; downY = event.rawY
                     armed = false; dragging = false
+                    Haptics.tap(this@MainActivity)
                     val r = Runnable {
                         armed = true
+                        Haptics.hold(this@MainActivity)
                         v.animate().scaleX(1.12f).scaleY(1.12f).alpha(0.92f).setDuration(140).start()
                         v.translationZ = dp(8).toFloat()
                     }
@@ -1528,7 +1530,7 @@ class MainActivity : Activity() {
                 isClickable = true
                 isFocusable = true
                 setPadding(0, mm(0.7f), 0, mm(0.7f))
-                setOnClickListener {
+                setOnClickListener { Haptics.tap(this); 
                     setHiddenApps(hiddenApps() - pkg)
                     rebuildDrawer()
                 }
@@ -2089,7 +2091,7 @@ class MainActivity : Activity() {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
             setBackgroundColor(Color.argb(80, 18, 20, 28))
-            setOnClickListener { dismissAnswerCard() }
+            setOnClickListener { Haptics.tap(this);  dismissAnswerCard() }
         }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -2106,7 +2108,7 @@ class MainActivity : Activity() {
                 cornerRadius = mm(4.6f).toFloat()
             }
             elevation = dp(10).toFloat()
-            setOnClickListener { dismissAnswerCard() }
+            setOnClickListener { Haptics.tap(this);  dismissAnswerCard() }
             contentDescription = "Jawaban. Ketuk untuk menutup."
         }
         val title = TextView(this).apply {
@@ -2253,7 +2255,7 @@ class MainActivity : Activity() {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
             setBackgroundColor(Color.argb(80, 18, 20, 28))
-            setOnClickListener { dismissVoiceMatchTraining() }
+            setOnClickListener { Haptics.tap(this);  dismissVoiceMatchTraining() }
         }
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -2308,7 +2310,7 @@ class MainActivity : Activity() {
             elevation = dp(6).toFloat()
             contentDescription = "Rekam contoh suara"
             isClickable = true; isFocusable = true
-            setOnClickListener { vmRecordOnce() }
+            setOnClickListener { Haptics.tap(this);  vmRecordOnce() }
         }
         val cancel = TextView(this).apply {
             text = "Batal"
@@ -2320,7 +2322,7 @@ class MainActivity : Activity() {
                     .apply { gravity = Gravity.END }
             setPadding(mm(3f), mm(1.5f), mm(1f), mm(1.5f))
             isClickable = true; isFocusable = true
-            setOnClickListener { dismissVoiceMatchTraining() }
+            setOnClickListener { Haptics.tap(this);  dismissVoiceMatchTraining() }
         }
         card.addView(title); card.addView(instruction); card.addView(status); card.addView(mic); card.addView(cancel)
         root.addView(dim); root.addView(card)
@@ -2545,16 +2547,16 @@ class MainActivity : Activity() {
 
     private fun initSettingsControls() {
         // izin admin
-        findViewById<TextView>(R.id.permAdminAction).setOnClickListener {
+        findViewById<TextView>(R.id.permAdminAction).setOnClickListener { Haptics.tap(this); 
             if (adminActive()) openDeviceSecurity() else requestAdmin()
         }
-        findViewById<TextView>(R.id.defaultLauncherAction).setOnClickListener {
+        findViewById<TextView>(R.id.defaultLauncherAction).setOnClickListener { Haptics.tap(this); 
             openDefaultLauncherSettings()
         }
-        findViewById<TextView>(R.id.permAccAction).setOnClickListener {
+        findViewById<TextView>(R.id.permAccAction).setOnClickListener { Haptics.tap(this); 
             openAccessibilitySettings()
         }
-        findViewById<TextView>(R.id.permSystemButton).setOnClickListener {
+        findViewById<TextView>(R.id.permSystemButton).setOnClickListener { Haptics.tap(this); 
             try {
                 startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
@@ -2565,20 +2567,20 @@ class MainActivity : Activity() {
         }
         refreshPermissionsSection()
         // grid kolom/baris
-        findViewById<TextView>(R.id.colsMinus).setOnClickListener {
+        findViewById<TextView>(R.id.colsMinus).setOnClickListener { Haptics.tap(this); 
             setGridCols(gridCols() - 1); updateGridDisplay(); rebuildDrawer()
         }
-        findViewById<TextView>(R.id.colsPlus).setOnClickListener {
+        findViewById<TextView>(R.id.colsPlus).setOnClickListener { Haptics.tap(this); 
             setGridCols(gridCols() + 1); updateGridDisplay(); rebuildDrawer()
         }
-        findViewById<TextView>(R.id.rowsMinus).setOnClickListener {
+        findViewById<TextView>(R.id.rowsMinus).setOnClickListener { Haptics.tap(this); 
             setGridRows(gridRows() - 1); updateGridDisplay(); rebuildDrawer()
         }
-        findViewById<TextView>(R.id.rowsPlus).setOnClickListener {
+        findViewById<TextView>(R.id.rowsPlus).setOnClickListener { Haptics.tap(this); 
             setGridRows(gridRows() + 1); updateGridDisplay(); rebuildDrawer()
         }
         // paket ikon
-        findViewById<View>(R.id.iconPackRow).setOnClickListener { showIconPackDialog() }
+        findViewById<View>(R.id.iconPackRow).setOnClickListener { Haptics.tap(this);  showIconPackDialog() }
         updateGridDisplay()
         // toggle double tap kunci layar
         val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
@@ -2595,7 +2597,7 @@ class MainActivity : Activity() {
         eyeToggle.compact = true
         eyeToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("eye_overlay", on).apply() }
         eyeToggle.setSwitchState(eyeOverlayEnabled(), animate = false)
-        findViewById<TextView>(R.id.overlayPermissionAction).setOnClickListener {
+        findViewById<TextView>(R.id.overlayPermissionAction).setOnClickListener { Haptics.tap(this); 
             try {
                 startActivity(
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
@@ -2609,8 +2611,8 @@ class MainActivity : Activity() {
         vmToggle.compact = true
         vmToggle.setOnSwitchListener { on -> gridPrefs.edit().putBoolean("voice_match", on).apply() }
         vmToggle.setSwitchState(voiceMatchEnabled(), animate = false)
-        findViewById<TextView>(R.id.voiceMatchTrain).setOnClickListener { openVoiceMatchTraining() }
-        findViewById<TextView>(R.id.voiceMatchClear).setOnClickListener {
+        findViewById<TextView>(R.id.voiceMatchTrain).setOnClickListener { Haptics.tap(this);  openVoiceMatchTraining() }
+        findViewById<TextView>(R.id.voiceMatchClear).setOnClickListener { Haptics.tap(this); 
             AlertDialog.Builder(this)
                 .setTitle("Hapus template suara?")
                 .setMessage("Perintah suara tidak lagi memfilter suara Anda. Lanjutkan?")
@@ -2619,11 +2621,11 @@ class MainActivity : Activity() {
                 .show()
         }
         // Asisten digital
-        findViewById<TextView>(R.id.assistantAction).setOnClickListener { requestAssistantRole() }
+        findViewById<TextView>(R.id.assistantAction).setOnClickListener { Haptics.tap(this);  requestAssistantRole() }
         // KeyboardGT kini tab tersendiri di Pengaturan — lihat wireKeyboardTab()
         refreshVoiceMatchSection()
         // reset ikon kustom
-        findViewById<TextView>(R.id.resetIconsButton).setOnClickListener {
+        findViewById<TextView>(R.id.resetIconsButton).setOnClickListener { Haptics.tap(this); 
             AlertDialog.Builder(this)
                 .setTitle("Reset ikon kustom")
                 .setMessage("Semua ikon aplikasi yang diganti akan kembali ke ikon bawaan. Lanjutkan?")
@@ -2651,7 +2653,7 @@ class MainActivity : Activity() {
         dim.layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         dim.setBackgroundColor(Color.argb(70, 20, 22, 30))
-        dim.setOnClickListener { hideAppPopup() }
+        dim.setOnClickListener { Haptics.tap(this);  hideAppPopup() }
         root.addView(dim)
         // kartu raised (rounded, #F2F3F7, elevation) — lebar tetap ringkas, tengah
         val card = LinearLayout(this).apply {
@@ -2721,7 +2723,7 @@ class MainActivity : Activity() {
                         layoutParams = LinearLayout.LayoutParams(mm(4.4f), mm(4.4f)).apply {
                             marginStart = mm(0.8f)
                         }
-                        setOnClickListener {
+                        setOnClickListener { Haptics.tap(this); 
                             hideAppPopup()
                             startRenameApp(app)
                         }
@@ -2773,7 +2775,7 @@ class MainActivity : Activity() {
             background = rippleBackground()
             setPadding(mm(0.6f), mm(0.75f), mm(0.6f), mm(0.75f))
             contentDescription = label
-            setOnClickListener { onClick() }
+            setOnClickListener { Haptics.tap(this);  onClick() }
         }
         // tombol lingkaran periwinkle CEKUNG (inner shadow TL gelap / RB terang) dengan glif #EBECF0 — ala ikon JamGT
         row.addView(ImageView(this).apply {
@@ -2804,7 +2806,7 @@ class MainActivity : Activity() {
             contentDescription = label
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setOnClickListener { onClick() }
+            setOnClickListener { Haptics.tap(this);  onClick() }
         }
 
     /** Dialog Edit gabungan (baris pertama popup aksi aplikasi): ganti icon + ubah nama — bukan dialog material bawaan. */
@@ -3065,11 +3067,21 @@ class MainActivity : Activity() {
     }
 
     private fun requestUninstall(app: DrawerApp) {
-        try {
-            startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.pkg}")))
-        } catch (_: Exception) {
-            Toast.makeText(this, "Tidak dapat menghapus ${app.label}", Toast.LENGTH_SHORT).show()
+        val uri = Uri.parse("package:${app.pkg}")
+        val attempts = listOf(Intent.ACTION_UNINSTALL_PACKAGE, Intent.ACTION_DELETE)
+        for (action in attempts) {
+            try {
+                @Suppress("DEPRECATION")
+                startActivity(Intent(action, uri))
+                return
+            } catch (e: Exception) {
+                android.util.Log.w("MainActivity", "uninstall $action gagal utk ${app.pkg}", e)
+            }
         }
+        // Tidak ada paket uninstaller yang merespons intent di perangkat ini →
+        // arahkan ke halaman info aplikasi (di sana ada tombol Uninstall/Nonaktifkan).
+        Toast.makeText(this, "Gunakan tombol Uninstall / Nonaktifkan di info aplikasi", Toast.LENGTH_LONG).show()
+        openAppInfo(app.pkg)
     }
 
     private fun startEditIcon(pkg: String) {
@@ -3475,14 +3487,14 @@ class MainActivity : Activity() {
     private fun t9Prefs() = getSharedPreferences("t9_prefs", android.content.Context.MODE_PRIVATE)
 
     private fun wireKeyboardTab() {
-        findViewById<View>(R.id.t9MicAction)?.setOnClickListener {
+        findViewById<View>(R.id.t9MicAction)?.setOnClickListener { Haptics.tap(this); 
             try {
                 requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_T9_MIC)
             } catch (_: Exception) {
             }
         }
-        findViewById<View>(R.id.t9EnableButton)?.setOnClickListener { openT9KeyboardSettings() }
-        findViewById<View>(R.id.t9DefaultButton)?.setOnClickListener { openT9KeyboardDefault() }
+        findViewById<View>(R.id.t9EnableButton)?.setOnClickListener { Haptics.tap(this);  openT9KeyboardSettings() }
+        findViewById<View>(R.id.t9DefaultButton)?.setOnClickListener { Haptics.tap(this);  openT9KeyboardDefault() }
 
         fun bindToggle(id: Int, key: String, default: Boolean, onEnable: (() -> Unit)? = null) {
             val t = findViewById<ToggleView>(id) ?: return
@@ -3501,14 +3513,14 @@ class MainActivity : Activity() {
         bindToggle(R.id.t9ClickToggle, "key_click", false)
         bindToggle(R.id.t9FlipToggle, "flip_layout", false)
 
-        findViewById<View>(R.id.t9OneHandOff)?.setOnClickListener { setT9OneHand(0) }
-        findViewById<View>(R.id.t9OneHandLeft)?.setOnClickListener { setT9OneHand(1) }
-        findViewById<View>(R.id.t9OneHandRight)?.setOnClickListener { setT9OneHand(2) }
+        findViewById<View>(R.id.t9OneHandOff)?.setOnClickListener { Haptics.tap(this);  setT9OneHand(0) }
+        findViewById<View>(R.id.t9OneHandLeft)?.setOnClickListener { Haptics.tap(this);  setT9OneHand(1) }
+        findViewById<View>(R.id.t9OneHandRight)?.setOnClickListener { Haptics.tap(this);  setT9OneHand(2) }
         updateT9OneHandChips()
 
-        findViewById<View>(R.id.t9AutoSec1)?.setOnClickListener { setT9AutoCommitSec(1) }
-        findViewById<View>(R.id.t9AutoSec2)?.setOnClickListener { setT9AutoCommitSec(2) }
-        findViewById<View>(R.id.t9AutoSec5)?.setOnClickListener { setT9AutoCommitSec(5) }
+        findViewById<View>(R.id.t9AutoSec1)?.setOnClickListener { Haptics.tap(this);  setT9AutoCommitSec(1) }
+        findViewById<View>(R.id.t9AutoSec2)?.setOnClickListener { Haptics.tap(this);  setT9AutoCommitSec(2) }
+        findViewById<View>(R.id.t9AutoSec5)?.setOnClickListener { Haptics.tap(this);  setT9AutoCommitSec(5) }
         updateT9AutoSecChips()
 
         val swipeSeek = findViewById<android.widget.SeekBar>(R.id.t9SwipeSeek)
@@ -3679,7 +3691,7 @@ class MainActivity : Activity() {
             SmartEdgeController.instance?.setEnabled(on)
             Toast.makeText(this, if (on) "EdgeGT aktif" else "EdgeGT dimatikan", Toast.LENGTH_SHORT).show()
         }
-        findViewById<View>(R.id.edgePermissionAction)?.setOnClickListener {
+        findViewById<View>(R.id.edgePermissionAction)?.setOnClickListener { Haptics.tap(this); 
             try {
                 startActivity(
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
@@ -3689,10 +3701,10 @@ class MainActivity : Activity() {
             }
         }
         edgeGestureRows.forEach { (key, rowId, _) ->
-            findViewById<View>(rowId)?.setOnClickListener { showEdgeGestureDialog(key) }
+            findViewById<View>(rowId)?.setOnClickListener { Haptics.tap(this);  showEdgeGestureDialog(key) }
         }
         refreshEdgeGestureLabels()
-        findViewById<View>(R.id.smartEdgeResetPosition)?.setOnClickListener {
+        findViewById<View>(R.id.smartEdgeResetPosition)?.setOnClickListener { Haptics.tap(this); 
             val controller = SmartEdgeController.instance
             if (controller != null) {
                 controller.resetPosition()
@@ -3701,7 +3713,7 @@ class MainActivity : Activity() {
             }
             Toast.makeText(this, "Handle dikembalikan ke tengah", Toast.LENGTH_SHORT).show()
         }
-        findViewById<View>(R.id.smartEdgeResetGestures)?.setOnClickListener {
+        findViewById<View>(R.id.smartEdgeResetGestures)?.setOnClickListener { Haptics.tap(this); 
             AlertDialog.Builder(this)
                 .setTitle("Reset gesture?")
                 .setMessage("Semua aksi gesture EdgeGT dikembalikan ke bawaan.")
@@ -3746,7 +3758,7 @@ class MainActivity : Activity() {
                 ).show()
             }
         }
-        findViewById<View>(R.id.islandPermissionAction)?.setOnClickListener {
+        findViewById<View>(R.id.islandPermissionAction)?.setOnClickListener { Haptics.tap(this); 
             try {
                 startActivity(
                     Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
@@ -3755,7 +3767,7 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Tidak dapat membuka Setelan izin overlay", Toast.LENGTH_SHORT).show()
             }
         }
-        findViewById<View>(R.id.islandNotifAction)?.setOnClickListener {
+        findViewById<View>(R.id.islandNotifAction)?.setOnClickListener { Haptics.tap(this); 
             try {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             } catch (_: Exception) {
@@ -3766,7 +3778,7 @@ class MainActivity : Activity() {
                 }
             }
         }
-        findViewById<View>(R.id.islandAllowlistRow)?.setOnClickListener { showIslandAllowlistDialog() }
+        findViewById<View>(R.id.islandAllowlistRow)?.setOnClickListener { Haptics.tap(this);  showIslandAllowlistDialog() }
 
         // --- ukuran pil (lebar maks selebar layar; tinggi maks 5 cm) — diterapkan LANGSUNG ---
         val widthSeek = findViewById<android.widget.SeekBar>(R.id.islandWidthSeek)
@@ -3812,7 +3824,7 @@ class MainActivity : Activity() {
             override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
             override fun onStopTrackingTouch(sb: android.widget.SeekBar) {}
         })
-        findViewById<View>(R.id.islandSizeReset)?.setOnClickListener {
+        findViewById<View>(R.id.islandSizeReset)?.setOnClickListener { Haptics.tap(this); 
             gridPrefs.edit()
                 .remove(IslandController.PREF_WIDTH_DP)
                 .remove(IslandController.PREF_HEIGHT_DP)
@@ -4302,7 +4314,7 @@ class MainActivity : Activity() {
                 else -> false
             }
         }
-        view.setOnClickListener { step(+1) }
+        view.setOnClickListener { Haptics.tap(this);  step(+1) }
     }
 
     /** Buka layar pengaturan (daftar -> editor). null = alarm baru (default sejam dari sekarang). */
@@ -4363,7 +4375,7 @@ class MainActivity : Activity() {
                 isClickable = true
                 isFocusable = true
                 contentDescription = "Ubah alarm ${item.timeLabel()}"
-                setOnClickListener { openAlarmEditor(item.id) }
+                setOnClickListener { Haptics.tap(this);  openAlarmEditor(item.id) }
             }
             val texts = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -4411,7 +4423,7 @@ class MainActivity : Activity() {
                 isClickable = true
                 isFocusable = true
                 contentDescription = "Hapus alarm ${item.timeLabel()}"
-                setOnClickListener {
+                setOnClickListener { Haptics.tap(this); 
                     JamAlarmStore.remove(this@MainActivity, item.id)
                     JamScheduler.scheduleAllAlarms(this@MainActivity)
                     Toast.makeText(this@MainActivity, "Alarm ${item.timeLabel()} dihapus", Toast.LENGTH_SHORT).show()
@@ -4429,11 +4441,11 @@ class MainActivity : Activity() {
     private fun setupAlarmPanel() {
         findViewById<ImageView>(R.id.jamAlarmAdd)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
-            setOnClickListener { openAlarmEditor(null) }
+            setOnClickListener { Haptics.tap(this);  openAlarmEditor(null) }
         }
-        findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { closeAlarmEditor() }
+        findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { Haptics.tap(this);  closeAlarmEditor() }
         findViewById<ImageView>(R.id.jamAlarmDelete)?.apply {
-            setOnClickListener {
+            setOnClickListener { Haptics.tap(this); 
                 alarmEditorId?.let { id ->
                     val target = JamAlarmStore.byId(this@MainActivity, id)
                     JamAlarmStore.remove(this@MainActivity, id)
@@ -4445,7 +4457,7 @@ class MainActivity : Activity() {
         }
         findViewById<ImageView>(R.id.jamAlarmSave)?.let { save ->
             installCtaPress(save)
-            save.setOnClickListener {
+            save.setOnClickListener { Haptics.tap(this); 
                 val id = alarmEditorId
                 if (id != null) {
                     val item = JamAlarmItem(id, alarmEditorHour, alarmEditorMinute, alarmEditorEnabled, alarmEditorMask)
@@ -4465,7 +4477,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.jamAlarmHour)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dHour = d) } }
         findViewById<TextView>(R.id.jamAlarmMinute)?.let { setDragStepListener(it) { d -> adjustAlarmEditor(dMinute = d) } }
         for ((viewId, calDay) in alarmDayChips) {
-            findViewById<TextView>(viewId)?.setOnClickListener {
+            findViewById<TextView>(viewId)?.setOnClickListener { Haptics.tap(this); 
                 val bit = dayBit(calDay)
                 alarmEditorMask = alarmEditorMask xor bit
                 refreshAlarmEditorViews()
@@ -4612,7 +4624,7 @@ class MainActivity : Activity() {
                 paint.isFakeBoldText = true // label lebih tebal dari nunitoBold biasa
                 letterSpacing = 0.02f
                 setBackgroundResource(R.drawable.jw_circle)
-                setOnClickListener { jamTimerPresetPressed(jamTimerPresetMin[i]) }
+                setOnClickListener { Haptics.tap(this);  jamTimerPresetPressed(jamTimerPresetMin[i]) }
             }
         }
         // Pemilih durasi jam:menit (pola unit waktu alarm): geser vertikal/ketuk;
@@ -4626,12 +4638,12 @@ class MainActivity : Activity() {
         findViewById<ImageView>(R.id.jamTimerReset)?.apply {
             setBackgroundResource(R.drawable.jw_pill_raised_selector)
             installCtaPress(this)
-            setOnClickListener { JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
+            setOnClickListener { Haptics.tap(this);  JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
         }
         findViewById<ImageView>(R.id.jamTimerStart)?.apply {
             setBackgroundResource(R.drawable.jw_start_selector)
             installCtaPress(this)
-            setOnClickListener { jamTimerStartPressed() }
+            setOnClickListener { Haptics.tap(this);  jamTimerStartPressed() }
         }
         // Geser vertikal di jendela waktu untuk mengatur durasi secara manual
         // (separuh kiri = menit, separuh kanan = detik; saat tidak berjalan)
@@ -4934,17 +4946,17 @@ class MainActivity : Activity() {
         findViewById<ImageView>(R.id.jamStopwatchToggle)?.apply {
             setBackgroundResource(R.drawable.jw_cta_circle_selector)
             installCtaPress(this)
-            setOnClickListener { stopwatchTogglePressed() }
+            setOnClickListener { Haptics.tap(this);  stopwatchTogglePressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchReset)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
             installCtaPress(this)
-            setOnClickListener { stopwatchResetPressed() }
+            setOnClickListener { Haptics.tap(this);  stopwatchResetPressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchLap)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
             installCtaPress(this)
-            setOnClickListener { stopwatchLapPressed() }
+            setOnClickListener { Haptics.tap(this);  stopwatchLapPressed() }
         }
     }
 

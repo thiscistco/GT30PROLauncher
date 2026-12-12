@@ -172,7 +172,7 @@ class VoiceFaceView @JvmOverloads constructor(
         background = null
         stateListAnimator = null
         contentDescription = "Perintah suara aktif. Ketuk untuk berhenti."
-        setOnClickListener { onFaceTap?.invoke() }
+        setOnClickListener { Haptics.tap(context); onFaceTap?.invoke() }
     }
 
     /** Ekspresi mata mengikuti konteks jawaban (EXPR_*). */

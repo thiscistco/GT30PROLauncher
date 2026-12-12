@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.192): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.193): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1094,7 +1094,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.192 (194)</p>
+          <p class="settings-value" id="settingsVersionText">1.193 (195)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1594,7 +1594,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.192): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.193): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -1788,6 +1788,11 @@
     function cycleShift() { caps = caps > 0 ? 0 : 1; render(); }
     function toggleCapsLock() { caps = caps === 2 ? 0 : 2; render(); }
     function haptic(strong) { if (hapticOn && navigator.vibrate) { try { navigator.vibrate(250); } catch (e) {} } }
+  /* Haptik terpusat: setiap tombol/switch di preview ikut bergetar (selain tuts keyboard yang sudah punya haptic) */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('button, [role="switch"]') : null;
+    if (t) haptic(false);
+  });
     var audioCtx = null;
     function clickSound(swipe) {
       if (!clickOn) return;
