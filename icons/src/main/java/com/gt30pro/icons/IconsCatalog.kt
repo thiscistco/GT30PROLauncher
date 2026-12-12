@@ -5,6 +5,6 @@ object IconsCatalog {
     data class Entry(val res: Int, val label: String)
 
     val ALL: List<Entry> = listOf(
-        Entry(R.drawable.gt_1111, "1.1.1.1"),
+        Entry(R.drawable.gt_1111_art, "1.1.1.1"),
     )
 }

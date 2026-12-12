@@ -7,17 +7,18 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.widget.Button
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.View
 import com.gt30pro.icons.IconsCatalog
+import com.gt30pro.icons.SoftTileView
 
 /**
  * Halaman IkonGT: menjelaskan cara menerapkan + tombol pintasan
  * ke pengaturan LauncherGT (ikon paket ini), plus pratinjau kisi ikon
- * bergaya launcher Android (lingkaran + label).
+ * bergaya tombol Super App (kolom tetap, SoftTileView, glif 75%).
  */
 class IconPackActivity : Activity() {
 
@@ -49,7 +50,7 @@ class IconPackActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "1 ikon gaya JamGT — dibangun ulang bertahap satu per satu, mulai dari 1.1.1.1."
+            text = "1 ikon — dibangun ulang bertahap satu per satu, mulai dari 1.1.1.1."
             setTextColor(sub)
             textSize = 14f
         })
@@ -92,20 +93,22 @@ class IconPackActivity : Activity() {
         })
 
         root.addView(TextView(this).apply {
-            text = "Pratinjau ikon (seperti di Android)"
+            text = "Pratinjau ikon (seperti tombol Super App)"
             setTextColor(bodyText)
             textSize = 17f
             setTypeface(typeface, Typeface.BOLD)
             setPadding(0, dp(26), 0, dp(10))
         })
 
-        // Kisi 4 kolom — ikon lingkaran penuh + label di bawah, seperti launcher Android.
-        val iconSize = dp(56)
+        // Kisi 5 kolom — tata letak seperti halaman App Drawer (kolom tetap),
+        // tombol persis tombol Super App: SoftTileView 47.25dp + glif 75%.
+        val cols = 5
         var row: LinearLayout? = null
         IconsCatalog.ALL.forEachIndexed { index, entry ->
-            if (index % 4 == 0) {
+            if (index % cols == 0) {
                 row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
                     setPadding(0, dp(6), 0, dp(6))
                 }
                 root.addView(row, LinearLayout.LayoutParams(
@@ -113,25 +116,25 @@ class IconPackActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ))
             }
-            val cell = LinearLayout(this).apply {
+            val slot = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
-                setPadding(dp(2), 0, dp(2), 0)
-            }
-            cell.addView(ImageView(this).apply {
-                setImageResource(entry.res)
-                layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
-            })
-            cell.addView(TextView(this).apply {
-                text = entry.label
-                setTextColor(bodyText)
-                textSize = 11f
                 gravity = android.view.Gravity.CENTER
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(0, dp(6), 0, 0)
+            }
+            slot.addView(SoftTileView(this, iconRes = entry.res).apply {
+                glyphScale = 0.75f
+                contentDescription = entry.label
             })
-            row!!.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row!!.addView(slot, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        val remainder = IconsCatalog.ALL.size % cols
+        if (remainder != 0) {
+            row?.let { r ->
+                repeat(cols - remainder) {
+                    r.addView(View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                    })
+                }
+            }
         }
 
         val scroll = ScrollView(this).apply { addView(root) }

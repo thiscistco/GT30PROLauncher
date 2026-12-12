@@ -2081,3 +2081,19 @@ tampilan seperti di Android" (#iconsModuleSub) + kisi 4 kolom ImageView(56dp)
 bawah 76dp agar tidak tertutup tombol voice. Sebelumnya halaman IkonGT di APK
 hanya halaman bersih (kosong) — ikon hanya ada di pratinjau web & aplikasi
 IkonGT. Dibangun lazy saat openIconsApp() pertama (iconsGridBuilt).
+
+Launcher v1.204 (VC206) + IkonGT v1.8 (VC9) — Kisi halaman IkonGT dirombak jadi
+ala App Drawer + tombol persis Super App; DESAIN IKON paket dipecah dua:
+`gt_1111.xml` (full-bleed, untuk paket ikon) & `gt_1111_art.xml` (transparan —
+lingkaran periwinkle + numeral 1⁴ knockout; dipakai tombol Super App di kisi).
+- `SoftTileView` DIPINDAH ke modul :icons (package com.gt30pro.icons); launcher
+  memakai typealias `SoftTileView` lama; dipakai bersama KEDUA aplikasi.
+- Halaman IkonGT (LauncherGT) & kisi pratinjau (IkonGT): tata letak seperti
+  halaman App Drawer — baris dari atas (paddingTop ~mm2f), kolom TETAP selebar
+  1/gridCols (launcher: gridCols() dari pengaturan, default 5; IkonGT: 5), tile
+  di tengah slot, tanpa label, padding bawah 76dp clear tombol voice (launcher).
+- Tombol = SoftTileView (47.25dp, radius 2mm, dual-shadow cembung #EBECF0) +
+  glif 75% (porsi kit) — persis tombol JamGT/IkonGT Super App. Header "IkonGT"
+  dihapus (drawer tak berjudul; tombol voice tetap).
+- Preview index.html: `.ig-page` (grid 5 kolom, `.app-icon` tiles Super App)
+  menggantikan `.ig-scroll`/label; label versi 1.204 (206).

@@ -1061,34 +1061,14 @@ Ketuk + untuk menambah"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:paddingTop="20dp"
+                android:paddingTop="13dp"
                 android:paddingBottom="76dp">
-
-                <TextView
-                    android:id="@+id/iconsModuleTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="IkonGT"
-                    android:textColor="#2B2F36"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/iconsModuleSub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textSize="12sp"
-                    android:textColor="#8B909E" />
 
                 <LinearLayout
                     android:id="@+id/iconsModuleGrid"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginTop="14dp" />
+                    android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
 

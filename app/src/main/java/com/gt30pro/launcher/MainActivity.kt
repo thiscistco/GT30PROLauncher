@@ -4116,42 +4116,57 @@ class MainActivity : Activity() {
     // ===== IkonGT (aplikasi bawaan) =====
     private var iconsGridBuilt = false
 
+    /**
+     * Kisi ikon IkonGT — tata letak seperti halaman App Drawer (baris dari atas,
+     * kolom tetap selebar 1/gridCols, ikon di tengah slot) dengan tombol persis
+     * tombol Super App: SoftTileView 47.25dp (radius 2mm, dual-shadow cembung),
+     * glif 75% (porsi kit), tanpa label. Sumber: IconsCatalog (modul :icons).
+     */
     private fun buildIconsModuleGrid() {
         if (iconsGridBuilt) return
         iconsGridBuilt = true
         val grid = findViewById<LinearLayout>(R.id.iconsModuleGrid) ?: return
-        findViewById<TextView>(R.id.iconsModuleSub)?.text =
-            "${IconsCatalog.ALL.size} ikon gaya Super App — tampilan seperti di Android"
-        val iconSize = dp(56)
+        val cols = gridCols()
         var row: LinearLayout? = null
         IconsCatalog.ALL.forEachIndexed { index, entry ->
-            if (index % 4 == 0) {
+            if (index % cols == 0) {
                 row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    setPadding(0, dp(7), 0, dp(7))
+                    gravity = Gravity.CENTER_VERTICAL
+                    clipChildren = false
+                    clipToPadding = false
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
                 }
                 grid.addView(row)
             }
-            val cell = LinearLayout(this).apply {
+            val slot = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER_HORIZONTAL
-                setPadding(dp(2), 0, dp(2), 0)
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f,
+                )
             }
-            cell.addView(ImageView(this).apply {
-                setImageResource(entry.res)
-                layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
+            slot.addView(SoftTileView(this, iconRes = entry.res).apply {
+                glyphScale = 0.75f
                 contentDescription = entry.label
             })
-            cell.addView(TextView(this).apply {
-                text = entry.label
-                setTextColor(0xFF3A3F4A.toInt())
-                textSize = 11f
-                gravity = android.view.Gravity.CENTER
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(0, dp(6), 0, 0)
-            })
-            row?.addView(cell, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row?.addView(slot)
+        }
+        // Slot kosong pengisi agar kolom tetap lurus pada baris terakhir.
+        val remainder = IconsCatalog.ALL.size % cols
+        if (remainder != 0) {
+            row?.let { r ->
+                repeat(cols - remainder) {
+                    r.addView(View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                    })
+                }
+            }
         }
     }
 
