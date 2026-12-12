@@ -4202,6 +4202,7 @@ class MainActivity : Activity() {
     // ===== IkonGT (aplikasi bawaan) =====
     private var iconsGridBuilt = false
     private var iconsQuery = ""
+    private var iconsSuggestSuppressed = false
 
     /**
      * Kisi ikon IkonGT — tata letak IDENTIK halaman App Drawer:
@@ -4299,6 +4300,7 @@ class MainActivity : Activity() {
                 } catch (_: Exception) {
                 }
                 rebuildIconsGrid(q)
+                updateIconsSuggest(q)
             }
         })
         input.setOnEditorActionListener { _, actionId, _ ->
@@ -4316,6 +4318,68 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.iconsSearchClear).setOnClickListener { Haptics.tap(this)
             input.text?.clear()
         }
+    }
+
+    /** Autocomplete vertikal IkonGT: satu baris per hasil (ikon + nama); ketuk = terapkan teks (filter). */
+    private fun updateIconsSuggest(query: String) {
+        val scroll = try { findViewById<android.widget.ScrollView>(R.id.iconsSuggestScroll) } catch (_: Exception) { null } ?: return
+        val list = findViewById<LinearLayout>(R.id.iconsSuggestList) ?: return
+        list.removeAllViews()
+        val q = query.trim().lowercase(Locale.getDefault())
+        if (q.isEmpty() || iconsSuggestSuppressed) {
+            scroll.visibility = View.GONE
+            iconsSuggestSuppressed = false
+            return
+        }
+        val matches = IconsCatalog.ALL.filter { it.label.lowercase(Locale.getDefault()).contains(q) }.take(8)
+        if (matches.isEmpty()) {
+            scroll.visibility = View.GONE
+            return
+        }
+        if (list.background == null) {
+            list.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#F2F3F7"))
+                cornerRadius = mm(3.2f).toFloat()
+            }
+            list.elevation = dp(8f).toFloat()
+        }
+        for (entry in matches) {
+            val rowV = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                isFocusable = true
+                background = rippleBackground()
+                setPadding(mm(0.8f), mm(0.5f), mm(0.8f), mm(0.5f))
+                clipChildren = false
+                clipToPadding = false
+                contentDescription = "Terapkan pencarian ${entry.label}"
+                setOnClickListener { Haptics.tap(this)
+                    iconsSuggestSuppressed = true
+                    val input = findViewById<EditText>(R.id.iconsSearch)
+                    input?.setText(entry.label)
+                    input?.setSelection(entry.label.length)
+                    try {
+                        val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                        input?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+                    } catch (_: Exception) {
+                    }
+                    scroll.visibility = View.GONE
+                }
+            }
+            rowV.addView(ImageView(this).apply {
+                setImageResource(entry.res)
+                layoutParams = LinearLayout.LayoutParams(mm(8.2f), mm(8.2f)).apply { marginEnd = mm(2.2f) }
+            })
+            rowV.addView(TextView(this).apply {
+                text = entry.label
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 14.5f
+            })
+            list.addView(rowV)
+        }
+        scroll.visibility = View.VISIBLE
     }
 
     private fun openIconsApp() {
@@ -4339,6 +4403,7 @@ class MainActivity : Activity() {
     private fun closeIconsApp() {
         if (!iconsOpen) return
         iconsOpen = false
+        try { findViewById<android.widget.ScrollView>(R.id.iconsSuggestScroll).visibility = View.GONE } catch (_: Exception) {}
         iconsScreen.animate()
             .translationY(iconsScreen.height.toFloat())
             .alpha(0.9f)
@@ -5333,6 +5398,12 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
+        // Daftar saran IkonGT terbuka: back = tutup daftar saran (bukan menutup layar)
+        val igSuggest = try { findViewById<android.widget.ScrollView>(R.id.iconsSuggestScroll) } catch (_: Exception) { null }
+        if (igSuggest != null && igSuggest.visibility == View.VISIBLE) {
+            igSuggest.visibility = View.GONE
+            return
+        }
         // Jika kursor di searchbar IkonGT: back = lepaskan fokus (bukan menutup layar)
         val iconsInput = findViewById<EditText>(R.id.iconsSearch)
         if (iconsInput.hasFocus()) {

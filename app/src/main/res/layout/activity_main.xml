@@ -1075,6 +1075,26 @@ Ketuk + untuk menambah"
                 android:clipToPadding="true" />
         </FrameLayout>
 
+        <!-- Autocomplete vertikal: saran ikon IkonGT — satu baris per hasil (ikon + nama), di atas bar -->
+        <ScrollView
+            android:id="@+id/iconsSuggestScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="31.5dp"
+            android:layout_marginEnd="35.7dp"
+            android:layout_marginBottom="96dp"
+            android:visibility="gone"
+            android:scrollbars="none"
+            android:clipToPadding="false">
+            <LinearLayout
+                android:id="@+id/iconsSuggestList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="4dp" />
+        </ScrollView>
+
         <!-- State kosong pencarian ikon -->
         <TextView
             android:id="@+id/iconsModuleEmpty"

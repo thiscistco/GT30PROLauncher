@@ -646,6 +646,13 @@
   /* Bar bawah IkonGT (cermin APK v1.213): searchbar + voice — desain & posisi bar Super App; cari hanya ikon di dalam IkonGT */
   .ig-bottom { position: absolute; left: calc(10 * var(--mm)); right: calc(11.3 * var(--mm)); bottom: calc(6.25 * var(--mm)); display: flex; align-items: center; gap: calc(2.25 * var(--mm)); }
   .ig-empty { position: absolute; top: calc(32 * var(--mm)); left: 0; right: 0; margin: 0; text-align: center; color: #8B909E; font-size: calc(4.4 * var(--mm)); }
+  /* Autocomplete vertikal IkonGT (cermin APK): satu baris per hasil (ikon + nama), di atas bar; ketuk = terapkan teks */
+  .ig-suggest { position: absolute; left: calc(10 * var(--mm)); right: calc(11.3 * var(--mm)); bottom: calc(15.2 * var(--mm)); max-height: calc(46 * var(--mm)); overflow-y: auto; background: #f2f3f7; border-radius: calc(3.2 * var(--mm)); box-shadow: 0 calc(1 * var(--mm)) calc(2.4 * var(--mm)) rgba(43,47,54,.35); padding: calc(.8 * var(--mm)); z-index: 7; scrollbar-width: none; }
+  .ig-suggest::-webkit-scrollbar { display: none; }
+  .ig-suggest-row { display: flex; align-items: center; gap: calc(2.2 * var(--mm)); width: 100%; border: 0; background: transparent; border-radius: calc(2.2 * var(--mm)); padding: calc(1.1 * var(--mm)) calc(1.4 * var(--mm)); cursor: pointer; text-align: left; }
+  .ig-suggest-row:hover, .ig-suggest-row:active { background: #e8e9ee; }
+  .ig-suggest-row svg { width: calc(8.2 * var(--mm)); height: calc(8.2 * var(--mm)); flex: none; }
+  .ig-suggest-row span { color: #2b2f36; font-size: calc(4.5 * var(--mm)); }
 
   /* === GTKeyboard v1.119 — cermin APK: GT-30PRO sesuai foto referensi === */
   .gta-kbd { position: relative; margin-top: calc(1.6 * var(--mm)); padding: 0 calc(1.4 * var(--mm)) calc(1 * var(--mm)); background: transparent; font-family: 'Nunito Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -1108,7 +1115,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.214 (216)</p>
+          <p class="settings-value" id="settingsVersionText">1.215 (217)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1567,6 +1574,7 @@
         </section>
         <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="IkonGT">
           <p class="ig-empty" id="igEmpty" hidden>Tidak ada ikon cocok</p>
+          <div class="ig-suggest" id="igSuggest" hidden role="listbox" aria-label="Saran ikon IkonGT"></div>
           <div class="ig-bottom">
             <div class="sa-search" role="search">
               <input id="igSearch" type="text" placeholder="cari" autocomplete="off" aria-label="Cari ikon IkonGT">
@@ -1640,6 +1648,7 @@
     iconsOpen = open;
     iconsScr.classList.toggle('open', open);
     iconsScr.setAttribute('aria-hidden', String(!open));
+    if (!open) { var sg = document.getElementById('igSuggest'); if (sg) sg.hidden = true; }
   }
   /* Tab Kelola | Coba keyboard */
   var gtkTabManage = document.getElementById('gtkTabManage');
@@ -2856,18 +2865,56 @@
   /* Search bar IkonGT: filter langsung kisi ikon di dalam IkonGT (bukan pencarian aplikasi) */
   var igSearch = document.getElementById('igSearch');
   var igEmpty = document.getElementById('igEmpty');
+  var igSuggest = document.getElementById('igSuggest');
   var igTiles = Array.prototype.slice.call(document.querySelectorAll('#iconsScreen .app-icon'));
+  function applyIgQuery(q) {
+    q = (q || '').trim().toLowerCase();
+    var visible = 0;
+    igTiles.forEach(function (t) {
+      var name = (t.getAttribute('data-name') || '').toLowerCase();
+      var show = !q || name.indexOf(q) !== -1;
+      t.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    if (igEmpty) igEmpty.hidden = visible !== 0;
+  }
+  function renderIgSuggest(q) {
+    if (!igSuggest) return;
+    igSuggest.innerHTML = '';
+    q = (q || '').trim().toLowerCase();
+    if (!q) { igSuggest.hidden = true; return; }
+    var matches = igTiles.filter(function (t) {
+      return ((t.getAttribute('data-name') || '').toLowerCase()).indexOf(q) !== -1;
+    }).slice(0, 8);
+    if (!matches.length) { igSuggest.hidden = true; return; }
+    matches.forEach(function (t) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'ig-suggest-row';
+      row.setAttribute('role', 'option');
+      var name = t.getAttribute('data-name') || '';
+      row.setAttribute('aria-label', 'Terapkan pencarian ' + name);
+      var svg = t.querySelector('svg');
+      if (svg) row.appendChild(svg.cloneNode(true));
+      var span = document.createElement('span');
+      span.textContent = name;
+      row.appendChild(span);
+      row.addEventListener('click', function () {
+        igSearch.value = name;
+        applyIgQuery(name);
+        igSuggest.hidden = true;
+      });
+      igSuggest.appendChild(row);
+    });
+    igSuggest.hidden = false;
+  }
   if (igSearch) {
     igSearch.addEventListener('input', function () {
-      var q = igSearch.value.trim().toLowerCase();
-      var visible = 0;
-      igTiles.forEach(function (t) {
-        var name = (t.getAttribute('data-name') || '').toLowerCase();
-        var show = !q || name.indexOf(q) !== -1;
-        t.style.display = show ? '' : 'none';
-        if (show) visible++;
-      });
-      if (igEmpty) igEmpty.hidden = visible !== 0;
+      applyIgQuery(igSearch.value);
+      renderIgSuggest(igSearch.value);
+    });
+    igSearch.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && igSuggest) igSuggest.hidden = true;
     });
   }
 

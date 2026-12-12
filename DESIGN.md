@@ -2203,3 +2203,14 @@ KOLOM TETAP 1/5 layar per kolom dengan tile di tengah (persis halaman Super App)
 ikon selalu berurutan dari kolom 1; sisa kolom baris terakhir diisi slot kosong
 berbobot sama untuk menjaga alignment. Preview: `.ig-page` grid-template-columns
 repeat(5, 1fr) + justify-items center.
+
+Launcher v1.215 (VC217) — Search bar IkonGT: saran/prediksi kini tampil sebagai
+DAFTAR VERTIKAL autocomplete di atas searchbar (persis mekanisme saran apps di
+search bar Super App, tapi khusus ikon IkonGT): satu baris per hasil = tile art
+ikon (8.2mm) + nama 14.5sp; maks 8 hasil; kartu #F2F3F7 radius 3.2mm elevation
+(dp 8), ripple per baris; muncul saat mengetik (query kosong/0 hasil = hilang);
+ketuk baris = TERAPKAN TEKS saja (set teks = label persis + filter; keyboard
+ditutup; daftar hilang) — TIDAK ada aksi lain (bukan membuka app / menerapkan
+ikon). Back saat daftar terbuka = tutup daftar; back lagi = lepas fokus input;
+halaman ditutup = daftar ditutup. Pratinjau web: `.ig-suggest` (cermin) +
+`renderIgSuggest`; Escape menutup daftar.
