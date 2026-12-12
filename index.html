@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.194): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.195): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1101,7 +1101,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.194 (196)</p>
+          <p class="settings-value" id="settingsVersionText">1.195 (197)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1601,7 +1601,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.194): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.195): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {

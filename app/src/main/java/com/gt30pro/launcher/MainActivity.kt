@@ -81,7 +81,9 @@ class MainActivity : Activity() {
     private var iconsOpen = false
     private var settingsOpen = false
     private var settingsTabNow = "launcher"
-    private var settingsSwipeInstalled = false
+    private var settingsSwipeDownX = 0f
+    private var settingsSwipeDownY = 0f
+    private var settingsSwipeBlocked = false
     private var pagerSyncing = false
     private var lastBlankTapTime = 0L
     private var lastBlankTapX = 0f
@@ -3233,6 +3235,32 @@ class MainActivity : Activity() {
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         try {
+            if (settingsOpen) {
+                when (ev.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        settingsSwipeDownX = ev.rawX
+                        settingsSwipeDownY = ev.rawY
+                        settingsSwipeBlocked = settingsSliderUnder(ev.rawX, ev.rawY)
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        if (!settingsSwipeBlocked) {
+                            val dx = ev.rawX - settingsSwipeDownX
+                            val dy = ev.rawY - settingsSwipeDownY
+                            if (kotlin.math.abs(dx) > dp(48) &&
+                                kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.6f
+                            ) {
+                                val order = listOf("launcher", "keyboard", "edge", "island")
+                                val cur = order.indexOf(settingsTabNow).coerceAtLeast(0)
+                                val next = if (dx < 0f) cur + 1 else cur - 1
+                                if (next in order.indices) {
+                                    Haptics.tap(this)
+                                    selectSettingsTab(order[next])
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             if (jamOpen) {
                 when (ev.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
@@ -3420,7 +3448,6 @@ class MainActivity : Activity() {
         if (tab == "edge") refreshEdgeGestureLabels()
         if (tab == "island") refreshIslandTab()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
-        installSettingsSwipe()
         settingsScreen.visibility = View.VISIBLE
         settingsScreen.post {
             settingsScreen.translationY = settingsScreen.height.toFloat()
@@ -3457,59 +3484,26 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Swipe kiri/kanan di layar Pengaturan = pindah tab (Launcher → KeyboardGT → EdgeGT → Island → balik).
-     * Observe-only (tidak menelan event) supaya ScrollView & anak-anaknya tetap berfungsi normal.
-     * Gesekan yang dimulai DI ATAS slider (SeekBar / VerticalSlider) diabaikan agar tidak bentrok.
+     * True bila titik (x, y) berada di atas slider mana pun di layar Pengaturan
+     * (gesekan di atas slider tidak boleh dianggap swipe pindah tab).
+     * Dipanggil dari dispatchTouchEvent saat settingsOpen.
      */
-    private fun installSettingsSwipe() {
-        if (settingsSwipeInstalled) return
-        settingsSwipeInstalled = true
-        val screen = findViewById<View>(R.id.settingsScreen) ?: return
-        val order = listOf("launcher", "keyboard", "edge", "island")
-        var downX = 0f
-        var downY = 0f
-        var blocked = false
-
-        fun viewContainsPoint(v: View, x: Float, y: Float): Boolean {
+    private fun settingsSliderUnder(x: Float, y: Float): Boolean {
+        fun viewContainsPoint(v: View, px: Float, py: Float): Boolean {
             if (!v.isShown) return false
             val loc = IntArray(2)
             v.getLocationOnScreen(loc)
-            return x >= loc[0] && x <= loc[0] + v.width && y >= loc[1] && y <= loc[1] + v.height
+            return px >= loc[0] && px <= loc[0] + v.width && py >= loc[1] && py <= loc[1] + v.height
         }
-        fun sliderUnder(x: Float, y: Float): Boolean {
-            fun scan(v: View): Boolean {
-                if (v is android.widget.SeekBar && viewContainsPoint(v, x, y)) return true
-                if (v is ViewGroup) {
-                    for (i in 0 until v.childCount) if (scan(v.getChildAt(i))) return true
-                }
-                return false
+        fun scan(v: View): Boolean {
+            if (v is android.widget.SeekBar && viewContainsPoint(v, x, y)) return true
+            if (v is ViewGroup) {
+                for (i in 0 until v.childCount) if (scan(v.getChildAt(i))) return true
             }
-            return scan(screen)
+            return false
         }
-
-        screen.setOnTouchListener { _, ev ->
-            when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = ev.rawX; downY = ev.rawY
-                    blocked = sliderUnder(ev.rawX, ev.rawY)
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (!blocked) {
-                        val dx = ev.rawX - downX
-                        val dy = ev.rawY - downY
-                        if (kotlin.math.abs(dx) > dp(48) && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.6f) {
-                            val cur = order.indexOf(settingsTabNow).coerceAtLeast(0)
-                            val next = if (dx < 0f) cur + 1 else cur - 1
-                            if (next in order.indices) {
-                                Haptics.tap(this)
-                                selectSettingsTab(order[next])
-                            }
-                        }
-                    }
-                }
-            }
-            false // observe-only
-        }
+        val screen = findViewById<View>(R.id.settingsScreen) ?: return false
+        return scan(screen)
     }
 
     // ---------------- Tab setelan (Launcher / KeyboardGT / EdgeGT) ----------------

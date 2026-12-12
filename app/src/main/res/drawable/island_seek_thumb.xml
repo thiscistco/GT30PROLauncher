@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Slider Island (TAMPILAN): knob lingkaran putih RAISED ala kit (offset gelap sebagai
-     bayangan bawah) — menutupi ujung isi oranye pada kanal cekung. -->
+     bayangan bawah) — menutupi ujung isi oranye pada kanal cekung.
+     Catatan: layer-list berisi <shape> WAJIB diberi ukuran eksplisit pada item,
+     karena <shape> tidak punya ukuran intrinsik (thumb 0×0 = tidak terlihat). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- bayangan lembut di bawah knob (fake drop shadow) -->
     <item
         android:top="2.5dp"
-        android:left="1.5dp">
+        android:left="1.5dp"
+        android:width="26dp"
+        android:height="26dp">
         <shape android:shape="oval">
             <solid android:color="#4D2E2A33" />
         </shape>
     </item>
     <!-- knob putih raised -->
-    <item>
+    <item
+        android:width="26dp"
+        android:height="26dp">
         <shape android:shape="oval">
             <gradient
                 android:type="linear"
