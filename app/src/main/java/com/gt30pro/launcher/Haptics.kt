@@ -6,8 +6,8 @@ import android.view.HapticFeedbackConstants
 
 /**
  * Haptik terpusat (VIBRATE permission diperlukan, sudah dideklarasikan di manifest):
- *  - `tap`  = ketukan ringan EFFECT_CLICK (fallback one-shot 28ms / 60 amplitude) — SEMUA tombol.
- *  - `hold` = tahan lebih kuat EFFECT_HEAVY_CLICK (fallback one-shot 42ms / 120) — long-press.
+ *  - `tap`  = ketukan ringan one-shot 32ms / amplitudo 140 — SEMUA tombol.
+ *  - `hold` = tahan one-shot 55ms / amplitudo 255 (maks) — long-press.
  *
  * Tidak bergantung setelan haptik keyboard (itu milik KeyboardGT, key `haptic` di prefs keyboard);
  * di sini selalu aktif sesuai permintaan "tiap tombol yang disentuh bergetar".
@@ -51,23 +51,17 @@ object Haptics {
         try {
             val vib = vibrator(context)
             if (vib != null && vib.hasVibrator()) {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    vib.vibrate(
-                        android.os.VibrationEffect.createPredefined(
-                            if (tapLevel) android.os.VibrationEffect.EFFECT_CLICK
-                            else android.os.VibrationEffect.EFFECT_HEAVY_CLICK,
-                        ),
-                    )
-                } else if (Build.VERSION.SDK_INT >= 26) {
+                if (Build.VERSION.SDK_INT >= 26) {
+                    // Amplitudo eksplisit (bukan predefined) — lebih konsisten terasa di semua perangkat
                     vib.vibrate(
                         android.os.VibrationEffect.createOneShot(
-                            if (tapLevel) 28L else 42L,
-                            if (tapLevel) 60 else 120,
+                            if (tapLevel) 32L else 55L,
+                            if (tapLevel) 140 else 255,
                         ),
                     )
                 } else {
                     @Suppress("DEPRECATION")
-                    vib.vibrate(if (tapLevel) 28L else 42L)
+                    vib.vibrate(if (tapLevel) 32L else 55L)
                 }
                 return
             }

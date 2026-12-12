@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Slider Island (TAMPILAN): kanal CEKUNG neumorphism (tepi atas gelap, bawah terang)
+     dengan isi oranye dari kiri sampai posisi knob. SeekBar level meng-clip progress. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@android:id/background"
+        android:top="9dp"
+        android:bottom="9dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#D2D3DA"
+                android:endColor="#F5F6FA" />
+        </shape>
+    </item>
+    <item
+        android:id="@android:id/progress"
+        android:top="9dp"
+        android:bottom="9dp">
+        <clip
+            android:clipOrientation="horizontal"
+            android:gravity="left">
+            <shape android:shape="rectangle">
+                <corners android:radius="999dp" />
+                <gradient
+                    android:type="linear"
+                    android:angle="270"
+                    android:startColor="#EC9A5A"
+                    android:endColor="#DC834E" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

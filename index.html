@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.193): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.194): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1001,7 +1001,14 @@
   }
   .edge-handle.off { opacity: 0; pointer-events: none; }
 
-  .island-seek { width: 100%; accent-color: #f97316; margin: calc(.6 * var(--mm)) 0 calc(.9 * var(--mm)); }
+  .island-seek { -webkit-appearance: none; appearance: none; width: 100%; height: calc(3.6 * var(--mm)); background: transparent; cursor: pointer; margin: calc(.6 * var(--mm)) 0 calc(.9 * var(--mm)); --p: 32%; }
+  .island-seek:focus { outline: none; }
+  .island-seek:focus-visible { outline: calc(.5 * var(--mm)) solid rgba(43,47,54,.6); outline-offset: calc(.4 * var(--mm)); border-radius: 999px; }
+  .island-seek::-webkit-slider-runnable-track { height: calc(1.5 * var(--mm)); border-radius: 999px; background: linear-gradient(to right, #ec9a5a 0%, #dc834e var(--p), transparent var(--p)), linear-gradient(#d2d3da, #f5f6fa); box-shadow: inset 1px 1.8px 2.6px rgba(80,86,100,.45), inset -1px -1.2px 1.8px rgba(255,255,255,.95); }
+  .island-seek::-webkit-slider-thumb { -webkit-appearance: none; width: calc(2.9 * var(--mm)); height: calc(2.9 * var(--mm)); border-radius: 50%; background: linear-gradient(#ffffff, #ececf1); border: 1px solid #dfdfe6; box-shadow: 0 1px 1.2px rgba(80,86,100,.4), 0 2.6px 5px rgba(80,86,100,.3); margin-top: calc(-0.7 * var(--mm)); }
+  .island-seek::-moz-range-track { height: calc(1.5 * var(--mm)); border-radius: 999px; background: linear-gradient(#d2d3da, #f5f6fa); box-shadow: inset 1px 1.8px 2.6px rgba(80,86,100,.45), inset -1px -1.2px 1.8px rgba(255,255,255,.95); }
+  .island-seek::-moz-range-progress { height: calc(1.5 * var(--mm)); border-radius: 999px; background: linear-gradient(#ec9a5a, #dc834e); }
+  .island-seek::-moz-range-thumb { width: calc(2.9 * var(--mm)); height: calc(2.9 * var(--mm)); border-radius: 50%; background: linear-gradient(#ffffff, #ececf1); border: 1px solid #dfdfe6; box-shadow: 0 1px 1.2px rgba(80,86,100,.4), 0 2.6px 5px rgba(80,86,100,.3); }
 
   /* Island: pil mengambang di sekitar kamera depan */
   .island-pill {
@@ -1094,7 +1101,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.193 (195)</p>
+          <p class="settings-value" id="settingsVersionText">1.194 (196)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1594,7 +1601,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.193): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.194): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -2743,6 +2750,34 @@
     var tab = document.getElementById(t.tab);
     if (tab) tab.addEventListener('click', function () { activateSettingsTab(t.tab); });
   });
+  /* Swipe kiri/kanan antar tab Pengaturan (seperti APK); gesekan di atas slider diabaikan */
+  (function () {
+    var startX = 0, startY = 0, blocked = false, active = false;
+    var order = settingsTabs.map(function (t) { return t.tab; });
+    settings.addEventListener('touchstart', function (e) {
+      var t = e.changedTouches[0];
+      startX = t.clientX; startY = t.clientY; active = true;
+      var el = e.target;
+      blocked = !!(el && el.classList && el.classList.contains('island-seek'));
+    }, { passive: true });
+    settings.addEventListener('touchend', function (e) {
+      if (!active) return;
+      active = false;
+      if (blocked) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - startX, dy = t.clientY - startY;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      var cur = 0;
+      for (var i = 0; i < order.length; i++) {
+        var tab = document.getElementById(order[i]);
+        if (tab && tab.classList.contains('on')) { cur = i; break; }
+      }
+      var next = dx < 0 ? cur + 1 : cur - 1;
+      if (next < 0 || next >= order.length) return;
+      activateSettingsTab(order[next]);
+      haptic(false);
+    }, { passive: true });
+  })();
 
   /* Voice modul di JamGT & Pengaturan (APK v1.161) + wajah sesi tengah-bawah (APK v1.165) */
   function wireModuleVoice(btnId, faceId) {
@@ -2820,11 +2855,22 @@
     if (islandHeightValueEl) islandHeightValueEl.textContent = h + ' dp (≈' + islandCm(h) + ' cm)';
     applyIslandSize(w, h);
   }
+  function bindSeekFill(el) {
+    if (!el) return;
+    var upd = function () {
+      var min = +el.min, max = +el.max, v = +el.value;
+      el.style.setProperty('--p', (((v - min) / (max - min)) * 100).toFixed(2) + '%');
+    };
+    el.addEventListener('input', upd);
+    upd();
+  }
+  bindSeekFill(islandWidthSeekEl);
+  bindSeekFill(islandHeightSeekEl);
   if (islandWidthSeekEl) islandWidthSeekEl.addEventListener('input', refreshIslandSizeUi);
   if (islandHeightSeekEl) islandHeightSeekEl.addEventListener('input', refreshIslandSizeUi);
   if (islandSizeResetEl) islandSizeResetEl.addEventListener('click', function () {
-    if (islandWidthSeekEl) islandWidthSeekEl.value = '172';
-    if (islandHeightSeekEl) islandHeightSeekEl.value = '38';
+    if (islandWidthSeekEl) { islandWidthSeekEl.value = '172'; islandWidthSeekEl.dispatchEvent(new Event('input')); }
+    if (islandHeightSeekEl) { islandHeightSeekEl.value = '38'; islandHeightSeekEl.dispatchEvent(new Event('input')); }
     refreshIslandSizeUi();
     flashToast('Ukuran Island dikembalikan ke bawaan');
   });
