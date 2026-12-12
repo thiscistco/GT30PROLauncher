@@ -2793,6 +2793,88 @@ Ketuk + untuk menambah"
                         android:text="Tinggi maksimal 5 cm."
                         android:textColor="@color/sa_muted"
                         android:textSize="10sp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Geser horizontal"
+                            android:textColor="@color/sa_text"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:id="@+id/islandOffsetXValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0 dp"
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.gt30pro.launcher.NeumorphicSeekView
+                        android:id="@+id/islandOffsetXSeek"
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:layout_marginTop="2dp"
+                        android:contentDescription="Geser posisi Island horizontal" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Negatif = ke kiri, positif = ke kanan dari tengah layar."
+                        android:textColor="@color/sa_muted"
+                        android:textSize="10sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Geser vertikal"
+                            android:textColor="@color/sa_text"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:id="@+id/islandOffsetYValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0 dp"
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <com.gt30pro.launcher.NeumorphicSeekView
+                        android:id="@+id/islandOffsetYSeek"
+                        android:layout_width="match_parent"
+                        android:layout_height="30dp"
+                        android:layout_marginTop="2dp"
+                        android:contentDescription="Geser posisi Island vertikal" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Negatif = lebih ke atas, positif = lebih ke bawah dari punch-hole."
+                        android:textColor="@color/sa_muted"
+                        android:textSize="10sp" />
+                    <TextView
+                        android:id="@+id/islandPositionReset"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
+                        android:paddingEnd="12dp"
+                        android:text="Kembalikan posisi ke bawaan (tengah)"
+                        android:textColor="#FFB5765F"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless" />
                     <TextView
                         android:id="@+id/islandSizeReset"
                         android:layout_width="wrap_content"

@@ -28,18 +28,27 @@ class NeumorphicSeekView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
-    /** Skala maksimum bar (>= 1). */
-    var max: Int = 100
+    /** Skala minimum bar (dipakai mis. slider posisi horizontal). */
+    var min: Int = 0
         set(value) {
-            field = value.coerceAtLeast(1)
-            progress = progress.coerceIn(0, field)
+            field = value
+            if (max < field + 1) max = field + 1
+            progress = progress.coerceIn(field, max)
             invalidate()
         }
 
-    /** Nilai saat ini (0..max). */
+    /** Skala maksimum bar (> min). */
+    var max: Int = 100
+        set(value) {
+            field = value.coerceAtLeast(min + 1)
+            progress = progress.coerceIn(min, field)
+            invalidate()
+        }
+
+    /** Nilai saat ini (min..max). */
     var progress: Int = 0
         set(value) {
-            val v = value.coerceIn(0, max)
+            val v = value.coerceIn(min, max)
             if (v == field) return
             field = v
             invalidate()
@@ -112,7 +121,8 @@ class NeumorphicSeekView @JvmOverloads constructor(
         val trackH = dp(12f)
         val r = trackH / 2f
         val track = RectF(0f, cy - r, w, cy + r)
-        val frac = if (max > 0) progress / max.toFloat() else 0f
+        val range = (max - min).toFloat()
+        val frac = if (range > 0f) (progress - min) / range else 0f
 
         // kanal cekung (gradient vertikal: gelap atas → terang bawah)
         trackPaint.shader = LinearGradient(
@@ -182,6 +192,6 @@ class NeumorphicSeekView @JvmOverloads constructor(
     private fun updateFromX(x: Float) {
         val w = width.toFloat()
         if (w <= 0f) return
-        progress = ((x / w) * max).toInt().coerceIn(0, max)
+        progress = (min + (x / w) * (max - min)).toInt().coerceIn(min, max)
     }
 }

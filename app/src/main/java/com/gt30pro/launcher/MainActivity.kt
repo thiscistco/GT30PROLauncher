@@ -3927,6 +3927,56 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Ukuran Island dikembalikan ke bawaan (172 × 38 dp)", Toast.LENGTH_SHORT).show()
         }
         refreshSizeSliders()
+
+        // --- posisi pil (offset horizontal dari tengah; vertikal dari punch-hole) — diterapkan LANGSUNG ---
+        val offsetXSeek = findViewById<NeumorphicSeekView>(R.id.islandOffsetXSeek)
+        val offsetXValue = findViewById<android.widget.TextView>(R.id.islandOffsetXValue)
+        val offsetYSeek = findViewById<NeumorphicSeekView>(R.id.islandOffsetYSeek)
+        val offsetYValue = findViewById<android.widget.TextView>(R.id.islandOffsetYValue)
+        fun offsetText(v: Float): String = (if (v > 0f) "+" else "") + v.toInt() + " dp"
+        fun refreshPositionSliders() {
+            val (ox, oy) = IslandController.offsetsFromPrefs(gridPrefs)
+            if (offsetXSeek != null && offsetXValue != null) {
+                offsetXSeek.min = IslandController.OFFSET_X_MIN_DP.toInt()
+                offsetXSeek.max = IslandController.OFFSET_X_MAX_DP.toInt()
+                offsetXSeek.setProgressSilently(ox.toInt())
+                offsetXValue.text = offsetText(ox)
+            }
+            if (offsetYSeek != null && offsetYValue != null) {
+                offsetYSeek.min = IslandController.OFFSET_Y_MIN_DP.toInt()
+                offsetYSeek.max = IslandController.OFFSET_Y_MAX_DP.toInt()
+                offsetYSeek.setProgressSilently(oy.toInt())
+                offsetYValue.text = offsetText(oy)
+            }
+        }
+        offsetXSeek?.onProgressChanged = { p, fromUser ->
+            val x = p.toFloat()
+            offsetXValue?.text = offsetText(x)
+            if (fromUser) {
+                val oy = IslandController.offsetsFromPrefs(gridPrefs).second
+                islandController?.setPosition(x, oy)
+                    ?: gridPrefs.edit().putFloat(IslandController.PREF_OFFSET_X_DP, x).apply()
+            }
+        }
+        offsetYSeek?.onProgressChanged = { p, fromUser ->
+            val y = p.toFloat()
+            offsetYValue?.text = offsetText(y)
+            if (fromUser) {
+                val ox = IslandController.offsetsFromPrefs(gridPrefs).first
+                islandController?.setPosition(ox, y)
+                    ?: gridPrefs.edit().putFloat(IslandController.PREF_OFFSET_Y_DP, y).apply()
+            }
+        }
+        findViewById<View>(R.id.islandPositionReset)?.setOnClickListener { Haptics.tap(this);
+            gridPrefs.edit()
+                .remove(IslandController.PREF_OFFSET_X_DP)
+                .remove(IslandController.PREF_OFFSET_Y_DP)
+                .apply()
+            islandController?.setPosition(0f, 0f)
+            refreshPositionSliders()
+            Toast.makeText(this, "Posisi Island dikembalikan ke bawaan (tengah)", Toast.LENGTH_SHORT).show()
+        }
+        refreshPositionSliders()
     }
 
     private fun refreshIslandTab() {

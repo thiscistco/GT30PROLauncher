@@ -46,15 +46,28 @@ class IslandController(
         const val PREF_ALLOW = "island_allowlist" // Set<String> nama paket yang boleh tampil
         const val PREF_WIDTH_DP = "island_width_dp"
         const val PREF_HEIGHT_DP = "island_height_dp"
+        const val PREF_OFFSET_X_DP = "island_offset_x_dp"
+        const val PREF_OFFSET_Y_DP = "island_offset_y_dp"
         const val DEFAULT_WIDTH_DP = 172f
         const val DEFAULT_HEIGHT_DP = 38f
         const val MIN_WIDTH_DP = 120f
         const val MIN_HEIGHT_DP = 28f
         const val MAX_HEIGHT_DP = 315f // 5 cm (160 dp = 1 inci)
+        const val OFFSET_X_MIN_DP = -100f
+        const val OFFSET_X_MAX_DP = 100f
+        const val OFFSET_Y_MIN_DP = -20f
+        const val OFFSET_Y_MAX_DP = 140f
 
         /** Lebar maksimal pil = selebar layar (dp). */
         fun screenWidthDp(context: Context): Float =
             context.resources.displayMetrics.widthPixels / context.resources.displayMetrics.density
+
+        /** Offset posisi pil (dp) dari prefs — sudah dijepit ke batas yang berlaku. */
+        fun offsetsFromPrefs(p: SharedPreferences): Pair<Float, Float> {
+            val x = p.getFloat(PREF_OFFSET_X_DP, 0f).coerceIn(OFFSET_X_MIN_DP, OFFSET_X_MAX_DP)
+            val y = p.getFloat(PREF_OFFSET_Y_DP, 0f).coerceIn(OFFSET_Y_MIN_DP, OFFSET_Y_MAX_DP)
+            return x to y
+        }
 
         /** Ukuran pil dari prefs (sudah dijepit ke batas yang berlaku). */
         fun sizeFromPrefs(context: Context, p: SharedPreferences): Pair<Float, Float> {
@@ -107,6 +120,9 @@ class IslandController(
     // ukuran pil (dp) — dari prefs, bisa diubah dari Pengaturan → Island
     private var sizeWidthDp: Float = DEFAULT_WIDTH_DP
     private var sizeHeightDp: Float = DEFAULT_HEIGHT_DP
+    // offset posisi pil (dp): x dari tengah horizontal, y dari posisi default (cutout)
+    private var offsetXDp: Float = 0f
+    private var offsetYDp: Float = 0f
 
     // media
     private var mediaManager: MediaSessionManager? = null
@@ -146,6 +162,7 @@ class IslandController(
     fun start() {
         if (destroyed) return
         sizeFromPrefs(context, prefs).let { (w, h) -> sizeWidthDp = w; sizeHeightDp = h }
+        offsetsFromPrefs(prefs).let { (x, y) -> offsetXDp = x; offsetYDp = y }
         registerBatteryReceiver()
         if (isEnabled(prefs)) {
             refreshMediaSessions()
@@ -505,6 +522,7 @@ class IslandController(
         sizeWidthDp = widthDp.coerceIn(MIN_WIDTH_DP, maxW)
         sizeHeightDp = heightDp.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP)
         islandView?.setIslandSize(sizeWidthDp, sizeHeightDp)
+        islandView?.post { recomputePosition() }
     }
 
     // ------------------------------------------------------------- voice
@@ -664,6 +682,26 @@ class IslandController(
     private fun windowManager(): WindowManager? =
         wm ?: (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.also { wm = it }
 
+    /**
+     * Geser posisi pil (Pengaturan → Island → TAMPILAN): x = dari tengah horizontal
+     * (dp; negatif = kiri, positif = kanan), y = offset dari posisi default
+     * (dp; negatif = lebih atas, positif = lebih bawah dari tengah punch-hole).
+     * Perubahan diterapkan langsung (tanpa restart) & dipersist ke prefs.
+     */
+    fun setPosition(xDp: Float, yDp: Float) {
+        offsetXDp = xDp.coerceIn(OFFSET_X_MIN_DP, OFFSET_X_MAX_DP)
+        offsetYDp = yDp.coerceIn(OFFSET_Y_MIN_DP, OFFSET_Y_MAX_DP)
+        prefs.edit()
+            .putFloat(PREF_OFFSET_X_DP, offsetXDp)
+            .putFloat(PREF_OFFSET_Y_DP, offsetYDp)
+            .apply()
+        recomputePosition()
+        islandView?.post { recomputePosition() }
+    }
+
+    /** Offset posisi pil saat ini (dp). */
+    fun position(): Pair<Float, Float> = offsetXDp to offsetYDp
+
     private fun attachWindowIfNeeded() {
         if (islandView != null) return
         val manager = windowManager() ?: return
@@ -692,7 +730,7 @@ class IslandController(
             islandView = view
             islandParams = params
             view.setIslandSize(sizeWidthDp, sizeHeightDp)
-            view.post { snapToCutout(view) }
+            view.post { recomputePosition() }
         } catch (_: Exception) {
             islandView = null
             islandParams = null
@@ -706,13 +744,25 @@ class IslandController(
         islandParams = null
     }
 
-    /** Posisikan pil persis di tengah punch-hole (mengikuti DisplayCutout perangkat). */
-    private fun snapToCutout(view: IslandView) {
-        val rect = view.rootWindowInsets?.displayCutout?.boundingRects?.firstOrNull { it.top == 0 } ?: return
+    /**
+     * Posisikan pil: dasar = persis di tengah punch-hole (mengikuti DisplayCutout;
+     * tanpa cutout = 6dp dari atas), lalu ditambah offset pengguna.
+     * x = offset dari posisi terpusat (gravity TOP|CENTER_HORIZONTAL membaca
+     * params.x sebagai simpangan dari tengah), dijepit agar pil tetap terlihat.
+     */
+    private fun recomputePosition() {
+        val view = islandView ?: return
         val params = islandParams ?: return
-        val target = (rect.centerY() - view.height / 2f).coerceAtLeast(0f).toInt()
-        if (params.y != target) {
-            params.y = target
+        val density = context.resources.displayMetrics.density
+        val cutout = view.rootWindowInsets?.displayCutout?.boundingRects?.firstOrNull { it.top == 0 }
+        val baseY = cutout?.let { (it.centerY() - view.height / 2f).coerceAtLeast(0f) } ?: (6f * density)
+        val y = (baseY + offsetYDp * density).coerceAtLeast(0f).toInt()
+        val screenW = context.resources.displayMetrics.widthPixels
+        val maxX = (screenW / 2f - 10f * density).coerceAtLeast(0f)
+        val x = (offsetXDp * density).coerceIn(-maxX, maxX).toInt()
+        if (params.y != y || params.x != x) {
+            params.y = y
+            params.x = x
             try { windowManager()?.updateViewLayout(view, params) } catch (_: Exception) {}
         }
     }

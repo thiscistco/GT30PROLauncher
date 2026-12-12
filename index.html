@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.197): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.198): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1101,7 +1101,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.197 (199)</p>
+          <p class="settings-value" id="settingsVersionText">1.198 (200)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1189,7 +1189,14 @@
           <div class="step-row" style="padding-bottom:2px;margin-top:6px"><p class="step-title">Tinggi pil</p><span class="step-value" id="islandHeightValue">38 dp</span></div>
           <input type="range" class="island-seek" id="islandHeightSeek" min="28" max="315" step="1" value="38" aria-label="Tinggi pil Island">
           <p class="perm-desc" style="margin:0">Tinggi maksimal 5 cm.</p>
+          <div class="step-row" style="padding-bottom:2px;margin-top:6px"><p class="step-title">Geser horizontal</p><span class="step-value" id="islandOffsetXValue">0 dp</span></div>
+          <input type="range" class="island-seek" id="islandOffsetXSeek" min="-100" max="100" step="1" value="0" aria-label="Geser posisi Island horizontal">
+          <p class="perm-desc" style="margin:0">Negatif = ke kiri, positif = ke kanan dari tengah layar.</p>
+          <div class="step-row" style="padding-bottom:2px;margin-top:6px"><p class="step-title">Geser vertikal</p><span class="step-value" id="islandOffsetYValue">0 dp</span></div>
+          <input type="range" class="island-seek" id="islandOffsetYSeek" min="-20" max="140" step="1" value="0" aria-label="Geser posisi Island vertikal">
+          <p class="perm-desc" style="margin:0">Negatif = lebih ke atas, positif = lebih ke bawah dari punch-hole.</p>
           <button class="perm-action" id="islandSizeReset" type="button" style="margin-top:6px">Kembalikan ukuran ke bawaan (172 × 38 dp)</button>
+          <button class="perm-action" id="islandPositionReset" type="button" style="margin-top:6px">Kembalikan posisi ke bawaan (tengah)</button>
           <p class="settings-label" style="margin-top:16px">MUSIK &amp; NOTIFIKASI</p>
           <div class="feat-row"><div><p class="perm-title">Akses notifikasi</p><p class="perm-desc">Dibutuhkan agar Island bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim.</p><p class="perm-status" id="islandNotifStatus">Status: Belum diizinkan</p></div><button class="perm-action" id="islandNotifAction" type="button" data-toast="Membuka Setelan akses notifikasi…">Buka Setelan akses notifikasi</button></div>
           <div class="feat-row"><div><p class="perm-title">Tampilkan isi teks</p><p class="perm-desc">Bawaan mati — Island hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah.</p></div><button class="mini-toggle" id="islandContentToggle" type="button" role="switch" aria-checked="false" aria-label="Tampilkan isi teks"><span class="mini-knob"></span></button></div>
@@ -1601,7 +1608,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.197): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.198): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -2892,12 +2899,17 @@
   var islandSizeResetEl = document.getElementById('islandSizeReset');
   function islandCm(dp) { return (dp * 2.54 / 160).toFixed(1).replace('.', ','); }
   function islandDpToMM(dp) { return dp * 0.15875; }
+  var islandOffsetX = 0, islandOffsetY = 0;
   function applyIslandSize(wDp, hDp) {
     if (!islandPillEl) return;
     islandPillEl.style.minWidth = 'calc(var(--mm) * ' + islandDpToMM(wDp).toFixed(2) + ')';
     islandPillEl.style.width = 'calc(var(--mm) * ' + islandDpToMM(wDp).toFixed(2) + ')';
     islandPillEl.style.maxWidth = 'none';
     islandPillEl.style.height = 'calc(var(--mm) * ' + islandDpToMM(hDp).toFixed(2) + ')';
+  }
+  function applyIslandPosition() {
+    if (!islandPillEl) return;
+    islandPillEl.style.transform = 'translate(calc(-50% + ' + islandDpToMM(islandOffsetX).toFixed(2) + 'mm), ' + islandDpToMM(islandOffsetY).toFixed(2) + 'mm)';
   }
   function refreshIslandSizeUi() {
     var w = islandWidthSeekEl ? +islandWidthSeekEl.value : 172;
@@ -2917,6 +2929,29 @@
   }
   bindSeekFill(islandWidthSeekEl);
   bindSeekFill(islandHeightSeekEl);
+  var islandOffsetXSeekEl = document.getElementById('islandOffsetXSeek');
+  var islandOffsetYSeekEl = document.getElementById('islandOffsetYSeek');
+  var islandOffsetXValueEl = document.getElementById('islandOffsetXValue');
+  var islandOffsetYValueEl = document.getElementById('islandOffsetYValue');
+  var islandPositionResetEl = document.getElementById('islandPositionReset');
+  function offsetText(v) { v = +v; return (v > 0 ? '+' : '') + v + ' dp'; }
+  function refreshIslandPositionUi() {
+    islandOffsetX = islandOffsetXSeekEl ? +islandOffsetXSeekEl.value : 0;
+    islandOffsetY = islandOffsetYSeekEl ? +islandOffsetYSeekEl.value : 0;
+    if (islandOffsetXValueEl) islandOffsetXValueEl.textContent = offsetText(islandOffsetX);
+    if (islandOffsetYValueEl) islandOffsetYValueEl.textContent = offsetText(islandOffsetY);
+    applyIslandPosition();
+  }
+  bindSeekFill(islandOffsetXSeekEl);
+  bindSeekFill(islandOffsetYSeekEl);
+  if (islandOffsetXSeekEl) islandOffsetXSeekEl.addEventListener('input', refreshIslandPositionUi);
+  if (islandOffsetYSeekEl) islandOffsetYSeekEl.addEventListener('input', refreshIslandPositionUi);
+  if (islandPositionResetEl) islandPositionResetEl.addEventListener('click', function () {
+    if (islandOffsetXSeekEl) { islandOffsetXSeekEl.value = '0'; islandOffsetXSeekEl.dispatchEvent(new Event('input')); }
+    if (islandOffsetYSeekEl) { islandOffsetYSeekEl.value = '0'; islandOffsetYSeekEl.dispatchEvent(new Event('input')); }
+    refreshIslandPositionUi();
+    flashToast('Posisi Island dikembalikan ke bawaan (tengah)');
+  });
   if (islandWidthSeekEl) islandWidthSeekEl.addEventListener('input', refreshIslandSizeUi);
   if (islandHeightSeekEl) islandHeightSeekEl.addEventListener('input', refreshIslandSizeUi);
   if (islandSizeResetEl) islandSizeResetEl.addEventListener('click', function () {
@@ -2926,6 +2961,7 @@
     flashToast('Ukuran Island dikembalikan ke bawaan');
   });
   refreshIslandSizeUi();
+  refreshIslandPositionUi();
 
   /* Timer berjalan → Island menampilkan hitung mundur (seperti live activity di APK) */
   var islandPillSource = { timer: null, stopwatch: null };
