@@ -860,8 +860,8 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
             contentDescription = "Cari \"$q\" di Google"
-            setOnClickListener { Haptics.tap(this); 
-                findViewById<EditText>(R.id.superAppSearch).text?.clear()
+            setOnClickListener { Haptics.tap(this);
+                this@MainActivity.findViewById<EditText>(R.id.superAppSearch)?.text?.clear()
                 openGoogleSearch(q)
             }
         }
@@ -908,9 +908,9 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
             contentDescription = "Buka ${s.label}"
-            setOnClickListener { Haptics.tap(this); 
-                val input = findViewById<EditText>(R.id.superAppSearch)
-                input.text?.clear() // kolom cari dikosongkan setelah saran dipilih
+            setOnClickListener { Haptics.tap(this);
+                val input = this@MainActivity.findViewById<EditText>(R.id.superAppSearch)
+                input?.text?.clear() // kolom cari dikosongkan setelah saran dipilih
                 openSearchSuggestion(s)
             }
         }
