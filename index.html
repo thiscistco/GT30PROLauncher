@@ -542,8 +542,9 @@
   .sa-page { position: absolute; inset: 0; height: 100%; opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility .28s; pointer-events: none; }
   .sa-page.active { opacity: 1; visibility: visible; pointer-events: auto; }
   .sa-page-super {
-    display: flex; flex-wrap: wrap; gap: calc(5.5556 * var(--mm)) calc(3 * var(--mm));
-    align-content: flex-end; align-self: flex-start; width: calc(60 * var(--mm));
+    display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center;
+    gap: calc(5.5556 * var(--mm)) 0;
+    align-content: end; width: calc(60 * var(--mm));
     box-sizing: border-box;
   }
   .sa-page-drawer {
@@ -626,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.188): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.189): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1074,7 +1075,7 @@
           </div>
           <div class="sa-bottom">
             <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="tk tk-app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><circle cx="5.5" cy="5.5" r="1.75"/><circle cx="12" cy="5.5" r="1.75"/><circle cx="18.5" cy="5.5" r="1.75"/><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/><circle cx="5.5" cy="18.5" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/><circle cx="18.5" cy="18.5" r="1.75"/></svg></span><span class="tk tk-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><path d="M12 2 L14.47 8.60 L21.51 8.91 L15.99 13.30 L17.88 20.09 L12 16.2 L6.12 20.09 L8.01 13.30 L2.49 8.91 L9.53 8.60 Z"/></svg></span><span class="knob"></span></button>
-            <button class="sa-gear" id="saGear" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="#8B94B4" aria-hidden="true"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button>
+            <button class="sa-gear" id="saGear" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gearInnerTL" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="13" y2="13"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="gearInnerBR" gradientUnits="userSpaceOnUse" x1="21" y1="21" x2="11" y2="11"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path fill="#8B94B4" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/><path fill="url(#gearInnerTL)" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/><path fill="url(#gearInnerBR)" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button>
             <div class="sa-search" role="search">
               <input id="saSearch" type="text" placeholder="cari" autocomplete="off" aria-label="cari">
             </div>
@@ -1093,7 +1094,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.188 (190)</p>
+          <p class="settings-value" id="settingsVersionText">1.189 (191)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1592,7 +1593,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.188): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.189): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -2415,11 +2416,21 @@
   /* Ikon Jam: gaya kit neumorphic — tile raised #F7F8FB + siluet glyph solid abu #8E929D, knockout tile, detik copper */
   /* Ikon Jam: gaya icon-button kit — siluet flat monochrome (tanpa busur cekung); knockout sewarna tile */
   var JAM_ICON = '<svg viewBox="0 0 48 48" width="27" height="27" fill="none" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="jtInnerTL" gradientUnits="userSpaceOnUse" x1="15" y1="16" x2="25" y2="26"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="jtInnerBR" gradientUnits="userSpaceOnUse" x1="33.5" y1="26" x2="23.5" y2="15.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+    + '</defs>'
     + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
     + '<circle cx="24" cy="24" r="19" fill="#8B94B4"/>'
     + '<path d="M24 24 L16.8 19.9" stroke="#EBECF0" stroke-width="3" stroke-linecap="round"/>'
     + '<path d="M24 24 L33.2 15.7" stroke="#EBECF0" stroke-width="2.3" stroke-linecap="round"/>'
     + '<circle cx="24" cy="24" r="1.7" fill="#EBECF0"/>'
+    + '<path d="M24 24 L16.8 19.9" stroke="url(#jtInnerTL)" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M24 24 L33.2 15.7" stroke="url(#jtInnerTL)" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<circle cx="24" cy="24" r="1.7" fill="url(#jtInnerTL)"/>'
+    + '<path d="M24 24 L16.8 19.9" stroke="url(#jtInnerBR)" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M24 24 L33.2 15.7" stroke="url(#jtInnerBR)" stroke-width="2.3" stroke-linecap="round"/>'
+    + '<circle cx="24" cy="24" r="1.7" fill="url(#jtInnerBR)"/>'
     + '</g>'
     + '</svg>';
   /* Ikon GTKeyboard: squircle ala keyboard fisik; layar kecil "GT" + keypad mini 12 tuts; tuts oranye = voice */
@@ -2437,13 +2448,15 @@
   document.getElementById('gtkBigIcon').innerHTML = GTKEYBOARD_ICON.replace('width="27" height="27"', 'width="64" height="64"');
   /* Ikon IkonGT: lingkaran periwinkle ala ikon Jam + kisi titik 3x3 putih (identik ic_sa_icons APK) */
   var IKON_ICON = '<svg viewBox="0 0 48 48" width="27" height="27" fill="none" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="igInnerTL" gradientUnits="userSpaceOnUse" x1="15" y1="15" x2="27" y2="27"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="igInnerBR" gradientUnits="userSpaceOnUse" x1="34" y1="34" x2="22" y2="22"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+    + '</defs>'
     + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
     + '<circle cx="24" cy="24" r="19" fill="#8B94B4"/>'
-    + '<g fill="#EBECF0">'
-    + '<circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/>'
-    + '<circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/>'
-    + '<circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/>'
-    + '</g>'
+    + '<g fill="#EBECF0"><circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/><circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/><circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/></g>'
+    + '<g fill="url(#igInnerTL)"><circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/><circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/><circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/></g>'
+    + '<g fill="url(#igInnerBR)"><circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/><circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/><circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/></g>'
     + '</g>'
     + '</svg>';
   /* Halaman Super App: Jam + IkonGT (seperti APK), lalu GTKeyboard (khusus preview).

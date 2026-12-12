@@ -978,14 +978,28 @@ class MainActivity : Activity() {
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
             }
-            chunk.forEachIndexed { i, item ->
-                if (i > 0) row.addView(createRowSpacer())
-                row.addView(createAppIconCell(item.iconRes, item.label, item.key) {
-                    when (item.key) {
-                        "jam" -> openJam()
-                        "icons" -> openIconsApp()
-                    }
-                })
+            // Kolom tetap: setiap slot selebar 1/cols layar dan ikon berada di tengahnya,
+            // sehingga item pertama selalu mulai di kolom 1, item berikutnya di kolom 2, dst.
+            for (i in 0 until cols) {
+                val slot = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    layoutParams = LinearLayout.LayoutParams(
+                        0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        1f,
+                    )
+                }
+                val item = chunk.getOrNull(i)
+                if (item != null) {
+                    slot.addView(createAppIconCell(item.iconRes, item.label, item.key) {
+                        when (item.key) {
+                            "jam" -> openJam()
+                            "icons" -> openIconsApp()
+                        }
+                    })
+                }
+                row.addView(slot)
             }
             page.addView(row)
         }

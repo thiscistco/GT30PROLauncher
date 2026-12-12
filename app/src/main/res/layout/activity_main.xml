@@ -120,7 +120,7 @@
                     android:layout_height="47.25dp"
                     android:layout_marginStart="-6dp"
                     android:padding="12dp"
-                    android:src="@drawable/ic_settings"
+                    android:src="@drawable/ic_settings_raised"
                     android:foreground="?android:attr/selectableItemBackgroundBorderless"
                     android:elevation="5dp"
                     android:clickable="true"
