@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.198): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* IkonGT (cermin APK v1.199): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -1101,10 +1101,11 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.198 (200)</p>
+          <p class="settings-value" id="settingsVersionText">1.199 (201)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
+          <div class="perm-row"><div><p class="perm-title">Buka kunci: wajah &amp; sidik jari</p><p class="perm-desc">Face unlock &amp; sidik jari dipakai sistem otomatis (diprioritaskan di atas PIN) saat layar menyala. Ketuk 2× untuk membangunkan layar ada di Setelan → Tampilan bila perangkat mendukung — aplikasi tidak bisa menyalakan layar yang mati.</p></div><button class="perm-action" id="securitySettingsAction" type="button" data-toast="Membuka Setelan keamanan…">Buka setelan</button></div>
           <div class="perm-row"><div><p class="perm-title">Launcher default</p><p class="perm-desc">Jadikan LauncherGT sebagai layar utama (tombol Home) perangkat.</p><p class="perm-status" id="defaultLauncherStatus">Status: Belum default</p></div><button class="perm-action" id="defaultLauncherAction" type="button">Jadikan</button></div>
           <div class="perm-row"><div><p class="perm-title">Baca &amp; klik layar (Aksesibilitas)</p><p class="perm-desc">Diperlukan untuk perintah suara &quot;baca layar&quot; dan &quot;klik/ketuk/tekan tombol &lt;teks&gt;&quot; — di Super App maupun aplikasi lain. Layanan ini membaca &amp; mengeklik elemen yang Anda sebut; tidak ada aksi lain. Bisa dimatikan kapan saja.</p><p class="perm-status" id="permAccStatus">Status: Belum aktif (opsional)</p></div><button class="perm-action" id="permAccAction" type="button" data-toast="Membuka Pengaturan Aksesibilitas…">Aktifkan</button></div>
           <div class="perm-row"><div><p class="perm-title">Izin aplikasi launcher</p><p class="perm-desc">Ganti ikon disimpan lokal (tanpa izin); uninstall &amp; App info lewat dialog sistem. Semua izin lain di Pengaturan Android.</p></div><button class="perm-action" id="permSystemButton" type="button" data-toast="Membuka Pengaturan Android…">Buka</button></div>
@@ -1608,7 +1609,7 @@
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.198): halaman bersih — latar netral + tombol voice */
+  /* Modul IkonGT (cermin APK v1.199): halaman bersih — latar netral + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {

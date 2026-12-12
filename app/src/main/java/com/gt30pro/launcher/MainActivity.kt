@@ -87,6 +87,7 @@ class MainActivity : Activity() {
     private var homeSwipeDownX = 0f
     private var homeSwipeDownY = 0f
     private var homeSwipeFromBottomEdge = false
+    private var suppressHomeGestureAction = false
     private var pagerSyncing = false
     private var lastBlankTapTime = 0L
     private var lastBlankTapX = 0f
@@ -2559,6 +2560,9 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.permAdminAction).setOnClickListener { Haptics.tap(this); 
             if (adminActive()) openDeviceSecurity() else requestAdmin()
         }
+        findViewById<View>(R.id.securitySettingsAction)?.setOnClickListener { Haptics.tap(this);
+            openDeviceSecurity()
+        }
         findViewById<TextView>(R.id.defaultLauncherAction).setOnClickListener { Haptics.tap(this); 
             openDefaultLauncherSettings()
         }
@@ -2665,7 +2669,7 @@ class MainActivity : Activity() {
         if (superAppOpen) { closeSuperApp(); handled = true }
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         if (pager.pageIndex != 0) {
-            pager.setPage(0, true)
+            pager.setPage(0, false)
             handled = true
         }
         if (handled) Haptics.tap(this)
@@ -3264,6 +3268,7 @@ class MainActivity : Activity() {
                     homeSwipeDownX = ev.rawX
                     homeSwipeDownY = ev.rawY
                     homeSwipeFromBottomEdge = ev.rawY >= resources.displayMetrics.heightPixels - dp(30).toFloat()
+                    suppressHomeGestureAction = false
                 }
                 MotionEvent.ACTION_UP -> {
                     if (homeSwipeFromBottomEdge) {
@@ -3271,12 +3276,14 @@ class MainActivity : Activity() {
                         val dx = kotlin.math.abs(ev.rawX - homeSwipeDownX)
                         if (dy > dp(40).toFloat() && dx < dy * 0.75f) {
                             goHomeFromAnywhere()
+                            suppressHomeGestureAction = true // gesekan yang sama jangan membuka Super App lagi
                         }
                     }
                     homeSwipeFromBottomEdge = false
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     homeSwipeFromBottomEdge = false
+                    suppressHomeGestureAction = false
                 }
             }
             if (settingsOpen && !homeSwipeFromBottomEdge) {
@@ -3353,6 +3360,14 @@ class MainActivity : Activity() {
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (suppressHomeGestureAction) {
+                        // gesekan tepi bawah ini sudah "kembali ke homescreen" —
+                        // jangan diteruskan ke openSuperApp()/double-tap di bawah ini
+                        suppressHomeGestureAction = false
+                        velocityTracker?.recycle()
+                        velocityTracker = null
+                        true
+                    } else {
                     velocityTracker?.apply { addMovement(event); computeCurrentVelocity(1000) }
                     val dy = event.rawY - touchDownY
                     val vy = velocityTracker?.yVelocity ?: 0f
@@ -3390,6 +3405,7 @@ class MainActivity : Activity() {
                     velocityTracker?.recycle()
                     velocityTracker = null
                     true
+                    }
                 }
                 else -> false
             }

@@ -1293,6 +1293,50 @@ Ketuk + untuk menambah"
                         android:foreground="?android:attr/selectableItemBackgroundBorderless" />
                 </LinearLayout>
 
+                <!-- Buka kunci layar: face unlock & fingerprint (dikelola sistem) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Buka kunci: wajah &amp; sidik jari"
+                            android:textColor="@color/sa_text"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="Face unlock &amp; sidik jari dipakai sistem otomatis (diprioritaskan di atas PIN) saat layar menyala. Ketuk 2× untuk membangunkan layar ada di Setelan → Tampilan bila perangkat mendukung — aplikasi tidak bisa menyalakan layar yang mati."
+                            android:textColor="@color/sa_muted"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/securitySettingsAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="2dp"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp"
+                        android:text="Buka setelan"
+                        android:textColor="#FFB5765F"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?android:attr/selectableItemBackgroundBorderless" />
+                </LinearLayout>
+
                 <!-- Launcher default (role HOME) -->
                 <LinearLayout
                     android:layout_width="match_parent"
