@@ -1037,10 +1037,9 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
-    <!-- Modul IkonGT: halaman ala App Drawer (5x10, flush tepi) + bar bawah
-         identik bar Super App (switch/gear/search "cari"/voice) — namun fungsi
-         search = MENCARI IKON (memfilter kisi berdasarkan nama; toggle
-         = tampilkan hanya ikon IkonGT yang sudah dibangun). -->
+    <!-- Modul IkonGT: halaman bawaan — halaman bersih.
+         Hanya overlay tombol voice command; gaya & animasi identik tombol voice
+         modul Jam/Pengaturan dan bar Super App (wajah suara dipakai bersama, root-level). -->
     <FrameLayout
         android:id="@+id/iconsScreen"
         android:layout_width="match_parent"
@@ -1051,138 +1050,33 @@ Ketuk + untuk menambah"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <!-- Kisi ala App Drawer (flush tepi, kolom tetap 5, 10 baris/50 sel,
-             baris dari atas, tanpa label, tile SoftTileView + glif 75%). -->
-        <ScrollView
-            android:id="@+id/iconsModuleScroll"
+        <!-- Grid ala App Drawer: nol padding horizontal (flush tepi), padding atas
+             mm(2f) seperti halaman drawer, baris dari atas, kolom tetap 5, 10 baris. -->
+        <LinearLayout
+            android:id="@+id/iconsModuleGrid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scrollbars="vertical"
-            android:fadingEdge="none"
-            android:fillViewport="true">
+            android:orientation="vertical"
+            android:gravity="top"
+            android:clipChildren="true"
+            android:clipToPadding="true"
+            android:paddingTop="12.6dp"
+            android:paddingBottom="76dp" />
 
-            <LinearLayout
-                android:id="@+id/iconsModuleGrid"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="top"
-                android:clipChildren="true"
-                android:clipToPadding="true"
-                android:paddingTop="12.6dp"
-                android:paddingBottom="76dp" />
-        </ScrollView>
-
-        <!-- Keadaan kosong saat pencarian tidak menemukan ikon -->
-        <TextView
-            android:id="@+id/iconsModuleEmpty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="Tidak ada ikon cocok"
-            android:textSize="13sp"
-            android:textColor="#8B909E"
-            android:visibility="gone" />
-
-        <!-- Bar bawah identik bar Super App (toggle/gear/search/voice), fungsi search = cari ikon -->
-        <FrameLayout
-            android:id="@+id/iconsBarContainer"
-            android:layout_width="match_parent"
+        <ImageView
+            android:id="@+id/moduleVoiceIcons"
+            android:layout_width="47.25dp"
             android:layout_height="47.25dp"
-            android:layout_gravity="bottom"
-            android:clipChildren="false"
-            android:clipToPadding="false">
-
-            <LinearLayout
-                android:id="@+id/iconsBar"
-                android:layout_width="match_parent"
-                android:layout_height="47.25dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:clipChildren="false"
-                android:clipToPadding="false">
-
-                <com.gt30pro.launcher.ToggleView
-                    android:id="@+id/iconsToggle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="-20.16dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Hanya aplikasi ber-ikon IkonGT" />
-
-                <ImageView
-                    android:id="@+id/iconsSettings"
-                    android:layout_width="47.25dp"
-                    android:layout_height="47.25dp"
-                    android:layout_marginStart="-6dp"
-                    android:padding="12dp"
-                    android:src="@drawable/ic_settings_raised"
-                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                    android:elevation="5dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Pengaturan" />
-
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="47.25dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="2.25mm"
-                    android:clipChildren="false"
-                    android:clipToPadding="false">
-
-                    <com.gt30pro.launcher.SearchBarView
-                        android:layout_width="match_parent"
-                        android:layout_height="75.25dp"
-                        android:layout_marginTop="-14dp"
-                        android:layout_marginStart="-14dp"
-                        android:layout_marginEnd="-14dp" />
-
-                    <EditText
-                        android:id="@+id/iconsSearch"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        android:paddingStart="19dp"
-                        android:paddingEnd="42dp"
-                        android:hint="cari"
-                        android:imeOptions="actionSearch"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:singleLine="true"
-                        android:textColor="@color/sa_text"
-                        android:textColorHint="#FFA3A8B2"
-                        android:textSize="16sp" />
-
-                    <ImageView
-                        android:id="@+id/iconsSearchClear"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:layout_gravity="end|center_vertical"
-                        android:padding="9dp"
-                        android:src="@drawable/ic_close"
-                        android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                        android:visibility="gone"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="Bersihkan pencarian" />
-                </FrameLayout>
-
-                <ImageView
-                    android:id="@+id/iconsVoice"
-                    android:layout_width="47.25dp"
-                    android:layout_height="47.25dp"
-                    android:layout_marginStart="2.25mm"
-                    android:padding="12dp"
-                    android:src="@drawable/ic_voice"
-                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
-                    android:elevation="5dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Perintah suara" />
-            </LinearLayout>
-        </FrameLayout>
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="35.7dp"
+            android:layout_marginBottom="39.4dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_voice"
+            android:foreground="?android:attr/selectableItemBackgroundBorderless"
+            android:elevation="5dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Perintah suara" />
     </FrameLayout>
 
     <!-- Modul Pengaturan Launcher: halaman penuh (dibuka dari gear di halaman Super App). -->

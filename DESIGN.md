@@ -2107,30 +2107,3 @@ kapasitas 5 x 10 = 50 ikon, tanpa label, tile = SoftTileView + glif 75%
 marginStart/End −28dp agar flush meski halaman memakai padding 28dp.
 Preview index.html: `.ig-page` → grid 5 kolom `auto` + `space-between`,
 padding 0 horizontal, padding-top 2mm, align-content start (cermin APK).
-
-Launcher v1.206 (VC208) + IkonGT v1.10 (VC11) — Halaman IkonGT kini
-MENYERUPAI PERSIS App Drawer (screenshot Screenshot_20261212-234039), termasuk
-search bar — fungsi search = MENCARI IKON (bukan aplikasi):
-- Bar bawah identik bar Super App: switch (grid-titik/bintang, knob+titik
-  oranye) | tombol gear (Pengaturan) | search bar pill "cari" | tombol voice
-  oranye. Komponen: ToggleView + SearchBarView + EditText hint "cari"
-  (id iconsToggle/iconsSettings/iconsSearch/iconsSearchClear/iconsVoice),
-  gaya raised #F2F3F7 oval seperti tombol Super App (applyRaisedButtonStyle).
-- Kisi: semua aplikasi terpasang (default, sumber computeDrawerApps, urutan
-  drawer) — tap = buka aplikasi; switch ON = hanya ikon IkonGT yang sudah
-  dibangun (IconsCatalog) dengan tap = info ikon. Ketik di search = memfilter
-  kisi (rebuild, nama lowercase contains); kosong = teks "Tidak ada ikon cocok".
-- ScrollView (iconsModuleScroll, scrollbar vertical tipis) + kisi wrap_content;
-  paddingBottom 76dp agar clear bar bawah; bar = 47.25dp overlay bawah
-  (layout_gravity="bottom") identik layout bar Super App.
-- Tombol voice menggantikan overlay moduleVoiceIcons lama (posisi lama
-  bottom|end dihapus; voice kini di dalam bar seperti screenshot). Back:
-  search fokus → clearFocus; settings ditutup dulu sebelum icons ditutup.
-- Preview index.html: icons-screen jadi flex column; `.ig-page` flex:1 +
-  grid 5 kolom flush + scrollbar tipis; bar bawah (kelas sa-bottom +
-  ig-bottom) berisi igToggle/igGear/igSearch/iconsVoice; kisi dibangun via
-  JS (MOCK_APPS default; switch ON = hanya katalog IkonGT — "1.1.1.1");
-  search memfilter berdasarkan data-name; label versi 1.206 (208).
-- IkonGT (iconpack APK): search bar pill "cari" di atas kisi pratinjau
-  (GradientDrawable rounded rect putih; IME Search) — memfilter ikon katalog;
-  tap = info ikon; kosong = "Tidak ada ikon cocok".

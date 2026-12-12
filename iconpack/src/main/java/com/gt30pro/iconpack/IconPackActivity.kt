@@ -5,18 +5,13 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.TextWatcher
-import android.view.inputmethod.EditorInfo
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import android.view.View
-import java.util.Locale
 import com.gt30pro.icons.IconsCatalog
 import com.gt30pro.icons.SoftTileView
 
@@ -107,7 +102,6 @@ class IconPackActivity : Activity() {
 
         // Kisi 5 kolom x 10 baris — IDENTIK halaman App Drawer:
         // nol padding horizontal (flush tepi), sel + spacer bobot, tile Super App.
-        // Search bar di atasnya: MENCARI IKON (memfilter kisi pratinjau).
         val cols = 5
         val rowsPerPage = 10
         val cells = IconsCatalog.ALL.take(cols * rowsPerPage)
@@ -115,96 +109,35 @@ class IconPackActivity : Activity() {
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        val searchInput = EditText(this).apply {
-            hint = "cari"
-            setSingleLine(true)
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-            textSize = 15f
-            setTextColor(bodyText)
-            setHintTextColor(sub)
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(24).toFloat()
-                setColor(0xFFFFFFFF.toInt())
+        var row: LinearLayout? = null
+        cells.forEachIndexed { index, entry ->
+            if (index % cols == 0) {
+                row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(4), 0, dp(4))
+                }
+                grid.addView(row, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ))
             }
-            setOnEditorActionListener { _, actionId, _ ->
-                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    clearFocus()
-                    true
-                } else {
-                    false
-                }
-            }
-        }
-        root.addView(searchInput, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-        ).apply {
-            // search bar selebar bar modul (full width, rata bar bawah APK)
-            topMargin = dp(14)
-        })
-
-        val emptyText = TextView(this).apply {
-            text = "Tidak ada ikon cocok"
-            setTextColor(sub)
-            textSize = 13f
-            gravity = android.view.Gravity.CENTER
-            setPadding(0, dp(26), 0, 0)
-            visibility = View.GONE
-        }
-        root.addView(emptyText)
-
-        fun rebuildGrid(qRaw: String) {
-            grid.removeAllViews()
-            val qv = qRaw.trim().lowercase(Locale.getDefault())
-            val filtered = cells.filter { qv.isEmpty() || it.label.lowercase(Locale.getDefault()).contains(qv) }
-            emptyText.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
-            var row: LinearLayout? = null
-            filtered.forEachIndexed { index, entry ->
-                if (index % cols == 0) {
-                    row = LinearLayout(this).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(0, dp(4), 0, dp(4))
-                    }
-                    grid.addView(row, LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                    ))
-                }
-                val i = index % cols
-                if (i > 0) {
-                    row!!.addView(View(this).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-                    })
-                }
-                val cell = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = android.view.Gravity.CENTER
-                    isClickable = true
-                    isFocusable = true
-                    contentDescription = "Ikon ${entry.label}"
-                }
-                cell.addView(SoftTileView(this, iconRes = entry.res).apply {
-                    glyphScale = 0.75f
-                    contentDescription = entry.label
+            val i = index % cols
+            if (i > 0) {
+                row!!.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
                 })
-                cell.setOnClickListener {
-                    Toast.makeText(this, "Ikon ${entry.label}", Toast.LENGTH_SHORT).show()
-                }
-                row!!.addView(cell)
             }
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+            }
+            cell.addView(SoftTileView(this, iconRes = entry.res).apply {
+                glyphScale = 0.75f
+                contentDescription = entry.label
+            })
+            row!!.addView(cell)
         }
-        searchInput.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
-            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) {
-                rebuildGrid(s?.toString().orEmpty())
-            }
-        })
-        rebuildGrid("")
-
         root.addView(grid, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
