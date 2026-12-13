@@ -18,10 +18,10 @@
     <!-- glif: lingkaran periwinkle -->
     <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
     <!-- glif: ring d-pad (knockout #EBECF0) -->
-    <path android:fillType="evenOdd" android:pathData="M54,35.25 a18.75,18.75 0 1,0 0.001 0 z M54,45.31 a8.69,8.69 0 1,0 0.001 0 z" android:fillColor="#EBECF0" />
+    <path android:fillType="evenOdd" android:pathData="M54,31.50 a22.50,22.50 0 1,0 0.001 0 z M54,43.57 a10.43,10.43 0 1,0 0.001 0 z" android:fillColor="#EBECF0" />
     <!-- glif: 4 segitiga arah (periwinkle, warna disc) -->
-    <path android:pathData="M54,38.45 L50.95,41.65 L57.05,41.65 Z" android:fillColor="#8B94B4" />
-    <path android:pathData="M54,69.55 L50.95,66.35 L57.05,66.35 Z" android:fillColor="#8B94B4" />
-    <path android:pathData="M38.45,54 L41.65,50.95 L41.65,57.05 Z" android:fillColor="#8B94B4" />
-    <path android:pathData="M69.55,54 L66.35,50.95 L66.35,57.05 Z" android:fillColor="#8B94B4" />
+    <path android:pathData="M54,35.34 L50.34,39.18 L57.66,39.18 Z" android:fillColor="#8B94B4" />
+    <path android:pathData="M54,72.66 L50.34,68.82 L57.66,68.82 Z" android:fillColor="#8B94B4" />
+    <path android:pathData="M35.34,54 L39.18,50.34 L39.18,57.66 Z" android:fillColor="#8B94B4" />
+    <path android:pathData="M72.66,54 L68.82,50.34 L68.82,57.66 Z" android:fillColor="#8B94B4" />
 </vector>

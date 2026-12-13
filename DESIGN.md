@@ -2290,3 +2290,16 @@ Launcher v1.220 (VC222) + IkonGT v1.21 (VC22)
    → gt_androidtvremote (fallback per-paket). Nama aktivitas utama kedua
    paket belum diverifikasi — dipetakan via fallback per-paket. Verifikasi
    visual di HP = pengguna.
+
+Launcher v1.221 (VC223) + IkonGT v1.22 (VC23) — Glif WhatsApp & Android TV
+Remote diperbesar agar sebanding dengan glif lainnya (permintaan pengguna).
+Ukuran tinta sebelum → sesudah (diukur dari artwork, viewBox 108):
+WhatsApp 37,2 × 37,2 unit → 44,8 × 44,8 unit (transform
+translate(31,5,31,5) scale(1,875) di XML/HTML); Android TV Remote
+37,5 × 37,5 unit → 45,0 × 45,0 unit (ring r 18,75→22,5; cakram dalam
+r 8,69→10,43; segitiga di-scale x1,2 dari pusat 54,54: apex 38,45→35,34,
+base 41,65→39,18, half 3,05→3,66). Sebagai pembanding: 1.1.1.1 tinta
+36,0 × 40,8; Alibaba 56,5 × 37,5; Galeri 45,2 × 37,5.
+
+CATATAN ALUR KERJA BARU (permintaan pengguna): mulai ikon berikutnya,
+desain ikon DITAMPILKAN DAHULU di chat untuk konfirmasi SEBELUM dibuat/rilis.
