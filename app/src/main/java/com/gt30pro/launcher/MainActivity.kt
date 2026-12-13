@@ -80,6 +80,9 @@ class MainActivity : Activity() {
     private var superAppOpen = false
     private var jamOpen = false
     private var iconsOpen = false
+    /** Mode "pilih ikon" (dipicu dari hold ikon aplikasi): IkonGT page menerapkan ikon ke aplikasi ini. */
+    private var pendingIconChangePkg: String? = null
+    private var pendingIconChangeLabel: String? = null
     private var settingsOpen = false
     private var settingsTabNow = "launcher"
     private var settingsSwipeDownX = 0f
@@ -2774,7 +2777,7 @@ class MainActivity : Activity() {
                 contentDescription = "Tahan untuk ubah ikon ${app.label}"
                 setOnLongClickListener {
                     hideAppPopup()
-                    startEditIcon(app.pkg)
+                    beginIconPickFor(app.pkg, app.label)
                     true
                 }
             }
@@ -2967,7 +2970,7 @@ class MainActivity : Activity() {
             setPadding(0, mm(0.8f), 0, 0)
             addView(dialogButton("Ganti icon", "#B5765F") {
                 dialog.dismiss()
-                startEditIcon(app.pkg)
+                beginIconPickFor(app.pkg, app.label)
             })
             if (customIconFile(app.pkg).exists()) {
                 addView(View(this@MainActivity).apply {
@@ -3174,102 +3177,50 @@ class MainActivity : Activity() {
         openAppInfo(app.pkg)
     }
 
-    /** Picker ikon IkonGT untuk aplikasi perangkat: kisi ikon IkonGT, ketuk = terapkan (tanpa galeri). */
-    private fun startEditIcon(pkg: String) {
-        val dialog = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+    /** Arahkan ke halaman IkonGT untuk memilih ikon aplikasi (dipicu hold ikon / tombol Ganti icon). */
+    private fun beginIconPickFor(pkg: String, label: String) {
+        pendingIconChangePkg = pkg
+        pendingIconChangeLabel = label
+        try { findViewById<EditText>(R.id.iconsSearch)?.text?.clear() } catch (_: Exception) {}
+        updateIconsPickHint()
+        openIconsApp()
+    }
 
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(Color.parseColor("#F2F3F7"))
-                cornerRadius = mm(4f).toFloat()
-            }
-            setPadding(mm(2.4f), mm(2.3f), mm(2.4f), mm(1.5f))
+    /** Tampilkan/sembunyikan petunjuk "Pilih ikon untuk …" di halaman IkonGT (mode pilih). */
+    private fun updateIconsPickHint() {
+        val hint = try { findViewById<TextView>(R.id.iconsPickHint) } catch (_: Exception) { null } ?: return
+        val pkg = pendingIconChangePkg
+        if (pkg == null) {
+            hint.visibility = View.GONE
+            return
         }
-        card.addView(TextView(this).apply {
-            text = "Ganti icon"
-            setTextColor(Color.parseColor("#2B2F36"))
-            textSize = 17f
-            typeface = nunitoBold()
-        })
-        card.addView(TextView(this).apply {
-            text = "IkonGT"
-            setTextColor(Color.parseColor("#8B909E"))
-            textSize = 11f
-            setPadding(0, mm(0.2f), 0, mm(1.1f))
-        })
-        // kisi ikon IkonGT (5 kolom, tata letak ala halaman IkonGT): ketuk ikon = terapkan
-        val cols = 5
-        var row: LinearLayout? = null
-        IconsCatalog.ALL.forEachIndexed { index, entry ->
-            if (index % cols == 0) {
-                row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    clipChildren = false
-                    clipToPadding = false
-                }
-                card.addView(row)
-            }
-            val i = index % cols
-            if (i > 0) {
-                row?.addView(View(this@MainActivity).apply {
-                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-                })
-            }
-            val cell = LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                clipChildren = false
-                clipToPadding = false
-                isClickable = true
-                isFocusable = true
-                background = rippleBackground()
-                setPadding(mm(0.4f), mm(0.35f), mm(0.4f), mm(0.35f))
-                contentDescription = "Pakai ikon ${entry.label}"
-                setOnClickListener { Haptics.tap(this)
-                    if (applyIkongtIcon(entry, pkg)) {
-                        rebuildDrawer()
-                        Toast.makeText(this@MainActivity, "Ikon diganti: ${entry.label}", Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(this@MainActivity, "Gagal menyimpan ikon", Toast.LENGTH_SHORT).show()
-                    }
-                    dialog.dismiss()
-                }
-            }
-            cell.addView(SoftTileView(this@MainActivity, iconRes = entry.res).apply {
-                glyphScale = 0.75f
-                contentDescription = entry.label
-            })
-            row?.addView(cell)
+        hint.text = "Pilih ikon untuk ${pendingIconChangeLabel ?: pkg}"
+        hint.visibility = View.VISIBLE
+        hint.setOnClickListener { Haptics.tap(this)
+            cancelIconPick()
         }
-        card.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-            setPadding(0, mm(1.1f), 0, 0)
-            addView(dialogButton("Batal", "#8B94B4") { dialog.dismiss() })
-        })
+    }
 
-        try {
-            dialog.setContentView(card)
-            dialog.window?.apply {
-                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
-                setFlags(
-                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
-                    WindowManager.LayoutParams.FLAG_DIM_BEHIND,
-                )
-                setDimAmount(0.45f)
-                setGravity(Gravity.CENTER)
-                setLayout(
-                    resources.displayMetrics.widthPixels - 2 * mm(3.5f),
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                )
-            }
-            dialog.setCancelable(true)
-            dialog.show()
-        } catch (_: Exception) {
+    /** Batalkan mode pilih ikon: kembali dari halaman IkonGT. */
+    private fun cancelIconPick() {
+        pendingIconChangePkg = null
+        pendingIconChangeLabel = null
+        updateIconsPickHint()
+        if (iconsOpen) closeIconsApp()
+    }
+
+    /** Ketuk ikon di halaman IkonGT saat mode pilih aktif: terapkan ke aplikasi tujuan. */
+    private fun onIconsIconTapped(entry: IconsCatalog.Entry) {
+        val pkg = pendingIconChangePkg ?: return
+        if (applyIkongtIcon(entry, pkg)) {
+            rebuildDrawer()
+            Toast.makeText(this, "Ikon diganti: ${entry.label}", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Gagal menyimpan ikon", Toast.LENGTH_SHORT).show()
         }
+        // closeIconsApp() membersihkan state mode pilih + menyembunyikan petunjuk
+        updateIconsPickHint()
+        closeIconsApp()
     }
 
     /** Render ikon IkonGT (artwork) ke PNG dan simpan sebagai ikon kustom aplikasi (ditampilkan di tile SoftTileView). */
@@ -4315,11 +4266,18 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 clipChildren = false
                 clipToPadding = false
+                isClickable = true
+                isFocusable = true
+                background = rippleBackground()
+                setPadding(mm(0.4f), mm(0.35f), mm(0.4f), mm(0.35f))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
-                contentDescription = entry.label
+                contentDescription = if (pendingIconChangePkg != null) "Pakai ikon ${entry.label}" else entry.label
+                setOnClickListener { Haptics.tap(this)
+                    onIconsIconTapped(entry)
+                }
             }
             cell.addView(SoftTileView(this, iconRes = entry.res).apply {
                 glyphScale = 0.75f
@@ -4439,6 +4397,7 @@ class MainActivity : Activity() {
         if (iconsOpen) return
         recordAppOpen("icons")
         buildIconsModuleGrid()
+        updateIconsPickHint()
         iconsOpen = true
         iconsScreen.visibility = View.VISIBLE
         iconsScreen.post {
@@ -4456,6 +4415,9 @@ class MainActivity : Activity() {
     private fun closeIconsApp() {
         if (!iconsOpen) return
         iconsOpen = false
+        pendingIconChangePkg = null
+        pendingIconChangeLabel = null
+        updateIconsPickHint()
         try { findViewById<android.widget.ScrollView>(R.id.iconsSuggestScroll).visibility = View.GONE } catch (_: Exception) {}
         iconsScreen.animate()
             .translationY(iconsScreen.height.toFloat())

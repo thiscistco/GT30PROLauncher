@@ -1050,6 +1050,26 @@ Ketuk + untuk menambah"
         android:clipChildren="false"
         android:clipToPadding="false">
 
+        <!-- Mode pilih ikon (dari hold ikon aplikasi): petunjuk di atas kisi; ketuk = batal.
+             Hanya terlihat saat pendingIconChangePkg aktif. -->
+        <TextView
+            android:id="@+id/iconsPickHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="46dp"
+            android:background="@drawable/bg_pick_hint"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="6dp"
+            android:textColor="#2B2F36"
+            android:textSize="12sp"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Batalkan pilih ikon" />
+
         <!-- AREA tampilan ikon IkonGT — mulai PERSIS di posisi awal ikon App Drawer
              (permintaan pengguna): app drawer = spacer "topi" 60.15dp + padding halaman
              drawer mm(2f)=12.6dp => ikon pertama di 72.75dp dari tepi atas (punchhole

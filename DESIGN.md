@@ -2549,3 +2549,16 @@ tracing v1.236; Chrome tetap v1.234. XML drawable + art PNG (tile
 #EBECF0) + tile web (settings 1.237 (239)) disinkronkan; kisi, urutan,
 dan appfilter tidak berubah. Verifikasi visual di HP = pengguna.
 
+Launcher v1.238 (VC240) + IkonGT v1.36 (VC37, TIDAK berubah) — Hold
+ikon aplikasi (atau tombol "Ganti icon" di dialog Edit) sekarang
+MENGARAHKAN ke halaman IkonGT untuk memilih ikonnya (permintaan
+pengguna: "Ketika ingin mengganti ikon saat hold icon, arahkan ke
+halaman ikongt untuk memilihnya"). Halaman IkonGT masuk mode pilih
+(pendingIconChangePkg): petunjuk "Pilih ikon untuk <nama app>" muncul di
+atas kisi (ketuk petunjuk = batal), kisi ikon dapat ditap (ripple), tap
+ikon = terapkan ikon IkonGT ke aplikasi lewat applyIkongtIcon (render art
+PNG 432px) + rebuildDrawer + kembali ke App Drawer. Tombol back / swipe
+menutup mode pilih tanpa menerapkan; closeIconsApp selalu membersihkan
+state mode pilih. Dialog picker lama (startEditIcon) DIHAPUS.
+Verifikasi visual di HP = pengguna.
+
