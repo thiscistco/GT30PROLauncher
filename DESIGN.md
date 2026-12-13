@@ -2661,3 +2661,20 @@ paket ikon IkonGT diubah labelnya menjadi "Apply"):
   (tahan lama ikon aplikasi → IkonGT mode pilih); Apply = pasang IkonGT
   sebagai paket ikon aktif drawer.
 
+Launcher v1.245 (VC247) + IkonGT v1.43 (VC44) — Apply hanya memetakan ikon yang cocok
+(feedback pengguna: tombol Apply hanya boleh menerapkan ikon yang sesuai aplikasinya;
+aplikasi tanpa ikon di IkonGT memakai ikon bawaan aplikasi):
+- Sebelumnya paket ikon bawaan "IkonGT (bawaan)" di drawer memakai jalur
+  jamStyleIcon() (lingkaran periwinkle + glif monochrome adaptive icon /
+  inisial label) untuk SEMUA aplikasi — tidak memakai artwork IconsCatalog.
+- Sekarang jalur itu dihapus: paket ikon bawaan memakai jalur appfilter yang
+  sama seperti paket lain (IconPack.iconFor: component → fallback per-paket);
+  aplikasi yang TIDAK ada di appfilter → null → ri.loadIcon(pm) (ikon bawaan
+  aplikasi). Tombol Apply (dan dialog "Paket ikon" → "IkonGT (bawaan)")
+  berperilaku sama.
+- Fallback per-paket tetap menjadi kunci (appfilter memakai komponen relatif
+  seperti /.DeskClock; dicocokkan per package bila activity berbeda gaya);
+  entri dengan activity penuh (docs.editors.docs, apphost.LaunchActivity, dll.)
+  dicocokkan persis.
+- jamStyleIcon()/jamStyleIconCache dihapus (tidak dipakai lagi).
+

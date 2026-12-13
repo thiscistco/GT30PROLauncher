@@ -1148,12 +1148,10 @@ class MainActivity : Activity() {
                     val ai = ri.activityInfo ?: return@mapNotNull null
                     val sysLabel = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
                     val label = customLabel(ai.packageName) ?: sysLabel
-                    val packed = when {
-                        activeIconPack == packageName ->
-                            try { jamStyleIcon(ri, pm, label) } catch (_: Exception) { null }
-                        activeIconPack != null ->
-                            try { IconPack.iconFor(this, pm, activeIconPack, ai.packageName, ai.name) } catch (_: Exception) { null }
-                        else -> null
+                    val packed = if (activeIconPack != null) {
+                        try { IconPack.iconFor(this, pm, activeIconPack, ai.packageName, ai.name) } catch (_: Exception) { null }
+                    } else {
+                        null
                     }
                     DrawerApp(label, ai.packageName, ai.name, packed ?: ri.loadIcon(pm))
                 }
@@ -1497,58 +1495,6 @@ class MainActivity : Activity() {
     private fun customIconFile(pkg: String) =
         java.io.File(iconDir, pkg.replace(Regex("[^A-Za-z0-9_.-]"), "_") + ".png")
 
-    /** Cache ikon Jam-style runtime (lingkaran periwinkle + glif putih). */
-    private val jamStyleIconCache = mutableMapOf<String, Drawable>()
-
-    /**
-     * Gaya ikon Jam: lingkaran #8B94B4 + glyph monochrome putih dari adaptive icon
-     * aplikasi (API 33+). Fallback: lingkaran putih + inisial putih bila monochrome
-     * tidak tersedia. Hasil di-cache per packageName.
-     */
-    private fun jamStyleIcon(ri: android.content.pm.ResolveInfo, pm: PackageManager, label: String): Drawable {
-        val pkg = ri.activityInfo?.packageName ?: return ri.loadIcon(pm)
-        jamStyleIconCache[pkg]?.let { return it }
-        val size = dp(108)
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        // lingkaran dasar
-        canvas.drawCircle(
-            size / 2f, size / 2f, size / 2f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#8B94B4") },
-        )
-
-        // glif monochrome dari adaptive icon (tema ikon) — API 33+
-        var mono: Drawable? = null
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            mono = try {
-                (pm.getApplicationIcon(pkg) as? AdaptiveIconDrawable)?.monochrome
-            } catch (_: Exception) {
-                null
-            }
-        }
-        if (mono != null) {
-            val glyph = mono.mutate()
-            glyph.setTint(Color.WHITE)
-            val s = ((size * 0.62f)).toInt()
-            glyph.setBounds((size - s) / 2, (size - s) / 2, (size + s) / 2, (size + s) / 2)
-            glyph.draw(canvas)
-        } else {
-            // fallback: inisial label putih di tengah
-            val initial = label.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar() ?: '?'
-            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                textSize = size * 0.40f
-                textAlign = Paint.Align.CENTER
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            }
-            val fm = textPaint.fontMetrics
-            val baseline = size / 2f - (fm.ascent + fm.descent) / 2f
-            canvas.drawText(initial.toString(), size / 2f, baseline, textPaint)
-        }
-        return android.graphics.drawable.BitmapDrawable(resources, bitmap).also { jamStyleIconCache[pkg] = it }
-    }
-
     /** Ikon aplikasi: pakai ikon kustom bila ada, kalau tidak pakai ikon bawaan. */
     private fun iconFor(app: DrawerApp): Drawable {
         val f = customIconFile(app.pkg)
@@ -1564,7 +1510,6 @@ class MainActivity : Activity() {
 
     /** Bangun ulang seluruh isi pager (Super App + App Drawer), mempertahankan halaman aktif. */
     private fun rebuildDrawer() {
-        jamStyleIconCache.clear()
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         val keep = pager.pageIndex
         pager.removeAllViews()
