@@ -2423,3 +2423,17 @@ tidak diverifikasi). IconsCatalog = 8 entri alfabet (… APK Extractor,
 BiliBili, Galeri …); tile web ke-8 (igBiliShTL/igBiliShBR, settings
 1.228 (230)); label IconPackActivity "8 ikon". image-search/ tetap
 untracked. Verifikasi visual di HP = pengguna.
+
+Launcher v1.229 (VC231) + IkonGT v1.28 (VC29) — Ikon Brave (Brave Browser)
+ditambahkan sebagai ikon ke-9. Desain dikonfirmasi pengguna di chat
+(varian A dari 2 kandidat): singa Brave lengkap dengan pola wajah (mata /
+hidung / pipi / dagu sebagai ruang negatif) sebagai knockout #EBECF0 di atas
+disc periwinkle — gaya IkonGT. Geometri glif di-trace dari raster resmi
+(640px, referensi image-search/, tidak di-commit): path singa skala
+dari tinta 560px -> 42 unit, tinta ±21 unit di viewBox 108, terpusat
+(54,54); fillType evenOdd (lubang wajah + mulut). appfilter:
+com.brave.browser / org.chromium.chrome.browser.ChromeTabbedActivity
+(aktivitas utama dari manifest brave-core). IconsCatalog 9 entri alfabet
+(… BiliBili, Brave, Galeri …); tile web ke-9 (igBraveShTL/igBraveShBR,
+settings 1.229 (231)); label IconPackActivity "9 ikon". image-search/
+tetap untracked. Verifikasi visual di HP = pengguna.

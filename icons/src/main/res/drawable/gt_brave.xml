@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- IkonGT: desain tombol aplikasi Super App (tile cembung #EBECF0 + glif lingkaran periwinkle, glif Brave) -->
+    <!-- latar penuh #EBECF0 -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <!-- tile: tepi gelap (bawah-kanan) -->
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <!-- tile: highlight terang (atas-kiri) -->
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <!-- tile: muka #EBECF0 -->
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <!-- glif: lingkaran periwinkle -->
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <!-- glif: singa Brave (knockout #EBECF0, evenOdd) -->
+    <path android:pathData="M47.66,33.04L44.06,37.16L40.24,37.24L36.71,40.61L37.61,43.24L36.41,46.69L41.89,66.34L44.51,68.89L54.26,74.96L64.31,68.29L66.64,65.36L71.59,46.76L70.39,43.31L71.29,40.69L67.84,37.24L63.86,37.09L60.34,33.04Z M45.04,39.94L63.11,40.09L67.54,47.29L62.21,53.59L62.89,57.34L61.76,59.21L60.34,60.04L54.49,55.99L59.06,52.01L57.34,47.14L63.41,44.36L61.01,43.91L55.91,44.96L56.81,52.01L54.56,52.84L51.19,52.01L51.86,44.81L48.71,43.91L44.59,44.29L50.59,47.06L48.94,52.09L53.51,55.69L49.16,59.51L47.66,60.04L46.16,59.14L45.04,56.96L45.71,53.44L40.46,47.36Z M48.41,61.76L51.79,59.89L54.19,59.14L56.36,59.96L59.59,61.99L54.79,66.04L53.81,66.41L48.71,62.44Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+</vector>

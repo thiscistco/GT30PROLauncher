@@ -21,6 +21,8 @@
     <item component="ComponentInfo{com.bilibili.app.in/.MainActivity}" drawable="gt_bilibili" />
     <item component="ComponentInfo{tv.danmaku.bili/.MainActivity}" drawable="gt_bilibili" />
     <item component="ComponentInfo{tv.danmaku.bilibilihd/.MainActivity}" drawable="gt_bilibili" />
+    <!-- Brave Browser (Brave Software) — paket com.brave.browser terverifikasi (manifest brave-core); aktivitas utama ChromeTabbedActivity, fallback per-paket tetap cocok -->
+    <item component="ComponentInfo{com.brave.browser/org.chromium.chrome.browser.ChromeTabbedActivity}" drawable="gt_brave" />
     <!-- Google Authenticator (Google) — paket & aktivitas utama terverifikasi; aktivitas apa pun cocok via fallback per-paket -->
     <item component="ComponentInfo{com.google.android.apps.authenticator2/com.google.android.apps.authenticator2.main.MainActivity}" drawable="gt_gauthenticator" />
     <item component="ComponentInfo{com.google.android.apps.authenticator/com.google.android.apps.authenticator.AuthenticatorActivity}" drawable="gt_gauthenticator" />
