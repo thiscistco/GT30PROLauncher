@@ -2642,3 +2642,22 @@ icon pack lain); FM Radio = 15 paket lintas ROM/OEM — TIDAK ada paket
 universal), IconPackActivity "31 ikon", tile web alfabet, settings
 1.243 (245). Verifikasi visual di HP = pengguna.
 
+Launcher v1.244 (VC246) + IkonGT v1.42 (VC43) — Tombol Apply di halaman IkonGT
+(feedback pengguna: tombol Terapkan belum tampil di halaman IkonGT; aplikasi
+paket ikon IkonGT diubah labelnya menjadi "Apply"):
+- Halaman IkonGT (modul bawaan launcher, id iconsScreen) kini punya tombol
+  "Apply" ORANYE di sisi KIRI bar bawah (sebelum search bar, sejajar voice di
+  kanan): TextView 47.25dp, pill #F97316 (corner 23.625dp, bg_apply_pill.xml),
+  teks putih bold 15sp, elevation 5dp. Ketuk = setIconPackPkg(packageName)
+  (IkonGT bawaan) + updateIconPackDisplay() + rebuildDrawer() + toast
+  "Paket ikon diterapkan: IkonGT" — ikon aplikasi di app drawer langsung
+  memakai IkonGT.
+- Aplikasi paket ikon IkonGT (IconPackActivity): label tombol oranye
+  "Terapkan ke LauncherGT" → "Apply" (aksi tetap sama: intent
+  APPLY_ICON_PACK ke launcher).
+- Web mock index.html: tombol .ig-apply (pill oranye) di kiri .ig-bottom +
+  flashToast('Paket ikon diterapkan: IkonGT'); settings 1.244 (246).
+- Catatan: tombol lebar instan ini BEDA dengan aksi "pilih ikon per aplikasi"
+  (tahan lama ikon aplikasi → IkonGT mode pilih); Apply = pasang IkonGT
+  sebagai paket ikon aktif drawer.
+

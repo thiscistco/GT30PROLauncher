@@ -1148,6 +1148,26 @@ Ketuk + untuk menambah"
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
+                <!-- Tombol Apply (sisi KIRI bar): terapkan IkonGT (paket ikon bawaan) ke aplikasi di app drawer -->
+                <TextView
+                    android:id="@+id/iconsApply"
+                    android:layout_width="wrap_content"
+                    android:layout_height="47.25dp"
+                    android:layout_marginEnd="2.25mm"
+                    android:gravity="center"
+                    android:paddingStart="19dp"
+                    android:paddingEnd="19dp"
+                    android:background="@drawable/bg_apply_pill"
+                    android:elevation="5dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:text="Apply"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:contentDescription="Apply" />
+
                 <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="47.25dp"

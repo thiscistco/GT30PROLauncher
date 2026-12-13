@@ -73,7 +73,7 @@ class IconPackActivity : Activity() {
         })
 
         root.addView(Button(this).apply {
-            text = "Terapkan ke LauncherGT"
+            text = "Apply"
             setTextColor(Color.WHITE)
             textSize = 15f
             setTypeface(typeface, Typeface.BOLD)

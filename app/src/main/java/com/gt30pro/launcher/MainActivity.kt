@@ -402,6 +402,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceIcons).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
+        findViewById<View>(R.id.iconsApply).setOnClickListener { Haptics.tap(this);  applyIkongtPack() }
         smartEdge = SmartEdgeController(
             this, gridPrefs,
             onOpenLauncherSettings = {
@@ -3565,6 +3566,14 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Tutup", null)
             .show()
+    }
+
+    /** Tombol Apply di bar bawah halaman IkonGT: terapkan IkonGT (paket ikon bawaan) ke aplikasi di app drawer. */
+    private fun applyIkongtPack() {
+        setIconPackPkg(packageName)
+        updateIconPackDisplay()
+        rebuildDrawer()
+        Toast.makeText(this, "Paket ikon diterapkan: IkonGT", Toast.LENGTH_SHORT).show()
     }
 
     /** Tangani intent APPLY_ICON_PACK dari aplikasi paket ikon (mis. IkonGT). */
