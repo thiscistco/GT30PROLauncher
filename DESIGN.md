@@ -2328,3 +2328,29 @@ P M52.4,73 V61 H57.3 A3.7,3.5 0 0 1 57.3,67.6 H52.4;
 K M61.9,73 V61 + M61.9,65.6 L67.1,61 + M61.9,63.8 L67.8,73.
 Knockout art PNG ikut memasukkan goresan teks ke mask. Tata letak lainnya
 tidak berubah (dokumen lipat + kubah R10.5 + mata periwinkle).
+
+Launcher v1.224 (VC226) + IkonGT v1.25 (VC26) — Ikon Google Authenticator
+(Google) ditambahkan sebagai ikon ke-7. Desain dikonfirmasi pengguna di chat
+SEBELUM rilis (alur kerja "tampilkan desain dulu"): glif "brankas G" monochrome
+gaya ikon resmi Google Authenticator (rounded-square putih + glif abu gelap —
+referensi image-search/google-authenticator-app-icon-3.png; paket Android
+saat ini com.google.android.apps.authenticator2, paket lawas
+com.google.android.apps.authenticator). Geometri (viewBox 108, knockout
+#EBECF0, stroke-linecap butt, tile cembung + disc #8B94B4 standar IkonGT):
+busur luar r=17.5 stroke 8.0 M70.4446,48.0146 A17.5,17.5 0 1 1
+57.0388,36.7659 (celah 10°–70° di kanan-atas); busur dalam r=9.0 stroke 5.5
+M62.4572,50.9218 A9.0,9.0 0 1 1 51.2188,45.4405 (celah 342°–70° di atas);
+lingkaran pusat r=5.0 #EBECF0 (lubang kunci); tuas brankas horizontal =
+stadion 24×6.2 rx=3.1 (M53.6,50.9 H71.4 A3.1,3.1 0 0 1 71.4,57.1 H53.6
+A3.1,3.1 0 0 1 53.6,50.9 Z) FILL #8B94B4 di atas knockout — seperti gagang
+brankas (di art PNG tuas dipulihkan dari disc_full agar shading disc
+berkelanjutan; di XML/HTML flat #8B94B4). Rivet/titik-titik kecil ikon resmi
+TIDAK ikut (terlalu rapat pada ukuran ini). appfilter:
+com.google.android.apps.authenticator2 → gt_gauthenticator (aktivitas utama
+terverifikasi: com.google.android.apps.authenticator2.main.MainActivity) +
+com.google.android.apps.authenticator → gt_gauthenticator (AuthenticatorActivity,
+ikon lawas); fallback per-paket tetap cocok untuk aktivitas lain. IconsCatalog =
+7 entri terurut alfabet (… Galeri, Google Authenticator, WhatsApp); tile web
+ke-7 disisipkan di index.html (gradien igGAShTL/igGAShBR, settings 1.224 (226));
+label halaman IconPackActivity "7 ikon"; APK app 1.224 (VC226); IkonGT 1.25 (VC26).
+image-search/ tetap untracked. Verifikasi visual di HP = pengguna.
