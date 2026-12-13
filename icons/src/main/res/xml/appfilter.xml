@@ -56,4 +56,34 @@
     <item component="ComponentInfo{com.vivo.camera/.MainActivity}" drawable="gt_camera" />
     <item component="ComponentInfo{com.huawei.camera/.MainActivity}" drawable="gt_camera" />
     <item component="ComponentInfo{com.transsion.camera/.CameraActivity}" drawable="gt_camera" />
+    <!-- Clock: paket jam lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.google.android.deskclock/.DeskClock}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.android.deskclock/.DeskClock}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.sec.android.app.clockpackage/.ClockPackage}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.miui.clock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.coloros.alarmclock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.oplus.alarmclock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.vivo.clock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.transsion.deskclock/.DeskClock}" drawable="gt_clock" />
+    <!-- Compass: paket kompas lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.miui.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.coloros.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.oplus.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.vivo.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.huawei.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.transsion.compass/.MainActivity}" drawable="gt_compass" />
+    <!-- Contact: kontak lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.google.android.contacts/.PeopleActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.android.contacts/.PeopleActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.sec.android.app.contacts/.Contacts}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.miui.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.coloros.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.oplus.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.vivo.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.huawei.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.transsion.contacts/.MainActivity}" drawable="gt_contact" />
+    <!-- Google Docs (Google) -->
+    <item component="ComponentInfo{com.google.android.apps.docs.editors.docs/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_gdocs" />
+    <!-- eBay (aplikasi mobile resmi) -->
+    <item component="ComponentInfo{com.ebay.mobile/.MainActivity}" drawable="gt_ebay" />
 </resources>

@@ -2598,3 +2598,25 @@ konfirmasi"). Wiring: IconsCatalog ('ChatterUI'), appfilter
 "22 ikon", tile web antara ChatGPT dan Chrome + settings 1.241 (243).
 Verifikasi visual di HP = pengguna.
 
+Launcher v1.242 (VC244) + IkonGT v1.40 (VC41) — Tambah 5 ikon ke IkonGT
+(permintaan pengguna: "Ikon clock, compass, contact, google doc, ebay";
+langsung dirilis tanpa konfirmasi akhir sesuai aturan baru):
+- Clock: Material Symbols `schedule` (filled, circle + hands) —
+  subpath Material direkalibrasi & skala 24→108 (maks 56 unit, pusat
+  54,54), everyOdd; mirip siluet Google Clock.
+- Compass: Material Symbols `explore` (filled, disc + jarum) — evenOdd.
+- Contact: Material Symbols `person` (filled bust).
+- Google Docs: Material Symbols `description` (filled: halaman +
+  sudut lipat + 2 garis) — evenOdd.
+- eBay: TRACING wordmark resmi "ebay" (logo hitam transparan dari web;
+  background putih opaque — mask = piksel gelap; RETR_TREE, evenOdd;
+  TARGET 68 unit lebar).
+Sources: @material-design-icons/svg (Apache-2.0) — file Material
+diambil dari npm registry. Wiring: IconsCatalog ('Clock', 'Compass',
+'Contact', 'Google Docs', 'eBay'), appfilter (Clock/Compass/Contact =
+paket lintas ROM/OEM, Google Docs = docs.editors.docs, eBay =
+com.ebay.mobile; fallback per-paket), IconPackActivity "27 ikon",
+tile web pada posisi alfabet + settings 1.242 (244). XML drawable +
+art PNG lewat pipeline gen.py/art.py. Verifikasi visual di HP =
+pengguna.
+
