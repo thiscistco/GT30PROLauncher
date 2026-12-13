@@ -600,6 +600,16 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         launcherVisible = true
+        // App Drawer: segarkan bila daftar aplikasi terpasang berubah (mis. aplikasi
+        // baru dihapus/dipasang saat launcher di latar) — tanpa ini ikon aplikasi
+        // yang sudah di-uninstall tetap tampil sampai launcher dimuat ulang.
+        val sig = installedLauncherComponents()
+        if (launcherPkgSig != null && sig != launcherPkgSig) {
+            pruneRemovedLauncherPackages()
+            rebuildDrawer()
+        } else {
+            launcherPkgSig = sig
+        }
         updateEyeOverlay()
         smartEdge?.refresh()
         if (settingsOpen) refreshVoiceMatchSection()
@@ -940,6 +950,40 @@ class MainActivity : Activity() {
     private data class DrawerApp(val label: String, val pkg: String, val act: String, val icon: Drawable)
 
     /** Halaman 0 = Super App (ikon bawaan); halaman 1..N = App Drawer (aplikasi terpasang). */
+    /** Daftar "pkg/act" komponen peluncur terpasang (ringan — tanpa label/ikon). */
+    private fun installedLauncherComponents(): Set<String> = try {
+        @Suppress("DEPRECATION")
+        packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
+        ).mapNotNull { ri -> ri.activityInfo?.let { "${it.packageName}/${it.name}" } }.toSet()
+    } catch (_: Exception) {
+        emptySet()
+    }
+
+    /** Tanda tangan daftar komponen peluncur saat pager terakhir dibangun. */
+    private var launcherPkgSig: Set<String>? = null
+
+    /** Buang data tersimpan milik paket yang sudah tidak terpasang (mis. setelah uninstall). */
+    private fun pruneRemovedLauncherPackages() {
+        try {
+            val installed = installedLauncherComponents()
+                .map { it.substringBefore('/') }
+                .toHashSet()
+            val hidden = hiddenApps()
+            val prunedHidden = hidden.filterTo(HashSet()) { it in installed }
+            if (prunedHidden.size != hidden.size) setHiddenApps(prunedHidden)
+            val staleLabels = labelPrefs.all.keys.filter { it !in installed }
+            if (staleLabels.isNotEmpty()) {
+                labelPrefs.edit().apply { staleLabels.forEach { remove(it) } }.apply()
+            }
+            val order = loadOrder("drawer_order")
+            val prunedOrder = order.filter { it in installed }
+            if (prunedOrder.size != order.size) saveOrder("drawer_order", prunedOrder)
+        } catch (_: Exception) {
+            // bersih-bersih gagal tidak boleh menggagalkan pembukaan launcher
+        }
+    }
+
     private fun buildPagerPages() {
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
         iconCells.clear()
@@ -950,6 +994,7 @@ class MainActivity : Activity() {
             pager.addView(page)
         }
         currentBuildPage = 0
+        launcherPkgSig = installedLauncherComponents()
     }
 
     private data class SuperAppItem(val key: String, val iconRes: Int, val label: String)

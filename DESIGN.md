@@ -2389,3 +2389,19 @@ Nova dkk.). Fallback info-aplikasi tetap dipertahankan untuk aplikasi
 bawaan/sistem yang memang tidak bisa dihapus (hanya dinonaktifkan) dan
 untuk perangkat OEM yang memblokir intent hapus. IkonGT tidak berubah
 (v1.26, VC27). Verifikasi di HP = pengguna.
+
+Launcher v1.227 (VC229) — Fix: ikon aplikasi yang sudah di-uninstall tidak
+lagi muncul di App Drawer. Akar masalah: launcher tidak memantau perubahan
+daftar paket (tidak ada receiver ACTION_PACKAGE_REMOVED dan onStart() tidak
+membangun ulang drawer); daftar "computeDrawerApps()" selalu di-query dari
+PackageManager tetapi pager hanya dibangun ulang saat rebuildDrawer()
+dipanggil eksplisit — jadi ikon aplikasi yang dihapus tetap tampil dan
+ketukannya gagal dengan toast "Tidak dapat membuka …". Fix: tanda tangan
+ringan daftar komponen peluncur ("pkg/act", queryIntentActivities tanpa
+label/ikon) disimpan di buildPagerPages(); di onStart() launcher membandingkan
+tanda tangan sekarang dengan yang tersimpan — bila berubah, pager dibangun
+ulang otomatis (mempertahankan halaman aktif) dan data tersimpan milik paket
+hilang ikut dibersihkan (hidden apps, label kustom, urutan ikon "drawer_order").
+Menangani semua jalur: uninstall dari dialog dalam launcher, dari Pengaturan,
+atau dari mana pun — launcher selalu disegarkan saat kembali ke depan. IkonGT
+tidak berubah (v1.26, VC27). Verifikasi di HP = pengguna.
