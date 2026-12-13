@@ -2229,3 +2229,17 @@ Bila ikon Galeri tidak berubah di Infinix GT 30 Pro, pengguna diminta menyebut
 nama paket persis Galeri (Setelan → Aplikasi → Galeri → info aplikasi).
 IconsCatalog kini 3 entri (1.1.1.1, WhatsApp, Galeri); app IkonGT "3 ikon".
 Preview web: tile Galeri (gradien igGalShTL/BR, glif #EBECF0), versi 1.216 (218).
+
+Launcher v1.217 (VC219) + IkonGT v1.19 (VC20) — Ikon Galeri diganti GLIF AI
+Gallery (Infinix XOS) + ukuran glif disamakan dengan glif WhatsApp.
+Glif lama (bingkai foto + matahari + pegunungan bergaya stroke) DIHAPUS.
+Glif baru = siluet ikon AI Gallery resmi (diukur per-pixel dari ikon resmi
+(image-search/infinix-ai-gallery-app-icon-2.jpg)): matahari = lingkaran
+(730,262) r=92; gunung kiri apex rounded (392,360), base (104,894)-(566,894);
+gunung kanan apex rounded (719,474), base (545,894)-(996,894); ketiganya FILL
+pilih knockout (tanpa stroke). Seluruh glif dirender dengan transform
+translate(25.707,26.509) scale(0.0517241) pada viewBox 108 ⇒ tinggi glif
+37,5 unit PERSIS sama dengan glif WhatsApp (24 × 1,5625) — permintaan pengguna
+("Samakan ukuran glif dengan glif whatsapp"). Artwork `gt_gallery_art.png`,
+full-bleed `gt_gallery.xml` (group translate/scale + fill #EBECF0), dan tile
+web (index.html) memakai geometri identik. `image-search/` tetap untracked.
