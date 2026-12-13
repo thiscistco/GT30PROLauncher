@@ -14,4 +14,7 @@
     <item component="ComponentInfo{com.transsion.gallery3d/com.transsion.gallery3d.GalleryActivity}" drawable="gt_gallery" />
     <!-- Alibaba.com (package terverifikasi; aktivitas utama, fallback per-paket tetap cocok) -->
     <item component="ComponentInfo{com.alibaba.intl.android.apps.poseidon/com.alibaba.intl.android.apps.poseidon.ui.home.HomeActivity}" drawable="gt_alibaba" />
+    <!-- Android TV Remote (Google) — paket terverifikasi; aktivitas utama apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.google.android.tv.remote/.MainActivity}" drawable="gt_androidtvremote" />
+    <item component="ComponentInfo{com.google.android.tv.remote.service/.MainActivity}" drawable="gt_androidtvremote" />
 </resources>

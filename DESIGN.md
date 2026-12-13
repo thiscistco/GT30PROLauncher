@@ -2271,3 +2271,22 @@ sebelumnya tidak bereaksi sama sekali (hanya ekstra voice/pengaturan/
 iconpack yang diproses). Fix: onNewIntent kini memanggil goHomeFromAnywhere()
 bila intent memuat kategori HOME (menutup Jam/IkonGT/Pengaturan/Super App +
 pager ke halaman 0). IkonGT tidak berubah (v1.20).
+
+Launcher v1.220 (VC222) + IkonGT v1.21 (VC22)
+1) Kisi IkonGT (dan semua pemakai IconsCatalog.ALL: dialog "Ganti icon",
+   saran pencarian, halaman IkonGT, pratinjau web) kini TERURUT BERDASARKAN
+   NAMA APLIKASI (alfabet): 1.1.1.1, Alibaba, Android TV Remote, Galeri,
+   WhatsApp — permintaan pengguna ("Udutkan daftar ikon di IkonGT berdasarkan
+   nama aplikasi"). Penerapannya: `sortedBy` di IconsCatalog + urut tile di
+   index.html.
+2) Ikon baru: Android TV Remote (Google). Glif = d-pad melingkar dari ikon
+   resmi (image-search/android-tv-remote-app-icon-google-4.png, 140px, diukur
+   per pixel): lingkaran putih luar r=41 px di (70,89), cakram dalam r=19,
+   4 segitiga arah (▲▼◀▶) di atas ring — dinormalisasi ke viewBox 108 dengan
+   diameter glif 37,5 unit (persis glif WhatsApp). Aturan knockout: RING saja
+   yang ditransparankan (artwork) / difill #EBECF0 (paket ikon); segitiga &
+   cakram tengah TETAP periwinkle #8B94B4 (seperti aslinya abu & teal).
+   appfilter: com.google.android.tv.remote + com.google.android.tv.remote.service
+   → gt_androidtvremote (fallback per-paket). Nama aktivitas utama kedua
+   paket belum diverifikasi — dipetakan via fallback per-paket. Verifikasi
+   visual di HP = pengguna.
