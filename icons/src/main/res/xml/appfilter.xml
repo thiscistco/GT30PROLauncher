@@ -2,4 +2,14 @@
 <resources>
     <item component="ComponentInfo{com.cloudflare.onedotonedotonedotone/com.cloudflare.app.presentation.main.SplashActivity}" drawable="gt_1111" />
     <item component="ComponentInfo{com.whatsapp/com.whatsapp.HomeActivity}" drawable="gt_wa" />
+    <!-- Galeri: pemetaan umum lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.sec.android.gallery3d/com.sec.android.gallery3d.app.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.miui.gallery/com.miui.gallery.activity.HomePageActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.coloros.gallery3d/com.coloros.gallery3d.MainActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.oplus.gallery3d/com.oplus.gallery3d.MainActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.vivo.gallery/com.vivo.gallery.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.huawei.gallery/com.huawei.gallery.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.transsion.gallery/com.transsion.gallery.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.transsion.gallery3d/com.transsion.gallery3d.GalleryActivity}" drawable="gt_gallery" />
 </resources>

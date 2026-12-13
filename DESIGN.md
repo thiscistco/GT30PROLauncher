@@ -2214,3 +2214,18 @@ ditutup; daftar hilang) — TIDAK ada aksi lain (bukan membuka app / menerapkan
 ikon). Back saat daftar terbuka = tutup daftar; back lagi = lepas fokus input;
 halaman ditutup = daftar ditutup. Pratinjau web: `.ig-suggest` (cermin) +
 `renderIgSuggest`; Escape menutup daftar.
+
+Launcher v1.216 (VC218) + IkonGT v1.18 (VC19) — Ikon baru: GALERI.
+Glif digambar sendiri (bukan glyph merek): bingkai foto (rounded rect stroke
+5.5) + matahari (circle fill r4.4 @ 40,44.5) + pegunungan (polyline stroke 4.5) —
+bahasa stroke knockout identik numeral 1.1.1.1. Artwork `gt_gallery_art.png`
+(432px; shading diagonal per-pixel dari ic_sa_jam.png; knockout) & full-bleed
+`gt_gallery.xml` (glif #EBECF0). `appfilter.xml`: pemetaan UMUM lintas ROM/OEM
+atas permintaan pengguna ("pakai paket umum saja") — com.android.gallery3d,
+com.sec.android.gallery3d, com.miui.gallery, com.coloros.gallery3d,
+com.oplus.gallery3d, com.vivo.gallery, com.huawei.gallery, com.transsion.gallery,
+com.transsion.gallery3d (semua → gt_gallery; fallback per-paket di IconPack.kt).
+Bila ikon Galeri tidak berubah di Infinix GT 30 Pro, pengguna diminta menyebut
+nama paket persis Galeri (Setelan → Aplikasi → Galeri → info aplikasi).
+IconsCatalog kini 3 entri (1.1.1.1, WhatsApp, Galeri); app IkonGT "3 ikon".
+Preview web: tile Galeri (gradien igGalShTL/BR, glif #EBECF0), versi 1.216 (218).
