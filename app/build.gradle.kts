@@ -11,8 +11,8 @@ android {
         applicationId = "com.gt30pro.launcher"
         minSdk = 28
         targetSdk = 35
-        versionCode = 244
-        versionName = "1.242"
+        versionCode = 245
+        versionName = "1.243"
     }
 
     // Kunci rilis tetap dari secret repo (LAUNCHER_KEYSTORE_B64 dkk) bila tersedia,

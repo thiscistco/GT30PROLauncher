@@ -86,4 +86,28 @@
     <item component="ComponentInfo{com.google.android.apps.docs.editors.docs/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_gdocs" />
     <!-- eBay (aplikasi mobile resmi) -->
     <item component="ComponentInfo{com.ebay.mobile/.MainActivity}" drawable="gt_ebay" />
+    <!-- Excel (Microsoft): apphost baru + activity lama -->
+    <item component="ComponentInfo{com.microsoft.office.excel/com.microsoft.office.apphost.LaunchActivity}" drawable="gt_excel" />
+    <item component="ComponentInfo{com.microsoft.office.excel/.Excel}" drawable="gt_excel" />
+    <!-- F-Droid (klien F-Droid resmi) -->
+    <item component="ComponentInfo{org.fdroid.fdroid/org.fdroid.IconActivity}" drawable="gt_fdroid" />
+    <item component="ComponentInfo{org.fdroid.fdroid/org.fdroid.fdroid.views.main.MainActivity}" drawable="gt_fdroid" />
+    <!-- Facebook (aplikasi mobile resmi) -->
+    <item component="ComponentInfo{com.facebook.katana/com.facebook.katana.LoginActivity}" drawable="gt_facebook" />
+    <!-- FM Radio: paket lintas ROM/OEM (fallback per-paket, tidak ada paket universal) -->
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FmMainActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.android.fm/com.android.fm.radio.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.caf.fmradio/com.caf.fmradio.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.htc.fm/com.htc.fm.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.huawei.android.FMRadio/com.huawei.android.FMRadio.FMRadioMainActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.lge.fmradio/com.lge.fmradio.FmRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.mediatek.fmradio/com.mediatek.fmradio.FmRadioActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.mediatek.FMRadio/com.mediatek.FMRadio.FMRadioActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.miui.fm/com.miui.fmradio.FmActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.miui.fmradio/com.miui.fmradio.FMRadioMain}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.motorola.fmradio/com.motorola.fmradio.FMRadioMain}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.samsung.app.fmradio/com.samsung.app.fmradio.FmRadioPlaybackActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.sonyericsson.fmradio/com.sonyericsson.fmradio.FMRadioActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{cn.nubia.fmradio.preset/cn.nubia.fmradio.FMRadio}" drawable="gt_fmradio" />
 </resources>

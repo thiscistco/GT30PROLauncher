@@ -2620,3 +2620,25 @@ tile web pada posisi alfabet + settings 1.242 (244). XML drawable +
 art PNG lewat pipeline gen.py/art.py. Verifikasi visual di HP =
 pengguna.
 
+Launcher v1.243 (VC245) + IkonGT v1.41 (VC42) — Tambah 4 ikon ke IkonGT
+(permintaan pengguna: "Ikon excel, f-droid, facebook, fm radio"; langsung
+dirilrs tanpa konfirmasi akhir) + permintaan UI: tombol "Terapkan ke
+LauncherGT" di halaman IkonGT kini rata kiri, lebar membungkus teks
+(WRAP_CONTENT, gravity START, padding horizontal 24dp), bukan lebar penuh:
+- Excel: TRACING logo flat Microsoft Excel (buku hijau + X putih) dari web;
+  mask = piksel hijau (G>R+30, G>B+10, G<200); evenOdd; TARGET 60.
+- F-Droid: TRACING logo robot F-Droid (siluet putih di atas transparan dari
+  dashboardicons, "white variant for dark backgrounds"); evenOdd; TARGET 62.
+- Facebook: TRACING huruf "f" putih (transparan; corner di luar rounded-rect
+  memang transparan); evenOdd; tinggi TARGET 62.
+- FM Radio: Material Symbols `radio` (filled, radio tabung lama) —
+  direkalibrasi 24→108 (s=56/24, pusat 54,54); evenOdd.
+Sources: @material-design-icons/svg (Apache-2.0); logo brand dari web
+(tracing). Wiring: IconsCatalog ('Excel', 'Facebook', 'F-Droid', 'FM Radio'),
+appfilter (Excel = apphost.LaunchActivity Microsoft (+ legacy /.Excel);
+F-Droid = org.fdroid.IconActivity (+ views.main.MainActivity);
+Facebook = com.facebook.katana.LoginActivity (dikonfirmasi dari appfilter
+icon pack lain); FM Radio = 15 paket lintas ROM/OEM — TIDAK ada paket
+universal), IconPackActivity "31 ikon", tile web alfabet, settings
+1.243 (245). Verifikasi visual di HP = pengguna.
+

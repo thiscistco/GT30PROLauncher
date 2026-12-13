@@ -50,7 +50,7 @@ class IconPackActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "27 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, BYOND, ChatGPT, ChatterUI, Chrome, Clock, Compass, Contact, eBay, Galeri, Gmail, Google, Google Authenticator, Google Calendar, Google Docs, Google Drive, Google Maps, Google Photos, Google Play Store, Kamera, WhatsApp, YouTube)."
+            text = "31 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, BYOND, ChatGPT, ChatterUI, Chrome, Clock, Compass, Contact, eBay, Excel, Facebook, F-Droid, FM Radio, Galeri, Gmail, Google, Google Authenticator, Google Calendar, Google Docs, Google Drive, Google Maps, Google Photos, Google Play Store, Kamera, WhatsApp, YouTube)."
             setTextColor(sub)
             textSize = 14f
         })
@@ -78,12 +78,12 @@ class IconPackActivity : Activity() {
             textSize = 15f
             setTypeface(typeface, Typeface.BOLD)
             setBackgroundColor(accent)
-            setPadding(0, dp(6), 0, dp(6))
+            setPadding(dp(24), dp(6), dp(24), dp(6))
             setOnClickListener { applyToLauncher() }
         }, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
-        ).apply { topMargin = dp(22) })
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = dp(22); gravity = android.view.Gravity.START })
 
         root.addView(TextView(this).apply {
             text = "Ikon yang belum dipetakan tetap memakai ikon bawaan aplikasi."
