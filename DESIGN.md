@@ -2437,3 +2437,20 @@ com.brave.browser / org.chromium.chrome.browser.ChromeTabbedActivity
 (… BiliBili, Brave, Galeri …); tile web ke-9 (igBraveShTL/igBraveShBR,
 settings 1.229 (231)); label IconPackActivity "9 ikon". image-search/
 tetap untracked. Verifikasi visual di HP = pengguna.
+
+Launcher v1.230 (VC232) + IkonGT v1.29 (VC30) — Ikon BYOND by BSI
+ditambahkan sebagai ikon ke-10; sekaligus ikon Brave diperbesar
+(k=1.18, tinta 41.5x49.5 unit; sebelumnya 35.2x41.9 — permintaan pengguna).
+Desain BYOND dikonfirmasi pengguna di chat: "B" BYOND (Bank Syariah
+Indonesia) — batang kiri membulat + 2 lobus elips yang saling tumpang
+tina + notch cekung di sisi kanan — knockout #EBECF0 di atas disc
+periwinkle, gaya IkonGT. Geometri: y 31..77 (tinggi tinta 46), batang
+kiri x 32..48 (sudut kiri r=5), lobus atas elips c=(48,44) rx=27 ry=12.2,
+perpotongan dua lobus di y=54.06 x=60.32 (notch); lobus bawah elips
+c=(48,64.8) rx=26 ry=12.2. Referensi: splash screen resmi BYOND by BSI
+(image-search/, tidak di-commit); package co.id.bankbsi.superapp
+(Google Play/IndieTower); aktivitas utama tidak diverifikasi, appfilter
+memakai fallback per-paket. IconsCatalog 10 entri alfabet (… BiliBili,
+Brave, BYOND, Galeri …); tile web ke-10 (igByondShTL/igByondShBR, settings
+1.230 (232)); label IconPackActivity "10 ikon". image-search/ tetap
+untracked. Verifikasi visual di HP = pengguna.

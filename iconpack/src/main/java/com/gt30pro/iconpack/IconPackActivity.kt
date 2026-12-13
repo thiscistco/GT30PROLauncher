@@ -50,7 +50,7 @@ class IconPackActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "9 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, Galeri, Google Authenticator, WhatsApp)."
+            text = "10 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, BYOND, Galeri, Google Authenticator, WhatsApp)."
             setTextColor(sub)
             textSize = 14f
         })

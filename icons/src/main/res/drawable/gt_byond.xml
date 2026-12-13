@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- IkonGT: desain tombol aplikasi Super App (tile cembung #EBECF0 + glif lingkaran periwinkle, glif BYOND by BSI) -->
+    <!-- latar penuh #EBECF0 -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <!-- tile: tepi gelap (bawah-kanan) -->
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <!-- tile: highlight terang (atas-kiri) -->
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <!-- tile: muka #EBECF0 -->
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <!-- glif: lingkaran periwinkle -->
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <!-- glif: "B" BYOND (knockout #EBECF0) — batang kiri membulat + 2 lobus elips, notch cekung di kanan -->
+    <path android:pathData="M37.0,31.0 H48.0 A27,12.2 0 0 1 60.32,54.06 A26,12.2 0 0 1 48.0,77.0 H37.0 A5,5 0 0 1 32.0,72.0 V36.0 A5,5 0 0 1 37.0,31.0 Z" android:fillColor="#EBECF0" />
+</vector>

@@ -11,6 +11,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_apkextractor_art, "APK Extractor"),
         Entry(R.drawable.gt_bilibili_art, "BiliBili"),
         Entry(R.drawable.gt_brave_art, "Brave"),
+        Entry(R.drawable.gt_byond_art, "BYOND"),
         Entry(R.drawable.gt_gallery_art, "Galeri"),
         Entry(R.drawable.gt_gauthenticator_art, "Google Authenticator"),
         Entry(R.drawable.gt_wa_art, "WhatsApp"),
