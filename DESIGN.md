@@ -2319,3 +2319,12 @@ com.frameware.apkextractor (paket dari Play Store) → gt_apkextractor via
 fallback per-paket (nama aktivitas utama belum diverifikasi). Daftar IkonGT
 terurut alfabet (1.1.1.1 … WhatsApp, APK Extractor di posisi 4) — alur
 "tampilkan desain dulu di chat" berlaku mulai ikon ini.
+
+Launcher v1.223 (VC225) + IkonGT v1.24 (VC25) — Ikon APK Extractor:
+ditambahkan LABEL "APK" di bawah kubah robot (permintaan pengguna;
+dikonfirmasi di chat sebelum rilis). Huruf stroke 2,05 #EBECF0:
+A M40.3,73 L44.6,61 L48.9,73 (palang M42.1,69.3 H47.1);
+P M52.4,73 V61 H57.3 A3.7,3.5 0 0 1 57.3,67.6 H52.4;
+K M61.9,73 V61 + M61.9,65.6 L67.1,61 + M61.9,63.8 L67.8,73.
+Knockout art PNG ikut memasukkan goresan teks ke mask. Tata letak lainnya
+tidak berubah (dokumen lipat + kubah R10.5 + mata periwinkle).
