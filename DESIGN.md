@@ -2575,3 +2575,14 @@ fallback per-paket), IconPackActivity "20 ikon", tile web + settings
 Kisi/urutan label: Kamera di antara Google Play Store dan WhatsApp.
 Verifikasi visual di HP = pengguna.
 
+Launcher v1.240 (VC242) + IkonGT v1.38 (VC39) — Tambah ikon ChatGPT ke
+IkonGT (permintaan pengguna: "Icon chatgpt"). Glif = TRACING knot ChatGPT
+resmi (referensi web dblogo/pngimg, siluet hitam di atas squircle hitam;
+pixel terang diekstrak, threshold 128, RETR_TREE, evenOdd, uniform scale
+mks 56 unit, pusat 54,54) — diwarnai putih di atas disc periwinkle;
+seluruh lubang knot tampil sebagai disc. Disetujui pengguna dari
+pratinjau. Wiring: IconsCatalog ('ChatGPT'), appfilter (com.openai.chatgpt,
+fallback per-paket), IconPackActivity "21 ikon", tile web di antara Brave
+dan Chrome + settings 1.240 (242). XML drawable + art PNG masuk lewat
+pipeline gen.py/art.py. Verifikasi visual di HP = pengguna.
+
