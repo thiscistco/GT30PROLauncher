@@ -13,6 +13,6 @@
     <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
     <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
     <!-- glif -->
-    <path android:pathData="M35,38.5 H73 A5,5 0 0 1 78,43.5 V66.5 A5,5 0 0 1 73,71.5 H35 A5,5 0 0 1 30,66.5 V43.5 A5,5 0 0 1 35,38.5 Z" android:fillColor="#00000000" android:strokeColor="#EBECF0" android:strokeWidth="4.6" android:strokeLineJoin="round" />
-    <path android:pathData="M33,42.5 L54,58 L75,42.5" android:fillColor="#00000000" android:strokeColor="#EBECF0" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M35,37 H73 A6,6 0 0 1 79,43 V67 A6,6 0 0 1 73,73 H35 A6,6 0 0 1 29,67 V43 A6,6 0 0 1 35,37 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M33.5,43.5 L54,59 L74.5,43.5" android:fillColor="#00000000" android:strokeColor="#8B94B4" android:strokeWidth="7.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

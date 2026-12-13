@@ -14,4 +14,5 @@
     <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
     <!-- glif -->
     <path android:pathData="M54.00,28.50 A12.75,12.75 0 0 1 54.00,54.00 Z M79.50,54.00 A12.75,12.75 0 0 1 54.00,54.00 Z M54.00,79.50 A12.75,12.75 0 0 1 54.00,54.00 Z M28.50,54.00 A12.75,12.75 0 0 1 54.00,54.00 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54.00,50.70 a3.30,3.30 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
 </vector>

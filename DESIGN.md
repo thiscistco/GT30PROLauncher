@@ -2502,3 +2502,20 @@ tebal" — arah ketebalan sebelumnya dibatalkan). XML drawable + art PNG
 + tile web diperbarui; kisi, urutan, dan appfilter tidak berubah.
 Verifikasi visual di HP = pengguna.
 
+Launcher v1.235 (VC237) + IkonGT v1.34 (VC35) — Restyle glif 5 ikon
+Google (Gmail, Google, Drive, Photos, Calendar) agar GAYA-nya sama
+dengan glif Chrome resmi v1.234 (permintaan pengguna: "Sesuaikan lagi
+untuk glif ikon dari aplikasi google yg lain agar gaya nya sama seperti
+glif chrome yg terakhir"). Bentuk PUTIH SOLID/ FILLED di atas disc
+periwinkle dengan detail periwinkle-knockout — bukan lagi outline.
+Spec (viewport 108): Gmail = amplop putih filled + flap stroke
+periwinkle (7.2, round); Google = busur annulus putih (R17/Ri9.6, gap
+±24° kanan) + batang horizontal putih (y 49.9..58.1, x 53..71);
+Drive = segitiga rounded putih FILLED + segitiga dalam periwinkle (0.52);
+Photos = 4 petal putih + titik pusat periwinkle r3.3; Calendar = lembar
+putih FILLED + garis header periwinkle (4.6) + 6 titik periwinkle
+(x∈{45,54,63}, y∈{60,68.5}, r1.8). Chrome/Maps/YouTube/Play Store tidak
+berubah. XML drawable + art PNG (tile #EBECF0) + tile web (settings
+1.235 (237)) diperbarui; kisi, urutan, dan appfilter tidak berubah.
+Verifikasi visual di HP = pengguna.
+

@@ -13,7 +13,7 @@
     <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
     <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
     <!-- glif -->
-    <path android:pathData="M39.5,41 H68.5 A6,6 0 0 1 74.5,47 V68 A6,6 0 0 1 68.5,74 H39.5 A6,6 0 0 1 33.5,68 V47 A6,6 0 0 1 39.5,41 Z" android:fillColor="#00000000" android:strokeColor="#EBECF0" android:strokeWidth="4.6" android:strokeLineJoin="round" />
-    <path android:pathData="M43.5,31.5 V46.5 M64.5,31.5 V46.5" android:fillColor="#00000000" android:strokeColor="#EBECF0" android:strokeWidth="4.6" android:strokeLineCap="round" />
-    <path android:pathData="M33.5,52.5 H74.5" android:fillColor="#00000000" android:strokeColor="#EBECF0" android:strokeWidth="4.6" />
+    <path android:pathData="M40,40.5 H68 A5.5,5.5 0 0 1 73.5,46 V69 A5.5,5.5 0 0 1 68,74.5 H40 A5.5,5.5 0 0 1 34.5,69 V46 A5.5,5.5 0 0 1 40,40.5 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M34.5,51.5 H73.5" android:fillColor="#00000000" android:strokeColor="#8B94B4" android:strokeWidth="4.6" />
+    <path android:pathData="M45.00,58.20 a1.80,1.80 0 1,0 0.001 0 z M45.00,66.70 a1.80,1.80 0 1,0 0.001 0 z M54.00,58.20 a1.80,1.80 0 1,0 0.001 0 z M54.00,66.70 a1.80,1.80 0 1,0 0.001 0 z M63.00,58.20 a1.80,1.80 0 1,0 0.001 0 z M63.00,66.70 a1.80,1.80 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
 </vector>
