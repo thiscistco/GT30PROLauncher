@@ -2476,3 +2476,11 @@ com.android.vending (fallback per-paket). IconsCatalog 19 entri alfabet
 WhatsApp, YouTube); tile web ke-19 (settings 1.231 (233)); label
 IconPackActivity "19 ikon". image-search/ tetap untracked. Verifikasi
 visual di HP = pengguna.
+
+Launcher v1.232 (VC234) + IkonGT v1.31 (VC32) — SoftTileView: garis
+pemisah tipis di sekeliling tile (stroke 1.1dp, #858C9D @60% alpha, digambar
+di atas fill #EBECF0, sebelum glyph). Latar App Drawer / halaman IkonGT =
+#EBECF0, identik dengan tile → tile tidak terbaca (hanya bayangan lembut
+diagonal yang memisahkan). Sesuai permintaan pengguna: tambahkan garis
+pemisah tipis. Berlaku untuk semua SoftTileView (app + iconpack, termasuk
+varian round tombol cari). Verifikasi visual di HP = pengguna.

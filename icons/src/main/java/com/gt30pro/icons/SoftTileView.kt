@@ -45,6 +45,12 @@ class SoftTileView @JvmOverloads constructor(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#EBECF0")
     }
+    /** Garis pemisah tipis: membuat tile #EBECF0 terbaca di atas latar #EBECF0 (App Drawer / halaman IkonGT). */
+    private val separator = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = Color.argb(153, 133, 140, 157) // ~60% #858C9D
+        strokeWidth = dp(1.1f)
+    }
 
     init {
         setLayerType(LAYER_TYPE_SOFTWARE, null)
@@ -86,6 +92,8 @@ class SoftTileView @JvmOverloads constructor(
         )
         // fill
         canvas.drawRoundRect(tile, r, r, fill)
+        // garis pemisah tipis di atas fill (glyph tetap digambar di atas garis)
+        canvas.drawRoundRect(tile, r, r, separator)
         // glyph di atas tile (porsi glyphScale)
         glyph?.let {
             val inset = size * (1f - glyphScale) / 2f
