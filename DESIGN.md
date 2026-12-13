@@ -2534,3 +2534,18 @@ berubah. XML drawable + art PNG (tile #EBECF0) + tile web (settings
 1.236 (238)) disinkronkan; kisi, urutan, dan appfilter tidak berubah.
 Verifikasi visual di HP = pengguna.
 
+Launcher v1.237 (VC239) + IkonGT v1.36 (VC37) — Glif 5 ikon Google
+diganti dengan TRACING SILUET RESMI dari referensi gambar pengguna
+berikutnya (calendar.png, photos.png, gmail(1).png, playstore.png,
+google.png): Calendar '31' TANPA notch samping + binder 2 lubang; Photos
+pinwheel panah 4 arah dengan lubang segitiga + titik tengah; Gmail
+envelope-squircle dengan gap M (knockout); Play Store segitiga
+segmentasi resmi; Google G resmi (annulus terpotong + bar, knockout
+diagonal). Teknik sama seperti v1.236 (threshold alpha, RETR_TREE,
+evenOdd, uniform scale ke maks 56 unit, pusat 54,54, warna putih).
+Menimpa glif Gmail/Calendar/Photos v1.236 dan glif Google restyle
+v1.235 + Play Store rounded-triangle lama; Maps/YouTube/Drive tetap
+tracing v1.236; Chrome tetap v1.234. XML drawable + art PNG (tile
+#EBECF0) + tile web (settings 1.237 (239)) disinkronkan; kisi, urutan,
+dan appfilter tidak berubah. Verifikasi visual di HP = pengguna.
+
