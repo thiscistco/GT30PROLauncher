@@ -580,6 +580,14 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // Gestur navigasi sistem (swipe-up dari tepi bawah) = aksi Home:
+        // Android mengirim intent MAIN+CATEGORY_HOME ke home default. Jam /
+        // IkonGT / Pengaturan / Super App dan App Drawer semuanya internal
+        // ke MainActivity ini, jadi halaman tersebut tampak "diam" bila
+        // intent-nya tidak ditangani di sini — runtuhkan semuanya.
+        if (intent?.categories?.contains(Intent.CATEGORY_HOME) == true) {
+            goHomeFromAnywhere()
+        }
         intent?.let { handleOpenSettingsTabExtra(it) }
         intent?.let { handleApplyIconPackIntent(it) }
         smartEdge?.refresh()

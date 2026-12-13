@@ -2259,3 +2259,15 @@ com.alibaba.intl.android.apps.poseidon (paket Alibaba.com terverifikasi) →
 gt_alibaba dengan fallback per-paket. IconsCatalog = 4 entri, kisi IkonGT &
 dlganti icon ikut, tile web ke-4, label "4 ikon" di IconPackActivity.
 `image-search/` tetap untracked. Verifikasi visual di HP = pengguna.
+
+Launcher v1.219 (VC221) — Fix: gestur navigasi sistem (swipe-up dari tepi
+bawah = aksi Home) kini kembali ke homescreen dari halaman mana pun di
+dalam launcher. Akar masalah: seluruh layar bawaan launcher (Jam, IkonGT,
+Pengaturan, Super App, App Drawer = halaman-halaman HorizontalPagerView)
+berada di MainActivity tunggal yang sama (launchMode singleTask), sedangkan
+gestuir swipe-up di tepi bawah ditangani SISTEM, bukan oleh touch listener
+launcher; ia tiba sebagai intent MAIN+CATEGORY_HOME di onNewIntent — yang
+sebelumnya tidak bereaksi sama sekali (hanya ekstra voice/pengaturan/
+iconpack yang diproses). Fix: onNewIntent kini memanggil goHomeFromAnywhere()
+bila intent memuat kategori HOME (menutup Jam/IkonGT/Pengaturan/Super App +
+pager ke halaman 0). IkonGT tidak berubah (v1.20).
