@@ -37,6 +37,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Menu tahan-lama "Hapus": meminta Package Installer menghapus aplikasi (dialog konfirmasi sistem).
+         Tanpa izin ini, ACTION_UNINSTALL_PACKAGE/ACTION_DELETE gagal (SecurityException) sehingga
+         pengguna hanya diarahkan ke halaman info aplikasi. Izin normal — diberikan otomatis saat install. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <!-- A launcher declares itself with CATEGORY_HOME; it replaces the stock home screen. -->
     <application

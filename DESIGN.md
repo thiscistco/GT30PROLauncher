@@ -2375,3 +2375,17 @@ Art PNG: knockout = siluet 3 kapsul (disc shading dari Jam tetap
 berkelanjutan di sisa area). HTML (igGASh*) & settings ikut asterisk;
 settings 1.225 (227); APK app 1.225 (VC227); IkonGT 1.26 (VC27).
 Verifikasi visual di HP = pengguna.
+
+Launcher v1.226 (VC228) — Fix: menu tahan-lama "Hapus" pada aplikasi kini
+benar-benar menghapus aplikasi. Akar masalah: manifest tidak mendeklarasikan
+android.permission.REQUEST_DELETE_PACKAGES, sehingga ACTION_UNINSTALL_PACKAGE
+dan ACTION_DELETE (a.k.a. requestUninstall() di MainActivity) gagal dengan
+SecurityException — tertangkap dan hanya tercatat di log — lalu launcher
+jatuh ke fallback: toast "Gunakan tombol Uninstall / Nonaktifkan di info
+aplikasi" + membuka halaman info aplikasi. Pengguna mempertanyakan mengapa
+aplikasi tidak terhapus. Fix: tambahkan REQUEST_DELETE_PACKAGES (izin normal,
+diberikan otomatis saat install; seperti launcher pihak ketiga lainnya —
+Nova dkk.). Fallback info-aplikasi tetap dipertahankan untuk aplikasi
+bawaan/sistem yang memang tidak bisa dihapus (hanya dinonaktifkan) dan
+untuk perangkat OEM yang memblokir intent hapus. IkonGT tidak berubah
+(v1.26, VC27). Verifikasi di HP = pengguna.
