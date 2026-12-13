@@ -2484,3 +2484,10 @@ di atas fill #EBECF0, sebelum glyph). Latar App Drawer / halaman IkonGT =
 diagonal yang memisahkan). Sesuai permintaan pengguna: tambahkan garis
 pemisah tipis. Berlaku untuk semua SoftTileView (app + iconpack, termasuk
 varian round tombol cari). Verifikasi visual di HP = pengguna.
+
+Launcher v1.233 (VC235) + IkonGT v1.32 (VC33) — Revert: garis pemisah
+tipis SoftTileView (v1.232) DIHAPUS atas permintaan pengguna ("Kembalikan
+seperti sebelumnya"). Tile kembali seperti semula: #EBECF0 tanpa garis;
+hanya bayangan lembut diagonal (highlight putih kiri-atas + shadow gelap
+kanan-bawah) yang membedakan tile dari latar. Verifikasi visual di HP =
+pengguna.
