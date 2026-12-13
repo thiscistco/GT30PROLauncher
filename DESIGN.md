@@ -2586,3 +2586,15 @@ fallback per-paket), IconPackActivity "21 ikon", tile web di antara Brave
 dan Chrome + settings 1.240 (242). XML drawable + art PNG masuk lewat
 pipeline gen.py/art.py. Verifikasi visual di HP = pengguna.
 
+Launcher v1.241 (VC243) + IkonGT v1.39 (VC40) — Tambah ikon ChatterUI ke
+IkonGT (permintaan pengguna: "Ikon chatterui"). Glif = TRACING logo resmi
+ChatterUI (icon.png dari repo Vali-98/ChatterUI; ring 'C' + 3 titik;
+alpha threshold 128, RETR_TREE, evenOdd per island, uniform scale maks 56
+unit, pusat 54,54) — putih di atas disc periwinkle. ATURAN BARU
+permintaan pengguna: pembuatan ikon LANGsung dirilis TANPA konfirmasi
+akhir ("Untuk selanjutnya, pembuatan ikon langsung rilis tanpa
+konfirmasi"). Wiring: IconsCatalog ('ChatterUI'), appfilter
+(com.Vali98.ChatterUI, fallback per-paket), IconPackActivity
+"22 ikon", tile web antara ChatGPT dan Chrome + settings 1.241 (243).
+Verifikasi visual di HP = pengguna.
+

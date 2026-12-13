@@ -25,6 +25,8 @@
     <item component="ComponentInfo{com.brave.browser/org.chromium.chrome.browser.ChromeTabbedActivity}" drawable="gt_brave" />
     <!-- ChatGPT (OpenAI) — paket com.openai.chatgpt; aktivitas utama apa pun cocok via fallback per-paket -->
     <item component="ComponentInfo{com.openai.chatgpt/.MainActivity}" drawable="gt_chatgpt" />
+    <!-- ChatterUI (Vali-98) — paket com.Vali98.ChatterUI; aktivitas utama apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.Vali98.ChatterUI/.MainActivity}" drawable="gt_chatterui" />
     <!-- BYOND by BSI (Bank Syariah Indonesia) — paket co.id.bankbsi.superapp terverifikasi (Google Play/IndieTower); aktivitas utama tidak diverifikasi, fallback per-paket tetap cocok -->
     <item component="ComponentInfo{co.id.bankbsi.superapp/.MainActivity}" drawable="gt_byond" />
     <!-- Google Authenticator (Google) — paket & aktivitas utama terverifikasi; aktivitas apa pun cocok via fallback per-paket -->

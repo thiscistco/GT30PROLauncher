@@ -12,6 +12,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_bilibili_art, "BiliBili"),
         Entry(R.drawable.gt_brave_art, "Brave"),
         Entry(R.drawable.gt_chatgpt_art, "ChatGPT"),
+        Entry(R.drawable.gt_chatterui_art, "ChatterUI"),
         Entry(R.drawable.gt_byond_art, "BYOND"),
         Entry(R.drawable.gt_chrome_art, "Chrome"),
         Entry(R.drawable.gt_gallery_art, "Galeri"),
