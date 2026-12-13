@@ -12,4 +12,6 @@
     <item component="ComponentInfo{com.huawei.gallery/com.huawei.gallery.GalleryActivity}" drawable="gt_gallery" />
     <item component="ComponentInfo{com.transsion.gallery/com.transsion.gallery.GalleryActivity}" drawable="gt_gallery" />
     <item component="ComponentInfo{com.transsion.gallery3d/com.transsion.gallery3d.GalleryActivity}" drawable="gt_gallery" />
+    <!-- Alibaba.com (package terverifikasi; aktivitas utama, fallback per-paket tetap cocok) -->
+    <item component="ComponentInfo{com.alibaba.intl.android.apps.poseidon/com.alibaba.intl.android.apps.poseidon.ui.home.HomeActivity}" drawable="gt_alibaba" />
 </resources>

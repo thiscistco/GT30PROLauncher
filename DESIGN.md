@@ -2243,3 +2243,19 @@ translate(25.707,26.509) scale(0.0517241) pada viewBox 108 ⇒ tinggi glif
 ("Samakan ukuran glif dengan glif whatsapp"). Artwork `gt_gallery_art.png`,
 full-bleed `gt_gallery.xml` (group translate/scale + fill #EBECF0), dan tile
 web (index.html) memakai geometri identik. `image-search/` tetap untracked.
+
+Launcher v1.218 (VC220) + IkonGT v1.20 (VC21) — Ikon Alibaba (Alibaba.com)
+ditambahkan sebagai ikon ke-4. Glif = huruf “a” wajah Alibaba.com (siluet
+resmi, warna putih pada ikon resmi), ditelusuri per-pixel dari ikon resmi
+(500px, image-search/alibaba-com-app-icon-official-2.jpg; hanya area glif,
+wordmark “Alibaba.com” DIHAPUS karena tidak terbaca pada ukuran ikon).
+Segmentasi: ambang near-white, bbox (162..332, 135..248), satu kontur terluar
+(cv2.RETR_EXTERNAL, approxPolyDP eps 4.0 → 181 titik, dihaluskan Catmull-Rom →
+kubik Bezier), dinormalisasi ke tinggi 37,5 unit (viewBox 108) PERSIS seperti
+glif WhatsApp/Galeri, terpusat di (54,54). Knockout solid #EBECF0 (tanpa
+stroke) konsisten dengan glif lainnya; kontur digambar fillType evenOdd
+(Android) / fill-rule evenodd (web). `appfilter.xml` memetakan
+com.alibaba.intl.android.apps.poseidon (paket Alibaba.com terverifikasi) →
+gt_alibaba dengan fallback per-paket. IconsCatalog = 4 entri, kisi IkonGT &
+dlganti icon ikut, tile web ke-4, label "4 ikon" di IconPackActivity.
+`image-search/` tetap untracked. Verifikasi visual di HP = pengguna.
