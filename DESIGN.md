@@ -2491,3 +2491,14 @@ seperti sebelumnya"). Tile kembali seperti semula: #EBECF0 tanpa garis;
 hanya bayangan lembut diagonal (highlight putih kiri-atas + shadow gelap
 kanan-bawah) yang membedakan tile dari latar. Verifikasi visual di HP =
 pengguna.
+
+Launcher v1.234 (VC236) + IkonGT v1.33 (VC34) — Revisi glif ikon Google
+(permintaan pengguna): Chrome = simbol Chrome RESMI (referensi gambar
+pengguna): lingkaran putih R21.5 + cincin periwinkle (evenOdd r7..10.5)
++ 3 juru bicara periwinkle konstan sudut (layar 90°/210°/330°, lebar
+2.66 unit, r 10..22.5), diukur dari referensi. 8 glif lainnya
+TETAP seperti v1.231 (permintaan pengguna: "tidak perlu dibuat lebih
+tebal" — arah ketebalan sebelumnya dibatalkan). XML drawable + art PNG
++ tile web diperbarui; kisi, urutan, dan appfilter tidak berubah.
+Verifikasi visual di HP = pengguna.
+
