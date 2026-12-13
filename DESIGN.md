@@ -2354,3 +2354,24 @@ ikon lawas); fallback per-paket tetap cocok untuk aktivitas lain. IconsCatalog =
 ke-7 disisipkan di index.html (gradien igGAShTL/igGAShBR, settings 1.224 (226));
 label halaman IconPackActivity "7 ikon"; APK app 1.224 (VC226); IkonGT 1.25 (VC26).
 image-search/ tetap untracked. Verifikasi visual di HP = pengguna.
+
+Launcher v1.225 (VC227) + IkonGT v1.26 (VC27) — Ikon Google Authenticator
+DIREDISAIN ULANG: ikon resmi Google Authenticator sudah BERUBAH sejak sinkronisasi
+akun Google (Android v6.0 / iOS v4.0, 24 Apr 2023) dari "G brankas abu-abu"
+menjadi asterisk enam lengan warna Google (kuning #F9AB00, hijau #34A853, biru
+#1A73E8, merah #EA4335) dengan segitiga tengah navy #174EA6. Referensi lama
+(uxwing google-authenticator-app-icon-3.png, "G brankas") dipakai pada v1.224
+— KELIRU, pengguna mengoreksi di chat dengan screenshot ikon resmi baru.
+Desain baru DIKONFIRMASI pengguna di chat sebelum rilis: Varian A — asterisk
+sebagai siluet knockout #EBECF0 di atas disc periwinkle (paling konsisten
+dengan gaya IkonGT). Geometri (viewBox 108, siluet = union 3 kapsul sumbu
+0°/60°/120°, setengah tebal R=3.70, setengah panjang pusat-ke-pusat kap
+L=18.83; tinggi tinta ±40, lebar ±45, terpusat di (54,54)); diverifikasi
+pada raster resmi (600px: bbox siluet x117–482 y137–462, R=30, L=152.5,
+W=60, segitiga navy apex (299.5,241) base y329). Tiga path kapsul pada XML
+(gt_gauthenticator.xml) digambar eksplisit (tanpa transform) — 0°:
+M35.17,50.30 … A3.70; 60°/120° hasil rotasi matematis (sweep tetap 1).
+Art PNG: knockout = siluet 3 kapsul (disc shading dari Jam tetap
+berkelanjutan di sisa area). HTML (igGASh*) & settings ikut asterisk;
+settings 1.225 (227); APK app 1.225 (VC227); IkonGT 1.26 (VC27).
+Verifikasi visual di HP = pengguna.
