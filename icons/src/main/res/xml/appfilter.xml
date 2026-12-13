@@ -17,4 +17,6 @@
     <!-- Android TV Remote (Google) — paket terverifikasi; aktivitas utama apa pun cocok via fallback per-paket -->
     <item component="ComponentInfo{com.google.android.tv.remote/.MainActivity}" drawable="gt_androidtvremote" />
     <item component="ComponentInfo{com.google.android.tv.remote.service/.MainActivity}" drawable="gt_androidtvremote" />
+    <!-- APK Extractor (Frameware) — package terverifikasi dari Play Store; aktivitas apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.frameware.apkextractor/.MainActivity}" drawable="gt_apkextractor" />
 </resources>

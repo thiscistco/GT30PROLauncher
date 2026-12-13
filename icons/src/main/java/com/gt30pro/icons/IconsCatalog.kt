@@ -8,6 +8,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_1111_art, "1.1.1.1"),
         Entry(R.drawable.gt_alibaba_art, "Alibaba"),
         Entry(R.drawable.gt_androidtvremote_art, "Android TV Remote"),
+        Entry(R.drawable.gt_apkextractor_art, "APK Extractor"),
         Entry(R.drawable.gt_gallery_art, "Galeri"),
         Entry(R.drawable.gt_wa_art, "WhatsApp"),
     ).sortedBy { it.label }

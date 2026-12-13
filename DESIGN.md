@@ -2303,3 +2303,19 @@ base 41,65→39,18, half 3,05→3,66). Sebagai pembanding: 1.1.1.1 tinta
 
 CATATAN ALUR KERJA BARU (permintaan pengguna): mulai ikon berikutnya,
 desain ikon DITAMPILKAN DAHULU di chat untuk konfirmasi SEBELUM dibuat/rilis.
+
+Launcher v1.222 (VC224) + IkonGT v1.23 (VC24) — Ikon APK Extractor
+(Frameware, com.frameware.apkextractor) ditambahkan sebagai ikon ke-6.
+Desain dikonfirmasi pengguna SEBELUM rilis (alur kerja baru): Varian A —
+minimal (dokumen outline bersudut lipat + kubah kepala robot Android,
+tanpa teks). Geometri (viewBox 108, tinggi glif 45 unit + stroke 4,7):
+page M42,31.5 … V37 Q36.5,31.5 42,31.5 Z; fold M57.5,31.5 V45.5 H71.5;
+kubah robot R10.5 di (54,56) FILL #EBECF0; dua mata periwinkle
+(50.2/57.8, y 51.5/52.8, r 1.3–1.4) — di XML flat #8B94B4; di art PNG
+disalin dari disc_full yang di-shade dan di-multiply 0.78 (lebih gelap) agar
+mata terbaca pada kubah yang transparan. Knockout: page + fold (stroke
+#EBECF0) & kubah solid; mata TIDAK diknockout (periwinkle). appfilter:
+com.frameware.apkextractor (paket dari Play Store) → gt_apkextractor via
+fallback per-paket (nama aktivitas utama belum diverifikasi). Daftar IkonGT
+terurut alfabet (1.1.1.1 … WhatsApp, APK Extractor di posisi 4) — alur
+"tampilkan desain dulu di chat" berlaku mulai ikon ini.
