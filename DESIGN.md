@@ -2562,3 +2562,16 @@ menutup mode pilih tanpa menerapkan; closeIconsApp selalu membersihkan
 state mode pilih. Dialog picker lama (startEditIcon) DIHAPUS.
 Verifikasi visual di HP = pengguna.
 
+Launcher v1.239 (VC241) + IkonGT v1.37 (VC38) — Tambah ikon KAMERA ke
+IkonGT (permintaan pengguna: "Sekarang untuk icon kamera"). Glif baru
+dirancang dari nol gaya IkonGT/Chrome resmi (putih solid + knockout
+evenOdd, disc periwinkle tampil): body + hump (outline tunggal), lensa =
+cincin evenOdd r11.3/r5.0 di (54,54.5) (ring periwinkle + titik putih),
+flash dot r2.0 di (76.3,46.8). Bukan tracing dari referensi (tidak ada
+referensi dilampirkan; disetujui pengguna dari pratinjau). Wiring:
+IconsCatalog ('Kamera'), appfilter (11 paket kamera lintas ROM/OEM,
+fallback per-paket), IconPackActivity "20 ikon", tile web + settings
+1.239 (241). XML drawable + art PNG masuk lewat pipeline gen.py/art.py.
+Kisi/urutan label: Kamera di antara Google Play Store dan WhatsApp.
+Verifikasi visual di HP = pengguna.
+

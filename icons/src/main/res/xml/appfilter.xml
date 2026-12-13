@@ -40,4 +40,16 @@
     <item component="ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="gt_photos" />
     <item component="ComponentInfo{com.google.android.calendar/com.google.android.calendar.AllInOneActivity}" drawable="gt_calendar" />
     <item component="ComponentInfo{com.android.vending/com.google.android.finsky.activities.MainActivity}" drawable="gt_playstore" />
+    <!-- Kamera: pemetaan umum lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.android.camera2/.CameraActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.android.camera/.CameraLauncher}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.google.android.GoogleCamera/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{org.codeaurora.snapcam/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.sec.android.app.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.miui.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.coloros.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.oplus.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.vivo.camera/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.huawei.camera/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.transsion.camera/.CameraActivity}" drawable="gt_camera" />
 </resources>

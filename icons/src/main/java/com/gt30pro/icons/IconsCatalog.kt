@@ -22,6 +22,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_maps_art, "Google Maps"),
         Entry(R.drawable.gt_photos_art, "Google Photos"),
         Entry(R.drawable.gt_playstore_art, "Google Play Store"),
+        Entry(R.drawable.gt_camera_art, "Kamera"),
         Entry(R.drawable.gt_wa_art, "WhatsApp"),
         Entry(R.drawable.gt_youtube_art, "YouTube"),
     ).sortedBy { it.label }
