@@ -12,8 +12,17 @@ object IconsCatalog {
         Entry(R.drawable.gt_bilibili_art, "BiliBili"),
         Entry(R.drawable.gt_brave_art, "Brave"),
         Entry(R.drawable.gt_byond_art, "BYOND"),
+        Entry(R.drawable.gt_chrome_art, "Chrome"),
         Entry(R.drawable.gt_gallery_art, "Galeri"),
+        Entry(R.drawable.gt_gmail_art, "Gmail"),
+        Entry(R.drawable.gt_google_art, "Google"),
         Entry(R.drawable.gt_gauthenticator_art, "Google Authenticator"),
+        Entry(R.drawable.gt_calendar_art, "Google Calendar"),
+        Entry(R.drawable.gt_drive_art, "Google Drive"),
+        Entry(R.drawable.gt_maps_art, "Google Maps"),
+        Entry(R.drawable.gt_photos_art, "Google Photos"),
+        Entry(R.drawable.gt_playstore_art, "Google Play Store"),
         Entry(R.drawable.gt_wa_art, "WhatsApp"),
+        Entry(R.drawable.gt_youtube_art, "YouTube"),
     ).sortedBy { it.label }
 }

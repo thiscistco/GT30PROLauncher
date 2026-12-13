@@ -2454,3 +2454,25 @@ memakai fallback per-paket. IconsCatalog 10 entri alfabet (… BiliBili,
 Brave, BYOND, Galeri …); tile web ke-10 (igByondShTL/igByondShBR, settings
 1.230 (232)); label IconPackActivity "10 ikon". image-search/ tetap
 untracked. Verifikasi visual di HP = pengguna.
+
+Launcher v1.231 (VC233) + IkonGT v1.30 (VC31) — Sembilan ikon aplikasi
+Google ditambahkan (satu rilis untuk semua, sesuai permintaan pengguna):
+Chrome, Gmail, Google (Search), Google Maps, YouTube, Google Drive,
+Google Photos, Google Calendar, Google Play Store. Semua dikonfirmasi
+pengguna di chat (contact sheet). Desain mono knockout #EBECF0 di atas
+disc periwinkle, gaya IkonGT. Glif (viewBox 108): Chrome = cincin + titik
+(evenOdd); Gmail = amplop + flap M (stroke 4.6); Google = huruf G (busur
+16 r + bar, stroke 8.6); Maps = pin + lubang (evenOdd); YouTube =
+rounded rect + segitiga play periwinkle; Drive = segitiga membulat ring
+(evenOdd, r8.5/4.5); Photos = kincir 4 setengah-lingkaran (rotasi resmi,
+bullseye di pusat); Calendar = lembar kalender (stroke + 2 pengait,
+garis header); Play Store = segitiga play membulat (solid). appfilter:
+com.android.chrome, com.google.android.gm,
+com.google.android.googlequicksearchbox, com.google.android.apps.maps,
+com.google.android.youtube, com.google.android.apps.docs,
+com.google.android.apps.photos, com.google.android.calendar,
+com.android.vending (fallback per-paket). IconsCatalog 19 entri alfabet
+(… BYOND, Chrome, Galeri, Gmail, Google, Google Authenticator, …,
+WhatsApp, YouTube); tile web ke-19 (settings 1.231 (233)); label
+IconPackActivity "19 ikon". image-search/ tetap untracked. Verifikasi
+visual di HP = pengguna.

@@ -30,4 +30,14 @@
     <item component="ComponentInfo{com.google.android.apps.authenticator/com.google.android.apps.authenticator.AuthenticatorActivity}" drawable="gt_gauthenticator" />
     <!-- APK Extractor (Frameware) — package terverifikasi dari Play Store; aktivitas apa pun cocok via fallback per-paket -->
     <item component="ComponentInfo{com.frameware.apkextractor/.MainActivity}" drawable="gt_apkextractor" />
+    <!-- Aplikasi Google — paket utama terverifikasi (Chrome com.android.chrome; Gmail; Google; Maps; YouTube; Drive; Photos; Calendar; Play Store com.android.vending); aktivitas via fallback per-paket -->
+    <item component="ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main}" drawable="gt_chrome" />
+    <item component="ComponentInfo{com.google.android.gm/com.google.android.gm.ConversationListActivityGmail}" drawable="gt_gmail" />
+    <item component="ComponentInfo{com.google.android.googlequicksearchbox/.SearchActivity}" drawable="gt_google" />
+    <item component="ComponentInfo{com.google.android.apps.maps/com.google.android.maps.MapsActivity}" drawable="gt_maps" />
+    <item component="ComponentInfo{com.google.android.youtube/.MainActivity}" drawable="gt_youtube" />
+    <item component="ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_drive" />
+    <item component="ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="gt_photos" />
+    <item component="ComponentInfo{com.google.android.calendar/com.google.android.calendar.AllInOneActivity}" drawable="gt_calendar" />
+    <item component="ComponentInfo{com.android.vending/com.google.android.finsky.activities.MainActivity}" drawable="gt_playstore" />
 </resources>
