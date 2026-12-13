@@ -2405,3 +2405,21 @@ hilang ikut dibersihkan (hidden apps, label kustom, urutan ikon "drawer_order").
 Menangani semua jalur: uninstall dari dialog dalam launcher, dari Pengaturan,
 atau dari mana pun — launcher selalu disegarkan saat kembali ke depan. IkonGT
 tidak berubah (v1.26, VC27). Verifikasi di HP = pengguna.
+
+Launcher v1.228 (VC230) + IkonGT v1.27 (VC28) — Ikon BiliBili ditambahkan
+sebagai ikon ke-8. Desain dikonfirmasi pengguna di chat sebelum rilis: TV
+mascot BiliBili (ring badan sudut membulat + 2 antena miring + 2 mata
+miring turun-ke-pusat + mulut omega + 2 kaki) sebagai knockout #EBECF0 di
+atas disc periwinkle — gaya IkonGT. Geometri (viewBox 108, diukur dari
+referensi raster resmi 768px, dinormalisasi ke tinggi tinta ±40 unit,
+terpusat (54,54)): badan ring luar 47.6×31.8 r6.4 stroke 4.6 (dalam r3.2,
+fillType evenOdd), antena kapsul 3.0 miring 38° dari vertikal (tip ±13.3
+dari pusat, y 34.6), mata kapsul 8.4×2.8 miring ±13° (cy 52.0, cx ±9.6),
+mulut omega stroke 2.0 (M49.4,60.2 … Q54,58.3 … 58.6,60.2), 2 kaki
+5.2×3.5 r1.6 di y70.2 (dx ±11.8). appfilter: com.bilibili.app.in
+(internasional, Play Store) + tv.danmaku.bili + tv.danmaku.bilibilihd
+(versi Tiongkok) → gt_bilibili (fallback per-paket; nama aktivitas utama
+tidak diverifikasi). IconsCatalog = 8 entri alfabet (… APK Extractor,
+BiliBili, Galeri …); tile web ke-8 (igBiliShTL/igBiliShBR, settings
+1.228 (230)); label IconPackActivity "8 ikon". image-search/ tetap
+untracked. Verifikasi visual di HP = pengguna.

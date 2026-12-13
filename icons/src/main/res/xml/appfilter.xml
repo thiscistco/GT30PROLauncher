@@ -17,6 +17,10 @@
     <!-- Android TV Remote (Google) — paket terverifikasi; aktivitas utama apa pun cocok via fallback per-paket -->
     <item component="ComponentInfo{com.google.android.tv.remote/.MainActivity}" drawable="gt_androidtvremote" />
     <item component="ComponentInfo{com.google.android.tv.remote.service/.MainActivity}" drawable="gt_androidtvremote" />
+    <!-- BiliBili (bilibili) — paket internasional terverifikasi; tv.* = versi Tiongkok; aktivitas apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.bilibili.app.in/.MainActivity}" drawable="gt_bilibili" />
+    <item component="ComponentInfo{tv.danmaku.bili/.MainActivity}" drawable="gt_bilibili" />
+    <item component="ComponentInfo{tv.danmaku.bilibilihd/.MainActivity}" drawable="gt_bilibili" />
     <!-- Google Authenticator (Google) — paket & aktivitas utama terverifikasi; aktivitas apa pun cocok via fallback per-paket -->
     <item component="ComponentInfo{com.google.android.apps.authenticator2/com.google.android.apps.authenticator2.main.MainActivity}" drawable="gt_gauthenticator" />
     <item component="ComponentInfo{com.google.android.apps.authenticator/com.google.android.apps.authenticator.AuthenticatorActivity}" drawable="gt_gauthenticator" />

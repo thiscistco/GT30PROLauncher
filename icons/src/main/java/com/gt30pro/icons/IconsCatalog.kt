@@ -9,6 +9,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_alibaba_art, "Alibaba"),
         Entry(R.drawable.gt_androidtvremote_art, "Android TV Remote"),
         Entry(R.drawable.gt_apkextractor_art, "APK Extractor"),
+        Entry(R.drawable.gt_bilibili_art, "BiliBili"),
         Entry(R.drawable.gt_gallery_art, "Galeri"),
         Entry(R.drawable.gt_gauthenticator_art, "Google Authenticator"),
         Entry(R.drawable.gt_wa_art, "WhatsApp"),
