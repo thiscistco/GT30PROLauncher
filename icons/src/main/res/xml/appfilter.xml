@@ -208,6 +208,8 @@
     <!-- SIM Toolkit (AOSP/XOS — aplikasi sistem com.android.stk, /system/app/Stk; sumber AOSP packages_apps_stk master + android-15.0.0). Launcher alias StkLauncherActivity (MAIN/LAUNCHER) dan StkMain (MAIN/LAUNCHER di versi lama); keduanya enabled=false di AOSP dan diaktifkan sistem saat SIM punya aplikasi STK (sesuai ikon yang tampil di HP pengguna); aktivitas lain via fallback per-paket -->
     <item component="ComponentInfo{com.android.stk/.StkLauncherActivity}" drawable="gt_simtoolkit" />
     <item component="ComponentInfo{com.android.stk/.StkMain}" drawable="gt_simtoolkit" />
+    <!-- Sinaga Jateng (BKD Provinsi Jawa Tengah) — paket id.go.jatengprov.bkd.sinaga terverifikasi (Google Play/AppBrain, 50rb+ install, v5.1.34, rilis resmi Des 2026); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{id.go.jatengprov.bkd.sinaga/.MainActivity}" drawable="gt_sinagajateng" />
     <!-- System UI Tuner (Zachary Wander) — paket com.zacharee1.systemuituner terverifikasi (Google Play/Aptoide, 1jt+ install; sumber github.com/zacharee/Tweaker); ikon = wrench hitam di tile putih sesuai artwork resmi; nama aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.zacharee1.systemuituner/.MainActivity}" drawable="gt_systemuituner" />
 </resources>

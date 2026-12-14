@@ -3370,3 +3370,24 @@ Launcher v1.279 (VC281) + IkonGT v1.74 (VC75) — ikon System UI Tuner
   inline igSuit*, disematkan setelah SIM Toolkit). IconPackActivity: "76 ikon" + daftar
   code-unit.
 - Gradle: LauncherGT 1.278→1.279 (VC280→281); IkonGT 1.73→1.74 (VC74→75).
+Launcher v1.280 (VC282) + IkonGT v1.75 (VC76) — ikon Sinaga Jateng
+- Dipicu pengguna ("sinaga jateng" + lampiran IMG_20261214_192302_483.jpg,
+  200×202: ikon resmi Sinaga Jateng — cincin 5 segmen warna + crest di tengah).
+- Identitas terverifikasi: Sinaga (Sistem Informasi pelayanan kepegawaian) Jateng —
+  BKD Provinsi Jawa Tengah; paket id.go.jatengprov.bkd.sinaga (Google Play/AppBrain,
+  v5.1.34, rilis resmi Des 2026, 50–65rb install, developer BKD Provinsi Jawa Tengah).
+  Alternatif ditolak pengguna: Sinaga Jateng 4 (com.sinagajateng.bkdprov) &
+  Versi Tiga (com.sinagaohsinaga.bkdjatengprov).
+- User memilih "Mono dengan crest di tengah" — bukan varian warna penuh.
+- Glif digambar ulang geometris (gear 12-gigi #EBECF0 + lubang tengah lingkaran +
+  siluet crest satu poligon: lengkung ogival + badan meruncing + alas 2 tingkat,
+  lubang bintang 5). Crest resmi tidak dapat direproduksi detail dari lampiran 200px
+  (blur berat) — siluet "candi/meru" bergaya, bukan replika lambang.
+- File baru: icons/res/drawable/gt_sinagajateng_art.png (432×432 RGBA) &
+  gt_sinagajateng.xml (vektor 108dp, evenOdd 4 subpath).
+- appfilter: id.go.jatengprov.bkd.sinaga/.MainActivity (aktivitas utama
+  BELUM diverifikasi — best-effort + fallback per-paket; catatan inline).
+- Katalog: IconsCatalog "Sinaga Jateng" (77 entri, alfabetis). Preview index.html ikut
+  (SVG inline igSinag*, disematkan sebelum System UI Tuner). IconPackActivity:
+  "77 ikon" + daftar code-unit.
+- Gradle: LauncherGT 1.279→1.280 (VC281→282); IkonGT 1.74→1.75 (VC75→76).
