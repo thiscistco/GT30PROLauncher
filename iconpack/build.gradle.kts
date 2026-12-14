@@ -11,8 +11,8 @@ android {
         applicationId = "com.gt30pro.iconpack"
         minSdk = 28
         targetSdk = 35
-        versionCode = 72
-        versionName = "1.71"
+        versionCode = 73
+        versionName = "1.72"
     }
 
     val keystorePath = System.getenv("LAUNCHER_KEYSTORE_PATH")

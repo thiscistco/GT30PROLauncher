@@ -67,6 +67,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_raindrop_art, "Raindrop.io"),
         Entry(R.drawable.gt_recorder_art, "Sound Recorder"),
         Entry(R.drawable.gt_safety_art, "Safety"),
+        Entry(R.drawable.gt_sheets_art, "Google Sheets"),
         Entry(R.drawable.gt_settings_art, "Settings"),
         Entry(R.drawable.gt_notion_art, "Notion"),
         Entry(R.drawable.gt_netflix_art, "Netflix"),

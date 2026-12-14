@@ -3303,3 +3303,27 @@ Launcher v1.276 (VC278) + IkonGT v1.71 (VC72) — ikon Settings (Setelan Android
 - Katalog: IconsCatalog "Settings" (73 entri). Preview index.html ikut (SVG inline
   igSett*, disematkan setelah Safety). IconPackActivity: "73 ikon" + daftar code-unit.
 - Gradle: LauncherGT 1.275→1.276 (VC277→278); IkonGT 1.70→1.71 (VC71→72).
+Launcher v1.277 (VC279) + IkonGT v1.72 (VC73) — ikon Google Sheets
+- Dipicu pengguna ("ikon sheet" — jawaban ask_user: Google Sheets, referensi resmi).
+- Sumber RESMI logo: Google Sheets 2020 Logo (Wikipedia/Wikimedia Commons, salinan
+  logo resmi Google LLC; 500×688, slab putih tabel 2×2 di atas ubin hijau dengan
+  lipatan sudut gelap).
+- Glif digambar geometris dari pengukuran logo resmi: slab tabel 312×226 sudut tajam,
+  4 lubang sel 101×58, margin & celah 37/36/37 (simetris kedua sumbu). Skala → slab
+  54 unit (viewBox 108), aspek asli dijaga; sudut tajam sesuai asli.
+- Keputusan glif: hanya bagian PUTIH logo resmi yang ditiru (konsisten gaya mono GTcon
+  & ikon Google Docs di paket ini = siluet bagian putih). Halaman hijau & lipatan
+  sudut TIDAK diikutkan — glif = slab tabel 2×2 (berbeda dari Docs = halaman+garis,
+  masing-masing sesuai bagian putih aslinya).
+- Verifikasi paket: com.google.android.apps.docs.editors.sheets — Google LLC, 1B+
+  install (Google Play / Wikidata Q125492695 / Uptodown). Launcher proxy
+  com.google.android.apps.docs.app.NewMainProxyActivity (pola yang sama dengan
+  editors.docs di appfilter); aktivitas apa pun via fallback per-paket.
+- Gaya GTcon mono: slab & lubang sel evenOdd (#EBECF0 di lingkaran periwinkle
+  #8B94B4).
+- File baru: icons/res/drawable/gt_sheets_art.png (432×432 RGBA) & gt_sheets.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Google Sheets" (74 entri). Preview index.html ikut (SVG
+  inline igSheets*, disematkan setelah Settings). appfilter Sheets→gt_sheets.
+  IconPackActivity: "74 ikon" + daftar code-unit.
+- Gradle: LauncherGT 1.276→1.277 (VC278→279); IkonGT 1.71→1.72 (VC72→73).

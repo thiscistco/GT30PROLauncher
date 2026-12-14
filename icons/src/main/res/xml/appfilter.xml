@@ -86,6 +86,8 @@
     <item component="ComponentInfo{com.transsion.contacts/.MainActivity}" drawable="gt_contact" />
     <!-- Google Docs (Google) -->
     <item component="ComponentInfo{com.google.android.apps.docs.editors.docs/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_gdocs" />
+    <!-- Google Sheets (Google) — paket com.google.android.apps.docs.editors.sheets terverifikasi (Google Play/Wikidata, 1B+ install, Google LLC); proxy launcher apps.docs.app.NewMainProxyActivity (pola NewMainProxyActivity yang sama seperti editors.docs); aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.google.android.apps.docs.editors.sheets/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_sheets" />
     <!-- eBay (aplikasi mobile resmi) -->
     <item component="ComponentInfo{com.ebay.mobile/.MainActivity}" drawable="gt_ebay" />
     <!-- Excel (Microsoft): apphost baru + activity lama -->
