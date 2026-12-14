@@ -1024,6 +1024,25 @@ class MainActivity : Activity() {
         }
         currentBuildPage = 0
         launcherPkgSig = installedLauncherComponents()
+        registerHiddenAppSuggestions()
+    }
+
+    /** Aplikasi tersembunyi tidak dirender di grid App Drawer, tapi HARUS tetap muncul &
+     *  bisa dibuka dari kolom cari Super App — daftarkan sebagai saran pencarian.
+     *  Dipanggil di SETIAP pembentukan halaman (cold start lewat onCreate & rebuildDrawer). */
+    private fun registerHiddenAppSuggestions() {
+        val hiddenSet = hiddenApps()
+        if (hiddenSet.isEmpty()) return
+        try {
+            for (app in computeDrawerApps(includeHidden = true)) {
+                if (app.pkg !in hiddenSet) continue
+                if (searchSuggestions.any { it.key == app.pkg }) continue
+                searchSuggestions.add(
+                    SearchSuggestion(app.pkg, app.label, app.label.lowercase(Locale.getDefault()), iconFor(app), 0) { launchDrawerApp(app) },
+                )
+            }
+        } catch (_: Exception) {
+        }
     }
 
     private data class SuperAppItem(val key: String, val iconRes: Int, val label: String)
@@ -1544,22 +1563,7 @@ class MainActivity : Activity() {
         val keep = pager.pageIndex
         pager.removeAllViews()
         searchSuggestions.clear()
-        buildPagerPages()
-        // Aplikasi tersembunyi tidak dirender di grid drawer, tapi HARUS tetap muncul &
-        // bisa dibuka dari kolom cari Super App — daftarkan juga sebagai saran pencarian.
-        val hiddenSet = hiddenApps()
-        if (hiddenSet.isNotEmpty()) {
-            try {
-                for (app in computeDrawerApps(includeHidden = true)) {
-                    if (app.pkg !in hiddenSet) continue
-                    if (searchSuggestions.any { it.key == app.pkg }) continue
-                    searchSuggestions.add(
-                        SearchSuggestion(app.pkg, app.label, app.label.lowercase(Locale.getDefault()), iconFor(app), 0) { launchDrawerApp(app) },
-                    )
-                }
-            } catch (_: Exception) {
-            }
-        }
+        buildPagerPages()   // (sekalian mendaftarkan aplikasi tersembunyi sebagai saran cari)
         val target = keep.coerceIn(0, pager.pageCount - 1)
         pager.setPage(target, animate = false)
         // baris saran di atas search bar mungkin masih menampilkan aplikasi yang baru disembunyikan —

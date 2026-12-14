@@ -2868,3 +2868,11 @@ Launcher v1.253 (VC255) + IkonGT v1.50 (VC51) — aplikasi tersembunyi tampil la
   melainkan menandai data-hidden; grid tidak menampilkannya, tapi chip saran di atas search bar
   TETAP memunculkannya untuk kata kunci yang cocok (maks 8, klik = buka). Daftar “Aplikasi
   tersembunyi” di Pengaturan kini hidup: tiap entri punya tombol “Tampilkan”.
+
+Launcher v1.254 (VC256) + IkonGT v1.50 (VC51) — perbaikan: hidden apps di cold start
+- v1.253 mendaftarkan aplikasi tersembunyi sebagai searchSuggestions HANYA di rebuildDrawer(),
+  padahal onCreate memanggil buildPagerPages() langsung — cold start tidak pernah mendaftarkan
+  hidden apps → tidak muncul di chip saran sampai ada pemicu rebuild (hide/unhide/ganti ikon).
+- Perbaikan: pendaftaran dipindah ke buildPagerPages() (lewat registerHiddenAppSuggestions()),
+  jadi semua jalur pembangunan halaman (cold start & rebuild) mendaftarkan hidden apps
+  sebagai saran cari; guard anti-duplikat (searchSuggestions.any { it.key == pkg }) tetap dipakai.
