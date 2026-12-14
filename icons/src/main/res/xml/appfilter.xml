@@ -212,6 +212,8 @@
     <item component="ComponentInfo{id.go.jatengprov.bkd.sinaga/.MainActivity}" drawable="gt_sinagajateng" />
     <!-- TikTok (TikTok Pte. Ltd. / ByteDance) — paket com.ss.android.ugc.trill (flavor Asia Tenggara, terkonfirmasi pengguna; Uptodown/Microsoft advisory); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.ss.android.ugc.trill/.MainActivity}" drawable="gt_tiktok" />
+    <!-- Theme (Transsion — XTheme, XOS 15) — paket com.transsion.theme terverifikasi (APKMirror XTheme 15.1.2.038, Transsion Holdings, Des 2026; sejak XOS 15.1.1 XTheme dipisah dari XOSLauncher); ikon kuas sesuai screenshot pengguna; aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.theme/.MainActivity}" drawable="gt_theme" />
     <!-- System UI Tuner (Zachary Wander) — paket com.zacharee1.systemuituner terverifikasi (Google Play/Aptoide, 1jt+ install; sumber github.com/zacharee/Tweaker); ikon = wrench hitam di tile putih sesuai artwork resmi; nama aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.zacharee1.systemuituner/.MainActivity}" drawable="gt_systemuituner" />
 </resources>

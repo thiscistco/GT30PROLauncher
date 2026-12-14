@@ -3421,3 +3421,19 @@ Launcher v1.282 (VC284) + IkonGT v1.77 (VC78) — perbaikan duplikat TikTok
 - Glif gt_tiktok saat ini = traced resmi dari ikon Play Store (lebih akurat). Bila
   pengguna menginginkan glif v1.270 dikembalikan, bilang saja.
 - Gradle: LauncherGT 1.281→1.282 (VC283→284); IkonGT 1.76→1.77 (VC77→78).
+Launcher v1.283 (VC285) + IkonGT v1.78 (VC79) — ikon Theme (XOS)
+- Dipicu pengguna ("theme"; dikonfirmasi = Theme XOS Infinix; lampiran
+  IMG_20261215_024551_587.jpg 628×190: kuas putih di atas gradient oranye→teal
+  ubin rounded XOS — kiri dari 3 ikon).
+- Glif = siluet kuas dari lampiran pengguna (threshold saturasi/luminance di
+  dalam ubin terisi; komponen terbesar; traced contour, 98 titik, 1 subpath;
+  skala target_h=58 unit).
+- Identitas terverifikasi: XTheme (Transsion Holdings) — paket com.transsion.theme
+  (APKMirror XTheme 15.1.2.038 & 15.1.0.030, Transsion Holdings; pemisahan dari
+  XOSLauncher sejak XOS 15.1.1; disebut di daftar system apps XOS 15.1.2).
+  Aktivitas utama BELUM diverifikasi — appfilter .MainActivity + fallback per-paket.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- File baru: icons/res/drawable/gt_theme_art.png (432×432 RGBA) & gt_theme.xml.
+- Katalog: IconsCatalog "Theme" (78 entri). Preview index.html ikut (SVG inline
+  igThm*, disematkan setelah TikTok). IconPackActivity: "78 ikon".
+- Gradle: LauncherGT 1.282→1.283 (VC284→285); IkonGT 1.77→1.78 (VC78→79).
