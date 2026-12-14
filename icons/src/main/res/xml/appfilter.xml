@@ -201,4 +201,6 @@
     <item component="ComponentInfo{io.raindrop.raindropio/.MainActivity}" drawable="gt_raindrop" />
     <!-- Sound Recorder (Transsion — XOS/Tecno/Infinix/itel) — paket com.transsion.soundrecorder terverifikasi (Uptodown/Aptoide; app sistem Transsion); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.transsion.soundrecorder/.MainActivity}" drawable="gt_recorder" />
+    <!-- Settings (AOSP/XOS — aplikasi sistem com.android.settings; launcher alias .Settings terverifikasi dari sumber AOSP android-15.0.0_r1 + master); targetActivity alias dapat berbeda per-ROM, ditangani fallback per-paket -->
+    <item component="ComponentInfo{com.android.settings/.Settings}" drawable="gt_settings" />
 </resources>

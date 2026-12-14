@@ -3278,3 +3278,28 @@ Launcher v1.275 (VC277) + IkonGT v1.70 (VC71) — ikon Safety (XOS)
   katalog sudah 71) diperbaiki → "72 ikon" + daftar lengkap urutan code-unit (konsisten
   dengan sortedBy { it.label }).
 - Gradle: LauncherGT 1.274→1.275 (VC276→277); IkonGT 1.69→1.70 (VC70→71).
+Launcher v1.276 (VC278) + IkonGT v1.71 (VC72) — ikon Settings (Setelan Android/XOS)
+- Dipicu pengguna ("ikon setting" — jawaban ask_user: aplikasi Setelan Android/XOS
+  (sistem), boleh pakai referensi resmi).
+- Sumber RESMI: AOSP packages/apps/Settings res/mipmap-xxxhdpi/ic_launcher_settings.png
+  (aosp-mirror/platform_packages_apps_settings, diambil via api.github.com 2026-12-14;
+  432×432, adaptive-icon foreground putih). Shadow Material abu (131,135,143) DIBUANG
+  via threshold putih (>225); shadow bukan bagian siluet.
+- Struktur glif resmi: gir 6 gigi + cakram tengah, dipisah annulus transparan (di foto
+  tampak background navy gradien #1A2A7A-an). R_out=101 px (radial profile), ujung gigi
+  pada 30°/90°/…/330° (satu gigi di atas & bawah), annulus r≈27–47, cakram r≈27.
+  Pusat (215,216). Trace langsung dari aset resmi (bukan rekaan) → 3 subpath evenOdd:
+  cakram (level 1) + gir (level 1) + annulus (level 2 → hole, menunjukkan lingkaran).
+  Skala → radius luar 30 unit (viewBox 108), pusat (54,54).
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle #8B94B4 di atas tile cembung #EBECF0.
+- Verifikasi paket: com.android.settings — aplikasi sistem inti (coreApp, uid system)
+  terverifikasi dari sumber AOSP android-15.0.0_r1 (AndroidManifest) & master
+  (aosp-mirror GitHub); launcher alias Settings (MAIN/LAUNCHER, targetActivity
+  Settings/.homepage.SettingsHomepageActivity per versi). XOS/Transsion memakai paket
+  yang sama. appfilter ComponentInfo{com.android.settings/.Settings} + fallback
+  per-paket (alias/targetActivity dapat berbeda per ROM).
+- File baru: icons/res/drawable/gt_settings_art.png (432×432 RGBA) & gt_settings.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd 3 subpath).
+- Katalog: IconsCatalog "Settings" (73 entri). Preview index.html ikut (SVG inline
+  igSett*, disematkan setelah Safety). IconPackActivity: "73 ikon" + daftar code-unit.
+- Gradle: LauncherGT 1.275→1.276 (VC277→278); IkonGT 1.70→1.71 (VC71→72).
