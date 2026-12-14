@@ -3499,3 +3499,17 @@ Launcher v1.287 (VC289) + IkonGT v1.82 (VC83) — ikon XAPK (Orbixion)
 - Katalog: "XAPK" (82 entri). Preview index.html (igXapk*, setelah X).
   IconPackActivity: "82 ikon".
 - Gradle: LauncherGT 1.286→1.287 (VC288→289); IkonGT 1.81→1.82 (VC82→83).
+Launcher v1.288 (VC290) + IkonGT v1.83 (VC84) — ikon XClub
+- Dipicu pengguna ("xclub"; sudah dikonfirmasi = XClub Transsion — komunitas
+  Infinix/XOS). Artwork ref = ikon resmi app: huruf "X" kristal (panel
+  segitiga terpisah) putih di ubin biru cyan (Aptoide icon resmi).
+- Glif = siluet X kristal ditelusuri (mask putih di dalam ubin biru; 8 panel
+  terpisah, evenOdd; traced contour).
+- Paket com.trassion.infinix.xclub (sic, "trassion" — sesuai Google Play,
+  AppBrain, chrome-stats; bukan typo). Aktivitas utama belum diverifikasi —
+  appfilter .MainActivity + fallback per-paket.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- File baru: icons/res/drawable/gt_xclub_art.png & gt_xclub.xml.
+- Katalog: "XClub" (83 entri). Preview index.html (igXcl*, setelah XAPK).
+  IconPackActivity: "83 ikon".
+- Gradle: LauncherGT 1.287→1.288 (VC289→290); IkonGT 1.82→1.83 (VC83→84).

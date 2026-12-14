@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif XClub (X kristal — Transsion Holdings) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M51.80,69.50 L29.40,77.10 L29.30,77.50 L44.20,77.50 L51.80,69.90 Z M51.50,67.20 L43.40,59.40 L27.60,75.80 L28.60,75.70 L51.40,67.80 Z M57.90,56.70 L58.60,59.50 L64.90,77.50 L81.90,77.50 L61.30,56.70 Z M44.90,57.90 L44.90,58.30 L61.80,75.20 L62.20,75.20 L55.90,56.70 L46.30,56.70 Z M45.70,34.40 L45.60,35.00 L51.90,52.90 L61.50,53.00 L62.70,52.00 L62.80,51.40 Z M80.20,33.80 L79.50,33.80 L69.50,37.50 L56.70,41.70 L56.20,42.40 L64.00,50.20 L64.50,50.20 L80.20,34.20 Z M56.00,40.10 L78.50,32.50 L78.50,32.10 L63.50,32.10 Z M26.00,32.10 L26.00,32.50 L46.30,52.80 L50.00,52.90 L42.90,32.10 Z" />
+</vector>
