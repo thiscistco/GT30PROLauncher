@@ -1075,15 +1075,22 @@ Ketuk + untuk menambah"
              drawer mm(2f)=12.6dp => ikon pertama di 72.75dp dari tepi atas (punchhole
              top-center berada di atasnya, seperti di app drawer).
              Tepi kiri 6,3mm (39.7dp) / kanan 5,7mm (35.9dp) mengikuti screenshot
-             perangkat; tinggi sel baris 9,72mm (61.2dp) — tile 47.25dp + gap ~13.95dp. -->
-        <FrameLayout
+             perangkat; tinggi sel baris 9,72mm (61.2dp) — tile 47.25dp + gap ~13.95dp.
+             ScrollView: swipe/geser atas-bawah menggulir kisi ikon GTcon
+             (kisi tidak lagi terpotong di layar); area gulir berhenti 96dp di atas
+             tepi bawah (tidak menutupi bar bawah Apply/search). -->
+        <ScrollView
             android:id="@+id/iconsModuleArea"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_gravity="top"
             android:layout_marginTop="72.75dp"
             android:layout_marginStart="39.7dp"
-            android:layout_marginEnd="35.9dp">
+            android:layout_marginEnd="35.9dp"
+            android:layout_marginBottom="96dp"
+            android:scrollbars="none"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
             <LinearLayout
                 android:id="@+id/iconsModuleGrid"
@@ -1093,7 +1100,7 @@ Ketuk + untuk menambah"
                 android:gravity="top"
                 android:clipChildren="true"
                 android:clipToPadding="true" />
-        </FrameLayout>
+        </ScrollView>
 
         <!-- Autocomplete vertikal: saran ikon GTcon — satu baris per hasil (ikon + nama), di atas bar -->
         <ScrollView

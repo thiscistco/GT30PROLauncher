@@ -3192,3 +3192,17 @@ Launcher v1.271 (VC273) + IkonGT v1.67 (VC68) — ikon Tokopedia
 - Katalog: IconsCatalog "Tokopedia". appfilter com.tokopedia.tkpd (terverifikasi —
   Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.272 (VC274) — GTcon: swipe atas-bawah menggulir kisi ikon; GTboard: ghost text dihapus
+- Halaman GTcon (iconsModuleArea) diubah dari FrameLayout diam menjadi ScrollView
+  (tinggi penuh, mulai 72.75dp dari atas, berhenti 96dp di atas tepi bawah agar
+  tidak menutupi bar Apply/search). Kisi ikon (iconsModuleGrid) kini bisa digulir
+  dengan swipe/geser atas-bawah — sebelumnya kisi tidak bisa digulir sama sekali
+  dan baris di bawah terpotong. Posisi awal sel tetap mulai persis di posisi App
+  Drawer (72.75dp), tepi kiri/kanan 39.7/35.9dp, pitch baris 9,72mm — tidak berubah.
+- GTboard: ghost text (akhiran prediksi kandidat terpilih berwarna abu-abu #9AA0A6
+  yang ditampilkan setelah huruf yang sudah diketik) DIHAPUS sepenuhnya — fungsi
+  ghostSuffix/composingPreview dan impor Spannable/SpannableString/ForegroundColorSpan
+  ikut dihapus; composing text kini menampilkan literal huruf yang sedang diketik
+  tanpa sisipan prediksi. Pratinjau saran kata di strip saran tidak berubah.
+- Pratinjau index.html: tidak berubah (tidak pernah menampilkan ghost inline).

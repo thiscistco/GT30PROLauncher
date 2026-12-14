@@ -17,9 +17,6 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
 import android.view.inputmethod.EditorInfo
 import android.util.TypedValue
 import android.widget.FrameLayout
@@ -789,27 +786,6 @@ class T9InputMethodService : InputMethodService() {
     private fun wordForDisplay(word: String): String =
         if (capsState > 0) word.replaceFirstChar { it.uppercase()[0] } else word
 
-    /** Akhiran prediksi (kandidat terpilih) setelah huruf yang sudah diketik; "" bila tidak cocok. */
-    private fun ghostSuffix(top: String?): String {
-        if (top.isNullOrEmpty() || literal.isEmpty()) return ""
-        val candidate = wordForDisplay(top)
-        val lit = literal.toString()
-        return if (candidate.length > lit.length && candidate.lowercase().startsWith(lit.lowercase())) candidate.substring(lit.length) else ""
-    }
-
-    /** Teks komposing: huruf ketikan normal + akhiran prediksi berwarna abu-abu muda. */
-    private fun composingPreview(top: String?): CharSequence {
-        val lit = literal.toString()
-        val ghost = ghostSuffix(top)
-        if (ghost.isEmpty()) return lit
-        val spannable = SpannableString(lit + ghost)
-        try {
-            spannable.setSpan(ForegroundColorSpan(0xFF9AA0A6.toInt()), lit.length, lit.length + ghost.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        } catch (_: Exception) {
-        }
-        return spannable
-    }
-
     /** Glyph '#' oranye saat kapital (shift/caps lock) aktif. */
     private fun updateHashCapsStyle() {
         val root: View = try { contentRoot } catch (_: Exception) { return }
@@ -878,7 +854,7 @@ class T9InputMethodService : InputMethodService() {
         applyUniformSuggestionTextSize()
         val topCandidate = candidateList.getOrNull(candidateIndex)
         val preview: CharSequence = when {
-            literal.isNotEmpty() -> composingPreview(topCandidate)
+            literal.isNotEmpty() -> literal.toString()
             candidateList.isNotEmpty() -> wordForDisplay(topCandidate ?: "")
             digits.isNotEmpty() -> digits.toString()
             else -> ""
@@ -896,7 +872,7 @@ class T9InputMethodService : InputMethodService() {
         for (i in 0 until CANDIDATE_COUNT) {
             suggestViews[i].setTextColor(if (i == candidateIndex) 0xFFFFA03C.toInt() else 0xFFE3E2DE.toInt())
         }
-        val preview: CharSequence = if (literal.isNotEmpty()) composingPreview(candidateList.getOrNull(candidateIndex)) else wordForDisplay(candidateList[candidateIndex])
+        val preview: CharSequence = if (literal.isNotEmpty()) literal.toString() else wordForDisplay(candidateList[candidateIndex])
         try { currentInputConnection?.setComposingText(preview, 1) } catch (_: Exception) {}
     }
 
