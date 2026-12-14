@@ -63,6 +63,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_telegram_art, "Telegram"),
         Entry(R.drawable.gt_termux_art, "Termux"),
         Entry(R.drawable.gt_tiktok_art, "TikTok"),
+        Entry(R.drawable.gt_tokopedia_art, "Tokopedia"),
         Entry(R.drawable.gt_notion_art, "Notion"),
         Entry(R.drawable.gt_netflix_art, "Netflix"),
         Entry(R.drawable.gt_myim3_art, "myIM3"),

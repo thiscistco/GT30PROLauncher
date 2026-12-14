@@ -3172,3 +3172,23 @@ Launcher v1.270 (VC272) + IkonGT v1.66 (VC67) — ikon TikTok
 - Katalog: IconsCatalog "TikTok". appfilter com.zhiliaoapp.musically (terverifikasi —
   Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.271 (VC273) + IkonGT v1.67 (VC68) — ikon Tokopedia
+- Ikon kelimabelas dari batch screenshot app drawer GT30 (satu per satu): Tokopedia (r9c1).
+  PENTING: sel r9c1 di screenshot menampilkan varian musiman "12.12" (maskot Toped + teks
+  "12.12" + bingkai emas) — SAMA PERSIS seperti Shopee: varian promo kedaluwarsa, BUKAN
+  ikon evergreen. Sesuai cakupan visible_only & keputusan Shopee ("evergreen-over-seasonal"),
+  glif yang dipakai = maskot Toped RESMI evergreen, bukan varian 12.12.
+- Verifikasi: ikon resmi Tokopedia TERKINI (Play Store listing id=com.tokopedia.tkpd,
+  aset Evergreen Toped tegak; terkonfirmasi juga brand asset resmi tokopedia.com/about/
+  brand-asset — mascot "Toped" bag-shaped owl). Paket terverifikasi: com.tokopedia.tkpd.
+- Glif ditelusuri dari ikon resmi Play Store (240×240): siluet Toped (badan tas + handle
+  + mata wink + paruh) — 1 kontur luar badan (5 lubang evenOdd: mata/pupil/paruh) + 1
+  kontur handle terpisah.
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_tokopedia_art.png (432×432 RGBA) & gt_tokopedia.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Tokopedia". appfilter com.tokopedia.tkpd (terverifikasi —
+  Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).
