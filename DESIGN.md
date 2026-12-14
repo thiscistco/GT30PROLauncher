@@ -2952,3 +2952,24 @@ Launcher v1.258 (VC260) + IkonGT v1.54 (VC55) — ikon Pocket
 - Katalog: IconsCatalog "Pocket". appfilter com.ideashower.readitlater.pro
   (terverifikasi — APKMirror/AndroidAPKsFree/pocket.apk.gold; aktivitas utama
   apa pun via fallback per-paket). Preview index.html ikut (SVG inline senada).
+
+Launcher v1.259 (VC261) + IkonGT v1.55 (VC56) — ikon Privary
+- Ikon ketiga dari batch screenshot app drawer GT30 (satu per satu): Privary (r4c1).
+- Verifikasi: logo resmi Fourchars Privary: Secure Photo Vault (asset 500×500 dari
+  CDN toko/play — APKPure/APPrecs/AppBrain/Pgyer; empat sumber memuat paket
+  com.fourchars.privary): shield putih dengan battlements + iris kamera; cocok
+  dengan cell r4c1 di screenshot.
+- Glif ditelusuri dari logo resmi: union siluet putih (massa shield + battlements
+  + iris) sebagai glif — area gelap diagonal "band" pada logo resmi BUKAN shape
+  terpisah (menyatu dengan latar tile), jadi area itu tetap terbuka (lingkaran
+  periwinkle terlihat) seperti di logo asli; sela battlement & celah iris jadi
+  knockout natural. Bar gradien warna-warni di bagian bawah pada artwork resmi
+  (bukan bagian glif putih / tidak tampil pada cell r4c1) tidak ikut ke trace.
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_privary_art.png (432×432 RGBA) & gt_privary.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Privary". appfilter com.fourchars.privary (terverifikasi —
+  APKPure/AppBrain/APPrecs/Pgyer; aktivitas utama apa pun via fallback per-paket).
+  Preview index.html ikut (SVG inline senada).

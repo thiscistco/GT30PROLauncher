@@ -51,6 +51,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_msadmin_art, "Microsoft 365 Admin"),
         Entry(R.drawable.gt_pinterest_art, "Pinterest"),
         Entry(R.drawable.gt_pocket_art, "Pocket"),
+        Entry(R.drawable.gt_privary_art, "Privary"),
         Entry(R.drawable.gt_notion_art, "Notion"),
         Entry(R.drawable.gt_netflix_art, "Netflix"),
         Entry(R.drawable.gt_myim3_art, "myIM3"),

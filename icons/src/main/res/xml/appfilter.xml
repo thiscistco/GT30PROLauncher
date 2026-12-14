@@ -171,4 +171,6 @@
     <item component="ComponentInfo{com.pinterest/.MainActivity}" drawable="gt_pinterest" />
     <!-- Pocket (Mozilla) — paket com.ideashower.readitlater.pro terverifikasi (APKMirror/AndroidAPKsFree); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.ideashower.readitlater.pro/.MainActivity}" drawable="gt_pocket" />
+    <!-- Privary (Fourchars — Secure Photo Vault) — paket com.fourchars.privary terverifikasi (APKPure/AppBrain/APPrecs/Pgyer); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.fourchars.privary/.MainActivity}" drawable="gt_privary" />
 </resources>
