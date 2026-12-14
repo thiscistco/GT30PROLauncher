@@ -3351,3 +3351,22 @@ Launcher v1.278 (VC280) + IkonGT v1.73 (VC74) — ikon SIM Toolkit
   igSim*, disematkan setelah Google Sheets). IconPackActivity: "75 ikon" + daftar
   code-unit.
 - Gradle: LauncherGT 1.277→1.278 (VC279→280); IkonGT 1.72→1.73 (VC73→74).
+Launcher v1.279 (VC281) + IkonGT v1.74 (VC75) — ikon System UI Tuner
+- Dipicu pengguna ("ikon system ui tuner" + lampiran IMG_20261215_015727_908.jpg,
+  214×206: ubin putih XOS berisi wrench hitam 45° — identik artwork resmi Google Play).
+- Identitas terverifikasi: System UI Tuner / SystemUI Tuner (Zachary Wander) — Google
+  Play & Aptoide (id=com.zacharee1.systemuituner, 1jt+ install; versi 362, Feb 2024),
+  sumber resmi github.com/zacharee/Tweaker. Artwork resmi = wrench hitam di tile putih
+  (konfirmasi pengguna Reddit r/GooglePixel sesuai). Bukan aplikasi bawaan XOS.
+- Glif ditelusuri dari lampiran pengguna (siluet wrench hitam, threshold lum<200,
+  komponen terbesar) → 1 subpath tanpa hole; skala max-dimensi 60 unit.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- Verifikasi paket: com.zacharee1.systemuituner (Play Store / Aptoide / sumber GitHub).
+  Nama aktivitas utama BELUM diverifikasi — appfilter .MainActivity + fallback per-paket
+  (mengacu pola repo; komponen apa pun di paket ini tetap cocok).
+- File baru: icons/res/drawable/gt_systemuituner_art.png (432×432 RGBA) &
+  gt_systemuituner.xml (vektor 108dp).
+- Katalog: IconsCatalog "System UI Tuner" (76 entri). Preview index.html ikut (SVG
+  inline igSuit*, disematkan setelah SIM Toolkit). IconPackActivity: "76 ikon" + daftar
+  code-unit.
+- Gradle: LauncherGT 1.278→1.279 (VC280→281); IkonGT 1.73→1.74 (VC74→75).
