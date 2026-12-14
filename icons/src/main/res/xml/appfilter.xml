@@ -177,4 +177,6 @@
     <item component="ComponentInfo{com.aefyr.sai/.MainActivity}" drawable="gt_sai" />
     <!-- Shopee (Shopee Indonesia) — paket com.shopee.id terverifikasi (Play Store); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.shopee.id/.MainActivity}" drawable="gt_shopee" />
+    <!-- spacedesk (datronicsoft — Display for PC+Mac) — paket ph.spacedesk.beta terverifikasi (Play Store/Uptodown/Malavida); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{ph.spacedesk.beta/.MainActivity}" drawable="gt_spacedesk" />
 </resources>

@@ -3012,3 +3012,22 @@ Launcher v1.261 (VC263) + IkonGT v1.57 (VC58) — ikon Shopee
 - Katalog: IconsCatalog "Shopee". appfilter com.shopee.id (terverifikasi — Play
   Store; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.262 (VC264) + IkonGT v1.58 (VC59) — ikon spacedesk
+- Ikon keenam dari batch screenshot app drawer GT30 (satu per satu): spacedesk (r7c2).
+- Verifikasi: logo resmi spacedesk — Display for PC+Mac (datronicsoft): green tile
+  #34A853-ish dengan glif putih — monitor + kursor + gelombang WiFi + 2 layar di
+  belakang; cocok dengan cell r7c2 di screenshot dan dengan asset Play Store
+  (APKPure ph.spacedesk.beta / Uptodown spacedesk icon). Paket terverifikasi:
+  ph.spacedesk.beta.
+- Glif ditelusuri dari cell screenshot (crop 426×423, segmen hijau-isian +
+  segmen putih di dalam squircle; sudut putih di luar squircle dibuang agar
+  tidak ikut ter-trace).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna hijau asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_spacedesk_art.png (432×432 RGBA) & gt_spacedesk.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "spacedesk". appfilter ph.spacedesk.beta (terverifikasi —
+  Play Store/Uptodown/Malavida; aktivitas utama apa pun via fallback per-paket).
+  Preview index.html ikut (SVG inline senada).
