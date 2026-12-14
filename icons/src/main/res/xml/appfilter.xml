@@ -169,4 +169,6 @@
     <item component="ComponentInfo{notion.id/.MainActivity}" drawable="gt_notion" />
     <!-- Pinterest (Pinterest) — paket com.pinterest terverifikasi (APKMirror); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.pinterest/.MainActivity}" drawable="gt_pinterest" />
+    <!-- Pocket (Mozilla) — paket com.ideashower.readitlater.pro terverifikasi (APKMirror/AndroidAPKsFree); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.ideashower.readitlater.pro/.MainActivity}" drawable="gt_pocket" />
 </resources>

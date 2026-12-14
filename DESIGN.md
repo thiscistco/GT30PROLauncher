@@ -2935,3 +2935,20 @@ Launcher v1.257 (VC259) + IkonGT v1.53 (VC54) — ikon Play Games
 - Katalog: IconsCatalog "Play Games". appfilter com.google.android.play.games
   (terverifikasi — Play Store; aktivitas utama apa pun via fallback per-paket).
   Preview index.html ikut (SVG inline senada).
+
+Launcher v1.258 (VC260) + IkonGT v1.54 (VC55) — ikon Pocket
+- Ikon kedua dari batch screenshot app drawer GT30 (satu per satu): Pocket (r3c5).
+- Verifikasi: logo resmi Mozilla Pocket (mozilla.org trademarks — "Pocket iOS
+  logo"): pocket merah dengan chevron putih; cocok dengan cell r3c5 di screenshot.
+- Glif ditelusuri dari logo resmi: siluet pocket (rounded-bottom) sebagai glif,
+  chevron jadi knockout evenOdd (dibaca sebagai lingkaran periwinkle). Komponen
+  merah non-pocket pada logo resmi (aksen gradien tile Mozilla) dibuang karena
+  bukan bagian logo Pocket.
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_pocket_art.png (432×432 RGBA) & gt_pocket.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Pocket". appfilter com.ideashower.readitlater.pro
+  (terverifikasi — APKMirror/AndroidAPKsFree/pocket.apk.gold; aktivitas utama
+  apa pun via fallback per-paket). Preview index.html ikut (SVG inline senada).
