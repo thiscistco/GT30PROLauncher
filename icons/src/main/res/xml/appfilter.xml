@@ -205,4 +205,7 @@
     <item component="ComponentInfo{com.transsion.soundrecorder/.MainActivity}" drawable="gt_recorder" />
     <!-- Settings (AOSP/XOS — aplikasi sistem com.android.settings; launcher alias .Settings terverifikasi dari sumber AOSP android-15.0.0_r1 + master); targetActivity alias dapat berbeda per-ROM, ditangani fallback per-paket -->
     <item component="ComponentInfo{com.android.settings/.Settings}" drawable="gt_settings" />
+    <!-- SIM Toolkit (AOSP/XOS — aplikasi sistem com.android.stk, /system/app/Stk; sumber AOSP packages_apps_stk master + android-15.0.0). Launcher alias StkLauncherActivity (MAIN/LAUNCHER) dan StkMain (MAIN/LAUNCHER di versi lama); keduanya enabled=false di AOSP dan diaktifkan sistem saat SIM punya aplikasi STK (sesuai ikon yang tampil di HP pengguna); aktivitas lain via fallback per-paket -->
+    <item component="ComponentInfo{com.android.stk/.StkLauncherActivity}" drawable="gt_simtoolkit" />
+    <item component="ComponentInfo{com.android.stk/.StkMain}" drawable="gt_simtoolkit" />
 </resources>

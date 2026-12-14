@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif SIM Toolkit (kartu SIM + lubang chip) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M33.30,26.40 L31.50,28.20 L31.40,29.20 L30.70,29.80 L30.70,77.40 L31.40,78.00 L31.40,78.90 L34.10,81.60 L35.70,81.60 L36.50,82.40 L71.50,82.40 L72.30,81.60 L73.90,81.60 L77.30,78.20 L77.30,38.30 L76.60,37.80 L76.60,36.90 L75.80,36.20 L75.80,35.30 L73.90,33.40 L73.00,33.40 L66.30,26.50 L65.30,26.40 L64.50,25.60 L34.90,25.60 L34.20,26.40 Z M37.28,54.78 L37.51,53.34 L38.17,52.03 L39.20,51.00 L40.50,50.34 L41.94,50.11 L67.61,50.11 L69.05,50.34 L70.35,51.00 L71.39,52.03 L72.05,53.34 L72.28,54.78 L72.28,71.89 L72.05,73.33 L71.39,74.63 L70.35,75.66 L69.05,76.33 L67.61,76.56 L41.94,76.56 L40.50,76.33 L39.20,75.66 L38.17,74.63 L37.51,73.33 L37.28,71.89 Z" />
+</vector>

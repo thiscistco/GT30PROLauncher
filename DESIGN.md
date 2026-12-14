@@ -3327,3 +3327,27 @@ Launcher v1.277 (VC279) + IkonGT v1.72 (VC73) — ikon Google Sheets
   inline igSheets*, disematkan setelah Settings). appfilter Sheets→gt_sheets.
   IconPackActivity: "74 ikon" + daftar code-unit.
 - Gradle: LauncherGT 1.276→1.277 (VC278→279); IkonGT 1.71→1.72 (VC72→73).
+Launcher v1.278 (VC280) + IkonGT v1.73 (VC74) — ikon SIM Toolkit
+- Dipicu pengguna ("ikon sim toolkit" + lampiran IMG_20261214_192200_040.jpg, 188×180,
+  ubin putih XOS bergaya berisi kartu SIM biru muda di atas ubin biru gradasi, chip
+  emas dengan pola kontak).
+- Glif ditelusuri dari lampiran (referensi otoritatif perangkat pengguna): kartu SIM
+  = persegi membulat dengan chamfer 45° di kanan atas (traced dari mask cahaya
+  desaturasi di dalam ubin biru; bdr<130 & r>110; tepi AA ubin dibuang via crop
+  interior). Lubang chip = rounded rect GEOMETRIS (x 62–107, y 87–121, r=6; puncak
+  sisi luar polygon 24 titik) menggantikan trace emas yang cacat (bump kanan/bawah
+  akibat glow AA) — hasil bersih & simetris.
+- Gaya GTcon mono: kartu #EBECF0, lubang chip evenOdd (menunjukkan lingkaran
+  periwinkle).
+- Verifikasi paket: com.android.stk — aplikasi sistem (/system/app/Stk, sharedUserId
+  android.uid.phone), sumber AOSP packages_apps_stk (master & android.googlesource).
+  Launcher alias StkLauncherActivity (MAIN/LAUNCHER; versi lama: StkMain);
+  enabled=false di AOSP lalu diaktifkan sistem saat SIM punya aplikasi STK — ikon
+  tampil di perangkat pengguna. appfilter 2 entri (StkLauncherActivity & StkMain) +
+  fallback per-paket.
+- File baru: icons/res/drawable/gt_simtoolkit_art.png (432×432 RGBA) &
+  gt_simtoolkit.xml (vektor 108dp, tile + lingkaran + glif evenOdd 2 subpath).
+- Katalog: IconsCatalog "SIM Toolkit" (75 entri). Preview index.html ikut (SVG inline
+  igSim*, disematkan setelah Google Sheets). IconPackActivity: "75 ikon" + daftar
+  code-unit.
+- Gradle: LauncherGT 1.277→1.278 (VC279→280); IkonGT 1.72→1.73 (VC73→74).
