@@ -189,4 +189,6 @@
     <item component="ComponentInfo{com.wispr.flowapp/.MainActivity}" drawable="gt_wisprflow" />
     <!-- Shizuku (Xingchen & Rikka) — paket moe.shizuku.privileged.api terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{moe.shizuku.privileged.api/.MainActivity}" drawable="gt_shizuku" />
+    <!-- Telegram (Telegram Messenger) — paket org.telegram.messenger terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{org.telegram.messenger/.MainActivity}" drawable="gt_telegram" />
 </resources>

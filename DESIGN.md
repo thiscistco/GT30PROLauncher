@@ -3122,3 +3122,19 @@ Launcher v1.267 (VC269) + IkonGT v1.63 (VC64) — ikon Shizuku
 - Katalog: IconsCatalog "Shizuku". appfilter moe.shizuku.privileged.api (terverifikasi
   — Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.268 (VC270) + IkonGT v1.64 (VC65) — ikon Telegram
+- Ikon keduabelas dari batch screenshot app drawer GT30 (satu per satu): Telegram (r8c1).
+- Verifikasi: glif resmi Telegram (paper plane) dari repo resmi telegramdesktop/Telegram
+  (GitHub — Telegram/Resources/icons/plane_white.svg); IoU terhadap siluet pesawat pada
+  cell r8c1 = 0.972 (setelah normalisasi bbox) — nyaris identik. Paket terverifikasi:
+  org.telegram.messenger.
+- Glif ditelusuri dari SVG resmi: 1 kontur path M/C/Z yang sama persis dengan logo;
+  tanpa rotasi (varian rotasi ±11° diuji via template-match, keduanya jauh lebih buruk).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_telegram_art.png (432×432 RGBA) & gt_telegram.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Telegram". appfilter org.telegram.messenger (terverifikasi —
+  Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).
