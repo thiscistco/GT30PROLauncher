@@ -210,7 +210,7 @@
     <item component="ComponentInfo{com.android.stk/.StkMain}" drawable="gt_simtoolkit" />
     <!-- Sinaga Jateng (BKD Provinsi Jawa Tengah) — paket id.go.jatengprov.bkd.sinaga terverifikasi (Google Play/AppBrain, 50rb+ install, v5.1.34, rilis resmi Des 2026); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{id.go.jatengprov.bkd.sinaga/.MainActivity}" drawable="gt_sinagajateng" />
-    <!-- TikTok (TikTok Pte. Ltd. / ByteDance) — paket com.ss.android.ugc.trill (flavor Asia Tenggara, terkonfirmasi pengguna) terverifikasi (Uptodown/Microsoft advisory); flavor global com.zhiliaoapp.musically tidak dipetakan sesuai pilihan pengguna; aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <!-- TikTok (TikTok Pte. Ltd. / ByteDance) — paket com.ss.android.ugc.trill (flavor Asia Tenggara, terkonfirmasi pengguna; Uptodown/Microsoft advisory); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.ss.android.ugc.trill/.MainActivity}" drawable="gt_tiktok" />
     <!-- System UI Tuner (Zachary Wander) — paket com.zacharee1.systemuituner terverifikasi (Google Play/Aptoide, 1jt+ install; sumber github.com/zacharee/Tweaker); ikon = wrench hitam di tile putih sesuai artwork resmi; nama aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.zacharee1.systemuituner/.MainActivity}" drawable="gt_systemuituner" />

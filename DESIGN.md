@@ -3409,3 +3409,15 @@ Launcher v1.281 (VC283) + IkonGT v1.76 (VC77) — ikon TikTok
   igTik*, disematkan setelah System UI Tuner). IconPackActivity: "78 ikon" + daftar
   code-unit.
 - Gradle: LauncherGT 1.280→1.281 (VC282→283); IkonGT 1.75→1.76 (VC76→77).
+Launcher v1.282 (VC284) + IkonGT v1.77 (VC78) — perbaikan duplikat TikTok
+- TikTok ternyata SUDAH ada sejak v1.270 (cb636b0): entri katalog, tile preview
+  (igTt*), mapping appfilter com.zhiliaoapp.musically. Release v1.281 tanpa sengaja
+  menimpa glif gt_tiktok dengan hasil traced ikon resmi Play Store + menambahkan
+  entri katalog & tile preview KEDUA (igTik*).
+- Perbaikan: entri katalog duplikat dihapus (kembali 77 entri, posisi asli TikTok);
+  tile preview basi (igTt*, glif beda dari artwork terpasang) dihapus — tile traced
+  (igTik*) yang dipertahankan; komentar appfilter diperbaiki (musically TETAP
+  dipetakan; trill = flavor SE Asia terkonfirmasi pengguna).
+- Glif gt_tiktok saat ini = traced resmi dari ikon Play Store (lebih akurat). Bila
+  pengguna menginginkan glif v1.270 dikembalikan, bilang saja.
+- Gradle: LauncherGT 1.281→1.282 (VC283→284); IkonGT 1.76→1.77 (VC77→78).
