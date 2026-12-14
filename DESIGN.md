@@ -3066,3 +3066,19 @@ Launcher v1.264 (VC266) + IkonGT v1.60 (VC61) — ikon Vivaldi
 - Katalog: IconsCatalog "Vivaldi". appfilter com.vivaldi.browser (terverifikasi —
   APKPure/APKMirror; aktivitas utama apa pun via fallback per-paket). Preview
   index.html ikut (SVG inline senada).
+
+Launcher v1.265 (VC267) + IkonGT v1.61 (VC62) — ikon Traveloka
+- Ikon kesembilan dari batch screenshot app drawer GT30 (satu per satu): Traveloka (r9c2).
+- Verifikasi: logo resmi Traveloka terkini (flat blue tile #0194F3 + burung
+  hummingbird putih, tanpa wordmark — lih. webcatalog.io Traveloka icon, Play
+  Store); cocok dengan cell r9c2 di screenshot. Paket terverifikasi:
+  com.traveloka.android.
+- Glif ditelusuri dari logo resmi: siluet burung putih (komponen putih tunggal).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna biru asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_traveloka_art.png (432×432 RGBA) & gt_traveloka.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Traveloka". appfilter com.traveloka.android (terverifikasi —
+  Play Store; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).

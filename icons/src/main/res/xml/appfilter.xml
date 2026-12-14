@@ -183,4 +183,6 @@
     <item component="ComponentInfo{cn.ac.lz233.tarnhelm/.MainActivity}" drawable="gt_tarnhelm" />
     <!-- Vivaldi (Vivaldi Technologies) — paket com.vivaldi.browser terverifikasi (APKPure/APKMirror); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.vivaldi.browser/.MainActivity}" drawable="gt_vivaldi" />
+    <!-- Traveloka (Traveloka — Book Hotel & Flight) — paket com.traveloka.android terverifikasi (Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.traveloka.android/.MainActivity}" drawable="gt_traveloka" />
 </resources>
