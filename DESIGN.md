@@ -3048,3 +3048,21 @@ Launcher v1.263 (VC265) + IkonGT v1.59 (VC60) — ikon Tarnhelm
   (vektor 108dp, tile + lingkaran + glif evenOdd).
 - Katalog: IconsCatalog "Tarnhelm". appfilter cn.ac.lz233.tarnhelm (aktivitas
   utama apa pun via fallback per-paket). Preview index.html ikut (SVG inline senada).
+
+Launcher v1.264 (VC266) + IkonGT v1.60 (VC61) — ikon Vivaldi
+- Ikon kedelapan dari batch screenshot app drawer GT30 (satu per satu): Vivaldi (r10c1).
+- Verifikasi: logo resmi Vivaldi 2025 (icon-icons.com 512px — asset toko resmi):
+  rounded-square merah + lingkaran putih + "V" merah (ujung mengembung, terminal
+  kanan melengkung); cocok dengan cell r10c1 di screenshot. Paket terverifikasi:
+  com.vivaldi.browser.
+- Glif ditelusuri dari lingkaran putih logo (area isi lingkaran ∩ piksel merah
+  gelap = bentuk "V" — area merah tile dikeluarkan; bayangan panjang pada tile
+  tidak ikut karena di luar lingkaran).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna merah asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_vivaldi_art.png (432×432 RGBA) & gt_vivaldi.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Vivaldi". appfilter com.vivaldi.browser (terverifikasi —
+  APKPure/APKMirror; aktivitas utama apa pun via fallback per-paket). Preview
+  index.html ikut (SVG inline senada).

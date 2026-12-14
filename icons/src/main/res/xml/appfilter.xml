@@ -181,4 +181,6 @@
     <item component="ComponentInfo{ph.spacedesk.beta/.MainActivity}" drawable="gt_spacedesk" />
     <!-- Tarnhelm (lz233 — clean sharing links) — paket cn.ac.lz233.tarnhelm terverifikasi (GitHub lz233/Tarnhelm, F-Droid, Play Store); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{cn.ac.lz233.tarnhelm/.MainActivity}" drawable="gt_tarnhelm" />
+    <!-- Vivaldi (Vivaldi Technologies) — paket com.vivaldi.browser terverifikasi (APKPure/APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.vivaldi.browser/.MainActivity}" drawable="gt_vivaldi" />
 </resources>
