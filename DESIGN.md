@@ -2821,3 +2821,20 @@ Launcher v1.250 (VC252) + IkonGT v1.48 (VC49) — aplikasi tersembunyi tidak lag
   * Pratinjau index.html: .gta-sugs repeat(2,1fr) × repeat(3,1fr); 6 tombol .gta-sug; CSS kata
     tidak lagi di-clamp (overflow: visible, word-break: break-word); JS kandidat 9→6.
   * Voice (voice caption/mic/wave) tidak berubah.
+
+Launcher v1.251 (VC253) + IkonGT v1.49 (VC50) — perbaikan lanjutan: aplikasi tersembunyi tidak boleh "muncul lagi" karena query paket gagal
+- Laporan pengguna (v1.250): "aplikasi yang disembunyikan tetap bisa ditampilkan di search".
+  Audit jalur saran (chip di atas search bar, tombol Search, voice, App Drawer) sudah benar;
+  ditemukan lubang lain yang bisa menghilangkan SEMUA penyembunyian sekaligus:
+  * pruneRemovedLauncherPackages() memanggil installedLauncherComponents() yang pada kegagalan
+    (exception ATAU hasil kosong) mengembalikan emptySet() → hidden set dipangkas menjadi ∅ →
+    SEMUA aplikasi tersembunyi diam-diam ter-aktivasi lagi (muncul di drawer DAN di search).
+    Pemicu: query daftar peluncur mendatang gagal/kosong (OEM tertentu, profil kerja, paket
+    rusak, dsb) tepat saat ada perubahan daftar aplikasi terpasang (Play Store auto-update).
+  * Perbaikan: installedLauncherComponents() kini mengembalikan Set? — null bila gagal/kosong;
+    onStart() melewati cek sinyal & pruneRemovedLauncherPackages() tidak menyentuh data
+    tersembunyi sama sekali saat daftar tidak bisa dipercaya (fail-safe: tetap tersembunyi).
+  * setHiddenApps() kini commit() (sinkron, bukan apply) supaya penyembunyian tidak hilang bila
+    proses dimatikan langsung setelah pengguna menyembunyikan aplikasi.
+- Filter chip saran (updateSearchSuggestionRow) & tombol Search di keyboard sudah mengecualikan
+  aplikasi tersembunyi; baris saran dibangun ulang setiap rebuildDrawer() (mis. saat hide).

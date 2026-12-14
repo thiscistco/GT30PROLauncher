@@ -610,11 +610,13 @@ class MainActivity : Activity() {
         // baru dihapus/dipasang saat launcher di latar) — tanpa ini ikon aplikasi
         // yang sudah di-uninstall tetap tampil sampai launcher dimuat ulang.
         val sig = installedLauncherComponents()
-        if (launcherPkgSig != null && sig != launcherPkgSig) {
-            pruneRemovedLauncherPackages()
-            rebuildDrawer()
-        } else {
-            launcherPkgSig = sig
+        if (sig != null) {
+            if (launcherPkgSig != null && sig != launcherPkgSig) {
+                pruneRemovedLauncherPackages()
+                rebuildDrawer()
+            } else {
+                launcherPkgSig = sig
+            }
         }
         updateEyeOverlay()
         smartEdge?.refresh()
@@ -975,13 +977,18 @@ class MainActivity : Activity() {
 
     /** Halaman 0 = Super App (ikon bawaan); halaman 1..N = App Drawer (aplikasi terpasang). */
     /** Daftar "pkg/act" komponen peluncur terpasang (ringan — tanpa label/ikon). */
-    private fun installedLauncherComponents(): Set<String> = try {
+    /** null bila query gagal atau kosong — sinyal "jangan percaya daftar terpasang":
+     *  pemanggil WAJIB melewati pembersihan data tersembunyi (jangan sampai
+     *  aplikasi tersembunyi ter-aktivasi kembali karena query sesaat gagal). */
+    private fun installedLauncherComponents(): Set<String>? = try {
         @Suppress("DEPRECATION")
         packageManager.queryIntentActivities(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
-        ).mapNotNull { ri -> ri.activityInfo?.let { "${it.packageName}/${it.name}" } }.toSet()
+        ).mapNotNull { ri -> ri.activityInfo?.let { "${it.packageName}/${it.name}" } }
+            .toSet()
+            .takeIf { it.isNotEmpty() }
     } catch (_: Exception) {
-        emptySet()
+        null
     }
 
     /** Tanda tangan daftar komponen peluncur saat pager terakhir dibangun. */
@@ -990,9 +997,8 @@ class MainActivity : Activity() {
     /** Buang data tersimpan milik paket yang sudah tidak terpasang (mis. setelah uninstall). */
     private fun pruneRemovedLauncherPackages() {
         try {
-            val installed = installedLauncherComponents()
-                .map { it.substringBefore('/') }
-                .toHashSet()
+            val components = installedLauncherComponents() ?: return
+            val installed = components.map { it.substringBefore('/') }.toHashSet()
             val hidden = hiddenApps()
             val prunedHidden = hidden.filterTo(HashSet()) { it in installed }
             if (prunedHidden.size != hidden.size) setHiddenApps(prunedHidden)
@@ -1515,7 +1521,9 @@ class MainActivity : Activity() {
         hiddenPrefs.getStringSet("pkgs", emptySet()) ?: emptySet()
 
     private fun setHiddenApps(value: Set<String>) {
-        hiddenPrefs.edit().putStringSet("pkgs", value).apply()
+        // commit() (bukan apply): penyembunyian dicatat sinkron — tidak hilang
+        // bila proses dimatikan langsung setelah pengguna menyembunyikan aplikasi
+        hiddenPrefs.edit().putStringSet("pkgs", value).commit()
     }
 
     private val iconDir by lazy { java.io.File(filesDir, "icons").apply { mkdirs() } }
