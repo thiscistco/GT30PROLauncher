@@ -216,6 +216,8 @@
     <item component="ComponentInfo{com.transsion.theme/.MainActivity}" drawable="gt_theme" />
     <!-- WPS Office (WPS SOFTWARE PTE. LTD. / Kingsoft) — paket cn.wps.moffice_eng terverifikasi (Google Play/Uptodown/APKPure, v26.11.2, Nov 2026); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket; WPS Office Lite (cn.wps.moffice_i18n) tidak dipetakan -->
     <item component="ComponentInfo{cn.wps.moffice_eng/.MainActivity}" drawable="gt_wpsoffice" />
+    <!-- X (X Corp. / Twitter) — paket com.twitter.android terverifikasi (Google Play id=com.twitter.android; ikon resmi: X putih di ubin hitam); aktivitas utama (StartActivity) belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.twitter.android/.MainActivity}" drawable="gt_x" />
     <!-- System UI Tuner (Zachary Wander) — paket com.zacharee1.systemuituner terverifikasi (Google Play/Aptoide, 1jt+ install; sumber github.com/zacharee/Tweaker); ikon = wrench hitam di tile putih sesuai artwork resmi; nama aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.zacharee1.systemuituner/.MainActivity}" drawable="gt_systemuituner" />
 </resources>

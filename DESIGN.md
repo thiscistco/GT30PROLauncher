@@ -3470,3 +3470,16 @@ Launcher v1.285 (VC287) + IkonGT v1.80 (VC81) — ikon WPS Office
 - Katalog: "WPS Office" (80 entri). Preview index.html (igWps*, setelah Tips).
   IconPackActivity: "80 ikon".
 - Gradle: LauncherGT 1.284→1.285 (VC286→287); IkonGT 1.79→1.80 (VC80→81).
+Launcher v1.286 (VC288) + IkonGT v1.81 (VC82) — ikon X (Twitter)
+- Dipicu pengguna ("X"); artwork ref = ikon resmi (bukan lampiran): X putih
+  dengan sela tengah khas di ubin hitam (referensi: icon resmi X Corp./Twitter
+  sesuai Google Play id=com.twitter.android).
+- Glif = siluet X putih ditelusuri (mask putih di dalam ubin gelap; traced
+  contour, 16 titik + lubang sela 6 titik, evenOdd).
+- Paket com.twitter.android terverifikasi (Google Play); aktivitas utama
+  belum diverifikasi — appfilter .MainActivity + fallback per-paket.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- File baru: icons/res/drawable/gt_x_art.png & gt_x.xml.
+- Katalog: "X" (81 entri). Preview index.html (igXX*, setelah WPS Office).
+  IconPackActivity: "81 ikon".
+- Gradle: LauncherGT 1.285→1.286 (VC287→288); IkonGT 1.80→1.81 (VC81→82).
