@@ -197,4 +197,6 @@
     <item component="ComponentInfo{com.zhiliaoapp.musically/.MainActivity}" drawable="gt_tiktok" />
     <!-- Tokopedia (PT Tokopedia / GoTo) — paket com.tokopedia.tkpd terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.tokopedia.tkpd/.MainActivity}" drawable="gt_tokopedia" />
+    <!-- Raindrop.io (Rustem Mussabekov) — paket io.raindrop.raindropio terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{io.raindrop.raindropio/.MainActivity}" drawable="gt_raindrop" />
 </resources>

@@ -3206,3 +3206,23 @@ Launcher v1.272 (VC274) — GTcon: swipe atas-bawah menggulir kisi ikon; GTboard
   ikut dihapus; composing text kini menampilkan literal huruf yang sedang diketik
   tanpa sisipan prediksi. Pratinjau saran kata di strip saran tidak berubah.
 - Pratinjau index.html: tidak berubah (tidak pernah menampilkan ghost inline).
+
+Launcher v1.273 (VC275) + IkonGT v1.68 (VC69) — ikon Raindrop.io
+- Ikon pertama di luar batch screenshot awal — dipicu pengguna (lampiran foto app
+  drawer: ubin putih dengan awan biru gradient di atasnya = Raindrop.io).
+- Verifikasi: logo resmi Raindrop.io (logo awan biru: lingkaran atas + 2 lobe samping,
+  gradient cyan→royal blue, baya bawah rata dengan sudut membulat) — cocok dengan
+  lampiran pengguna; ikon resmi Play Store (id=io.raindrop.raindropio, pengembang
+  Rustem Mussabekov) menampilkan glyph yang sama. Paket terverifikasi:
+  io.raindrop.raindropio.
+- Glif ditelusuri dari logo resmi hi-res transparan (420×334, xda-developers
+  1-raindrop-io-logo.png): siluet awan (union ketiga komponen) — seam gradien &
+  overlap internal hilang dalam gaya mono; sudut bawah kiri-kanan membulat, tengah
+  rata, sesuai logo asli.
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_raindrop_art.png (432×432 RGBA) & gt_raindrop.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Raindrop.io". appfilter io.raindrop.raindropio (terverifikasi
+  — Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Raindrop.io (ditelusuri dari logo resmi Raindrop.io) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M23.30,58.00 L22.50,61.20 L22.40,64.90 L23.00,68.00 L24.70,71.70 L26.30,73.90 L27.90,75.50 L29.80,76.90 L32.60,78.30 L36.20,79.20 L70.30,79.30 L74.40,78.70 L76.80,77.80 L78.90,76.60 L82.20,73.60 L83.50,71.80 L84.50,69.90 L85.70,65.90 L85.70,61.00 L85.10,58.50 L84.10,56.10 L82.30,53.40 L80.10,51.20 L78.10,49.80 L75.10,48.30 L74.80,45.70 L73.70,42.20 L72.30,39.40 L70.80,37.20 L68.40,34.60 L64.70,31.90 L61.00,30.20 L57.30,29.30 L52.70,29.10 L48.90,29.70 L44.40,31.40 L40.50,34.00 L37.90,36.60 L35.50,40.10 L33.70,44.60 L33.10,48.30 L30.30,49.70 L27.80,51.50 L25.40,54.10 L24.20,56.00 Z" />
+</vector>
