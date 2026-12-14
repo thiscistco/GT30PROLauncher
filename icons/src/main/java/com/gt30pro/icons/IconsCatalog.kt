@@ -46,6 +46,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_linktowindows_art, "Link to Windows"),
         Entry(R.drawable.gt_localsend_art, "LocalSend"),
         Entry(R.drawable.gt_macrodroid_art, "MacroDroid"),
+        Entry(R.drawable.gt_magicchess_art, "Magic Chess"),
         Entry(R.drawable.gt_msadmin_art, "Microsoft 365 Admin"),
         Entry(R.drawable.gt_wa_art, "WhatsApp"),
         Entry(R.drawable.gt_youtube_art, "YouTube"),

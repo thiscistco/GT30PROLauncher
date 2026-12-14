@@ -2876,3 +2876,19 @@ Launcher v1.254 (VC256) + IkonGT v1.50 (VC51) — perbaikan: hidden apps di cold
 - Perbaikan: pendaftaran dipindah ke buildPagerPages() (lewat registerHiddenAppSuggestions()),
   jadi semua jalur pembangunan halaman (cold start & rebuild) mendaftarkan hidden apps
   sebagai saran cari; guard anti-duplikat (searchSuggestions.any { it.key == pkg }) tetap dipakai.
+
+Launcher v1.255 (VC257) + IkonGT v1.51 (VC52) — ikon Magic Chess
+- Permintaan pengguna: "Ikon Magic chess, gunakan referensi dari gambar yang saya kirim"
+  (referensi: mark “M” pita oranye-kuning gradien + bintang, logo resmi Magic Chess: Go Go).
+- Glif ditelusuri langsung dari gambar referensi (threshold non-hitam, RETR_CCOMP,
+  approxPolyDP eps 1.7, union bbox diskalakan ke viewBox 108 — tinggi glif 58 unit):
+  3 sub-path (kait kiri, badan-M utama + lubang slit kanan, bintang tembak menyatu) —
+  dipisah sesuai garis pemisah hitam di desain asli; slit kanan = knockout (transparan).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  gradien oranye asli (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_magicchess_art.png (432×432 RGBA, lingkaran
+  cembung + glif, latar transparan) & gt_magicchess.xml (vektor 108dp, tile +
+  lingkaran + glif evenOdd). Katalog: IconsCatalog "Magic Chess" (alfabetis),
+  appfilter com.mobilechess.gp (terverifikasi — Softonic/APKPure/Uptodown;
+  aktivitas via fallback per-paket). Preview index.html ikut (SVG inline senada).

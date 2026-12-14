@@ -147,4 +147,6 @@
     <!-- Microsoft 365 Admin (Microsoft) — komponen per Arcticons; fallback per-paket -->
     <item component="ComponentInfo{com.ms.office365admin/com.ms.office365admin.MainActivity}" drawable="gt_msadmin" />
     <item component="ComponentInfo{com.ms.office365admin/com.ms.office365admin.SplashScreen}" drawable="gt_msadmin" />
+    <!-- Magic Chess: Go Go (Vizta Games / Moonton universe) — paket com.mobilechess.gp terverifikasi (Softonic/APKPure/Uptodown); aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.mobilechess.gp/.MainActivity}" drawable="gt_magicchess" />
 </resources>
