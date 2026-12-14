@@ -199,4 +199,6 @@
     <item component="ComponentInfo{com.tokopedia.tkpd/.MainActivity}" drawable="gt_tokopedia" />
     <!-- Raindrop.io (Rustem Mussabekov) — paket io.raindrop.raindropio terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{io.raindrop.raindropio/.MainActivity}" drawable="gt_raindrop" />
+    <!-- Sound Recorder (Transsion — XOS/Tecno/Infinix/itel) — paket com.transsion.soundrecorder terverifikasi (Uptodown/Aptoide; app sistem Transsion); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.soundrecorder/.MainActivity}" drawable="gt_recorder" />
 </resources>

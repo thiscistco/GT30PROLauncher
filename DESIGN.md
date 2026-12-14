@@ -3226,3 +3226,23 @@ Launcher v1.273 (VC275) + IkonGT v1.68 (VC69) — ikon Raindrop.io
 - Katalog: IconsCatalog "Raindrop.io". appfilter io.raindrop.raindropio (terverifikasi
   — Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.274 (VC276) + IkonGT v1.69 (VC70) — ikon Sound Recorder (Transsion/XOS)
+- Ikon ke; dipicu pengguna (lampiran foto app drawer: kaset cokelat dengan 2 spool emas
+  di atas ubin oranye-kemerahan = Sound Recorder bawaan Infinix GT 30 Pro (XOS)).
+- Verifikasi: "Sound Recorder" (sistem Transsion — Tecno/Infinix/itel), paket
+  com.transsion.soundrecorder (Uptodown & Aptoide; versi APK XOS15 memakai kaset,
+  cocok dengan screenshot pengguna r4c4). CATATAN: ikon APK versi terbaru di toko
+  ("MyRecorder"/waveform merah) BERBEDA — yang dipakai adalah varian kaset sesuai
+  perangkat pengguna; user's own screenshot = referensi otoritatif untuk varian XOS ini.
+- Glif digambar geometris dari pengukuran sel screenshot r4c4 (426×423):
+  shell kaset = stadium 268×121 (radius penuh), 2 spool emas radius 44.5 (pusat
+  dx=±71 dari tengah), hub gear 8 gigi flat-top (R=27.5, valley r=19.5).
+  Skala: lebar glif 70 unit (H≈31.6, aspek asli 268:121).
+- Gaya GTcon mono: stadium #EBECF0, 2 spool dipunch evenOdd (periwinkle), hub gear
+  putih di level evenOdd ketiga — 3 nada dari 1 path fillRule evenOdd.
+- File baru: icons/res/drawable/gt_recorder_art.png (432×432 RGBA) & gt_recorder.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Sound Recorder". appfilter com.transsion.soundrecorder
+  (terverifikasi — APK stores; aktivitas utama apa pun via fallback per-paket).
+  Preview index.html ikut (SVG inline senada).
