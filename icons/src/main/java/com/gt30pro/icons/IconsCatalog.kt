@@ -61,6 +61,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_wisprflow_art, "Wispr Flow"),
         Entry(R.drawable.gt_shizuku_art, "Shizuku"),
         Entry(R.drawable.gt_telegram_art, "Telegram"),
+        Entry(R.drawable.gt_termux_art, "Termux"),
         Entry(R.drawable.gt_notion_art, "Notion"),
         Entry(R.drawable.gt_netflix_art, "Netflix"),
         Entry(R.drawable.gt_myim3_art, "myIM3"),

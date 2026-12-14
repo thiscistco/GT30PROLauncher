@@ -191,4 +191,6 @@
     <item component="ComponentInfo{moe.shizuku.privileged.api/.MainActivity}" drawable="gt_shizuku" />
     <!-- Telegram (Telegram Messenger) — paket org.telegram.messenger terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{org.telegram.messenger/.MainActivity}" drawable="gt_telegram" />
+    <!-- Termux (termux — terminal emulator) — paket com.termux terverifikasi (F-Droid/GitHub); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.termux/.MainActivity}" drawable="gt_termux" />
 </resources>

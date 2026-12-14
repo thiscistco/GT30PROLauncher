@@ -3138,3 +3138,19 @@ Launcher v1.268 (VC270) + IkonGT v1.64 (VC65) — ikon Telegram
 - Katalog: IconsCatalog "Telegram". appfilter org.telegram.messenger (terverifikasi —
   Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.269 (VC271) + IkonGT v1.65 (VC66) — ikon Termux
+- Ikon ketigabelas dari batch screenshot app drawer GT30 (satu per satu): Termux (r8c2).
+- Verifikasi: VEKTOR RESMI TERMUX — repo resmi termux/termux-app (GitHub),
+  app/src/main/res/drawable/ic_foreground.xml (path 108dp, chevron ">" + underscore
+  "_" putih di atas tile hitam); sumber: F-Droid/GitHub (paket terverifikasi com.termux).
+- Glif: path resmi langsung dipakai (skala 1,65× tentang pusat 54,54 agar seukuran
+  glif GTcon lain — pathData resmi: chevron M34,38 h6 l12,16 l-12,16 h-6 l12,-16 +
+  bar M56,66 h18 v4 h-18). TIDAK raster→trace (geometri resmi vektor utuh).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_termux_art.png (432×432 RGBA) & gt_termux.xml
+  (vektor 108dp, tile + lingkaran + glif).
+- Katalog: IconsCatalog "Termux". appfilter com.termux (terverifikasi — F-Droid/
+  GitHub; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).
