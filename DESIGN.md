@@ -3102,3 +3102,23 @@ Launcher v1.266 (VC268) + IkonGT v1.62 (VC63) — ikon Wispr Flow
 - Katalog: IconsCatalog "Wispr Flow". appfilter com.wispr.flowapp (terverifikasi —
   Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.267 (VC269) + IkonGT v1.63 (VC64) — ikon Shizuku
+- Ikon kesebelas dari batch screenshot app drawer GT30 (satu per satu): Shizuku (r6c1).
+- Verifikasi: aset resmi dari repo sumber resmi RikkaApps/Shizuku (GitHub —
+  manager/src/main/res/mipmap-xxxhdpi/ic_launcher*.png, adaptif icon; terkonfirmasi
+  Google Play listing moe.shizuku.privileged.api, pengembang Xingchen & Rikka).
+  Latar resmi: tile biru (jendela senyum resmi memakai mask lingkaran untuk preview;
+  squircle terang di screenshot). Glif: kepala kucing putih Shizuku + 2 mata.
+  Hexagon translusen latar TIDAK ditelusuri — inilah latar dekoratif resmi, bukan
+  separuh identitas (kepala kucing adalah marka utama; komposit hexagon+cat malah
+  menyatu jadi blob tak terbaca dalam gaya mono).
+- Glif ditelusuri dari komposit resmi ic_launcher_foreground+background (432×432):
+  siluet kepala kucing putih (1 kontur) + 2 lubang evenOdd (mata).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_shizuku_art.png (432×432 RGBA) & gt_shizuku.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Shizuku". appfilter moe.shizuku.privileged.api (terverifikasi
+  — Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).
