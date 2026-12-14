@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Notion (ditelusuri dari referensi resmi) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M77.60,30.60 L64.30,31.30 L62.80,31.90 L61.70,33.50 L61.80,35.10 L66.30,35.50 L66.70,35.90 L66.60,61.50 L65.10,59.70 L47.30,32.30 L32.60,33.20 L30.80,34.30 L29.90,36.30 L30.20,37.50 L34.90,38.00 L34.90,75.00 L30.70,76.40 L29.90,77.80 L30.00,79.00 L44.30,78.30 L45.80,77.90 L47.60,76.10 L47.70,74.90 L42.40,73.90 L42.00,73.50 L42.10,45.70 L60.20,74.20 L62.80,77.20 L64.30,78.10 L67.70,78.30 L70.20,77.70 L73.10,76.30 L73.10,34.80 L76.90,33.80 L77.90,32.20 Z" />
+</vector>

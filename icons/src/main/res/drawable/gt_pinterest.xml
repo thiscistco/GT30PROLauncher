@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Pinterest (ditelusuri dari referensi resmi) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M61.60,34.90 L58.30,33.90 L55.20,33.60 L50.40,33.90 L47.20,34.90 L42.60,37.80 L39.70,41.20 L38.50,43.60 L37.60,47.90 L37.90,52.40 L39.50,55.70 L40.60,56.70 L43.20,57.80 L43.90,56.80 L44.00,54.70 L42.20,50.90 L42.40,46.40 L43.90,43.10 L45.30,41.30 L47.60,39.40 L50.90,37.80 L53.80,37.20 L55.70,37.20 L58.20,37.80 L60.30,38.80 L62.20,40.40 L63.80,42.90 L64.40,45.00 L64.40,50.90 L62.90,55.50 L61.60,57.50 L59.80,59.20 L58.30,59.90 L55.70,60.00 L53.90,59.30 L52.70,57.40 L52.90,54.30 L54.90,47.70 L55.00,45.40 L54.60,44.40 L53.30,43.20 L51.30,42.90 L49.60,43.50 L48.40,44.70 L47.30,46.90 L47.00,48.80 L47.10,51.30 L47.80,53.80 L45.30,63.40 L44.40,69.00 L44.60,75.50 L47.00,73.10 L48.60,70.20 L51.00,61.40 L53.80,63.20 L55.60,63.90 L58.70,64.00 L61.50,63.40 L63.40,62.50 L66.10,60.20 L67.40,58.50 L69.00,55.30 L69.80,52.50 L70.30,48.80 L70.10,45.20 L69.50,42.80 L67.30,38.90 L65.10,36.80 Z" />
+</vector>

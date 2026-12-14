@@ -2892,3 +2892,26 @@ Launcher v1.255 (VC257) + IkonGT v1.51 (VC52) — ikon Magic Chess
   lingkaran + glif evenOdd). Katalog: IconsCatalog "Magic Chess" (alfabetis),
   appfilter com.mobilechess.gp (terverifikasi — Softonic/APKPure/Uptodown;
   aktivitas via fallback per-paket). Preview index.html ikut (SVG inline senada).
+
+Launcher v1.256 (VC258) + IkonGT v1.52 (VC53) — 9 ikon baru: Miracast, Mobile JKN, Music Player, MX Player, My Health, myIM3, Netflix, Notion, Pinterest
+- Permintaan pengguna: "Ikon miracast, mobile jkn, Music player, mx Player, my health, myim3, netflix, notion, pinterest".
+- Semua glif ditelusuri dari referensi resmi (citra resmi/brand asset, threshold +
+  RETR_CCOMP, approxPolyDP, diskalakan ke viewBox 108 — tinggi glif 42–58 unit):
+  Miracast = glif “cast” (layar + gelombang WiFi, Cast4TV); Mobile JKN = bingkai
+  rounded-square + “mobile JKN” (BPJS Kesehatan); Music Player = not seperdelapan
+  (InShot); MX Player = segitiga “play” + tulisan MXPLAYER di bawah (MX Technologies);
+  My Health = figur pelari (Shalltry/Transsion); myIM3 = senyum merah ber-knockout
+  “my” + “im3” (strip ooredoo dihapus karena tidak terbaca di ukuran launcher);
+  Netflix = “N” pita (Netflix); Notion = “N” serif (Notion Labs, kubus/frame diabaikan);
+  Pinterest = “P” putih di dalam lingkaran merah (Pinterest).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna asli masing-masing merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_{miracast,mobilejkn,musicplayer,mxplayer,myhealth,myim3,netflix,notion,pinterest}_art.png
+  (432×432 RGBA) & vektor .xml senada (tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog 9 entri baru. appfilter (paket terverifikasi, fallback per-paket):
+  com.cast4tv.miracast (Cast4TV — dipilih pengguna), app.bpjs.mobile (Mobile JKN),
+  musicplayer.musicapps.music.mp3player (Music Player InShot),
+  com.mxtech.videoplayer.ad (MX Player), com.transsion.healthlife (My Health),
+  com.pure.indosat.care (myIM3), com.netflix.mediaclient (Netflix), notion.id (Notion),
+  com.pinterest (Pinterest). Preview index.html ikut (SVG inline senada).

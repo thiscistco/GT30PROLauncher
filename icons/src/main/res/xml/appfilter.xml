@@ -149,4 +149,22 @@
     <item component="ComponentInfo{com.ms.office365admin/com.ms.office365admin.SplashScreen}" drawable="gt_msadmin" />
     <!-- Magic Chess: Go Go (Vizta Games / Moonton universe) — paket com.mobilechess.gp terverifikasi (Softonic/APKPure/Uptodown); aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.mobilechess.gp/.MainActivity}" drawable="gt_magicchess" />
+    <!-- Miracast (Cast4TV — cast/screen mirroring) — paket com.cast4tv.miracast terverifikasi (Softonic/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.cast4tv.miracast/.MainActivity}" drawable="gt_miracast" />
+    <!-- Mobile JKN (BPJS Kesehatan) — paket app.bpjs.mobile terverifikasi (APKFab/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{app.bpjs.mobile/.MainActivity}" drawable="gt_mobilejkn" />
+    <!-- Music Player (InShot Inc.) — paket musicplayer.musicapps.music.mp3player terverifikasi (Google Play/IndieTower/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{musicplayer.musicapps.music.mp3player/.MainActivity}" drawable="gt_musicplayer" />
+    <!-- MX Player (MX Technologies) — paket com.mxtech.videoplayer.ad terverifikasi (APKPure/APK.gold); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.mxtech.videoplayer.ad/.MainActivity}" drawable="gt_mxplayer" />
+    <!-- My Health (Shalltry Group / Transsion) — paket com.transsion.healthlife terverifikasi (Uptodown/APKPure/APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.healthlife/.MainActivity}" drawable="gt_myhealth" />
+    <!-- myIM3 (Indosat Ooredoo Hutchison) — paket com.pure.indosat.care terverifikasi (APKMirror/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.pure.indosat.care/.MainActivity}" drawable="gt_myim3" />
+    <!-- Netflix (Netflix, Inc.) — paket com.netflix.mediaclient terverifikasi (APKPure/APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.netflix.mediaclient/.MainActivity}" drawable="gt_netflix" />
+    <!-- Notion (Notion Labs) — paket notion.id terverifikasi (APKPure/Malavida); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{notion.id/.MainActivity}" drawable="gt_notion" />
+    <!-- Pinterest (Pinterest) — paket com.pinterest terverifikasi (APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.pinterest/.MainActivity}" drawable="gt_pinterest" />
 </resources>
