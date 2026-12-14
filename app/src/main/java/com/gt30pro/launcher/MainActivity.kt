@@ -754,8 +754,10 @@ class MainActivity : Activity() {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
                 // frekuensi ikut menentukan saran teratas saat tombol Search ditekan
+                // (aplikasi tersembunyi tidak pernah ikut)
+                val hidden = hiddenApps()
                 val top = searchSuggestions
-                    .filter { it.nameLower.contains(q) }
+                    .filter { it.nameLower.contains(q) && it.key !in hidden }
                     .sortedByDescending { appOpenFreq(it.key) }
                     .firstOrNull()
                 if (q.isNotEmpty() && top != null) {
@@ -809,9 +811,11 @@ class MainActivity : Activity() {
             return
         }
         findViewById<View>(R.id.superAppSearchClear).visibility = View.VISIBLE
-        // saran diurutkan dari aplikasi yang paling sering dibuka
+        // saran diurutkan dari aplikasi yang paling sering dibuka;
+        // aplikasi tersembunyi tidak pernah ditampilkan
+        val hidden = hiddenApps()
         val matches = searchSuggestions
-            .filter { it.nameLower.contains(q) }
+            .filter { it.nameLower.contains(q) && it.key !in hidden }
             .sortedByDescending { appOpenFreq(it.key) }
             .take(8)
         if (matches.isEmpty()) {
@@ -1282,6 +1286,14 @@ class MainActivity : Activity() {
     }
 
     private fun launchDrawerApp(app: DrawerApp) {
+        // aplikasi tersembunyi tidak bisa dibuka dari jalur mana pun (chip saran, voice, dll)
+        if (app.pkg in hiddenApps()) {
+            try {
+                Toast.makeText(this, "Aplikasi tersembunyi — tampilkan kembali lewat Pengaturan Launcher", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+            }
+            return
+        }
         try {
             recordAppOpen(app.pkg)
             startActivity(
@@ -1533,6 +1545,14 @@ class MainActivity : Activity() {
         buildPagerPages()
         val target = keep.coerceIn(0, pager.pageCount - 1)
         pager.setPage(target, animate = false)
+        // baris saran di atas search bar mungkin masih menampilkan aplikasi yang baru disembunyikan —
+        // bangun ulang dengan query aktif (atau sembunyikan bila query kosong)
+        try {
+            val q = findViewById<EditText>(R.id.superAppSearch)?.text?.toString().orEmpty()
+            if (q.isNotBlank()) updateSearchSuggestionRow(q) else hideSearchSuggestionRow()
+        } catch (_: Exception) {
+            try { hideSearchSuggestionRow() } catch (_: Exception) {}
+        }
         refreshHiddenAppsSection()
     }
 

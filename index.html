@@ -689,8 +689,8 @@
   .gta-cap .s-icons { display: flex; gap: calc(.12 * var(--mm)); margin-top: calc(.15 * var(--mm)); }
   .gta-cap .s-icons svg { width: calc(.72 * var(--mm)); height: calc(.72 * var(--mm)); stroke: #8b94b4; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
   .gta-screen { flex: 2; min-width: 0; aspect-ratio: 2 / 1; background: #141313; border: 1.5px solid #3a3835; outline: 2px solid #1c1b1a; border-radius: calc(1.6 * var(--mm)); box-shadow: inset 0 calc(.4 * var(--mm)) calc(.9 * var(--mm)) rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.05); display: flex; flex-direction: column; position: relative; overflow: hidden; padding: calc(.7 * var(--mm)) calc(.8 * var(--mm)); }
-  .gta-sugs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 1px; padding-right: calc(9 * var(--mm)); }
-  .gta-sug { min-width: 0; border: 0; background: transparent; color: #e3e2de; font: 500 calc(1.35 * var(--mm))/1.1 'Nunito Sans', system-ui, sans-serif; cursor: pointer; overflow: hidden; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; padding: calc(.25 * var(--mm)) calc(.2 * var(--mm)); text-align: center; align-self: center; }
+  .gta-sugs { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 1px; padding-right: calc(9 * var(--mm)); }
+  .gta-sug { min-width: 0; border: 0; background: transparent; color: #e3e2de; font: 500 calc(1.5 * var(--mm))/1.15 'Nunito Sans', system-ui, sans-serif; cursor: pointer; overflow: visible; white-space: normal; word-break: break-word; padding: calc(.25 * var(--mm)) calc(.2 * var(--mm)); text-align: center; align-self: center; }
   .gta-sug.sel { color: #ffa03c; }
   .gta-voicewave { position: absolute; inset: 0; width: 100%; height: 100%; }
   .gta-voicecap { position: absolute; left: 0; right: calc(.8 * var(--mm) + 27px); top: calc(.7 * var(--mm)); text-align: left; font: 500 calc(1.5 * var(--mm))/1.25 'Nunito Sans', system-ui, sans-serif; color: #e3e2de; padding: 0 calc(.8 * var(--mm)); white-space: pre-line; }
@@ -1117,7 +1117,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.249 (251)</p>
+          <p class="settings-value" id="settingsVersionText">1.250 (252)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1519,9 +1519,6 @@
                         <button type="button" class="gta-sug" data-i="3"></button>
                         <button type="button" class="gta-sug" data-i="4"></button>
                         <button type="button" class="gta-sug" data-i="5"></button>
-                        <button type="button" class="gta-sug" data-i="6"></button>
-                        <button type="button" class="gta-sug" data-i="7"></button>
-                        <button type="button" class="gta-sug" data-i="8"></button>
                       </div>
                       <div class="gta-micstatus" id="gtaMicStatus" hidden></div>
                       <canvas class="gta-voicewave" id="gtaVoiceWave" hidden></canvas>
@@ -1780,7 +1777,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (!digits || digitMode) { candidateList = []; return []; }
       var raw = [], seen = {};
       var pool = WORDS.concat(userDict);
-      for (var i = 0; i < pool.length && raw.length < 54; i++) {
+      for (var i = 0; i < pool.length && raw.length < 36; i++) {
         var w = pool[i];
         if (signature(w).indexOf(digits) === 0 && !seen[w]) { raw.push({ w: w, i: i }); seen[w] = 1; }
       }
@@ -1789,7 +1786,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         if (fb !== fa) return fb - fa;
         return a.i - b.i;
       });
-      candidateList = raw.slice(0, 9).map(function (r) { return r.w; });
+      candidateList = raw.slice(0, 6).map(function (r) { return r.w; });
       return candidateList;
     }
     function capitalizeFirst(w) { return caps > 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
@@ -1802,7 +1799,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       var preview = literal ? literal : (s[candidateIndex] ? capitalizeFirst(s[candidateIndex]) : digits);
       field.value = committed + preview;
       updateHashUI(); updateRailUI();
-      for (var i = 0; i < 9; i++) {
+      for (var i = 0; i < 6; i++) {
         els.sugs[i].textContent = s[i] ? capitalizeFirst(s[i]) : '';
         els.sugs[i].classList.toggle('sel', !!s[i] && i === candidateIndex);
       }

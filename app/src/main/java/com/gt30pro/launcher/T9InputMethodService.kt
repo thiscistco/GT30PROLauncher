@@ -83,7 +83,7 @@ class T9InputMethodService : InputMethodService() {
         private const val BACKSPACE_REPEAT_MS = 68L
         private const val VOICE_HOLD_MS = 320L
         private const val VOICE_TIMEOUT_MS = 6000L
-        private const val CANDIDATE_COUNT = 9
+        private const val CANDIDATE_COUNT = 6
         private const val NAV_STEP_DP = 20f
 
         private val LETTER_KEYS: Map<Char, String> = mapOf(
@@ -282,9 +282,6 @@ class T9InputMethodService : InputMethodService() {
             root.findViewById(R.id.kbdSug4),
             root.findViewById(R.id.kbdSug5),
             root.findViewById(R.id.kbdSug6),
-            root.findViewById(R.id.kbdSug7),
-            root.findViewById(R.id.kbdSug8),
-            root.findViewById(R.id.kbdSug9),
         )
         micStatusView = root.findViewById(R.id.kbdMicStatus)
         voiceWave = root.findViewById(R.id.kbdVoiceWave)
@@ -878,7 +875,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun onSpaceKey() {
         if (digitMode) { commitDirect(" ") ; return }
-        // spasi TIDAK memilih saran — kata hanya masuk ke kolom bila diketuk di layar (grid 3×3)
+        // spasi TIDAK memilih saran — kata hanya masuk ke kolom bila diketuk di layar (grid 2×3)
         flushComposing()
         commitDirect(" ")
     }

@@ -2794,3 +2794,30 @@ Launcher v1.249 (VC251) + IkonGT v1.47 (VC48) — 8 ikon baru (kelompok) + perba
 - Perbaikan bug lama di index.html: tag pembuka ubin YouTube diawali "</" (sisa edit tangan),
   membuat ubin YouTube tidak ter-render — dihapus; hitungan class="app-icon" kini 47 (44 ubin
   katalog + 3 tombol utilitas lama di halaman Super App).
+
+Launcher v1.250 (VC252) + IkonGT v1.48 (VC49) — aplikasi tersembunyi tidak lagi tampil/bisa dibuka lewat search bar; GTboard: saran 2 kolom × 3 baris kata lengkap
+- Permintaan pengguna: "Aplikasi yang disembunyikan tetap bisa tampil di search bar dan bisa dibuka."
+  Akar masalah: chip saran di baris atas search bar dibangun dari searchSuggestions yang dibuat SAAT
+  halaman dibangun; saat aplikasi disembunyikan (popup tahan lama → Sembunyikan) `rebuildDrawer()`
+  memang membangun ulang daftar, TAPI baris chip yang sedang tampil di atas search bar tidak pernah
+  dibangun ulang — chip aplikasi tersembunyi yang tersisa tetap terlihat & tetap membuka aplikasi.
+  Perbaikan (defense in depth, semua jalur):
+  * updateSearchSuggestionRow & tombol Search (IME_ACTION_SEARCH): entri dengan key yang ada di
+    set aplikasi tersembunyi tidak pernah ikut;
+  * rebuildDrawer(): setelah pager & searchSuggestions dibangun ulang, baris saran dibangun ulang
+    dengan query aktif (atau disembunyikan bila query kosong) — chip basi langsung hilang;
+  * launchDrawerApp(): guard — paket tersembunyi tidak bisa dibuka dari jalur mana pun
+    (chip saran, voice "buka X", dsb); muncul toast "Aplikasi tersembunyi — tampilkan kembali
+    lewat Pengaturan Launcher";
+  * matchAppForVoice sudah aman (computeDrawerApps mengecualikan aplikasi tersembunyi) — suara
+    tidak bisa membuka aplikasi tersembunyi; grid drawer & saran tetap tidak menampilkannya.
+- Permintaan pengguna: "Saran dan prediksi pada GTBoard, buat berisi dua kolom dan tiga baris,
+  ditampilkan dengan lengkap untuk kata-katanya."
+  * ime_t9.xml: kbdSugGrid columnCount 3→2, rowCount 3 tetap; kbdSug7/8/9 DIHAPUS (sisa 6 sel:
+    kbdSug1..6); setiap sel: textSize 10→13sp, maxLines 1 + autoSizeTextType uniform
+    (8–13sp, step 0.5sp) → kata selalu tampil lengkap (diperkecil otomatis bila terlalu panjang),
+    ellipsize dihapus.
+  * T9InputMethodService.kt: CANDIDATE_COUNT 9→6; suggestViews 9→6; komentar grid 3×3→2×3.
+  * Pratinjau index.html: .gta-sugs repeat(2,1fr) × repeat(3,1fr); 6 tombol .gta-sug; CSS kata
+    tidak lagi di-clamp (overflow: visible, word-break: break-word); JS kandidat 9→6.
+  * Voice (voice caption/mic/wave) tidak berubah.
