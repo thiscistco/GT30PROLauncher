@@ -21,6 +21,7 @@ import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import android.view.inputmethod.EditorInfo
+import android.util.TypedValue
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.LinearLayout
@@ -825,6 +826,33 @@ class T9InputMethodService : InputMethodService() {
         }
     }
 
+    private val sugMeasurePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private var nunitoMediumTypeface: android.graphics.Typeface? = null
+
+    /** Ukuran font SERAGAM untuk semua slot saran & prediksi: dihitung dari kata terpanjang
+     *  yang sedang tampil — semua slot memakai ukuran yang sama persis (tidak ada kata yang
+     *  terpotong; autoSize per-sel dihapus karena membuat ukuran font antar slot berbeda). */
+    private fun applyUniformSuggestionTextSize() {
+        val words = (0 until CANDIDATE_COUNT).map { i ->
+            candidateList.getOrNull(i)?.let { wordForDisplay(it) }.orEmpty()
+        }
+        val cellW = (suggestViews.firstOrNull()?.width ?: 0) - dp(6)
+        var size = 12.5f
+        if (cellW > 0) {
+            if (nunitoMediumTypeface == null) {
+                try { nunitoMediumTypeface = resources.getFont(R.font.nunito_medium) } catch (_: Exception) { }
+            }
+            sugMeasurePaint.typeface = nunitoMediumTypeface
+            val density = resources.displayMetrics.scaledDensity
+            while (size > 8f) {
+                sugMeasurePaint.textSize = size * density
+                if (words.all { it.isEmpty() || sugMeasurePaint.measureText(it) <= cellW }) break
+                size -= 0.5f
+            }
+        }
+        for (sv in suggestViews) sv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+    }
+
     private fun refreshSuggestions(resetIndex: Boolean) {
         if (resetIndex) candidateIndex = 0
         candidateList = if (suggestionsEnabled() && digits.isNotEmpty() && !digitMode) {
@@ -836,6 +864,7 @@ class T9InputMethodService : InputMethodService() {
             suggestViews[i].text = candidateList.getOrNull(i)?.let { wordForDisplay(it) } ?: ""
             suggestViews[i].setTextColor(if (i == candidateIndex && i < candidateList.size) 0xFFFFA03C.toInt() else 0xFFE3E2DE.toInt())
         }
+        applyUniformSuggestionTextSize()
         val topCandidate = candidateList.getOrNull(candidateIndex)
         val preview: CharSequence = when {
             literal.isNotEmpty() -> composingPreview(topCandidate)

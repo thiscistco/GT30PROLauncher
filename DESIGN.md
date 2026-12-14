@@ -2838,3 +2838,13 @@ Launcher v1.251 (VC253) + IkonGT v1.49 (VC50) — perbaikan lanjutan: aplikasi t
     proses dimatikan langsung setelah pengguna menyembunyikan aplikasi.
 - Filter chip saran (updateSearchSuggestionRow) & tombol Search di keyboard sudah mengecualikan
   aplikasi tersembunyi; baris saran dibangun ulang setiap rebuildDrawer() (mis. saat hide).
+
+Launcher v1.252 (VC254) + IkonGT v1.50 (VC51) — font saran & prediksi GTboard selalu sama
+- Permintaan pengguna: "Buat ukuran font untuk saran dan prediksi di layar keyboard selalu sama."
+  Penyebab: ime_t9.xml memakai autoSizeTextType="uniform" PER-SEL — setiap sel menyusut
+  sendiri sesuai panjang kata → ukuran font antar slot (dan antar baris) berbeda-beda.
+- Perbaikan: autoSize dihapus; ukuran tetap (baseline 12.5sp) + skala SERAGAM dihitung setiap
+  refresh (applyUniformSuggestionTextSize): Paint nunito_medium mengukur ke-6 kandidat,
+  ukuran diturunkan bertahap 0.5sp (min 8sp) sampai kata terpanjang muat di lebar sel —
+  semua slot memakai ukuran yang SAMA PERSIS, dan kata tetap tampil lengkap.
+- ime_t9.xml: sel saran kembali textSize tetap (12.5sp) tanpa autoSize.
