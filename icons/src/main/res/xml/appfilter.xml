@@ -222,6 +222,8 @@
     <item component="ComponentInfo{com.orbixion.xapkinstaller/.MainActivity}" drawable="gt_xapk" />
     <!-- XClub (Transsion Holdings — komunitas Infinix/XOS) — paket com.trassion.infinix.xclub (sic "trassion", sesuai Google Play/AppBrain/chrome-stats); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.trassion.infinix.xclub/.MainActivity}" drawable="gt_xclub" />
+    <!-- ZArchiver Pro / ZArchiver Donate (ZDevs, Rusia) — paket ru.zdevs.zarchiver.pro terverifikasi (Google Play id=ru.zdevs.zarchiver.pro); aktivitas utama ru.zdevs.zarchiver.pro.ZArchiver (kelas lengkap per analisis maldun) — tetap fallback per-paket bila berbeda -->
+    <item component="ComponentInfo{ru.zdevs.zarchiver.pro/ru.zdevs.zarchiver.pro.ZArchiver}" drawable="gt_zarchiverpro" />
     <!-- System UI Tuner (Zachary Wander) — paket com.zacharee1.systemuituner terverifikasi (Google Play/Aptoide, 1jt+ install; sumber github.com/zacharee/Tweaker); ikon = wrench hitam di tile putih sesuai artwork resmi; nama aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.zacharee1.systemuituner/.MainActivity}" drawable="gt_systemuituner" />
 </resources>

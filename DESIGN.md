@@ -3513,3 +3513,17 @@ Launcher v1.288 (VC290) + IkonGT v1.83 (VC84) — ikon XClub
 - Katalog: "XClub" (83 entri). Preview index.html (igXcl*, setelah XAPK).
   IconPackActivity: "83 ikon".
 - Gradle: LauncherGT 1.287→1.288 (VC289→290); IkonGT 1.82→1.83 (VC83→84).
+Launcher v1.289 (VC291) + IkonGT v1.84 (VC85) — ikon ZArchiver Pro
+- Dipicu pengguna ("zarchiever pro"; dikonfirmasi = ZArchiver Pro /
+  ZArchiver Donate — ZDevs). Artwork ref = ikon resmi: huruf "ZA" putih di
+  ubin hijau gelap-terang faceted (ZArchiver Pro, 512px).
+- Glif = siluet ZA putih ditelusuri (outside-flood-fill untuk sudut ubin
+  rounded, mask putih di dalamnya; 2 komponen — Z dan A — traced contour).
+- Paket ru.zdevs.zarchiver.pro terverifikasi (Google Play — ZDevs; Softonic
+  & 4PDA). Aktivitas utama ru.zdevs.zarchiver.pro.ZArchiver (kelas lengkap
+  per analisis maldun) — dinyatakan + fallback per-paket.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- File baru: icons/res/drawable/gt_zarchiverpro_art.png & gt_zarchiverpro.xml.
+- Katalog: "ZArchiver Pro" (84 entri). Preview index.html (igZa*, setelah XClub).
+  IconPackActivity: "84 ikon".
+- Gradle: LauncherGT 1.288→1.289 (VC290→291); IkonGT 1.83→1.84 (VC84→85).
