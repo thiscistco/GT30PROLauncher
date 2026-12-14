@@ -2705,3 +2705,25 @@ Launcher v1.246 (VC248) + IkonGT v1.44 (VC45) — 5 ikon baru, rename label, key
   serupa lewat hideIconsKeyboard()/hideImeFor() (closeIconsApp(), goHomeFromAnywhere(),
   onWindowFocusChanged()). Sebelumnya keyboard bisa tetap tampil di atas
   homescreen setelah Super App/App Drawer/GTcon ditutup.
+
+Launcher v1.247 (VC249) + IkonGT v1.45 (VC46) — BUG: Apply tidak menerapkan apa pun (diperbaiki)
+- Gejala (laporan pengguna: "kenapa belum bisa menerapkan ikon sesuai aplikasi?"):
+  ketuk Apply → toast "Paket ikon diterapkan" muncul, tapi ikon drawer tidak
+  berubah sama sekali.
+- Akar masalah: IconPack.loadMaps() membaca meta-data lewat
+  createPackageContext(...).applicationInfo.metaData. ApplicationInfo dari
+  createPackageContext dimuat via PackageManager.getApplicationInfoAsUserCached
+  TANPA PackageManager.GET_META_DATA (hanya GET_SHARED_LIBRARY_FILES |
+  MATCH_DEBUG_TRIAGED_MISSING — diverifikasi di sumber AOSP
+  ActivityThread.getPackageInfo) ⇒ metaData selalu null ⇒ getInt(META) NPE ⇒
+  catch(Throwable) mengosongkan cache ⇒ iconFor() mengembalikan null untuk
+  SEMUA aplikasi ⇒ drawer selalu jatuh ke ikon bawaan aplikasi. Bug ada sejak
+  IconPack.kt dibuat — jalur "fallback per-paket" tidak pernah benar-benar
+  bekerja di runtime; v1.245 (apply hanya yang cocok) secara kebetulan terlihat
+  benar di kode tapi tidak pernah bisa menerapkan ikon apa pun.
+- Perbaikan: meta-data diambil lewat context.packageManager.getApplicationInfo(
+  pkg, GET_META_DATA).metaData (sama seperti packInfo() yang sudah benar);
+  createPackageContext tetap dipakai HANYA untuk resources milik paket ikon.
+- Setelah perbaikan: aplikasi yang ada di appfilter (:icons) memakai artwork
+  GTcon; aplikasi tanpa pemetaan tetap ikon bawaan aplikasi (perilaku yang
+  diminta pengguna sejak v1.245). Decode: komponen exact → fallback per-paket.

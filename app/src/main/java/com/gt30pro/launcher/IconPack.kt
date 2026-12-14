@@ -81,7 +81,21 @@ object IconPack {
             try {
                 val packContext = context.createPackageContext(info.pkg, Context.CONTEXT_IGNORE_SECURITY)
                 val res = packContext.resources
-                val resId = packContext.applicationInfo.metaData.getInt(META)
+                // JANGAN pakai packContext.applicationInfo.metaData: ApplicationInfo dari
+                // createPackageContext dimuat TANPA PackageManager.GET_META_DATA (hanya
+                // GET_SHARED_LIBRARY_FILES | MATCH_DEBUG_TRIAGED_MISSING), sehingga
+                // metaData selalu null → NPE → appfilter tidak pernah terbaca → Apply
+                // tidak berdampak (semua ikon tetap bawaan aplikasi). Meta-data harus
+                // diambil lewat packageManager dengan flag GET_META_DATA.
+                val meta = try {
+                    context.packageManager
+                        .getApplicationInfo(info.pkg, PackageManager.GET_META_DATA)
+                        .metaData
+                } catch (_: Exception) {
+                    null
+                }
+                val resId = meta?.getInt(META)
+                    ?: throw IllegalStateException("meta-data $META tidak ada di paket ${info.pkg}")
                 val parser: XmlPullParser = res.getXml(resId)
                 val component = HashMap<String, String>()
                 val pkgOnly = HashMap<String, String>()
