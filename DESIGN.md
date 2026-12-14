@@ -2990,3 +2990,25 @@ Launcher v1.260 (VC262) + IkonGT v1.56 (VC57) — ikon SAI
   (vektor 108dp, tile + lingkaran + glif evenOdd).
 - Katalog: IconsCatalog "SAI". appfilter com.aefyr.sai (aktivitas utama apa pun
   via fallback per-paket). Preview index.html ikut (SVG inline senada).
+
+Launcher v1.261 (VC263) + IkonGT v1.57 (VC58) — ikon Shopee
+- Ikon kelima dari batch screenshot app drawer GT30 (satu per satu): Shopee (r6c2).
+- Keputusan varian: screenshot menampilkan launcher icon kampanye "12.12 Birthday
+  Sale" (2025 — confetti + kotak kado + teks "12.12") yang bersifat musiman
+  (Play Store menyajikan art kampanye saat 12.12; akan kembali ke ikon standar
+  setelah kampanye). Dipakai LOGO STANDAR Shopee yang evergreen — sama terbacanya,
+  tidak kadaluarsa, konsisten dengan perlakuan ikon lain di katalog.
+  (Catatan: Tokopedia r9c1 terverifikasi sebagai varian 12.12 — dilaporkan ke
+  pengguna untuk diputuskan ulang.)
+- Verifikasi logo standar: logo resmi Shopee (orange bag #EE4D2D + "S" putih;
+  ikon = bag + S, tanpa wordmark — lih. logo-teka.com/en/shopee, 1000logos,
+  designyourway). Glif ditelusuri dari art resmi: siluet bag + handle,
+  "S" jadi knockout evenOdd.
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna oranye asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_shopee_art.png (432×432 RGBA) & gt_shopee.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Shopee". appfilter com.shopee.id (terverifikasi — Play
+  Store; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).

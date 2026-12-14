@@ -175,4 +175,6 @@
     <item component="ComponentInfo{com.fourchars.privary/.MainActivity}" drawable="gt_privary" />
     <!-- SAI (Aefyr — Split APKs Installer) — paket com.aefyr.sai terverifikasi (GitHub Aefyr/SAI, F-Droid, Google Play); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.aefyr.sai/.MainActivity}" drawable="gt_sai" />
+    <!-- Shopee (Shopee Indonesia) — paket com.shopee.id terverifikasi (Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.shopee.id/.MainActivity}" drawable="gt_shopee" />
 </resources>
