@@ -3455,3 +3455,18 @@ Launcher v1.284 (VC286) + IkonGT v1.79 (VC80) — ikon Tips (XOS)
 - Katalog: IconsCatalog "Tips" (79 entri). Preview index.html ikut (SVG inline
   igTips*, disematkan setelah Theme). IconPackActivity: "79 ikon".
 - Gradle: LauncherGT 1.283→1.284 (VC285→286); IkonGT 1.78→1.79 (VC79→80).
+Launcher v1.285 (VC287) + IkonGT v1.80 (VC81) — ikon WPS Office
+- Dipicu pengguna ("wps office"); artwork ref = ikon resmi (bukan lampiran):
+  ubin gradient oranye-merah dengan huruf "W" putih (sumber referensi: icon WPS
+  utama, gaya yang sama dengan Google Play id=cn.wps.moffice_eng).
+- Glif = siluet "W" putih ditelusuri dari ref (threshold saturasi/luminance di
+  dalam ubin; komponen terbesar; traced contour, 46 titik, 1 subpath).
+- Identitas: WPS Office 26.11.2 (WPS SOFTWARE PTE. LTD. / Kingsoft, Google Play
+  & Uptodown, Nov 2026); paket cn.wps.moffice_eng (terverifikasi). Aktivitas
+  utama belum diverifikasi — appfilter .MainActivity + fallback per-paket.
+  WPS Office Lite (cn.wps.moffice_i18n) sengaja tidak dipetakan.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- File baru: icons/res/drawable/gt_wpsoffice_art.png & gt_wpsoffice.xml.
+- Katalog: "WPS Office" (80 entri). Preview index.html (igWps*, setelah Tips).
+  IconPackActivity: "80 ikon".
+- Gradle: LauncherGT 1.284→1.285 (VC286→287); IkonGT 1.79→1.80 (VC80→81).

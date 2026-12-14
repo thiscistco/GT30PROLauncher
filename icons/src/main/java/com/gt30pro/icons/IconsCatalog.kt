@@ -65,6 +65,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_tiktok_art, "TikTok"),
         Entry(R.drawable.gt_theme_art, "Theme"),
         Entry(R.drawable.gt_tips_art, "Tips"),
+        Entry(R.drawable.gt_wpsoffice_art, "WPS Office"),
         Entry(R.drawable.gt_tokopedia_art, "Tokopedia"),
         Entry(R.drawable.gt_raindrop_art, "Raindrop.io"),
         Entry(R.drawable.gt_recorder_art, "Sound Recorder"),
