@@ -2848,3 +2848,23 @@ Launcher v1.252 (VC254) + IkonGT v1.50 (VC51) — font saran & prediksi GTboard 
   ukuran diturunkan bertahap 0.5sp (min 8sp) sampai kata terpanjang muat di lebar sel —
   semua slot memakai ukuran yang SAMA PERSIS, dan kata tetap tampil lengkap.
 - ime_t9.xml: sel saran kembali textSize tetap (12.5sp) tanpa autoSize.
+
+Launcher v1.253 (VC255) + IkonGT v1.50 (VC51) — aplikasi tersembunyi tampil lagi di kolom cari
+- Permintaan pengguna: "Kenapa aplikasi yang disembunyikan masih belum bisa tampil di search bar?"
+  Akar masalah: v1.250 (dan v1.251) SENGAJA memblokir aplikasi tersembunyi di semua jalur cari
+  (filter chip saran + IME_ACTION_SEARCH + guard launchDrawerApp) — arah yang keliru:
+  menyembunyikan seharusnya HANYA berlaku untuk grid App Drawer.
+- Perbaikan (mengembalikan ke perilaku yang diminta):
+  * computeDrawerApps(includeHidden=false) — grid drawer & voice (matchAppForVoice) TETAP
+    menyaring aplikasi tersembunyi (tidak diubah).
+  * rebuildDrawer() mendaftarkan aplikasi tersembunyi sebagai searchSuggestions TAMBAHAN
+    (chip saran + IME_ACTION_SEARCH memperlakukan aplikasi tersembunyi sama dengan yang lain,
+    diurutkan frekuensi buka).
+  * Guard blokir launchDrawerApp() dihapus — aplikasi tersembunyi bisa DIBUKA dari kolom cari
+    Super App (chip saran / tombol Search keyboard).
+  * v1.251 fail-safe prune (installedLauncherComponents → Set?; onStart skip bila gagal;
+    setHiddenApps commit()) TETAP dipakai.
+- Preview index.html ikut disamakan: “Sembunyikan” di popup tidak lagi menghapus ikon dari DOM,
+  melainkan menandai data-hidden; grid tidak menampilkannya, tapi chip saran di atas search bar
+  TETAP memunculkannya untuk kata kunci yang cocok (maks 8, klik = buka). Daftar “Aplikasi
+  tersembunyi” di Pengaturan kini hidup: tiap entri punya tombol “Tampilkan”.

@@ -755,11 +755,10 @@ class MainActivity : Activity() {
         input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = input.text?.toString()?.trim()?.lowercase(Locale.getDefault()).orEmpty()
-                // frekuensi ikut menentukan saran teratas saat tombol Search ditekan
-                // (aplikasi tersembunyi tidak pernah ikut)
-                val hidden = hiddenApps()
+                // frekuensi ikut menentukan saran teratas saat tombol Search ditekan;
+                // aplikasi tersembunyi TETAP ikut (boleh dibuka dari kolom cari)
                 val top = searchSuggestions
-                    .filter { it.nameLower.contains(q) && it.key !in hidden }
+                    .filter { it.nameLower.contains(q) }
                     .sortedByDescending { appOpenFreq(it.key) }
                     .firstOrNull()
                 if (q.isNotEmpty() && top != null) {
@@ -814,10 +813,10 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.superAppSearchClear).visibility = View.VISIBLE
         // saran diurutkan dari aplikasi yang paling sering dibuka;
-        // aplikasi tersembunyi tidak pernah ditampilkan
-        val hidden = hiddenApps()
+        // aplikasi tersembunyi TETAP tampil & bisa dibuka dari kolom cari
+        // (menyembunyikan hanya berlaku untuk grid App Drawer)
         val matches = searchSuggestions
-            .filter { it.nameLower.contains(q) && it.key !in hidden }
+            .filter { it.nameLower.contains(q) }
             .sortedByDescending { appOpenFreq(it.key) }
             .take(8)
         if (matches.isEmpty()) {
@@ -1160,16 +1159,17 @@ class MainActivity : Activity() {
 
     /** Daftar aplikasi LAUNCHER terpasang (mengecualikan launcher ini sendiri), dipaginasi 5x5. */
     /** Daftar aplikasi drawer (tersortir mengikuti urutan kustom drag & drop, lalu alfabet). */
-    private fun computeDrawerApps(): List<DrawerApp> {
+    private fun computeDrawerApps(includeHidden: Boolean = false): List<DrawerApp> {
         return try {
             val pm = packageManager
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val activeIconPack = iconPackPkg()
+            val hiddenSet = if (includeHidden) emptySet() else hiddenApps()
             @Suppress("DEPRECATION")
             val list = pm.queryIntentActivities(intent, 0)
                 .asSequence()
                 .filter { it.activityInfo?.packageName != packageName || it.activityInfo?.name != MainActivity::class.java.name }
-                .filter { it.activityInfo?.packageName !in hiddenApps() }
+                .filter { it.activityInfo?.packageName !in hiddenSet }
                 .mapNotNull { ri ->
                     val ai = ri.activityInfo ?: return@mapNotNull null
                     val sysLabel = ri.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { ai.name }
@@ -1292,14 +1292,8 @@ class MainActivity : Activity() {
     }
 
     private fun launchDrawerApp(app: DrawerApp) {
-        // aplikasi tersembunyi tidak bisa dibuka dari jalur mana pun (chip saran, voice, dll)
-        if (app.pkg in hiddenApps()) {
-            try {
-                Toast.makeText(this, "Aplikasi tersembunyi — tampilkan kembali lewat Pengaturan Launcher", Toast.LENGTH_SHORT).show()
-            } catch (_: Exception) {
-            }
-            return
-        }
+        // aplikasi tersembunyi BOLEH dibuka dari kolom cari Super App / chip saran;
+        // menyembunyikan hanya berlaku untuk grid App Drawer
         try {
             recordAppOpen(app.pkg)
             startActivity(
@@ -1551,6 +1545,21 @@ class MainActivity : Activity() {
         pager.removeAllViews()
         searchSuggestions.clear()
         buildPagerPages()
+        // Aplikasi tersembunyi tidak dirender di grid drawer, tapi HARUS tetap muncul &
+        // bisa dibuka dari kolom cari Super App — daftarkan juga sebagai saran pencarian.
+        val hiddenSet = hiddenApps()
+        if (hiddenSet.isNotEmpty()) {
+            try {
+                for (app in computeDrawerApps(includeHidden = true)) {
+                    if (app.pkg !in hiddenSet) continue
+                    if (searchSuggestions.any { it.key == app.pkg }) continue
+                    searchSuggestions.add(
+                        SearchSuggestion(app.pkg, app.label, app.label.lowercase(Locale.getDefault()), iconFor(app), 0) { launchDrawerApp(app) },
+                    )
+                }
+            } catch (_: Exception) {
+            }
+        }
         val target = keep.coerceIn(0, pager.pageCount - 1)
         pager.setPage(target, animate = false)
         // baris saran di atas search bar mungkin masih menampilkan aplikasi yang baru disembunyikan —

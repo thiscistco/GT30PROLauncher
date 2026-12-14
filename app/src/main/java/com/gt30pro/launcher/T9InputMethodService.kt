@@ -284,6 +284,7 @@ class T9InputMethodService : InputMethodService() {
             root.findViewById(R.id.kbdSug5),
             root.findViewById(R.id.kbdSug6),
         )
+        root.viewTreeObserver.addOnGlobalLayoutListener { applyUniformSuggestionTextSize() }
         micStatusView = root.findViewById(R.id.kbdMicStatus)
         voiceWave = root.findViewById(R.id.kbdVoiceWave)
         voiceCaption = root.findViewById(R.id.kbdVoiceCaption)
@@ -828,11 +829,15 @@ class T9InputMethodService : InputMethodService() {
 
     private val sugMeasurePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
     private var nunitoMediumTypeface: android.graphics.Typeface? = null
+    private var inUniformSizing = false
 
     /** Ukuran font SERAGAM untuk semua slot saran & prediksi: dihitung dari kata terpanjang
      *  yang sedang tampil — semua slot memakai ukuran yang sama persis (tidak ada kata yang
      *  terpotong; autoSize per-sel dihapus karena membuat ukuran font antar slot berbeda). */
     private fun applyUniformSuggestionTextSize() {
+        if (inUniformSizing) return
+        inUniformSizing = true
+        try {
         val words = (0 until CANDIDATE_COUNT).map { i ->
             candidateList.getOrNull(i)?.let { wordForDisplay(it) }.orEmpty()
         }
@@ -850,7 +855,13 @@ class T9InputMethodService : InputMethodService() {
                 size -= 0.5f
             }
         }
-        for (sv in suggestViews) sv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        val density2 = resources.displayMetrics.scaledDensity
+        for (sv in suggestViews) {
+            if (kotlin.math.abs(sv.textSize - size * density2) > 1f) {
+                sv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            }
+        }
+        } finally { inUniformSizing = false }
     }
 
     private fun refreshSuggestions(resetIndex: Boolean) {

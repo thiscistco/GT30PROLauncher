@@ -566,6 +566,16 @@
     display: grid; place-items: center; color: #fff;
     font: 600 calc(2.7 * var(--mm))/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
+  /* Baris chip saran pencarian (cermin APK: chip di atas search bar) */
+  .sa-suggest { display: flex; gap: calc(2 * var(--mm)); overflow-x: auto; scrollbar-width: none; padding: calc(1.4 * var(--mm)) calc(2.4 * var(--mm)) 0; background: #ebecf0; }
+  .sa-suggest::-webkit-scrollbar { display: none; }
+  .sa-suggest[hidden] { display: none; }
+  .sa-suggest-chip { display: flex; flex-direction: column; align-items: center; gap: calc(.6 * var(--mm)); border: 0; background: #f2f3f7; border-radius: calc(2.4 * var(--mm)); padding: calc(1 * var(--mm)) calc(1.6 * var(--mm)); cursor: pointer; flex: none; min-width: calc(11 * var(--mm)); }
+  .sa-suggest-chip:active { background: #e4e5ea; }
+  .sa-suggest-chip .sa-suggest-ic { width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm)); display: grid; place-items: center; }
+  .sa-suggest-chip .sa-suggest-ic svg { width: 100%; height: 100%; }
+  .sa-suggest-chip .sa-suggest-ic .d-glyph { width: 75%; height: 75%; border-radius: calc(1.5 * var(--mm)); display: grid; place-items: center; color: #fff; font: 600 calc(2.7 * var(--mm))/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .sa-suggest-label { color: #37342f; font-size: calc(1.9 * var(--mm)); line-height: 1.2; max-width: calc(13 * var(--mm)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .d-app:active .d-tile {
     box-shadow:
       inset calc(2 * var(--mm)) calc(2.2 * var(--mm)) calc(3.4 * var(--mm)) rgba(158,168,184,.7),
@@ -1096,6 +1106,7 @@
               <section class="sa-page sa-page-drawer" id="saDrawerPage2" aria-label="App Drawer halaman 2"></section>
             </div>
           </div>
+          <div class="sa-suggest" id="saSuggestRow" role="listbox" aria-label="Saran aplikasi" hidden></div>
           <div class="sa-bottom">
             <button class="sa-toggle" id="saToggle" type="button" role="switch" aria-checked="false" aria-label="Alihkan mode"><span class="tk tk-app" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><circle cx="5.5" cy="5.5" r="1.75"/><circle cx="12" cy="5.5" r="1.75"/><circle cx="18.5" cy="5.5" r="1.75"/><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/><circle cx="5.5" cy="18.5" r="1.75"/><circle cx="12" cy="18.5" r="1.75"/><circle cx="18.5" cy="18.5" r="1.75"/></svg></span><span class="tk tk-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#8B94B4"><path d="M12 2 L14.47 8.60 L21.51 8.91 L15.99 13.30 L17.88 20.09 L12 16.2 L6.12 20.09 L8.01 13.30 L2.49 8.91 L9.53 8.60 Z"/></svg></span><span class="knob"></span></button>
             <button class="sa-gear" id="saGear" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gearInnerTL" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="13" y2="13"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="gearInnerBR" gradientUnits="userSpaceOnUse" x1="21" y1="21" x2="11" y2="11"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path fill="#8B94B4" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/><path fill="url(#gearInnerTL)" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/><path fill="url(#gearInnerBR)" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12c0,0.31,0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg></button>
@@ -1117,7 +1128,7 @@
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.252 (254)</p>
+          <p class="settings-value" id="settingsVersionText">1.253 (255)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -2650,22 +2661,91 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
   pager.addEventListener('pointerup', endDrag);
   pager.addEventListener('pointercancel', endDrag);
 
+  /* Chip saran di atas search bar (cermin APK): semua aplikasi cocok tampil sebagai chip —
+     termasuk aplikasi tersembunyi (grid drawer tetap menyembunyikannya); klik chip = buka. */
+  function refreshSuggestChips(q) {
+    var row = document.getElementById('saSuggestRow');
+    if (!row) return;
+    row.innerHTML = '';
+    if (!q) { row.hidden = true; return; }
+    var icons = document.querySelectorAll('.sa-track .app-icon, .sa-track .d-app');
+    var n = 0;
+    for (var j = 0; j < icons.length && n < 8; j++) {
+      var el = icons[j];
+      var name = el.getAttribute('data-name') || '';
+      if (name.indexOf(q) === -1) continue;
+      var aria = el.getAttribute('aria-label') || ('Buka ' + name);
+      var label = aria.replace(/^Buka\s*/, '');
+      var tile = el.querySelector('.ic, .d-tile');
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sa-suggest-chip';
+      chip.setAttribute('role', 'option');
+      chip.setAttribute('aria-label', aria);
+      chip.innerHTML = '<span class="sa-suggest-ic">' + (tile ? tile.innerHTML : '') + '</span>'
+        + '<span class="sa-suggest-label">' + label + '</span>';
+      (function (nm) {
+        chip.addEventListener('click', function () {
+          flashToast('Membuka ' + nm + '…');
+          var inp = document.getElementById('saSearch');
+          inp.value = '';
+          applyAppFilter();
+        });
+      })(label);
+      row.appendChild(chip);
+      n++;
+    }
+    row.hidden = row.childElementCount === 0;
+  }
   function applyAppFilter() {
     var inputEl = document.getElementById('saSearch');
     var q = inputEl.value.trim().toLowerCase();
     var icons = document.querySelectorAll('.sa-track .app-icon, .sa-track .d-app');
     var visible = 0, firstMatch = null;
     for (var j = 0; j < icons.length; j++) {
-      var name = (icons[j].getAttribute('data-name') || '');
+      var el = icons[j];
+      var isHidden = el.getAttribute('data-hidden') === '1';
+      var name = (el.getAttribute('data-name') || '');
       var match = !q || name.indexOf(q) !== -1;
-      icons[j].style.display = match ? '' : 'none';
-      if (match) { visible++; if (!firstMatch) firstMatch = { el: icons[j], name: name }; }
+      el.style.display = (isHidden || !match) ? 'none' : '';
+      if (match && !isHidden) { visible++; if (!firstMatch) firstMatch = { el: el, name: name }; }
     }
+    refreshSuggestChips(q);
     if (q && visible === 1 && firstMatch) {
       inputEl.value = '';
       applyAppFilter();
       flashToast('Membuka ' + firstMatch.name + '…');
     }
+  }
+  /* Daftar “Aplikasi tersembunyi” di Pengaturan (cermin APK) — dengan tombol Tampilkan kembali */
+  function renderHiddenAppsList() {
+    var list = document.getElementById('hiddenAppsList');
+    if (!list) return;
+    var hidden = Array.prototype.slice.call(document.querySelectorAll('.sa-track [data-hidden="1"]'));
+    if (!hidden.length) { list.textContent = 'Tidak ada aplikasi tersembunyi'; return; }
+    list.textContent = '';
+    hidden.forEach(function (el) {
+      var aria = el.getAttribute('aria-label') || ('Buka ' + (el.getAttribute('data-name') || ''));
+      var label = aria.replace(/^Buka\s*/, '');
+      var row = document.createElement('span');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:calc(.6*var(--mm)) 0;';
+      var nameEl = document.createElement('span');
+      nameEl.textContent = label;
+      nameEl.style.cssText = 'color:#2b2f36;font-size:calc(2.3*var(--mm));';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Tampilkan';
+      btn.style.cssText = 'border:0;background:#e8e9ee;color:#2b2f36;border-radius:calc(1.6*var(--mm));padding:calc(.6*var(--mm)) calc(1.6*var(--mm));cursor:pointer;font-size:calc(1.9*var(--mm));';
+      btn.addEventListener('click', function () {
+        el.removeAttribute('data-hidden');
+        el.style.display = '';
+        renderHiddenAppsList();
+        applyAppFilter();
+        flashToast('Menampilkan kembali ' + label + '…');
+      });
+      row.appendChild(nameEl); row.appendChild(btn);
+      list.appendChild(row);
+    });
   }
   document.getElementById('saSearch').addEventListener('input', applyAppFilter);
   document.getElementById('saSearch').addEventListener('keydown', function (e) {
@@ -2721,7 +2801,13 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       var action = row.getAttribute('data-action');
       var name = popTarget ? (popTarget.getAttribute('data-name') || 'aplikasi') : 'aplikasi';
       if (action === 'edit') flashToast('Edit ' + name + ' (nama & icon)…');
-      else if (action === 'hide' && popTarget) { popTarget.remove(); flashToast('Menyembunyikan ' + name + '…'); }
+      else if (action === 'hide' && popTarget) {
+        popTarget.setAttribute('data-hidden', '1');
+        popTarget.style.display = 'none';
+        renderHiddenAppsList();
+        applyAppFilter();
+        flashToast('Menyembunyikan ' + name + '…');
+      }
       else if (action === 'info') flashToast('Membuka info ' + name + '…');
       else if (action === 'uninstall' || action === 'delete') flashToast('Menghapus ' + name + '…');
       closeAppPopup();
