@@ -3246,3 +3246,35 @@ Launcher v1.274 (VC276) + IkonGT v1.69 (VC70) — ikon Sound Recorder (Transsion
 - Katalog: IconsCatalog "Sound Recorder". appfilter com.transsion.soundrecorder
   (terverifikasi — APK stores; aktivitas utama apa pun via fallback per-paket).
   Preview index.html ikut (SVG inline senada).
+Launcher v1.275 (VC277) + IkonGT v1.70 (VC71) — ikon Safety (XOS)
+- Ikon dipicu pengguna (lampiran foto, IMG_20261214_191933_268.jpg, 204×226): ubin putih
+  bergaya XOS berisi splat 6 cuping biru (3 kapsul saling tumpang-tindih pada sudut 60°,
+  batang vertikal atas-bawah) dengan chevron ">" merah tepat di atasnya.
+- Identitas: dikonfirmasi pengguna = aplikasi sistem "Safety/Keamanan" bawaan Transsion
+  (XOS — Infinix GT 30 Pro). HANYA berdasarkan keterangan pengguna — TIDAK ada verifikasi
+  toko/APK: pencarian ikon toko & daftar debloat tidak menampilkan artwork yang sama
+  (com.scorpio.securitycom/SecurityPlugin memakai generic icon; com.transsion.phonemanager
+  dan com.transsion.phonemaster = perisai biru, BUKAN artwork ini; ikon Google Safety
+  bukan kandidat). Nama paket belum diberikan pengguna (jawaban "belum tahu" saat ditanya)
+  → TIDAK ada entri appfilter rilis ini (aturan visible_only: tidak memaksa pemetaan).
+  Ikon hadir di kisi katalog/pratinjau GTcon; pemetaan appfilter ditambahkan setelah
+  nama paket diterima dari pengguna.
+- Glif digambar geometris dari pengukuran lampiran (bukan dari toko): pusat splat
+  (103,119) px, centerline arm CL=24 px, radius cuping RC=9 px (radius luar 33), arm
+  pada 90°/30°/−30° (y-down). Skala ke viewBox 108: radius luar 30 unit. Chevron merah
+  (kiri 74–117 px, apex kanan (117,119.5)) tertutup splat kecuali tipnya di notch kanan —
+  pada varian mono artefak warna hilang; pengguna memilih "Monokrom saja" (bukan varian
+  berwarna), jadi chevron DIBUANG dari glif mono ini.
+- Percobaan evenOdd (chevron sebagai cutout, skala 1.0 dan 0.78) DITOLAK: memakan cuping
+  kiri hingga menyisakan sabit tipis 1–2 unit — tidak legible di ukuran kecil. Glif final
+  = splat solid.
+- Gaya GTcon mono: splat #EBECF0 di lingkaran periwinkle #8B94B4 di atas tile cembung
+  #EBECF0 (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_safety_art.png (432×432 RGBA) & gt_safety.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd single-subpath).
+- Katalog: IconsCatalog "Safety" (72 entri). Preview index.html ikut (SVG inline
+  igSafe*, disematkan setelah YouTube). appfilter: TIDAK ADA rilis ini (paket tidak
+  diketahui). IconPackActivity: teks basi "44 ikon" (tidak diperbarui sejak v1.249;
+  katalog sudah 71) diperbaiki → "72 ikon" + daftar lengkap urutan code-unit (konsisten
+  dengan sortedBy { it.label }).
+- Gradle: LauncherGT 1.274→1.275 (VC276→277); IkonGT 1.69→1.70 (VC70→71).
