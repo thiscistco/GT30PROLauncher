@@ -3082,3 +3082,23 @@ Launcher v1.265 (VC267) + IkonGT v1.61 (VC62) — ikon Traveloka
 - Katalog: IconsCatalog "Traveloka". appfilter com.traveloka.android (terverifikasi —
   Play Store; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.266 (VC268) + IkonGT v1.62 (VC63) — ikon Wispr Flow
+- Ikon kesepuluh dari batch screenshot app drawer GT30 (satu per satu): Wispr Flow.
+  Ditemukan di screenshot sebagai sel r10c5 (bar hitam + 5 garis kapur); sel r6c5
+  (dua cakram biru/tosca di latar hitam) TIDAK dikenali sebagai produk mana pun
+  & TIDAK ada padanan logo resmi yang cocok — di-skip sesuai cakupan visible_only.
+- Verifikasi: logo resmi Wispr Flow terkini (app store/Wikimedia Commons, People
+  "Wispr Flow Logo.png" — 5 garis vertikal kapur #F5F3EB di atas tile hitam pekat,
+  dipakai juga oleh APKMirror/Uptodown); cocok dengan sel r10c5. Paket terverifikasi:
+  com.wispr.flowapp (Google Play — dikonfirmasi tim Wispr/wisprflow.ai).
+- Glif ditelusuri dari logo resmi: 5 pill vertikal (2 tinggi di tepi, 2 pendek, 1
+  sedang di tengah) — 1 komponen per pill, disatukan dalam 1 path.
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna asli (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_wisprflow_art.png (432×432 RGBA) & gt_wisprflow.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Wispr Flow". appfilter com.wispr.flowapp (terverifikasi —
+  Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).
