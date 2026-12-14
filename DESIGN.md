@@ -2727,3 +2727,35 @@ Launcher v1.247 (VC249) + IkonGT v1.45 (VC46) — BUG: Apply tidak menerapkan ap
 - Setelah perbaikan: aplikasi yang ada di appfilter (:icons) memakai artwork
   GTcon; aplikasi tanpa pemetaan tetap ikon bawaan aplikasi (perilaku yang
   diminta pengguna sejak v1.245). Decode: komponen exact → fallback per-paket.
+
+Launcher v1.248 (VC250) + IkonGT v1.46 (VC47) — Desain ulang ikon Folax mengikuti referensi resmi
+- Permintaan pengguna: "Ini untuk referensi ikon folax" (screenshot logo Folax:
+  tile putih membulat, knot transparan/kaca — segitiga membulat gradien
+  cyan→ungu di depan + dua lingkaran lobe kiri/kanan + lingkaran bawah di
+  belakang). Referensi dipakai sebagai acuan BENTUK; gaya IkonGT dipertahankan
+  (glif putih solid #EBECF0 di disc periwinkle #8B94B4, knockout periwinkle).
+- Glif lama (traced blob "popcorn" dari versi v1.246) digantikan konstruksi
+  vektor baru yang meniru susunan logo resmi: lingkaran-lingkaran & segitiga
+  membulat sebagai TUBE (outline) putih, bukan isian solid:
+  * lingkaran bawah: pusat (55.5, 71) r 15.5, tube 5.2 (dip di bawah alas segitiga);
+  * lingkaran lobe kiri/kanan: pusat (39, 42) & (69, 42), r 16.0, tube 5.2;
+  * segitiga membulat di depan: titik (54.3, 19.5) / (27.5, 70) / (81.1, 70),
+    sudut membulat r 9 (luar) / r 3.8 (dalam); dalam = inset paralel sejati
+    (jarak tegak lurus = tube 5.2): titik (54.1, 30.6) / (36.0, 64.8) / (72.4, 64.8).
+  Urutan gambar belakang→depan: lingkaran bawah → lobe samping → segitiga
+  (segitiga di depan; lobe menutupi lingkaran bawah). Knockout dalam tiap
+  bentuk = #8B94B4 (paket ikon full-bleed & ubin katalog) / transparan
+  (artwork `gt_folax_art.png`, knockout tembus pandang seperti glif lain).
+- `gt_folax_art.png` diregenerasi: disc + inner shadow (shading diagonal yang
+  diekstrak per-pixel dari `ic_sa_jam.png`) DIBANGUN ULANG dari gabungan (union
+  alpha) seluruh `*_art.png` yang ada (shading identik di semua ikon), lalu
+  glif knot dilukis putih di atasnya dan bagian dalam tiap tube dilubangi
+  (alpha=0) mengikuti urutan lapisan — hasil: knot tube putih dengan disc
+  + shading terlihat menembus lubang, persis bahasa "knockout transparan".
+- `gt_folax.xml` (full-bleed paket ikon): glif = jalur tube putih + jalur
+  dalam #8B94B4 (knockout) di atas disc (tile cembung GTcon tidak berubah).
+- Pratinjau web index.html: ubin katalog Folax diperbarui dengan jalur yang
+  sama (knockout #8B94B4 datar; gradien inner shadow ubin tetap di bawah).
+- appfilter TIDAK berubah (com.transsion.folax → gt_folax). IkonGT tetap
+  36 ikon. Efek: ikon Folax di Apply & halaman GTcon kini menyerupai logo
+  resmi Folax (knot segitiga + 3 lobe) dalam gaya flat IkonGT.
