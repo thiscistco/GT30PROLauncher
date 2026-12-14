@@ -16,7 +16,7 @@ import com.gt30pro.icons.IconsCatalog
 import com.gt30pro.icons.SoftTileView
 
 /**
- * Halaman IkonGT: menjelaskan cara menerapkan + tombol pintasan
+ * Halaman GTcon: menjelaskan cara menerapkan + tombol pintasan
  * ke pengaturan LauncherGT (ikon paket ini), plus pratinjau kisi ikon
  * bergaya tombol Super App (kolom tetap, SoftTileView, glif 75%).
  */
@@ -50,7 +50,7 @@ class IconPackActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "31 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, BYOND, ChatGPT, ChatterUI, Chrome, Clock, Compass, Contact, eBay, Excel, Facebook, F-Droid, FM Radio, Galeri, Gmail, Google, Google Authenticator, Google Calendar, Google Docs, Google Drive, Google Maps, Google Photos, Google Play Store, Kamera, WhatsApp, YouTube)."
+            text = "36 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, BYOND, ChatGPT, ChatterUI, Chrome, Clock, Compass, Contact, eBay, Excel, Facebook, F-Droid, FM Radio, Folax, Galeri, GBoard, Gemini, GitHub, Gmail, Google, Google Authenticator, Google Calendar, Google Docs, Google Drive, Google Maps, Google Photos, Google Play Store, Grab, Kamera, WhatsApp, YouTube)."
             setTextColor(sub)
             textSize = 14f
         })
@@ -64,7 +64,7 @@ class IconPackActivity : Activity() {
         })
         root.addView(TextView(this).apply {
             text = "1. Buka LauncherGT → Pengaturan Launcher → Tampilan App Drawer.\n" +
-                "2. Ketuk “Paket ikon” dan pilih “IkonGT”.\n\n" +
+                "2. Ketuk “Paket ikon” dan pilih “GTcon”.\n\n" +
                 "Atau ketuk tombol di bawah — LauncherGT akan langsung menerapkan paket ini.\n\n" +
                 "Launcher lain yang mendukung paket ikon standar (appfilter) juga bisa memakai paket ini."
             setTextColor(bodyText)

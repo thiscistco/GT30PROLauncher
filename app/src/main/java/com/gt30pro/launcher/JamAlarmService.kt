@@ -16,7 +16,7 @@ import android.os.PowerManager
 import android.media.RingtoneManager
 
 /**
- * Deringan alarm/timer JamGT. Foreground service (mediaPlayback) agar bunyi
+ * Deringan alarm/timer GTclock. Foreground service (mediaPlayback) agar bunyi
  * tetap jalan saat layar mati / launcher ditutup. Notifikasi: [Hentikan],
  * dan [Tunda 5 mnt] khusus alarm. Auto-mati setelah 5 menit.
  */
@@ -173,8 +173,8 @@ class JamAlarmService : Service() {
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         try {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Alarm & timer JamGT", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Deringan alarm dan timer aplikasi JamGT"
+                NotificationChannel(CHANNEL_ID, "Alarm & timer GTclock", NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = "Deringan alarm dan timer aplikasi GTclock"
                     setSound(null, null)
                     enableVibration(true)
                 },
@@ -184,8 +184,8 @@ class JamAlarmService : Service() {
     }
 
     private fun buildNotification(ring: Ring): Notification {
-        val content = if (ring == Ring.ALARM) "Alarm JamGT" else "Timer JamGT selesai"
-        val detail = if (ring == Ring.ALARM) "Ketuk untuk membuka JamGT" else "Waktu timer habis"
+        val content = if (ring == Ring.ALARM) "Alarm GTclock" else "Timer GTclock selesai"
+        val detail = if (ring == Ring.ALARM) "Ketuk untuk membuka GTclock" else "Waktu timer habis"
         val openIntent = PendingIntent.getActivity(
             this,
             6102,

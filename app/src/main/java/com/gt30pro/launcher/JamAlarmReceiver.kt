@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Penerima dering alarm & timer JamGT → teruskan ke layanan dering. */
+/** Penerima dering alarm & timer GTclock → teruskan ke layanan dering. */
 class JamAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {

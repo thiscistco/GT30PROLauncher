@@ -17,7 +17,7 @@ import android.widget.Toast
 import android.widget.FrameLayout
 
 /**
- * EdgeGT — panel tepi melayang di atas semua aplikasi (overlay sistem,
+ * GTedge — panel tepi melayang di atas semua aplikasi (overlay sistem,
  * pola sama dengan tombol mata). Handle garis tipis di tepi
  * kanan layar (2 bagian: atas = volume, bawah = kecerahan); gesture di-map ke aksi
  * (lihat GESTURES/ACTION_LABELS); panel berisi

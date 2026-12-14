@@ -14,7 +14,7 @@ import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 
 /**
- * Handle EdgeGT — garis tipis di tepi kanan layar.
+ * Handle GTedge — garis tipis di tepi kanan layar.
  * Dibagi 2 zona sentuh tak terlihat (setengah atas / setengah bawah):
  * - Zona ATAS: geser atas/bawah = volume media
  * - Zona BAWAH: geser atas/bawah = kecerahan
@@ -79,7 +79,7 @@ class EdgeHandleView @JvmOverloads constructor(
     }
 
     init {
-        contentDescription = "EdgeGT — garis gestur tepi kanan"
+        contentDescription = "GTedge — garis gestur tepi kanan"
         isLongClickable = false
     }
 

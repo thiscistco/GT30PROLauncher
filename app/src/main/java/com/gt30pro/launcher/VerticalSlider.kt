@@ -13,7 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 
 /**
- * Slider vertikal minimalis (EdgeGT): groove CEKUNG (inset neumorphic) —
+ * Slider vertikal minimalis (GTedge): groove CEKUNG (inset neumorphic) —
  * crescent bayangan di tepi atas + highlight di tepi bawah, badan #DCDCE1;
  * fill gradient dari bawah; knob putih ber-ring tipis.
  */

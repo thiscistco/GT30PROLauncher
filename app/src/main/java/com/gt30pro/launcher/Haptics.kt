@@ -9,7 +9,7 @@ import android.view.HapticFeedbackConstants
  *  - `tap`  = ketukan ringan one-shot 32ms / amplitudo 140 — SEMUA tombol.
  *  - `hold` = tahan one-shot 55ms / amplitudo 255 (maks) — long-press.
  *
- * Tidak bergantung setelan haptik keyboard (itu milik KeyboardGT, key `haptic` di prefs keyboard);
+ * Tidak bergantung setelan haptik keyboard (itu milik GTboard, key `haptic` di prefs keyboard);
  * di sini selalu aktif sesuai permintaan "tiap tombol yang disentuh bergetar".
  */
 object Haptics {

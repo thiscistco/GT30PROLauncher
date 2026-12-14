@@ -2678,3 +2678,30 @@ aplikasi tanpa ikon di IkonGT memakai ikon bawaan aplikasi):
   dicocokkan persis.
 - jamStyleIcon()/jamStyleIconCache dihapus (tidak dipakai lagi).
 
+Launcher v1.246 (VC248) + IkonGT v1.44 (VC45) — 5 ikon baru, rename label, keyboard tidak muncul di homescreen
+- 5 ikon baru di IkonGT (kelompok): Folax (knot biru resmi Folax, alpha langsung),
+  GBoard (badge "G"), Gemini (sparkle), GitHub (Invertocat + knockout evenodd),
+  Grab (wordmark "Grab" outline). Semua glif di-trace dari logo resmi (sumber di
+  image-search/, tidak di-commit) ke path SVG evenodd; render artwork = pipeline
+  26 glif yang sama (disc #8B94B4 + knockout #EBECF0). appfilter (format appfilter
+  dibagi :icons dan dipakai :app & :iconpack): Folax
+  com.transsion.folax → gt_folax; GBoard com.google.android.inputmethod.latin
+  → gt_gboard (Gboard tidak mengekspor launcher activity di banyak build — entri
+  best-effort, fallback per-paket tetap cocok); Gemini
+  com.google.android.apps.bard → gt_gemini; GitHub com.github.android (dua
+  activity utama) → gt_github; Grab com.grabtaxi.passenger (Home + DefaultLauncherAlias)
+  → gt_grab. Fallback per-paket di IconPack.iconFor memungkinkan cocok per package.
+- IkonGT 36 ikon (sebelumnya 31). IconsCatalog + halaman pratinjau IkonGT di
+  APK (IconPackActivity) + index.html semuanya ikut; urutan alfabetis dipertahankan.
+- Rename label bawaan (label tampil saja; package/class/file tetap):
+  JamGT → GTclock, IkonGT → GTcon, IslandGT → GTland, KeyboardGT → GTboard,
+  EdgeGT → GTedge (semua string user-facing di Kotlin/XML/index.html + komentar).
+  Identitas teknis (launcherGT, package com.gt30pro.launcher, nama kelas, id view)
+  TIDAK berubah.
+- Keyboard tidak muncul di halaman homescreen lagi: hideSearchKeyboard() kini
+  SEKALIGUS melepas fokus kolom cari (clearFocus) + menyembunyikan IME; dipanggil
+  dari closeSuperApp(), goHomeFromAnywhere(), dan onWindowFocusChanged() (bila
+  Super App tidak terbuka). Field cari halaman GTcon (iconsSearch) ditangani
+  serupa lewat hideIconsKeyboard()/hideImeFor() (closeIconsApp(), goHomeFromAnywhere(),
+  onWindowFocusChanged()). Sebelumnya keyboard bisa tetap tampil di atas
+  homescreen setelah Super App/App Drawer/GTcon ditutup.

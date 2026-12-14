@@ -80,7 +80,7 @@ class MainActivity : Activity() {
     private var superAppOpen = false
     private var jamOpen = false
     private var iconsOpen = false
-    /** Mode "pilih ikon" (dipicu dari hold ikon aplikasi): IkonGT page menerapkan ikon ke aplikasi ini. */
+    /** Mode "pilih ikon" (dipicu dari hold ikon aplikasi): GTcon page menerapkan ikon ke aplikasi ini. */
     private var pendingIconChangePkg: String? = null
     private var pendingIconChangeLabel: String? = null
     private var settingsOpen = false
@@ -185,7 +185,7 @@ class MainActivity : Activity() {
     }
 
     private fun iconPackLabel(): String =
-        if (iconPackPkg() == packageName) "IkonGT (bawaan)"
+        if (iconPackPkg() == packageName) "GTcon (bawaan)"
         else iconPackPkg()?.let { IconPack.labelOf(packageManager, it) } ?: "Bawaan"
 
     private fun updateIconPackDisplay() {
@@ -242,7 +242,7 @@ class MainActivity : Activity() {
         return VoiceFaceView.VISEME_SILENT
     }
 
-    /** Seluruh wajah suara (Super App + modul JamGT/Pengaturan) menerima event yang sama,
+    /** Seluruh wajah suara (Super App + modul GTclock/Pengaturan) menerima event yang sama,
         sehingga animasi di halaman modul persis seperti di Super App. */
     private fun forEachFace(action: (VoiceFaceView) -> Unit) {
         action(findViewById(R.id.voiceFace))
@@ -366,7 +366,7 @@ class MainActivity : Activity() {
             uiHandler.post { uiHandler.postDelayed({ if (!voiceActive) onVoiceButtonTapped() }, 350) }
         }
         // Tombol panah kembali dihapus (v1.171): tutup modul lewat swipe bawah / tombol Back sistem
-        // Tab setelan: Launcher / KeyboardGT / EdgeGT
+        // Tab setelan: Launcher / GTboard / GTedge
         findViewById<View>(R.id.settingsTabBtnLauncher).setOnClickListener { Haptics.tap(this);  selectSettingsTab("launcher") }
         findViewById<View>(R.id.settingsTabBtnKeyboard).setOnClickListener { Haptics.tap(this);  selectSettingsTab("keyboard") }
         findViewById<View>(R.id.settingsTabBtnEdge).setOnClickListener { Haptics.tap(this);  selectSettingsTab("edge") }
@@ -417,7 +417,7 @@ class MainActivity : Activity() {
         islandController = IslandController(this, gridPrefs).also { controller ->
             IslandController.instance = controller
             controller.onStopVoice = { uiHandler.post { stopVoiceSession() } }
-            // Timer JamGT di Island: tombol play/pause = jeda/lanjut, kotak = hentikan
+            // Timer GTclock di GTland: tombol play/pause = jeda/lanjut, kotak = hentikan
             controller.onToggleTimer = { uiHandler.post { jamTimerStartPressed() } }
             controller.onStopTimer = {
                 uiHandler.post {
@@ -438,7 +438,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            // Stopwatch JamGT di Island: tombol play/jeda = jeda/lanjut, kotak = reset, ketuk teks = buka alat stopwatch
+            // Stopwatch GTclock di GTland: tombol play/jeda = jeda/lanjut, kotak = reset, ketuk teks = buka alat stopwatch
             controller.onToggleStopwatch = { uiHandler.post { stopwatchTogglePressed() } }
             controller.onStopStopwatch = {
                 uiHandler.post {
@@ -574,6 +574,8 @@ class MainActivity : Activity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             hideStatusBar()
+            if (!superAppOpen) hideSearchKeyboard()
+            if (!iconsOpen) hideIconsKeyboard()
             if (settingsOpen) {
                 refreshPermissionsSection()
                 refreshIslandTab()
@@ -586,7 +588,7 @@ class MainActivity : Activity() {
         setIntent(intent)
         // Gestur navigasi sistem (swipe-up dari tepi bawah) = aksi Home:
         // Android mengirim intent MAIN+CATEGORY_HOME ke home default. Jam /
-        // IkonGT / Pengaturan / Super App dan App Drawer semuanya internal
+        // GTcon / Pengaturan / Super App dan App Drawer semuanya internal
         // ke MainActivity ini, jadi halaman tersebut tampak "diam" bila
         // intent-nya tidak ditangani di sini — runtuhkan semuanya.
         if (intent?.categories?.contains(Intent.CATEGORY_HOME) == true) {
@@ -833,11 +835,25 @@ class MainActivity : Activity() {
         try { findViewById<View>(R.id.superAppSearchClear).visibility = View.GONE } catch (_: Exception) {}
     }
 
+    /** Lepas fokus dari kolom cari (kalau ada) dan sembunyikan keyboard.
+     *  WAJIB dipanggil setiap layar ditutup / kembali ke homescreen — tanpa ini
+     *  papan ketik bisa tetap muncul di atas homescreen. */
     private fun hideSearchKeyboard() {
-        val input = findViewById<EditText>(R.id.superAppSearch)
+        hideImeFor(R.id.superAppSearch)
+    }
+
+    /** Sama seperti hideSearchKeyboard, khusus kolom cari halaman GTcon. */
+    private fun hideIconsKeyboard() {
+        hideImeFor(R.id.iconsSearch)
+    }
+
+    private fun hideImeFor(id: Int) {
+        val input = findViewById<EditText>(id) ?: return
+        val token = try { input.windowToken } catch (_: Exception) { null }
+        try { input.clearFocus() } catch (_: Exception) {}
         try {
             val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-            imm?.hideSoftInputFromWindow(input.windowToken, 0)
+            if (token != null) imm?.hideSoftInputFromWindow(token, 0)
         } catch (_: Exception) {
         }
     }
@@ -1005,8 +1021,8 @@ class MainActivity : Activity() {
 
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
-            SuperAppItem("jam", R.drawable.ic_sa_jam, "JamGT"),
-            SuperAppItem("icons", R.drawable.ic_sa_icons, "IkonGT"),
+            SuperAppItem("jam", R.drawable.ic_sa_jam, "GTclock"),
+            SuperAppItem("icons", R.drawable.ic_sa_icons, "GTcon"),
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
@@ -1792,7 +1808,7 @@ class MainActivity : Activity() {
             say(dateFormat.format(Calendar.getInstance().time))
             return
         }
-        // Perintah timer JamGT: setel / sisa / jeda / lanjut / batal (harus sebelum cabang "buka …")
+        // Perintah timer GTclock: setel / sisa / jeda / lanjut / batal (harus sebelum cabang "buka …")
         val timerMatch = Regex("^(?:setel|atur|pasang|mulai|jalankan|set)?\\s*timer\\s+(\\d{1,3})\\s*(menit|mnt|jam|detik|dtk)?$").find(cmd)
         if (timerMatch != null) {
             val n = timerMatch.groupValues[1].toIntOrNull() ?: 0
@@ -1870,14 +1886,16 @@ class MainActivity : Activity() {
             return
         }
         // Buka modul/halaman launcher
-        if (cmd == "buka jam" || cmd == "buka aplikasi jam" || cmd == "buka modul jam") {
-            say("Membuka Jam GT"); openJam(); return
+        if (cmd == "buka gtclock" || cmd == "buka gt clock" || cmd == "buka jam" || cmd == "buka aplikasi jam" || cmd == "buka modul jam") {
+            say("Membuka GTclock"); openJam(); return
         }
-        if (cmd == "buka keyboardgt" || cmd == "buka keyboard gt" || cmd == "buka keyboard" || cmd == "buka gtkeyboard") {
-            say("Membuka KeyboardGT"); openSettings("keyboard"); return
+        if (cmd == "buka gtboard" || cmd == "buka gt board" ||
+            cmd == "buka keyboardgt" || cmd == "buka keyboard gt" || cmd == "buka keyboard" || cmd == "buka gtkeyboard"
+        ) {
+            say("Membuka GTboard"); openSettings("keyboard"); return
         }
-        if (cmd == "buka edgegt" || cmd == "buka edge gt" || cmd == "buka edge" || cmd == "buka smart edge") {
-            say("Membuka EdgeGT"); openSettings("edge"); return
+        if (cmd == "buka gtedge" || cmd == "buka gt edge" || cmd == "buka edgegt" || cmd == "buka edge gt" || cmd == "buka edge" || cmd == "buka smart edge") {
+            say("Membuka GTedge"); openSettings("edge"); return
         }
         if (cmd == "buka super app" || cmd == "buka halaman super app") {
             say("Membuka Super App"); openSuperApp(); return
@@ -2400,7 +2418,7 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
         }
-        Toast.makeText(this, "Aktifkan lalu pilih 'KeyboardGT'", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Aktifkan lalu pilih 'GTboard'", Toast.LENGTH_LONG).show()
         uiHandler.postDelayed({ if (settingsOpen) refreshKeyboardTabStatus() }, 2500L)
     }
 
@@ -2410,7 +2428,7 @@ class MainActivity : Activity() {
             imm.showInputMethodPicker()
         } catch (_: Exception) {
             try { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } catch (_: Exception) {}
-            Toast.makeText(this, "Pilih 'KeyboardGT' di daftar keyboard", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Pilih 'GTboard' di daftar keyboard", Toast.LENGTH_LONG).show()
         }
         uiHandler.postDelayed({ if (settingsOpen) refreshKeyboardTabStatus() }, 2500L)
     }
@@ -2642,7 +2660,7 @@ class MainActivity : Activity() {
         }
         // Asisten digital
         findViewById<TextView>(R.id.assistantAction).setOnClickListener { Haptics.tap(this);  requestAssistantRole() }
-        // KeyboardGT kini tab tersendiri di Pengaturan — lihat wireKeyboardTab()
+        // GTboard kini tab tersendiri di Pengaturan — lihat wireKeyboardTab()
         refreshVoiceMatchSection()
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener { Haptics.tap(this); 
@@ -2665,11 +2683,13 @@ class MainActivity : Activity() {
 
     /**
      * Swipe-up dari tepi bawah layar = kembali ke halaman homescreen dari mana pun:
-     * tutup Jam / IkonGT / Pengaturan / Super App (semuanya) + App Drawer ke halaman 0.
+     * tutup Jam / GTcon / Pengaturan / Super App (semuanya) + App Drawer ke halaman 0.
      * Observe-only (deteksi di dispatchTouchEvent, tidak menelan event).
      */
     private fun goHomeFromAnywhere() {
         var handled = false
+        hideSearchKeyboard()
+        hideIconsKeyboard()
         if (jamOpen) { closeJam(); handled = true }
         if (iconsOpen) { closeIconsApp(); handled = true }
         if (settingsOpen) { closeSettings(); handled = true }
@@ -2816,7 +2836,7 @@ class MainActivity : Activity() {
             contentDescription = label
             setOnClickListener { Haptics.tap(this);  onClick() }
         }
-        // tombol lingkaran periwinkle CEKUNG (inner shadow TL gelap / RB terang) dengan glif #EBECF0 — ala ikon JamGT
+        // tombol lingkaran periwinkle CEKUNG (inner shadow TL gelap / RB terang) dengan glif #EBECF0 — ala ikon GTclock
         row.addView(ImageView(this).apply {
             setImageResource(iconRes)
             layoutParams = LinearLayout.LayoutParams(mm(6.6f), mm(6.6f)).apply {
@@ -3123,7 +3143,7 @@ class MainActivity : Activity() {
         openAppInfo(app.pkg)
     }
 
-    /** Arahkan ke halaman IkonGT untuk memilih ikon aplikasi (dipicu hold ikon / tombol Ganti icon). */
+    /** Arahkan ke halaman GTcon untuk memilih ikon aplikasi (dipicu hold ikon / tombol Ganti icon). */
     private fun beginIconPickFor(pkg: String, label: String) {
         pendingIconChangePkg = pkg
         pendingIconChangeLabel = label
@@ -3132,7 +3152,7 @@ class MainActivity : Activity() {
         openIconsApp()
     }
 
-    /** Tampilkan/sembunyikan petunjuk "Pilih ikon untuk …" di halaman IkonGT (mode pilih). */
+    /** Tampilkan/sembunyikan petunjuk "Pilih ikon untuk …" di halaman GTcon (mode pilih). */
     private fun updateIconsPickHint() {
         val hint = try { findViewById<TextView>(R.id.iconsPickHint) } catch (_: Exception) { null } ?: return
         val pkg = pendingIconChangePkg
@@ -3147,7 +3167,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Batalkan mode pilih ikon: kembali dari halaman IkonGT. */
+    /** Batalkan mode pilih ikon: kembali dari halaman GTcon. */
     private fun cancelIconPick() {
         pendingIconChangePkg = null
         pendingIconChangeLabel = null
@@ -3155,7 +3175,7 @@ class MainActivity : Activity() {
         if (iconsOpen) closeIconsApp()
     }
 
-    /** Ketuk ikon di halaman IkonGT saat mode pilih aktif: terapkan ke aplikasi tujuan. */
+    /** Ketuk ikon di halaman GTcon saat mode pilih aktif: terapkan ke aplikasi tujuan. */
     private fun onIconsIconTapped(entry: IconsCatalog.Entry) {
         val pkg = pendingIconChangePkg ?: return
         if (applyIkongtIcon(entry, pkg)) {
@@ -3169,7 +3189,7 @@ class MainActivity : Activity() {
         closeIconsApp()
     }
 
-    /** Render ikon IkonGT (artwork) ke PNG dan simpan sebagai ikon kustom aplikasi (ditampilkan di tile SoftTileView). */
+    /** Render ikon GTcon (artwork) ke PNG dan simpan sebagai ikon kustom aplikasi (ditampilkan di tile SoftTileView). */
     private fun applyIkongtIcon(entry: IconsCatalog.Entry, pkg: String): Boolean {
         return try {
             val size = 432
@@ -3296,7 +3316,7 @@ class MainActivity : Activity() {
         return cell
     }
 
-    // Geser horizontal di modul JamGT (ala pratinjau): diamati di dispatchTouchEvent —
+    // Geser horizontal di modul GTclock (ala pratinjau): diamati di dispatchTouchEvent —
     // SEBELUM anak mana pun memproses — sehingga geseran yang mulai di atas tombol/chip/wajah
     // jam tetap dikenali. Observe-only: tap & gestur vertikal/picker tidak terganggu.
     private var jamSwipeDownX = 0f
@@ -3470,6 +3490,7 @@ class MainActivity : Activity() {
     private fun closeSuperApp() {
         if (!superAppOpen) return
         superAppOpen = false
+        hideSearchKeyboard()
         superAppScreen.animate()
             .translationY(superAppScreen.height.toFloat())
             .alpha(0.9f)
@@ -3492,7 +3513,7 @@ class MainActivity : Activity() {
     private fun showIconPackDialog() {
         val packs = try { IconPack.installedPacks(packageManager) } catch (_: Exception) { emptyList() }
         val current = iconPackPkg()
-        val labels = mutableListOf("Bawaan (ikon aplikasi)", "IkonGT (bawaan)")
+        val labels = mutableListOf("Bawaan (ikon aplikasi)", "GTcon (bawaan)")
         val values = mutableListOf<String?>(null, packageName)
         for (pack in packs) {
             if (pack.pkg == packageName) continue
@@ -3513,15 +3534,15 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** Tombol Apply di bar bawah halaman IkonGT: terapkan IkonGT (paket ikon bawaan) ke aplikasi di app drawer. */
+    /** Tombol Apply di bar bawah halaman GTcon: terapkan GTcon (paket ikon bawaan) ke aplikasi di app drawer. */
     private fun applyIkongtPack() {
         setIconPackPkg(packageName)
         updateIconPackDisplay()
         rebuildDrawer()
-        Toast.makeText(this, "Paket ikon diterapkan: IkonGT", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Paket ikon diterapkan: GTcon", Toast.LENGTH_SHORT).show()
     }
 
-    /** Tangani intent APPLY_ICON_PACK dari aplikasi paket ikon (mis. IkonGT). */
+    /** Tangani intent APPLY_ICON_PACK dari aplikasi paket ikon (mis. GTcon). */
     private fun handleApplyIconPackIntent(intent: Intent?) {
         if (intent?.action != "com.gt30pro.launcher.APPLY_ICON_PACK") return
         val pack = intent.getStringExtra("pack") ?: return
@@ -3614,7 +3635,7 @@ class MainActivity : Activity() {
         return scan(screen)
     }
 
-    // ---------------- Tab setelan (Launcher / KeyboardGT / EdgeGT) ----------------
+    // ---------------- Tab setelan (Launcher / GTboard / GTedge) ----------------
 
     private fun selectSettingsTab(tab: String) {
         settingsTabNow = tab
@@ -3645,7 +3666,7 @@ class MainActivity : Activity() {
     }
 
 
-    // ---- tab KeyboardGT ----
+    // ---- tab GTboard ----
 
     private fun t9Prefs() = getSharedPreferences("t9_prefs", android.content.Context.MODE_PRIVATE)
 
@@ -3723,7 +3744,7 @@ class MainActivity : Activity() {
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
             findViewById<android.widget.TextView>(R.id.t9CreditText)?.text =
-                "LauncherGT v${info.versionName} (VC${info.longVersionCode}) — KeyboardGT"
+                "LauncherGT v${info.versionName} (VC${info.longVersionCode}) — GTboard"
         } catch (_: Exception) {
         }
         refreshKeyboardTabStatus()
@@ -3759,7 +3780,7 @@ class MainActivity : Activity() {
                 enableButton?.text = "Kelola keyboard"
             }
             else -> {
-                statusText.text = "Status: Belum diaktifkan — ketuk Aktifkan lalu pilih KeyboardGT"
+                statusText.text = "Status: Belum diaktifkan — ketuk Aktifkan lalu pilih GTboard"
                 statusText.setTextColor(android.graphics.Color.parseColor("#FF8B909E"))
                 enableButton?.text = "Aktifkan keyboard"
             }
@@ -3776,7 +3797,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Getar uji saat toggle haptic KeyboardGT dihidupkan. */
+    /** Getar uji saat toggle haptic GTboard dihidupkan. */
     private fun testT9Haptic() {
         try {
             val vib = if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -3833,7 +3854,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---- tab EdgeGT ----
+    // ---- tab GTedge ----
 
     private val edgeGestureRows: List<Triple<String, Int, Int>> = listOf(
         Triple("tap", R.id.smartEdgeRowTap, R.id.smartEdgeActionTap),
@@ -3852,7 +3873,7 @@ class MainActivity : Activity() {
         toggle.setOnSwitchListener { on ->
             gridPrefs.edit().putBoolean(SmartEdgeController.PREF_ENABLED, on).apply()
             SmartEdgeController.instance?.setEnabled(on)
-            Toast.makeText(this, if (on) "EdgeGT aktif" else "EdgeGT dimatikan", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (on) "GTedge aktif" else "GTedge dimatikan", Toast.LENGTH_SHORT).show()
         }
         findViewById<View>(R.id.edgePermissionAction)?.setOnClickListener { Haptics.tap(this); 
             try {
@@ -3879,7 +3900,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.smartEdgeResetGestures)?.setOnClickListener { Haptics.tap(this); 
             AlertDialog.Builder(this)
                 .setTitle("Reset gesture?")
-                .setMessage("Semua aksi gesture EdgeGT dikembalikan ke bawaan.")
+                .setMessage("Semua aksi gesture GTedge dikembalikan ke bawaan.")
                 .setPositiveButton("Reset") { _, _ ->
                     SmartEdgeController.resetGestures(gridPrefs)
                     refreshEdgeGestureLabels()
@@ -3897,7 +3918,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---- tab Island ----
+    // ---- tab GTland ----
 
     private fun wireIslandTab() {
         val master = findViewById<ToggleView>(R.id.islandMasterToggle) ?: return
@@ -3907,7 +3928,7 @@ class MainActivity : Activity() {
             gridPrefs.edit().putBoolean(IslandController.PREF_ENABLED, on).apply()
             IslandController.instance?.setEnabled(on)
             refreshIslandTab()
-            Toast.makeText(this, if (on) "Island aktif" else "Island dimatikan", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, if (on) "GTland aktif" else "GTland dimatikan", Toast.LENGTH_SHORT).show()
         }
         findViewById<ToggleView>(R.id.islandContentToggle)?.let { toggle ->
             toggle.compact = true
@@ -3916,7 +3937,7 @@ class MainActivity : Activity() {
                 gridPrefs.edit().putBoolean(IslandController.PREF_SHOW_CONTENT, on).apply()
                 Toast.makeText(
                     this,
-                    if (on) "Isi teks notifikasi tampil di Island" else "Isi teks disembunyikan — hanya nama aplikasi",
+                    if (on) "Isi teks notifikasi tampil di GTland" else "Isi teks disembunyikan — hanya nama aplikasi",
                     Toast.LENGTH_LONG,
                 ).show()
             }
@@ -3987,7 +4008,7 @@ class MainActivity : Activity() {
             val (w, h) = IslandController.sizeFromPrefs(this, gridPrefs)
             islandController?.setSize(w, h)
             refreshSizeSliders()
-            Toast.makeText(this, "Ukuran Island dikembalikan ke bawaan (172 × 38 dp)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Ukuran GTland dikembalikan ke bawaan (172 × 38 dp)", Toast.LENGTH_SHORT).show()
         }
         refreshSizeSliders()
 
@@ -4037,7 +4058,7 @@ class MainActivity : Activity() {
                 .apply()
             islandController?.setPosition(0f, 0f)
             refreshPositionSliders()
-            Toast.makeText(this, "Posisi Island dikembalikan ke bawaan (tengah)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Posisi GTland dikembalikan ke bawaan (tengah)", Toast.LENGTH_SHORT).show()
         }
         refreshPositionSliders()
     }
@@ -4094,12 +4115,12 @@ class MainActivity : Activity() {
             .setPositiveButton("Simpan") { _, _ ->
                 gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, allowed).apply()
                 refreshIslandAllowlistSummary()
-                Toast.makeText(this, "Daftar aplikasi Island disimpan", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Daftar aplikasi GTland disimpan", Toast.LENGTH_SHORT).show()
             }
             .setNeutralButton("Kosongkan") { _, _ ->
                 gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, emptySet()).apply()
                 refreshIslandAllowlistSummary()
-                Toast.makeText(this, "Daftar aplikasi Island dikosongkan", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Daftar aplikasi GTland dikosongkan", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Batal", null)
             .show()
@@ -4157,13 +4178,13 @@ class MainActivity : Activity() {
             .start()
     }
 
-    // ===== IkonGT (aplikasi bawaan) =====
+    // ===== GTcon (aplikasi bawaan) =====
     private var iconsGridBuilt = false
     private var iconsQuery = ""
     private var iconsSuggestSuppressed = false
 
     /**
-     * Kisi ikon IkonGT — tata letak IDENTIK halaman App Drawer:
+     * Kisi ikon GTcon — tata letak IDENTIK halaman App Drawer:
      * baris dari atas (paddingTop mm(2f)), sel + spacer bobot (flush tepi
      * kiri-kanan), kolom tetap 5 (kapasitas 5 x 10 = 50 ikon/baris seperti
      * drawer 5x10), tanpa label, tile = SoftTileView 47.25dp (radius 2mm,
@@ -4176,7 +4197,7 @@ class MainActivity : Activity() {
         rebuildIconsGrid(iconsQuery)
     }
 
-    /** Bangun ulang kisi dengan filter opsional (search bar IkonGT — hanya mencari ikon di dalam IkonGT). */
+    /** Bangun ulang kisi dengan filter opsional (search bar GTcon — hanya mencari ikon di dalam GTcon). */
     private fun rebuildIconsGrid(query: String) {
         iconsQuery = query
         val grid = findViewById<LinearLayout>(R.id.iconsModuleGrid) ?: return
@@ -4251,7 +4272,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Search bar IkonGT: filter langsung kisi ikon di dalam IkonGT (bukan pencarian aplikasi). */
+    /** Search bar GTcon: filter langsung kisi ikon di dalam GTcon (bukan pencarian aplikasi). */
     private fun installIconsSearchFilter() {
         val input = findViewById<EditText>(R.id.iconsSearch) ?: return
         input.addTextChangedListener(object : TextWatcher {
@@ -4285,7 +4306,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Autocomplete vertikal IkonGT: satu baris per hasil (ikon + nama); ketuk = terapkan teks (filter). */
+    /** Autocomplete vertikal GTcon: satu baris per hasil (ikon + nama); ketuk = terapkan teks (filter). */
     private fun updateIconsSuggest(query: String) {
         val scroll = try { findViewById<android.widget.ScrollView>(R.id.iconsSuggestScroll) } catch (_: Exception) { null } ?: return
         val list = findViewById<LinearLayout>(R.id.iconsSuggestList) ?: return
@@ -4372,6 +4393,7 @@ class MainActivity : Activity() {
         pendingIconChangePkg = null
         pendingIconChangeLabel = null
         updateIconsPickHint()
+        hideIconsKeyboard()
         try { findViewById<android.widget.ScrollView>(R.id.iconsSuggestScroll).visibility = View.GONE } catch (_: Exception) {}
         iconsScreen.animate()
             .translationY(iconsScreen.height.toFloat())
@@ -4538,7 +4560,7 @@ class MainActivity : Activity() {
         return targetCenter - baseCenter
     }
 
-    /** Alat aktif toolbar JamGT: knob digeser sesumbu ikon (toggle), glyph aktif oranye #F97316,
+    /** Alat aktif toolbar GTclock: knob digeser sesumbu ikon (toggle), glyph aktif oranye #F97316,
      *  konten: jam dunia = daftar kota; Alarm = panel pengaturan alarm; Stopwatch = panel stopwatch. */
     private fun setActiveJamTool(index: Int, animate: Boolean = true) {
         activeJamTool = index
@@ -4607,7 +4629,7 @@ class MainActivity : Activity() {
         refreshJamTimerUi()
     }
 
-    // ---------------- Alarm JamGT (daftar + pengaturan) ----------------
+    // ---------------- Alarm GTclock (daftar + pengaturan) ----------------
 
     /** Id alarm yang sedang dibuka di editor; null = belum ada editor (mode daftar). */
     private var alarmEditorId: Long? = null
@@ -4893,7 +4915,7 @@ class MainActivity : Activity() {
         refreshAlarmList()
     }
 
-    // ---------------- Timer JamGT ----------------
+    // ---------------- Timer GTclock ----------------
 
     private val jamTimerPresetMin = intArrayOf(1, 5, 15, 30, 45, 60, 90, 120)
     private val jamTimerPresetIds = intArrayOf(
@@ -4908,7 +4930,7 @@ class MainActivity : Activity() {
     private fun jamTimerPendingTotalMs(): Long =
         jamTimerPrefs().getLong("timer_total_ms", 5L * 60_000L).coerceIn(60_000L, 120L * 60_000L)
 
-    /** Sinkron live activity Timer di Island (dipanggil berkala; no-op bila island nonaktif). */
+    /** Sinkron live activity Timer di GTland (dipanggil berkala; no-op bila island nonaktif). */
     private fun refreshTimerIsland() {
         val controller = islandController ?: return
         val state = JamScheduler.timerState(this)
@@ -5132,7 +5154,7 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------------- Stopwatch JamGT ----------------
+    // ---------------- Stopwatch GTclock ----------------
 
     /** Tick cepat (centidetik) — aktif hanya saat stopwatch berjalan; berhenti sendiri bila dijeda. */
     private val stopwatchTicker = object : Runnable {
@@ -5169,7 +5191,7 @@ class MainActivity : Activity() {
     private var stopwatchIslandSyncMs = 0L
     private var stopwatchIslandLastState = ""
 
-    /** Sinkron live activity Stopwatch di Island (throttle 450 ms; paksa bila perlu). */
+    /** Sinkron live activity Stopwatch di GTland (throttle 450 ms; paksa bila perlu). */
     private fun refreshStopwatchIsland(force: Boolean = false) {
         val controller = islandController ?: return
         val running = JamScheduler.stopwatchRunning(this)
@@ -5367,13 +5389,13 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        // Daftar saran IkonGT terbuka: back = tutup daftar saran (bukan menutup layar)
+        // Daftar saran GTcon terbuka: back = tutup daftar saran (bukan menutup layar)
         val igSuggest = try { findViewById<android.widget.ScrollView>(R.id.iconsSuggestScroll) } catch (_: Exception) { null }
         if (igSuggest != null && igSuggest.visibility == View.VISIBLE) {
             igSuggest.visibility = View.GONE
             return
         }
-        // Jika kursor di searchbar IkonGT: back = lepaskan fokus (bukan menutup layar)
+        // Jika kursor di searchbar GTcon: back = lepaskan fokus (bukan menutup layar)
         val iconsInput = findViewById<EditText>(R.id.iconsSearch)
         if (iconsInput.hasFocus()) {
             iconsInput.clearFocus()

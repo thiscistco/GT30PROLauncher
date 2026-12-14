@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Model alarm JamGT: banyak alarm, masing-masing punya waktu, hari pengulangan,
+ * Model alarm GTclock: banyak alarm, masing-masing punya waktu, hari pengulangan,
  * dan sakelar sendiri. Disimpan sebagai JSON di "jam_prefs" (kunci "alarms_json");
  * tidak ada data yang keluar dari perangkat.
  *

@@ -15,7 +15,7 @@ import android.view.MotionEvent
 import android.view.View
 
 /**
- * Slider kit neumorphism (Pengaturan → Island → TAMPILAN): kanal CEKUNG
+ * Slider kit neumorphism (Pengaturan → GTland → TAMPILAN): kanal CEKUNG
  * (tepi atas gelap, bawah terang) + isi oranye sampai posisi knob +
  * knob putih RAISED dengan bayangan lembut. Digambar langsung di Canvas
  * (menggantikan SeekBar layer-list, yang tidak merender isian di perangkat).

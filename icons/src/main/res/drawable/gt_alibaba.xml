@@ -2,7 +2,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- IkonGT: desain tombol aplikasi Super App (tile cembung #EBECF0 + glif lingkaran periwinkle, glif Alibaba knockout) -->
+    <!-- GTcon: desain tombol aplikasi Super App (tile cembung #EBECF0 + glif lingkaran periwinkle, glif Alibaba knockout) -->
     <!-- latar penuh #EBECF0 -->
     <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
     <!-- tile: tepi gelap (bawah-kanan) -->

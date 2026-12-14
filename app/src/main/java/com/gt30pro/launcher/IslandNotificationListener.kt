@@ -4,7 +4,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
 /**
- * Jembatan izin "Akses notifikasi" → Island.
+ * Jembatan izin "Akses notifikasi" → GTland.
  * JANGAN proses isi notifikasi di sini — semua penyaringan & privasi ada di
  * [IslandController]. Service ini sengaja setipis mungkin.
  */

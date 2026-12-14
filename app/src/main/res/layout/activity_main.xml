@@ -220,7 +220,7 @@
         android:layout_height="match_parent"
         android:background="#EBECF0"
         android:visibility="gone"
-        android:contentDescription="JamGT"
+        android:contentDescription="GTclock"
         android:clipChildren="false"
         android:clipToPadding="false">
 
@@ -1037,8 +1037,8 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
-    <!-- Modul IkonGT: halaman bawaan — kisi ikon IkonGT + bar bawah (search khusus
-         ikon IkonGT, desain & posisi bar Super App) + tombol voice (gaya & animasi
+    <!-- Modul GTcon: halaman bawaan — kisi ikon GTcon + bar bawah (search khusus
+         ikon GTcon, desain & posisi bar Super App) + tombol voice (gaya & animasi
          identik Jam/Pengaturan dan bar Super App; wajah suara modul = root-level moduleVoiceFace). -->
     <FrameLayout
         android:id="@+id/iconsScreen"
@@ -1046,7 +1046,7 @@ Ketuk + untuk menambah"
         android:layout_height="match_parent"
         android:background="#EBECF0"
         android:visibility="gone"
-        android:contentDescription="IkonGT"
+        android:contentDescription="GTcon"
         android:clipChildren="false"
         android:clipToPadding="false">
 
@@ -1070,7 +1070,7 @@ Ketuk + untuk menambah"
             android:focusable="true"
             android:contentDescription="Batalkan pilih ikon" />
 
-        <!-- AREA tampilan ikon IkonGT — mulai PERSIS di posisi awal ikon App Drawer
+        <!-- AREA tampilan ikon GTcon — mulai PERSIS di posisi awal ikon App Drawer
              (permintaan pengguna): app drawer = spacer "topi" 60.15dp + padding halaman
              drawer mm(2f)=12.6dp => ikon pertama di 72.75dp dari tepi atas (punchhole
              top-center berada di atasnya, seperti di app drawer).
@@ -1095,7 +1095,7 @@ Ketuk + untuk menambah"
                 android:clipToPadding="true" />
         </FrameLayout>
 
-        <!-- Autocomplete vertikal: saran ikon IkonGT — satu baris per hasil (ikon + nama), di atas bar -->
+        <!-- Autocomplete vertikal: saran ikon GTcon — satu baris per hasil (ikon + nama), di atas bar -->
         <ScrollView
             android:id="@+id/iconsSuggestScroll"
             android:layout_width="match_parent"
@@ -1127,8 +1127,8 @@ Ketuk + untuk menambah"
             android:textSize="14sp"
             android:visibility="gone" />
 
-        <!-- Bar bawah IkonGT: search bar (desain & posisi seperti bar Super App) + tombol voice di kanan.
-             Fungsinya hanya mencari ikon di dalam IkonGT. -->
+        <!-- Bar bawah GTcon: search bar (desain & posisi seperti bar Super App) + tombol voice di kanan.
+             Fungsinya hanya mencari ikon di dalam GTcon. -->
         <FrameLayout
             android:id="@+id/iconsBarContainer"
             android:layout_width="match_parent"
@@ -1148,7 +1148,7 @@ Ketuk + untuk menambah"
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
-                <!-- Tombol Apply (sisi KIRI bar): terapkan IkonGT (paket ikon bawaan) ke aplikasi di app drawer -->
+                <!-- Tombol Apply (sisi KIRI bar): terapkan GTcon (paket ikon bawaan) ke aplikasi di app drawer -->
                 <TextView
                     android:id="@+id/iconsApply"
                     android:layout_width="wrap_content"
@@ -1266,7 +1266,7 @@ Ketuk + untuk menambah"
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
-                <!-- Tab setelan: Launcher / KeyboardGT / EdgeGT -->
+                <!-- Tab setelan: Launcher / GTboard / GTedge -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -1308,7 +1308,7 @@ Ketuk + untuk menambah"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:paddingVertical="6dp"
-                            android:text="KeyboardGT"
+                            android:text="GTboard"
                             android:textColor="#FF8B909E"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -1331,7 +1331,7 @@ Ketuk + untuk menambah"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:paddingVertical="6dp"
-                            android:text="EdgeGT"
+                            android:text="GTedge"
                             android:textColor="#FF8B909E"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -1354,7 +1354,7 @@ Ketuk + untuk menambah"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:paddingVertical="6dp"
-                            android:text="Island"
+                            android:text="GTland"
                             android:textColor="#FF8B909E"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -2162,7 +2162,7 @@ Ketuk + untuk menambah"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:src="@drawable/ic_t9"
-                android:contentDescription="Ikon KeyboardGT" />
+                android:contentDescription="Ikon GTboard" />
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -2172,7 +2172,7 @@ Ketuk + untuk menambah"
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="KeyboardGT"
+                    android:text="GTboard"
                     android:textColor="@color/sa_text"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -2577,7 +2577,7 @@ Ketuk + untuk menambah"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="LauncherGT — KeyboardGT"
+            android:text="LauncherGT — GTboard"
             android:textColor="@color/sa_muted"
             android:textSize="10sp" />
                 </LinearLayout>
@@ -2611,7 +2611,7 @@ Ketuk + untuk menambah"
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Panel tepi EdgeGT"
+                        android:text="Panel tepi GTedge"
                         android:textColor="@color/sa_text"
                         android:textSize="14sp" />
                     <TextView
@@ -2644,7 +2644,7 @@ Ketuk + untuk menambah"
                     android:layout_marginStart="8dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:contentDescription="Panel tepi EdgeGT" />
+                    android:contentDescription="Panel tepi GTedge" />
             </LinearLayout>
 
             <TextView
@@ -2880,7 +2880,7 @@ Ketuk + untuk menambah"
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Island"
+                                android:text="GTland"
                                 android:textColor="@color/sa_text"
                                 android:textSize="14sp" />
                             <TextView
@@ -2913,7 +2913,7 @@ Ketuk + untuk menambah"
                             android:layout_marginStart="8dp"
                             android:clickable="true"
                             android:focusable="true"
-                            android:contentDescription="Island" />
+                            android:contentDescription="GTland" />
                     </LinearLayout>
 
                     <View
@@ -2959,7 +2959,7 @@ Ketuk + untuk menambah"
                         android:layout_width="match_parent"
                         android:layout_height="30dp"
                         android:layout_marginTop="2dp"
-                        android:contentDescription="Lebar pil Island" />
+                        android:contentDescription="Lebar pil GTland" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -2993,7 +2993,7 @@ Ketuk + untuk menambah"
                         android:layout_width="match_parent"
                         android:layout_height="30dp"
                         android:layout_marginTop="2dp"
-                        android:contentDescription="Tinggi pil Island" />
+                        android:contentDescription="Tinggi pil GTland" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -3026,7 +3026,7 @@ Ketuk + untuk menambah"
                         android:layout_width="match_parent"
                         android:layout_height="30dp"
                         android:layout_marginTop="2dp"
-                        android:contentDescription="Geser posisi Island horizontal" />
+                        android:contentDescription="Geser posisi GTland horizontal" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -3060,7 +3060,7 @@ Ketuk + untuk menambah"
                         android:layout_width="match_parent"
                         android:layout_height="30dp"
                         android:layout_marginTop="2dp"
-                        android:contentDescription="Geser posisi Island vertikal" />
+                        android:contentDescription="Geser posisi GTland vertikal" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -3137,7 +3137,7 @@ Ketuk + untuk menambah"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="Dibutuhkan agar Island bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim."
+                                android:text="Dibutuhkan agar GTland bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim."
                                 android:textColor="@color/sa_muted"
                                 android:textSize="12sp" />
                             <TextView
@@ -3188,7 +3188,7 @@ Ketuk + untuk menambah"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="Bawaan mati — Island hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah."
+                                android:text="Bawaan mati — GTland hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah."
                                 android:textColor="@color/sa_muted"
                                 android:textSize="12sp" />
                         </LinearLayout>
@@ -3270,7 +3270,7 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
-    <!-- Wajah suara overlay untuk halaman modul (JamGT/Pengaturan) —
+    <!-- Wajah suara overlay untuk halaman modul (GTclock/Pengaturan) —
          identik VoiceFaceView di bar Super App, tampil di atas modul saat sesi suara. -->
         <!-- Geometri persis voiceFace Super App (terhadap tepi layar): view membentang
              17,5dp..screen-21,7dp; bingkai 31,5dp..screen-35,7dp; mulut melayang di bawah. -->

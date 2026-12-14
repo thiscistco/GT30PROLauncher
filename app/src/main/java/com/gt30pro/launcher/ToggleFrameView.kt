@@ -14,7 +14,7 @@ import android.view.View
  * Bingkai toggle RAISED + interior CEMBUNG (selaras referensi tab bar & halaman penuh:
  * ring stadium putih mengambang, isi #EEF0F5 nyaris putih, highlight di TEPI ATAS dan
  * bayangan lembut di TEPI BAWAH = kesan cembung). Dipakai sebagai lapisan bawah
- * toolbar "Alat jam" di halaman JamGT.
+ * toolbar "Alat jam" di halaman GTclock.
  */
 class ToggleFrameView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,

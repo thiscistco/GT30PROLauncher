@@ -15,7 +15,7 @@ import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 
 /**
- * Island — pil hitam mengambang di tengah atas layar (mengitari punch-hole),
+ * GTland — pil hitam mengambang di tengah atas layar (mengitari punch-hole),
  * pengganti "Dynamic Island". Event-driven: hilang sepenuhnya saat idle.
  *
  * - Ketuk pil = perbesar/perkecil (compact <-> expanded)
@@ -106,7 +106,7 @@ class IslandView @JvmOverloads constructor(
 
     init {
         isClickable = true
-        contentDescription = "Island — aktivitas langsung"
+        contentDescription = "GTland — aktivitas langsung"
         resizeAnimator.addUpdateListener { anim ->
             val f = anim.animatedFraction
             val toW = if (expanded) expandedWidth else compactWidth
@@ -145,7 +145,7 @@ class IslandView @JvmOverloads constructor(
 
     fun isExpanded(): Boolean = expanded
 
-    /** Ukuran pil dari Pengaturan → Island (lebar maks = selebar layar; tinggi maks 5 cm). */
+    /** Ukuran pil dari Pengaturan → GTland (lebar maks = selebar layar; tinggi maks 5 cm). */
     fun setIslandSize(widthDp: Float, heightDp: Float) {
         val screenW = resources.displayMetrics.widthPixels.toFloat()
         compactWidth = widthDp * dp
@@ -277,7 +277,7 @@ class IslandView @JvmOverloads constructor(
             }
             IslandController.Kind.TIMER -> {
                 val zone = 34.6f * dp
-                // area teks juga jadi tombol "buka JamGT" (tap di luar glyph pun membuka Jam)
+                // area teks juga jadi tombol "buka GTclock" (tap di luar glyph pun membuka Jam)
                 actionZones += RectF(0f, 0f, w - pad - controlsW, h) to Action.OPEN_TIMER
                 drawGlyphButton(canvas, w - pad - controlsW + zone * 0.5f, cy - 2f * dp, zone, Action.PLAY_PAUSE) { cx, gy ->
                     if (a.isPlaying) drawPauseGlyph(canvas, cx, gy) else drawPlayGlyph(canvas, cx, gy)
@@ -288,7 +288,7 @@ class IslandView @JvmOverloads constructor(
             }
             IslandController.Kind.STOPWATCH -> {
                 val zone = 34.6f * dp
-                // area teks juga jadi tombol "buka JamGT" (tap di luar glyph pun membuka Jam)
+                // area teks juga jadi tombol "buka GTclock" (tap di luar glyph pun membuka Jam)
                 actionZones += RectF(0f, 0f, w - pad - controlsW, h) to Action.OPEN_STOPWATCH
                 drawGlyphButton(canvas, w - pad - controlsW + zone * 0.5f, cy - 2f * dp, zone, Action.PLAY_PAUSE) { cx, gy ->
                     if (a.isPlaying) drawPauseGlyph(canvas, cx, gy) else drawPlayGlyph(canvas, cx, gy)

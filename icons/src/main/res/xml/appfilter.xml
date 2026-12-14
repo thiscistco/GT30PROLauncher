@@ -110,4 +110,16 @@
     <item component="ComponentInfo{com.samsung.app.fmradio/com.samsung.app.fmradio.FmRadioPlaybackActivity}" drawable="gt_fmradio" />
     <item component="ComponentInfo{com.sonyericsson.fmradio/com.sonyericsson.fmradio.FMRadioActivity}" drawable="gt_fmradio" />
     <item component="ComponentInfo{cn.nubia.fmradio.preset/cn.nubia.fmradio.FMRadio}" drawable="gt_fmradio" />
+    <!-- Folax (Asisten AI Infinix/Tecno) — dipetakan per Arcticons; fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.folax/com.transsion.ella.ai.aiability.help.activity.HelpActivity}" drawable="gt_folax" />
+    <!-- GBoard (keyboard Google) — Gboard tidak mengekspor launcher activity; entri best-effort (fallback per-paket bila muncul) -->
+    <item component="ComponentInfo{com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.framework.core.LauncherActivity}" drawable="gt_gboard" />
+    <!-- Gemini (Google) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.google.android.apps.bard/com.google.android.apps.bard.shellapp.BardEntryPointActivity}" drawable="gt_gemini" />
+    <!-- GitHub (aplikasi mobile resmi) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.github.android/com.github.android.activities.MainActivity}" drawable="gt_github" />
+    <item component="ComponentInfo{com.github.android/com.github.android.main.MainActivity}" drawable="gt_github" />
+    <!-- Grab (superapp) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.grabtaxi.passenger/com.grab.pax.Home}" drawable="gt_grab" />
+    <item component="ComponentInfo{com.grabtaxi.passenger/com.grab.pax.newface.common.alias.DefaultLauncherAlias}" drawable="gt_grab" />
 </resources>

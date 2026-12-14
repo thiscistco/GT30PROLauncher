@@ -125,7 +125,7 @@ class AnalogClockView @JvmOverloads constructor(
     var timerPausedRemainingMs = 0L
         private set
 
-    /** Aktifkan/mati mode timer + sumber waktu (dipakai JamGT). */
+    /** Aktifkan/mati mode timer + sumber waktu (dipakai GTclock). */
     fun setTimerHud(mode: Boolean, totalMs: Long, endAtMs: Long, pausedRemainingMs: Long) {
         timerMode = mode
         if (mode) stopwatchMode = false // saling eksklusif: satu HUD per halaman alat
@@ -143,7 +143,7 @@ class AnalogClockView @JvmOverloads constructor(
     private var stopwatchElapsedAtSyncMs = 0L
     private var stopwatchSyncAtMs = 0L
 
-    /** Aktifkan/mati mode stopwatch + anchor waktu (dipakai JamGT alat stopwatch).
+    /** Aktifkan/mati mode stopwatch + anchor waktu (dipakai GTclock alat stopwatch).
      *  Elapsed dihitung ulang saat draw: anchor + (now − syncAt) bila berjalan. */
     fun setStopwatchHud(mode: Boolean, running: Boolean, elapsedMs: Long) {
         stopwatchMode = mode

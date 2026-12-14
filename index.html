@@ -627,7 +627,7 @@
     overflow-y: auto;
   }
   .gtk-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* IkonGT (cermin APK v1.205): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
+  /* GTcon (cermin APK v1.205): halaman bersih — hanya latar netral + overlay voice, identik Jam/Pengaturan */
   .icons-screen {
     position: absolute; inset: 0; z-index: 3;
     background: #ebecf0;
@@ -637,18 +637,18 @@
     overflow: hidden;
   }
   .icons-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
-  /* Halaman IkonGT — tata letak ala App Drawer (kolom tetap 5, dari atas), tombol Super App */
-  /* AREA tampilan ikon IkonGT — persis posisi awal ikon App Drawer
+  /* Halaman GTcon — tata letak ala App Drawer (kolom tetap 5, dari atas), tombol Super App */
+  /* AREA tampilan ikon GTcon — persis posisi awal ikon App Drawer
      (spacer 9.5476mm + padding halaman 2mm = 11.5476mm dari atas);
      inset 6,3mm kiri / 5,7mm kanan; tinggi 10 x 9,72mm */
   .ig-page { position: absolute; left: calc(6.3 * var(--mm)); right: calc(5.7 * var(--mm)); top: calc(11.5476 * var(--mm)); bottom: auto; height: calc(97.2 * var(--mm)); overflow-y: auto; overscroll-behavior: contain; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: calc(9.72 * var(--mm)); row-gap: 0; column-gap: 0; align-content: start; align-items: center; justify-content: stretch; justify-items: center; scrollbar-width: none; }
   .ig-page::-webkit-scrollbar { display: none; }
-  /* Bar bawah IkonGT (cermin APK v1.213): searchbar + voice — desain & posisi bar Super App; cari hanya ikon di dalam IkonGT */
+  /* Bar bawah GTcon (cermin APK v1.213): searchbar + voice — desain & posisi bar Super App; cari hanya ikon di dalam GTcon */
   .ig-apply { flex: none; height: calc(11.81 * var(--mm)); padding: 0 calc(4.6 * var(--mm)); border-radius: 999px; border: 0; background: #f97316; color: #ffffff; font: 700 calc(3.8 * var(--mm))/1 \'Nunito Sans\', system-ui, sans-serif; cursor: pointer; box-shadow: 0 calc(.6 * var(--mm)) calc(1.1 * var(--mm)) rgba(84, 29, 0, .38), inset 0 1px 1px rgba(255, 255, 255, .42); text-shadow: 0 1px 1px rgba(84,29,0,.3); }
   .ig-apply:active { filter: brightness(.92); }
   .ig-bottom { position: absolute; left: calc(10 * var(--mm)); right: calc(11.3 * var(--mm)); bottom: calc(6.25 * var(--mm)); display: flex; align-items: center; gap: calc(2.25 * var(--mm)); }
   .ig-empty { position: absolute; top: calc(32 * var(--mm)); left: 0; right: 0; margin: 0; text-align: center; color: #8B909E; font-size: calc(4.4 * var(--mm)); }
-  /* Autocomplete vertikal IkonGT (cermin APK): satu baris per hasil (ikon + nama), di atas bar; ketuk = terapkan teks */
+  /* Autocomplete vertikal GTcon (cermin APK): satu baris per hasil (ikon + nama), di atas bar; ketuk = terapkan teks */
   .ig-suggest { position: absolute; left: calc(10 * var(--mm)); right: calc(11.3 * var(--mm)); bottom: calc(15.2 * var(--mm)); max-height: calc(46 * var(--mm)); overflow-y: auto; background: #f2f3f7; border-radius: calc(3.2 * var(--mm)); box-shadow: 0 calc(1 * var(--mm)) calc(2.4 * var(--mm)) rgba(43,47,54,.35); padding: calc(.8 * var(--mm)); z-index: 7; scrollbar-width: none; }
   .ig-suggest::-webkit-scrollbar { display: none; }
   .ig-suggest-row { display: flex; align-items: center; gap: calc(2.2 * var(--mm)); width: 100%; border: 0; background: transparent; border-radius: calc(2.2 * var(--mm)); padding: calc(1.1 * var(--mm)) calc(1.4 * var(--mm)); cursor: pointer; text-align: left; }
@@ -656,7 +656,7 @@
   .ig-suggest-row svg { width: calc(8.2 * var(--mm)); height: calc(8.2 * var(--mm)); flex: none; }
   .ig-suggest-row span { color: #2b2f36; font-size: calc(4.5 * var(--mm)); }
 
-  /* === GTKeyboard v1.119 — cermin APK: GT-30PRO sesuai foto referensi === */
+  /* === GTboard v1.119 — cermin APK: GT-30PRO sesuai foto referensi === */
   .gta-kbd { position: relative; margin-top: calc(1.6 * var(--mm)); padding: 0 calc(1.4 * var(--mm)) calc(1 * var(--mm)); background: transparent; font-family: 'Nunito Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .gta-body { border-radius: calc(3.4 * var(--mm)) calc(3.4 * var(--mm)) 0 0; padding: calc(1.5 * var(--mm)) calc(1.3 * var(--mm)) calc(1.7 * var(--mm));
     background: linear-gradient(160deg, #d1d1d0 0%, #c3c2c1 45%, #b0b0ae 100%); border: 1px solid #5f5d5b;
@@ -962,7 +962,7 @@
     text-align: center;
   }
 
-  /* Pengaturan: tab bar (Launcher | KeyboardGT | EdgeGT | Island) */
+  /* Pengaturan: tab bar (Launcher | GTboard | GTedge | GTland) */
   .settings-tabs { display: flex; gap: calc(2.6 * var(--mm)); margin: calc(.8 * var(--mm)) 0 calc(1.5 * var(--mm)); border-bottom: 1px solid #d8d9e0; flex: none; }
   .settings-tab { border: 0; background: transparent; font: 600 calc(2.05 * var(--mm))/1.2 'Nunito Sans', system-ui, sans-serif; color: #7b7f88; padding: calc(1 * var(--mm)) calc(.3 * var(--mm)); margin-bottom: calc(-.42 * var(--mm)); border-bottom: calc(.45 * var(--mm)) solid transparent; cursor: pointer; }
   .settings-tab.on { color: #f97316; border-bottom-color: #f97316; }
@@ -970,7 +970,7 @@
   .settings-screen { overflow-y: auto; }
   .settings-panel[hidden] { display: none; }
 
-  /* Tombol voice modul (JamGT/Pengaturan) — kanan-bawah, identik APK v1.161+ */
+  /* Tombol voice modul (GTclock/Pengaturan) — kanan-bawah, identik APK v1.161+ */
   .module-voice {
     position: absolute; right: calc(5.674 * var(--mm)); bottom: calc(6.25 * var(--mm));
     width: calc(7.5 * var(--mm)); height: calc(7.5 * var(--mm)); z-index: 8;
@@ -983,7 +983,7 @@
   .module-voice svg { width: 55%; height: 55%; }
   .module-voice[hidden] { display: none; }
 
-  /* Wajah suara modul (JamGT/Pengaturan) — IDENTIK .sa-face: pill menyempit di tombol voice,
+  /* Wajah suara modul (GTclock/Pengaturan) — IDENTIK .sa-face: pill menyempit di tombol voice,
      melebar penuh (lebar area bar) saat mendengar; mata & mulut identik super app. */
   .module-face {
     position: absolute; right: calc(5.6739 * var(--mm)); bottom: calc(5.15 * var(--mm));
@@ -1007,7 +1007,7 @@
   .module-face.listening .face-eye { transform: translateY(-50%) scale(1); opacity: 1; }
   .module-face.listening .face-mouth { transform: translate(-50%, 0) scaleX(1); opacity: 1; }
 
-  /* EdgeGT: garis tipis tepi kanan layar (APK: selalu di atas aplikasi; #8B94B4 alfa) */
+  /* GTedge: garis tipis tepi kanan layar (APK: selalu di atas aplikasi; #8B94B4 alfa) */
   .edge-handle {
     position: absolute; right: 0; top: 50%; transform: translateY(-50%);
     width: calc(.85 * var(--mm)); height: calc(32 * var(--mm));
@@ -1026,7 +1026,7 @@
   .island-seek::-moz-range-progress { height: calc(1.5 * var(--mm)); border-radius: 999px; background: linear-gradient(#ec9a5a, #dc834e); }
   .island-seek::-moz-range-thumb { width: calc(2.9 * var(--mm)); height: calc(2.9 * var(--mm)); border-radius: 50%; background: linear-gradient(#ffffff, #ececf1); border: 1px solid #dfdfe6; box-shadow: 0 1px 1.2px rgba(80,86,100,.4), 0 2.6px 5px rgba(80,86,100,.3); }
 
-  /* Island: pil mengambang di sekitar kamera depan */
+  /* GTland: pil mengambang di sekitar kamera depan */
   .island-pill {
     position: absolute; top: calc(1.5 * var(--mm)); left: 50%; transform: translateX(-50%);
     height: calc(3.5 * var(--mm)); min-width: calc(21 * var(--mm)); max-width: calc(54 * var(--mm));
@@ -1044,7 +1044,7 @@
   .island-pill .island-text { opacity: .92; overflow: hidden; text-overflow: ellipsis; }
   .island-pill.expanded { min-width: calc(44 * var(--mm)); height: calc(4.4 * var(--mm)); }
 
-  /* EdgeGT: baris gesture (ketuk = pilih aksi) */
+  /* GTedge: baris gesture (ketuk = pilih aksi) */
   .gesture-row {
     display: flex; align-items: center; justify-content: space-between; gap: calc(1.5 * var(--mm));
     width: 100%; padding: calc(1.15 * var(--mm)) calc(.2 * var(--mm));
@@ -1087,7 +1087,7 @@
         <div class="punch-hole" aria-hidden="true"></div>
         <div class="nav-line" aria-hidden="true"></div>
         <div class="edge-handle" id="edgeHandle" role="presentation" aria-hidden="true"></div>
-        <button class="island-pill" id="islandPill" type="button" role="status" aria-label="Island aktif — ketuk untuk perbesar"><span class="island-dot" aria-hidden="true"></span><span class="island-app" id="islandApp">Musik</span><span class="island-text" id="islandText" style="display:none">♪ Midnight Drive (Demo)</span></button>
+        <button class="island-pill" id="islandPill" type="button" role="status" aria-label="GTland aktif — ketuk untuk perbesar"><span class="island-dot" aria-hidden="true"></span><span class="island-app" id="islandApp">Musik</span><span class="island-text" id="islandText" style="display:none">♪ Midnight Drive (Demo)</span></button>
         <section class="super-app" id="superAppPage" aria-hidden="true" aria-label="Halaman Super App">
           <div class="sa-pager" id="saPager" aria-label="Halaman Super App dan App Drawer">
             <div class="sa-track" id="saTrack">
@@ -1110,14 +1110,14 @@
           <h1 class="settings-title">Pengaturan Launcher</h1>
           <div class="settings-tabs" role="tablist" aria-label="Bagian pengaturan">
             <button class="settings-tab on" id="settingsTabLauncher" type="button" role="tab" aria-selected="true" aria-controls="settingsPanelLauncher">Launcher</button>
-            <button class="settings-tab" id="settingsTabKeyboard" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelKeyboard">KeyboardGT</button>
-            <button class="settings-tab" id="settingsTabEdge" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelEdge">EdgeGT</button>
-            <button class="settings-tab" id="settingsTabIsland" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelIsland">Island</button>
+            <button class="settings-tab" id="settingsTabKeyboard" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelKeyboard">GTboard</button>
+            <button class="settings-tab" id="settingsTabEdge" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelEdge">GTedge</button>
+            <button class="settings-tab" id="settingsTabIsland" type="button" role="tab" aria-selected="false" aria-controls="settingsPanelIsland">GTland</button>
           </div>
 
           <div class="settings-panel" id="settingsPanelLauncher" role="tabpanel" aria-labelledby="settingsTabLauncher">
           <p class="settings-label">Versi aplikasi</p>
-          <p class="settings-value" id="settingsVersionText">1.245 (247)</p>
+          <p class="settings-value" id="settingsVersionText">1.246 (248)</p>
           <div class="settings-divider"></div>
           <p class="settings-label">Izin &amp; persetujuan</p>
           <div class="perm-row"><div><p class="perm-title">Kunci layar (Device Admin)</p><p class="perm-desc">Double tap di area kosong mengunci layar. Hanya kebijakan force-lock, tanpa akses data.</p><p class="perm-status" id="permStatus">Status: Belum aktif</p></div><button class="perm-action" id="permAction" type="button">Aktifkan</button></div>
@@ -1150,7 +1150,7 @@
           <div style="display:flex;align-items:center;gap:16px;margin:4px 0 16px">
             <span id="t9BigIcon" aria-hidden="true"><svg viewBox="0 0 108 108" width="64" height="64" aria-hidden="true"><path d="M22,8 H86 A14,14 0 0,1 100,22 V86 A14,14 0 0,1 86,100 H22 A14,14 0 0,1 8,86 V22 A14,14 0 0,1 22,8 Z" fill="#14171C" stroke="#2E2D2A" stroke-width="2"/><rect x="12.5" y="12" width="83" height="25.5" rx="4.5" fill="#1B1A17" stroke="#3A3835" stroke-width="1.4"/><path d="M48.2 19.7 A6.1 6.1 0 1 0 48.2 29.1" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><path d="M50.4 24.4 H44.5" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><path d="M59.3 18.9 H70.1" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><path d="M64.7 18.9 V29.6" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><rect x="5.7" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="45" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="5.7" y="62" width="20" height="14" rx="3.3" fill="#F97316"/><rect x="29.45" y="62" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="62" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="62" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="5.7" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/></svg></span>
             <div>
-              <p class="settings-title" style="font-size:26px;margin:0">KeyboardGT</p>
+              <p class="settings-title" style="font-size:26px;margin:0">GTboard</p>
               <p class="perm-desc" style="margin-top:2px">10-key ala Nokia — bawaan LauncherGT</p>
             </div>
           </div>
@@ -1176,12 +1176,12 @@
           <div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Kecepatan double-tap (ms)</p><p class="perm-desc" id="t9DoubleTapValue" style="margin:0">320 ms</p></div><input type="range" class="gta-range" id="t9DoubleTapSeek" min="180" max="500" step="10" value="320" aria-label="Kecepatan double-tap"><p class="perm-desc">Jeda maksimal dua ketukan agar dihitung satu aksi double-tap (180–500 ms).</p></div>
           <p class="perm-desc" style="margin-top:14px">Perubahan tata letak (flip / satu tangan) berlaku saat keyboard dibuka kembali.</p>
           <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik</p>
-          <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75" id="t9CreditText">LauncherGT — KeyboardGT</p>
+          <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75" id="t9CreditText">LauncherGT — GTboard</p>
           </div>
 
           <div class="settings-panel" id="settingsPanelEdge" role="tabpanel" aria-labelledby="settingsTabEdge" hidden>
           <p class="perm-desc" style="margin-top:4px">Handle di tepi kanan layar — selalu tampil di atas aplikasi.</p>
-          <div class="feat-row"><div><p class="perm-title">Panel tepi EdgeGT</p><p class="perm-desc">Garis tipis di tepi kanan layar: gesek atas/bawah setengah atas = volume, setengah bawah = kecerahan. Ketuk membuka panel volume &amp; kecerahan; tekan lama membuka panel semua volume + Jangan ganggu. Butuh izin &quot;Tampil di atas aplikasi lain&quot;.</p><p class="perm-status"><button class="perm-action" id="edgePermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="smartEdgeToggle" type="button" role="switch" aria-checked="true" aria-label="Panel tepi EdgeGT"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Panel tepi GTedge</p><p class="perm-desc">Garis tipis di tepi kanan layar: gesek atas/bawah setengah atas = volume, setengah bawah = kecerahan. Ketuk membuka panel volume &amp; kecerahan; tekan lama membuka panel semua volume + Jangan ganggu. Butuh izin &quot;Tampil di atas aplikasi lain&quot;.</p><p class="perm-status"><button class="perm-action" id="edgePermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="smartEdgeToggle" type="button" role="switch" aria-checked="true" aria-label="Panel tepi GTedge"><span class="mini-knob"></span></button></div>
           <p class="settings-label" style="margin-top:16px">AKSI GESTURE</p>
           <button class="gesture-row" id="smartEdgeRowTap" type="button"><span class="perm-title">Ketuk</span><span class="gesture-action" id="smartEdgeActionTap">Buka/tutup panel</span></button>
           <button class="gesture-row" id="smartEdgeRowDoubleTap" type="button"><span class="perm-title">Ketuk 2×</span><span class="gesture-action" id="smartEdgeActionDoubleTap">Bisu media (toggle)</span></button>
@@ -1198,25 +1198,25 @@
 
           <div class="settings-panel" id="settingsPanelIsland" role="tabpanel" aria-labelledby="settingsTabIsland" hidden>
           <p class="perm-desc" style="margin-top:4px">Pil mengambang di sekitar kamera depan — hanya muncul saat ada aktivitas (musik, panggilan, sesi suara, timer berjalan, notifikasi yang diizinkan, mengisi daya).</p>
-          <div class="feat-row"><div><p class="perm-title">Island</p><p class="perm-desc">Ketuk untuk perbesar · gesek atas untuk tutup · gesek kiri/kanan untuk pindah antar aktivitas.</p><p class="perm-status"><button class="perm-action" id="islandPermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="islandMasterToggle" type="button" role="switch" aria-checked="true" aria-label="Island"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">GTland</p><p class="perm-desc">Ketuk untuk perbesar · gesek atas untuk tutup · gesek kiri/kanan untuk pindah antar aktivitas.</p><p class="perm-status"><button class="perm-action" id="islandPermissionAction" type="button" data-toast="Membuka Setelan izin tampil di atas aplikasi lain…">Izinkan tampil di atas aplikasi lain</button></p></div><button class="mini-toggle on" id="islandMasterToggle" type="button" role="switch" aria-checked="true" aria-label="GTland"><span class="mini-knob"></span></button></div>
           <p class="settings-label" style="margin-top:16px">TAMPILAN</p>
           <div class="step-row" style="padding-bottom:2px"><p class="step-title">Lebar pil</p><span class="step-value" id="islandWidthValue">172 dp</span></div>
-          <input type="range" class="island-seek" id="islandWidthSeek" min="120" max="393" step="1" value="172" aria-label="Lebar pil Island">
+          <input type="range" class="island-seek" id="islandWidthSeek" min="120" max="393" step="1" value="172" aria-label="Lebar pil GTland">
           <p class="perm-desc" style="margin:0">Geser ke kanan untuk melebarkan pil — maksimal selebar layar.</p>
           <div class="step-row" style="padding-bottom:2px;margin-top:6px"><p class="step-title">Tinggi pil</p><span class="step-value" id="islandHeightValue">38 dp</span></div>
-          <input type="range" class="island-seek" id="islandHeightSeek" min="28" max="315" step="1" value="38" aria-label="Tinggi pil Island">
+          <input type="range" class="island-seek" id="islandHeightSeek" min="28" max="315" step="1" value="38" aria-label="Tinggi pil GTland">
           <p class="perm-desc" style="margin:0">Tinggi maksimal 5 cm.</p>
           <div class="step-row" style="padding-bottom:2px;margin-top:6px"><p class="step-title">Geser horizontal</p><span class="step-value" id="islandOffsetXValue">0 dp</span></div>
-          <input type="range" class="island-seek" id="islandOffsetXSeek" min="-100" max="100" step="1" value="0" aria-label="Geser posisi Island horizontal">
+          <input type="range" class="island-seek" id="islandOffsetXSeek" min="-100" max="100" step="1" value="0" aria-label="Geser posisi GTland horizontal">
           <p class="perm-desc" style="margin:0">Negatif = ke kiri, positif = ke kanan dari tengah layar.</p>
           <div class="step-row" style="padding-bottom:2px;margin-top:6px"><p class="step-title">Geser vertikal</p><span class="step-value" id="islandOffsetYValue">0 dp</span></div>
-          <input type="range" class="island-seek" id="islandOffsetYSeek" min="-20" max="140" step="1" value="0" aria-label="Geser posisi Island vertikal">
+          <input type="range" class="island-seek" id="islandOffsetYSeek" min="-20" max="140" step="1" value="0" aria-label="Geser posisi GTland vertikal">
           <p class="perm-desc" style="margin:0">Negatif = lebih ke atas, positif = lebih ke bawah dari punch-hole.</p>
           <button class="perm-action" id="islandSizeReset" type="button" style="margin-top:6px">Kembalikan ukuran ke bawaan (172 × 38 dp)</button>
           <button class="perm-action" id="islandPositionReset" type="button" style="margin-top:6px">Kembalikan posisi ke bawaan (tengah)</button>
           <p class="settings-label" style="margin-top:16px">MUSIK &amp; NOTIFIKASI</p>
-          <div class="feat-row"><div><p class="perm-title">Akses notifikasi</p><p class="perm-desc">Dibutuhkan agar Island bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim.</p><p class="perm-status" id="islandNotifStatus">Status: Belum diizinkan</p></div><button class="perm-action" id="islandNotifAction" type="button" data-toast="Membuka Setelan akses notifikasi…">Buka Setelan akses notifikasi</button></div>
-          <div class="feat-row"><div><p class="perm-title">Tampilkan isi teks</p><p class="perm-desc">Bawaan mati — Island hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah.</p></div><button class="mini-toggle" id="islandContentToggle" type="button" role="switch" aria-checked="false" aria-label="Tampilkan isi teks"><span class="mini-knob"></span></button></div>
+          <div class="feat-row"><div><p class="perm-title">Akses notifikasi</p><p class="perm-desc">Dibutuhkan agar GTland bisa menampilkan musik &amp; notifikasi. Hanya dibaca di memori, tidak disimpan/dikirim.</p><p class="perm-status" id="islandNotifStatus">Status: Belum diizinkan</p></div><button class="perm-action" id="islandNotifAction" type="button" data-toast="Membuka Setelan akses notifikasi…">Buka Setelan akses notifikasi</button></div>
+          <div class="feat-row"><div><p class="perm-title">Tampilkan isi teks</p><p class="perm-desc">Bawaan mati — GTland hanya menampilkan nama aplikasi. Aktifkan untuk melihat judul/teks singkat. OTP &amp; pesan pribadi tetap tampil; berhati-hatilah.</p></div><button class="mini-toggle" id="islandContentToggle" type="button" role="switch" aria-checked="false" aria-label="Tampilkan isi teks"><span class="mini-knob"></span></button></div>
           <button class="gesture-row" id="islandAllowlistRow" type="button"><span class="perm-title">Aplikasi yang boleh tampil<br><span class="perm-desc" id="islandAllowlistSummary" style="font-size:1em;font-weight:400">Tidak ada — hanya musik &amp; notifikasi ongoing</span></span><span class="gesture-action" style="color:#2b2f36">Pilih</span></button>
           <p class="perm-desc" style="margin-top:10px">Musik &amp; panggilan/navigasi/progres (ongoing) selalu tampil tanpa perlu dipilih. Notifikasi aplikasi lain hanya tampil bila aplikasi dipilih di atas — isinya tidak pernah disimpan atau dikirim ke luar perangkat.</p>
           </div>
@@ -1405,7 +1405,7 @@
                 <button type="button" class="jt-cta" id="jtStart" aria-label="Mulai timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffffff" d="M8,5.14 L19,12 L8,18.86 Z"/></svg></button>
               </div>
             </div>
-            <div class="jam-alarm-panel" id="jamAlarmPanel" role="group" aria-label="Alarm JamGT">
+            <div class="jam-alarm-panel" id="jamAlarmPanel" role="group" aria-label="Alarm GTclock">
               <!-- MODE DAFTAR -->
               <div class="ja-list-mode" id="jaListMode">
                 <div class="ja-listhead">
@@ -1451,7 +1451,7 @@
                 </div>
               </div>
             </div>
-            <div class="jam-stopwatch-panel" id="jamStopwatchPanel" role="group" aria-label="Stopwatch JamGT">
+            <div class="jam-stopwatch-panel" id="jamStopwatchPanel" role="group" aria-label="Stopwatch GTclock">
               <div class="jw-time" id="jwTime">00:00.00</div>
               <div class="jw-state" id="jwState">SIAP</div>
               <div class="jw-btnrow">
@@ -1468,8 +1468,8 @@
           <button class="module-voice" id="jamVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
           <button class="module-face" id="jamModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
         </section>
-        <section class="gtk-screen" id="gtkScreen" aria-hidden="true" aria-label="GTKeyboard">
-          <div class="gtk-tabs" role="tablist" aria-label="GTKeyboard">
+        <section class="gtk-screen" id="gtkScreen" aria-hidden="true" aria-label="GTboard">
+          <div class="gtk-tabs" role="tablist" aria-label="GTboard">
             <button class="gtk-tab on" id="gtkTabManage" type="button" role="tab">Kelola</button>
             <button class="gtk-tab" id="gtkTabTry" type="button" role="tab">Coba keyboard</button>
           </div>
@@ -1477,7 +1477,7 @@
           <div style="display:flex;align-items:center;gap:16px;margin:16px 0 16px">
             <span id="gtkBigIcon" aria-hidden="true"></span>
             <div>
-              <p class="settings-title" style="font-size:26px;margin:0">GTKeyboard</p>
+              <p class="settings-title" style="font-size:26px;margin:0">GTboard</p>
               <p class="perm-desc" style="margin-top:2px">10-key ala Nokia — bawaan LauncherGT</p>
             </div>
           </div>
@@ -1503,7 +1503,7 @@
           <div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Kecepatan double-tap</p><p class="perm-desc" id="gtkDoubleTapVal" style="margin:0">320 ms</p></div><input type="range" class="gta-range" id="gtkDoubleTap" min="180" max="500" step="10" value="320" aria-label="Kecepatan double-tap"><p class="perm-desc">Jeda maksimal dua ketukan agar dihitung satu aksi double-tap (180–500 ms).</p></div>
           <p class="perm-desc" style="margin-top:14px">Perubahan tata letak (flip / satu tangan) berlaku saat keyboard dibuka kembali.</p>
           <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik</p>
-          <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75">LauncherGT — KeyboardGT</p>
+          <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75">LauncherGT — GTboard</p>
           </div>
           <div id="gtkPaneTry" hidden>
             <textarea id="gtkKbField" class="gta-fieldrow" rows="2" placeholder="Ketik di sini…" aria-label="Coba ketik"></textarea>
@@ -1574,18 +1574,18 @@
             <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 1 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
-        <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="IkonGT">
+        <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="GTcon">
           <p class="ig-empty" id="igEmpty" hidden>Tidak ada ikon cocok</p>
-          <div class="ig-suggest" id="igSuggest" hidden role="listbox" aria-label="Saran ikon IkonGT"></div>
+          <div class="ig-suggest" id="igSuggest" hidden role="listbox" aria-label="Saran ikon GTcon"></div>
           <div class="ig-bottom">
             <button class="ig-apply" id="iconsApply" type="button" aria-label="Apply">Apply</button>
             <div class="sa-search" role="search">
-              <input id="igSearch" type="text" placeholder="cari" autocomplete="off" aria-label="Cari ikon IkonGT">
+              <input id="igSearch" type="text" placeholder="cari" autocomplete="off" aria-label="Cari ikon GTcon">
             </div>
             <button class="sa-voice" id="iconsVoice" type="button" aria-label="Perintah suara"><svg viewBox="0 0 24 24" fill="none" stroke="#8B94B4" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="10.2" x2="3.5" y2="13.8"/><line x1="7.75" y1="7.2" x2="7.75" y2="16.8"/><line x1="12" y1="3.8" x2="12" y2="20.2"/><line x1="16.25" y1="7.2" x2="16.25" y2="16.8"/><line x1="20.5" y1="10.2" x2="20.5" y2="13.8"/></svg></button>
           </div>
           <button class="module-face" id="iconsModuleFace" type="button" aria-label="Perintah suara aktif. Ketuk untuk berhenti."><span class="face-eye face-eye-l" aria-hidden="true"></span><span class="face-eye face-eye-r" aria-hidden="true"></span><span class="face-mouth" aria-hidden="true"></span></button>
-          <div class="ig-page" role="list" aria-label="Daftar ikon IkonGT">
+          <div class="ig-page" role="list" aria-label="Daftar ikon GTcon">
             <button class="app-icon" type="button" data-name="1.1.1.1" aria-label="1.1.1.1"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="ig1111ShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="ig1111ShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#ig1111ShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#ig1111ShBR)"/>
 <g transform="translate(54,54) scale(0.56,0.56)">
     <g transform="translate(-54,-54)">
@@ -1613,7 +1613,11 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
             <button class="app-icon" type="button" data-name="Facebook" aria-label="Facebook"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igFacebookShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igFacebookShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFacebookShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFacebookShBR)"/><path d="M68.21,23.00L58.38,23.00L56.50,23.17L55.05,23.43L53.25,23.94L51.46,24.75L50.65,25.26L49.88,25.86L48.89,26.85L48.00,28.08L47.14,29.79L46.63,31.37L46.24,33.30L46.07,34.96L46.03,43.25L39.66,43.30L39.66,53.94L46.03,53.98L46.03,84.96L58.68,84.96L58.68,53.98L67.14,53.94L68.29,43.30L58.72,43.30L58.68,37.19L58.76,36.12L58.98,35.31L59.32,34.71L59.96,34.15L60.82,33.81L61.46,33.68L62.48,33.60L68.21,33.60Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
             <button class="app-icon" type="button" data-name="F-Droid" aria-label="F-Droid"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igFDroidShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igFDroidShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFDroidShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFDroidShBR)"/><path d="M28.62,50.90L28.04,52.35L28.04,81.22L28.62,82.67L29.49,83.64L30.07,84.03L31.52,84.52L76.38,84.52L77.83,84.03L78.41,83.64L79.28,82.67L79.87,81.22L79.87,52.35L79.67,51.67L79.09,50.61L78.03,49.64L76.47,49.06L31.43,49.06L29.88,49.64Z M53.03,52.35L55.84,52.45L57.78,52.84L60.68,54.00L63.01,55.55L65.14,57.68L66.59,59.81L67.76,62.53L68.34,65.33L68.34,68.14L67.76,71.05L66.69,73.57L65.04,75.99L62.62,78.32L59.62,80.06L57.29,80.83L54.48,81.22L51.58,81.03L48.77,80.25L46.93,79.38L44.80,77.93L42.86,75.99L41.21,73.57L40.15,71.05L39.57,68.24L39.57,65.33L40.15,62.53L41.31,59.81L42.76,57.68L44.89,55.55L47.22,54.00L50.51,52.74Z M52.93,55.07L50.80,55.45L48.38,56.42L46.06,58.07L44.70,59.52L43.73,60.97L42.67,63.49L42.28,65.43L42.28,68.14L42.67,70.08L43.63,72.41L44.80,74.15L46.54,75.89L48.09,76.96L50.51,78.03L52.26,78.41L54.68,78.51L57.39,78.03L59.81,76.96L61.36,75.89L63.11,74.15L64.27,72.41L65.24,70.08L65.62,68.14L65.62,65.43L65.24,63.49L64.17,60.97L62.62,58.84L61.27,57.58L59.52,56.42L57.10,55.45L54.97,55.07Z M53.23,58.17L56.23,58.46L58.46,59.42L59.62,60.30L61.56,62.72L62.52,65.72L62.23,69.21L60.68,72.12L58.26,74.25L56.52,75.02L54.39,75.41L51.38,75.02L49.06,73.86L46.93,71.73L45.67,69.11L45.77,68.63L49.93,68.63L51.09,70.18L53.23,71.15L55.45,70.95L57.39,69.60L58.26,67.85L58.26,65.72L57.49,64.08L55.74,62.72L53.90,62.33L52.16,62.72L51.19,63.30L50.03,64.66L45.67,64.56L46.64,62.23L48.19,60.39L50.80,58.75Z M23.00,24.45L23.00,25.71L28.23,32.40L28.04,33.27L28.04,44.22L28.33,45.18L29.01,46.25L29.78,46.93L30.56,47.32L31.72,47.61L76.18,47.61L77.35,47.32L78.12,46.93L78.90,46.25L79.38,45.57L79.87,44.31L79.87,33.27L79.67,32.40L84.90,25.71L84.90,24.45L84.22,23.68L83.55,23.39L82.38,23.58L81.71,24.26L77.25,30.07L76.28,29.88L31.62,29.88L30.65,30.07L26.20,24.26L25.52,23.58L25.03,23.39L24.07,23.48L23.68,23.68Z M66.40,35.01L67.95,34.92L69.89,35.59L71.24,36.85L72.02,38.50L72.12,40.24L71.53,41.89L70.28,43.34L68.34,44.22L66.59,44.22L64.66,43.34L63.49,42.08L62.82,40.34L62.91,38.40L63.59,36.95L64.85,35.69Z M40.24,34.92L42.18,35.11L43.54,35.79L44.89,37.34L45.48,39.18L45.28,40.92L44.70,42.18L43.15,43.63L41.60,44.22L39.95,44.22L38.11,43.44L36.95,42.28L36.17,40.53L36.17,38.69L36.85,37.05L38.50,35.50Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
             <button class="app-icon" type="button" data-name="FM Radio" aria-label="FM Radio"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igFMRadioShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igFMRadioShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFMRadioShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFMRadioShBR)"/><path d="M33.56,40.35 C31.86,41 30.67,42.73 30.67,44.67 L30.67,72.67 A4.67,4.67 0 0 0 35.33,77.33 L72.67,77.33 A4.67,4.67 0 0 0 77.33,72.67 L77.33,44.67 C77.33,42.08 75.26,40 72.67,40 L45.37,40 L64.64,32.21 L63.05,28.33 L33.56,40.35 Z M42.33,72.67 C38.46,72.67 35.33,69.54 35.33,65.67 C35.33,61.79 38.46,58.67 42.33,58.67 C46.21,58.67 49.33,61.79 49.33,65.67 C49.33,69.54 46.21,72.67 42.33,72.67 Z M72.67,54 L68,54 L68,49.33 L63.33,49.33 L63.33,54 L35.33,54 L35.33,44.67 L72.67,44.67 L72.67,54 Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
+<button class="app-icon" type="button" data-name="Folax" aria-label="Folax"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igFolaxShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igFolaxShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFolaxShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igFolaxShBR)"/><path d="M52.65,26.00L50.44,26.49L47.98,27.72L46.51,28.95L44.05,32.14L38.89,32.88L35.21,34.60L33.00,36.56L31.04,39.26L29.56,42.46L29.07,44.67L29.32,49.33L31.04,54.25L30.05,57.68L30.05,60.88L31.53,64.81L33.98,67.75L33.00,70.95L33.25,73.16L34.47,75.61L35.95,77.09L39.14,79.05L45.77,81.02L51.42,81.75L57.56,81.75L63.70,80.77L67.88,79.54L72.05,77.33L74.51,74.39L75.25,71.19L74.26,68.49L74.26,67.51L76.47,64.81L77.95,61.12L77.95,57.44L76.72,53.75L78.68,48.60L78.68,44.18L76.72,39.02L74.51,36.07L73.04,34.84L69.84,33.12L63.70,31.65L61.25,28.70L58.30,26.74L55.35,26.00Z M63.21,42.21L63.70,50.56L61.98,56.70L58.79,57.19L50.68,57.19L47.25,56.70L44.79,54.49L41.35,49.33L42.09,48.11L44.79,46.14L51.42,43.19L58.30,41.96Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
             <button class="app-icon" type="button" data-name="Galeri" aria-label="Galeri"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGalShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGalShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGalShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGalShBR)"/><g transform="translate(25.707,26.509) scale(0.0517241)" fill="#EBECF0"><circle cx="730" cy="262" r="92"/><path d="M382.0,379.3 Q392.5,360 399.3,380.9 L558.0,869.3 Q566,894 540,894 L130,894 Q104,894 116.3,871.1 Z"/><path d="M711.3,492.5 Q719,474 730.0,490.7 L982.8,874.0 Q996,894 972,894 L569,894 Q545,894 554.2,871.8 Z"/></g></svg></span></button>
+<button class="app-icon" type="button" data-name="GBoard" aria-label="GBoard"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGBoardShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGBoardShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGBoardShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGBoardShBR)"/><path d="M69.73,31.00L37.97,31.00L36.19,31.89L34.71,34.26L34.71,60.08L35.90,62.16L53.70,76.70L71.81,62.16L72.99,60.08L72.99,34.26L72.10,32.48Z M50.44,36.94L57.86,36.94L62.01,39.01L62.90,39.90L62.90,40.79L59.64,44.06L56.37,42.57L53.11,42.28L50.44,43.17L48.06,45.25L46.58,48.21L46.58,52.07L47.47,54.15L49.55,56.52L51.92,57.71L55.48,58.01L58.15,57.12L60.53,54.74L61.12,52.96L54.00,52.66L54.30,47.62L66.46,47.62L67.06,48.21L67.06,53.26L65.57,57.41L62.61,60.97L57.86,63.35L51.92,63.65L47.17,61.86L43.02,58.01L40.94,53.85L40.65,47.62L42.43,43.17L45.10,39.90Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
+<button class="app-icon" type="button" data-name="Gemini" aria-label="Gemini"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGeminiShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGeminiShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGeminiShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGeminiShBR)"/><path d="M53.88,22.47L53.88,24.36L52.70,29.79L49.87,36.41L46.09,41.84L42.07,45.85L38.30,48.69L32.86,51.52L27.67,53.17L22.00,53.88L25.54,54.12L31.68,55.77L37.59,58.61L41.84,61.68L46.09,65.93L49.87,71.36L52.70,77.97L53.65,81.75L53.88,85.29L55.06,78.68L56.48,74.66L58.37,70.89L61.68,66.16L66.16,61.68L70.41,58.61L75.61,56.01L80.10,54.59L85.76,53.88L81.28,53.41L76.32,51.99L70.89,49.39L66.16,46.09L61.91,41.84L58.37,36.88L56.48,33.10L55.06,29.08Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
+<button class="app-icon" type="button" data-name="GitHub" aria-label="GitHub"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGitHubShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGitHubShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGitHubShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGitHubShBR)"/><path d="M46.11,26.65L41.70,28.30L36.75,31.24L32.16,35.46L28.85,40.05L26.84,44.27L25.18,50.88L25.00,56.39L26.10,62.63L27.20,65.75L29.41,69.97L32.16,73.64L34.73,76.21L40.23,80.06L43.35,81.53L45.19,82.08L46.29,81.53L46.47,80.98L46.47,75.47L41.89,75.66L39.13,74.74L37.48,73.09L34.91,68.87L32.53,66.66L32.53,66.30L33.26,65.75L34.73,65.75L36.75,66.85L40.42,70.89L42.44,71.80L44.82,71.80L46.29,71.44L46.84,70.70L47.39,68.87L48.31,67.58L42.80,66.11L40.42,64.83L37.85,62.26L36.01,58.59L35.46,54.92L35.65,50.15L36.56,47.58L38.22,45.19L37.85,43.72L37.85,40.42L38.58,37.85L39.13,37.48L41.34,37.66L43.35,38.40L46.47,40.23L47.58,40.23L49.59,39.68L55.28,39.50L58.41,39.68L61.16,40.42L65.01,38.22L67.22,37.48L69.05,37.48L69.78,38.58L70.15,40.60L70.15,43.35L69.78,45.19L71.44,47.76L72.35,50.51L72.54,55.65L72.17,57.67L70.70,61.34L67.95,64.46L64.65,66.30L62.26,67.03L59.69,67.40L61.16,69.97L61.34,81.35L62.81,82.08L67.58,80.06L71.80,77.31L75.84,73.46L78.96,69.05L80.98,64.83L82.63,58.22L82.82,52.72L81.72,46.47L79.15,40.42L76.58,36.56L73.09,32.89L67.95,29.22L62.44,26.84L57.85,25.92L51.43,25.73Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
 <button class="app-icon" type="button" data-name="Gmail" aria-label="Gmail"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGmailShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGmailShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGmailShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGmailShBR)"/><path d="M27.15,34.26 L26.38,35.57 L26.05,36.88 L26.05,71.12 L26.71,73.09 L28.24,74.84 L29.45,75.49 L30.54,75.82 L77.46,75.82 L79.43,75.05 L80.85,73.74 L81.51,72.65 L81.95,71.12 L81.95,36.88 L81.29,34.91 L79.76,33.16 L78.55,32.51 L77.46,32.18 L30.54,32.18 L28.57,32.95 Z M36.88,52.41 L36.99,52.30 L50.55,65.87 L52.41,66.85 L54.38,67.07 L55.91,66.74 L57.45,65.87 L71.01,52.30 L71.12,72.21 L36.99,72.32 Z M35.90,35.79 L72.10,35.79 L54.05,53.84 Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
             <button class="app-icon" type="button" data-name="Google" aria-label="Google"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGoogleShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGoogleShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGoogleShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGoogleShBR)"/><path d="M30.98,69.70 L32.73,72.10 L35.24,74.73 L39.29,77.79 L43.88,80.09 L48.80,81.51 L52.30,81.95 L55.59,81.95 L60.18,81.29 L63.79,80.20 L66.09,79.21 L70.57,76.48 L61.27,67.07 L59.09,68.05 L56.13,68.82 L52.85,68.93 L50.23,68.49 L47.16,67.29 L44.43,65.43 L42.24,63.13 L40.49,60.18 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M53.07,47.82 L52.52,48.70 L52.52,59.30 L52.85,59.96 L53.73,60.51 L67.29,60.51 L67.40,60.62 L65.98,62.91 L64.12,64.88 L73.41,74.07 L75.82,71.45 L77.90,68.49 L79.43,65.65 L80.63,62.59 L81.51,59.20 L81.95,55.70 L81.84,51.10 L81.29,48.26 L80.74,47.71 L80.20,47.49 L53.73,47.49 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M29.01,41.48 L27.80,44.21 L26.71,47.82 L26.05,52.30 L26.05,55.70 L26.38,58.54 L27.04,61.49 L28.24,64.88 L29.12,66.52 L39.29,56.35 L39.07,54.93 L39.07,53.07 L39.29,51.65 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M72.43,33.38 L71.88,32.51 L68.16,29.88 L65.65,28.57 L62.59,27.37 L60.18,26.71 L56.90,26.16 L52.30,26.05 L50.12,26.27 L47.82,26.71 L44.43,27.70 L42.57,28.46 L39.29,30.21 L35.24,33.27 L32.62,36.01 L30.98,38.30 L40.49,47.82 L41.91,45.30 L44.43,42.57 L47.16,40.71 L50.66,39.40 L52.74,39.07 L55.26,39.07 L57.34,39.40 L59.96,40.27 L61.60,41.15 L63.13,42.24 L64.55,42.24 L72.10,34.80 L72.43,34.15 Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
                         <button class="app-icon" type="button" data-name="Google Authenticator" aria-label="Google Authenticator"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGAShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGAShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGAShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGAShBR)"/><path d="M35.1700,50.3000 L72.8300,50.3000 A3.70,3.70 0 0 1 72.8300,57.7000 L35.1700,57.7000 A3.70,3.70 0 0 1 35.1700,50.3000 Z" fill="#EBECF0"/><path d="M47.7893,35.8427 L66.6193,68.4573 A3.70,3.70 0 0 1 60.2107,72.1573 L41.3807,39.5427 A3.70,3.70 0 0 1 47.7893,35.8427 Z" fill="#EBECF0"/><path d="M66.6193,39.5427 L47.7893,72.1573 A3.70,3.70 0 0 1 41.3807,68.4573 L60.2107,35.8427 A3.70,3.70 0 0 1 66.6193,39.5427 Z" fill="#EBECF0"/></svg></span></button>
@@ -1623,6 +1627,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
             <button class="app-icon" type="button" data-name="Google Maps" aria-label="Google Maps"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGMapsShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGMapsShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGMapsShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGMapsShBR)"/><path d="M44.21,46.40 L36.01,54.60 L37.54,57.99 L39.07,60.62 L41.59,64.12 L43.01,65.76 L53.29,55.48 L52.52,55.48 L50.45,54.93 L48.91,54.16 L47.71,53.29 L46.29,51.87 L45.52,50.77 L44.54,48.59 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M72.98,40.60 L45.20,68.38 L48.37,71.99 L50.66,75.16 L52.09,78.12 L52.41,79.54 L52.41,80.74 L52.74,81.40 L53.62,81.95 L54.38,81.95 L55.26,81.40 L55.59,80.74 L55.59,79.54 L55.91,78.12 L57.34,75.16 L59.63,71.99 L66.52,64.01 L69.04,60.51 L71.12,56.79 L72.54,53.18 L73.52,48.48 L73.63,44.32 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M53.29,39.18 L52.20,39.40 L50.88,39.95 L48.70,41.91 L47.71,43.88 L47.49,44.98 L47.49,46.51 L47.93,48.15 L48.37,49.02 L50.01,50.88 L52.20,51.98 L53.18,52.20 L54.71,52.20 L55.80,51.98 L57.12,51.43 L59.30,49.46 L60.29,47.49 L60.51,46.40 L60.51,44.87 L60.07,43.23 L59.63,42.35 L57.99,40.49 L55.80,39.40 L54.82,39.18 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M38.96,33.05 L36.88,36.01 L35.68,38.52 L34.80,41.37 L34.37,44.32 L34.37,47.16 L34.91,50.77 L45.85,39.95 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M62.59,28.02 L54.71,35.90 L55.48,35.90 L57.55,36.45 L60.18,37.98 L61.71,39.51 L62.48,40.60 L63.46,42.79 L63.79,44.98 L71.66,37.10 L70.13,34.48 L68.27,32.18 L65.98,30.10 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M59.09,26.71 L55.37,26.05 L52.63,26.05 L49.68,26.49 L46.29,27.59 L43.77,28.90 L41.37,30.65 L48.26,37.54 Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
             <button class="app-icon" type="button" data-name="Google Photos" aria-label="Google Photos"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGPhotosShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGPhotosShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGPhotosShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGPhotosShBR)"/><path d="M53.62,26.05 L53.07,26.27 L52.52,26.82 L52.20,27.59 L52.20,38.74 L39.62,38.85 L39.07,39.07 L26.71,52.52 L26.16,53.29 L26.05,54.38 L26.27,54.93 L26.82,55.48 L27.59,55.80 L38.74,55.80 L38.85,68.38 L39.07,68.93 L52.52,81.29 L53.29,81.84 L54.38,81.95 L54.93,81.73 L55.48,81.18 L55.80,80.41 L55.80,69.26 L68.38,69.15 L68.93,68.93 L81.40,55.37 L81.95,54.38 L81.95,53.62 L81.73,53.07 L81.07,52.41 L80.41,52.20 L69.26,52.20 L69.15,39.62 L68.93,39.07 L55.48,26.71 L54.71,26.16 Z M52.09,59.09 L52.09,76.04 L43.23,67.95 Z M59.09,55.91 L76.04,55.91 L67.95,64.77 Z M53.95,52.96 L55.04,53.95 L54.05,55.04 L52.96,54.05 Z M31.96,52.09 L40.05,43.23 L48.91,52.09 Z M55.91,31.96 L64.77,40.05 L55.91,48.91 Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
             <button class="app-icon" type="button" data-name="Google Play Store" aria-label="Google Play Store"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igPlayStShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igPlayStShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igPlayStShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igPlayStShBR)"/><path d="M65.98,64.66 L57.88,56.68 L32.73,81.84 L34.59,81.95 L35.90,81.62 L65.32,65.21 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M69.37,45.20 L60.62,54.05 L69.37,62.80 L69.59,62.80 L77.35,58.43 L78.55,57.23 L79.21,56.02 L79.54,54.71 L79.54,53.29 L79.21,51.98 L78.77,51.10 L77.35,49.57 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M29.45,28.35 L28.79,29.55 L28.46,30.76 L28.46,77.13 L28.79,78.45 L29.45,79.65 L29.66,79.65 L55.26,53.95 L29.66,28.35 Z" fill="#EBECF0" fill-rule="evenodd"/><path d="M32.73,26.16 L57.88,51.32 L65.98,43.34 L65.32,42.79 L35.90,26.38 L34.59,26.05 Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
+<button class="app-icon" type="button" data-name="Grab" aria-label="Grab"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igGrabShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igGrabShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGrabShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igGrabShBR)"/><path d="M83.21,53.82L81.59,52.20L79.97,51.48L77.62,51.48L75.28,52.74L72.93,55.08L69.15,59.59L68.97,62.11L72.93,57.25L76.18,53.82L77.62,52.92L79.07,52.74L80.69,53.28L81.95,54.54L82.49,55.80L82.49,58.69L81.59,60.49L79.97,61.57L77.80,61.57L75.82,59.95L75.28,59.05L74.92,57.25L73.84,58.51L73.84,59.23L74.74,61.03L76.00,62.30L77.44,63.02L79.07,63.20L81.41,62.48L82.85,61.21L83.93,58.69L83.93,55.80Z M57.07,52.02L55.44,53.46L54.54,55.44L54.54,59.05L55.08,60.49L56.70,62.30L58.15,63.02L60.13,63.20L61.93,62.48L61.93,61.03L60.31,61.75L59.05,61.75L57.61,61.21L56.16,59.59L55.80,58.15L55.98,55.44L56.52,54.36L57.43,53.46L59.41,52.74L61.57,53.28L62.84,54.54L63.38,55.98L63.38,65.90L64.82,65.90L64.82,56.16L64.10,53.82L63.02,52.56L60.85,51.48L58.51,51.48Z M51.11,51.66L47.33,51.66L46.07,52.38L44.98,53.46L44.26,54.90L44.26,66.08L45.52,65.90L45.70,55.08L46.25,54.18L47.69,53.10L50.75,53.10L51.48,51.84Z M77.80,48.59L75.82,49.13L74.20,50.03L70.41,53.64L68.97,55.44L68.97,57.61L71.31,54.72L74.38,51.66L76.36,50.39L77.44,50.03L80.15,50.03L82.49,51.11L84.48,53.28L85.38,55.80L85.20,59.77L83.93,62.11L82.85,63.20L80.33,64.46L78.16,64.64L76.18,64.10L74.74,63.20L73.66,62.11L72.57,59.95L71.67,61.03L71.67,61.57L72.75,63.38L74.74,65.00L77.26,65.90L80.33,65.90L83.03,64.82L85.56,62.30L86.64,59.59L86.64,54.90L85.38,52.02L83.21,49.85L80.69,48.77Z M54.72,50.21L52.56,52.74L51.66,55.44L51.66,59.23L52.02,60.67L53.46,63.20L55.08,64.64L57.25,65.72L59.95,66.08L61.93,65.54L61.93,64.10L60.31,64.64L58.87,64.64L55.98,63.56L54.18,61.75L53.10,59.41L53.10,55.26L54.54,52.38L55.44,51.48L57.25,50.39L58.51,50.03L60.85,50.03L63.38,51.11L65.18,52.92L65.90,54.36L66.26,55.98L66.26,66.08L67.52,66.08L67.70,56.16L66.98,53.28L65.54,51.11L63.74,49.67L60.49,48.59L58.69,48.59L57.07,48.95Z M53.10,49.49L50.39,48.59L47.15,48.77L44.62,49.85L42.64,51.84L41.38,54.90L41.38,66.08L42.64,66.08L42.64,56.16L43.00,54.18L43.72,52.74L45.34,51.11L46.61,50.39L47.87,50.03L50.57,50.03L52.38,50.57Z M29.84,48.23L26.59,49.85L24.97,51.66L23.89,54.36L24.07,58.15L25.15,60.49L27.13,62.48L28.57,63.20L30.74,63.74L34.34,63.38L36.33,62.30L36.33,57.61L31.10,57.43L31.10,58.87L35.07,59.05L35.07,61.39L34.70,61.75L32.36,62.30L30.56,62.30L28.39,61.57L26.23,59.59L25.33,57.61L25.15,55.08L25.51,53.64L26.77,51.66L28.03,50.57L30.56,49.49L34.16,49.49L35.61,49.85L37.23,50.75L37.23,49.13L36.15,48.59L33.80,48.05Z M30.38,45.34L28.21,45.89L26.23,46.79L22.98,49.67L21.18,53.28L21.00,57.61L22.08,61.03L22.98,62.48L25.15,64.64L28.57,66.26L33.44,66.44L36.69,65.36L38.13,64.46L39.21,63.38L39.21,54.72L31.10,54.72L31.10,56.16L37.77,56.34L37.77,62.84L36.87,63.74L35.07,64.64L33.62,65.00L30.56,65.18L29.30,65.00L26.95,64.10L24.25,61.75L22.98,59.59L22.44,57.79L22.44,54.18L23.16,52.02L24.07,50.57L26.77,48.05L29.11,46.97L30.74,46.61L33.80,46.61L35.61,46.97L37.23,47.69L37.23,46.07L34.52,45.34Z M74.92,41.38L73.48,41.38L73.48,49.13L74.92,48.05Z M72.03,41.38L70.59,41.38L70.59,51.48L72.03,50.03Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
 <button class="app-icon" type="button" data-name="Kamera" aria-label="Kamera"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igKameraShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igKameraShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igKameraShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igKameraShBR)"/><path d="M30,37 H40 L44.5,29.4 A3.6,3.6 0 0 1 47.9,25.8 H60.1 A3.6,3.6 0 0 1 63.5,29.4 L68,37 H78 A9,9 0 0 1 87,46 V66 A9,9 0 0 1 78,75 H30 A9,9 0 0 1 21,66 V46 A9,9 0 0 1 30,37 Z M54.00,43.20 a11.30,11.30 0 1,0 0.001 0 z M54.00,49.50 a5.00,5.00 0 1,0 0.001 0 z M76.30,44.80 a2.00,2.00 0 1,0 0.001 0 z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
                         <button class="app-icon" type="button" data-name="WhatsApp" aria-label="WhatsApp"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igWAShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igWAShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igWAShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igWAShBR)"/><path fill="#EBECF0" transform="translate(31.5,31.5) scale(1.875)" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span></button>
           </<button class="app-icon" type="button" data-name="YouTube" aria-label="YouTube"><span class="ic"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="igYouTubeShTL" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="61.875" y2="61.875"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient><linearGradient id="igYouTubeShBR" gradientUnits="userSpaceOnUse" x1="90" y1="90" x2="46.125" y2="46.125"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="#8B94B4"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igYouTubeShTL)"/><path d="M54,9 a45,45 0 1,0 0.001 0 z" fill="url(#igYouTubeShBR)"/><path d="M27.70,35.90 L26.49,38.09 L26.05,39.95 L26.05,68.05 L26.38,69.59 L26.93,70.90 L27.70,72.10 L29.23,73.63 L31.41,74.84 L33.38,75.27 L74.62,75.27 L76.26,74.95 L77.57,74.40 L78.77,73.63 L80.30,72.10 L81.51,69.91 L81.95,67.95 L81.95,40.05 L81.62,38.41 L81.07,37.10 L80.30,35.90 L78.77,34.37 L77.13,33.38 L74.73,32.73 L33.27,32.73 L31.74,33.05 L30.43,33.60 L29.23,34.37 Z M48.70,44.10 L49.46,44.10 L62.59,52.20 L63.57,52.96 L63.90,53.62 L63.90,54.38 L63.24,55.37 L49.46,63.90 L48.70,63.90 L48.04,63.57 L47.38,62.59 L47.38,45.41 L47.71,44.76 Z M50.77,48.80 L50.77,59.20 L58.98,54.05 Z" fill="#EBECF0" fill-rule="evenodd"/></svg></span></button>
@@ -1668,7 +1673,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     jam.setAttribute('aria-hidden', String(!open));
     if (open) requestAnimationFrame(jamLoop);
   }
-  /* Modul GTKeyboard (cermin APK v1.167) */
+  /* Modul GTboard (cermin APK v1.167) */
   var gtk = document.getElementById('gtkScreen');
   var gtkOpen = false;
   function setGtk(open) {
@@ -1676,7 +1681,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     gtk.classList.toggle('open', open);
     gtk.setAttribute('aria-hidden', String(!open));
   }
-  /* Modul IkonGT (cermin APK v1.213): latar netral + bar search (khusus ikon IkonGT) + tombol voice */
+  /* Modul GTcon (cermin APK v1.213): latar netral + bar search (khusus ikon GTcon) + tombol voice */
   var iconsScr = document.getElementById('iconsScreen');
   var iconsOpen = false;
   function setIcons(open) {
@@ -1719,7 +1724,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     hole.style.left = (origin + 5.5 * pitch - hole.offsetWidth / 2) + 'px';
   }
   window.addEventListener('resize', positionBezelExtras);
-  /* GTKeyboard interaktif di preview — GT-30PRO (mirror APK v1.167) */
+  /* GTboard interaktif di preview — GT-30PRO (mirror APK v1.167) */
   (function () {
     var field = document.getElementById('gtkKbField');
     var kbd = document.getElementById('gtaKbd');
@@ -2098,8 +2103,8 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (key === 'backspace') { backspace(); repeatTimer = setInterval(backspace, 70); return; }
       if (/^[0-9]$/.test(key)) { committed += key; render(); return; }
       if (key === 'star') { openPanel('emoji'); return; }
-      if (key === 'hash') { hidePanel(); gtkSwitchTab('manage'); flashToast('Setelan GTKeyboard — di APK juga terbuka lewat # tahan 1 detik'); return; }
-      if (key === 'nav') { if (gesture && gesture.dir === 0) { hidePanel(); gtkSwitchTab('manage'); flashToast('Setelan GTKeyboard — di APK juga terbuka lewat NAV tahan'); } return; }
+      if (key === 'hash') { hidePanel(); gtkSwitchTab('manage'); flashToast('Setelan GTboard — di APK juga terbuka lewat # tahan 1 detik'); return; }
+      if (key === 'nav') { if (gesture && gesture.dir === 0) { hidePanel(); gtkSwitchTab('manage'); flashToast('Setelan GTboard — di APK juga terbuka lewat NAV tahan'); } return; }
     }
 
     /* ---------- engine gestur ---------- */
@@ -2481,7 +2486,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     var on = st.classList.toggle('on');
     st.textContent = on ? 'Status: Aktif — dipakai sebagai keyboard perangkat' : 'Status: Belum dipilih sebagai keyboard default';
     gtkDefault.textContent = on ? 'Kelola' : 'Jadikan default';
-    flashToast(on ? 'GTKeyboard dijadikan keyboard default' : 'Membuka pemilih keyboard…');
+    flashToast(on ? 'GTboard dijadikan keyboard default' : 'Membuka pemilih keyboard…');
   });
   /* Modul Pengaturan Launcher (cermin APK) */
   var settings = document.getElementById('settingsScreen');
@@ -2527,7 +2532,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     + '<circle cx="24" cy="24" r="1.7" fill="url(#jtInnerBR)"/>'
     + '</g>'
     + '</svg>';
-  /* Ikon GTKeyboard: squircle ala keyboard fisik; layar kecil "GT" + keypad mini 12 tuts; tuts oranye = voice */
+  /* Ikon GTboard: squircle ala keyboard fisik; layar kecil "GT" + keypad mini 12 tuts; tuts oranye = voice */
   var GTKEYBOARD_ICON = '<svg viewBox="0 0 108 108" width="27" height="27" aria-hidden="true">'
     + '<path d="M22,8 H86 A14,14 0 0,1 100,22 V86 A14,14 0 0,1 86,100 H22 A14,14 0 0,1 8,86 V22 A14,14 0 0,1 22,8 Z" fill="#14171C" stroke="#2E2D2A" stroke-width="2"/>'
     + '<rect x="12.5" y="12" width="83" height="25.5" rx="4.5" fill="#1B1A17" stroke="#3A3835" stroke-width="1.4"/>'
@@ -2540,7 +2545,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     + '<rect x="5.7" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/>'
     + '</svg>';
   document.getElementById('gtkBigIcon').innerHTML = GTKEYBOARD_ICON.replace('width="27" height="27"', 'width="64" height="64"');
-  /* Ikon IkonGT: lingkaran periwinkle ala ikon Jam + kisi titik 3x3 putih (identik ic_sa_icons APK) */
+  /* Ikon GTcon: lingkaran periwinkle ala ikon Jam + kisi titik 3x3 putih (identik ic_sa_icons APK) */
   var IKON_ICON = '<svg viewBox="0 0 48 48" width="27" height="27" fill="none" aria-hidden="true">'
     + '<defs>'
     + '<linearGradient id="igInnerTL" gradientUnits="userSpaceOnUse" x1="15" y1="15" x2="27" y2="27"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
@@ -2557,15 +2562,15 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     + '<g fill="url(#igInnerBR)"><circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/><circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/><circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/></g>'
     + '</g>'
     + '</svg>';
-  /* Halaman Super App: Jam + IkonGT (seperti APK), lalu GTKeyboard (khusus preview).
+  /* Halaman Super App: Jam + GTcon (seperti APK), lalu GTboard (khusus preview).
      Urutan isi = baris terbawah kiri ke kanan. */
   var superPage = document.querySelector('.sa-page-super');
   superPage.innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'
     + JAM_ICON + '</span></button>'
-    + '<button class="app-icon" id="iconsAppIcon" type="button" data-name="icongt" aria-label="Buka IkonGT"><span class="ic">'
+    + '<button class="app-icon" id="iconsAppIcon" type="button" data-name="icongt" aria-label="Buka GTcon"><span class="ic">'
     + IKON_ICON + '</span></button>'
-    + '<button class="app-icon" id="gtkAppIcon" type="button" data-name="gtkeyboard" aria-label="Buka GTKeyboard"><span class="ic">'
+    + '<button class="app-icon" id="gtkAppIcon" type="button" data-name="gtkeyboard" aria-label="Buka GTboard"><span class="ic">'
     + GTKEYBOARD_ICON + '</span></button>';
 
   /* App Drawer (cermin APK): aplikasi terpasang, dipaginasi 5x5, loop sirkular */
@@ -2575,7 +2580,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     ['Kalkulator',230],['File',30],['Setelan',220],['Catatan',45],['Cuaca',195],
     ['Rekam',275],['Senter',55],['Buku',160],['Podcast',290],['Stream',350],
     ['Kesehatan',130],['Tips',80],['Terjemahan',170],['Dokumen',215],['Lembar',95],
-    ['Slide',15],['Pembayaran',140],['Dompet',25],['Perjalanan',245],['Game',300],['GTKeyboard',25]
+    ['Slide',15],['Pembayaran',140],['Dompet',25],['Perjalanan',245],['Game',300],['GTboard',25]
   ];
   function mockAppHTML(app) {
     var name = app[0], hue = app[1];
@@ -2805,7 +2810,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
   applyTrack(false);
   syncKnob();
 
-  /* === Sinkronisasi Android v1.167 — tab Pengaturan, voice modul, Island, EdgeGT === */
+  /* === Sinkronisasi Android v1.167 — tab Pengaturan, voice modul, GTland, GTedge === */
   var settingsTabs = [
     { tab: 'settingsTabLauncher', panel: 'settingsPanelLauncher' },
     { tab: 'settingsTabKeyboard', panel: 'settingsPanelKeyboard' },
@@ -2858,7 +2863,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
   })();
 
   /* Swipe-up dari tepi bawah layar = kembali ke homescreen (cermin APK):
-     tutup Pengaturan / Jam / IkonGT / GTKeyboard + kembali ke halaman 0 */
+     tutup Pengaturan / Jam / GTcon / GTboard + kembali ke halaman 0 */
   (function () {
     var screenEl = document.querySelector('.screen');
     if (!screenEl) return;
@@ -2879,7 +2884,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     }, { passive: true });
   })();
 
-  /* Voice modul di JamGT & Pengaturan (APK v1.161) + wajah sesi tengah-bawah (APK v1.165) */
+  /* Voice modul di GTclock & Pengaturan (APK v1.161) + wajah sesi tengah-bawah (APK v1.165) */
   function wireModuleVoice(btnId, faceId) {
     var btn = document.getElementById(btnId);
     var face = document.getElementById(faceId);
@@ -2897,10 +2902,10 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
   wireModuleVoice('jamVoice', 'jamModuleFace');
   wireModuleVoice('settingsVoice', 'settingsModuleFace');
   wireModuleVoice('iconsVoice', 'iconsModuleFace');
-  /* Tombol Apply (halaman IkonGT): terapkan IkonGT ke app drawer */
+  /* Tombol Apply (halaman GTcon): terapkan GTcon ke app drawer */
   var igApply = document.getElementById('iconsApply');
-  if (igApply) igApply.addEventListener('click', function () { flashToast('Paket ikon diterapkan: IkonGT'); });
-  /* Search bar IkonGT: filter langsung kisi ikon di dalam IkonGT (bukan pencarian aplikasi) */
+  if (igApply) igApply.addEventListener('click', function () { flashToast('Paket ikon diterapkan: GTcon'); });
+  /* Search bar GTcon: filter langsung kisi ikon di dalam GTcon (bukan pencarian aplikasi) */
   var igSearch = document.getElementById('igSearch');
   var igEmpty = document.getElementById('igEmpty');
   var igSuggest = document.getElementById('igSuggest');
@@ -2956,14 +2961,14 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     });
   }
 
-  /* EdgeGT: toggle mematikan handle tepi; baris gesture memunculkan hint (dialog aksi ada di APK) */
+  /* GTedge: toggle mematikan handle tepi; baris gesture memunculkan hint (dialog aksi ada di APK) */
   var edgeHandleEl = document.getElementById('edgeHandle');
   var smartEdgeToggleEl = document.getElementById('smartEdgeToggle');
   if (smartEdgeToggleEl && edgeHandleEl) {
     smartEdgeToggleEl.addEventListener('click', function () {
       var on = smartEdgeToggleEl.classList.contains('on');
       edgeHandleEl.classList.toggle('off', !on);
-      flashToast(on ? 'EdgeGT aktif' : 'EdgeGT dimatikan');
+      flashToast(on ? 'GTedge aktif' : 'GTedge dimatikan');
     });
   }
   ['smartEdgeRowTap','smartEdgeRowDoubleTap','smartEdgeRowHold','smartEdgeRowSwipeLeft','smartEdgeRowSwipeRight','smartEdgeRowSwipeUp','smartEdgeRowSwipeDown'].forEach(function (id) {
@@ -2971,7 +2976,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     if (row) row.addEventListener('click', function () { flashToast('Dialog aksi gesture — ada di APK'); });
   });
 
-  /* Island: saat Pengaturan terbuka di tab Island, pill tampil sebagai PRATINJAU
+  /* GTland: saat Pengaturan terbuka di tab GTland, pill tampil sebagai PRATINJAU
      (seperti pil pratinjau di APK v1.197) agar ukuran live bisa langsung dilihat */
   function syncIslandPreview() {
     if (!islandPillEl || !islandAppEl || !islandTextEl) return;
@@ -2988,7 +2993,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     }
     applyIslandPill();
   }
-  /* Island: pill demo — master toggle menyembunyikan pill; "Tampilkan isi teks" menampilkan judul; ketuk = perbesar */
+  /* GTland: pill demo — master toggle menyembunyikan pill; "Tampilkan isi teks" menampilkan judul; ketuk = perbesar */
   var islandPillEl = document.getElementById('islandPill');
   var islandAppEl = document.getElementById('islandApp');
   var islandTextEl = document.getElementById('islandText');
@@ -2998,7 +3003,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     islandMasterEl.addEventListener('click', function () {
       var on = islandMasterEl.classList.contains('on');
       if (typeof syncIslandPreview === 'function') syncIslandPreview();
-      flashToast(on ? 'Island aktif' : 'Island dimatikan');
+      flashToast(on ? 'GTland aktif' : 'GTland dimatikan');
     });
   }
   if (islandContentEl && islandTextEl) {
@@ -3067,7 +3072,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     if (islandOffsetXSeekEl) { islandOffsetXSeekEl.value = '0'; islandOffsetXSeekEl.dispatchEvent(new Event('input')); }
     if (islandOffsetYSeekEl) { islandOffsetYSeekEl.value = '0'; islandOffsetYSeekEl.dispatchEvent(new Event('input')); }
     refreshIslandPositionUi();
-    flashToast('Posisi Island dikembalikan ke bawaan (tengah)');
+    flashToast('Posisi GTland dikembalikan ke bawaan (tengah)');
   });
   if (islandWidthSeekEl) islandWidthSeekEl.addEventListener('input', refreshIslandSizeUi);
   if (islandHeightSeekEl) islandHeightSeekEl.addEventListener('input', refreshIslandSizeUi);
@@ -3075,12 +3080,12 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     if (islandWidthSeekEl) { islandWidthSeekEl.value = '172'; islandWidthSeekEl.dispatchEvent(new Event('input')); }
     if (islandHeightSeekEl) { islandHeightSeekEl.value = '38'; islandHeightSeekEl.dispatchEvent(new Event('input')); }
     refreshIslandSizeUi();
-    flashToast('Ukuran Island dikembalikan ke bawaan');
+    flashToast('Ukuran GTland dikembalikan ke bawaan');
   });
   refreshIslandSizeUi();
   refreshIslandPositionUi();
 
-  /* Timer berjalan → Island menampilkan hitung mundur (seperti live activity di APK) */
+  /* Timer berjalan → GTland menampilkan hitung mundur (seperti live activity di APK) */
   var islandPillSource = { timer: null, stopwatch: null };
   function applyIslandPill() {
     if (!islandPillEl || !islandAppEl || !islandTextEl) return;
@@ -3116,7 +3121,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
   var islandAllowlistEl = document.getElementById('islandAllowlistRow');
   if (islandAllowlistEl) islandAllowlistEl.addEventListener('click', function () { flashToast('Pemilih aplikasi — ada di APK'); });
 
-  /* KeyboardGT (tab Pengaturan): chip eksklusif per grup + slider */
+  /* GTboard (tab Pengaturan): chip eksklusif per grup + slider */
   [['t9AutoSec1','t9AutoSec2','t9AutoSec5'], ['t9OneHandOff','t9OneHandLeft','t9OneHandRight']].forEach(function (group) {
     var els = group.map(function (id) { return document.getElementById(id); }).filter(Boolean);
     els.forEach(function (el) {
@@ -3275,7 +3280,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     window.addEventListener('resize', function () { activate(activeIdx, false); });
     activate(0, false);
   })();
-  // ---------- Alarm JamGT (cermin APK: daftar banyak alarm + pengaturan: waktu & pengulangan) ----------
+  // ---------- Alarm GTclock (cermin APK: daftar banyak alarm + pengaturan: waktu & pengulangan) ----------
   (function wireJamAlarm() {
     var KEY = 'launchergt.jam.alarm.v2';
     var LEGACY_KEY = 'launchergt.jam.alarm.v1';
@@ -3501,7 +3506,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     renderList();
   })();
 
-  // ---------- Timer JamGT (cermin perilaku APK: chip preset + step 1 menit, Jeda/Lanjut, selesai) ----------
+  // ---------- Timer GTclock (cermin perilaku APK: chip preset + step 1 menit, Jeda/Lanjut, selesai) ----------
   (function wireJamTimer() {
     var TRACK_C = 2 * Math.PI * 90; /* 565.487 */
     var KEY = 'launchergt.jam.timer.v1';
@@ -3681,7 +3686,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     setInterval(refreshJamTimerUi, 250);
     refreshJamTimerUi();
   })();
-  // ---------- Stopwatch JamGT (cermin APK: mm:ss.cc, Mulai/Jeda oranye, Reset & Lap ikon, daftar putaran) ----------
+  // ---------- Stopwatch GTclock (cermin APK: mm:ss.cc, Mulai/Jeda oranye, Reset & Lap ikon, daftar putaran) ----------
   (function wireJamStopwatch() {
     var KEY = 'launchergt.jam.stopwatch.v1';
     function f2(n) { return (n < 10 ? '0' : '') + n; }
@@ -3702,7 +3707,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       var cs = Math.floor((ms % 1000) / 10), s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
       return h > 0 ? (h + ':' + f2(m) + ':' + f2(r)) : (f2(m) + ':' + f2(r) + '.' + f2(cs));
     }
-    function fmtIsl(ms) { // mm:ss tanpa centidetik untuk pill Island
+    function fmtIsl(ms) { // mm:ss tanpa centidetik untuk pill GTland
       var s = Math.floor(Math.max(0, ms) / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
       return h > 0 ? (h + ':' + f2(m) + ':' + f2(r)) : (f2(m) + ':' + f2(r));
     }

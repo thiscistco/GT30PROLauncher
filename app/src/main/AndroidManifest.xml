@@ -22,15 +22,15 @@
          pengguna menyetujuinya secara sadar lewat Pengaturan (Tampil di atas aplikasi lain). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
-    <!-- EdgeGT: slider kecerahan & kecerahan otomatis menulis nilai ke Settings.System.
+    <!-- GTedge: slider kecerahan & kecerahan otomatis menulis nilai ke Settings.System.
          Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Ubah setelan sistem" di Pengaturan Android. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
-    <!-- EdgeGT (panel audio lengkap): toggle Jangan ganggu.
+    <!-- GTedge (panel audio lengkap): toggle Jangan ganggu.
          Bukan dialog biasa: pengguna mengaktifkannya lewat halaman "Akses khusus > Jangan ganggu". -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
-    <!-- JamGT: deringan alarm & timer tetap jalan walau launcher ditutup. -->
+    <!-- GTclock: deringan alarm & timer tetap jalan walau launcher ditutup. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
@@ -50,7 +50,7 @@
         android:theme="@style/Theme.GT30ProLauncher"
         android:allowBackup="false"
         android:supportsRtl="true">
-        <!-- LauncherGT juga membawa paket ikon IkonGT (bawaan): meta-data appfilter
+        <!-- LauncherGT juga membawa paket ikon GTcon (bawaan): meta-data appfilter
              standar — launcher ini sendiri bisa dipakai sebagai icon pack
              (dan oleh launcher lain yang membaca appfilter). -->
         <meta-data android:name="com.fede.launcher.appfilter"
@@ -73,12 +73,12 @@
             </intent-filter>
         </activity>
         <!-- Bukan aplikasi: trampoline untuk roda gigi IME (Pengaturan -> Keyboard -> gear).
-             Langsung membuka MainActivity tab KeyboardGT lalu selesai — tidak tampil di
+             Langsung membuka MainActivity tab GTboard lalu selesai — tidak tampil di
              laci aplikasi maupun sebagai ikon aplikasi. -->
         <activity
             android:name=".T9KeyboardActivity"
             android:exported="true"
-            android:label="KeyboardGT"
+            android:label="GTboard"
             android:theme="@style/Theme.GT30ProLauncher" />
         <receiver
             android:name=".AdminReceiver"
@@ -110,13 +110,13 @@
             android:name=".GT30RecognitionService"
             android:exported="true"
             android:permission="android.permission.BIND_RECOGNITION_SERVICE" />
-        <!-- KeyboardGT: keyboard GT-30PRO — gestur T9, prediksi Bahasa Indonesia, voice typing -->
+        <!-- GTboard: keyboard GT-30PRO — gestur T9, prediksi Bahasa Indonesia, voice typing -->
         <service
             android:name=".T9InputMethodService"
             android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:supportsSwitchingToNextInputMethod="true"
-            android:label="KeyboardGT">
+            android:label="GTboard">
             <!-- WAJIB: daftar On-Screen Keyboard dibangun sistem via
                  queryIntentServices(new Intent("android.view.InputMethod")) — tanpa
                  intent-filter ini layanan tidak pernah muncul di daftar, walau meta-data lengkap. -->
@@ -145,7 +145,7 @@
             <meta-data android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
-        <!-- JamGT: alarm/timer — receiver dering (internal) & pasang ulang setelah boot -->
+        <!-- GTclock: alarm/timer — receiver dering (internal) & pasang ulang setelah boot -->
         <receiver
             android:name=".JamAlarmReceiver"
             android:exported="false" />
@@ -161,14 +161,14 @@
             android:name=".JamAlarmService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
-        <!-- Island: jembatan izin "Akses notifikasi". Hanya memilah notifikasi ke Island;
+        <!-- GTland: jembatan izin "Akses notifikasi". Hanya memilah notifikasi ke GTland;
              tidak menyimpan atau mengirim isi notifikasi ke mana pun. Pengguna harus
-             mengaktifkannya secara manual lewat Setelan → Island → Akses notifikasi. -->
+             mengaktifkannya secara manual lewat Setelan → GTland → Akses notifikasi. -->
         <service
             android:name=".IslandNotificationListener"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:label="LauncherGT — Island (notifikasi)">
+            android:label="LauncherGT — GTland (notifikasi)">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>

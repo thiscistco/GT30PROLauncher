@@ -7,7 +7,7 @@ import android.content.Intent
 import java.util.Calendar
 
 /**
- * Mesin alarm/timer/stopwatch untuk aplikasi bawaan JamGT.
+ * Mesin alarm/timer/stopwatch untuk aplikasi bawaan GTclock.
  *
  * Alarm & timer dijadwalkan lewat [AlarmManager.setAlarmClock] — tepat waktu,
  * tetap berbunyi walau launcher ditutup / HP restart (dengan boot receiver),
@@ -119,7 +119,7 @@ object JamScheduler {
         return prefs(ctx).getLong("timer_paused_remaining_ms", 0L)
     }
 
-    /** Mulai timer baru (akurasi ms; durasi bebas, dipakai chip preset di JamGT). */
+    /** Mulai timer baru (akurasi ms; durasi bebas, dipakai chip preset di GTclock). */
     fun startTimerMs(ctx: Context, totalMs: Long) {
         val total = totalMs.coerceIn(1_000L, 120L * 60_000L)
         val endAt = System.currentTimeMillis() + total

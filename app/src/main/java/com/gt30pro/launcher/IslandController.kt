@@ -23,14 +23,14 @@ import android.view.WindowManager
 import android.app.Notification
 
 /**
- * Island — pil event-driven di tengah atas layar (mengitari punch-hole),
+ * GTland — pil event-driven di tengah atas layar (mengitari punch-hole),
  * pengganti "Dynamic Island". Hilang sepenuhnya saat tidak ada aktivitas.
  *
  * Sumber aktivitas:
  *  - Musik: MediaSession (butuh izin "Akses notifikasi") — selalu boleh.
  *  - Notifikasi ongoing (panggilan/navigasi/progres/layanan): selalu boleh.
  *  - Notifikasi aplikasi lain: hanya yang ada di daftar pilihan pengguna
- *    (Pengaturan → tab Island). Isi teks hanya tampil bila diizinkan.
+ *    (Pengaturan → tab GTland). Isi teks hanya tampil bila diizinkan.
  *  - Sesi suara asisten launcher & pengisian daya (internal).
  *
  * Privasi: tidak ada isi notifikasi yang disimpan ke disk atau dikirim keluar
@@ -117,7 +117,7 @@ class IslandController(
     private val activities = LinkedHashMap<String, IslandActivity>()
     private var destroyed = false
 
-    // ukuran pil (dp) — dari prefs, bisa diubah dari Pengaturan → Island
+    // ukuran pil (dp) — dari prefs, bisa diubah dari Pengaturan → GTland
     private var sizeWidthDp: Float = DEFAULT_WIDTH_DP
     private var sizeHeightDp: Float = DEFAULT_HEIGHT_DP
     // offset posisi pil (dp): x dari tengah horizontal, y dari posisi default (cutout)
@@ -146,15 +146,15 @@ class IslandController(
     /** Dipakai MainActivity: sesi suara akan dihentikan saat tombol stop di island diketuk. */
     var onStopVoice: (() -> Unit)? = null
 
-    /** Timer JamGT: jeda/lanjutkan (tombol play-pause di island) & hentikan (tombol stop). */
+    /** Timer GTclock: jeda/lanjutkan (tombol play-pause di island) & hentikan (tombol stop). */
     var onToggleTimer: (() -> Unit)? = null
     var onStopTimer: (() -> Unit)? = null
-    /** Ketuk area teks saat timer tayang → buka halaman JamGT (alat Timer). */
+    /** Ketuk area teks saat timer tayang → buka halaman GTclock (alat Timer). */
     var onOpenTimer: (() -> Unit)? = null
-    /** Stopwatch JamGT: jeda/lanjutkan, reset (kembali ke nol) & buka alat stopwatch. */
+    /** Stopwatch GTclock: jeda/lanjutkan, reset (kembali ke nol) & buka alat stopwatch. */
     var onToggleStopwatch: (() -> Unit)? = null
     var onStopStopwatch: (() -> Unit)? = null
-    /** Ketuk area teks saat stopwatch tayang → buka halaman JamGT (alat Stopwatch). */
+    /** Ketuk area teks saat stopwatch tayang → buka halaman GTclock (alat Stopwatch). */
     var onOpenStopwatch: (() -> Unit)? = null
 
     // ---------------------------------------------------------- lifecycle
@@ -396,7 +396,7 @@ class IslandController(
     }
 
     /**
-     * Sinkron "Island live activity Timer" dari MainActivity (dipanggil berkala).
+     * Sinkron "GTland live activity Timer" dari MainActivity (dipanggil berkala).
      * state: "running" | "paused" | "done" | lainnya (timer tidak tayang → disembunyikan).
      */
     fun setTimerState(state: String, remainingMs: Long, totalMs: Long) {
@@ -437,7 +437,7 @@ class IslandController(
                         pkg = context.packageName,
                         appName = "Timer",
                         title = "Timer selesai",
-                        subtitle = "Ketuk untuk membuka JamGT",
+                        subtitle = "Ketuk untuk membuka GTclock",
                         icon = drawable(R.drawable.ic_timer),
                         ongoing = false,
                         expiresAt = System.currentTimeMillis() + 5000L,
@@ -454,7 +454,7 @@ class IslandController(
     // ------------------------------------------------------------ stopwatch
 
     /**
-     * Sinkron "Island live activity Stopwatch" dari MainActivity (dipanggil berkala).
+     * Sinkron "GTland live activity Stopwatch" dari MainActivity (dipanggil berkala).
      * state: "running" | "paused" | lainnya (stopwatch tidak tayang → disembunyikan).
      * (Waktu dihitung ulang dari prefs bertimestamp absolut — tahan reboot.)
      */
@@ -489,10 +489,10 @@ class IslandController(
     }
 
     /**
-     * Pratinjau sementara — dipanggil saat pengguna membuka tab Island di Pengaturan
+     * Pratinjau sementara — dipanggil saat pengguna membuka tab GTland di Pengaturan
      * (menggeser slider ukuran): pil tampil seakan ada aktivitas supaya perubahan
      * ukuran langsung terlihat. Dihapus begitu keluar tab / aplikasi ke latar /
-     * Pengaturan ditutup. Mengikuti izin overlay & saklar utama Island.
+     * Pengaturan ditutup. Mengikuti izin overlay & saklar utama GTland.
      */
     fun setPreview(active: Boolean) {
         if (active) {
@@ -502,7 +502,7 @@ class IslandController(
                     kind = Kind.PREVIEW,
                     pkg = context.packageName,
                     appName = "LauncherGT",
-                    title = "Pratinjau Island",
+                    title = "Pratinjau GTland",
                     subtitle = "Ukuran pil langsung terlihat",
                     icon = drawable(R.drawable.ic_launcher),
                     ongoing = true,
@@ -683,7 +683,7 @@ class IslandController(
         wm ?: (context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager)?.also { wm = it }
 
     /**
-     * Geser posisi pil (Pengaturan → Island → TAMPILAN): x = dari tengah horizontal
+     * Geser posisi pil (Pengaturan → GTland → TAMPILAN): x = dari tengah horizontal
      * (dp; negatif = kiri, positif = kanan), y = offset dari posisi default
      * (dp; negatif = lebih atas, positif = lebih bawah dari tengah punch-hole).
      * Perubahan diterapkan langsung (tanpa restart) & dipersist ke prefs.

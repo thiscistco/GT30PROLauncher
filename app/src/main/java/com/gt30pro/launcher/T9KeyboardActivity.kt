@@ -5,12 +5,12 @@ import android.content.Intent
 import android.os.Bundle
 
 /**
- * Trampoline KeyboardGT — BUKAN aplikasi.
+ * Trampoline GTboard — BUKAN aplikasi.
  *
- * KeyboardGT kini menjadi tab di Pengaturan Launcher; activity ini hanya
+ * GTboard kini menjadi tab di Pengaturan Launcher; activity ini hanya
  * dipertahankan sebagai target roda-gigi IME (Pengaturan → Keyboard → gear) —
  * android.view.im method.xml menunjuk ke sini. Langsung meneruskan ke
- * MainActivity tab KeyboardGT lalu selesai. Tidak tampil di laci aplikasi.
+ * MainActivity tab GTboard lalu selesai. Tidak tampil di laci aplikasi.
  */
 class T9KeyboardActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
