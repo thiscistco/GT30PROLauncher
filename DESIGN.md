@@ -2973,3 +2973,20 @@ Launcher v1.259 (VC261) + IkonGT v1.55 (VC56) — ikon Privary
 - Katalog: IconsCatalog "Privary". appfilter com.fourchars.privary (terverifikasi —
   APKPure/AppBrain/APPrecs/Pgyer; aktivitas utama apa pun via fallback per-paket).
   Preview index.html ikut (SVG inline senada).
+
+Launcher v1.260 (VC262) + IkonGT v1.56 (VC57) — ikon SAI
+- Ikon keempat dari batch screenshot app drawer GT30 (satu per satu): SAI (r5c2).
+- Verifikasi: logo resmi Aefyr/SAI — Split APKs Installer (repo GitHub Aefyr/SAI,
+  assets/icon/ic_install_full.svg, viewBox 17×17): garpu "Y" dengan panah bawah;
+  cocok persis dengan cell r5c2 di screenshot. Paket com.aefyr.sai terverifikasi
+  (repo resmi + F-Droid/Google Play/captain-droid).
+- Glif ditelusuri dari SVG resmi (dirender jadi mask 1400² via svgpath2mpl): dua
+  komponen — gurat pendek kiri + bentuk utama (cabang kanan + batang +
+  panah bawah).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna biru asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_sai_art.png (432×432 RGBA) & gt_sai.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "SAI". appfilter com.aefyr.sai (aktivitas utama apa pun
+  via fallback per-paket). Preview index.html ikut (SVG inline senada).

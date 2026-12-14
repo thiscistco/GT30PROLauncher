@@ -173,4 +173,6 @@
     <item component="ComponentInfo{com.ideashower.readitlater.pro/.MainActivity}" drawable="gt_pocket" />
     <!-- Privary (Fourchars — Secure Photo Vault) — paket com.fourchars.privary terverifikasi (APKPure/AppBrain/APPrecs/Pgyer); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.fourchars.privary/.MainActivity}" drawable="gt_privary" />
+    <!-- SAI (Aefyr — Split APKs Installer) — paket com.aefyr.sai terverifikasi (GitHub Aefyr/SAI, F-Droid, Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.aefyr.sai/.MainActivity}" drawable="gt_sai" />
 </resources>
