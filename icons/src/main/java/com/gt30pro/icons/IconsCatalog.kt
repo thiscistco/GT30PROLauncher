@@ -55,6 +55,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_sai_art, "SAI"),
         Entry(R.drawable.gt_shopee_art, "Shopee"),
         Entry(R.drawable.gt_spacedesk_art, "spacedesk"),
+        Entry(R.drawable.gt_tarnhelm_art, "Tarnhelm"),
         Entry(R.drawable.gt_notion_art, "Notion"),
         Entry(R.drawable.gt_netflix_art, "Netflix"),
         Entry(R.drawable.gt_myim3_art, "myIM3"),

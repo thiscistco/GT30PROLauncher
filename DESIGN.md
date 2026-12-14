@@ -3031,3 +3031,20 @@ Launcher v1.262 (VC264) + IkonGT v1.58 (VC59) — ikon spacedesk
 - Katalog: IconsCatalog "spacedesk". appfilter ph.spacedesk.beta (terverifikasi —
   Play Store/Uptodown/Malavida; aktivitas utama apa pun via fallback per-paket).
   Preview index.html ikut (SVG inline senada).
+
+Launcher v1.263 (VC265) + IkonGT v1.59 (VC60) — ikon Tarnhelm
+- Ikon ketujuh dari batch screenshot app drawer GT30 (satu per satu): Tarnhelm (r7c5).
+- Verifikasi: SVG resmi lz233/Tarnhelm (repo GitHub lz233/Tarnhelm —
+  art/icon.svg, viewBox 24×24): gear outline + hub kubah + chain link outline +
+  batang tengah; cocok dengan cell r7c5 di screenshot. Paket terverifikasi:
+  cn.ac.lz233.tarnhelm (repo resmi + F-Droid + Play Store — Fish Institution).
+- Glif ditelusuri dari SVG resmi (dirender jadi mask 1400² via svgpath2mpl):
+  dua komponen — batang tengah (4 titik) + bentuk utama (gear+dome+link, 79 titik,
+  1 knockout inner gear).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_tarnhelm_art.png (432×432 RGBA) & gt_tarnhelm.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Tarnhelm". appfilter cn.ac.lz233.tarnhelm (aktivitas
+  utama apa pun via fallback per-paket). Preview index.html ikut (SVG inline senada).

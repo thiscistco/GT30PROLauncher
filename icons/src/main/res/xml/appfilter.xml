@@ -179,4 +179,6 @@
     <item component="ComponentInfo{com.shopee.id/.MainActivity}" drawable="gt_shopee" />
     <!-- spacedesk (datronicsoft — Display for PC+Mac) — paket ph.spacedesk.beta terverifikasi (Play Store/Uptodown/Malavida); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{ph.spacedesk.beta/.MainActivity}" drawable="gt_spacedesk" />
+    <!-- Tarnhelm (lz233 — clean sharing links) — paket cn.ac.lz233.tarnhelm terverifikasi (GitHub lz233/Tarnhelm, F-Droid, Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{cn.ac.lz233.tarnhelm/.MainActivity}" drawable="gt_tarnhelm" />
 </resources>
