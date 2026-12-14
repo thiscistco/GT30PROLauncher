@@ -193,4 +193,6 @@
     <item component="ComponentInfo{org.telegram.messenger/.MainActivity}" drawable="gt_telegram" />
     <!-- Termux (termux — terminal emulator) — paket com.termux terverifikasi (F-Droid/GitHub); aktivitas utama apa pun via fallback per-paket -->
     <item component="ComponentInfo{com.termux/.MainActivity}" drawable="gt_termux" />
+    <!-- TikTok (TikTok Pte. Ltd. / ByteDance) — paket com.zhiliaoapp.musically terverifikasi (Google Play, build internasional); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.zhiliaoapp.musically/.MainActivity}" drawable="gt_tiktok" />
 </resources>

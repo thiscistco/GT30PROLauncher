@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif TikTok (ditelusuri dari simple-icons/tiktok) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M64.30,26.30 L55.30,26.40 L55.10,66.70 L54.80,68.30 L52.90,71.10 L49.50,73.10 L46.00,73.30 L43.40,72.40 L41.00,70.30 L39.60,67.80 L39.30,66.30 L39.30,64.30 L39.70,62.70 L40.80,60.40 L42.80,58.70 L44.60,57.70 L48.20,57.30 L49.90,57.80 L50.00,47.50 L48.20,47.20 L44.30,47.40 L38.80,49.20 L35.80,51.40 L33.20,54.00 L30.30,59.60 L29.70,62.90 L29.70,66.50 L30.00,68.60 L31.30,72.30 L33.50,75.80 L36.60,78.80 L40.40,81.00 L45.00,82.20 L49.90,82.10 L53.20,81.20 L57.40,79.00 L60.30,76.40 L61.50,74.80 L62.90,72.50 L64.50,67.30 L64.80,45.20 L66.50,46.30 L70.80,48.30 L75.70,49.40 L78.30,49.50 L78.30,40.30 L75.40,39.80 L70.60,37.90 L69.00,36.60 L66.50,33.90 L64.50,28.80 Z" />
+</vector>

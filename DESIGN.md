@@ -3154,3 +3154,21 @@ Launcher v1.269 (VC271) + IkonGT v1.65 (VC66) — ikon Termux
 - Katalog: IconsCatalog "Termux". appfilter com.termux (terverifikasi — F-Droid/
   GitHub; aktivitas utama apa pun via fallback per-paket). Preview index.html
   ikut (SVG inline senada).
+
+Launcher v1.270 (VC272) + IkonGT v1.66 (VC67) — ikon TikTok
+- Ikon keempatbelas dari batch screenshot app drawer GT30 (satu per satu): TikTok (r8c4).
+- Verifikasi: glif resmi TikTok (musical note quaver) dari simple-icons/simple-icons
+  (GitHub — icons/tiktok.svg, CC0, viewBox 24×24; bentuk identik dengan sel r8c4:
+  siluet not tunggal dengan lubang bawah). Efek "glitch" RGB (cyan/magenta off-set)
+  pada ikon resmi TIDAK ditelusuri — itu efek warna, bukan bentuk; gaya GTcon mono
+  hanya membawa siluet. Paket terverifikasi: com.zhiliaoapp.musically (build
+  internasional Google Play; varian Tiongkok/SEA com.ss.android.ugc.trill tidak dipakai).
+- Glif ditelusuri dari path resmi simple-icons: 1 kontur (dengan lubang bahkan-odd
+  untuk area dalam note, otomatis evenOdd).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_tiktok_art.png (432×432 RGBA) & gt_tiktok.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "TikTok". appfilter com.zhiliaoapp.musically (terverifikasi —
+  Google Play; aktivitas utama apa pun via fallback per-paket). Preview index.html
+  ikut (SVG inline senada).
