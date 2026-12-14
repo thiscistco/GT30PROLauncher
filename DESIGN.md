@@ -3437,3 +3437,21 @@ Launcher v1.283 (VC285) + IkonGT v1.78 (VC79) — ikon Theme (XOS)
 - Katalog: IconsCatalog "Theme" (78 entri). Preview index.html ikut (SVG inline
   igThm*, disematkan setelah TikTok). IconPackActivity: "78 ikon".
 - Gradle: LauncherGT 1.282→1.283 (VC284→285); IkonGT 1.77→1.78 (VC78→79).
+Launcher v1.284 (VC286) + IkonGT v1.79 (VC80) — ikon Tips (XOS)
+- Dipicu pengguna ("tips"; dikonfirmasi = Tips XOS Infinix; lampiran
+  IMG_20261215_024551_587.jpg 628×190: bohlam putih di atas gradient oranye ubin
+  rounded XOS — kanan dari 3 ikon).
+- Glif digambar ulang geometris dari referensi pengguna: kubah lingkaran (r=30,
+  pusat 92,92 crop) + leher trapezoid menyatu + 2 bilah rounded terpisah
+  (lebar: w39×h9 y128-137; sempit: w31×h9 y142-151) — gap oranye dipertahankan
+  oleh mask union → 2 subpath (konektor leher + bilah terpisah digabung via union,
+  contour terluar 18 & 107 titik).
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- Paket TIDAK dipetakan di appfilter: package name Tips XOS (TranssionTips) tidak
+  dapat diverifikasi dari sumber publik (bukan di Play Store/APKMirror yang dapat
+  diakses) — tidak menebak. Pengguna dapat memeriksa: Pengaturan → Aplikasi →
+  Tips → Info aplikasi (catat nama paket), lalu beri tahu untuk ditambahkan.
+- File baru: icons/res/drawable/gt_tips_art.png (432×432 RGBA) & gt_tips.xml.
+- Katalog: IconsCatalog "Tips" (79 entri). Preview index.html ikut (SVG inline
+  igTips*, disematkan setelah Theme). IconPackActivity: "79 ikon".
+- Gradle: LauncherGT 1.283→1.284 (VC285→286); IkonGT 1.78→1.79 (VC79→80).
