@@ -3483,3 +3483,19 @@ Launcher v1.286 (VC288) + IkonGT v1.81 (VC82) — ikon X (Twitter)
 - Katalog: "X" (81 entri). Preview index.html (igXX*, setelah WPS Office).
   IconPackActivity: "81 ikon".
 - Gradle: LauncherGT 1.285→1.286 (VC287→288); IkonGT 1.80→1.81 (VC81→82).
+Launcher v1.287 (VC289) + IkonGT v1.82 (VC83) — ikon XAPK (Orbixion)
+- Dipicu pengguna ("xapk"; dikonfirmasi = Orbixion X APK Installer);
+  artwork ref = ikon resmi (bukan lampiran): robot Android putih + kapsul
+  "XAPK" putih di ubin hijau (Softonic — XAPK Installer, icon resmi).
+- Glif = siluet robot + kapsul ditelusuri dari ref 112px (mask putih di dalam
+  ubin hijau; antena 8-titik; kepala+mata via contour dengan lubang mata;
+  teks "XAPK" dibiarkan berlubang di kapsul — evenOdd; min_hole kecil karena
+  sumber 112px).
+- Paket com.orbixion.xapkinstaller terverifikasi (Google Play — developer
+  Orbixion; Softonic); aktivitas utama belum diverifikasi — appfilter
+  .MainActivity + fallback per-paket.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- File baru: icons/res/drawable/gt_xapk_art.png & gt_xapk.xml.
+- Katalog: "XAPK" (82 entri). Preview index.html (igXapk*, setelah X).
+  IconPackActivity: "82 ikon".
+- Gradle: LauncherGT 1.286→1.287 (VC288→289); IkonGT 1.81→1.82 (VC82→83).
