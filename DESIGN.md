@@ -3391,3 +3391,21 @@ Launcher v1.280 (VC282) + IkonGT v1.75 (VC76) — ikon Sinaga Jateng
   (SVG inline igSinag*, disematkan sebelum System UI Tuner). IconPackActivity:
   "77 ikon" + daftar code-unit.
 - Gradle: LauncherGT 1.279→1.280 (VC281→282); IkonGT 1.74→1.75 (VC75→76).
+Launcher v1.281 (VC283) + IkonGT v1.76 (VC77) — ikon TikTok
+- Dipicu pengguna ("tiktok"; terkonfirmasi flavor yang terinstal = com.ss.android.ugc.trill,
+  varian Asia Tenggara — bukan com.zhiliaoapp.musically global).
+- Tanpa lampiran — artwork resmi dipakai sebagai referensi (ikon Play Store TikTok,
+  hitam dengan note putih + duotone cyan/merah); glif = siluet note putih (threshold
+  lum>600 di dalam tile, flood-fill tepi untuk membuang latar putih di luar tile);
+  traced via contour (52 titik, 1 subpath), kanvas 108.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- Verifikasi paket: com.ss.android.ugc.trill (Uptodown — TikTok 48.2.3, TikTok Pte. Ltd.;
+  Microsoft security advisory CVE-2022-28799 menyebut trill = flavor Asia Timur &
+  Tenggara). Aktivitas utama BELUM diverifikasi — appfilter .MainActivity + fallback
+  per-paket. Global com.zhiliaoapp.musically sengaja TIDAK dipetakan (pilihan pengguna).
+- File baru: icons/res/drawable/gt_tiktok_art.png (432×432 RGBA) &
+  gt_tiktok.xml (vektor 108dp).
+- Katalog: IconsCatalog "TikTok" (78 entri). Preview index.html ikut (SVG inline
+  igTik*, disematkan setelah System UI Tuner). IconPackActivity: "78 ikon" + daftar
+  code-unit.
+- Gradle: LauncherGT 1.280→1.281 (VC282→283); IkonGT 1.75→1.76 (VC76→77).

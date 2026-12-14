@@ -71,6 +71,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_simtoolkit_art, "SIM Toolkit"),
         Entry(R.drawable.gt_sinagajateng_art, "Sinaga Jateng"),
         Entry(R.drawable.gt_systemuituner_art, "System UI Tuner"),
+        Entry(R.drawable.gt_tiktok_art, "TikTok"),
         Entry(R.drawable.gt_settings_art, "Settings"),
         Entry(R.drawable.gt_notion_art, "Notion"),
         Entry(R.drawable.gt_netflix_art, "Netflix"),
