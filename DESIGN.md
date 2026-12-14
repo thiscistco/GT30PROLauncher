@@ -2915,3 +2915,23 @@ Launcher v1.256 (VC258) + IkonGT v1.52 (VC53) — 9 ikon baru: Miracast, Mobile 
   com.mxtech.videoplayer.ad (MX Player), com.transsion.healthlife (My Health),
   com.pure.indosat.care (myIM3), com.netflix.mediaclient (Netflix), notion.id (Notion),
   com.pinterest (Pinterest). Preview index.html ikut (SVG inline senada).
+
+Launcher v1.257 (VC259) + IkonGT v1.53 (VC54) — ikon Play Games
+- Permintaan pengguna: lanjutkan batch ikon dari screenshot app drawer GT30,
+  satu per satu. Ikon pertama: Play Games (r3c3 di screenshot).
+- Verifikasi: logo resmi Google Play Games (2023 — Wikimedia Commons
+  "Google Play Games logo (2023)", 9to5Google/AndroidPolice) — siluet segitiga
+  play membulat gelap-green + controller mint + 4 titik D-pad; cocok dengan
+  cell r3c3 di screenshot.
+- Glif ditelusuri dari logo resmi: siluet segitiga (ikon senada referensi),
+  4 titik D-pad jadi knockout evenOdd (dibaca sebagai lingkaran periwinkle).
+  Opsi "controller saja" dan "segitiga − knockout controller" dicoba lalu ditolak
+  (kehilangan identitas Play / terfragmentasi).
+- Mengikuti gaya ikon GTcon (bebas merek, mono): lingkaran periwinkle #8B94B4 + glif
+  #EBECF0 off-white di atas tile cembung #EBECF0 — seperti WhatsApp/Folax, BUKAN
+  warna asli merek (konsisten dengan seluruh katalog).
+- File baru: icons/res/drawable/gt_playgames_art.png (432×432 RGBA) & gt_playgames.xml
+  (vektor 108dp, tile + lingkaran + glif evenOdd).
+- Katalog: IconsCatalog "Play Games". appfilter com.google.android.play.games
+  (terverifikasi — Play Store; aktivitas utama apa pun via fallback per-paket).
+  Preview index.html ikut (SVG inline senada).

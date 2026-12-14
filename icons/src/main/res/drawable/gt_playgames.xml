@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Play Games (ditelusuri dari logo resmi Google Play Games 2023) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M34.30,26.50 L32.10,27.20 L30.20,28.80 L28.90,32.00 L28.90,76.90 L29.70,79.40 L31.20,81.10 L33.30,82.20 L35.80,82.40 L38.00,81.70 L76.00,59.80 L78.20,57.60 L78.90,55.70 L79.00,53.80 L78.20,51.30 L76.00,49.10 L37.80,27.10 Z M40.40,57.10 L41.50,57.10 L42.70,57.60 L43.30,58.20 L43.80,59.20 L43.90,60.20 L43.50,61.50 L42.60,62.50 L41.40,63.00 L40.00,62.90 L39.20,62.50 L38.50,61.80 L38.00,60.80 L37.90,59.90 L38.30,58.60 L39.10,57.70 Z M45.90,51.50 L47.20,51.50 L48.40,52.10 L49.20,53.00 L49.60,54.10 L49.50,55.20 L49.00,56.20 L48.00,57.10 L47.30,57.40 L45.90,57.40 L45.00,57.00 L44.10,56.10 L43.70,55.20 L43.70,53.70 L44.10,52.80 L45.00,51.90 Z M34.60,51.50 L36.10,51.50 L36.80,51.80 L37.80,52.70 L38.30,53.80 L38.30,55.10 L38.00,55.90 L37.10,56.90 L36.10,57.40 L35.20,57.50 L33.90,57.10 L32.90,56.20 L32.50,55.40 L32.40,53.90 L32.90,52.70 L33.60,52.00 Z M40.00,46.00 L41.40,45.90 L42.10,46.10 L43.40,47.20 L43.90,48.70 L43.70,50.00 L42.70,51.30 L41.90,51.70 L40.00,51.70 L39.20,51.30 L38.10,49.90 L37.90,49.00 L38.10,47.80 L39.20,46.40 Z" />
+</vector>

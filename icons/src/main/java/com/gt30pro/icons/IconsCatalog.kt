@@ -37,6 +37,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_maps_art, "Google Maps"),
         Entry(R.drawable.gt_photos_art, "Google Photos"),
         Entry(R.drawable.gt_playstore_art, "Google Play Store"),
+        Entry(R.drawable.gt_playgames_art, "Play Games"),
         Entry(R.drawable.gt_grab_art, "Grab"),
         Entry(R.drawable.gt_instagram_art, "Instagram"),
         Entry(R.drawable.gt_instapaper_art, "Instapaper"),

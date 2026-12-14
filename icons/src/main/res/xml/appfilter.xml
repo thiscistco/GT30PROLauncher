@@ -44,6 +44,8 @@
     <item component="ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="gt_photos" />
     <item component="ComponentInfo{com.google.android.calendar/com.google.android.calendar.AllInOneActivity}" drawable="gt_calendar" />
     <item component="ComponentInfo{com.android.vending/com.google.android.finsky.activities.MainActivity}" drawable="gt_playstore" />
+    <!-- Play Games (Google) — paket com.google.android.play.games terverifikasi (Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.google.android.play.games/.MainActivity}" drawable="gt_playgames" />
     <!-- Kamera: pemetaan umum lintas ROM/OEM (fallback per-paket) -->
     <item component="ComponentInfo{com.android.camera2/.CameraActivity}" drawable="gt_camera" />
     <item component="ComponentInfo{com.android.camera/.CameraLauncher}" drawable="gt_camera" />
