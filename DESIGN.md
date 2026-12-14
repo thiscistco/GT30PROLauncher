@@ -2759,3 +2759,38 @@ Launcher v1.248 (VC250) + IkonGT v1.46 (VC47) — Desain ulang ikon Folax mengik
 - appfilter TIDAK berubah (com.transsion.folax → gt_folax). IkonGT tetap
   36 ikon. Efek: ikon Folax di Apply & halaman GTcon kini menyerupai logo
   resmi Folax (knot segitiga + 3 lobe) dalam gaya flat IkonGT.
+
+Launcher v1.249 (VC251) + IkonGT v1.47 (VC48) — 8 ikon baru (kelompok) + perbaikan bug ubin pratinjau
+- Permintaan pengguna: "ikon instagram, instapaper, kde connect, keymapper, link to windows,
+  localsend, macrodroid, microsoft admin panel" — menambah 8 ikon ke IkonGT (satu rilis kelompok).
+- Mapping paket → drawable (appfilter, komponen per Arcticons appfilter + fallback per-paket):
+  instagram com.instagram.android (activity MainTabActivity) → gt_instagram;
+  instapaper com.instapaper.android (MainActivity + HomeActivity) → gt_instapaper;
+  kdeconnect org.kde.kdeconnect_tp (UserInterface.MainActivity + 2 varian UI) → gt_kdeconnect;
+  keymapper io.github.sds100.keymapper (MainActivity + SplashActivity + DeviceAssistantActivity) → gt_keymapper;
+  linktowindows com.microsoft.appmanager (StartUpActivity + StartUpCoreActivity) → gt_linktowindows;
+  localsend org.localsend.localsend_app (MainActivity) → gt_localsend;
+  macrodroid com.arlosoft.macrodroid (LauncherActivity + 2 varian MacroDroidActivity) → gt_macrodroid;
+  msadmin com.ms.office365admin (SplashScreen + MainActivity) → gt_msadmin.
+  Fallback per-paket di IconPack.iconFor tetap menjadi kunci bila activity berbeda gaya.
+- Artwork: glif satu-warna #EBECF0 digambar dari geometri sendiri (bukan traced dari logo resmi —
+  berbeda dengan ikon kelompok v1.246/v1.248), diacu dari bentuk referensi resmi (image-search/,
+  tidak di-commit): Instagram = squircle + ring + lensa + titik; Instapaper = "I" serif
+  (DejaVu Serif Bold); KDE Connect = ponsel + "K" sans di layar + speaker-bar; Key Mapper =
+  papan ketik (10 titik + spacebar) + gamepad dengan plus; Link to Windows = ponsel di depan
+  laptop + alas + speaker-bar; LocalSend = cakram + 8 busur (kontruksi mirip logo resmi);
+  MacroDroid = kubah android + antena + mata + bodi bertuliskan "M"; Microsoft 365 Admin =
+  roda gigi 8 gigi + panel bertuliskan "A". Knockout = transparan (gt_*_art.png, pipeline
+  sama seperti glif lain) / #8B94B4 (gt_*.xml full-bleed). Glif dicentang tetap di dalam
+  lingkaran r45 disc (radius terburuk ≈ 44,4 pada kasus Key Mapper di sudut rrect — masih di
+  dalam disc; ubin cembung full-bleed tetap tidak terpotong).
+- IkonGT 44 ikon (sebelumnya 36). IconsCatalog + IconPackActivity (teks "44 ikon" + daftar) +
+  index.html (ubin katalog + settings 1.249 (251)) semuanya ikut; urutan alfabetis dipertahankan
+  (Instagram, Instapaper, Kamera, KDE Connect, Key Mapper, Link to Windows, LocalSend,
+  MacroDroid, Microsoft 365 Admin).
+- Ubin pratinjau web memakai <mask> per ubin (putih/hitam sesuai urutan lapisan glif) di atas
+  disc+shading — knockout tembus ke gradien disc persis seperti full-bleed, tanpa fill-rule
+  evenodd (bentuk white/erase yang bertumpuk tidak bisa dievenodd-kan).
+- Perbaikan bug lama di index.html: tag pembuka ubin YouTube diawali "</" (sisa edit tangan),
+  membuat ubin YouTube tidak ter-render — dihapus; hitungan class="app-icon" kini 47 (44 ubin
+  katalog + 3 tombol utilitas lama di halaman Super App).

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + glif lingkaran periwinkle -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <!-- glif -->
+    <path android:pathData="M39.50,18.00 H68.50 A6.50,6.50 0 0 1 75.00,24.50 V83.50 A6.50,6.50 0 0 1 68.50,90.00 H39.50 A6.50,6.50 0 0 1 33.00,83.50 V24.50 A6.50,6.50 0 0 1 39.50,18.00 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M42.00,28.00 H66.00 A2.50,2.50 0 0 1 68.50,30.50 V80.50 A2.50,2.50 0 0 1 66.00,83.00 H42.00 A2.50,2.50 0 0 1 39.50,80.50 V30.50 A2.50,2.50 0 0 1 42.00,28.00 Z" android:fillColor="#8B94B4" />
+    <path android:pathData="M48.95,22.20 H59.05 A0.95,0.95 0 0 1 60.00,23.15 V23.15 A0.95,0.95 0 0 1 59.05,24.10 H48.95 A0.95,0.95 0 0 1 48.00,23.15 V23.15 A0.95,0.95 0 0 1 48.95,22.20 Z" android:fillColor="#8B94B4" />
+    <path android:pathData="M41.27863362357669 42.5H47.98325519089082V51.990957803081045L57.6483590087073 42.5H65.43268586738111L52.91158740790355 54.81212324179504L66.7213663764233 68.5H58.32752846617549L47.98325519089082 58.2602143335566V68.5H41.27863362357669Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+</vector>

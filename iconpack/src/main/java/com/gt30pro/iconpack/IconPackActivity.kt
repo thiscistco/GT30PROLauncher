@@ -50,7 +50,7 @@ class IconPackActivity : Activity() {
             setTypeface(typeface, Typeface.BOLD)
         })
         root.addView(TextView(this).apply {
-            text = "36 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, BYOND, ChatGPT, ChatterUI, Chrome, Clock, Compass, Contact, eBay, Excel, Facebook, F-Droid, FM Radio, Folax, Galeri, GBoard, Gemini, GitHub, Gmail, Google, Google Authenticator, Google Calendar, Google Docs, Google Drive, Google Maps, Google Photos, Google Play Store, Grab, Kamera, WhatsApp, YouTube)."
+            text = "44 ikon — terurut berdasarkan nama aplikasi (1.1.1.1, Alibaba, Android TV Remote, APK Extractor, BiliBili, Brave, BYOND, ChatGPT, ChatterUI, Chrome, Clock, Compass, Contact, eBay, Excel, Facebook, F-Droid, FM Radio, Folax, Galeri, GBoard, Gemini, GitHub, Gmail, Google, Google Authenticator, Google Calendar, Google Docs, Google Drive, Google Maps, Google Photos, Google Play Store, Grab, Instagram, Instapaper, Kamera, KDE Connect, Key Mapper, Link to Windows, LocalSend, MacroDroid, Microsoft 365 Admin, WhatsApp, YouTube)."
             setTextColor(sub)
             textSize = 14f
         })
