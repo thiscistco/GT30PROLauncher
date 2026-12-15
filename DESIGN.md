@@ -3527,3 +3527,20 @@ Launcher v1.289 (VC291) + IkonGT v1.84 (VC85) — ikon ZArchiver Pro
 - Katalog: "ZArchiver Pro" (84 entri). Preview index.html (igZa*, setelah XClub).
   IconPackActivity: "84 ikon".
 - Gradle: LauncherGT 1.288→1.289 (VC290→291); IkonGT 1.83→1.84 (VC84→85).
+Launcher v1.290 (VC292) + IkonGT v1.85 (VC86) — ikon XArena (XOS)
+- Dipicu pengguna ("xarena"; dikonfirmasi = XArena gaming bawaan XOS Infinix;
+  lampiran IMG_20261215_091305_839.jpg 206×250: ubin gelap berisi 4 bilah
+  kipas bercahaya — bilah kiri atas abu, bilah kanan atas cyan, bilah kiri
+  bawah perak, bilah kanan bawah gelap memudar membentuk X khas).
+- Glif digambar ulang geometris (pilihan setelah traced ref 200px hasilnya
+  tidak rapi karena bilah gelap memudar ke latar): 4 kelopak kipas identik
+  (r_out 36.5, tip_half 10, base_half 3.4, sapuan shear 0.16 di ujung)
+  diputar -135°/-45°/45°/135°, union → contour 32 titik.
+- Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- Paket TIDAK dipetakan di appfilter: nama paket XArena/Game Space XOS tidak
+  dapat diverifikasi dari sumber publik — tidak menebak. Pengguna dapat
+  memeriksa Pengaturan → Aplikasi → XArena → Info aplikasi (catat nama paket).
+- File baru: icons/res/drawable/gt_xarena_art.png & gt_xarena.xml.
+- Katalog: "XArena" (85 entri). Preview index.html (igXar*, setelah ZArchiver Pro).
+  IconPackActivity: "85 ikon".
+- Gradle: LauncherGT 1.289→1.290 (VC291→292); IkonGT 1.84→1.85 (VC85→86).
