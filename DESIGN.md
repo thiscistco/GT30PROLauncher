@@ -3611,3 +3611,27 @@ Launcher v1.292 (VC294) — GTboard: mode QWERTY (mode tata letak 2, selain T9)
 - Gradle: LauncherGT 1.291→1.292 (VC293→294). IkonGT tidak berubah.
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
   gt30prolauncher = compiler; rilis rolling "latest".
+
+## Launcher v1.293 (VC295) — GTboard: mode QWERTY jadi layout 40% (tanpa halaman ?123)
+Koreksi arah dari v1.292 (masuk atas permintaan "layout-nya berubah menjadi
+layout QWERTY seperti keyboard 40%"): halaman angka/simbol TIDAK lagi
+terpisah — angkanya diakses lewat lapisan mod Fn, seperti papan 40%
+sungguhan (tanpa baris angka & tanpa halaman terpisah).
+- ime_qwerty.xml: halaman simbol (?123) DIHAPUS; tombol ?123 di kanan layar
+  DIHAPUS (layar membentang penuh); baris 0 tinggal layar (kolom rail
+  123/ABC/Sym tetap ada di dalam layar). Baris bawah jadi voice + koma +
+  Fn + SPASI (2,2 unit) + titik + NAV + Enter. Tuts huruf tidak berubah.
+- Lapisan Fn (T9InputMethodService.kt + preview JS): Fn+Q..P = 1..0,
+  Fn+A..L = ! @ # $ % & * ( ), Fn+Z..M = - + / ' " ? :.  Ketuk Fn =
+  lapisan aktif untuk 1 tuts berikutnya (lalu padam sendiri); tahan Fn =
+  aktif selama ditekan (padam saat dilepas); ketuk Fn saat aktif = mati.
+  Shift+Fn diabaikan (caps tetap berlaku untuk huruf). Label tuts huruf
+  beralih ke karakter lapisan saat Fn aktif (ikon tuts Fn oranye #F97316).
+  Swipe-typing nonaktif selama lapisan Fn (tuts = karakter lapisan).
+- voice rail 123 = lapisan Fn aktif; ABC = huruf; Sym = panel Simbol
+  (semua simbol 40% tetap ada lewat panel: tahan * = Emoji, 2× * = Simbol).
+- Setelan: toggle "T9|QWERTY" tidak berubah (layout_mode).
+- index.html: cermin perubahan (tombol Fn oranye saat aktif, ?123 dihapus,
+  label tuts berubah saat Fn aktif).
+- BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
+  gt30prolauncher; rilis rolling "latest".
