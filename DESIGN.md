@@ -3544,3 +3544,19 @@ Launcher v1.290 (VC292) + IkonGT v1.85 (VC86) — ikon XArena (XOS)
 - Katalog: "XArena" (85 entri). Preview index.html (igXar*, setelah ZArchiver Pro).
   IconPackActivity: "85 ikon".
 - Gradle: LauncherGT 1.289→1.290 (VC291→292); IkonGT 1.84→1.85 (VC85→86).
+Launcher v1.291 (VC293) + IkonGT v1.86 (VC87) — ikon YouTube RVX
+- Dipicu pengguna ("youtubervx"; dikonfirmasi = ReVanced/RVX — patched
+  YouTube; lampiran IMG_20261215_092557_097.jpg 192×208: ubin hitam berisi
+  bar vertikal merah + chevron play putih tebal bersudut membulat — lubang
+  tengah segitiga mengarah kanan; bar merah menutupi pangkal chevron).
+- Glif = siluet gabungan bar+chevron ditelusuri dari lampiran (mask
+  lum>230 di dalam ubin gelap; 1 komponen + lubang segitiga (evenOdd)).
+  Gaya GTcon mono: #EBECF0 di lingkaran periwinkle.
+- PENTING: RVX memakai paket yang SAMA dengan YouTube (com.google.android.youtube)
+  — appfilter TIDAK dapat membedakan; com.google.android.youtube sudah dipetakan
+  ke gt_youtube. Tidak ada entri appfilter untuk RVX (tidak menebak/ganda).
+  Ikon ini tampil di katalog/preview pack saja.
+- File baru: icons/res/drawable/gt_youtubervx_art.png & gt_youtubervx.xml.
+- Katalog: "YouTube RVX" (86 entri). Preview index.html (igRvx*, setelah XArena).
+  IconPackActivity: "86 ikon".
+- Gradle: LauncherGT 1.290→1.291 (VC292→293); IkonGT 1.85→1.86 (VC86→87).

@@ -71,6 +71,7 @@ object IconsCatalog {
         Entry(R.drawable.gt_xclub_art, "XClub"),
         Entry(R.drawable.gt_zarchiverpro_art, "ZArchiver Pro"),
         Entry(R.drawable.gt_xarena_art, "XArena"),
+        Entry(R.drawable.gt_youtubervx_art, "YouTube RVX"),
         Entry(R.drawable.gt_tokopedia_art, "Tokopedia"),
         Entry(R.drawable.gt_raindrop_art, "Raindrop.io"),
         Entry(R.drawable.gt_recorder_art, "Sound Recorder"),
