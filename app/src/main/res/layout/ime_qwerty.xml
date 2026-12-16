@@ -265,7 +265,7 @@
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true"
                     android:contentDescription="Ganti halaman simbol">
-                    <TextView android:id="@+id/kbdQwertySymLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="?123" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
+                    <TextView android:id="@+id/kbdQwertySymLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="\?123" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
                 </LinearLayout>
             </LinearLayout>
             <!-- ===== halaman huruf ===== -->
@@ -714,7 +714,7 @@
                     android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="?" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="17sp" android:includeFontPadding="false" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="\?" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="17sp" android:includeFontPadding="false" />
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/qwS14"
