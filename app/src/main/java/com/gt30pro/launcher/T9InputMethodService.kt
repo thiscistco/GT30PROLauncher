@@ -468,6 +468,7 @@ class T9InputMethodService : InputMethodService() {
         root.findViewById<View>(id).setOnTouchListener { v, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    v.isPressed = true
                     downX = ev.rawX
                     downY = ev.rawY
                     lastMoveX = ev.rawX
@@ -517,6 +518,7 @@ class T9InputMethodService : InputMethodService() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
+                    v.isPressed = false
                     handler.removeCallbacks(holdRunnable)
                     if (key == "NAV") stopNavRepeat()
                     if (key == "BACKSPACE" && holdFired) {
@@ -546,6 +548,7 @@ class T9InputMethodService : InputMethodService() {
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
                     handler.removeCallbacks(holdRunnable)
                     stopNavRepeat()
                     stopBackspaceRepeat()
@@ -567,10 +570,10 @@ class T9InputMethodService : InputMethodService() {
         setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
         setupKey(root, R.id.kbdKeyStar, "STAR")
         setupKey(root, R.id.kbdNav, "NAV")
-        setupKey(root, R.id.qwDash, "-")
-        setupKey(root, R.id.qwColon, ":")
         setupKey(root, R.id.qwSemicolon, ";")
         setupKey(root, R.id.qwQuote, "'")
+        setupKey(root, R.id.qwSlash, "SLASH")
+        setupKey(root, R.id.qwQuestion, "QUESTION")
         setupKey(root, R.id.qwComma, "COMMA")
         setupKey(root, R.id.qwSpace, "SPACE")
         setupKey(root, R.id.qwPeriod, "PERIOD")
@@ -593,12 +596,14 @@ class T9InputMethodService : InputMethodService() {
         root.findViewById<View>(R.id.kbdQwertyFn).setOnTouchListener { v, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    v.isPressed = true
                     cancelVoiceAutoCommit()
                     downX = ev.rawX
                     downY = ev.rawY
                     true
                 }
                 MotionEvent.ACTION_UP -> {
+                    v.isPressed = false
                     handler.removeCallbacks(holdRunnable)
                     val slop = swipeSlopPx()
                     if (abs(ev.rawX - downX) <= slop && abs(ev.rawY - downY) <= slop) {
@@ -607,6 +612,10 @@ class T9InputMethodService : InputMethodService() {
                         togglePanel(2)
                     }
                     hidePopup()
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
                     true
                 }
                 else -> true
@@ -631,6 +640,7 @@ class T9InputMethodService : InputMethodService() {
         root.findViewById<View>(id).setOnTouchListener { v, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    v.isPressed = true
                     downX = ev.rawX
                     downY = ev.rawY
                     lastMoveX = ev.rawX
@@ -681,6 +691,7 @@ class T9InputMethodService : InputMethodService() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
+                    v.isPressed = false
                     handler.removeCallbacks(holdRunnable)
                     if (swipeTyping) {
                         finishSwipeWord()
@@ -697,6 +708,7 @@ class T9InputMethodService : InputMethodService() {
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
                     handler.removeCallbacks(holdRunnable)
                     swipeTyping = false
                     swipeLetters.setLength(0)
@@ -766,6 +778,8 @@ class T9InputMethodService : InputMethodService() {
             )
             "COMMA" -> insertPunctuation(",")
             "PERIOD" -> insertPunctuation(".")
+            "SLASH" -> insertPunctuation("/")
+            "QUESTION" -> insertPunctuation("?")
             "ENTER" -> onEnterKey()
             "STAR" -> starTap()
             "NAV" -> registerDoubleTap(key,
@@ -2092,6 +2106,7 @@ class T9InputMethodService : InputMethodService() {
     private fun handleVoiceTouch(v: View, ev: MotionEvent): Boolean {
         return when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                v.isPressed = true
                 voiceDownTime = System.currentTimeMillis()
                 voiceWasListening = listening
                 voiceWasPending = pendingVoiceText != null
@@ -2101,6 +2116,7 @@ class T9InputMethodService : InputMethodService() {
                 true
             }
             MotionEvent.ACTION_UP -> {
+                v.isPressed = false
                 val held = System.currentTimeMillis() - voiceDownTime
                 if (held >= VOICE_HOLD_MS) {
                     if (listening) {
@@ -2123,6 +2139,7 @@ class T9InputMethodService : InputMethodService() {
                 true
             }
             MotionEvent.ACTION_CANCEL -> {
+                v.isPressed = false
                 if (listening) stopDictationAndCommit()
                 true
             }

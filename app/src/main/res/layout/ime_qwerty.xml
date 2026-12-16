@@ -2,8 +2,8 @@
 <!-- GTboard — tata letak QWERTY (mode 2, dipilih di Setelan GTboard).
      Gaya sama dengan ime_t9.xml (bodi aluminium perak, baki hitam, layar hitam,
      bezel) — layout ortho 12 kolom (semua 1u, tanpa stagger) + baris bawah:
-     voice(2u) SPASI(6u) NAV(2u) ⏎(2u) — ala Open36.
-     Baris 1: ★ Q..P ⌫ · Baris 2: 🙂 A..L , . · Baris 3: ⇧ Z..M - : ; '
+     voice(1u) di Baris 1 kiri, baris bawah: *(2u) SPASI(6u) NAV(2u) ⏎(2u).
+     Baris 1: 🎤 Q..P ⌫ · Baris 2: 🙂 A..L ; ' · Baris 3: ⇧ Z..M , . / ?
      Tanpa baris angka & tanpa halaman terpisah. Angka/simbol: label sudut kanan
      atas tuts huruf (Q..P = 1..0, A..L = !@#$%&*(), Z..M = -+/'"?:), diketik
      dengan gesek atas pada hurufnya. Tombol eks-Fn (😀) = panel emoji.
@@ -248,17 +248,19 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical">
                 <LinearLayout android:tag="letters" android:layout_width="match_parent" android:layout_height="30dp" android:orientation="horizontal">
-<LinearLayout
-                    android:id="@+id/kbdKeyStar"
+                <LinearLayout
+                    android:id="@+id/kbdVoice"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-                    android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
-                    android:orientation="vertical" android:gravity="center">
+                    android:layout_margin="1dp" android:background="@drawable/gta_key_orange_bg"
+                    android:orientation="vertical" android:gravity="center"
+                    android:clickable="true" android:focusable="true">
                     <LinearLayout
-                        android:id="@+id/kbdStarFace"
-                        android:layout_width="28dp" android:layout_height="28dp"
-                        android:background="@drawable/gta_circle"
-                        android:orientation="vertical" android:gravity="center">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="*" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="12sp" android:includeFontPadding="false" />
+                        android:layout_width="match_parent" android:layout_height="18dp"
+                        android:layout_marginStart="4dp" android:layout_marginEnd="4dp"
+                        android:elevation="3dp"
+                        android:background="@drawable/gta_pill_bg"
+                        android:orientation="horizontal" android:gravity="center">
+                        <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" />
                     </LinearLayout>
                 </LinearLayout>
                 <FrameLayout
@@ -433,20 +435,20 @@
                         <TextView android:layout_gravity="top|end" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:layout_marginEnd="2.5dp" android:text=")" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:textSize="7sp" android:includeFontPadding="false" />
                     </FrameLayout>
                 <LinearLayout
-                    android:id="@+id/qwComma"
+                    android:id="@+id/qwSemicolon"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="," android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=";" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
                 </LinearLayout>
                 <LinearLayout
-                    android:id="@+id/qwPeriod"
+                    android:id="@+id/qwQuote"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="." android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="'" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
                 </LinearLayout>
                 </LinearLayout>
                 <LinearLayout android:tag="letters" android:layout_width="match_parent" android:layout_height="30dp" android:orientation="horizontal">
@@ -515,36 +517,38 @@
                         <TextView android:layout_gravity="top|end" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:layout_marginEnd="2.5dp" android:text=":" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:textSize="7sp" android:includeFontPadding="false" />
                     </FrameLayout>
                 <LinearLayout
-                    android:id="@+id/qwDash"
+                    android:id="@+id/qwComma"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="-" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="," android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
                 </LinearLayout>
                 <LinearLayout
-                    android:id="@+id/qwColon"
+                    android:id="@+id/qwPeriod"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=":" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="." android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
                 </LinearLayout>
+
                 <LinearLayout
-                    android:id="@+id/qwSemicolon"
+                    android:id="@+id/qwSlash"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=";" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="/" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
                 </LinearLayout>
+
                 <LinearLayout
-                    android:id="@+id/qwQuote"
+                    android:id="@+id/qwQuestion"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                     android:layout_margin="1dp" android:background="@drawable/gta_key_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="'" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="\?" android:fontFamily="@font/nunito_semibold" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="13sp" android:includeFontPadding="false" />
                 </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -552,20 +556,18 @@
             <LinearLayout
                 android:layout_width="match_parent" android:layout_height="30dp" android:orientation="horizontal">
                 <LinearLayout
-                    android:id="@+id/kbdVoice"
-                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2"
-                    android:layout_margin="1dp" android:background="@drawable/gta_key_orange_bg"
-                    android:orientation="vertical" android:gravity="center"
-                    android:clickable="true" android:focusable="true">
-                    <LinearLayout
-                        android:layout_width="match_parent" android:layout_height="18dp"
-                        android:layout_marginStart="10dp" android:layout_marginEnd="10dp"
-                        android:elevation="3dp"
-                        android:background="@drawable/gta_pill_bg"
-                        android:orientation="horizontal" android:gravity="center">
-                        <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" />
-                    </LinearLayout>
-                </LinearLayout>
+                                    android:id="@+id/kbdKeyStar"
+                                    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2"
+                                    android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
+                                    android:orientation="vertical" android:gravity="center">
+                                    <LinearLayout
+                                        android:id="@+id/kbdStarFace"
+                                        android:layout_width="28dp" android:layout_height="28dp"
+                                        android:background="@drawable/gta_circle"
+                                        android:orientation="vertical" android:gravity="center">
+                                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="*" android:fontFamily="@font/nunito_regular" android:textColor="#FF8B94B4" android:shadowColor="#A6FFFFFF" android:shadowDx="0" android:shadowDy="1.1" android:shadowRadius="0.9" android:textSize="12sp" android:includeFontPadding="false" />
+                                    </LinearLayout>
+                                </LinearLayout>
                 <LinearLayout
                     android:id="@+id/qwSpace"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="6"
