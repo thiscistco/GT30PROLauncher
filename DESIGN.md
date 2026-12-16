@@ -3682,3 +3682,31 @@ saja; menjadi kapital hanya saat memang mengetik huruf besar."
 - LauncherGT 1.294 -> 1.295 (VC296 -> 297). IkonGT tidak berubah.
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
   gt30prolauncher; rilis rolling "latest".
+
+## Launcher v1.296 (VC298) — GTboard: simbol jadi label sudut tuts + gesek atas; tombol Fn jadi Emoji
+Permintaan pengguna 2026-12-16: "label huruf diperkecil lalu ditandai simbol
+sudut kanan atas (gesek atas = ketik simbol); fungsi Fn kini menampilkan emoji."
+Keputusan (ask_user): peta simbol = peta Fn lama (Q..P = 1..0, A..L =
+!@#$%&*(), Z..M = -+/'"?:), simbol diketik via gesek ATAS (vertikal ke atas,
+domonasi vertikal > 1.4x horizontal; horizontal tetap swipe-typing), Fn jadi
+tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
+- ime_qwerty.xml: 26 tuts huruf LinearLayout -> FrameLayout; huruf 11sp
+  di tengah; label simbol 7sp di sudut kanan atas (statis, tidak ikut caps).
+  Tombol eks-Fn (id kbdQwertyFn dipertahankan) kini ikon senyum
+  (ic_emoji_face.xml, mono #8B94B4) + contentDescription "Emoji".
+- T9InputMethodService.kt: lapisan Fn 40% DIHAPUS total (state
+  qwertyFnActive/OneShot, setFn/toggleFn, popup "Fn/ABC", orange tint).
+  setupQwertyLetterKey: gesek atas (dy<0 dominan) = performDirectional ->
+  qwertyDirectional dir 3 -> insertPunctuation(QWERTY_FN_MAP[huruf]);
+  popup menampilkan simbol. Shift gesek atas = caps lock (pengganti bind
+  Fn); Shift ketuk = kapital, 2x = caps lock (registerDoubleTap kini
+  tersambung di QWERTY — sebelumnya caps lock hanya via T9 HASH).
+  Rail voice 123/ABC/Sym di QWERTY: hanya mode dikte (123 = kata bilangan,
+  Sym = kata simbol) + Sym tetap toggle panel Simbol; ABC = tutup panel.
+  Tombol Emoji = togglePanel(2).
+- index.html: cermin (label sudut .gta-sym 7sp, huruf 1.28mm, tombol Fn ->
+  senyum SVG -> togglePanel('emoji'), huruf gesek atas = simbol, Fn-layer
+  machinery dihapus, rail & teks Setelan disamakan).
+- LauncherGT 1.295 -> 1.296 (VC297 -> 298). IkonGT tidak berubah.
+- BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
+  gt30prolauncher; rilis rolling "latest".
