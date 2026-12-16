@@ -435,6 +435,7 @@ class T9InputMethodService : InputMethodService() {
         } else {
             0
         }
+        updateQwertyFnLabels()
         refreshSuggestions(resetIndex = true)
         val dictionaryError = T9Dictionary.loadError
         if (dictionaryError != null) {
@@ -593,6 +594,7 @@ class T9InputMethodService : InputMethodService() {
         letterLabelViews = letterKeyViews.mapNotNull { (view, _) ->
             (view as? LinearLayout)?.getChildAt(0) as? TextView
         }
+        updateQwertyFnLabels()
     }
 
     /**
@@ -649,9 +651,10 @@ class T9InputMethodService : InputMethodService() {
     private fun updateQwertyFnLabels() {
         for ((index, pair) in letterKeyViews.withIndex()) {
             val tv = letterLabelViews.getOrNull(index) ?: continue
+            val shiftOn = capsState > 0
             tv.text = if (qwertyFnActive) (QWERTY_FN_MAP[pair.second]
-                ?: pair.second.uppercaseChar().toString()) else pair.second.uppercaseChar().toString()
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (qwertyFnActive) 17f else 19f)
+                ?: pair.second.uppercaseChar().toString()) else
+                (if (shiftOn) pair.second.uppercaseChar() else pair.second).toString()
         }
         val root = try { contentRoot } catch (_: Exception) { return }
         root.findViewById<View>(R.id.kbdQwertyFn)?.setBackgroundResource(
@@ -778,8 +781,8 @@ class T9InputMethodService : InputMethodService() {
         if (qwertyFnOneShot) {
             qwertyFnOneShot = false
             qwertyFnActive = false
-            updateQwertyFnLabels()
         }
+        updateQwertyFnLabels()
         refreshSuggestions(resetIndex = true)
     }
 
@@ -1105,6 +1108,7 @@ class T9InputMethodService : InputMethodService() {
         literal.append(out)
         lastTypedDefault = c
         if (capsState == 1) capsState = 0
+        updateQwertyFnLabels()
         refreshSuggestions(resetIndex = true)
     }
 
@@ -1128,6 +1132,7 @@ class T9InputMethodService : InputMethodService() {
         if (autoCapsEnabled() && (p == "." || p == "!" || p == "?")) {
             capsState = 1
         }
+        updateQwertyFnLabels()
     }
 
     private fun commitDirect(text: String) {
@@ -1284,6 +1289,7 @@ class T9InputMethodService : InputMethodService() {
         gestureWordMatches = null
         try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
         if (capsState == 1) capsState = 0
+        updateQwertyFnLabels()
         refreshSuggestions(resetIndex = true)
     }
 
@@ -1416,11 +1422,13 @@ class T9InputMethodService : InputMethodService() {
             1 -> 0
             else -> 1
         }
+        updateQwertyFnLabels()
         refreshSuggestions(resetIndex = false)
     }
 
     private fun toggleCapsLock() {
         capsState = if (capsState == 2) 0 else 2
+        updateQwertyFnLabels()
         refreshSuggestions(resetIndex = false)
     }
 
@@ -2187,6 +2195,7 @@ class T9InputMethodService : InputMethodService() {
             }
         }
         capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
+        updateQwertyFnLabels()
         refreshSuggestions(resetIndex = true)
         showTempMessage(if (auto) "Dimasukkan otomatis" else "Teks suara dimasukkan")
     }
@@ -2244,6 +2253,7 @@ class T9InputMethodService : InputMethodService() {
                     pendingVoiceRaw = raw
                     pendingVoiceText = text
                     capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
+                    updateQwertyFnLabels()
                     // hanya tampilkan di layar keyboard — belum diketik; ketuk voice lagi untuk memasukkan
                     showVoiceCaption(text, 0L)
                     scheduleVoiceAutoCommit()
@@ -2319,6 +2329,7 @@ class T9InputMethodService : InputMethodService() {
             val text = normalizeVoiceCommands(raw, voiceMode())
             pendingVoiceText = text
             capsState = if (text.endsWith('.') || text.endsWith('!') || text.endsWith('?')) 1 else 0
+            updateQwertyFnLabels()
             if (voiceAutoCommitLeft > 0) {
                 showVoiceCaption("$text\n(masuk otomatis $voiceAutoCommitLeft)")
             } else {

@@ -3661,3 +3661,24 @@ Koreksi arah dari v1.293 atas permintaan "layout qwerty seperti pada gambar
 - LauncherGT 1.293 -> 1.294 (VC295 -> 296). IkonGT tidak berubah.
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
   gt30prolauncher; rilis rolling "latest".
+
+## Launcher v1.295 (VC297) — GTboard: label tuts huruf kecil, besar hanya saat Shift/Caps
+Permintaan pengguna 2026-12-16: "label huruf pada keyboard dibuat huruf kecil
+saja; menjadi kapital hanya saat memang mengetik huruf besar."
+- ime_qwerty.xml: huruf tuts Q..P, A..L, Z..M kini huruf kecil
+  (default cocok capsState = 0; size tetap 14sp).
+- T9InputMethodService.kt: updateQwertyFnLabels() menampilkan huruf besar
+  HANYA saat capsState > 0 (shift 1× / caps lock 2×), kecil bila tidak;
+  Fn-layer tetap menampilkan karakter Fn (angka/simbol). Sinkronisasi label
+  dipanggil di semua titik perubahan capsState (onStartInputView,
+  typeQwertyLetter — reset 1× setelah 1 huruf, typeLetter[T9, no-op],
+  insertPunctuation auto-caps, commitWord, cycleShiftTap, toggleCapsLock,
+  voice commit/partial/mode-rail, dan setelah setup awal). setTextSize
+  17/19sp dibuang — ukuran label seragam 14sp (XML).
+- index.html: cermin (label statis kecil; updateQwertyFnLabels() peka
+  `caps > 0`; updateHashUI() — dipanggil render() — ikut menyinkronkan
+  label tuts, mencakup semua titik perubahan caps).
+- T9: label multi-tap ABC/DEF tidak diubah. Fn layer tidak diubah.
+- LauncherGT 1.294 -> 1.295 (VC296 -> 297). IkonGT tidak berubah.
+- BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
+  gt30prolauncher; rilis rolling "latest".
