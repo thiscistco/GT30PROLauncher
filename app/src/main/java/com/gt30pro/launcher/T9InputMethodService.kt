@@ -575,6 +575,10 @@ class T9InputMethodService : InputMethodService() {
         setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
         setupKey(root, R.id.kbdKeyStar, "STAR")
         setupKey(root, R.id.kbdNav, "NAV")
+        setupKey(root, R.id.qwDash, "-")
+        setupKey(root, R.id.qwColon, ":")
+        setupKey(root, R.id.qwSemicolon, ";")
+        setupKey(root, R.id.qwQuote, "'")
         setupKey(root, R.id.qwComma, "COMMA")
         setupKey(root, R.id.qwSpace, "SPACE")
         setupKey(root, R.id.qwPeriod, "PERIOD")
@@ -1695,10 +1699,10 @@ class T9InputMethodService : InputMethodService() {
         val screenW = resources.displayMetrics.widthPixels
         // satu tangan: applyLayoutOptions mengganti lebar body jadi 80% & membuang margin asal
         if (isQwertyMode()) {
-            // mode QWERTY: baris 0 (layar) = 54dp; baris huruf = (baki/10)+2dp; baris bawah = unit+2dp
+            // mode QWERTY: baris 0 (layar) = 54dp; baris tuts = (baki/12)+2dp (grid ortho 1u)
             val bodyW = if (oneHandMode() != 0) (screenW * 0.8f).toInt() else screenW - dp(12)
             val contentW = bodyW - dp(18) - dp(5)
-            val unit = (contentW - dp(12)) / 10 + dp(2)
+            val unit = (contentW - dp(12)) / 12 + dp(2)
             for (i in 0 until tray.childCount) {
                 val child = tray.getChildAt(i)
                 val lp = child.layoutParams as? LinearLayout.LayoutParams ?: continue
@@ -1764,7 +1768,7 @@ class T9InputMethodService : InputMethodService() {
         val bezel = root.findViewById<LinearLayout>(R.id.kbdBezel) ?: return
         if (tray.width <= 0) return
         val contentW = tray.width - tray.paddingLeft - tray.paddingRight
-        val pitch = if (isQwertyMode()) contentW / 10f else contentW / 6f
+        val pitch = if (isQwertyMode()) contentW / 12f else contentW / 6f
         // origin area keypad relatif thd bezel (bezel paddingStart 4dp, tray padding 2.5dp)
         val origin = dp(2) - dp(4) // ≈ -0.25mm; cukup presisi untuk bezel
         val fieldBox = bezel.getChildAt(0) ?: return
@@ -1775,11 +1779,11 @@ class T9InputMethodService : InputMethodService() {
         val hole = root.findViewById<View>(R.id.kbdBezelHole) ?: return
         val wordLp = wordmark.layoutParams as? LinearLayout.LayoutParams ?: return
         val before = fieldBox.width + wordLp.marginStart + wordmark.width
-        val targetGrilleCenter = origin + (if (isQwertyMode()) 5.5f else 4f) * pitch          // QWERTY: tengah tuts Y–U area
+        val targetGrilleCenter = origin + (if (isQwertyMode()) 6.0f else 4f) * pitch          // QWERTY: tengah grid (kolom G–H)
         val spacerLpx = (targetGrilleCenter - before - grille.width / 2f).toInt().coerceAtLeast(dp(2))
         spacerL.layoutParams = spacerL.layoutParams.also { lp -> lp.width = spacerLpx }
         val grilleEnd = before + spacerLpx + grille.width
-        val targetHoleCenter = origin + (if (isQwertyMode()) 9.0f else 5.5f) * pitch         // QWERTY: dekat sisi kanan baki
+        val targetHoleCenter = origin + (if (isQwertyMode()) 10.5f else 5.5f) * pitch       // QWERTY: dekat sisi kanan baki
         val spacerMpx = (targetHoleCenter - grilleEnd - hole.width / 2f).toInt().coerceAtLeast(dp(2))
         spacerM.layoutParams = spacerM.layoutParams.also { lp -> lp.width = spacerMpx }
         bezel.requestLayout()

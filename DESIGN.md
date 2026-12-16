@@ -3635,3 +3635,29 @@ sungguhan (tanpa baris angka & tanpa halaman terpisah).
   label tuts berubah saat Fn aktif).
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
   gt30prolauncher; rilis rolling "latest".
+
+## Launcher v1.294 (VC296) — GTboard: QWERTY jadi grid ortholinear 12 kolom (Open36)
+Koreksi arah dari v1.293 atas permintaan "layout qwerty seperti pada gambar
+(Open36 / papan 40% ortho), disesuaikan dengan desain sekarang".
+- ime_qwerty.xml: tuts huruf kini grid sempurna (tanpa stagger), 12 kolom ×
+  4 baris, semua tuts 1u; ★ pindah ke kiri atas, ⌫ ke kanan atas:
+  Baris 1: ★ Q W E R T Y U I O P ⌫
+  Baris 2: Fn A S D F G H J K L , .
+  Baris 3: ⇧ Z X C V B N M - : ; '
+  Baris 4 (baris bawah): voice(2u, oranye) SPASI(6u) NAV(2u) ⏎(2u)
+  Baris 1-3 tag "letters" (tidak ikut flip); baris 4 flip voice↔sisi lain
+  pada mode satu tangan/flip. Star face diperkecil ke 28dp, ikon cut/copy/
+  paste dilepas dari key (updateStarSelectionStyle toleran terhadap view
+  yang hilang). 4 tuts baru: - : ; ' (ketuk langsung commitDirect).
+- T9InputMethodService.kt: squarifyKeys QWERTY unit = (baki−12dp)/12 + 2dp;
+  bezel pitch /12 (grille 6,0u, lubang mic 10,5u); wiring 4 tuts baca
+  langsung. Fn layer, swipe-typing, voice, NAV, moderail tidak berubah.
+- index.html: cermin (baris identik, star compact, SPASI 6u, NAV/Enter 2u,
+  tuts baca - : ; ', deskripsi Setelan/Kelola diperbarui).
+- Tinggi baris kini unit+2dp (±25dp @360dp) — jauh lebih pendek dari
+  v1.293 (64dp). RISIKO:  target sentuh kecil; bila terlalu sulit, angka
+  unit/2dp di squarifyKeys & tinggi baris XML adalah satu-satunya yang
+  perlu dinaikkan.
+- LauncherGT 1.293 -> 1.294 (VC295 -> 296). IkonGT tidak berubah.
+- BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
+  gt30prolauncher; rilis rolling "latest".
