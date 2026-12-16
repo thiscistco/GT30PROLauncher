@@ -3560,3 +3560,54 @@ Launcher v1.291 (VC293) + IkonGT v1.86 (VC87) — ikon YouTube RVX
 - Katalog: "YouTube RVX" (86 entri). Preview index.html (igRvx*, setelah XArena).
   IconPackActivity: "86 ikon".
 - Gradle: LauncherGT 1.290→1.291 (VC292→293); IkonGT 1.85→1.86 (VC86→87).
+Launcher v1.292 (VC294) — GTboard: mode QWERTY (mode tata letak 2, selain T9)
+- Dipicu pengguna (2026-12-16): GTboard punya dua tata letak. T9 (10-key
+  retro, bawaan GT-30PRO) TETAP default & tidak berubah perilakunya.
+  QWERTY penuh 3 baris 10-9-7 + Shift/⌫/SPASI/Enter + halaman simbol/angka
+  (?123), dipilih di Setelan GTboard (chip "Tata letak keyboard" T9|QWERTY;
+  di APK berlaku saat keyboard dibuka ulang). Fitur paritas penuh: ketik
+  dasar + kamus ID (±31 ribu kata) + voice typing + NAV + gestur-kata
+  (swipe antar tuts).
+- Android (app/src/main/res/layout/ime_qwerty.xml BARU; gaya identik
+  ime_t9.xml: baki hitam, layar hitam + koin saran 2×3, bezel, tuts ukir
+  #EBECF0/#8B94B4):
+  * Halaman huruf (default): Q..P / A..L (indent ½ tuts kiri-kanan) /
+    Shift Z..M ⌫ (Shift & ⌫ lebar 1,5 tuts). Baris huruf tidak ikut flip
+    (tag "letters" dilewati flipHorizontalRows).
+  * Halaman simbol (?123): 1..0 / @ # $ % & - + ( ) / / ⌫ " ' ! ? ; : _ ~
+    (⌫ lebar 1,5 di baris ketiga). Tombol di kanan layar berganti
+    ?123 ↔ ABC.
+  * Baris bawah bersama: voice (oranye) + koma + SPASI + titik + NAV + Enter.
+  * Layar & chrome (bezel, strip saran, moderail 123/ABC/Sym, panel,
+    quick bar) memakai id yang sama dengan ime_t9.xml (dipakai dua-duanya).
+  * Tinggi baris (squarifyTray khusus QWERTY): baris layar 54dp, baris tuts
+    = (lebar baki/10)+2dp, baris bawah = unit+2dp. Bezel pitch /10 (vs /6
+    T9); posisi grille = 5,5·pitch, lubang mic = 9·pitch.
+- T9InputMethodService.kt: cabang isQwertyMode() di setiap titik interaksi —
+  inflate ime_qwerty; wiring tuts QWERTY (huruf = swipe-typing: jalur tuts
+  yang dilewati dikompres & dicocokkan ke kamus sebagai subsequence,
+  fraksi cocok ≥ 0,5, panjang path dibatasi kata+6; gagal = toast "Gestur
+  tidak dikenali"); saran huruf diambil prefixWords(literal); Shift =
+  kapital 1 huruf / 2× = caps lock (ikon panah oranye saat aktif);
+  ?123/ABC ganti halaman (toggleDigitMode dirutekan ke toggle halaman);
+  voice rail: 123 → halaman simbol, ABC → halaman huruf, Sym → panel Simbol;
+  backspace mencancel kandidat gestur (kembali ke mode prefix); render
+  saran & commitText diperlakukan sama dengan T9.
+- T9Dictionary.kt BARU: prefixWords() (saran awalan, frekuensi kamus,
+  scanCap 400), gestureCandidates() (skor subsequence path↔kata / kata↔path,
+  ambang 0,5, seri → urutan kamus), compressConsecutive().
+- Setelan GTboard (MainActivity.kt + activity_main.xml): kartu "Tata
+  letak keyboard" (T9|QWERTY) di atas "Pengaturan keyboard"; pref
+  t9_prefs/layout_mode (0=T9 default, 1=QWERTY); toast "berlaku saat
+  keyboard dibuka ulang".
+- Ikon baru: ic_shift (panah atas ukir), ic_enter (return).
+- index.html (pratinjau — cermin): Kelola GTboard → "Tata letak keyboard"
+  (chip T9/QWERTY, persist localStorage gt9_layout); keyboard pratinjau
+  menampilkan QWERTY 3 baris 10-9-7 + halaman ?123 + baris bawah
+  voice/koma/SPASI/titik/NAV/Enter; swipe antar tuts diimplementasikan
+  ulang di JS (subsequence + frekuensi) dengan hasil yang sama; strip
+  saran, NAV (kursor/pilih/kalimat), voice & moderail berfungsi identik;
+  panel Pengaturan → GTboard (mock statis) ikut menampilkan chip yang sama.
+- Gradle: LauncherGT 1.291→1.292 (VC293→294). IkonGT tidak berubah.
+- BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
+  gt30prolauncher = compiler; rilis rolling "latest".

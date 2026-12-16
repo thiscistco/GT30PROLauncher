@@ -3738,10 +3738,13 @@ class MainActivity : Activity() {
         bindToggle(R.id.t9ClickToggle, "key_click", false)
         bindToggle(R.id.t9FlipToggle, "flip_layout", false)
 
+        findViewById<View>(R.id.t9LayoutT9)?.setOnClickListener { Haptics.tap(this); setT9LayoutMode(0) }
+        findViewById<View>(R.id.t9LayoutQwerty)?.setOnClickListener { Haptics.tap(this); setT9LayoutMode(1) }
         findViewById<View>(R.id.t9OneHandOff)?.setOnClickListener { Haptics.tap(this);  setT9OneHand(0) }
         findViewById<View>(R.id.t9OneHandLeft)?.setOnClickListener { Haptics.tap(this);  setT9OneHand(1) }
         findViewById<View>(R.id.t9OneHandRight)?.setOnClickListener { Haptics.tap(this);  setT9OneHand(2) }
         updateT9OneHandChips()
+        updateT9LayoutChips()
 
         findViewById<View>(R.id.t9AutoSec1)?.setOnClickListener { Haptics.tap(this);  setT9AutoCommitSec(1) }
         findViewById<View>(R.id.t9AutoSec2)?.setOnClickListener { Haptics.tap(this);  setT9AutoCommitSec(2) }
@@ -3867,6 +3870,22 @@ class MainActivity : Activity() {
     private fun setT9OneHand(mode: Int) {
         t9Prefs().edit().putInt("one_hand", mode).apply()
         updateT9OneHandChips()
+    }
+
+    private fun setT9LayoutMode(mode: Int) {
+        t9Prefs().edit().putInt("layout_mode", mode.coerceIn(0, 1)).apply()
+        updateT9LayoutChips()
+        Toast.makeText(this, if (mode == 1) "Tata letak QWERTY — berlaku saat keyboard dibuka ulang" else "Tata letak T9 — berlaku saat keyboard dibuka ulang", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun updateT9LayoutChips() {
+        val mode = t9Prefs().getInt("layout_mode", 0).coerceIn(0, 1)
+        val t9 = findViewById<android.widget.TextView>(R.id.t9LayoutT9)
+        val qwerty = findViewById<android.widget.TextView>(R.id.t9LayoutQwerty)
+        t9?.setBackgroundResource(if (mode == 0) R.drawable.gta_chip_on else R.drawable.gta_chip_off)
+        t9?.setTextColor(if (mode == 0) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
+        qwerty?.setBackgroundResource(if (mode == 1) R.drawable.gta_chip_on else R.drawable.gta_chip_off)
+        qwerty?.setTextColor(if (mode == 1) 0xFFFFFFFF.toInt() else 0xFF5B5B62.toInt())
     }
 
     private fun updateT9OneHandChips() {

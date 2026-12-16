@@ -2318,6 +2318,42 @@ Ketuk + untuk menambah"
             android:paddingStart="16dp"
             android:paddingEnd="16dp">
 
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tata letak keyboard" android:textColor="@color/sa_text" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="T9 10-key retro (ketuk/gesek) atau QWERTY penuh (ketuk + gesek antar tuts = gestur-kata). Kamus &amp; voice tetap jalan di keduanya. Berlaku saat keyboard dibuka ulang." android:textColor="@color/sa_muted" android:textSize="11sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+                    <TextView
+                        android:id="@+id/t9LayoutT9"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_on"
+                        android:text="T9"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                    <View android:layout_width="8dp" android:layout_height="1dp" />
+                    <TextView
+                        android:id="@+id/t9LayoutQwerty"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="@drawable/gta_chip_off"
+                        android:text="QWERTY"
+                        android:textColor="#FF5B5B62"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#FFE4E5EB" />
+
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="12dp" android:paddingBottom="12dp">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Voice typing 🎤" android:textColor="@color/sa_text" android:textSize="14sp" />

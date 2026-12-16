@@ -74,6 +74,27 @@ class T9InputMethodService : InputMethodService() {
         const val KEY_VOICE_AUTO_COMMIT = "voice_auto_commit"
         const val KEY_VOICE_AUTO_COMMIT_SEC = "voice_auto_commit_sec"
         const val KEY_VOICE_MODE = "voice_mode" // 0 huruf (ABC), 1 angka (123), 2 simbol (Sym)
+        const val KEY_LAYOUT_MODE = "layout_mode" // 0 = T9 (10-key), 1 = QWERTY
+
+/** Tuts huruf QWERTY (halaman huruf): huruf kecil -> id view. */
+        private val QWERTY_LETTER_IDS: List<Pair<Char, Int>> = listOf(
+            'q' to R.id.qwLQ, 'w' to R.id.qwLW, 'e' to R.id.qwLE, 'r' to R.id.qwLR, 't' to R.id.qwLT,
+            'y' to R.id.qwLY, 'u' to R.id.qwLU, 'i' to R.id.qwLI, 'o' to R.id.qwLO, 'p' to R.id.qwLP,
+            'a' to R.id.qwLA, 's' to R.id.qwLS, 'd' to R.id.qwLD, 'f' to R.id.qwLF, 'g' to R.id.qwLG,
+            'h' to R.id.qwLH, 'j' to R.id.qwLJ, 'k' to R.id.qwLK, 'l' to R.id.qwLL,
+            'z' to R.id.qwLZ, 'x' to R.id.qwLX, 'c' to R.id.qwLC, 'v' to R.id.qwLV, 'b' to R.id.qwLB,
+            'n' to R.id.qwLN, 'm' to R.id.qwLM,
+        )
+
+        /** Tuts halaman simbol/angka (?123): karakter yang langsung diketik -> id view. */
+        private val QWERTY_SYMBOL_KEYS: List<Pair<String, Int>> = listOf(
+            "1" to R.id.qwD1, "2" to R.id.qwD2, "3" to R.id.qwD3, "4" to R.id.qwD4, "5" to R.id.qwD5,
+            "6" to R.id.qwD6, "7" to R.id.qwD7, "8" to R.id.qwD8, "9" to R.id.qwD9, "0" to R.id.qwD0,
+            "@" to R.id.qwS0, "#" to R.id.qwS1, "$" to R.id.qwS2, "%" to R.id.qwS3, "&" to R.id.qwS4,
+            "-" to R.id.qwS5, "+" to R.id.qwS6, "(" to R.id.qwS7, ")" to R.id.qwS8, "/" to R.id.qwS9,
+            "\"" to R.id.qwS10, "'" to R.id.qwS11, "!" to R.id.qwS12, "?" to R.id.qwS13, ";" to R.id.qwS14,
+            ":" to R.id.qwS15, "_" to R.id.qwS16, "~" to R.id.qwS17,
+        )
 
         private const val DEFAULT_SLOP_DP = 18
         private const val DEFAULT_DOUBLE_TAP_MS = 320
@@ -117,6 +138,15 @@ class T9InputMethodService : InputMethodService() {
     private var micKey: View? = null
 
     private val handler = Handler(Looper.getMainLooper())
+
+    // state gestur-kata (swipe huruf, khusus mode QWERTY)
+    private var gestureWordMatches: List<String>? = null
+    private val swipeLetters = StringBuilder()
+    private var swipeLastLetter: Char? = null
+    private var swipeTyping = false
+    private var swipeRects: List<IntArray> = emptyList()
+    private var letterKeyViews: List<Pair<View, Char>> = emptyList()
+    private var qwertySymbolsVisible = false
 
     // state input
     private val digits = StringBuilder()
@@ -255,6 +285,8 @@ class T9InputMethodService : InputMethodService() {
         prefs().getInt(KEY_DOUBLE_TAP_MS, DEFAULT_DOUBLE_TAP_MS).toLong().coerceIn(180L, 500L)
     private fun dictationLang() = prefs().getString(KEY_DICTATION_LANG, "id-ID") ?: "id-ID"
     private fun oneHandMode() = prefs().getInt(KEY_ONE_HAND, 0).coerceIn(0, 2)
+    private fun layoutMode() = prefs().getInt(KEY_LAYOUT_MODE, 0).coerceIn(0, 1)
+    private fun isQwertyMode() = layoutMode() == 1
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
@@ -265,7 +297,8 @@ class T9InputMethodService : InputMethodService() {
 
     override fun onCreateInputView(): View {
         val inflater = LayoutInflater.from(this)
-        val root = inflater.inflate(R.layout.ime_t9, null)
+        val isQwerty = isQwertyMode()
+        val root = inflater.inflate(if (isQwerty) R.layout.ime_qwerty else R.layout.ime_t9, null)
         try {
             // jendela IME transparan: area di sekitar bodi melayang menampilkan aplikasi di belakang
             window?.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
@@ -310,20 +343,26 @@ class T9InputMethodService : InputMethodService() {
             }
         }
 
-        setupKey(root, R.id.kbdKey1, "1")
-        setupKey(root, R.id.kbdKey2, "2")
-        setupKey(root, R.id.kbdKey3, "3")
-        setupKey(root, R.id.kbdKey4, "4")
-        setupKey(root, R.id.kbdKey5, "5")
-        setupKey(root, R.id.kbdKey6, "6")
-        setupKey(root, R.id.kbdKey7, "7")
-        setupKey(root, R.id.kbdKey8, "8")
-        setupKey(root, R.id.kbdKey9, "9")
-        setupKey(root, R.id.kbdKey0, "0")
-        setupKey(root, R.id.kbdKeyStar, "STAR")
-        setupKey(root, R.id.kbdKeyHash, "HASH")
-        setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
-        setupKey(root, R.id.kbdNav, "NAV")
+        if (isQwerty) {
+            qwertySymbolsVisible = false
+            wireQwertyKeys(root)
+        } else {
+            setupKey(root, R.id.kbdKey1, "1")
+            setupKey(root, R.id.kbdKey2, "2")
+            setupKey(root, R.id.kbdKey3, "3")
+            setupKey(root, R.id.kbdKey4, "4")
+            setupKey(root, R.id.kbdKey5, "5")
+            setupKey(root, R.id.kbdKey6, "6")
+            setupKey(root, R.id.kbdKey7, "7")
+            setupKey(root, R.id.kbdKey8, "8")
+            setupKey(root, R.id.kbdKey9, "9")
+            setupKey(root, R.id.kbdKey0, "0")
+            setupKey(root, R.id.kbdKeyStar, "STAR")
+            setupKey(root, R.id.kbdKeyHash, "HASH")
+            setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
+            setupKey(root, R.id.kbdNav, "NAV")
+            letterKeyViews = emptyList()
+        }
         root.findViewById<View>(R.id.kbdVoice).setOnTouchListener { v, ev -> handleVoiceTouch(v, ev) }
         // ketuk di luar keyboard (strip transparan 1 cm di bawah) = keluar dari keyboard
         root.findViewById<View>(R.id.kbdOutsideTap).setOnClickListener {
@@ -371,6 +410,7 @@ class T9InputMethodService : InputMethodService() {
         hidePanel()
         hideQuickBar()
         lastTapKey = null
+        if (isQwertyMode()) qwertyShowSymbols(false)
         micKey?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
         voiceModeRail?.visibility = if (voiceButtonEnabled()) View.VISIBLE else View.GONE
         capsState = if (autoCapsEnabled()) {
@@ -515,7 +555,270 @@ class T9InputMethodService : InputMethodService() {
         }
     }
 
+    // ================= mode QWERTY: wiring tuts & gestur-kata =================
+
+    /** Hubungkan semua tuts mode QWERTY (huruf = handler swipe-typing, sisanya handler bersama). */
+    private fun wireQwertyKeys(root: View) {
+        setupKey(root, R.id.kbdQwertySym, "QSYM")
+        setupKey(root, R.id.kbdKeyShift, "SHIFT")
+        setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
+        setupKey(root, R.id.kbdQsBackspace, "BACKSPACE")
+        setupKey(root, R.id.kbdKeyStar, "STAR")
+        setupKey(root, R.id.kbdNav, "NAV")
+        setupKey(root, R.id.qwComma, "COMMA")
+        setupKey(root, R.id.qwSpace, "SPACE")
+        setupKey(root, R.id.qwPeriod, "PERIOD")
+        setupKey(root, R.id.qwEnter, "ENTER")
+        for ((letter, id) in QWERTY_LETTER_IDS) {
+            setupQwertyLetterKey(root, id, letter)
+        }
+        for ((key, id) in QWERTY_SYMBOL_KEYS) {
+            setupKey(root, id, key)
+        }
+        letterKeyViews = QWERTY_LETTER_IDS.mapNotNull { (letter, id) ->
+            val view = root.findViewById<View>(id) ?: return@mapNotNull null
+            view to letter
+        }
+    }
+
+    /**
+     * Tuts huruf QWERTY: ketuk = ketik huruf; gesek antar tuts = gestur-kata
+     * (swipe) yang dicocokkan ke kamus Bahasa Indonesia.
+     */
+    private fun setupQwertyLetterKey(root: View, id: Int, letter: Char) {
+        root.findViewById<View>(id).setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = ev.rawX
+                    downY = ev.rawY
+                    lastMoveX = ev.rawX
+                    lastMoveY = ev.rawY
+                    gestureDir = 0
+                    navAccX = 0f
+                    navAccY = 0f
+                    holdFired = false
+                    cancelVoiceAutoCommit()
+                    swipeLetters.setLength(0)
+                    swipeLastLetter = letter
+                    swipeTyping = false
+                    swipeRects = computeLetterRects()
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val slop = swipeSlopPx()
+                    if (!swipeTyping) {
+                        val dx = ev.rawX - downX
+                        val dy = ev.rawY - downY
+                        if (abs(dx) > slop || abs(dy) > slop) {
+                            swipeTyping = true
+                            swipeLetters.setLength(0)
+                            swipeLetters.append(letter)
+                            swipeLastLetter = letter
+                            tick(v)
+                            playTone(swipe = true)
+                        }
+                    }
+                    if (swipeTyping) {
+                        val hit = nearestLetterAt(ev.rawX, ev.rawY)
+                        if (hit != null && hit != swipeLastLetter) {
+                            swipeLetters.append(hit)
+                            swipeLastLetter = hit
+                        }
+                    }
+                    lastMoveX = ev.rawX
+                    lastMoveY = ev.rawY
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    handler.removeCallbacks(holdRunnable)
+                    if (swipeTyping) {
+                        finishSwipeWord()
+                    } else {
+                        playTone(swipe = false)
+                        tick(v)
+                        typeQwertyLetter(letter)
+                    }
+                    swipeTyping = false
+                    gestureDir = 0
+                    hidePopup()
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(holdRunnable)
+                    swipeTyping = false
+                    swipeLetters.setLength(0)
+                    gestureDir = 0
+                    hidePopup()
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
+    private fun computeLetterRects(): List<IntArray> = letterKeyViews.map { (view, _) ->
+        val loc = IntArray(2)
+        view.getLocationOnScreen(loc)
+        intArrayOf(loc[0], loc[1], loc[0] + view.width, loc[1] + view.height)
+    }
+
+    private fun nearestLetterAt(x: Float, y: Float): Char? {
+        for ((index, rect) in swipeRects.withIndex()) {
+            if (x >= rect[0] && x <= rect[2] && y >= rect[1] && y <= rect[3]) {
+                return letterKeyViews.getOrNull(index)?.second
+            }
+        }
+        return null
+    }
+
+    /** Gestur-kata selesai: cocokkan jalur ke kamus, tampilkan kandidat di strip. */
+    private fun finishSwipeWord() {
+        val raw = swipeLetters.toString()
+        swipeLetters.setLength(0)
+        swipeLastLetter = null
+        val path = T9Dictionary.compressConsecutive(raw.lowercase())
+        if (path.length < 2) {
+            if (path.isNotEmpty()) typeQwertyLetter(path[0])
+            return
+        }
+        val matches = T9Dictionary.gestureCandidates(path, CANDIDATE_COUNT)
+        gestureWordMatches = matches.takeIf { it.isNotEmpty() }
+        candidateIndex = 0
+        literal.clear()
+        if (matches.isNotEmpty()) literal.append(matches[0])
+        refreshSuggestions(resetIndex = true)
+        if (matches.isEmpty()) showTempMessage("Gestur tidak dikenali — coba lagi")
+    }
+
+    private fun typeQwertyLetter(letter: Char) {
+        val out = casedChar(letter)
+        literal.append(out)
+        gestureWordMatches = null
+        if (capsState == 1) capsState = 0
+        refreshSuggestions(resetIndex = true)
+    }
+
+    /** Ketuk halaman simbol/angka (?123) atau kembali ke halaman huruf (ABC). */
+    private fun qwertyShowSymbols(show: Boolean) {
+        val root = try { contentRoot } catch (_: Exception) { return }
+        qwertySymbolsVisible = show
+        root.findViewById<View>(R.id.qwertyLetters)?.visibility = if (show) View.GONE else View.VISIBLE
+        root.findViewById<View>(R.id.qwertySymbols)?.visibility = if (show) View.VISIBLE else View.GONE
+        root.findViewById<TextView>(R.id.kbdQwertySymLabel)?.text = if (show) "ABC" else "?123"
+        updateVoiceModeRail()
+    }
+
+    private fun qwertyToggleSymbols() {
+        qwertyShowSymbols(!qwertySymbolsVisible)
+    }
+
+    private fun qwertyTap(key: String) {
+        if (key.length == 1 && key[0] in 'a'..'z') { typeQwertyLetter(key[0]); return }
+        when (key) {
+            "SHIFT" -> cycleShiftTap()
+            "BACKSPACE" -> performBackspaceDelete()
+            "SPACE" -> registerDoubleTap(
+                "SPACE",
+                single = { onSpaceKey() },
+                double = { replaceLastWith(null); onEnterKey() },
+            )
+            "COMMA" -> insertPunctuation(",")
+            "PERIOD" -> insertPunctuation(".")
+            "ENTER" -> onEnterKey()
+            "QSYM" -> qwertyToggleSymbols()
+            "STAR" -> starTap()
+            "NAV" -> registerDoubleTap(key,
+                single = { toggleSelectionMode() },
+                double = { selectCurrentWord() })
+            else -> if (key.length == 1) commitDirect(key) // digit & simbol halaman ?123
+        }
+    }
+
+    private fun qwertyDirectional(key: String, dir: Int) {
+        when (key) {
+            "STAR" -> when (dir) {
+                1 -> cutSelectedText()
+                2 -> copySelectedText()
+                3 -> pasteFromClipboard()
+                4 -> cycleCandidate(1)
+                else -> Unit
+            }
+            "BACKSPACE" -> when (dir) {
+                1 -> deleteWord()
+                2 -> deleteForwardChar()
+                3 -> deleteAllTextInField()
+                4 -> restoreDeletedAll()
+                else -> Unit
+            }
+            "SHIFT" -> if (dir == 3) qwertyToggleSymbols()
+            "SPACE" -> if (dir == 3) onEnterKey()
+            "QSYM" -> if (dir == 3) qwertyToggleSymbols()
+            "COMMA" -> when (dir) {
+                3 -> insertPunctuation(":")
+                4 -> insertPunctuation(";")
+                else -> Unit
+            }
+            "PERIOD" -> when (dir) {
+                3 -> insertPunctuation("?")
+                4 -> insertPunctuation("!")
+                else -> Unit
+            }
+            else -> Unit // NAV = trackpad (ditangani di ACTION_MOVE); gestur huruf = swipe-typing
+        }
+    }
+
+    private fun qwertyPopupCandidate(key: String, dir: Int): String? {
+        return when (key) {
+            "STAR" -> when (dir) { 1 -> "Potong"; 2 -> "Salin"; 3 -> "Tempel"; 4 -> "Kandidat"; else -> null }
+            "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; 2 -> "⌫ kanan"; 3 -> "⌫ semua"; 4 -> "↩ kembalikan"; else -> null }
+            "SHIFT" -> if (dir == 3) (if (qwertySymbolsVisible) "ABC" else "?123") else null
+            "SPACE" -> if (dir == 3) "↵ Enter" else null
+            "QSYM" -> if (dir == 3) (if (qwertySymbolsVisible) "ABC" else "?123") else null
+            "COMMA" -> when (dir) { 3 -> ":"; 4 -> ";"; else -> null }
+            "PERIOD" -> when (dir) { 3 -> "?"; 4 -> "!"; else -> null }
+            else -> null
+        }
+    }
+
+    private fun qwertyArmHold(key: String, view: View) {
+        holdView = view
+        holdAction = when (key) {
+            "BACKSPACE" -> ({
+                performBackspaceDelete()
+                handler.postDelayed(backspaceRepeat, BACKSPACE_REPEAT_MS)
+            })
+            "STAR" -> ({ showPanel(2) })
+            "NAV" -> ({ if (gestureDir == 0) openKeyboardSettings() })
+            "SHIFT" -> ({ openKeyboardSettings() })
+            "COMMA" -> ({ insertPunctuation("?") })
+            "PERIOD" -> ({ insertPunctuation("!") })
+            else -> null
+        }
+        val holdDelay = if (key == "SHIFT") 1000L else HOLD_MS
+        if (holdAction != null) handler.postDelayed(holdRunnable, holdDelay)
+    }
+
+    /** Ketuk tuts * — dipakai T9 & QWERTY (ketuk = mode pilih, 2x = panel Simbol, tahan = panel Emoji). */
+    private fun starTap() {
+        val now = System.currentTimeMillis()
+        if (lastTapKey == "STAR" && now - lastTapTime <= doubleTapMs()) {
+            handler.removeCallbacks(starSelectRunnable)
+            lastTapKey = null
+            lastTapTime = 0L
+            togglePanel(1) // 2x = panel Simbol
+        } else {
+            lastTapKey = "STAR"
+            lastTapTime = now
+            handler.removeCallbacks(starSelectRunnable)
+            handler.postDelayed(starSelectRunnable, doubleTapMs().toLong() + 40)
+        }
+    }
+
     private fun armHold(key: String, view: View) {
+        if (isQwertyMode()) {
+            qwertyArmHold(key, view)
+            return
+        }
         holdView = view
         holdAction = when (key) {
             "1" -> ({ commitDirect("1") })
@@ -563,6 +866,7 @@ class T9InputMethodService : InputMethodService() {
     // ================= popup pratinjau =================
 
     private fun popupCandidate(key: String, dir: Int): String? {
+        if (isQwertyMode()) return qwertyPopupCandidate(key, dir)
         return when (key) {
         "1" -> when (dir) { 1 -> "."; 2 -> "!"; 3 -> "1"; else -> null }
         "0" -> when (dir) { 1 -> "+"; 2 -> "+"; 3 -> "0"; else -> null }
@@ -612,6 +916,10 @@ class T9InputMethodService : InputMethodService() {
     // ================= aksi tuts =================
 
     private fun performTap(key: String) {
+        if (isQwertyMode()) {
+            qwertyTap(key)
+            return
+        }
         if (digitMode && key.length == 1 && key[0].isDigit()) {
             commitDirect(key)
             return
@@ -629,20 +937,7 @@ class T9InputMethodService : InputMethodService() {
             "9" -> if (digitMode) commitDirect("9") else registerDoubleTap(key,
                 single = { typeLetter('9', 'y') },
                 double = { upgradeLiteralLast('x') })
-            "STAR" -> {
-                val now = System.currentTimeMillis()
-                if (lastTapKey == "STAR" && now - lastTapTime <= doubleTapMs()) {
-                    handler.removeCallbacks(starSelectRunnable)
-                    lastTapKey = null
-                    lastTapTime = 0L
-                    togglePanel(1) // 2x = panel Simbol
-                } else {
-                    lastTapKey = "STAR"
-                    lastTapTime = now
-                    handler.removeCallbacks(starSelectRunnable)
-                    handler.postDelayed(starSelectRunnable, doubleTapMs().toLong() + 40)
-                }
-            }
+            "STAR" -> starTap()
             "HASH" -> registerDoubleTap(key,
                 single = { cycleShiftTap() },
                 double = { toggleCapsLock() })
@@ -660,6 +955,10 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun performDirectional(key: String, dir: Int) {
+        if (isQwertyMode()) {
+            qwertyDirectional(key, dir)
+            return
+        }
         when (key) {
             "1" -> when (dir) {
                 1 -> insertPunctuation("?")
@@ -772,6 +1071,7 @@ class T9InputMethodService : InputMethodService() {
         literal.clear()
         candidateIndex = 0
         candidateList = emptyList()
+        gestureWordMatches = null
     }
 
     private fun clearComposing() {
@@ -779,6 +1079,7 @@ class T9InputMethodService : InputMethodService() {
         literal.clear()
         candidateIndex = 0
         candidateList = emptyList()
+        gestureWordMatches = null
         try { currentInputConnection?.setComposingText("", 1) } catch (_: Exception) {}
         refreshSuggestions(resetIndex = true)
     }
@@ -786,10 +1087,14 @@ class T9InputMethodService : InputMethodService() {
     private fun wordForDisplay(word: String): String =
         if (capsState > 0) word.replaceFirstChar { it.uppercase()[0] } else word
 
-    /** Glyph '#' oranye saat kapital (shift/caps lock) aktif. */
+    /** Glyph '#' / panah Shift oranye saat kapital (shift/caps lock) aktif. */
     private fun updateHashCapsStyle() {
         val root: View = try { contentRoot } catch (_: Exception) { return }
         try {
+            val shiftIcon = root.findViewById<android.widget.ImageView>(R.id.kbdShiftIcon)
+            if (shiftIcon != null) {
+                shiftIcon.setColorFilter(if (capsState > 0) 0xFFC2410C.toInt() else 0xFF8B94B4.toInt())
+            }
             val key = root.findViewById<View>(R.id.kbdKeyHash) ?: return
             val glyph = findFirstTextView(key) ?: return
             if (capsState > 0) {
@@ -842,8 +1147,20 @@ class T9InputMethodService : InputMethodService() {
 
     private fun refreshSuggestions(resetIndex: Boolean) {
         if (resetIndex) candidateIndex = 0
-        candidateList = if (suggestionsEnabled() && digits.isNotEmpty() && !digitMode) {
-            rankCandidates(T9Dictionary.prefixSuggestions(digits.toString(), CANDIDATE_COUNT * 6))
+        candidateList = if (suggestionsEnabled() && !digitMode) {
+            if (isQwertyMode()) {
+                val gesture = gestureWordMatches
+                val lit = literal.toString().lowercase()
+                when {
+                    gesture != null -> rankCandidates(gesture)
+                    lit.isNotEmpty() -> rankCandidates(T9Dictionary.prefixWords(lit, CANDIDATE_COUNT * 6, scanCap = 400))
+                    else -> emptyList()
+                }
+            } else if (digits.isNotEmpty()) {
+                rankCandidates(T9Dictionary.prefixSuggestions(digits.toString(), CANDIDATE_COUNT * 6))
+            } else {
+                emptyList()
+            }
         } else {
             emptyList()
         }
@@ -884,6 +1201,7 @@ class T9InputMethodService : InputMethodService() {
         candidateIndex = 0
         candidateList = emptyList()
         lastTypedDefault = null
+        gestureWordMatches = null
         try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
         if (capsState == 1) capsState = 0
         refreshSuggestions(resetIndex = true)
@@ -918,6 +1236,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun performBackspaceDelete() {
         if (literal.isNotEmpty()) {
+            gestureWordMatches = null // edit manual membatalkan "kandidat gestur" — kembali ke mode prefix
             literal.deleteCharAt(literal.length - 1)
             if (digits.isNotEmpty()) digits.deleteCharAt(digits.length - 1)
             lastTypedDefault = null
@@ -1026,6 +1345,7 @@ class T9InputMethodService : InputMethodService() {
     }
 
     private fun toggleDigitMode() {
+        if (isQwertyMode()) { qwertyToggleSymbols(); return }
         digitMode = !digitMode
         if (digitMode) {
             digits.clear()
@@ -1298,6 +1618,48 @@ class T9InputMethodService : InputMethodService() {
         val tray = root.findViewById<LinearLayout>(R.id.kbdTray) ?: return
         val screenW = resources.displayMetrics.widthPixels
         // satu tangan: applyLayoutOptions mengganti lebar body jadi 80% & membuang margin asal
+        if (isQwertyMode()) {
+            // mode QWERTY: baris 0 (layar) = 54dp; baris huruf & simbol = (baki/10)+2dp; baris bawah = unit+2dp
+            val bodyW = if (oneHandMode() != 0) (screenW * 0.8f).toInt() else screenW - dp(12)
+            val contentW = bodyW - dp(18) - dp(5)
+            val unit = (contentW - dp(12)) / 10 + dp(2)
+            for (i in 0 until tray.childCount) {
+                val child = tray.getChildAt(i)
+                val lp = child.layoutParams as? LinearLayout.LayoutParams ?: continue
+                lp.height = when {
+                    i == 0 -> dp(54)
+                    i == tray.childCount - 1 -> unit + dp(2)
+                    else -> LinearLayout.LayoutParams.WRAP_CONTENT
+                }
+                lp.weight = 0f
+                child.layoutParams = lp
+            }
+            val pages = listOfNotNull(
+                tray.findViewById<LinearLayout>(R.id.qwertyLetters),
+                tray.findViewById<LinearLayout>(R.id.qwertySymbols),
+            )
+            for (page in pages) {
+                for (r in 0 until page.childCount) {
+                    val row = page.getChildAt(r)
+                    val lp = row.layoutParams as? LinearLayout.LayoutParams ?: continue
+                    lp.height = unit
+                    lp.weight = 0f
+                    row.layoutParams = lp
+                }
+            }
+            val trayLp = tray.layoutParams as LinearLayout.LayoutParams
+            trayLp.height = LinearLayout.LayoutParams.WRAP_CONTENT
+            trayLp.weight = 0f
+            tray.layoutParams = trayLp
+            val body = root.findViewById<View>(R.id.kbdBody)
+            if (body != null) {
+                val bodyLp = body.layoutParams as FrameLayout.LayoutParams
+                bodyLp.height = FrameLayout.LayoutParams.WRAP_CONTENT
+                body.layoutParams = bodyLp
+            }
+            root.post { positionBezelExtras(root) }
+            return
+        }
         val bodyW = if (oneHandMode() != 0) (screenW * 0.8f).toInt() else screenW - dp(12)
         val contentW = bodyW - dp(18) - dp(5) // padding body + padding baki
         val unit = (contentW - dp(12)) / 6 + dp(2) // +2dp, mengompensasi margin 1dp tiap sisi tuts
@@ -1329,7 +1691,7 @@ class T9InputMethodService : InputMethodService() {
         val bezel = root.findViewById<LinearLayout>(R.id.kbdBezel) ?: return
         if (tray.width <= 0) return
         val contentW = tray.width - tray.paddingLeft - tray.paddingRight
-        val pitch = contentW / 6f
+        val pitch = if (isQwertyMode()) contentW / 10f else contentW / 6f
         // origin area keypad relatif thd bezel (bezel paddingStart 4dp, tray padding 2.5dp)
         val origin = dp(2) - dp(4) // ≈ -0.25mm; cukup presisi untuk bezel
         val fieldBox = bezel.getChildAt(0) ?: return
@@ -1340,19 +1702,20 @@ class T9InputMethodService : InputMethodService() {
         val hole = root.findViewById<View>(R.id.kbdBezelHole) ?: return
         val wordLp = wordmark.layoutParams as? LinearLayout.LayoutParams ?: return
         val before = fieldBox.width + wordLp.marginStart + wordmark.width
-        val targetGrilleCenter = origin + 4f * pitch          // tengah-tengah 8 & 9
+        val targetGrilleCenter = origin + (if (isQwertyMode()) 5.5f else 4f) * pitch          // QWERTY: tengah tuts Y–U area
         val spacerLpx = (targetGrilleCenter - before - grille.width / 2f).toInt().coerceAtLeast(dp(2))
         spacerL.layoutParams = spacerL.layoutParams.also { lp -> lp.width = spacerLpx }
         val grilleEnd = before + spacerLpx + grille.width
-        val targetHoleCenter = origin + 5.5f * pitch         // tengah tombol #
+        val targetHoleCenter = origin + (if (isQwertyMode()) 9.0f else 5.5f) * pitch         // QWERTY: dekat sisi kanan baki
         val spacerMpx = (targetHoleCenter - grilleEnd - hole.width / 2f).toInt().coerceAtLeast(dp(2))
         spacerM.layoutParams = spacerM.layoutParams.also { lp -> lp.width = spacerMpx }
         bezel.requestLayout()
     }
 
-    /** Balik tata letak horizontal (layar, voice, NAV) ke sisi kanan untuk tangan kiri. */
+    /** Balik tata letak horizontal (layar, voice, NAV) ke sisi kanan untuk tangan kiri.
+     *  Baris bertanda tag "letters" (huruf/angka QWERTY) TIDAK dibalik — urutan QWERTY harus tetap. */
     private fun flipHorizontalRows(view: View) {
-        if (view is LinearLayout && view.orientation == LinearLayout.HORIZONTAL) {
+        if (view is LinearLayout && view.orientation == LinearLayout.HORIZONTAL && view.tag != "letters") {
             val count = view.childCount
             if (count > 1) {
                 val children = (0 until count).map { view.getChildAt(it) }
@@ -1852,13 +2215,25 @@ class T9InputMethodService : InputMethodService() {
     private fun setVoiceMode(mode: Int) {
         prefs().edit().putInt(KEY_VOICE_MODE, mode.coerceIn(0, 2)).apply()
         // efek ketikan biasa: selaras dengan rail
-        when (mode) {
-            1 -> { if (!digitMode) toggleDigitMode() else hidePanel() }
-            0 -> { if (digitMode) toggleDigitMode() else hidePanel() }
-            else -> {
-                if (digitMode) toggleDigitMode()
-                val panelVisible = try { panel.visibility == View.VISIBLE } catch (_: Exception) { false }
-                if (panelVisible && panelMode == 1) hidePanel() else showPanel(1)
+        if (isQwertyMode()) {
+            when (mode) {
+                1 -> qwertyShowSymbols(true)
+                0 -> qwertyShowSymbols(false)
+                else -> {
+                    qwertyShowSymbols(false)
+                    val panelVisible = try { panel.visibility == View.VISIBLE } catch (_: Exception) { false }
+                    if (panelVisible && panelMode == 1) hidePanel() else showPanel(1)
+                }
+            }
+        } else {
+            when (mode) {
+                1 -> { if (!digitMode) toggleDigitMode() else hidePanel() }
+                0 -> { if (digitMode) toggleDigitMode() else hidePanel() }
+                else -> {
+                    if (digitMode) toggleDigitMode()
+                    val panelVisible = try { panel.visibility == View.VISIBLE } catch (_: Exception) { false }
+                    if (panelVisible && panelMode == 1) hidePanel() else showPanel(1)
+                }
             }
         }
         updateVoiceModeRail()
@@ -1881,8 +2256,9 @@ class T9InputMethodService : InputMethodService() {
     private fun updateVoiceModeRail() {
         val panelSym = try { panel.visibility == View.VISIBLE && panelMode == 1 } catch (_: Exception) { false }
         val display = when {
-            digitMode -> 1
+            isQwertyMode() -> if (qwertySymbolsVisible) 1 else if (panelSym) 2 else 0
             panelSym -> 2
+            digitMode -> 1
             else -> voiceMode()
         }
         fun style(tv: TextView?, active: Boolean) {

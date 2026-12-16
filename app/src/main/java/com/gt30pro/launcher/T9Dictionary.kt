@@ -115,6 +115,81 @@ object T9Dictionary {
         if (digits.isEmpty()) emptyList() else sigToWords[digits]?.take(limit) ?: emptyList()
 
     /**
+     * Kandidat awalan huruf (mode QWERTY): kata yang DIAWALI [prefix]
+     * (mis. "mak" → makan/makanan/maaf), urutan frekuensi kamus; pemanggil
+     * memadukan dengan frekuensi belajar (learnedFreq) lewat rankCandidates.
+     * [scanCap] membatasi banyaknya kata yang dipindai untuk prefix pendek.
+     */
+    fun prefixWords(prefix: String, limit: Int = 3, scanCap: Int = 400): List<String> {
+        if (prefix.isEmpty()) return emptyList()
+        val p = prefix.lowercase()
+        val out = ArrayList<String>(minOf(limit, 64))
+        for ((_, w) in wordsInOrder) {
+            if (w.startsWith(p)) {
+                out.add(w)
+                if (out.size >= scanCap) break
+            }
+        }
+        return out.take(limit)
+    }
+
+    /**
+     * Kandidat gestur-kata (swipe di mode QWERTY): kata yang diawali & diakhiri
+     * huruf path; dipilih bila huruf path muncul SEBAGAI SUBSEQUENCE kata
+     * (jalur memutari tuts yang dilewati) atau kata (setelah kompresi) sebagai
+     * subsequence path (jari terpeleset). Skor = fraksi huruf cocok; seri →
+     * frekuensi kamus. Path harus sudah dikompres (tanpa huruf ganda berurutan).
+     */
+    fun gestureCandidates(path: String, limit: Int = 6): List<String> {
+        if (path.length < 2) return emptyList()
+        val p = path.lowercase()
+        val first = p.first()
+        val last = p.last()
+        fun isSubseq(needle: String, haystack: String): Int {
+            // jumlah huruf needle yang berhasil dicocokkan berurutan di haystack (giery)
+            var i = 0
+            for (c in haystack) {
+                if (i < needle.length && c == needle[i]) i++
+            }
+            return i
+        }
+        data class Scored(val word: String, val score: Int, val index: Int)
+        val scored = ArrayList<Scored>()
+        for ((index, pair) in wordsInOrder.withIndex()) {
+            val w = pair.second
+            if (w.length < 2) continue
+            if (w.first() != first || w.last() != last) continue
+            if (w.length > p.length + 6) continue // path terlalu jauh dari kata
+            // (a) huruf path adalah subsequence kata (paling umum)
+            val a = isSubseq(p, w)
+            val ratioA = if (w.length == 0) 0f else a.toFloat() / maxOf(w.length, p.length)
+            // (b) kata (dikompres) adalah subsequence path
+            val wb = compressConsecutive(w)
+            val b = isSubseq(wb, p)
+            val ratioB = if (p.length == 0) 0f else b.toFloat() / maxOf(w.length, p.length)
+            val best = maxOf(ratioA, ratioB)
+            if (best >= 0.5f) {
+                scored.add(Scored(w, (best * 1000).toInt(), index))
+            }
+        }
+        return scored
+            .sortedWith(compareByDescending<Scored> { it.score }.thenBy { it.index })
+            .take(limit)
+            .map { it.word }
+    }
+
+    /** Hapus huruf ganda berurutan (mengompres jalur/kata untuk pencocokan gestur). */
+    fun compressConsecutive(s: String): String {
+        val sb = StringBuilder(s.length)
+        var prev = ' '
+        for (c in s) {
+            if (c != prev) sb.append(c)
+            prev = c
+        }
+        return sb.toString()
+    }
+
+    /**
      * Prediksi pelengkapi: kata paling sering yang signature-nya DIAWALI [digits]
      * (mis. "22" → baru/baju/banyak untuk "ba"). [limit] dipadukan di pemanggil
      * dengan frekuensi belajar; urutan file selalu frekuensi kamus.
