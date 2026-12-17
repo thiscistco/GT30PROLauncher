@@ -579,6 +579,7 @@ class T9InputMethodService : InputMethodService() {
         setupKey(root, R.id.qwSpace, "SPACE")
         setupKey(root, R.id.qwPeriod, "PERIOD")
         setupKey(root, R.id.qwEnter, "ENTER")
+        setupKey(root, R.id.qwSend, "SEND")
         for ((letter, id) in QWERTY_LETTER_IDS) {
             setupQwertyLetterKey(root, id, letter)
         }
@@ -727,6 +728,7 @@ class T9InputMethodService : InputMethodService() {
             "COMMA" -> insertPunctuation(",")
             "PERIOD" -> insertPunctuation(".")
             "ENTER" -> onEnterKey()
+            "SEND" -> onSendKey()
             "STAR" -> starTap()
             "NAV" -> registerDoubleTap(key,
                 single = { toggleSelectionMode() },
@@ -1227,6 +1229,19 @@ class T9InputMethodService : InputMethodService() {
         flushComposing()
         try { currentInputConnection?.commitText("\n", 1) } catch (_: Exception) {}
         refreshSuggestions(resetIndex = true)
+    }
+
+    /** Kirim: flush komposing lalu picu aksi kirim milik editor yang sedang fokus
+     *  (IME_ACTION_SEND, seperti tombol kirim di aplikasi pesan). Bila editor tidak
+     *  mendukung SEND, coba DONE; bila tidak bisa juga, tampilkan pesan kilat. */
+    private fun onSendKey() {
+        flushComposing()
+        val ic = currentInputConnection ?: return
+        val sent = try { ic.performEditorAction(EditorInfo.IME_ACTION_SEND) } catch (_: Exception) { false }
+        if (sent) return
+        val done = try { ic.performEditorAction(EditorInfo.IME_ACTION_DONE) } catch (_: Exception) { false }
+        if (done) return
+        showTempMessage("Kolom ini tidak punya aksi kirim")
     }
 
     /** KEYCODE_DEL: menghapus karakter di kiri kursor; lebih andal lintas editor. */

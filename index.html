@@ -705,7 +705,8 @@
   .layout-qwerty .gta-qy-span { display: flex; gap: calc(.22 * var(--mm)); }
   .gta-qy-span-left { display: flex; flex-direction: column; gap: calc(.22 * var(--mm)); flex: 10; }
   .layout-qwerty .gta-qy-span-left .gta-qy-row .gta-key, .layout-qwerty .gta-qy-span-left .gta-qy-bottom .gta-key { aspect-ratio: auto; height: calc(4.5 * var(--mm)); padding: calc(.3 * var(--mm)); }
-  .layout-qwerty .gta-key-enter-tall { flex: 2; height: auto !important; aspect-ratio: auto !important; align-self: stretch; }
+  .gta-qy-span-right { display: flex; flex-direction: column; gap: calc(.22 * var(--mm)); flex: 2; align-self: stretch; }
+  .layout-qwerty .gta-qy-span-right .gta-key { aspect-ratio: auto; height: calc(4.5 * var(--mm)); padding: calc(.3 * var(--mm)); }
   .gta-qy-row .gta-key-voice { flex: 1; aspect-ratio: auto !important; }
   .gta-key-star { position: relative; }
   .gta-key-star .gstar-select { width: 42%; height: 42%; color: #39415b; }
@@ -1617,7 +1618,10 @@
 </div>
 <div class="gta-row qwerty-only gta-qy-bottom"><button type="button" class="gta-key gta-key-func gta-key-star" data-k="star" aria-label="Bintang — ketuk = mode pilih, 2x ketuk = Simbol, tahan = Emoji; gesek ke sudut: kiri atas = pilih semua, kanan atas = salin, kiri bawah = potong, kanan bawah = tempel"><svg class="gstar-corner gstar-tl" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3.3 2.6"/></svg><svg class="gstar-corner gstar-tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 5.4V5.2a1.9 1.9 0 0 0-1.9-1.9H5.4a1.9 1.9 0 0 0-1.9 1.9v9.5a1.9 1.9 0 0 0 1.9 1.9h.2"/><path d="M9.3 8.6h9.4a1.9 1.9 0 0 1 1.9 1.9v9.3a1.9 1.9 0 0 1-1.9 1.9H9.3a1.9 1.9 0 0 1-1.9-1.9V10.5a1.9 1.9 0 0 1 1.9-1.9Z"/></svg><svg class="gstar-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.1 5.2h-6.2A2.15 2.15 0 0 0 4.75 7.35v9.3a2.15 2.15 0 0 0 2.15 2.15h6.2"/><path d="M10.9 5.2h6.2a2.15 2.15 0 0 1 2.15 2.15v9.3a2.15 2.15 0 0 1-2.15 2.15h-6.2"/><path d="M12 2.2v19.6M8.35 2.2h7.3M8.35 21.8h7.3"/></svg><svg class="gstar-corner gstar-bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.2l11 7.6M9.2 14.8l11-7.6"/><circle cx="7.3" cy="6.9" r="2.45"/><circle cx="7.3" cy="17.1" r="2.45"/></svg><svg class="gstar-corner gstar-br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 4.6h-.8A2.15 2.15 0 0 0 6.5 6.8v12.6a2.15 2.15 0 0 0 2.1 2.1h6.8a2.15 2.15 0 0 0 2.1-2.1V6.8a2.15 2.15 0 0 0-2.1-2.1h-.8"/><path d="M9.1 3.5h5.8A1.15 1.15 0 0 1 16 4.6v1.8a1.15 1.15 0 0 1-1.1 1.1H9.1A1.15 1.15 0 0 1 8 6.4V4.6a1.15 1.15 0 0 1 1.1-1.1Z"/><path d="M9.6 12.4h4.8M9.6 16h4.8"/></svg></button><button type="button" class="gta-key gta-key-space" data-k="space" aria-label="Spasi"><span class="gta-cap"><span class="k">SPASI</span></span></button><button type="button" class="gta-key gta-key-func" data-k="nav" aria-label="NAV — gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M12 3.2v17.6M3.2 12h17.6" stroke="#8b94b4" stroke-width="1.5" stroke-linecap="round"/><path d="M8.7 6.5 12 3.2l3.3 3.3M8.7 17.5l3.3 3.3 3.3-3.3M6.5 8.7 3.2 12l3.3 3.3M17.5 8.7 20.8 12l-3.3 3.3" fill="none" stroke="#8b94b4" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button></div>
   </div>
-  <button type="button" class="gta-key gta-key-func gta-key-enter-tall" data-k="enter" aria-label="Enter"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="58%" height="58%" aria-hidden="true"><path d="M9.5 5.5h9.5v8" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 13.5H5.5M10.2 8.2 4.8 13.5l5.4 5.3" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button>
+  <div class="gta-qy-span-right">
+  <button type="button" class="gta-key gta-key-func" data-k="enter" aria-label="Enter — sisip baris baru"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M9.5 5.5h9.5v8" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 13.5H5.5M10.2 8.2 4.8 13.5l5.4 5.3" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button>
+  <button type="button" class="gta-key gta-key-func" data-k="send" aria-label="Kirim — kirim pesan"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M21 3 3.5 10.6 9.7 12.9 12.1 19.4 21 3Z" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.7 12.9 21 3" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>
+</div>
 </div>
                 </div>
                 <div class="gta-bezel"><span class="gta-field">field</span><span class="gta-model">GT-30PRO</span><span class="gta-grille" aria-hidden="true"></span><span class="gta-michole" aria-hidden="true"></span></div>
@@ -1965,6 +1969,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       flushComposing(); committed += ' '; render();
     }
     function onEnter() { flushComposing(); committed += '\n'; render(); }
+    function onSend() { flushComposing(); flashToast('Kirim — simulasi: teks dikirim ke aplikasi'); render(); }
     function backspace() {
       if (literal) { literal = literal.slice(0, -1); digits = digits.slice(0, -1); render(); return; }
       committed = committed.slice(0, -1); render();
@@ -2067,6 +2072,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         case 'comma': insertPunctuation(','); return;
         case 'period': insertPunctuation('.'); return;
         case 'enter': onEnter(); return;
+        case 'send': onSend(); return;
         case 'star': starTapAction(); return;
         case 'nav': registerDoubleTap('nav', toggleSelectionMode, selectWord); return;
         default:

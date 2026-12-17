@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- GTboard — tata letak QWERTY (mode 2, dipilih di Setelan GTboard).
      Gaya sama dengan ime_t9.xml (bodi aluminium perak, baki hitam, layar hitam,
-     bezel) — layout ortho 12 kolom (semua 1u, tanpa stagger); Enter tinggi 2 baris
-     di sisi kanan (baris 3 + baris bawah). Saran kata: grid 3 kolom x 2 baris.
+     bezel) — layout ortho 12 kolom (semua 1u, tanpa stagger); Enter dan Kirim di sisi kanan (baris 3 + baris bawah). Saran kata: grid 3 kolom x 2 baris.
      Baris 1: 🎤 Q..P ⌫ · Baris 2: 🙂 A..L ⌫(2u) · Baris 3: ⇧ Z..M , .
      Baris bawah: *(2u) SPASI(7u, mentok sisi kanan koma) NAV(1u, di bawah titik).
      Tanpa baris angka & tanpa halaman terpisah. Angka/simbol: label sudut kanan
@@ -440,7 +439,7 @@
                 </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
-            <!-- ===== baris 3 + baris bawah: Enter tinggi 2 baris di sisi kanan (gabungan tuts / & ?) ===== -->
+            <!-- ===== baris 3 + baris bawah: ⏎ & ➤ di sisi kanan (masing-masing 1 baris) ===== -->
             <LinearLayout
                 android:id="@+id/qwSpanRows"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -570,13 +569,26 @@
 
                 </LinearLayout>
                 <LinearLayout
-                    android:id="@+id/qwEnter"
                     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2"
-                    android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
-                    android:orientation="vertical" android:gravity="center"
-                    android:clickable="true" android:focusable="true"
-                    android:contentDescription="Enter">
-                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_enter" android:contentDescription="Enter" />
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:id="@+id/qwEnter"
+                        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                        android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
+                        android:orientation="vertical" android:gravity="center"
+                        android:clickable="true" android:focusable="true"
+                        android:contentDescription="Enter — sisip baris baru">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_enter" android:contentDescription="Enter" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/qwSend"
+                        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                        android:layout_margin="1dp" android:background="@drawable/gta_key_func_bg"
+                        android:orientation="vertical" android:gravity="center"
+                        android:clickable="true" android:focusable="true"
+                        android:contentDescription="Kirim — kirim pesan">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_send" android:contentDescription="Kirim" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
