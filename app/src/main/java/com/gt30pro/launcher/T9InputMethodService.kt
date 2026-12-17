@@ -425,6 +425,8 @@ class T9InputMethodService : InputMethodService() {
         val dictionaryError = T9Dictionary.loadError
         if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
+        } else if (!hapticEnabled()) {
+            showTempMessage("GTboard · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTboard → Umpan balik haptik")
         } else {
             showTempMessage("GTboard · kamus ${T9Dictionary.loadedWords} kata")
         }
@@ -1950,7 +1952,10 @@ class T9InputMethodService : InputMethodService() {
      * hold 55ms/255). Sama seperti tombol-tombol lain di launcher, tidak tergantung
      * setelan "touch feedback" sistem maupun toggle getar keyboard.
      */
+    private fun hapticEnabled() = prefs().getBoolean(KEY_HAPTIC, true)
+
     private fun tick(view: View, strong: Boolean = false) {
+        if (!hapticEnabled()) return
         if (strong) Haptics.hold(view) else Haptics.tap(view)
     }
 
