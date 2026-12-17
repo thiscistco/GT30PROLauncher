@@ -2861,31 +2861,13 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     + '<rect x="5.7" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/>'
     + '</svg>';
   document.getElementById('gtkBigIcon').innerHTML = GTKEYBOARD_ICON.replace('width="27" height="27"', 'width="64" height="64"');
-  /* Ikon GTcon: lingkaran periwinkle ala ikon Jam + kisi titik 3x3 putih (identik ic_sa_icons APK) */
-  var IKON_ICON = '<svg viewBox="0 0 48 48" width="27" height="27" fill="none" aria-hidden="true">'
-    + '<defs>'
-    + '<linearGradient id="igInnerTL" gradientUnits="userSpaceOnUse" x1="15" y1="15" x2="27" y2="27"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="igInnerBR" gradientUnits="userSpaceOnUse" x1="34" y1="34" x2="22" y2="22"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="igCircleTL" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="27.5" y2="27.5"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="igCircleBR" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="20.5" y2="20.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
-    + '</defs>'
-    + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
-    + '<circle cx="24" cy="24" r="19" fill="#8B94B4"/>'
-    + '<circle cx="24" cy="24" r="19" fill="url(#igCircleTL)"/>'
-    + '<circle cx="24" cy="24" r="19" fill="url(#igCircleBR)"/>'
-    + '<g fill="#EBECF0"><circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/><circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/><circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/></g>'
-    + '<g fill="url(#igInnerTL)"><circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/><circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/><circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/></g>'
-    + '<g fill="url(#igInnerBR)"><circle cx="16.9" cy="16.9" r="1.5"/><circle cx="24" cy="16.9" r="1.5"/><circle cx="31.1" cy="16.9" r="1.5"/><circle cx="16.9" cy="24" r="1.5"/><circle cx="24" cy="24" r="1.5"/><circle cx="31.1" cy="24" r="1.5"/><circle cx="16.9" cy="31.1" r="1.5"/><circle cx="24" cy="31.1" r="1.5"/><circle cx="31.1" cy="31.1" r="1.5"/></g>'
-    + '</g>'
-    + '</svg>';
-  /* Halaman Super App: Jam + GTcon (seperti APK), lalu GTboard (khusus preview).
+  /* Halaman Super App: Jam saja — tile GTcon disembunyikan dari beranda (mirror APK),
+     GTboard khusus preview tetap tampil.
      Urutan isi = baris terbawah kiri ke kanan. */
   var superPage = document.querySelector('.sa-page-super');
   superPage.innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'
     + JAM_ICON + '</span></button>'
-    + '<button class="app-icon" id="iconsAppIcon" type="button" data-name="icongt" aria-label="Buka GTcon"><span class="ic">'
-    + IKON_ICON + '</span></button>'
     + '<button class="app-icon" id="gtkAppIcon" type="button" data-name="gtkeyboard" aria-label="Buka GTboard"><span class="ic">'
     + GTKEYBOARD_ICON + '</span></button>';
 
@@ -3113,7 +3095,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       closeAppPopup();
     });
   });
-  /* Pensil = ubah nama (prompt sederhana); tahan ikon di header = ubah ikon */
+  /* Pensil = ubah nama (prompt sederhana); tahan ikon di header = ubah ikon → buka GTcon (mirror APK) */
   var popRename = document.getElementById('popRename');
   if (popRename) popRename.addEventListener('click', function () {
     var current = popName2.textContent;
@@ -3130,7 +3112,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     var startIconHold = function () {
       iconFired = false;
       clearTimeout(iconHold);
-      iconHold = setTimeout(function () { iconFired = true; flashToast('Ubah ikon ' + popName2.textContent + '…'); }, 520);
+      iconHold = setTimeout(function () { iconFired = true; closeAppPopup(); setIcons(true); flashToast('Pilih ikon untuk ' + popName2.textContent); }, 520);
     };
     var cancelIconHold = function () { clearTimeout(iconHold); };
     popIconBtn.addEventListener('pointerdown', startIconHold);

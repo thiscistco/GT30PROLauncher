@@ -1050,7 +1050,9 @@ class MainActivity : Activity() {
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
             SuperAppItem("jam", R.drawable.ic_sa_jam, "GTclock"),
-            SuperAppItem("icons", R.drawable.ic_sa_icons, "GTcon"),
+            // Tile “GTcon” disembunyikan dari halaman Super App (diminta pengguna):
+            // paket ikon & halaman GTcon bawaan tetap ada — dibuka lewat tahan ikon
+            // aplikasi di App Drawer → Edit → Ganti icon.
         )
         val saved = loadOrder("super_order")
         if (saved.isEmpty()) return items
