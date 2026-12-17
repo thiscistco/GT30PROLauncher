@@ -273,7 +273,8 @@
   html.grid-hidden .super-app,
   html.grid-hidden .jam-screen,
   html.grid-hidden .gtk-screen,
-  html.grid-hidden .icons-screen {
+  html.grid-hidden .icons-screen,
+  html.grid-hidden .cal-screen {
     /* shorthand agar background-size 5 mm tidak ikut terpotong sehingga gradient dasar tidak berulang */
     background: #ebecf0;
   }
@@ -1105,6 +1106,64 @@
   .gesture-row:last-child { border-bottom: 0; }
   .gesture-row .perm-title { margin: 0; }
   .gesture-action { color: #b5765f; font: 700 calc(1.9 * var(--mm))/1.3 'Nunito Sans', system-ui, sans-serif; text-align: right; flex: none; }
+  /* GTCal (cermin APK): kalender bulan — kartu putih ala gambar referensi di latar #ebecf0 */
+  .cal-screen {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; flex-direction: column;
+    padding: calc(5.6 * var(--mm)) calc(3.6 * var(--mm)) calc(4.4 * var(--mm));
+    background: #ebecf0;
+    transform: translateY(103%);
+    transition: transform .34s cubic-bezier(.2, .9, .25, 1);
+    pointer-events: none; visibility: hidden; overflow: hidden;
+  }
+  .cal-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
+  .cal-header { display: flex; align-items: center; gap: 10px; }
+  .cal-nav { width: calc(9.45 * var(--mm)); height: calc(9.45 * var(--mm)); border: 0; border-radius: 50%;
+    background: #f2f3f7; box-shadow: 5px 5px 10px #d3d5dd, -5px -5px 10px #ffffff;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .cal-nav svg { width: 45%; height: 45%; }
+  .cal-spacer { flex: 1; }
+  .cal-pill { display: flex; align-items: center; gap: 6px; height: calc(9.45 * var(--mm)); padding: 0 12px; border: 0; border-radius: 999px;
+    background: #f2f3f7; box-shadow: 4px 4px 9px #d3d5dd, -4px -4px 9px #ffffff;
+    font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 14px; color: #3a3f4a; cursor: pointer; }
+  .cal-pill svg { width: 11px; height: 11px; }
+  .cal-card { margin-top: 14px; background: #ffffff; border-radius: 26px; padding: 16px 10px 14px;
+    box-shadow: 0 14px 34px rgba(112, 122, 148, .22); touch-action: pan-y; }
+  .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+    font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: .09em; color: #8b909e; margin-bottom: 8px; }
+  .cal-week .sun { color: #d64545; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; border: 0; cursor: pointer; padding: 2px 0 5px; }
+  .cal-num { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 13px; color: #2b2f36; }
+  .cal-cell.dim .cal-num { color: #b9bdc9; }
+  .cal-cell.sun .cal-num, .cal-cell.holiday .cal-num { color: #d64545; }
+  .cal-cell.dim.sun .cal-num, .cal-cell.dim.holiday .cal-num { color: #e0acac; }
+  .cal-cell.today .cal-num { background: #ffffff; box-shadow: 0 4px 10px rgba(112, 122, 148, .35), inset 0 0 0 1px #edeff4; font-weight: 800; color: #2b2f36; }
+  .cal-cell.selected .cal-num { background: #ffffff; box-shadow: 0 0 0 1.6px #f97316; font-weight: 800; color: #2b2f36; }
+  .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #f97316; visibility: hidden; }
+  .cal-cell.has-event .cal-dot { visibility: visible; }
+  .cal-agenda { margin-top: 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cal-agenda-title { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 12.5px; color: #3a3f4a; margin: 2px 2px 6px; }
+  .cal-agenda-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+  .cal-row { background: #ffffff; border-radius: 14px; padding: 8px 12px; box-shadow: 0 2px 6px rgba(112, 122, 148, .12); }
+  .cal-row .meta { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10px; letter-spacing: .04em; }
+  .cal-row .t { font-family: 'Nunito Sans', sans-serif; font-weight: 700; font-size: 12px; color: #2b2f36; margin-top: 1px; }
+  .cal-row .sub { font-size: 10px; color: #8b909e; }
+  .cal-agenda-empty { color: #8b909e; font-size: 11.5px; text-align: center; margin-top: 10px; }
+  .cal-pick { position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: #ffffff; border-radius: 22px; box-shadow: 0 18px 44px rgba(112, 122, 148, .4); padding: 16px; width: 80%; max-width: 320px; }
+  .cal-pick h3 { margin: 0 0 12px; font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 15px; color: #2b2f36; }
+  .cal-pick-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cal-pick-months button { border: 0; border-radius: 999px; background: #f2f3f7; box-shadow: 2px 2px 5px #d8dae2, -2px -2px 5px #ffffff;
+    padding: 10px 4px; font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 11px; color: #3a3f4a; cursor: pointer; }
+  .cal-pick-months button.on { color: #f97316; box-shadow: 0 0 0 1.6px #f97316; }
+  .cal-years { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .cal-years button { border: 0; border-radius: 999px; background: #f2f3f7; box-shadow: 2px 2px 5px #d8dae2, -2px -2px 5px #ffffff;
+    padding: 11px 4px; font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 12px; color: #3a3f4a; cursor: pointer; }
+  .cal-years button.on { color: #f97316; box-shadow: 0 0 0 1.6px #f97316; }
+  .cal-pick-backdrop { position: absolute; inset: 0; z-index: 5; }
+
 </style>
 </head>
 <body>
@@ -1641,6 +1700,33 @@
             <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel (di QWERTY: gesek ke sudut — ↖ pilih semua, ↗ salin, ↙ potong, ↘ tempel) · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 1 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. QWERTY: gesek atas huruf = simbol sudut kanan atas; huruf hanya diketuk (glide typing dihapus). Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
+        <section class="cal-screen" id="calScreen" aria-hidden="true" aria-label="GTCal">
+          <div class="cal-header">
+            <button class="cal-nav" id="calPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+            <button class="cal-nav" id="calNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <div class="cal-spacer"></div>
+            <button class="cal-pill" id="calMonthPill" type="button" aria-label="Pilih bulan"><span id="calMonthLabel">Desember</span><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
+            <button class="cal-pill" id="calYearPill" type="button" aria-label="Pilih tahun"><span id="calYearLabel">2026</span><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
+          </div>
+          <div class="cal-card" id="calCard">
+            <div class="cal-week"><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span class="sun">MIN</span></div>
+            <div class="cal-grid" id="calGrid" role="grid" aria-label="Kisi kalender"></div>
+          </div>
+          <div class="cal-agenda">
+            <div class="cal-agenda-title" id="calAgendaTitle">—</div>
+            <div class="cal-agenda-list" id="calAgendaList"></div>
+            <div class="cal-agenda-empty" id="calAgendaEmpty" hidden>Tidak ada acara — tanggal merah tetap ditandai merah di grid</div>
+          </div>
+          <div class="cal-pick-backdrop" id="calPickBackdrop" hidden></div>
+          <div class="cal-pick" id="calMonthPick" hidden role="dialog" aria-label="Pilih bulan">
+            <h3>Pilih bulan</h3>
+            <div class="cal-pick-months" id="calMonthPickGrid"></div>
+          </div>
+          <div class="cal-pick" id="calYearPick" hidden role="dialog" aria-label="Pilih tahun">
+            <h3>Pilih tahun</h3>
+            <div class="cal-years" id="calYearPickList"></div>
+          </div>
+        </section>
         <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="GTcon">
           <p class="ig-empty" id="igEmpty" hidden>Tidak ada ikon cocok</p>
           <div class="ig-suggest" id="igSuggest" hidden role="listbox" aria-label="Saran ikon GTcon"></div>
@@ -1807,6 +1893,379 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     iconsScr.setAttribute('aria-hidden', String(!open));
     if (!open) { var sg = document.getElementById('igSuggest'); if (sg) sg.hidden = true; }
   }
+  /* GTCal (cermin APK): Senin pertama, MIN & libur nasional merah; gesek = ganti bulan */
+  var GTCAL_HOLIDAYS = {
+    "2026-01-01": [
+      "Tahun Baru 2026 Masehi",
+      1
+    ],
+    "2026-01-16": [
+      "Isra Mikraj Nabi Muhammad SAW",
+      1
+    ],
+    "2026-02-17": [
+      "Tahun Baru Imlek 2577 Kongzili",
+      1
+    ],
+    "2026-03-19": [
+      "Hari Suci Nyepi (Tahun Baru Saka 1948)",
+      1
+    ],
+    "2026-03-21": [
+      "Idulfitri 1447 Hijriah",
+      1
+    ],
+    "2026-03-22": [
+      "Idulfitri 1447 Hijriah",
+      1
+    ],
+    "2026-04-03": [
+      "Wafat Yesus Kristus",
+      1
+    ],
+    "2026-04-05": [
+      "Kebangkitan Yesus Kristus (Paskah)",
+      1
+    ],
+    "2026-05-01": [
+      "Hari Buruh Internasional",
+      1
+    ],
+    "2026-05-14": [
+      "Kenaikan Yesus Kristus",
+      1
+    ],
+    "2026-05-27": [
+      "Iduladha 1447 Hijriah",
+      1
+    ],
+    "2026-05-31": [
+      "Hari Raya Waisak 2570 BE",
+      1
+    ],
+    "2026-06-01": [
+      "Hari Lahir Pancasila",
+      1
+    ],
+    "2026-06-16": [
+      "1 Muharram Tahun Baru Islam 1448 H",
+      1
+    ],
+    "2026-08-17": [
+      "Proklamasi Kemerdekaan RI",
+      1
+    ],
+    "2026-08-25": [
+      "Maulid Nabi Muhammad SAW",
+      1
+    ],
+    "2026-12-25": [
+      "Kelahiran Yesus Kristus (Natal)",
+      1
+    ],
+    "2027-01-01": [
+      "Tahun Baru 2027 Masehi",
+      1
+    ],
+    "2027-01-05": [
+      "Isra Mikraj Nabi Muhammad SAW",
+      1
+    ],
+    "2027-02-06": [
+      "Tahun Baru Imlek 2578 Kongzili",
+      1
+    ],
+    "2027-03-08": [
+      "Hari Suci Nyepi (Tahun Baru Saka 1949)",
+      1
+    ],
+    "2027-03-10": [
+      "Idulfitri 1448 Hijriah",
+      1
+    ],
+    "2027-03-11": [
+      "Idulfitri 1448 Hijriah",
+      1
+    ],
+    "2027-03-26": [
+      "Wafat Yesus Kristus",
+      1
+    ],
+    "2027-03-28": [
+      "Kebangkitan Yesus Kristus (Paskah)",
+      1
+    ],
+    "2027-05-01": [
+      "Hari Buruh Internasional",
+      1
+    ],
+    "2027-05-06": [
+      "Kenaikan Yesus Kristus",
+      1
+    ],
+    "2027-05-17": [
+      "Iduladha 1448 Hijriah",
+      1
+    ],
+    "2027-05-20": [
+      "Hari Raya Waisak 2571 BE",
+      1
+    ],
+    "2027-06-01": [
+      "Hari Lahir Pancasila",
+      1
+    ],
+    "2027-06-06": [
+      "1 Muharram Tahun Baru Islam 1449 H",
+      1
+    ],
+    "2027-08-15": [
+      "Maulid Nabi Muhammad SAW",
+      1
+    ],
+    "2027-08-17": [
+      "Proklamasi Kemerdekaan RI",
+      1
+    ],
+    "2027-12-25": [
+      "Kelahiran Yesus Kristus (Natal)",
+      1
+    ],
+    "2027-12-26": [
+      "Isra Mikraj Nabi Muhammad SAW",
+      1
+    ],
+    "2026-02-16": [
+      "Cuti bersama Tahun Baru Imlek",
+      2
+    ],
+    "2026-03-18": [
+      "Cuti bersama Hari Suci Nyepi",
+      2
+    ],
+    "2026-03-20": [
+      "Cuti bersama Idulfitri",
+      2
+    ],
+    "2026-03-23": [
+      "Cuti bersama Idulfitri",
+      2
+    ],
+    "2026-03-24": [
+      "Cuti bersama Idulfitri",
+      2
+    ],
+    "2026-05-15": [
+      "Cuti bersama Kenaikan Yesus Kristus",
+      2
+    ],
+    "2026-05-28": [
+      "Cuti bersama Iduladha",
+      2
+    ],
+    "2026-12-24": [
+      "Cuti bersama Natal",
+      2
+    ],
+    "2027-02-05": [
+      "Cuti bersama Tahun Baru Imlek",
+      2
+    ],
+    "2027-03-09": [
+      "Cuti bersama Idulfitri",
+      2
+    ],
+    "2027-03-12": [
+      "Cuti bersama Idulfitri",
+      2
+    ],
+    "2027-03-15": [
+      "Cuti bersama Idulfitri",
+      2
+    ],
+    "2027-03-25": [
+      "Cuti bersama Wafat Yesus Kristus",
+      2
+    ],
+    "2027-05-18": [
+      "Cuti bersama Iduladha",
+      2
+    ],
+    "2027-05-19": [
+      "Cuti bersama Hari Raya Waisak",
+      2
+    ],
+    "2027-12-24": [
+      "Cuti bersama Natal",
+      2
+    ]
+  };
+  var GTCAL_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var GTCAL_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var GTCAL_DAYS_LONG = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  var calScr = document.getElementById('calScreen');
+  var calOpen = false;
+  var _calNow = new Date();
+  var calViewY = _calNow.getFullYear(), calViewM = _calNow.getMonth();
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function calKey(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
+  function calKeyDate(d) { return calKey(d.getFullYear(), d.getMonth(), d.getDate()); }
+  var calSel = calKeyDate(_calNow);
+  var calTodayKey = calKeyDate(_calNow);
+  /* contoh acara (mock untuk pratinjau; APK membaca kalender perangkat) */
+  function mockEvents() {
+    var t = new Date();
+    var ev = {};
+    ev[calKey(t.getFullYear(), t.getMonth(), t.getDate())] = [
+      { time: '09.00–10.00', title: 'Standup tim', sub: 'Kalender', color: '#2563eb' },
+      { time: 'Sepanjang hari', title: 'Ulang tahun Sinta', sub: 'Kalender Keluarga', color: '#f97316' }
+    ];
+    var d2 = new Date(t.getFullYear(), t.getMonth(), 18);
+    ev[calKeyDate(d2)] = [ { time: '13.30–14.30', title: 'Review desain GTCal', sub: 'Pekerjaan', color: '#16a34a' } ];
+    var d3 = new Date(t.getFullYear(), t.getMonth(), 27);
+    ev[calKeyDate(d3)] = [ { time: '19.00–20.00', title: 'Futsal', sub: 'Pribadi', color: '#f97316' } ];
+    return ev;
+  }
+  var GTCAL_EVENTS = mockEvents();
+  function calBuildGrid() {
+    var grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+    var first = new Date(calViewY, calViewM, 1);
+    var offset = (first.getDay() + 6) % 7; /* Senin = 0 */
+    var todayKey = calTodayKey;
+    for (var i = 0; i < 42; i++) {
+      var cellDate = new Date(calViewY, calViewM, 1 - offset + i);
+      var inMonth = cellDate.getMonth() === calViewM && cellDate.getFullYear() === calViewY;
+      var dow = i % 7;
+      var key = calKeyDate(cellDate);
+      var isSunday = dow === 6;
+      var holiday = GTCAL_HOLIDAYS[key];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-cell'
+        + (inMonth ? '' : ' dim')
+        + (isSunday ? ' sun' : '')
+        + (holiday ? ' holiday' : '')
+        + (key === todayKey ? ' today' : '')
+        + (key === calSel ? ' selected' : '')
+        + (GTCAL_EVENTS[key] ? ' has-event' : '');
+      btn.setAttribute('role', 'gridcell');
+      btn.setAttribute('aria-label', cellDate.getDate() + ' ' + GTCAL_MONTHS[cellDate.getMonth()] + (holiday ? ', ' + holiday[0] : ''));
+      btn.innerHTML = '<span class="cal-num">' + cellDate.getDate() + '</span><span class="cal-dot"></span>';
+      btn.addEventListener('click', (function (k) {
+        return function () { calSel = k; calBuildGrid(); calRenderAgenda(); };
+      })(key));
+      grid.appendChild(btn);
+    }
+    document.getElementById('calMonthLabel').textContent = GTCAL_MONTHS[calViewM];
+    document.getElementById('calYearLabel').textContent = String(calViewY);
+  }
+  function calRenderAgenda() {
+    var t = new Date(calSel + 'T00:00:00');
+    document.getElementById('calAgendaTitle').textContent = GTCAL_DAYS_LONG[t.getDay()] + ', ' + t.getDate() + ' ' + GTCAL_MONTHS[t.getMonth()] + ' ' + t.getFullYear();
+    var list = document.getElementById('calAgendaList');
+    var empty = document.getElementById('calAgendaEmpty');
+    list.innerHTML = '';
+    var rows = 0;
+    var holiday = GTCAL_HOLIDAYS[calSel];
+    if (holiday) {
+      var r = document.createElement('div');
+      r.className = 'cal-row';
+      r.innerHTML = '<div class="meta" style="color:#d64545">' + (holiday[1] === 2 ? 'CUTI BERSAMA' : 'LIBUR NASIONAL') + '</div><div class="t">' + holiday[0] + '</div>';
+      list.appendChild(r); rows += 1;
+    }
+    var evs = GTCAL_EVENTS[calSel] || [];
+    for (var i = 0; i < evs.length; i++) {
+      var ev = evs[i];
+      var row = document.createElement('div');
+      row.className = 'cal-row';
+      row.innerHTML = '<div class="meta" style="color:' + (ev.color || '#f97316') + '">' + ev.time + '</div>'
+        + '<div class="t">' + ev.title + '</div>'
+        + (ev.sub ? '<div class="sub">' + ev.sub + '</div>' : '');
+      list.appendChild(row); rows += 1;
+    }
+    empty.hidden = rows > 0;
+  }
+  function calShift(delta) {
+    calViewM += delta;
+    while (calViewM < 0) { calViewM += 12; calViewY -= 1; }
+    while (calViewM > 11) { calViewM -= 12; calViewY += 1; }
+    var dim = new Date(calViewY, calViewM + 1, 0).getDate();
+    var sd = new Date(calSel + 'T00:00:00');
+    var day = Math.min(sd.getDate(), dim);
+    calSel = calKey(calViewY, calViewM, day);
+    calBuildGrid();
+    calRenderAgenda();
+  }
+  function setCal(open) {
+    calOpen = open;
+    calScr.classList.toggle('open', open);
+    calScr.setAttribute('aria-hidden', String(!open));
+    if (open) { calBuildGrid(); calRenderAgenda(); }
+  }
+  function calClosePickers() {
+    document.getElementById('calMonthPick').hidden = true;
+    document.getElementById('calYearPick').hidden = true;
+    document.getElementById('calPickBackdrop').hidden = true;
+  }
+  function calTogglePick(which) {
+    var monthPick = document.getElementById('calMonthPick');
+    var yearPick = document.getElementById('calYearPick');
+    var backdrop = document.getElementById('calPickBackdrop');
+    var show = which === 'month' ? monthPick.hidden : yearPick.hidden;
+    calClosePickers();
+    if (!show) return;
+    if (which === 'month') {
+      var grid = document.getElementById('calMonthPickGrid');
+      grid.innerHTML = '';
+      for (var i = 0; i < 12; i++) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = GTCAL_MONTHS_SHORT[i];
+        b.className = i === calViewM ? 'on' : '';
+        (function (m) {
+          b.addEventListener('click', function () { calViewM = m; calShift(0); calClosePickers(); });
+        })(i);
+        grid.appendChild(b);
+      }
+      monthPick.hidden = false;
+    } else {
+      var listEl = document.getElementById('calYearPickList');
+      listEl.innerHTML = '';
+      var thisYear = _calNow.getFullYear();
+      for (var y = thisYear - 60; y <= thisYear + 20; y++) {
+        var by = document.createElement('button');
+        by.type = 'button';
+        by.textContent = String(y);
+        by.className = y === calViewY ? 'on' : '';
+        (function (yy) {
+          by.addEventListener('click', function () { calViewY = yy; calShift(0); calClosePickers(); });
+        })(y);
+        listEl.appendChild(by);
+      }
+      var on = listEl.querySelector('.on');
+      if (on) on.scrollIntoView({ block: 'center' });
+      yearPick.hidden = false;
+    }
+    backdrop.hidden = false;
+  }
+  document.getElementById('calPrev').addEventListener('click', function () { calShift(-1); });
+  document.getElementById('calNext').addEventListener('click', function () { calShift(1); });
+  document.getElementById('calMonthPill').addEventListener('click', function () { calTogglePick('month'); });
+  document.getElementById('calYearPill').addEventListener('click', function () { calTogglePick('year'); });
+  document.getElementById('calPickBackdrop').addEventListener('click', calClosePickers);
+  /* gesek kiri/kanan di kartu = ganti bulan */
+  (function () {
+    var card = document.getElementById('calCard');
+    var sx = null;
+    card.addEventListener('pointerdown', function (e) { sx = { x: e.clientX, y: e.clientY }; });
+    card.addEventListener('pointerup', function (e) {
+      if (!sx) return;
+      var dx = e.clientX - sx.x, dy = e.clientY - sx.y;
+      sx = null;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5) calShift(dx < 0 ? 1 : -1);
+    });
+  })();
   /* Tab Kelola | Coba keyboard */
   var gtkTabManage = document.getElementById('gtkTabManage');
   var gtkTabTry = document.getElementById('gtkTabTry');
@@ -2849,6 +3308,26 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     + '</g>'
     + '</svg>';
   /* Ikon GTboard: squircle ala keyboard fisik; layar kecil "GT" + keypad mini 12 tuts; tuts oranye = voice */
+  var GTCAL_ICON = '<svg viewBox="0 0 48 48" width="27" height="27" fill="none" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="clInnerTL" gradientUnits="userSpaceOnUse" x1="14" y1="16" x2="28" y2="30"><stop offset="0" stop-color="#141A26" stop-opacity=".45"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="clInnerBR" gradientUnits="userSpaceOnUse" x1="35" y1="26" x2="22" y2="14"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".6"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="clCircleTL" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="27.5" y2="27.5"><stop offset="0" stop-color="#141A26" stop-opacity=".5"/><stop offset="1" stop-color="#141A26" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="clCircleBR" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="20.5" y2="20.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+    + '</defs>'
+    + '<g transform="translate(24 24) scale(1.05) translate(-24 -24)">'
+    + '<circle cx="24" cy="24" r="19" fill="#8B94B4"/>'
+    + '<circle cx="24" cy="24" r="19" fill="url(#clCircleTL)"/>'
+    + '<circle cx="24" cy="24" r="19" fill="url(#clCircleBR)"/>'
+    + '<rect x="13.2" y="16.4" width="21.6" height="17.8" rx="3.2" fill="none" stroke="#EBECF0" stroke-width="2.2"/>'
+    + '<path d="M13.4 22.4h21.2" stroke="#EBECF0" stroke-width="2"/>'
+    + '<path d="M18.8 13.2v6" stroke="#EBECF0" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<path d="M29.2 13.2v6" stroke="#EBECF0" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<circle cx="19" cy="27.8" r="1.35" fill="#EBECF0"/>'
+    + '<circle cx="24" cy="27.8" r="1.35" fill="#EBECF0"/>'
+    + '<circle cx="29" cy="27.8" r="1.35" fill="#EBECF0"/>'
+    + '</g>'
+    + '</svg>';
   var GTKEYBOARD_ICON = '<svg viewBox="0 0 108 108" width="27" height="27" aria-hidden="true">'
     + '<path d="M22,8 H86 A14,14 0 0,1 100,22 V86 A14,14 0 0,1 86,100 H22 A14,14 0 0,1 8,86 V22 A14,14 0 0,1 22,8 Z" fill="#14171C" stroke="#2E2D2A" stroke-width="2"/>'
     + '<rect x="12.5" y="12" width="83" height="25.5" rx="4.5" fill="#1B1A17" stroke="#3A3835" stroke-width="1.4"/>'
@@ -2861,13 +3340,15 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     + '<rect x="5.7" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="29.45" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="53.2" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/><rect x="76.95" y="79" width="20" height="14" rx="3.3" fill="#EBECF0"/>'
     + '</svg>';
   document.getElementById('gtkBigIcon').innerHTML = GTKEYBOARD_ICON.replace('width="27" height="27"', 'width="64" height="64"');
-  /* Halaman Super App: Jam saja — tile GTcon disembunyikan dari beranda (mirror APK),
-     GTboard khusus preview tetap tampil.
+  /* Halaman Super App: Jam + GTCal (mirror APK), lalu GTboard (khusus preview).
+     Tile GTcon disembunyikan dari beranda (mirror APK).
      Urutan isi = baris terbawah kiri ke kanan. */
   var superPage = document.querySelector('.sa-page-super');
   superPage.innerHTML =
     '<button class="app-icon" id="jamAppIcon" type="button" data-name="jam" aria-label="Buka Jam"><span class="ic">'
     + JAM_ICON + '</span></button>'
+    + '<button class="app-icon" id="calAppIcon" type="button" data-name="gtcal" aria-label="Buka GTCal"><span class="ic">'
+    + GTCAL_ICON + '</span></button>'
     + '<button class="app-icon" id="gtkAppIcon" type="button" data-name="gtkeyboard" aria-label="Buka GTboard"><span class="ic">'
     + GTKEYBOARD_ICON + '</span></button>';
 
@@ -3038,6 +3519,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     if (!btn) return;
     if (Math.abs(dragDX) > 8) return; /* abaikan tap setelah drag */
     if (btn.id === 'jamAppIcon' || btn.getAttribute('data-name') === 'jam') { setJam(true); return; }
+    if (btn.id === 'calAppIcon' || btn.getAttribute('data-name') === 'gtcal') { setCal(true); return; }
     if (btn.id === 'iconsAppIcon' || btn.getAttribute('data-name') === 'icongt') { setIcons(true); return; }
     if (btn.id === 'gtkAppIcon' || btn.getAttribute('data-name') === 'gtkeyboard') { setGtk(true); return; }
     var q = (btn.getAttribute('aria-label') || '').replace(/^Buka\s*/, '');
@@ -4270,6 +4752,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     if (jamOpen) { setJam(false); handled = true; }
     if (gtkOpen) { setGtk(false); handled = true; }
     if (iconsOpen) { setIcons(false); handled = true; }
+    if (calOpen) { setCal(false); handled = true; }
     var settingsScrEl = document.getElementById('settingsScreen');
     if (settingsScrEl && settingsScrEl.classList.contains('open')) { setSettings(false); handled = true; }
     if (saOpen) { setSA(false); handled = true; }
@@ -4282,6 +4765,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     if (jamOpen) setJam(false);
     else if (gtkOpen) { setGtk(false); }
     else if (iconsOpen) { setIcons(false); }
+    else if (calOpen) { setCal(false); }
     else setSA(false);
   });
 
@@ -4298,6 +4782,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (jamOpen) { if (downSwipe) setJam(false); else if (upSwipe) goHomePreview(); }
       else if (gtkOpen) { if (downSwipe) setGtk(false); else if (upSwipe) goHomePreview(); }
       else if (iconsOpen) { if (downSwipe) setIcons(false); else if (upSwipe) goHomePreview(); }
+      else if (calOpen) { if (downSwipe) setCal(false); else if (upSwipe) goHomePreview(); }
       else if (settingsOpenNow) { if (downSwipe) setSettings(false); else if (upSwipe) goHomePreview(); }
       else if (!saOpen) { if (upSwipe) setSA(true); }
       else if (downSwipe || upSwipe) goHomePreview();

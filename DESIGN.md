@@ -3710,3 +3710,16 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - LauncherGT 1.295 -> 1.296 (VC297 -> 298). IkonGT tidak berubah.
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
   gt30prolauncher; rilis rolling "latest".
+
+## Aplikasi bawaan — GTCal (kalender) — modul bawaan LauncherGT
+- Permintaan pengguna: aplikasi kalender bernama **GTCal**, gaya gambar referensi (kartu putih membulat di latar #EBECF0, chevron `<` `>` lingkaran raised, pil bulan + pil tahun seperti gambar), nama mengikuti konvensi GT*.
+- Keputusan desain (tanya jawab langsung):
+  - **Modul bawaan di APK LauncherGT** (seperti GTclock/GTcon) — bukan APK terpisah. Tile "GTCal" di Super App + perintah suara "buka GTCal"/"buka kalender".
+  - **Baca kalender sistem** (CalendarContract.Instances, read-only, izin runtime READ_CALENDAR; tidak pernah menulis). Titik oranye di bawah tanggal = ada acara; ketuk tanggal = panel agenda (waktu + judul + nama kalender; semua-hari = "Sepanjang hari"; warna meta = warna kalender). Tanpa izin: blok izin + tombol "Berikan izin Kalender" (acara tidak tampil, kalender tetap bisa dipakai).
+  - **Minggu dimulai Senin**; kolom MIN berwarna merah (#D64545), begitu juga **tanggal merah libur nasional & cuti bersama** (aset `holidays_id.json`, sumber SKB 3 Menteri 2026 & 2027; nama libur ikut tampil di agenda sebagai "LIBUR NASIONAL"/"CUTI BERSAMA"). Tanggal di luar bulan tampil abu (libur: merah pudar).
+  - **Geser kiri/kanan di kartu** = ganti bulan (ketukan sel tanggal tetap berfungsi).
+  - Pilihan hari: "hari ini" dilingkari putih raised; tanggal dipilih diberi cincin oranye #F97316.
+  - Navigasi: pil bulan & pil tahun membuka daftar (dialog); tanggal terpilih ikut pindah bulan (di-clamp) saat geser bulan.
+- Kelengkapan: tile Super App "GTCal" (ikon `ic_sa_cal.png` — lingkaran periwinkle + glif kalender putih ala ikon GTclock/GTcon), mode tahan-ikon GTcon TIDAK berubah, voice "buka GTCal"/"kalender"/"calendar" + alias pencarian suara. Urutan Super App APK: GTclock lalu GTCal (chip saran pencarian ikut otomatis dari data-name).
+- Catatan teknik: rute buka/tutup memakai pola `openJam()/closeJam()` (animasi geser+fade, `translationY`), integrasi back/swipe-up/goHomeFromAnywhere/globalBackCommand ikut; `moduleVoiceCal` sejajar tombol voice modul lain; `recordAppOpen("cal")`.
+- Belum diverifikasi di perangkat; perilaku izin kalender (denial/permanent denial) belum diuji — bila ditolak permanen, tombol izin mengarah ke requestPermissions (mungkin perlu ACTION_APPLICATION_DETAILS_SETTINGS).

@@ -22,6 +22,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ScrollView
 import android.text.TextUtils
 import android.view.inputmethod.InputMethodManager
 import android.content.Context
@@ -50,8 +51,11 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.GregorianCalendar
 import java.util.Locale
 import java.util.TimeZone
+import android.provider.CalendarContract
 import java.io.File
 import kotlin.math.abs
 import com.gt30pro.icons.IconsCatalog
@@ -73,6 +77,7 @@ class MainActivity : Activity() {
     private lateinit var superAppScreen: View
     private lateinit var jamScreen: View
     private lateinit var iconsScreen: View
+    private lateinit var calScreen: View
     private lateinit var dateText: TextView
 
     private var smartEdge: SmartEdgeController? = null
@@ -80,6 +85,17 @@ class MainActivity : Activity() {
     private var superAppOpen = false
     private var jamOpen = false
     private var iconsOpen = false
+    private var calOpen = false
+    private var calShownYear = Calendar.getInstance().get(Calendar.YEAR)
+    private var calShownMonth = Calendar.getInstance().get(Calendar.MONTH)
+    private var calSelectedKey = ""
+    private var calSwipeDownX = 0f
+    private var calSwipeDownY = 0f
+    private val calLiburNasional = HashMap<String, String>()
+    private val calCutiBersama = HashMap<String, String>()
+    private var calHolidaysLoaded = false
+    private val calMonthEvents = HashMap<String, MutableList<CalEventItem>>()
+    private var calHasCalendarPermission = false
     /** Mode "pilih ikon" (dipicu dari hold ikon aplikasi): GTcon page menerapkan ikon ke aplikasi ini. */
     private var pendingIconChangePkg: String? = null
     private var pendingIconChangeLabel: String? = null
@@ -349,6 +365,17 @@ class MainActivity : Activity() {
         superAppScreen = findViewById(R.id.superAppScreen)
         jamScreen = findViewById(R.id.jamScreen)
         iconsScreen = findViewById(R.id.iconsScreen)
+        calScreen = findViewById(R.id.calScreen)
+        if (calSelectedKey.isEmpty()) calSelectedKey = calKeyOf(System.currentTimeMillis())
+        findViewById<View>(R.id.calPrevMonth).setOnClickListener { Haptics.tap(this);  shiftCalMonth(-1) }
+        findViewById<View>(R.id.calNextMonth).setOnClickListener { Haptics.tap(this);  shiftCalMonth(1) }
+        findViewById<View>(R.id.calMonthPill).setOnClickListener { Haptics.tap(this);  showCalMonthPicker() }
+        findViewById<View>(R.id.calYearPill).setOnClickListener { Haptics.tap(this);  showCalYearPicker() }
+        findViewById<View>(R.id.calPermAction).setOnClickListener {
+            Haptics.tap(this)
+            requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR), REQ_READ_CALENDAR)
+        }
+        installCalSwipe()
         dateText = findViewById(R.id.dateText)
         // Toolbar alat jam: knob toggle bergeser & sesumbu dengan ikon alat aktif
         listOf(R.id.jamToolWorld, R.id.jamToolAlarm, R.id.jamToolTimer, R.id.jamToolStopwatch)
@@ -402,6 +429,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.moduleVoiceJam).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceSettings).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.moduleVoiceIcons).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
+        findViewById<View>(R.id.moduleVoiceCal).setOnClickListener { Haptics.tap(this);  onVoiceButtonTapped() }
         findViewById<View>(R.id.iconsApply).setOnClickListener { Haptics.tap(this);  applyIkongtPack() }
         smartEdge = SmartEdgeController(
             this, gridPrefs,
@@ -411,7 +439,7 @@ class MainActivity : Activity() {
             },
             onOpenSuperApp = {
                 bringLauncherToFront()
-                uiHandler.postDelayed({ closeSettings(); closeJam(); if (!superAppOpen) openSuperApp() }, 180)
+                uiHandler.postDelayed({ closeSettings(); closeJam(); closeCal(); if (!superAppOpen) openSuperApp() }, 180)
             },
         ).also { SmartEdgeController.instance = it; it.start() }
         islandController = IslandController(this, gridPrefs).also { controller ->
@@ -1046,10 +1074,19 @@ class MainActivity : Activity() {
     }
 
     private data class SuperAppItem(val key: String, val iconRes: Int, val label: String)
+    private data class CalEventItem(
+        val title: String,
+        val begin: Long,
+        val end: Long,
+        val allDay: Boolean,
+        val calendarName: String,
+        val color: Int,
+    )
 
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
             SuperAppItem("jam", R.drawable.ic_sa_jam, "GTclock"),
+            SuperAppItem("cal", R.drawable.ic_sa_cal, "GTCal"),
             // Tile “GTcon” disembunyikan dari halaman Super App (diminta pengguna):
             // paket ikon & halaman GTcon bawaan tetap ada — dibuka lewat tahan ikon
             // aplikasi di App Drawer → Edit → Ganti icon.
@@ -1109,6 +1146,7 @@ class MainActivity : Activity() {
                     slot.addView(createAppIconCell(item.iconRes, item.label, item.key) {
                         when (item.key) {
                             "jam" -> openJam()
+                            "cal" -> openCal()
                             "icons" -> openIconsApp()
                         }
                     })
@@ -1128,6 +1166,7 @@ class MainActivity : Activity() {
             R.id.moduleVoiceJam,
             R.id.moduleVoiceSettings,
             R.id.moduleVoiceIcons,
+            R.id.moduleVoiceCal,
         )
         for (id in raisedIds) {
             val v = findViewById<View>(id)
@@ -1658,10 +1697,11 @@ class MainActivity : Activity() {
     private fun beginVoiceSession() {
         voiceActive = true
         islandController?.setVoiceActive(true)
-        val onModule = jamOpen || settingsOpen || iconsOpen
+        val onModule = jamOpen || settingsOpen || iconsOpen || calOpen
         findViewById<View>(R.id.moduleVoiceJam).visibility = if (onModule) View.GONE else View.VISIBLE
         findViewById<View>(R.id.moduleVoiceSettings).visibility = if (onModule) View.GONE else View.VISIBLE
         findViewById<View>(R.id.moduleVoiceIcons).visibility = if (onModule) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceCal).visibility = if (onModule) View.GONE else View.VISIBLE
         if (onModule) {
             findViewById<VoiceFaceView>(R.id.moduleVoiceFace).apply {
                 onFaceTap = { stopVoiceSession() }
@@ -1788,6 +1828,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.moduleVoiceJam).visibility = View.VISIBLE
         findViewById<View>(R.id.moduleVoiceSettings).visibility = View.VISIBLE
         findViewById<View>(R.id.moduleVoiceIcons).visibility = View.VISIBLE
+        findViewById<View>(R.id.moduleVoiceCal).visibility = View.VISIBLE
     }
 
     private fun normalizeVoice(s: String): String =
@@ -1932,6 +1973,9 @@ class MainActivity : Activity() {
         if (cmd == "buka gtclock" || cmd == "buka gt clock" || cmd == "buka jam" || cmd == "buka aplikasi jam" || cmd == "buka modul jam") {
             say("Membuka GTclock"); openJam(); return
         }
+        if (cmd == "buka gtcal" || cmd == "buka gt cal" || cmd == "buka kalender" || cmd == "buka aplikasi kalender" || cmd == "buka modul kalender" || cmd == "buka calendar") {
+            say("Membuka GTCal"); openCal(); return
+        }
         if (cmd == "buka gtboard" || cmd == "buka gt board" ||
             cmd == "buka keyboardgt" || cmd == "buka keyboard gt" || cmd == "buka keyboard" || cmd == "buka gtkeyboard"
         ) {
@@ -2001,6 +2045,10 @@ class MainActivity : Activity() {
             val sc = scoreOf(item.label)
             if (sc > 0) candidates += Triple(item.label, "builtin:${item.key}", sc)
         }
+        // alias GTCal (bahasa Indonesia/Inggris)
+        if (query.contains("kalender") || query.contains("calendar") || query.contains("gtcal")) {
+            candidates += Triple("GTCal", "builtin:cal", 3)
+        }
         val apps = computeDrawerApps()
         for (app in apps) {
             val sc = scoreOf(app.label)
@@ -2014,6 +2062,7 @@ class MainActivity : Activity() {
             if (best.second.startsWith("builtin:")) {
                 when (best.second.removePrefix("builtin:")) {
                     "jam" -> ({ openJam() })
+                    "cal" -> ({ openCal() })
                     else -> ({})
                 }
             } else {
@@ -2047,6 +2096,7 @@ class MainActivity : Activity() {
             when {
                 jamOpen -> closeJam()
                 iconsOpen -> closeIconsApp()
+                calOpen -> closeCal()
                 settingsOpen -> closeSettings()
                 superAppOpen -> closeSuperApp()
                 else -> say("Untuk perintah kembali di aplikasi lain, aktifkan layanan aksesibilitas LauncherGT")
@@ -2735,6 +2785,7 @@ class MainActivity : Activity() {
         hideIconsKeyboard()
         if (jamOpen) { closeJam(); handled = true }
         if (iconsOpen) { closeIconsApp(); handled = true }
+        if (calOpen) { closeCal(); handled = true }
         if (settingsOpen) { closeSettings(); handled = true }
         if (superAppOpen) { closeSuperApp(); handled = true }
         val pager = findViewById<HorizontalPagerView>(R.id.superAppPager)
@@ -3256,6 +3307,15 @@ class MainActivity : Activity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_POST_NOTIFICATIONS) return
+        if (requestCode == REQ_READ_CALENDAR) {
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                if (calOpen) buildCalGrid()
+            } else {
+                Toast.makeText(this, "Izin kalender tidak diberikan — agenda & titik acara tidak tampil", Toast.LENGTH_LONG).show()
+                if (calOpen) { calHasCalendarPermission = false; refreshCalAgenda() }
+            }
+            return
+        }
         if (requestCode == REQ_T9_MIC) {
             refreshKeyboardTabStatus()
             return
@@ -3499,6 +3559,7 @@ class MainActivity : Activity() {
                         when {
                             jamOpen -> if (downSwipe) closeJam() else if (upSwipe) goHomeFromAnywhere()
                             iconsOpen -> if (downSwipe) closeIconsApp() else if (upSwipe) goHomeFromAnywhere()
+                            calOpen -> if (downSwipe) closeCal() else if (upSwipe) goHomeFromAnywhere()
                             settingsOpen -> if (downSwipe) closeSettings() else if (upSwipe) goHomeFromAnywhere()
                             !superAppOpen -> if (upSwipe) openSuperApp() // di homescreen: buka Super App
                             else -> if (downSwipe || upSwipe) goHomeFromAnywhere() // di Super App: kembali ke homescreen
@@ -4237,6 +4298,479 @@ class MainActivity : Activity() {
             .setDuration(240)
             .setInterpolator(AccelerateInterpolator(1.3f))
             .withEndAction { jamScreen.visibility = View.GONE }
+            .start()
+    }
+
+    // ===== GTCal (aplikasi bawaan) =====
+    private val calMonthNames = listOf(
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+    )
+    private val calMonthShort = listOf(
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+    )
+
+    /** Kunci tanggal lokal "yyyy-MM-dd". */
+    private fun calKeyOf(millis: Long): String {
+        val cal = GregorianCalendar().apply { timeInMillis = millis }
+        return String.format(Locale.US, "%04d-%02d-%02d", cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
+    }
+
+    private fun calKeyUtc(cal: GregorianCalendar): String =
+        String.format(Locale.US, "%04d-%02d-%02d", cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
+
+    private fun calParseKey(key: String): GregorianCalendar {
+        val p = key.split("-")
+        return GregorianCalendar(p[0].toInt(), p[1].toInt() - 1, p[2].toInt())
+    }
+
+    /** Muat libur nasional & cuti bersama (aset holidays_id.json — SKB 3 Menteri). */
+    private fun ensureCalHolidays() {
+        if (calHolidaysLoaded) return
+        calHolidaysLoaded = true
+        try {
+            val text = assets.open("holidays_id.json").bufferedReader().use { it.readText() }
+            val root = org.json.JSONObject(text)
+            fun putAll(target: HashMap<String, String>, key: String) {
+                val obj = root.optJSONObject(key) ?: return
+                for (k in obj.keys()) target[k] = obj.getString(k)
+            }
+            putAll(calLiburNasional, "nasional")
+            putAll(calCutiBersama, "cuti")
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Tambah acara ke peta tanggal (dipakai untuk titik di grid & agenda). */
+    private fun addCalEventItem(key: String, item: CalEventItem) {
+        calMonthEvents.getOrPut(key) { ArrayList() }.add(item)
+    }
+
+    /** Muat acara dari kalender perangkat untuk 42 sel yang terlihat (read-only). */
+    private fun calLoadMonthEvents() {
+        calMonthEvents.clear()
+        if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            calHasCalendarPermission = false
+            return
+        }
+        calHasCalendarPermission = true
+        val first = GregorianCalendar(calShownYear, calShownMonth, 1)
+        val offset = (first.get(Calendar.DAY_OF_WEEK) + 5) % 7 // Senin = 0
+        val startCal = GregorianCalendar(calShownYear, calShownMonth, 1 - offset).apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        val endCal = GregorianCalendar(calShownYear, calShownMonth, 1 - offset + 41).apply {
+            set(Calendar.HOUR_OF_DAY, 23); set(Calendar.MINUTE, 59); set(Calendar.SECOND, 59); set(Calendar.MILLISECOND, 999)
+        }
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            .appendPath(startCal.timeInMillis.toString())
+            .appendPath(endCal.timeInMillis.toString())
+            .build()
+        val fullProj = arrayOf(
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.CALENDAR_DISPLAY_NAME,
+            CalendarContract.Instances.CALENDAR_COLOR,
+        )
+        val minProj = arrayOf(
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
+        )
+        try {
+            var cursor: android.database.Cursor? = try {
+                contentResolver.query(uri, fullProj, null, null, CalendarContract.Instances.BEGIN + " ASC")
+            } catch (_: Exception) {
+                try {
+                    contentResolver.query(uri, minProj, null, null, CalendarContract.Instances.BEGIN + " ASC")
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            cursor?.use { c ->
+                val iTitle = c.getColumnIndex(CalendarContract.Instances.TITLE)
+                val iBegin = c.getColumnIndex(CalendarContract.Instances.BEGIN)
+                val iEnd = c.getColumnIndex(CalendarContract.Instances.END)
+                val iAllDay = c.getColumnIndex(CalendarContract.Instances.ALL_DAY)
+                val iCal = c.getColumnIndex(CalendarContract.Instances.CALENDAR_DISPLAY_NAME)
+                val iColor = c.getColumnIndex(CalendarContract.Instances.CALENDAR_COLOR)
+                val utc = TimeZone.getTimeZone("UTC")
+                while (c.moveToNext()) {
+                    val begin = c.getLong(iBegin)
+                    val end = c.getLong(iEnd)
+                    val allDay = iAllDay >= 0 && c.getInt(iAllDay) != 0
+                    val title = (if (iTitle >= 0) c.getString(iTitle) else null)?.takeIf { it.isNotBlank() } ?: "(tanpa judul)"
+                    val calName = if (iCal >= 0) c.getString(iCal).orEmpty() else ""
+                    val color = if (iColor >= 0) c.getInt(iColor) else 0xFFF97316.toInt()
+                    val item = CalEventItem(title, begin, end, allDay, calName, color)
+                    if (allDay) {
+                        // Instances all-day memakai UTC tengah malam; iterasi per hari UTC
+                        val d = GregorianCalendar().apply { timeZone = utc; timeInMillis = begin }
+                        val dEnd = GregorianCalendar().apply { timeZone = utc; timeInMillis = end }
+                        var guard = 0
+                        while (d.before(dEnd) && guard < 62) {
+                            addCalEventItem(calKeyUtc(d), item)
+                            d.add(Calendar.DAY_OF_MONTH, 1); guard += 1
+                        }
+                    } else if (end - begin < 86_400_000L) {
+                        addCalEventItem(calKeyOf(begin), item)
+                    } else {
+                        val d = GregorianCalendar().apply { timeInMillis = begin }
+                        val dEnd = GregorianCalendar().apply { timeInMillis = end }
+                        var guard = 0
+                        while (d.before(dEnd) && guard < 62) {
+                            addCalEventItem(calKeyOf(d.timeInMillis), item)
+                            d.add(Calendar.DAY_OF_MONTH, 1); guard += 1
+                        }
+                    }
+                }
+            }
+            cursor = null
+        } catch (_: SecurityException) {
+            calHasCalendarPermission = false
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Bangun ulang kisi 6 x 7 (dipakai saat bulan/tahun berubah & saat tanggal dipilih). */
+    private fun buildCalGrid() {
+        ensureCalHolidays()
+        calLoadMonthEvents()
+        val grid = findViewById<LinearLayout>(R.id.calDayGrid)
+        grid.removeAllViews()
+        val first = GregorianCalendar(calShownYear, calShownMonth, 1)
+        val offset = (first.get(Calendar.DAY_OF_WEEK) + 5) % 7 // Senin = kolom pertama
+        val cursor = GregorianCalendar(calShownYear, calShownMonth, 1 - offset)
+        val todayKey = calKeyOf(System.currentTimeMillis())
+        for (week in 0 until 6) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(46),
+                )
+            }
+            for (col in 0 until 7) {
+                val cellCal = GregorianCalendar(
+                    cursor.get(Calendar.YEAR),
+                    cursor.get(Calendar.MONTH),
+                    cursor.get(Calendar.DAY_OF_MONTH),
+                )
+                val inMonth = cellCal.get(Calendar.MONTH) == calShownMonth && cellCal.get(Calendar.YEAR) == calShownYear
+                val key = calKeyOf(cellCal.timeInMillis)
+                val isSunday = col == 6
+                val isHoliday = calLiburNasional.containsKey(key) || calCutiBersama.containsKey(key)
+                val isToday = key == todayKey
+                val isSelected = key == calSelectedKey
+                row.addView(buildCalCell(cellCal, inMonth, isSunday, isHoliday, isToday, isSelected))
+                cursor.add(Calendar.DAY_OF_MONTH, 1)
+            }
+            grid.addView(row)
+        }
+        findViewById<TextView>(R.id.calMonthLabel).text = calMonthNames[calShownMonth]
+        findViewById<TextView>(R.id.calYearLabel).text = calShownYear.toString()
+        refreshCalAgenda()
+    }
+
+    private fun buildCalCell(
+        cellCal: GregorianCalendar,
+        inMonth: Boolean,
+        isSunday: Boolean,
+        isHoliday: Boolean,
+        isToday: Boolean,
+        isSelected: Boolean,
+    ): View {
+        val day = cellCal.get(Calendar.DAY_OF_MONTH)
+        val key = calKeyOf(cellCal.timeInMillis)
+        val red = Color.parseColor("#D64545")
+        val cell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+            isClickable = true
+            clipToPadding = false
+            setOnClickListener {
+                Haptics.tap(this@MainActivity)
+                calSelectedKey = key
+                buildCalGrid()
+            }
+        }
+        val num = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(37), dp(37))
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            text = day.toString()
+            textSize = 13f
+            setTypeface(nunitoMedium())
+            background = when {
+                isSelected -> getDrawable(R.drawable.cal_day_selected)
+                isToday -> getDrawable(R.drawable.cal_day_today)
+                else -> null
+            }
+            val color = when {
+                !inMonth && (isSunday || isHoliday) -> Color.parseColor("#E0ACAC")
+                !inMonth -> Color.parseColor("#B9BDC9")
+                isSunday || isHoliday -> red
+                isToday || isSelected -> Color.parseColor("#2B2F36")
+                else -> Color.parseColor("#2B2F36")
+            }
+            setTextColor(color)
+        }
+        val dotSize = dp(5)
+        val dot = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dotSize, dotSize).apply { topMargin = dp(1) }
+            background = getDrawable(R.drawable.cal_dot)
+            visibility = if (calMonthEvents[key]?.isNotEmpty() == true) View.VISIBLE else View.INVISIBLE
+        }
+        cell.addView(num)
+        cell.addView(dot)
+        return cell
+    }
+
+    private fun shiftCalMonth(delta: Int) {
+        var m = calShownMonth + delta
+        var y = calShownYear
+        while (m < 0) { m += 12; y -= 1 }
+        while (m > 11) { m -= 12; y += 1 }
+        calShownMonth = m
+        calShownYear = y
+        // geser pilihan ke bulan baru (tanggal di-clamp) agar agenda tetap relevan
+        val selDay = if (calSelectedKey.isBlank()) Calendar.getInstance().get(Calendar.DAY_OF_MONTH) else calParseKey(calSelectedKey).get(Calendar.DAY_OF_MONTH)
+        val dim = GregorianCalendar(calShownYear, calShownMonth, 1).getActualMaximum(Calendar.DAY_OF_MONTH)
+        calSelectedKey = String.format(Locale.US, "%04d-%02d-%02d", calShownYear, calShownMonth + 1, minOf(selDay, dim))
+        buildCalGrid()
+    }
+
+    private fun calFormatRange(begin: Long, end: Long, allDay: Boolean): String {
+        if (allDay) return "Sepanjang hari"
+        val timeFmt = SimpleDateFormat("HH.mm", Locale("in", "ID"))
+        val dayFmt = SimpleDateFormat("d MMM HH.mm", Locale("in", "ID"))
+        val sameDay = calKeyOf(begin) == calKeyOf(maxOf(begin, end - 1))
+        return if (sameDay) {
+            timeFmt.format(Date(begin)) + "–" + timeFmt.format(Date(end))
+        } else {
+            dayFmt.format(Date(begin)) + " – " + dayFmt.format(Date(end))
+        }
+    }
+
+    private fun buildCalAgendaRow(
+        meta: String,
+        metaColor: Int,
+        title: String,
+        sub: String?,
+    ): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(13), dp(9), dp(13), dp(9))
+            background = getDrawable(R.drawable.cal_row_bg)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(8) }
+        }
+        row.addView(TextView(this).apply {
+            text = meta
+            textSize = 11f
+            setTypeface(nunitoBold())
+            setTextColor(metaColor)
+            includeFontPadding = false
+            letterSpacing = 0.04f
+        })
+        row.addView(TextView(this).apply {
+            text = title
+            textSize = 13f
+            setTypeface(nunitoMedium())
+            setTextColor(Color.parseColor("#2B2F36"))
+            includeFontPadding = false
+        })
+        if (!sub.isNullOrBlank()) {
+            row.addView(TextView(this).apply {
+                text = sub
+                textSize = 10.5f
+                setTextColor(Color.parseColor("#8B909E"))
+                includeFontPadding = false
+            })
+        }
+        return row
+    }
+
+    private fun refreshCalAgenda() {
+        val title = findViewById<TextView>(R.id.calAgendaTitle)
+        val list = findViewById<LinearLayout>(R.id.calAgendaList)
+        val empty = findViewById<TextView>(R.id.calAgendaEmpty)
+        val perm = findViewById<LinearLayout>(R.id.calPermBlock)
+        list.removeAllViews()
+        val sel = calParseKey(calSelectedKey)
+        title.text = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("in", "ID")).format(sel.time)
+        val red = Color.parseColor("#D64545")
+        var rows = 0
+        calLiburNasional[calSelectedKey]?.let { name ->
+            list.addView(buildCalAgendaRow("LIBUR NASIONAL", red, name, null)); rows += 1
+        }
+        calCutiBersama[calSelectedKey]?.let { name ->
+            list.addView(buildCalAgendaRow("CUTI BERSAMA", red, name, null)); rows += 1
+        }
+        if (calHasCalendarPermission) {
+            for (ev in calMonthEvents[calSelectedKey].orEmpty()) {
+                val metaColor = if (ev.color != 0) ev.color else 0xFFF97316.toInt()
+                list.addView(
+                    buildCalAgendaRow(
+                        calFormatRange(ev.begin, ev.end, ev.allDay),
+                        metaColor,
+                        ev.title,
+                        ev.calendarName.ifBlank { null },
+                    ),
+                )
+                rows += 1
+            }
+        }
+        perm.visibility = if (calHasCalendarPermission) View.GONE else View.VISIBLE
+        empty.visibility = if (rows == 0 && calHasCalendarPermission) View.VISIBLE else View.GONE
+    }
+
+    private fun installCalSwipe() {
+        val card = findViewById<View>(R.id.calCard)
+        card.setOnTouchListener { _, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { calSwipeDownX = ev.rawX; calSwipeDownY = ev.rawY }
+                MotionEvent.ACTION_UP -> {
+                    val dx = ev.rawX - calSwipeDownX
+                    val dy = ev.rawY - calSwipeDownY
+                    if (kotlin.math.abs(dx) > dp(48) && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.6f) {
+                        shiftCalMonth(if (dx < 0) 1 else -1) // gesek kiri = bulan berikutnya
+                    }
+                }
+            }
+            false // jangan telan event — ketukan ke sel tanggal tetap berfungsi
+        }
+    }
+
+    private fun showCalMonthPicker() {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(16), dp(18), dp(12))
+        }
+        container.addView(TextView(this).apply {
+            text = "Pilih bulan"
+            textSize = 16f
+            setTypeface(nunitoBold())
+            setTextColor(Color.parseColor("#2B2F36"))
+            setPadding(dp(2), 0, 0, dp(10))
+        })
+        val dialogRef = arrayOfNulls<AlertDialog>(1)
+        for (rowIdx in 0 until 3) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { if (rowIdx > 0) topMargin = dp(10) }
+            }
+            for (col in 0 until 4) {
+                val idx = rowIdx * 4 + col
+                val btn = TextView(this).apply {
+                    text = calMonthShort[idx]
+                    gravity = Gravity.CENTER
+                    setPadding(dp(6), dp(12), dp(6), dp(12))
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        if (col < 3) marginEnd = dp(8)
+                    }
+                    background = getDrawable(R.drawable.jw_pill_raised_selector)
+                    setTextColor(if (idx == calShownMonth) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
+                    textSize = 12.5f
+                    setTypeface(nunitoBold())
+                    isClickable = true
+                    setOnClickListener {
+                        calShownMonth = idx
+                        buildCalGrid()
+                        dialogRef[0]?.dismiss()
+                    }
+                }
+                row.addView(btn)
+            }
+            container.addView(row)
+        }
+        dialogRef[0] = android.app.AlertDialog.Builder(this).setView(container).create()
+        dialogRef[0]?.show()
+    }
+
+    private fun showCalYearPicker() {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(16), dp(20), dp(12))
+        }
+        container.addView(TextView(this).apply {
+            text = "Pilih tahun"
+            textSize = 16f
+            setTypeface(nunitoBold())
+            setTextColor(Color.parseColor("#2B2F36"))
+            setPadding(dp(2), 0, 0, dp(10))
+        })
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
+        val listCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val dialogRef = arrayOfNulls<AlertDialog>(1)
+        val thisYear = Calendar.getInstance().get(Calendar.YEAR)
+        for (year in (thisYear - 60)..(thisYear + 20)) {
+            val rowYear = year
+            val btn = TextView(this).apply {
+                text = year.toString()
+                gravity = Gravity.CENTER
+                setPadding(dp(10), dp(13), dp(10), dp(13))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { if (year > thisYear - 60) topMargin = dp(6) }
+                background = getDrawable(R.drawable.jw_pill_raised_selector)
+                setTextColor(if (year == calShownYear) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
+                textSize = 13.5f
+                setTypeface(nunitoBold())
+                isClickable = true
+                setOnClickListener {
+                    calShownYear = rowYear
+                    buildCalGrid()
+                    dialogRef[0]?.dismiss()
+                }
+            }
+            listCol.addView(btn)
+        }
+        scroll.addView(listCol)
+        container.addView(scroll)
+        dialogRef[0] = android.app.AlertDialog.Builder(this).setView(container).create()
+        dialogRef[0]?.show()
+    }
+
+    private fun openCal() {
+        if (calOpen) return
+        recordAppOpen("cal")
+        calOpen = true
+        if (calSelectedKey.isEmpty()) calSelectedKey = calKeyOf(System.currentTimeMillis())
+        buildCalGrid()
+        calScreen.visibility = View.VISIBLE
+        calScreen.post {
+            calScreen.translationY = calScreen.height.toFloat()
+            calScreen.alpha = 0.9f
+            calScreen.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(340)
+                .setInterpolator(DecelerateInterpolator(1.4f))
+                .start()
+        }
+    }
+
+    private fun closeCal() {
+        if (!calOpen) return
+        calOpen = false
+        calScreen.animate()
+            .translationY(calScreen.height.toFloat())
+            .alpha(0.9f)
+            .setDuration(240)
+            .setInterpolator(AccelerateInterpolator(1.3f))
+            .withEndAction { calScreen.visibility = View.GONE }
             .start()
     }
 
@@ -5483,6 +6017,7 @@ class MainActivity : Activity() {
             voiceActive -> stopVoiceSession()
             jamOpen -> closeJam()
             iconsOpen -> closeIconsApp()
+            calOpen -> closeCal()
             settingsOpen -> closeSettings()
             superAppOpen -> closeSuperApp()
             else -> super.onBackPressed()
@@ -5524,6 +6059,7 @@ class MainActivity : Activity() {
         const val EXTRA_OPEN_SETTINGS_TAB = "extra_open_settings_tab"
         const val REQ_T9_MIC = 7704
         const val REQ_POST_NOTIFICATIONS = 7705
+        const val REQ_READ_CALENDAR = 7706
         private const val VM_RECORD_MS = 2300L
     }
 

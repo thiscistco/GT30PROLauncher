@@ -1037,6 +1037,266 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
+    <!-- Modul GTCal: halaman bawaan — grid bulan (Senin pertama; MIN & tanggal merah merah),
+         acara dari kalender perangkat (READ_CALENDAR, read-only) + libur nasional (merah),
+         agenda di bawah kartu. Terinspirasi gambar referensi kartu putih membulat. -->
+    <FrameLayout
+        android:id="@+id/calScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#EBECF0"
+        android:visibility="gone"
+        android:contentDescription="GTCal"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingTop="28dp"
+            android:paddingHorizontal="18dp"
+            android:paddingBottom="16dp">
+
+            <!-- Baris kepala: chevron ganti bulan + pil bulan & pil tahun (ketuk = daftar) -->
+            <LinearLayout
+                android:id="@+id/calHeaderRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/calPrevMonth"
+                    android:layout_width="47.25dp"
+                    android:layout_height="47.25dp"
+                    android:padding="13dp"
+                    android:src="@drawable/ic_arrow_left"
+                    android:scaleType="centerInside"
+                    android:background="@drawable/jw_circle_raised_selector"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Bulan sebelumnya" />
+
+                <ImageView
+                    android:id="@+id/calNextMonth"
+                    android:layout_width="47.25dp"
+                    android:layout_height="47.25dp"
+                    android:layout_marginStart="12dp"
+                    android:padding="13dp"
+                    android:src="@drawable/ic_arrow_left"
+                    android:scaleType="centerInside"
+                    android:scaleX="-1"
+                    android:background="@drawable/jw_circle_raised_selector"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Bulan berikutnya" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <LinearLayout
+                    android:id="@+id/calMonthPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="47.25dp"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:paddingHorizontal="20dp"
+                    android:background="@drawable/jw_pill_raised_selector"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Pilih bulan">
+
+                    <TextView
+                        android:id="@+id/calMonthLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="Desember"
+                        android:fontFamily="@font/nunito_bold"
+                        android:textColor="#FF3A3F4A"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginStart="8dp"
+                        android:src="@drawable/ic_chevron_down"
+                        android:contentDescription="Buka daftar bulan" />
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="0dp" />
+
+                <LinearLayout
+                    android:id="@+id/calYearPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="47.25dp"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:paddingHorizontal="18dp"
+                    android:background="@drawable/jw_pill_raised_selector"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Pilih tahun">
+
+                    <TextView
+                        android:id="@+id/calYearLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="2026"
+                        android:fontFamily="@font/nunito_bold"
+                        android:textColor="#FF3A3F4A"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginStart="8dp"
+                        android:src="@drawable/ic_chevron_down"
+                        android:contentDescription="Buka daftar tahun" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Kartu putih kalender -->
+            <LinearLayout
+                android:id="@+id/calCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="vertical"
+                android:paddingTop="18dp"
+                android:paddingBottom="16dp"
+                android:background="@drawable/cal_card_bg"
+                android:elevation="6dp">
+
+                <!-- Label hari: SEN..SAB abu, MIN merah (Senin = kolom pertama) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEN" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEL" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="RAB" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="KAM" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="JUM" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SAB" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="MIN" android:fontFamily="@font/nunito_bold" android:textColor="#FFD64545" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                </LinearLayout>
+
+                <!-- Kisi 6 x 7 dibangun di kode (MainActivity.buildCalGrid) -->
+                <LinearLayout
+                    android:id="@+id/calDayGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Agenda tanggal terpilih -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginTop="14dp">
+
+                <TextView
+                    android:id="@+id/calAgendaTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="—"
+                    android:fontFamily="@font/nunito_bold"
+                    android:textColor="#FF3A3F4A"
+                    android:textSize="13.5sp" />
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginTop="6dp"
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:id="@+id/calAgendaList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+
+                <TextView
+                    android:id="@+id/calAgendaEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Tidak ada acara — hari libur tetap ditampilkan merah di grid"
+                    android:fontFamily="@font/nunito_regular"
+                    android:textColor="#FF8B909E"
+                    android:textSize="12.5sp"
+                    android:visibility="gone" />
+
+                <!-- Izin baca kalender belum diberikan -->
+                <LinearLayout
+                    android:id="@+id/calPermBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginTop="18dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="Izin kalender belum diberikan — titik acara dan agenda tidak tampil. GTCal hanya membaca, tidak pernah menulis."
+                        android:fontFamily="@font/nunito_regular"
+                        android:textColor="#FF6F747E"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/calPermAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="26dp"
+                        android:includeFontPadding="false"
+                        android:text="Berikan izin Kalender"
+                        android:fontFamily="@font/nunito_bold"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="13.5sp"
+                        android:background="@drawable/bg_apply_pill"
+                        android:clickable="true"
+                        android:focusable="true" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Tombol voice command (posisi & gaya identik Jam/Pengaturan/bar Super App) -->
+        <ImageView
+            android:id="@+id/moduleVoiceCal"
+            android:layout_width="47.25dp"
+            android:layout_height="47.25dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="35.7dp"
+            android:layout_marginBottom="39.4dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_voice"
+            android:foreground="?android:attr/selectableItemBackgroundBorderless"
+            android:elevation="5dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Perintah suara" />
+    </FrameLayout>
+
     <!-- Modul GTcon: halaman bawaan — kisi ikon GTcon + bar bawah (search khusus
          ikon GTcon, desain & posisi bar Super App) + tombol voice (gaya & animasi
          identik Jam/Pengaturan dan bar Super App; wajah suara modul = root-level moduleVoiceFace). -->
