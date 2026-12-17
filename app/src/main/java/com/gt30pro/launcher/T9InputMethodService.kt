@@ -275,7 +275,6 @@ class T9InputMethodService : InputMethodService() {
             .map { it.value }
     private fun voiceButtonEnabled() = prefs().getBoolean(KEY_VOICE_BUTTON, true)
     private fun autoCapsEnabled() = prefs().getBoolean(KEY_AUTO_CAPS, true)
-    private fun hapticEnabled() = prefs().getBoolean(KEY_HAPTIC, true)
     private fun keyClickEnabled() = prefs().getBoolean(KEY_KEYCLICK, false)
     private fun swipeSlopPx() =
         prefs().getInt(KEY_SWIPE_SLOP_DP, DEFAULT_SLOP_DP).coerceIn(12, 30) * resources.displayMetrics.density
@@ -426,8 +425,6 @@ class T9InputMethodService : InputMethodService() {
         val dictionaryError = T9Dictionary.loadError
         if (dictionaryError != null) {
             showTempMessage("Kamus gagal dimuat — saran/prediksi tidak aktif (cek logcat: T9Dictionary)")
-        } else if (!hapticEnabled()) {
-            showTempMessage("GTboard · kamus ${T9Dictionary.loadedWords} kata · getar MATI — Setelan GTboard → Umpan balik haptik")
         } else {
             showTempMessage("GTboard · kamus ${T9Dictionary.loadedWords} kata")
         }
