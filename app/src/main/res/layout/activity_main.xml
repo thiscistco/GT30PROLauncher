@@ -1037,9 +1037,10 @@ Ketuk + untuk menambah"
             android:contentDescription="Perintah suara" />
     </FrameLayout>
 
-    <!-- Modul GTCal: halaman bawaan — grid bulan (Senin pertama; MIN & tanggal merah merah),
+    <!-- Modul GTCal: halaman bawaan — grid bulan (Senin pertama; MIN & tanggal libur merah),
          acara dari kalender perangkat (READ_CALENDAR, read-only) + libur nasional (merah),
-         agenda di bawah kartu. Terinspirasi gambar referensi kartu putih membulat. -->
+         agenda di bawah kartu. Gaya mengikuti gambar referensi: kartu putih membulat radius 30dp,
+         chevron tipis, terpilih/hari ini = lingkaran putih raised (neumorphism). -->
     <FrameLayout
         android:id="@+id/calScreen"
         android:layout_width="match_parent"
@@ -1069,8 +1070,8 @@ Ketuk + untuk menambah"
                     android:id="@+id/calPrevMonth"
                     android:layout_width="47.25dp"
                     android:layout_height="47.25dp"
-                    android:padding="13dp"
-                    android:src="@drawable/ic_arrow_left"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_chevron_left"
                     android:scaleType="centerInside"
                     android:background="@drawable/jw_circle_raised_selector"
                     android:foreground="?android:attr/selectableItemBackgroundBorderless"
@@ -1083,8 +1084,8 @@ Ketuk + untuk menambah"
                     android:layout_width="47.25dp"
                     android:layout_height="47.25dp"
                     android:layout_marginStart="12dp"
-                    android:padding="13dp"
-                    android:src="@drawable/ic_arrow_left"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_chevron_left"
                     android:scaleType="centerInside"
                     android:scaleX="-1"
                     android:background="@drawable/jw_circle_raised_selector"
@@ -1181,12 +1182,12 @@ Ketuk + untuk menambah"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEN" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEL" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="RAB" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="KAM" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="JUM" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SAB" android:fontFamily="@font/nunito_bold" android:textColor="#FF8B909E" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEN" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEL" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="RAB" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="KAM" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="JUM" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SAB" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="MIN" android:fontFamily="@font/nunito_bold" android:textColor="#FFD64545" android:textSize="11.5sp" android:letterSpacing="0.08" />
                 </LinearLayout>
 

@@ -1127,20 +1127,19 @@
     background: #f2f3f7; box-shadow: 4px 4px 9px #d3d5dd, -4px -4px 9px #ffffff;
     font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 14px; color: #3a3f4a; cursor: pointer; }
   .cal-pill svg { width: 11px; height: 11px; }
-  .cal-card { margin-top: 14px; background: #ffffff; border-radius: 26px; padding: 16px 10px 14px;
+  .cal-card { margin-top: 14px; background: #ffffff; border-radius: 30px; padding: 16px 10px 14px;
     box-shadow: 0 14px 34px rgba(112, 122, 148, .22); touch-action: pan-y; }
   .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
-    font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: .09em; color: #8b909e; margin-bottom: 8px; }
+    font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: .09em; color: #a3a4ae; margin-bottom: 8px; }
   .cal-week .sun { color: #d64545; }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
   .cal-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; background: transparent; border: 0; cursor: pointer; padding: 2px 0 5px; }
   .cal-num { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 13px; color: #2b2f36; }
-  .cal-cell.dim .cal-num { color: #b9bdc9; }
+    font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 13px; color: #3a3f4a; }
+  .cal-cell.dim .cal-num { color: #c9cad4; }
   .cal-cell.sun .cal-num, .cal-cell.holiday .cal-num { color: #d64545; }
-  .cal-cell.dim.sun .cal-num, .cal-cell.dim.holiday .cal-num { color: #e0acac; }
-  .cal-cell.today .cal-num { background: #ffffff; box-shadow: 0 4px 10px rgba(112, 122, 148, .35), inset 0 0 0 1px #edeff4; font-weight: 800; color: #2b2f36; }
-  .cal-cell.selected .cal-num { background: #ffffff; box-shadow: 0 0 0 1.6px #f97316; font-weight: 800; color: #2b2f36; }
+  .cal-cell.dim.sun .cal-num, .cal-cell.dim.holiday .cal-num { color: #e3b9b9; }
+  .cal-cell.today .cal-num, .cal-cell.selected .cal-num { background: #ffffff; box-shadow: 0 4px 10px rgba(112, 122, 148, .35), inset 0 0 0 1px #edeff4; font-weight: 800; color: #383d47; }
   .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #f97316; visibility: hidden; }
   .cal-cell.has-event .cal-dot { visibility: visible; }
   .cal-agenda { margin-top: 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -1702,11 +1701,11 @@
         </section>
         <section class="cal-screen" id="calScreen" aria-hidden="true" aria-label="GTCal">
           <div class="cal-header">
-            <button class="cal-nav" id="calPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
-            <button class="cal-nav" id="calNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <button class="cal-nav" id="calPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+            <button class="cal-nav" id="calNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
             <div class="cal-spacer"></div>
-            <button class="cal-pill" id="calMonthPill" type="button" aria-label="Pilih bulan"><span id="calMonthLabel">Desember</span><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
-            <button class="cal-pill" id="calYearPill" type="button" aria-label="Pilih tahun"><span id="calYearLabel">2026</span><svg viewBox="0 0 24 24" fill="none" stroke="#6f747e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
+            <button class="cal-pill" id="calMonthPill" type="button" aria-label="Pilih bulan"><span id="calMonthLabel">Desember</span><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
+            <button class="cal-pill" id="calYearPill" type="button" aria-label="Pilih tahun"><span id="calYearLabel">2026</span><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
           </div>
           <div class="cal-card" id="calCard">
             <div class="cal-week"><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span class="sun">MIN</span></div>
@@ -2151,7 +2150,9 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         + (GTCAL_EVENTS[key] ? ' has-event' : '');
       btn.setAttribute('role', 'gridcell');
       btn.setAttribute('aria-label', cellDate.getDate() + ' ' + GTCAL_MONTHS[cellDate.getMonth()] + (holiday ? ', ' + holiday[0] : ''));
-      btn.innerHTML = '<span class="cal-num">' + cellDate.getDate() + '</span><span class="cal-dot"></span>';
+      var dayEvents = GTCAL_EVENTS[key];
+      var dotColor = (dayEvents && dayEvents.length && dayEvents[0].color) ? dayEvents[0].color : '#f97316';
+      btn.innerHTML = '<span class="cal-num">' + cellDate.getDate() + '</span><span class="cal-dot" style="background:' + dotColor + '"></span>';
       btn.addEventListener('click', (function (k) {
         return function () { calSel = k; calBuildGrid(); calRenderAgenda(); };
       })(key));

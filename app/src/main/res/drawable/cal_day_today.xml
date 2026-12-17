@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTCal: lingkaran “hari ini” — putih raised lembut dengan bayangan tipis -->
+<!-- GTCal: lingkaran tanggal terpilih / hari ini — putih raised lembut di atas kartu putih (gaya gambar referensi) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:left="1dp" android:top="1.5dp" android:right="1dp" android:bottom="0dp">
-        <shape android:shape="oval"><solid android:color="#FFD9DEE9" /></shape>
+    <item android:left="1dp" android:top="2dp" android:right="1dp" android:bottom="0dp">
+        <shape android:shape="oval"><solid android:color="#FFD2D7E2" /></shape>
     </item>
-    <item android:left="1dp" android:top="0.5dp" android:right="1dp" android:bottom="1.5dp">
+    <item android:left="1dp" android:top="0dp" android:right="1dp" android:bottom="2dp">
         <shape android:shape="oval"><solid android:color="#FFFFFF" /></shape>
     </item>
 </layer-list>

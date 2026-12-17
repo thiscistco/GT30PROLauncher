@@ -4507,23 +4507,22 @@ class MainActivity : Activity() {
             textSize = 13f
             setTypeface(nunitoMedium())
             background = when {
-                isSelected -> getDrawable(R.drawable.cal_day_selected)
-                isToday -> getDrawable(R.drawable.cal_day_today)
+                isSelected || isToday -> getDrawable(R.drawable.cal_day_today)
                 else -> null
             }
             val color = when {
-                !inMonth && (isSunday || isHoliday) -> Color.parseColor("#E0ACAC")
-                !inMonth -> Color.parseColor("#B9BDC9")
+                !inMonth && (isSunday || isHoliday) -> Color.parseColor("#E3B9B9")
+                !inMonth -> Color.parseColor("#C9CAD4")
                 isSunday || isHoliday -> red
-                isToday || isSelected -> Color.parseColor("#2B2F36")
-                else -> Color.parseColor("#2B2F36")
+                else -> Color.parseColor("#3A3F4A")
             }
             setTextColor(color)
         }
         val dotSize = dp(5)
+        val dotColor = calMonthEvents[key]?.firstOrNull()?.color?.takeIf { it != 0 } ?: 0xFFF97316.toInt()
         val dot = View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(dotSize, dotSize).apply { topMargin = dp(1) }
-            background = getDrawable(R.drawable.cal_dot)
+            layoutParams = LinearLayout.LayoutParams(dotSize, dotSize).apply { topMargin = dp(2) }
+            background = getDrawable(R.drawable.cal_dot)?.mutate()?.apply { setTint(dotColor) }
             visibility = if (calMonthEvents[key]?.isNotEmpty() == true) View.VISIBLE else View.INVISIBLE
         }
         cell.addView(num)
