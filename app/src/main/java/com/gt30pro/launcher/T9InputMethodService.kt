@@ -572,12 +572,9 @@ class T9InputMethodService : InputMethodService() {
         setupQwertyFnKey(root)
         setupKey(root, R.id.kbdKeyShift, "SHIFT")
         setupKey(root, R.id.kbdKeyBackspace, "BACKSPACE")
+        setupKey(root, R.id.qwBackspace, "BACKSPACE")
         setupKey(root, R.id.kbdKeyStar, "STAR")
         setupKey(root, R.id.kbdNav, "NAV")
-        setupKey(root, R.id.qwSemicolon, ";")
-        setupKey(root, R.id.qwQuote, "'")
-        setupKey(root, R.id.qwSlash, "SLASH")
-        setupKey(root, R.id.qwQuestion, "QUESTION")
         setupKey(root, R.id.qwComma, "COMMA")
         setupKey(root, R.id.qwSpace, "SPACE")
         setupKey(root, R.id.qwPeriod, "PERIOD")
@@ -729,8 +726,6 @@ class T9InputMethodService : InputMethodService() {
             )
             "COMMA" -> insertPunctuation(",")
             "PERIOD" -> insertPunctuation(".")
-            "SLASH" -> insertPunctuation("/")
-            "QUESTION" -> insertPunctuation("?")
             "ENTER" -> onEnterKey()
             "STAR" -> starTap()
             "NAV" -> registerDoubleTap(key,
@@ -1640,11 +1635,7 @@ class T9InputMethodService : InputMethodService() {
             for (i in 0 until tray.childCount) {
                 val child = tray.getChildAt(i)
                 val lp = child.layoutParams as? LinearLayout.LayoutParams ?: continue
-                lp.height = when {
-                    i == 0 -> dp(54)
-                    i == tray.childCount - 1 -> unit + dp(2)
-                    else -> LinearLayout.LayoutParams.WRAP_CONTENT
-                }
+                lp.height = if (i == 0) dp(54) else LinearLayout.LayoutParams.WRAP_CONTENT
                 lp.weight = 0f
                 child.layoutParams = lp
             }
@@ -1657,6 +1648,25 @@ class T9InputMethodService : InputMethodService() {
                     lp.weight = 0f
                     row.layoutParams = lp
                 }
+            }
+            // baris 3 + baris bawah (+ Enter tinggi 2 baris di kanan): tinggi = 2 x unit
+            tray.findViewById<LinearLayout>(R.id.qwSpanRows)?.let { span ->
+                span.findViewById<LinearLayout>(R.id.qwSpanLeft)?.let { col ->
+                    for (r in 0 until col.childCount) {
+                        val row = col.getChildAt(r)
+                        val rlp = row.layoutParams as? LinearLayout.LayoutParams ?: continue
+                        rlp.height = unit
+                        rlp.weight = 0f
+                        row.layoutParams = rlp
+                    }
+                    val clp = col.layoutParams as LinearLayout.LayoutParams
+                    clp.height = LinearLayout.LayoutParams.WRAP_CONTENT
+                    col.layoutParams = clp
+                }
+                val slp = span.layoutParams as LinearLayout.LayoutParams
+                slp.height = 2 * unit
+                slp.weight = 0f
+                span.layoutParams = slp
             }
             val trayLp = tray.layoutParams as LinearLayout.LayoutParams
             trayLp.height = LinearLayout.LayoutParams.WRAP_CONTENT
