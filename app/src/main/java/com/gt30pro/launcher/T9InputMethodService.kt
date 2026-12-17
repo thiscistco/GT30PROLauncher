@@ -464,6 +464,8 @@ class T9InputMethodService : InputMethodService() {
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     v.isPressed = true
+                    animatePress(v, true)
+                    tick(v)
                     downX = ev.rawX
                     downY = ev.rawY
                     lastMoveX = ev.rawX
@@ -521,6 +523,7 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_UP -> {
                     v.isPressed = false
+                    animatePress(v, false)
                     handler.removeCallbacks(holdRunnable)
                     if (key == "NAV") stopNavRepeat()
                     if (key == "BACKSPACE" && holdFired) {
@@ -542,7 +545,6 @@ class T9InputMethodService : InputMethodService() {
                         }
                         // trackpad, bukan tap — gesture sudah ditangani di MOVE
                     } else {
-                        tick(v)
                         performTap(key)
                     }
                     gestureDir = 0
@@ -551,6 +553,7 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     v.isPressed = false
+                    animatePress(v, false)
                     handler.removeCallbacks(holdRunnable)
                     stopNavRepeat()
                     stopBackspaceRepeat()
@@ -599,6 +602,8 @@ class T9InputMethodService : InputMethodService() {
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     v.isPressed = true
+                    animatePress(v, true)
+                    tick(v)
                     cancelVoiceAutoCommit()
                     downX = ev.rawX
                     downY = ev.rawY
@@ -606,6 +611,7 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_UP -> {
                     v.isPressed = false
+                    animatePress(v, false)
                     handler.removeCallbacks(holdRunnable)
                     val slop = swipeSlopPx()
                     if (abs(ev.rawX - downX) <= slop && abs(ev.rawY - downY) <= slop) {
@@ -618,6 +624,7 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     v.isPressed = false
+                    animatePress(v, false)
                     true
                 }
                 else -> true
@@ -643,6 +650,8 @@ class T9InputMethodService : InputMethodService() {
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     v.isPressed = true
+                    animatePress(v, true)
+                    tick(v)
                     downX = ev.rawX
                     downY = ev.rawY
                     lastMoveX = ev.rawX
@@ -674,12 +683,12 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_UP -> {
                     v.isPressed = false
+                    animatePress(v, false)
                     handler.removeCallbacks(holdRunnable)
                     if (gestureDir != 0) {
                         performDirectional(letter.toString(), gestureDir)
                     } else {
                         playTone(swipe = false)
-                        tick(v)
                         typeQwertyLetter(letter)
                     }
                     gestureDir = 0
@@ -688,6 +697,7 @@ class T9InputMethodService : InputMethodService() {
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     v.isPressed = false
+                    animatePress(v, false)
                     handler.removeCallbacks(holdRunnable)
                     gestureDir = 0
                     hidePopup()
@@ -1938,38 +1948,23 @@ class T9InputMethodService : InputMethodService() {
 
     // ================= haptik & suara klik =================
 
-    private fun vibrator(): android.os.Vibrator? = try {
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
-            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
-        }
-    } catch (_: Exception) {
-        null
-    }
-
     /**
-     * Getar langsung lewat Vibrator API (butuh izin VIBRATE) — tidak bergantung pada
-     * setelan "touch feedback" sistem, berbeda dengan View.performHapticFeedback.
+     * Getar tombol lewat mesin haptik global aplikasi (Haptics — ketukan 32ms/amplitudo 140;
+     * hold 55ms/255). Sama seperti tombol-tombol lain di launcher, tidak tergantung
+     * setelan "touch feedback" sistem maupun toggle getar keyboard.
      */
     private fun tick(view: View, strong: Boolean = false) {
-        if (!hapticEnabled()) return
-        val vib = vibrator()
-        if (vib != null && vib.hasVibrator()) {
-            try {
-                if (android.os.Build.VERSION.SDK_INT >= 26) {
-                    vib.vibrate(android.os.VibrationEffect.createOneShot(250L, 255))
-                } else {
-                    @Suppress("DEPRECATION")
-                    vib.vibrate(250L)
-                }
-                return
-            } catch (_: Exception) {
-            }
-        }
+        if (strong) Haptics.hold(view) else Haptics.tap(view)
+    }
+
+    /** Efek tekan visual: tuts mengecil halus saat ditekan, kembali saat dilepas. */
+    private fun animatePress(view: View, pressed: Boolean) {
         try {
-            view.performHapticFeedback(if (strong) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.KEYBOARD_TAP)
+            view.animate()
+                .scaleX(if (pressed) 0.96f else 1f)
+                .scaleY(if (pressed) 0.96f else 1f)
+                .setDuration(if (pressed) 60L else 130L)
+                .start()
         } catch (_: Exception) {
         }
     }
@@ -2054,6 +2049,7 @@ class T9InputMethodService : InputMethodService() {
         return when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 v.isPressed = true
+                animatePress(v, true)
                 voiceDownTime = System.currentTimeMillis()
                 voiceWasListening = listening
                 voiceWasPending = pendingVoiceText != null
@@ -2064,6 +2060,7 @@ class T9InputMethodService : InputMethodService() {
             }
             MotionEvent.ACTION_UP -> {
                 v.isPressed = false
+                animatePress(v, false)
                 val held = System.currentTimeMillis() - voiceDownTime
                 if (held >= VOICE_HOLD_MS) {
                     if (listening) {
@@ -2087,6 +2084,7 @@ class T9InputMethodService : InputMethodService() {
             }
             MotionEvent.ACTION_CANCEL -> {
                 v.isPressed = false
+                animatePress(v, false)
                 if (listening) stopDictationAndCommit()
                 true
             }
