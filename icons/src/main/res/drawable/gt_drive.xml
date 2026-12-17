@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + glif lingkaran periwinkle -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <!-- glif -->
+    <path android:pathData="M39.62,78.55 L73.96,78.45 L74.62,77.90 L81.95,64.23 L81.95,63.46 L81.62,62.80 L80.74,62.26 L49.02,62.26 Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+    <path android:pathData="M42.90,34.48 L41.80,36.12 L26.05,63.46 L26.05,64.23 L32.84,76.91 L33.38,77.90 L34.37,78.55 L35.13,78.55 L35.57,78.34 L36.34,77.46 L51.98,50.34 Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+    <path android:pathData="M45.41,30.10 L45.20,30.54 L45.20,31.52 L60.95,58.87 L79.32,58.87 L63.02,30.65 L62.26,29.66 L61.71,29.45 L46.40,29.45 L45.85,29.66 Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+</vector>

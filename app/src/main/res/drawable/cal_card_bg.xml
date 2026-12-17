@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GTCal: kartu kalender putih membulat — gaya gambar referensi (radius besar, tanpa stroke; bayangan dari elevation) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFFFF" />
+    <corners android:radius="30dp" />
+</shape>

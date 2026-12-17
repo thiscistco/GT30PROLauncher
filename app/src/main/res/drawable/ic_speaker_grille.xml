@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deretan celah speaker di bezel: terukir cekung (slot gelap, bibir bawah terang) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="8dp"
+    android:viewportWidth="96" android:viewportHeight="8">
+    <path android:pathData="M4,6.6 L10,6.6 M16,6.6 L22,6.6 M28,6.6 L34,6.6 M40,6.6 L46,6.6 M52,6.6 L58,6.6 M64,6.6 L70,6.6 M76,6.6 L82,6.6 M88,6.6 L94,6.6"
+          android:strokeColor="#FFE9E7E3" android:strokeWidth="1.15" android:strokeLineCap="round" />
+    <path android:pathData="M4,3.9 L10,3.9 M16,3.9 L22,3.9 M28,3.9 L34,3.9 M40,3.9 L46,3.9 M52,3.9 L58,3.9 M64,3.9 L70,3.9 M76,3.9 L82,3.9 M88,3.9 L94,3.9"
+          android:strokeColor="#FF26241F" android:strokeWidth="2.15" android:strokeLineCap="round" />
+</vector>

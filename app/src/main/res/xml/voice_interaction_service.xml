@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.gt30pro.launcher.GT30VoiceInteractionSessionService"
+    android:recognitionService="com.gt30pro.launcher.GT30RecognitionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true"
+    android:settingsActivity="com.gt30pro.launcher.MainActivity" />

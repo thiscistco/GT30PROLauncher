@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + glif lingkaran periwinkle -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <!-- glif -->
+    <path android:pathData="M65.98,64.66 L57.88,56.68 L32.73,81.84 L34.59,81.95 L35.90,81.62 L65.32,65.21 Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+    <path android:pathData="M69.37,45.20 L60.62,54.05 L69.37,62.80 L69.59,62.80 L77.35,58.43 L78.55,57.23 L79.21,56.02 L79.54,54.71 L79.54,53.29 L79.21,51.98 L78.77,51.10 L77.35,49.57 Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+    <path android:pathData="M29.45,28.35 L28.79,29.55 L28.46,30.76 L28.46,77.13 L28.79,78.45 L29.45,79.65 L29.66,79.65 L55.26,53.95 L29.66,28.35 Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+    <path android:pathData="M32.73,26.16 L57.88,51.32 L65.98,43.34 L65.32,42.79 L35.90,26.38 L34.59,26.05 Z" android:fillColor="#EBECF0" android:fillType="evenOdd" />
+</vector>

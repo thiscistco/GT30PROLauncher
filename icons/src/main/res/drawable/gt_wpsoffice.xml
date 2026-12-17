@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif WPS Office (W — WPS Software) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M26.00,38.00 L26.10,40.00 L42.80,72.70 L43.60,73.60 L47.20,73.60 L47.70,73.20 L63.60,42.30 L65.10,41.60 L73.90,41.70 L74.30,42.00 L62.90,64.20 L62.40,64.50 L61.30,62.80 L58.80,56.30 L58.30,56.30 L54.80,61.40 L54.90,63.00 L60.30,73.30 L60.70,73.60 L64.40,73.50 L65.10,72.70 L75.30,52.30 L76.00,51.50 L81.90,39.30 L81.50,37.40 L79.70,36.20 L62.10,36.20 L60.40,36.90 L59.30,38.10 L47.00,62.30 L45.40,64.70 L38.30,51.60 L33.60,42.00 L34.30,41.60 L41.90,41.50 L44.00,42.30 L45.40,44.00 L49.70,52.90 L50.40,53.30 L53.10,48.10 L53.10,47.10 L48.50,38.00 L47.50,36.90 L45.60,36.10 L28.70,36.10 L27.70,36.30 Z" />
+</vector>

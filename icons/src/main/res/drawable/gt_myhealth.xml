@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif My Health (Shalltry/Transsion, ditelusuri dari referensi resmi) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M49.60,62.00 L46.20,60.80 L43.00,58.80 L42.30,59.10 L29.70,79.20 L29.30,81.00 L29.70,82.30 L30.60,83.30 L31.60,83.80 L33.40,83.80 L34.80,82.90 L49.60,62.70 Z M47.20,50.70 L46.20,51.20 L45.10,52.50 L45.10,54.60 L45.80,55.80 L46.80,56.70 L51.20,58.20 L55.90,60.40 L55.70,61.40 L54.00,63.20 L47.50,72.80 L47.30,74.30 L48.00,75.70 L48.90,76.40 L50.40,76.70 L51.40,76.40 L52.80,75.20 L62.40,63.70 L63.50,62.80 L63.50,62.30 L64.20,61.90 L64.90,60.70 L64.90,58.70 L63.90,56.80 L63.20,56.30 L61.30,55.80 L58.90,54.40 L57.80,54.30 L55.10,53.10 L54.80,53.30 L52.70,51.90 L51.10,51.60 L50.20,50.90 Z M34.90,51.00 L35.50,52.10 L36.60,52.70 L37.80,52.70 L38.90,52.20 L40.80,50.00 L43.00,48.30 L43.30,47.30 L44.00,47.30 L47.40,43.90 L47.50,43.30 L48.40,43.10 L48.50,42.60 L49.60,42.60 L66.00,51.80 L68.90,51.70 L70.40,50.50 L77.80,41.20 L78.50,39.90 L78.50,38.80 L77.50,37.10 L76.10,36.60 L74.70,36.80 L66.90,43.30 L65.90,43.70 L52.10,35.60 L49.90,35.10 L47.00,35.40 L44.50,37.10 L42.10,39.80 L40.30,42.80 L35.20,48.90 Z M62.30,26.00 L60.60,26.90 L58.70,29.60 L58.90,33.10 L59.90,34.80 L61.40,36.00 L62.80,36.50 L65.50,36.40 L68.30,34.30 L69.10,32.00 L68.80,29.50 L68.30,28.30 L66.30,26.50 L65.20,26.00 Z" />
+</vector>

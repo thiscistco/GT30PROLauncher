@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Vivaldi (ditelusuri dari logo resmi Vivaldi 2025) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M26.70,27.20 L24.10,29.60 L23.00,32.00 L22.70,34.90 L23.50,37.50 L44.00,73.00 L45.40,74.90 L46.90,78.00 L48.80,80.50 L51.80,82.10 L56.00,82.10 L58.40,81.00 L61.10,77.80 L63.40,73.30 L70.80,61.00 L71.30,59.60 L80.50,44.20 L81.00,42.80 L83.40,39.20 L85.00,35.50 L85.00,32.50 L84.20,30.40 L82.80,28.50 L81.00,27.20 L78.90,26.40 L75.90,26.40 L72.50,28.00 L70.60,30.10 L69.80,32.30 L69.80,35.70 L71.40,39.40 L71.90,41.70 L71.90,44.90 L71.40,47.30 L70.30,49.70 L67.30,53.20 L64.10,55.10 L61.50,55.80 L57.20,55.80 L54.40,55.10 L52.80,54.30 L48.40,49.90 L38.20,31.70 L35.70,28.20 L32.30,26.40 L29.10,26.40 Z" />
+</vector>

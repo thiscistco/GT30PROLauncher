@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Magic Chess (ditelusuri dari referensi resmi) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M76.22,40.11 L75.57,39.62 L74.75,39.95 L50.57,60.37 L41.75,52.86 L39.95,52.69 L39.62,53.02 L39.62,69.20 L39.30,69.85 L24.43,82.59 L23.77,83.74 L41.58,81.61 L54.00,81.61 L62.17,82.27 L66.09,80.96 L69.52,78.84 L72.30,75.89 L74.75,70.83 L74.75,45.18 Z M71.65,33.09 L70.34,32.60 L63.80,34.07 L58.08,34.56 L48.12,34.56 L37.99,33.42 L32.92,35.38 L29.98,37.50 L27.70,39.95 L24.92,45.02 L25.08,70.99 L23.77,78.67 L24.10,79.00 L25.57,78.67 L35.21,68.54 L34.72,49.43 L37.99,45.18 L40.44,43.05 L41.26,42.89 L41.42,44.53 L50.08,52.86 L51.71,52.86 L70.34,34.89 Z M80.30,25.90 L76.55,29.33 L72.79,29.66 L73.93,32.27 L65.27,42.56 L65.76,43.22 L66.42,43.38 L77.20,36.03 L80.30,37.83 L80.63,33.91 L84.06,30.31 L83.74,29.66 L80.79,29.17 L80.79,26.39 Z M65.93,53.35 L66.74,67.24 L63.31,71.48 L60.37,73.77 L58.74,74.42 L60.05,70.34 L60.70,66.42 L60.70,58.25 Z" />
+</vector>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keypad: #EBECF0 — warna background launcher (neumorphic); ditekan = agak gelap -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFC3C9D5" />
+            <corners android:radius="5dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FFEBECF0" />
+            <corners android:radius="5dp" />
+        </shape>
+    </item>
+</selector>

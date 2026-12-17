@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item component="ComponentInfo{com.cloudflare.onedotonedotonedotone/com.cloudflare.app.presentation.main.SplashActivity}" drawable="gt_1111" />
+    <item component="ComponentInfo{com.whatsapp/com.whatsapp.HomeActivity}" drawable="gt_wa" />
+    <!-- Galeri: pemetaan umum lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.android.gallery3d/com.android.gallery3d.app.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.sec.android.gallery3d/com.sec.android.gallery3d.app.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.miui.gallery/com.miui.gallery.activity.HomePageActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.coloros.gallery3d/com.coloros.gallery3d.MainActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.oplus.gallery3d/com.oplus.gallery3d.MainActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.vivo.gallery/com.vivo.gallery.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.huawei.gallery/com.huawei.gallery.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.transsion.gallery/com.transsion.gallery.GalleryActivity}" drawable="gt_gallery" />
+    <item component="ComponentInfo{com.transsion.gallery3d/com.transsion.gallery3d.GalleryActivity}" drawable="gt_gallery" />
+    <!-- Alibaba.com (package terverifikasi; aktivitas utama, fallback per-paket tetap cocok) -->
+    <item component="ComponentInfo{com.alibaba.intl.android.apps.poseidon/com.alibaba.intl.android.apps.poseidon.ui.home.HomeActivity}" drawable="gt_alibaba" />
+    <!-- Android TV Remote (Google) — paket terverifikasi; aktivitas utama apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.google.android.tv.remote/.MainActivity}" drawable="gt_androidtvremote" />
+    <item component="ComponentInfo{com.google.android.tv.remote.service/.MainActivity}" drawable="gt_androidtvremote" />
+    <!-- BiliBili (bilibili) — paket internasional terverifikasi; tv.* = versi Tiongkok; aktivitas apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.bilibili.app.in/.MainActivity}" drawable="gt_bilibili" />
+    <item component="ComponentInfo{tv.danmaku.bili/.MainActivity}" drawable="gt_bilibili" />
+    <item component="ComponentInfo{tv.danmaku.bilibilihd/.MainActivity}" drawable="gt_bilibili" />
+    <!-- Brave Browser (Brave Software) — paket com.brave.browser terverifikasi (manifest brave-core); aktivitas utama ChromeTabbedActivity, fallback per-paket tetap cocok -->
+    <item component="ComponentInfo{com.brave.browser/org.chromium.chrome.browser.ChromeTabbedActivity}" drawable="gt_brave" />
+    <!-- ChatGPT (OpenAI) — paket com.openai.chatgpt; aktivitas utama apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.openai.chatgpt/.MainActivity}" drawable="gt_chatgpt" />
+    <!-- ChatterUI (Vali-98) — paket com.Vali98.ChatterUI; aktivitas utama apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.Vali98.ChatterUI/.MainActivity}" drawable="gt_chatterui" />
+    <!-- BYOND by BSI (Bank Syariah Indonesia) — paket co.id.bankbsi.superapp terverifikasi (Google Play/IndieTower); aktivitas utama tidak diverifikasi, fallback per-paket tetap cocok -->
+    <item component="ComponentInfo{co.id.bankbsi.superapp/.MainActivity}" drawable="gt_byond" />
+    <!-- Google Authenticator (Google) — paket & aktivitas utama terverifikasi; aktivitas apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.google.android.apps.authenticator2/com.google.android.apps.authenticator2.main.MainActivity}" drawable="gt_gauthenticator" />
+    <item component="ComponentInfo{com.google.android.apps.authenticator/com.google.android.apps.authenticator.AuthenticatorActivity}" drawable="gt_gauthenticator" />
+    <!-- APK Extractor (Frameware) — package terverifikasi dari Play Store; aktivitas apa pun cocok via fallback per-paket -->
+    <item component="ComponentInfo{com.frameware.apkextractor/.MainActivity}" drawable="gt_apkextractor" />
+    <!-- Aplikasi Google — paket utama terverifikasi (Chrome com.android.chrome; Gmail; Google; Maps; YouTube; Drive; Photos; Calendar; Play Store com.android.vending); aktivitas via fallback per-paket -->
+    <item component="ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main}" drawable="gt_chrome" />
+    <item component="ComponentInfo{com.google.android.gm/com.google.android.gm.ConversationListActivityGmail}" drawable="gt_gmail" />
+    <item component="ComponentInfo{com.google.android.googlequicksearchbox/.SearchActivity}" drawable="gt_google" />
+    <item component="ComponentInfo{com.google.android.apps.maps/com.google.android.maps.MapsActivity}" drawable="gt_maps" />
+    <item component="ComponentInfo{com.google.android.youtube/.MainActivity}" drawable="gt_youtube" />
+    <item component="ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_drive" />
+    <item component="ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="gt_photos" />
+    <item component="ComponentInfo{com.google.android.calendar/com.google.android.calendar.AllInOneActivity}" drawable="gt_calendar" />
+    <item component="ComponentInfo{com.android.vending/com.google.android.finsky.activities.MainActivity}" drawable="gt_playstore" />
+    <!-- Play Games (Google) — paket com.google.android.play.games terverifikasi (Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.google.android.play.games/.MainActivity}" drawable="gt_playgames" />
+    <!-- Kamera: pemetaan umum lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.android.camera2/.CameraActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.android.camera/.CameraLauncher}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.google.android.GoogleCamera/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{org.codeaurora.snapcam/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.sec.android.app.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.miui.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.coloros.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.oplus.camera/.Camera}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.vivo.camera/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.huawei.camera/.MainActivity}" drawable="gt_camera" />
+    <item component="ComponentInfo{com.transsion.camera/.CameraActivity}" drawable="gt_camera" />
+    <!-- Clock: paket jam lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.google.android.deskclock/.DeskClock}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.android.deskclock/.DeskClock}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.sec.android.app.clockpackage/.ClockPackage}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.miui.clock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.coloros.alarmclock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.oplus.alarmclock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.vivo.clock/.MainActivity}" drawable="gt_clock" />
+    <item component="ComponentInfo{com.transsion.deskclock/.DeskClock}" drawable="gt_clock" />
+    <!-- Compass: paket kompas lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.miui.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.coloros.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.oplus.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.vivo.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.huawei.compass/.MainActivity}" drawable="gt_compass" />
+    <item component="ComponentInfo{com.transsion.compass/.MainActivity}" drawable="gt_compass" />
+    <!-- Contact: kontak lintas ROM/OEM (fallback per-paket) -->
+    <item component="ComponentInfo{com.google.android.contacts/.PeopleActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.android.contacts/.PeopleActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.sec.android.app.contacts/.Contacts}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.miui.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.coloros.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.oplus.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.vivo.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.huawei.contacts/.MainActivity}" drawable="gt_contact" />
+    <item component="ComponentInfo{com.transsion.contacts/.MainActivity}" drawable="gt_contact" />
+    <!-- Google Docs (Google) -->
+    <item component="ComponentInfo{com.google.android.apps.docs.editors.docs/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_gdocs" />
+    <!-- Google Sheets (Google) — paket com.google.android.apps.docs.editors.sheets terverifikasi (Google Play/Wikidata, 1B+ install, Google LLC); proxy launcher apps.docs.app.NewMainProxyActivity (pola NewMainProxyActivity yang sama seperti editors.docs); aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.google.android.apps.docs.editors.sheets/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="gt_sheets" />
+    <!-- eBay (aplikasi mobile resmi) -->
+    <item component="ComponentInfo{com.ebay.mobile/.MainActivity}" drawable="gt_ebay" />
+    <!-- Excel (Microsoft): apphost baru + activity lama -->
+    <item component="ComponentInfo{com.microsoft.office.excel/com.microsoft.office.apphost.LaunchActivity}" drawable="gt_excel" />
+    <item component="ComponentInfo{com.microsoft.office.excel/.Excel}" drawable="gt_excel" />
+    <!-- F-Droid (klien F-Droid resmi) -->
+    <item component="ComponentInfo{org.fdroid.fdroid/org.fdroid.IconActivity}" drawable="gt_fdroid" />
+    <item component="ComponentInfo{org.fdroid.fdroid/org.fdroid.fdroid.views.main.MainActivity}" drawable="gt_fdroid" />
+    <!-- Facebook (aplikasi mobile resmi) -->
+    <item component="ComponentInfo{com.facebook.katana/com.facebook.katana.LoginActivity}" drawable="gt_facebook" />
+    <!-- FM Radio: paket lintas ROM/OEM (fallback per-paket, tidak ada paket universal) -->
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.FmMainActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.android.fm/com.android.fm.radio.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.caf.fmradio/com.caf.fmradio.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.htc.fm/com.htc.fm.FMRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.huawei.android.FMRadio/com.huawei.android.FMRadio.FMRadioMainActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.lge.fmradio/com.lge.fmradio.FmRadio}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.mediatek.fmradio/com.mediatek.fmradio.FmRadioActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.mediatek.FMRadio/com.mediatek.FMRadio.FMRadioActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.miui.fm/com.miui.fmradio.FmActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.miui.fmradio/com.miui.fmradio.FMRadioMain}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.motorola.fmradio/com.motorola.fmradio.FMRadioMain}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.samsung.app.fmradio/com.samsung.app.fmradio.FmRadioPlaybackActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{com.sonyericsson.fmradio/com.sonyericsson.fmradio.FMRadioActivity}" drawable="gt_fmradio" />
+    <item component="ComponentInfo{cn.nubia.fmradio.preset/cn.nubia.fmradio.FMRadio}" drawable="gt_fmradio" />
+    <!-- Folax (Asisten AI Infinix/Tecno) — dipetakan per Arcticons; fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.folax/com.transsion.ella.ai.aiability.help.activity.HelpActivity}" drawable="gt_folax" />
+    <!-- GBoard (keyboard Google) — Gboard tidak mengekspor launcher activity; entri best-effort (fallback per-paket bila muncul) -->
+    <item component="ComponentInfo{com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.framework.core.LauncherActivity}" drawable="gt_gboard" />
+    <!-- Gemini (Google) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.google.android.apps.bard/com.google.android.apps.bard.shellapp.BardEntryPointActivity}" drawable="gt_gemini" />
+    <!-- GitHub (aplikasi mobile resmi) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.github.android/com.github.android.activities.MainActivity}" drawable="gt_github" />
+    <item component="ComponentInfo{com.github.android/com.github.android.main.MainActivity}" drawable="gt_github" />
+    <!-- Grab (superapp) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.grabtaxi.passenger/com.grab.pax.Home}" drawable="gt_grab" />
+    <item component="ComponentInfo{com.grabtaxi.passenger/com.grab.pax.newface.common.alias.DefaultLauncherAlias}" drawable="gt_grab" />
+    <!-- Instagram (Meta) — komponen per Arcticons; fallback per-paket -->
+    <item component="ComponentInfo{com.instagram.android/com.instagram.android.activity.MainTabActivity}" drawable="gt_instagram" />
+    <!-- Instapaper (Instapaper Holdings) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.instapaper.android/com.instapaper.android.MainActivity}" drawable="gt_instapaper" />
+    <item component="ComponentInfo{com.instapaper.android/com.instapaper.android.activity.HomeActivity}" drawable="gt_instapaper" />
+    <!-- KDE Connect (KDE) — komponen per Arcticons -->
+    <item component="ComponentInfo{org.kde.kdeconnect_tp/org.kde.kdeconnect.UserInterface.MainActivity}" drawable="gt_kdeconnect" />
+    <item component="ComponentInfo{org.kde.kdeconnect_tp/org.kde.kdeconnect.UserInterface.MaterialActivity}" drawable="gt_kdeconnect" />
+    <item component="ComponentInfo{org.kde.kdeconnect_tp/org.kde.kdeconnect.ui.MainActivity}" drawable="gt_kdeconnect" />
+    <!-- Key Mapper (sds100) — komponen per Arcticons -->
+    <item component="ComponentInfo{io.github.sds100.keymapper/io.github.sds100.keymapper.MainActivity}" drawable="gt_keymapper" />
+    <item component="ComponentInfo{io.github.sds100.keymapper/io.github.sds100.keymapper.SplashActivity}" drawable="gt_keymapper" />
+    <item component="ComponentInfo{io.github.sds100.keymapper/io.github.sds100.keymapper.mappings.assistant.DeviceAssistantActivity}" drawable="gt_keymapper" />
+    <!-- Link to Windows (Microsoft) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.microsoft.appmanager/com.microsoft.appmanager.StartUpActivity}" drawable="gt_linktowindows" />
+    <item component="ComponentInfo{com.microsoft.appmanager/com.microsoft.appmanager.StartUpCoreActivity}" drawable="gt_linktowindows" />
+    <!-- LocalSend (Tien Do Nam) — komponen per Arcticons -->
+    <item component="ComponentInfo{org.localsend.localsend_app/org.localsend.localsend_app.MainActivity}" drawable="gt_localsend" />
+    <!-- MacroDroid (ArloSoft) — komponen per Arcticons -->
+    <item component="ComponentInfo{com.arlosoft.macrodroid/com.arlosoft.macrodroid.LauncherActivity}" drawable="gt_macrodroid" />
+    <item component="ComponentInfo{com.arlosoft.macrodroid/com.arlosoft.macrodroid.homescreen.MacroDroidActivity}" drawable="gt_macrodroid" />
+    <item component="ComponentInfo{com.arlosoft.macrodroid/com.arlosoft.macrodroid.MacroDroidActivity}" drawable="gt_macrodroid" />
+    <!-- Microsoft 365 Admin (Microsoft) — komponen per Arcticons; fallback per-paket -->
+    <item component="ComponentInfo{com.ms.office365admin/com.ms.office365admin.MainActivity}" drawable="gt_msadmin" />
+    <item component="ComponentInfo{com.ms.office365admin/com.ms.office365admin.SplashScreen}" drawable="gt_msadmin" />
+    <!-- Magic Chess: Go Go (Vizta Games / Moonton universe) — paket com.mobilechess.gp terverifikasi (Softonic/APKPure/Uptodown); aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.mobilechess.gp/.MainActivity}" drawable="gt_magicchess" />
+    <!-- Miracast (Cast4TV — cast/screen mirroring) — paket com.cast4tv.miracast terverifikasi (Softonic/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.cast4tv.miracast/.MainActivity}" drawable="gt_miracast" />
+    <!-- Mobile JKN (BPJS Kesehatan) — paket app.bpjs.mobile terverifikasi (APKFab/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{app.bpjs.mobile/.MainActivity}" drawable="gt_mobilejkn" />
+    <!-- Music Player (InShot Inc.) — paket musicplayer.musicapps.music.mp3player terverifikasi (Google Play/IndieTower/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{musicplayer.musicapps.music.mp3player/.MainActivity}" drawable="gt_musicplayer" />
+    <!-- MX Player (MX Technologies) — paket com.mxtech.videoplayer.ad terverifikasi (APKPure/APK.gold); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.mxtech.videoplayer.ad/.MainActivity}" drawable="gt_mxplayer" />
+    <!-- My Health (Shalltry Group / Transsion) — paket com.transsion.healthlife terverifikasi (Uptodown/APKPure/APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.healthlife/.MainActivity}" drawable="gt_myhealth" />
+    <!-- myIM3 (Indosat Ooredoo Hutchison) — paket com.pure.indosat.care terverifikasi (APKMirror/APKPure); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.pure.indosat.care/.MainActivity}" drawable="gt_myim3" />
+    <!-- Netflix (Netflix, Inc.) — paket com.netflix.mediaclient terverifikasi (APKPure/APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.netflix.mediaclient/.MainActivity}" drawable="gt_netflix" />
+    <!-- Notion (Notion Labs) — paket notion.id terverifikasi (APKPure/Malavida); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{notion.id/.MainActivity}" drawable="gt_notion" />
+    <!-- Pinterest (Pinterest) — paket com.pinterest terverifikasi (APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.pinterest/.MainActivity}" drawable="gt_pinterest" />
+    <!-- Pocket (Mozilla) — paket com.ideashower.readitlater.pro terverifikasi (APKMirror/AndroidAPKsFree); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.ideashower.readitlater.pro/.MainActivity}" drawable="gt_pocket" />
+    <!-- Privary (Fourchars — Secure Photo Vault) — paket com.fourchars.privary terverifikasi (APKPure/AppBrain/APPrecs/Pgyer); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.fourchars.privary/.MainActivity}" drawable="gt_privary" />
+    <!-- SAI (Aefyr — Split APKs Installer) — paket com.aefyr.sai terverifikasi (GitHub Aefyr/SAI, F-Droid, Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.aefyr.sai/.MainActivity}" drawable="gt_sai" />
+    <!-- Shopee (Shopee Indonesia) — paket com.shopee.id terverifikasi (Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.shopee.id/.MainActivity}" drawable="gt_shopee" />
+    <!-- spacedesk (datronicsoft — Display for PC+Mac) — paket ph.spacedesk.beta terverifikasi (Play Store/Uptodown/Malavida); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{ph.spacedesk.beta/.MainActivity}" drawable="gt_spacedesk" />
+    <!-- Tarnhelm (lz233 — clean sharing links) — paket cn.ac.lz233.tarnhelm terverifikasi (GitHub lz233/Tarnhelm, F-Droid, Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{cn.ac.lz233.tarnhelm/.MainActivity}" drawable="gt_tarnhelm" />
+    <!-- Vivaldi (Vivaldi Technologies) — paket com.vivaldi.browser terverifikasi (APKPure/APKMirror); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.vivaldi.browser/.MainActivity}" drawable="gt_vivaldi" />
+    <!-- Traveloka (Traveloka — Book Hotel & Flight) — paket com.traveloka.android terverifikasi (Play Store); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.traveloka.android/.MainActivity}" drawable="gt_traveloka" />
+    <!-- Wispr Flow (Wispr AI) — paket com.wispr.flowapp terverifikasi (Google Play, dikonfirmasi tim Wispr); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.wispr.flowapp/.MainActivity}" drawable="gt_wisprflow" />
+    <!-- Shizuku (Xingchen & Rikka) — paket moe.shizuku.privileged.api terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{moe.shizuku.privileged.api/.MainActivity}" drawable="gt_shizuku" />
+    <!-- Telegram (Telegram Messenger) — paket org.telegram.messenger terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{org.telegram.messenger/.MainActivity}" drawable="gt_telegram" />
+    <!-- Termux (termux — terminal emulator) — paket com.termux terverifikasi (F-Droid/GitHub); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.termux/.MainActivity}" drawable="gt_termux" />
+    <!-- TikTok (TikTok Pte. Ltd. / ByteDance) — paket com.zhiliaoapp.musically terverifikasi (Google Play, build internasional); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.zhiliaoapp.musically/.MainActivity}" drawable="gt_tiktok" />
+    <!-- Tokopedia (PT Tokopedia / GoTo) — paket com.tokopedia.tkpd terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.tokopedia.tkpd/.MainActivity}" drawable="gt_tokopedia" />
+    <!-- Raindrop.io (Rustem Mussabekov) — paket io.raindrop.raindropio terverifikasi (Google Play); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{io.raindrop.raindropio/.MainActivity}" drawable="gt_raindrop" />
+    <!-- Sound Recorder (Transsion — XOS/Tecno/Infinix/itel) — paket com.transsion.soundrecorder terverifikasi (Uptodown/Aptoide; app sistem Transsion); aktivitas utama apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.soundrecorder/.MainActivity}" drawable="gt_recorder" />
+    <!-- Settings (AOSP/XOS — aplikasi sistem com.android.settings; launcher alias .Settings terverifikasi dari sumber AOSP android-15.0.0_r1 + master); targetActivity alias dapat berbeda per-ROM, ditangani fallback per-paket -->
+    <item component="ComponentInfo{com.android.settings/.Settings}" drawable="gt_settings" />
+    <!-- SIM Toolkit (AOSP/XOS — aplikasi sistem com.android.stk, /system/app/Stk; sumber AOSP packages_apps_stk master + android-15.0.0). Launcher alias StkLauncherActivity (MAIN/LAUNCHER) dan StkMain (MAIN/LAUNCHER di versi lama); keduanya enabled=false di AOSP dan diaktifkan sistem saat SIM punya aplikasi STK (sesuai ikon yang tampil di HP pengguna); aktivitas lain via fallback per-paket -->
+    <item component="ComponentInfo{com.android.stk/.StkLauncherActivity}" drawable="gt_simtoolkit" />
+    <item component="ComponentInfo{com.android.stk/.StkMain}" drawable="gt_simtoolkit" />
+    <!-- Sinaga Jateng (BKD Provinsi Jawa Tengah) — paket id.go.jatengprov.bkd.sinaga terverifikasi (Google Play/AppBrain, 50rb+ install, v5.1.34, rilis resmi Des 2026); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{id.go.jatengprov.bkd.sinaga/.MainActivity}" drawable="gt_sinagajateng" />
+    <!-- TikTok (TikTok Pte. Ltd. / ByteDance) — paket com.ss.android.ugc.trill (flavor Asia Tenggara, terkonfirmasi pengguna; Uptodown/Microsoft advisory); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.ss.android.ugc.trill/.MainActivity}" drawable="gt_tiktok" />
+    <!-- Theme (Transsion — XTheme, XOS 15) — paket com.transsion.theme terverifikasi (APKMirror XTheme 15.1.2.038, Transsion Holdings, Des 2026; sejak XOS 15.1.1 XTheme dipisah dari XOSLauncher); ikon kuas sesuai screenshot pengguna; aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.transsion.theme/.MainActivity}" drawable="gt_theme" />
+    <!-- WPS Office (WPS SOFTWARE PTE. LTD. / Kingsoft) — paket cn.wps.moffice_eng terverifikasi (Google Play/Uptodown/APKPure, v26.11.2, Nov 2026); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket; WPS Office Lite (cn.wps.moffice_i18n) tidak dipetakan -->
+    <item component="ComponentInfo{cn.wps.moffice_eng/.MainActivity}" drawable="gt_wpsoffice" />
+    <!-- X (X Corp. / Twitter) — paket com.twitter.android terverifikasi (Google Play id=com.twitter.android; ikon resmi: X putih di ubin hitam); aktivitas utama (StartActivity) belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.twitter.android/.MainActivity}" drawable="gt_x" />
+    <!-- XAPK (Orbixion — X APK Installer) — paket com.orbixion.xapkinstaller terverifikasi (Google Play — developer Orbixion; Softonic icon); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.orbixion.xapkinstaller/.MainActivity}" drawable="gt_xapk" />
+    <!-- XClub (Transsion Holdings — komunitas Infinix/XOS) — paket com.trassion.infinix.xclub (sic "trassion", sesuai Google Play/AppBrain/chrome-stats); aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.trassion.infinix.xclub/.MainActivity}" drawable="gt_xclub" />
+    <!-- ZArchiver Pro / ZArchiver Donate (ZDevs, Rusia) — paket ru.zdevs.zarchiver.pro terverifikasi (Google Play id=ru.zdevs.zarchiver.pro); aktivitas utama ru.zdevs.zarchiver.pro.ZArchiver (kelas lengkap per analisis maldun) — tetap fallback per-paket bila berbeda -->
+    <item component="ComponentInfo{ru.zdevs.zarchiver.pro/ru.zdevs.zarchiver.pro.ZArchiver}" drawable="gt_zarchiverpro" />
+    <!-- System UI Tuner (Zachary Wander) — paket com.zacharee1.systemuituner terverifikasi (Google Play/Aptoide, 1jt+ install; sumber github.com/zacharee/Tweaker); ikon = wrench hitam di tile putih sesuai artwork resmi; nama aktivitas utama belum diverifikasi — aktivitas apa pun via fallback per-paket -->
+    <item component="ComponentInfo{com.zacharee1.systemuituner/.MainActivity}" drawable="gt_systemuituner" />
+</resources>

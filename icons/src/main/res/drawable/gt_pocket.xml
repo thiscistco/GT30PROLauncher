@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Pocket (ditelusuri dari logo resmi Mozilla Pocket) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M23.40,28.60 L22.20,31.50 L22.20,51.80 L23.10,58.90 L25.10,64.50 L27.20,68.20 L30.20,72.00 L35.30,76.50 L40.90,79.70 L46.70,81.60 L52.50,82.40 L59.30,82.00 L65.80,80.20 L70.30,78.00 L76.00,73.70 L80.00,69.20 L83.60,62.60 L85.50,55.00 L85.70,31.40 L84.90,29.10 L83.50,27.60 L80.70,26.50 L27.20,26.50 L24.90,27.30 Z M34.60,46.30 L35.20,44.60 L36.70,43.10 L38.50,42.40 L40.80,42.80 L42.90,44.40 L54.00,54.90 L65.50,44.00 L67.20,42.80 L68.30,42.40 L69.50,42.40 L71.70,43.40 L73.00,45.00 L73.40,47.10 L72.60,49.30 L56.40,64.60 L53.90,65.30 L52.40,65.00 L51.30,64.40 L37.60,51.50 L35.20,49.00 L34.70,47.80 Z" />
+</vector>

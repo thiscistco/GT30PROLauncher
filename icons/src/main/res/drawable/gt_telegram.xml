@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: tile cembung #EBECF0 + lingkaran periwinkle + glif Telegram (ditelusuri dari aset resmi telegramdesktop) -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <path android:fillType="evenOdd" android:fillColor="#EBECF0"
+        android:pathData="M81.60,32.30 L81.00,31.60 L80.10,31.20 L77.90,31.20 L73.50,32.60 L66.40,35.40 L27.80,52.00 L26.40,53.10 L26.10,53.60 L26.10,54.60 L26.80,55.40 L28.10,56.10 L34.70,58.20 L38.90,59.10 L41.50,58.90 L44.40,57.60 L66.80,42.70 L67.70,42.60 L68.30,43.40 L68.00,44.20 L63.80,48.50 L51.20,60.50 L50.40,61.80 L50.30,62.80 L51.00,64.20 L52.60,65.60 L68.30,76.20 L70.90,77.30 L72.70,77.40 L73.30,77.20 L74.60,76.10 L75.60,74.10 L76.80,68.30 L81.30,40.40 L81.90,35.30 L81.90,33.60 Z" />
+</vector>

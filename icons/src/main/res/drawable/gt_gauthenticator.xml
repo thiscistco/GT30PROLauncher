@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: desain tombol aplikasi Super App (tile cembung #EBECF0 + glif lingkaran periwinkle, glif Google Authenticator) -->
+    <!-- latar penuh #EBECF0 -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <!-- tile: tepi gelap (bawah-kanan) -->
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <!-- tile: highlight terang (atas-kiri) -->
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <!-- tile: muka #EBECF0 -->
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <!-- glif: lingkaran periwinkle -->
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <!-- glif: asterisk 6 lengan Google Authenticator (sejak Apr 2023) — siluet dari 3 kapsul sumbu 0°/60°/120°, knockout #EBECF0 -->
+    <path android:pathData="M35.1700,50.3000 L72.8300,50.3000 A3.70,3.70 0 0 1 72.8300,57.7000 L35.1700,57.7000 A3.70,3.70 0 0 1 35.1700,50.3000 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M47.7893,35.8427 L66.6193,68.4573 A3.70,3.70 0 0 1 60.2107,72.1573 L41.3807,39.5427 A3.70,3.70 0 0 1 47.7893,35.8427 Z" android:fillColor="#EBECF0" />
+    <path android:pathData="M66.6193,39.5427 L47.7893,72.1573 A3.70,3.70 0 0 1 41.3807,68.4573 L60.2107,35.8427 A3.70,3.70 0 0 1 66.6193,39.5427 Z" android:fillColor="#EBECF0" />
+</vector>

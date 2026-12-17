@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- GTcon: desain tombol aplikasi Super App (tile cembung #EBECF0 + glif lingkaran periwinkle, glif Galeri knockout) -->
+    <!-- latar penuh #EBECF0 -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#EBECF0" />
+    <!-- tile: tepi gelap (bawah-kanan) -->
+    <group android:translateX="1.6" android:translateY="1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#A9AFBD" />
+    </group>
+    <!-- tile: highlight terang (atas-kiri) -->
+    <group android:translateX="-1.6" android:translateY="-1.6">
+        <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#FFFFFF" />
+    </group>
+    <!-- tile: muka #EBECF0 -->
+    <path android:pathData="M31.5,4.0 H76.5 A27.5,27.5 0 0 1 104.0,31.5 V76.5 A27.5,27.5 0 0 1 76.5,104.0 H31.5 A27.5,27.5 0 0 1 4.0,76.5 V31.5 A27.5,27.5 0 0 1 31.5,4.0 Z" android:fillColor="#EBECF0" />
+    <!-- glif: lingkaran periwinkle -->
+    <path android:pathData="M54,9 a45,45 0 1,0 0.001 0 z" android:fillColor="#8B94B4" />
+    <!-- glif: ikon Galeri (bingkai foto + matahari + pegunungan), knockout #EBECF0 -->
+    <!-- glif: ikon AI Gallery Infinix (matahari + 2 gunung, siluet), knockout #EBECF0 -->
+    <group android:translateX="25.707" android:translateY="26.509" android:scaleX="0.0517241" android:scaleY="0.0517241">
+        <path android:pathData="M730,170 a92,92 0 1,0 0.001 0 z" android:fillColor="#EBECF0" />
+        <path android:pathData="M382.0,379.3 Q392.5,360 399.3,380.9 L558.0,869.3 Q566,894 540,894 L130,894 Q104,894 116.3,871.1 Z" android:fillColor="#EBECF0" />
+        <path android:pathData="M711.3,492.5 Q719,474 730.0,490.7 L982.8,874.0 Q996,894 972,894 L569,894 Q545,894 554.2,871.8 Z" android:fillColor="#EBECF0" />
+    </group>
+</vector>
