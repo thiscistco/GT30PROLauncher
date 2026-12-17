@@ -133,6 +133,80 @@ object T9Dictionary {
         return out.take(limit)
     }
 
+    /** true bila [word] (huruf kecil) ada di kamus (termasuk kamus pengguna). */
+    fun containsWord(word: String): Boolean {
+        if (word.isEmpty()) return false
+        return sigToWords[signatureOf(word)]?.contains(word) == true
+    }
+
+    /** Jarak edit (Levenshtein) dengan batas [maxDist]; nilai besar bila melebihi batas. */
+    private fun editDistanceAtMost(a: String, b: String, maxDist: Int): Int {
+        val big = 1_000_000
+        val la = a.length
+        val lb = b.length
+        if (kotlin.math.abs(la - lb) > maxDist) return big
+        var prev = IntArray(lb + 1) { it }
+        for (i in 1..la) {
+            val cur = IntArray(lb + 1) { big }
+            cur[0] = i
+            var rowMin = cur[0]
+            val lo = maxOf(1, i - maxDist)
+            val hi = minOf(lb, i + maxDist)
+            for (j in lo..hi) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                val v = minOf(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost)
+                cur[j] = v
+                if (v < rowMin) rowMin = v
+            }
+            if (rowMin > maxDist) return big
+            prev = cur
+        }
+        return if (prev[lb] <= maxDist) prev[lb] else big
+    }
+
+    /** Kandidat koreksi ketikan literal (QWERTY): kata kamus dengan edit distance ≤ [maxDist]
+     *  terhadap [target] (salah ketik/typo). Diurut jarak edit, lalu frekuensi kamus. */
+    fun fuzzyWords(target: String, limit: Int = 6, maxDist: Int = 2): List<String> {
+        val t = target.lowercase()
+        if (t.length < 3) return emptyList()
+        val minLen = maxOf(2, t.length - maxDist)
+        val maxLen = t.length + maxDist
+        data class Hit(val word: String, val dist: Int, val index: Int)
+        val hits = ArrayList<Hit>()
+        var i = 0
+        for ((_, w) in wordsInOrder) {
+            i += 1
+            if (w.length < minLen || w.length > maxLen) continue
+            val d = editDistanceAtMost(t, w, maxDist)
+            if (d <= maxDist) hits.add(Hit(w, d, i))
+        }
+        return hits
+            .sortedWith(compareBy({ it.dist }, { it.index }))
+            .map { it.word }
+            .distinct()
+            .take(limit)
+    }
+
+    /** Kandidat koreksi T9: kata kamus yang signature-nya berjarak edit ≤ [maxDist]
+     *  dari [digits] (salah tekan / kurang / lebih tombol). Diurut jarak, lalu frekuensi kamus. */
+    fun fuzzySignature(digits: String, limit: Int = 6, maxDist: Int = 1): List<String> {
+        if (digits.length < 2) return emptyList()
+        data class Hit(val word: String, val dist: Int, val index: Int)
+        val hits = ArrayList<Hit>()
+        var i = 0
+        for ((sig, w) in wordsInOrder) {
+            i += 1
+            if (kotlin.math.abs(sig.length - digits.length) > maxDist) continue
+            val d = editDistanceAtMost(digits, sig, maxDist)
+            if (d <= maxDist) hits.add(Hit(w, d, i))
+        }
+        return hits
+            .sortedWith(compareBy({ it.dist }, { it.index }))
+            .map { it.word }
+            .distinct()
+            .take(limit)
+    }
+
     /**
      * Prediksi pelengkapi: kata paling sering yang signature-nya DIAWALI [digits]
      * (mis. "22" → baru/baju/banyak untuk "ba"). [limit] dipadukan di pemanggil

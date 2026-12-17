@@ -1229,7 +1229,7 @@
           <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Jarak gesek (dp)</p><p class="perm-desc" id="t9SwipeValue" style="margin:0">18 dp</p></div><input type="range" class="gta-range" id="t9SwipeSeek" min="12" max="30" step="1" value="18" aria-label="Jarak gesek"><p class="perm-desc">Seberapa jauh jari harus digeser sebelum dianggap gesekan (12–30 dp).</p></div>
           <div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Kecepatan double-tap (ms)</p><p class="perm-desc" id="t9DoubleTapValue" style="margin:0">320 ms</p></div><input type="range" class="gta-range" id="t9DoubleTapSeek" min="180" max="500" step="10" value="320" aria-label="Kecepatan double-tap"><p class="perm-desc">Jeda maksimal dua ketukan agar dihitung satu aksi double-tap (180–500 ms).</p></div>
           <p class="perm-desc" style="margin-top:14px">Perubahan tata letak (flip / satu tangan) berlaku saat keyboard dibuka kembali.</p>
-          <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik</p>
+          <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik · kata tidak dikenal menampilkan koreksi (autocorrect), ketuk untuk memilih</p>
           <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75" id="t9CreditText">LauncherGT — GTboard</p>
           </div>
 
@@ -1558,7 +1558,7 @@
           <div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Jarak gesek (dp)</p><p class="perm-desc" id="gtkSlopVal" style="margin:0">18 dp</p></div><input type="range" class="gta-range" id="gtkSlop" min="12" max="30" step="1" value="18" aria-label="Jarak gesek"><p class="perm-desc">Seberapa jauh jari harus digeser sebelum dianggap gesekan (12–30 dp).</p></div>
           <div style="margin-top:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="perm-title" style="margin:0">Kecepatan double-tap</p><p class="perm-desc" id="gtkDoubleTapVal" style="margin:0">320 ms</p></div><input type="range" class="gta-range" id="gtkDoubleTap" min="180" max="500" step="10" value="320" aria-label="Kecepatan double-tap"><p class="perm-desc">Jeda maksimal dua ketukan agar dihitung satu aksi double-tap (180–500 ms).</p></div>
           <p class="perm-desc" style="margin-top:14px">Perubahan tata letak (flip / satu tangan) berlaku saat keyboard dibuka kembali.</p>
-          <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik</p>
+          <p class="perm-desc" style="margin-top:6px">Kamus: wordfreq (id), CC BY-SA · gesek = huruf pinggir, ketuk = tengah · tahan/gesek atas = angka · koin saran bisa diklik · kata tidak dikenal menampilkan koreksi (autocorrect), ketuk untuk memilih</p>
           <p class="perm-desc" style="margin-top:10px;text-align:center;opacity:.75">LauncherGT — GTboard</p>
           </div>
           <div id="gtkPaneTry" hidden>
@@ -1889,6 +1889,49 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     var dictationLang = 'id-ID';
     try { layoutMode = (localStorage.getItem('gt9_layout') === '1') ? 1 : 0; } catch (e) { layoutMode = 0; }
 
+    function editDistanceAtMost(a, b, maxDist) {
+      var big = 1e6, la = a.length, lb = b.length;
+      if (Math.abs(la - lb) > maxDist) return big;
+      var prev = []; for (var j0 = 0; j0 <= lb; j0++) prev[j0] = j0;
+      for (var i = 1; i <= la; i++) {
+        var cur = []; for (var j1 = 0; j1 <= lb; j1++) cur[j1] = big;
+        cur[0] = i; var rowMin = cur[0];
+        var lo = Math.max(1, i - maxDist), hi = Math.min(lb, i + maxDist);
+        for (var j = lo; j <= hi; j++) {
+          var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+          var v = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+          cur[j] = v; if (v < rowMin) rowMin = v;
+        }
+        if (rowMin > maxDist) return big;
+        prev = cur;
+      }
+      return prev[lb] <= maxDist ? prev[lb] : big;
+    }
+    function fuzzyWordsJS(target, limit, maxDist) {
+      var t = String(target).toLowerCase();
+      var minLen = Math.max(2, t.length - maxDist), maxLen = t.length + maxDist;
+      var pool = WORDS.concat(userDict), hits = [];
+      for (var i = 0; i < pool.length; i++) {
+        var w = pool[i];
+        if (w.length < minLen || w.length > maxLen) continue;
+        var d = editDistanceAtMost(t, w.toLowerCase(), maxDist);
+        if (d <= maxDist) hits.push({ w: w, i: i, d: d });
+      }
+      hits.sort(function (a, b) { return (a.d - b.d) || (a.i - b.i); });
+      return hits.slice(0, limit);
+    }
+    function fuzzySignatureJS(digits, limit, maxDist) {
+      if (digits.length < 2) return [];
+      var pool = WORDS.concat(userDict), hits = [];
+      for (var j = 0; j < pool.length; j++) {
+        var sig = signature(pool[j].toLowerCase());
+        if (Math.abs(sig.length - digits.length) > maxDist) continue;
+        var d = editDistanceAtMost(digits, sig, maxDist);
+        if (d <= maxDist) hits.push({ w: pool[j], i: j, d: d });
+      }
+      hits.sort(function (a, b) { return (a.d - b.d) || (a.i - b.i); });
+      return hits.slice(0, limit);
+    }
     function suggestions() {
       if (layoutMode === 1) {
         var raw = [], seen = {};
@@ -1898,6 +1941,12 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
           for (var i = 0; i < pool.length && raw.length < 36; i++) {
             var w = pool[i];
             if (w.indexOf(litLow) === 0 && !seen[w]) { raw.push({ w: w, i: i }); seen[w] = 1; }
+          }
+          if (!raw.length && litLow.length >= 3) {
+            var fq = fuzzyWordsJS(litLow, 6, 2);
+            for (var fi = 0; fi < fq.length; fi++) {
+              if (!seen[fq[fi].w]) { raw.push({ w: fq[fi].w, i: fq[fi].i }); seen[fq[fi].w] = 1; }
+            }
           }
         }
         raw.sort(function (a, b) {
@@ -1914,6 +1963,12 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       for (var j = 0; j < poolT.length && rawT.length < 36; j++) {
         var wT = poolT[j];
         if (signature(wT).indexOf(digits) === 0 && !seenT[wT]) { rawT.push({ w: wT, i: j }); seenT[wT] = 1; }
+      }
+      if (!rawT.length && digits.length >= 2) {
+        var ft = fuzzySignatureJS(digits, 6, 1);
+        for (var fj = 0; fj < ft.length; fj++) {
+          if (!seenT[ft[fj].w]) { rawT.push({ w: ft[fj].w, i: ft[fj].i }); seenT[ft[fj].w] = 1; }
+        }
       }
       rawT.sort(function (a, b) {
         var fa = freqMap[a.w] || 0, fb = freqMap[b.w] || 0;

@@ -1162,12 +1162,20 @@ class T9InputMethodService : InputMethodService() {
             if (isQwertyMode()) {
                 val lit = literal.toString().lowercase()
                 if (lit.isNotEmpty()) {
-                    rankCandidates(T9Dictionary.prefixWords(lit, CANDIDATE_COUNT * 6, scanCap = 400))
+                    val prefixMatches = T9Dictionary.prefixWords(lit, CANDIDATE_COUNT * 6, scanCap = 400)
+                    // autocorrect yang bisa dipilih di layar: tidak ada pelengkapi → tampilkan koreksi typo
+                    val fuzzyMatches = if (prefixMatches.isEmpty() && lit.length >= 3)
+                        T9Dictionary.fuzzyWords(lit, CANDIDATE_COUNT) else emptyList()
+                    rankCandidates((prefixMatches + fuzzyMatches).distinct().take(CANDIDATE_COUNT * 6))
                 } else {
                     emptyList()
                 }
             } else if (digits.isNotEmpty()) {
-                rankCandidates(T9Dictionary.prefixSuggestions(digits.toString(), CANDIDATE_COUNT * 6))
+                val exactMatches = T9Dictionary.prefixSuggestions(digits.toString(), CANDIDATE_COUNT * 6)
+                // autocorrect yang bisa dipilih di layar: tidak ada kata persis → koreksi salah tekan 1 tombol
+                val fuzzyMatches = if (exactMatches.isEmpty())
+                    T9Dictionary.fuzzySignature(digits.toString(), CANDIDATE_COUNT) else emptyList()
+                rankCandidates((exactMatches + fuzzyMatches).distinct().take(CANDIDATE_COUNT * 6))
             } else {
                 emptyList()
             }
