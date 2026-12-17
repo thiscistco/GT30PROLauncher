@@ -1899,7 +1899,14 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     var faceMargin = parseFloat(getComputedStyle(jamFace).marginTop) || 0;
     var wrap = jamScr.querySelector('.jam-wrap');
     if (wrap) wrap.style.paddingTop = Math.max(faceTop - jamBaseTop - faceMargin, 0) + 'px';
-    calScr.style.paddingTop = yTop + 'px';
+    /* GTCal: jarak minimum dari punch-hole kamera = tepi bawah lubang + 24dp */
+    var calTop = yTop;
+    var punch = document.querySelector('.punch-hole');
+    if (punch) {
+      var pb = punch.getBoundingClientRect().bottom - calScr.getBoundingClientRect().top;
+      calTop = Math.max(calTop, pb + 24 * 0.15875 * mmPx);
+    }
+    calScr.style.paddingTop = calTop + 'px';
   }
   window.addEventListener('resize', positionModuleTops);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionModuleTops);

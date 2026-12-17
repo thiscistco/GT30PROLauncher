@@ -5052,7 +5052,16 @@ class MainActivity : Activity() {
                 dateText.measure(wSpec, hSpec)
                 val labelH = dateText.measuredHeight
                 val margin = (dateText.layoutParams as? LinearLayout.LayoutParams)?.bottomMargin ?: 0
-                val target = ((h - 140f * pxPerMm).toInt() - labelH - margin).coerceAtLeast(dp(28))
+                // jarak minimum dari punch-hole kamera: tepi bawah cutout + 24dp
+                val cutoutBottom = try {
+                    calScreen.rootWindowInsets?.displayCutout?.boundingRects?.firstOrNull { it.top == 0 }?.bottom ?: 0
+                } catch (_: Exception) { 0 }
+                val minFromCutout = if (cutoutBottom > 0) cutoutBottom + dp(24) else 0
+                val target = maxOf(
+                    ((h - 140f * pxPerMm).toInt() - labelH - margin),
+                    minFromCutout,
+                    dp(28),
+                )
                 val col = findViewById<LinearLayout>(R.id.calContentColumn) ?: return@post
                 col.setPadding(col.paddingLeft, target, col.paddingRight, col.paddingBottom)
             } catch (_: Exception) {
