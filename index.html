@@ -1875,6 +1875,34 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     jam.setAttribute('aria-hidden', String(!open));
     if (open) requestAnimationFrame(jamLoop);
   }
+  /* Cermin APK: sisi atas wajah jam = 14 cm dari tepi bawah layar; label tanggal TEPAT di atasnya.
+     Elemen teratas GTCal (baris chevron) disejajarkan ke posisi yang sama. */
+  function positionModuleTops() {
+    var jamScr = document.getElementById('jamScreen');
+    var calScr = document.getElementById('calScreen');
+    var jamDate = document.getElementById('jamDate');
+    var jamFace = document.getElementById('jamClock');
+    if (!jamScr || !calScr || !jamDate || !jamFace) return;
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:calc(100 * var(--mm));height:0;';
+    document.body.appendChild(probe);
+    var mmPx = probe.getBoundingClientRect().width / 100;
+    probe.remove();
+    var H = calScr.clientHeight;
+    if (H <= 0 || !(mmPx > 0)) return;
+    var faceTop = H - 140 * mmPx;
+    var dp12 = 12 * 0.15875 * mmPx;             /* 12dp = 1,905mm */
+    var dateH = jamDate.offsetHeight;
+    var yTop = Math.max(faceTop - dateH - dp12, 28 * 0.15875 * mmPx);
+    jamDate.style.top = yTop + 'px';
+    var jamBaseTop = parseFloat(getComputedStyle(jamScr).paddingTop) || 0;
+    var faceMargin = parseFloat(getComputedStyle(jamFace).marginTop) || 0;
+    var wrap = jamScr.querySelector('.jam-wrap');
+    if (wrap) wrap.style.paddingTop = Math.max(faceTop - jamBaseTop - faceMargin, 0) + 'px';
+    calScr.style.paddingTop = yTop + 'px';
+  }
+  window.addEventListener('resize', positionModuleTops);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionModuleTops);
   /* Modul GTboard (cermin APK v1.167) */
   var gtk = document.getElementById('gtkScreen');
   var gtkOpen = false;
@@ -2199,6 +2227,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     calRenderAgenda();
   }
   function setCal(open) {
+    positionModuleTops();
     calOpen = open;
     calScr.classList.toggle('open', open);
     calScr.setAttribute('aria-hidden', String(!open));
@@ -2267,6 +2296,8 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5) calShift(dx < 0 ? 1 : -1);
     });
   })();
+  positionModuleTops();
+
   /* Tab Kelola | Coba keyboard */
   var gtkTabManage = document.getElementById('gtkTabManage');
   var gtkTabTry = document.getElementById('gtkTabTry');

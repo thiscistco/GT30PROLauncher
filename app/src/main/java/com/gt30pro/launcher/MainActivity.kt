@@ -4746,6 +4746,7 @@ class MainActivity : Activity() {
         if (calOpen) return
         recordAppOpen("cal")
         calOpen = true
+        positionCalTop()
         if (calSelectedKey.isEmpty()) calSelectedKey = calKeyOf(System.currentTimeMillis())
         buildCalGrid()
         calScreen.visibility = View.VISIBLE
@@ -5027,6 +5028,33 @@ class MainActivity : Activity() {
                 // total jarak dari atas konten ke tepi atas wajah = padTop + spacer + label + margin
                 lp.height = (targetTop - padTop - labelH - margin).coerceAtLeast(dp(18))
                 spacer.layoutParams = lp
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /**
+     * Samakan posisi elemen teratas GTCal (baris chevron + pil bulan/tahun) dengan
+     * elemen teratas GTclock (label hari & tanggal): keduanya memakai rumus yang sama
+     * dengan positionJamClock() — tepi atas wajah jam tepat 14 cm dari tepi bawah
+     * layar, label berada TEPAT DI ATASNYA. Dihitung runtime (1 dp = 0,15875 mm).
+     */
+    private fun positionCalTop() {
+        calScreen.post {
+            try {
+                val h = (calScreen.parent as? View)?.height ?: calScreen.height
+                if (h <= 0) return@post
+                val pxPerMm = resources.displayMetrics.density * (160f / 25.4f)
+                val wPx = (calScreen.parent as? View)?.width ?: calScreen.width
+                if (wPx <= 0) return@post
+                val wSpec = View.MeasureSpec.makeMeasureSpec(wPx, View.MeasureSpec.EXACTLY)
+                val hSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                dateText.measure(wSpec, hSpec)
+                val labelH = dateText.measuredHeight
+                val margin = (dateText.layoutParams as? LinearLayout.LayoutParams)?.bottomMargin ?: 0
+                val target = ((h - 140f * pxPerMm).toInt() - labelH - margin).coerceAtLeast(dp(28))
+                val col = findViewById<LinearLayout>(R.id.calContentColumn) ?: return@post
+                col.setPadding(col.paddingLeft, target, col.paddingRight, col.paddingBottom)
             } catch (_: Exception) {
             }
         }
