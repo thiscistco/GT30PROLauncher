@@ -254,14 +254,18 @@
                     android:layout_margin="1dp" android:background="@drawable/gta_key_orange_bg"
                     android:orientation="vertical" android:gravity="center"
                     android:clickable="true" android:focusable="true">
-                    <LinearLayout
-                        android:layout_width="match_parent" android:layout_height="18dp"
-                        android:layout_marginStart="4dp" android:layout_marginEnd="4dp"
-                        android:elevation="3dp"
-                        android:background="@drawable/gta_pill_bg"
-                        android:orientation="horizontal" android:gravity="center">
-                        <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" />
-                    </LinearLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                        <LinearLayout
+                            android:layout_width="match_parent" android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:layout_marginStart="4dp" android:layout_marginEnd="4dp"
+                            android:elevation="3dp"
+                            android:background="@drawable/gta_pill_bg"
+                            android:orientation="horizontal" android:gravity="center">
+                            <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_voice" android:contentDescription="Voice typing" />
+                        </LinearLayout>
+                        <ImageView android:id="@+id/kbdVoiceCorner" android:layout_width="9dp" android:layout_height="9dp" android:layout_gravity="top|start" android:layout_marginStart="2dp" android:layout_marginTop="1.5dp" android:src="@drawable/ic_voice_dark" android:contentDescription="Voice typing" />
+                    </FrameLayout>
                 </LinearLayout>
                 <FrameLayout
                     android:id="@+id/qwLQ"
