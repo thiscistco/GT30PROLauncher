@@ -700,6 +700,14 @@
   .layout-qwerty .gta-qy-page .gta-key, .layout-qwerty .gta-qy-bottom .gta-key { aspect-ratio: auto; height: calc(4.5 * var(--mm)); padding: calc(.3 * var(--mm)); }
   .gta-qy-bottom [data-k="nav"], .gta-qy-bottom [data-k="enter"], .gta-qy-bottom [data-k="star"] { flex: 2; }
   .gta-qy-row .gta-key-voice { flex: 1; aspect-ratio: auto !important; }
+  .gta-key-star { position: relative; }
+  .gta-key-star .gstar-select { width: 42%; height: 42%; color: #39415b; }
+  .gta-key-star .gstar-corner { position: absolute; width: 16.5%; height: 16.5%; color: #39415b; pointer-events: none; }
+  .gta-key-star .gstar-tl { top: 9%; left: 6.5%; }
+  .gta-key-star .gstar-tr { top: 9%; right: 6.5%; }
+  .gta-key-star .gstar-bl { bottom: 9%; left: 6.5%; }
+  .gta-key-star .gstar-br { bottom: 9%; right: 6.5%; }
+  .gta-key-star.sel .gstar-select { color: #f97316; }
   .gta-key { transition: transform .09s ease, filter .09s ease; }
   .gta-key:active { transform: translateY(1px) scale(.965); filter: brightness(.93); }
   .gta-qy-row .gta-cap { width: calc(3.3 * var(--mm)); height: calc(3.3 * var(--mm)); }
@@ -1598,7 +1606,7 @@
   <div class="gta-row gta-qy-row"><button type="button" class="gta-key gta-key-func" id="gtaQwertyFn" data-k="fn" aria-label="Emoji — ketuk = buka/tutup panel emoji"><span class="gta-cap"><svg viewBox="0 0 24 24" width="52%" height="52%" aria-hidden="true"><path d="M12 3.6a8.4 8.4 0 1 0 0 16.8 8.4 8.4 0 0 0 0-16.8Z" fill="none" stroke="#8b94b4" stroke-width="1.6"/><path d="M9.3 10.6v.5M14.7 10.6v.5" stroke="#8b94b4" stroke-width="1.9" stroke-linecap="round"/><path d="M8.8 13.8c1.6 2 4.8 2 6.4 0" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linecap="round"/></svg></span></button><button type="button" class="gta-key gta-key-letter" data-k="a"><span class="gta-cap"><span class="k">a</span></span><span class="gta-sym" aria-hidden="true">!</span></button><button type="button" class="gta-key gta-key-letter" data-k="s"><span class="gta-cap"><span class="k">s</span></span><span class="gta-sym" aria-hidden="true">@</span></button><button type="button" class="gta-key gta-key-letter" data-k="d"><span class="gta-cap"><span class="k">d</span></span><span class="gta-sym" aria-hidden="true">#</span></button><button type="button" class="gta-key gta-key-letter" data-k="f"><span class="gta-cap"><span class="k">f</span></span><span class="gta-sym" aria-hidden="true">$</span></button><button type="button" class="gta-key gta-key-letter" data-k="g"><span class="gta-cap"><span class="k">g</span></span><span class="gta-sym" aria-hidden="true">%</span></button><button type="button" class="gta-key gta-key-letter" data-k="h"><span class="gta-cap"><span class="k">h</span></span><span class="gta-sym" aria-hidden="true">&amp;</span></button><button type="button" class="gta-key gta-key-letter" data-k="j"><span class="gta-cap"><span class="k">j</span></span><span class="gta-sym" aria-hidden="true">*</span></button><button type="button" class="gta-key gta-key-letter" data-k="k"><span class="gta-cap"><span class="k">k</span></span><span class="gta-sym" aria-hidden="true">(</span></button><button type="button" class="gta-key gta-key-letter" data-k="l"><span class="gta-cap"><span class="k">l</span></span><span class="gta-sym" aria-hidden="true">)</span></button><button type="button" class="gta-key" data-k=";"><span class="gta-cap"><span class="k">;</span></span></button><button type="button" class="gta-key" data-k="'"><span class="gta-cap"><span class="k">&#39;</span></span></button></div>
   <div class="gta-row gta-qy-row"><button type="button" class="gta-key gta-key-func" id="gtaKeyShift" data-k="shift" aria-label="Shift — ketuk = kapital, ketuk 2x = caps lock, tahan = Setelan, gesek atas = Caps Lock"><span class="gta-cap"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M12 20.4V4.2" stroke="#8b94b4" stroke-width="1.7" stroke-linecap="round"/><path d="M5.8 10.6 12 4.2l6.2 6.4" fill="none" stroke="#8b94b4" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button><button type="button" class="gta-key gta-key-letter" data-k="z"><span class="gta-cap"><span class="k">z</span></span><span class="gta-sym" aria-hidden="true">-</span></button><button type="button" class="gta-key gta-key-letter" data-k="x"><span class="gta-cap"><span class="k">x</span></span><span class="gta-sym" aria-hidden="true">+</span></button><button type="button" class="gta-key gta-key-letter" data-k="c"><span class="gta-cap"><span class="k">c</span></span><span class="gta-sym" aria-hidden="true">/</span></button><button type="button" class="gta-key gta-key-letter" data-k="v"><span class="gta-cap"><span class="k">v</span></span><span class="gta-sym" aria-hidden="true">'</span></button><button type="button" class="gta-key gta-key-letter" data-k="b"><span class="gta-cap"><span class="k">b</span></span><span class="gta-sym" aria-hidden="true">"</span></button><button type="button" class="gta-key gta-key-letter" data-k="n"><span class="gta-cap"><span class="k">n</span></span><span class="gta-sym" aria-hidden="true">?</span></button><button type="button" class="gta-key gta-key-letter" data-k="m"><span class="gta-cap"><span class="k">m</span></span><span class="gta-sym" aria-hidden="true">:</span></button><button type="button" class="gta-key" data-k="comma"><span class="gta-cap"><span class="k">,</span></span></button><button type="button" class="gta-key" data-k="period"><span class="gta-cap"><span class="k">.</span></span></button><button type="button" class="gta-key" data-k="slash"><span class="gta-cap"><span class="k">/</span></span></button><button type="button" class="gta-key" data-k="question"><span class="gta-cap"><span class="k">?</span></span></button></div>
 </div>
-<div class="gta-row qwerty-only gta-qy-bottom"><button type="button" class="gta-key gta-key-func" data-k="star" aria-label="Bintang — ketuk = mode pilih, ketuk 2x = Simbol, tahan = Emoji, gesek kiri = potong, gesek kanan = salin, gesek atas = tempel"><span class="gta-cap"><span class="k" style="font-weight:400">*</span></span></button><button type="button" class="gta-key gta-key-space" data-k="space" aria-label="Spasi"><span class="gta-cap"><span class="k">SPASI</span></span></button><button type="button" class="gta-key gta-key-func" data-k="nav" aria-label="NAV — gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M12 3.2v17.6M3.2 12h17.6" stroke="#8b94b4" stroke-width="1.5" stroke-linecap="round"/><path d="M8.7 6.5 12 3.2l3.3 3.3M8.7 17.5l3.3 3.3 3.3-3.3M6.5 8.7 3.2 12l3.3 3.3M17.5 8.7 20.8 12l-3.3 3.3" fill="none" stroke="#8b94b4" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button><button type="button" class="gta-key gta-key-func" data-k="enter" aria-label="Enter"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M9.5 5.5h9.5v8" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 13.5H5.5M10.2 8.2 4.8 13.5l5.4 5.3" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button></div>
+<div class="gta-row qwerty-only gta-qy-bottom"><button type="button" class="gta-key gta-key-func gta-key-star" data-k="star" aria-label="Bintang — ketuk = mode pilih, 2x ketuk = Simbol, tahan = Emoji; gesek ke sudut: kiri atas = pilih semua, kanan atas = salin, kiri bawah = potong, kanan bawah = tempel"><svg class="gstar-corner gstar-tl" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3.3 2.6"/></svg><svg class="gstar-corner gstar-tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.6 5.4V5.2a1.9 1.9 0 0 0-1.9-1.9H5.4a1.9 1.9 0 0 0-1.9 1.9v9.5a1.9 1.9 0 0 0 1.9 1.9h.2"/><path d="M9.3 8.6h9.4a1.9 1.9 0 0 1 1.9 1.9v9.3a1.9 1.9 0 0 1-1.9 1.9H9.3a1.9 1.9 0 0 1-1.9-1.9V10.5a1.9 1.9 0 0 1 1.9-1.9Z"/></svg><svg class="gstar-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.1 5.2h-6.2A2.15 2.15 0 0 0 4.75 7.35v9.3a2.15 2.15 0 0 0 2.15 2.15h6.2"/><path d="M10.9 5.2h6.2a2.15 2.15 0 0 1 2.15 2.15v9.3a2.15 2.15 0 0 1-2.15 2.15h-6.2"/><path d="M12 2.2v19.6M8.35 2.2h7.3M8.35 21.8h7.3"/></svg><svg class="gstar-corner gstar-bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.2l11 7.6M9.2 14.8l11-7.6"/><circle cx="7.3" cy="6.9" r="2.45"/><circle cx="7.3" cy="17.1" r="2.45"/></svg><svg class="gstar-corner gstar-br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.4 4.6h-.8A2.15 2.15 0 0 0 6.5 6.8v12.6a2.15 2.15 0 0 0 2.1 2.1h6.8a2.15 2.15 0 0 0 2.1-2.1V6.8a2.15 2.15 0 0 0-2.1-2.1h-.8"/><path d="M9.1 3.5h5.8A1.15 1.15 0 0 1 16 4.6v1.8a1.15 1.15 0 0 1-1.1 1.1H9.1A1.15 1.15 0 0 1 8 6.4V4.6a1.15 1.15 0 0 1 1.1-1.1Z"/><path d="M9.6 12.4h4.8M9.6 16h4.8"/></svg></button><button type="button" class="gta-key gta-key-space" data-k="space" aria-label="Spasi"><span class="gta-cap"><span class="k">SPASI</span></span></button><button type="button" class="gta-key gta-key-func" data-k="nav" aria-label="NAV — gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M12 3.2v17.6M3.2 12h17.6" stroke="#8b94b4" stroke-width="1.5" stroke-linecap="round"/><path d="M8.7 6.5 12 3.2l3.3 3.3M8.7 17.5l3.3 3.3 3.3-3.3M6.5 8.7 3.2 12l3.3 3.3M17.5 8.7 20.8 12l-3.3 3.3" fill="none" stroke="#8b94b4" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button><button type="button" class="gta-key gta-key-func" data-k="enter" aria-label="Enter"><span class="gta-cap" style="background:transparent;box-shadow:none"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true"><path d="M9.5 5.5h9.5v8" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 13.5H5.5M10.2 8.2 4.8 13.5l5.4 5.3" fill="none" stroke="#8b94b4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span></button></div>
                 </div>
                 <div class="gta-bezel"><span class="gta-field">field</span><span class="gta-model">GT-30PRO</span><span class="gta-grille" aria-hidden="true"></span><span class="gta-michole" aria-hidden="true"></span></div>
               </div>
@@ -1614,7 +1622,7 @@
               <div class="gta-popup" id="gtaPopup" hidden></div>
             </div>
             <button type="button" class="gta-kb-clear" id="gtkKbClear">Bersihkan</button>
-            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 1 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
+            <p class="gta-kb-note">Cermin interaktif APK: ketuk = huruf tengah (7 = R, 9 = Y) · ketuk 2x = huruf kedua (7 = Q, 9 = X) · gesek kiri/kanan = huruf pinggir · gesek atas / tahan = angka · gesek bawah = huruf tengah (2-8) / Q & X (7 & 9) · ⌫: gesek kanan = hapus kanan, atas = hapus semua, bawah = kembalikan · # = Shift, 2x caps lock, gesek atas = 123 · NAV: gesek = kursor, ketuk = mode pilih, ketuk 2x = pilih kata, tahan = Setelan; saat mode pilih: gesek kiri = kata kiri, kanan = kata kanan, atas = pilih semua, bawah = kalimat · ★: ketuk = mode pilih, 2x = Simbol, tahan = Emoji, gesek kiri = potong, kanan = salin, atas = tempel (di QWERTY: gesek ke sudut — ↖ pilih semua, ↗ salin, ↙ potong, ↘ tempel) · voice: hasil tampil di layar, ketuk lagi = masukkan (langsung), tahan = hapus; masuk otomatis setelah hitung mundur (bawaan 1 dtk, atur di Setelan); rail 123/ABC/Sym = mode konversi voice &amp; ketikan (123 angka, ABC huruf, Sym panel Simbol) · gesek bawah di layar = laci. QWERTY: gesek atas huruf = simbol sudut kanan atas; huruf hanya diketuk (glide typing dihapus). Prediksi melengkapi: ketik sebagian huruf, mis. 2-2 → baju/baru/baik. Saran diurutkan dari yang paling sering Anda pilih. Kamus mini demo (±150 kata); kamus penuh ±31 ribu kata di APK.</p>
           </div>
         </section>
         <section class="icons-screen" id="iconsScreen" aria-hidden="true" aria-label="GTcon">
@@ -1860,7 +1868,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     var slopPx = 30, doubleTapMs = 320, hapticOn = true, clickOn = false;
     var lastTapKey = null, lastTapTime = 0, starSelectTimer = null;
     var selectionMode = false;
-    var layoutMode = 0, gestureWordMatches = null, swipeRects = null;
+    var layoutMode = 0;
     var voicePending = null, voicePendingRaw = null, voiceMode = 0;
     var dictationLang = 'id-ID';
     try { layoutMode = (localStorage.getItem('gt9_layout') === '1') ? 1 : 0; } catch (e) { layoutMode = 0; }
@@ -1870,13 +1878,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         var raw = [], seen = {};
         var pool = WORDS.concat(userDict);
         var litLow = literal.toLowerCase();
-        if (gestureWordMatches) {
-          gestureWordMatches.forEach(function (w) {
-            if (seen[w]) return;
-            var i = pool.indexOf(w);
-            raw.push({ w: w, i: i < 0 ? 9999 : i }); seen[w] = 1;
-          });
-        } else if (litLow) {
+        if (litLow) {
           for (var i = 0; i < pool.length && raw.length < 36; i++) {
             var w = pool[i];
             if (w.indexOf(litLow) === 0 && !seen[w]) { raw.push({ w: w, i: i }); seen[w] = 1; }
@@ -1923,7 +1925,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         els.sugs[i].classList.toggle('sel', !!s[i] && i === candidateIndex);
       }
     }
-    function clearWord() { digits = ''; literal = ''; candidateIndex = 0; gestureWordMatches = null; }
+    function clearWord() { digits = ''; literal = ''; candidateIndex = 0; }
     function flushComposing() { if (literal) { var lw = literal.toLowerCase(); if (/^[a-z'\-]{2,}$/.test(lw)) { bumpFreq(lw); learnWord(lw); } committed += literal; } clearWord(); }
     function commitSuggestion(w) { bumpFreq(String(w).toLowerCase()); committed += capitalizeFirst(w) + ' '; if (caps === 1) caps = 0; clearWord(); render(); }
     function typeLetter(key, ch, forceUpper) {
@@ -1952,7 +1954,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     }
     function onEnter() { flushComposing(); committed += '\n'; render(); }
     function backspace() {
-      if (literal) { literal = literal.slice(0, -1); digits = digits.slice(0, -1); gestureWordMatches = null; render(); return; }
+      if (literal) { literal = literal.slice(0, -1); digits = digits.slice(0, -1); render(); return; }
       committed = committed.slice(0, -1); render();
     }
     var lastDeletedAllPreview = null;
@@ -1968,7 +1970,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       var all = field.value;
       if (!all) { flashToast('Tidak ada teks'); return; }
       lastDeletedAllPreview = all;
-      committed = ''; literal = ''; digits = ''; candidateIndex = 0; gestureWordMatches = null;
+      committed = ''; literal = ''; digits = ''; candidateIndex = 0;
       render();
       field.setSelectionRange(0, 0);
       flashToast('Semua teks dihapus — gesek bawah untuk mengembalikan');
@@ -2019,62 +2021,13 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       } catch (e) {}
     }
 
-    /* ---------- mode QWERTY: ketik, gestur-kata, halaman simbol ---------- */
-    function compressConsecutive(str) {
-      var out = '', prev = '';
-      for (var i = 0; i < str.length; i++) { if (str.charAt(i) !== prev) out += str.charAt(i); prev = str.charAt(i); }
-      return out;
-    }
-    function isSubseqCount(needle, haystack) {
-      var i = 0;
-      for (var j = 0; j < haystack.length; j++) { if (i < needle.length && haystack.charAt(j) === needle.charAt(i)) i++; }
-      return i;
-    }
-    function gestureCandidates(pool, path, limit) {
-      var p = String(path).toLowerCase();
-      if (p.length < 2) return [];
-      var first = p.charAt(0), last = p.charAt(p.length - 1);
-      var scored = [];
-      for (var i = 0; i < pool.length; i++) {
-        var w = pool[i];
-        if (w.length < 2) continue;
-        if (w.charAt(0) !== first || w.charAt(w.length - 1) !== last) continue;
-        if (w.length > p.length + 6) continue;
-        var a = isSubseqCount(p, w), ratioA = a / Math.max(w.length, p.length);
-        var wb = compressConsecutive(w);
-        var b = isSubseqCount(wb, p), ratioB = b / Math.max(w.length, p.length);
-        var best = Math.max(ratioA, ratioB);
-        if (best >= 0.5) scored.push({ w: w, score: Math.round(best * 1000), i: i });
-      }
-      scored.sort(function (x, y) { return (y.score - x.score) || (x.i - y.i); });
-      return scored.slice(0, limit).map(function (r) { return r.w; });
-    }
-    function nearestLetter(x, y) {
-      if (!swipeRects) return null;
-      for (var i = 0; i < swipeRects.length; i++) {
-        var r = swipeRects[i];
-        if (x >= r.l && x <= r.r && y >= r.t && y <= r.b) return r.ch;
-      }
-      return null;
-    }
+    /* ---------- mode QWERTY: ketik, gesek atas = simbol ---------- */
     function typeQwertyLetter(letter) {
       var out = caps > 0 ? letter.toUpperCase() : letter;
       literal += out;
-      gestureWordMatches = null;
       if (caps === 1) caps = 0;
       updateQwertyLetterLabels();
       render();
-    }
-    function finishSwipeWord(path) {
-      var raw = (path || []).join('');
-      var p = compressConsecutive(raw.toLowerCase());
-      if (p.length < 2) { if (p.length === 1) typeQwertyLetter(p.charAt(0)); return; }
-      var matches = gestureCandidates(WORDS.concat(userDict), p, 6);
-      gestureWordMatches = matches.length ? matches.slice() : null;
-      candidateIndex = 0;
-      literal = matches.length ? (caps > 0 ? matches[0].charAt(0).toUpperCase() + matches[0].slice(1) : matches[0]) : '';
-      render();
-      if (!matches.length) flashToast('Gestur tidak dikenali — coba lagi');
     }
     function updateQwertyLetterLabels() {
       var lkeys = kbd.querySelectorAll('#gtaQwertyLetters .gta-key-letter');
@@ -2111,7 +2064,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       }
     }
     function qwertyDirectional(key, dir) {
-      if (key === 'star') { if (dir === 1) cutSelection(); else if (dir === 2) copySelection(); else if (dir === 3) pasteSelection(); else if (dir === 4) cycleCandidate(1); return; }
+      if (key === 'star') { if (dir === 1 || dir === 7) cutSelection(); else if (dir === 2 || dir === 6) copySelection(); else if (dir === 3 || dir === 8) pasteSelection(); else if (dir === 4) cycleCandidate(1); else if (dir === 5) selectAllText(); return; }
       if (key === 'backspace') { if (dir === 1) backspaceWord(); else if (dir === 2) backspaceForward(); else if (dir === 3) deleteAllTextPreview(); else if (dir === 4) restoreDeletedAllPreview(); return; }
       if (key === 'shift') { if (dir === 3) toggleCapsLock(); return; }
       if (key === 'space') { if (dir === 3) onEnter(); return; }
@@ -2120,7 +2073,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (/^[a-z]$/.test(key) && dir === 3) { var sym = QWERTY_FN_MAP[key]; if (sym) insertPunctuation(sym); return; }
     }
     function qwertyPopupCandidate(key, dir) {
-      if (key === 'star') return dir === 1 ? 'Potong' : dir === 2 ? 'Salin' : dir === 3 ? 'Tempel' : dir === 4 ? 'Kandidat' : null;
+      if (key === 'star') return dir === 1 ? 'Potong' : dir === 2 ? 'Salin' : dir === 3 ? 'Tempel' : dir === 4 ? 'Kandidat' : dir === 5 ? 'Pilih semua' : dir === 6 ? 'Salin' : dir === 7 ? 'Potong' : dir === 8 ? 'Tempel' : null;
       if (key === 'backspace') return dir === 1 ? '⌫ kata' : dir === 2 ? '⌦' : dir === 3 ? '⌫ semua' : dir === 4 ? '↩ kembalikan' : null;
       if (key === 'shift') return dir === 3 ? (caps === 2 ? 'Abc' : '⇪ caps') : null;
       if (key === 'space') return dir === 3 ? '↵ Enter' : null;
@@ -2143,7 +2096,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (layoutMode === 1) return qwertyPopupCandidate(key, dir);
       if (key === '1') return dir === 1 ? '.' : dir === 2 ? '!' : dir === 3 ? '1' : null;
       if (key === '0') return (dir === 1 || dir === 2) ? '+' : dir === 3 ? '0' : null;
-      if (key === 'star') return dir === 1 ? 'Potong' : dir === 2 ? 'Salin' : dir === 3 ? 'Tempel' : dir === 4 ? 'Kandidat' : null;
+      if (key === 'star') return dir === 1 ? 'Potong' : dir === 2 ? 'Salin' : dir === 3 ? 'Tempel' : dir === 4 ? 'Kandidat' : dir === 5 ? 'Pilih semua' : dir === 6 ? 'Salin' : dir === 7 ? 'Potong' : dir === 8 ? 'Tempel' : null;
       if (key === 'hash') return dir === 3 ? (digitMode ? 'abc' : '123') : null;
       if (key === 'backspace') return dir === 1 ? '⌫ kata' : dir === 2 ? '⌦' : dir === 3 ? '⌫ semua' : dir === 4 ? '↩ kembalikan' : null;
       if (key === 'nav' || key === 'voice') return null;
@@ -2173,7 +2126,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     function insertAtCursor(text) {
       var v = field.value, s = field.selectionStart, e = field.selectionEnd;
       committed = v.slice(0, s) + text + v.slice(e);
-      literal = ''; digits = ''; candidateIndex = 0; gestureWordMatches = null;
+      literal = ''; digits = ''; candidateIndex = 0;
       render();
       var pos = s + text.length;
       field.setSelectionRange(pos, pos); field.focus();
@@ -2316,7 +2269,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (layoutMode === 1) { qwertyDirectional(key, dir); return; }
       if (key === '1') { if (dir === 1) insertPunctuation('?'); else if (dir === 2) insertPunctuation('!'); else if (dir === 3) { committed += '1'; render(); } return; }
       if (key === '0') { if (dir === 1 || dir === 2) insertPunctuation('+'); else if (dir === 3) { committed += '0'; render(); } return; }
-      if (key === 'star') { if (dir === 1) cutSelection(); else if (dir === 2) copySelection(); else if (dir === 3) pasteSelection(); else if (dir === 4) cycleCandidate(1); return; }
+      if (key === 'star') { if (dir === 1 || dir === 7) cutSelection(); else if (dir === 2 || dir === 6) copySelection(); else if (dir === 3 || dir === 8) pasteSelection(); else if (dir === 4) cycleCandidate(1); else if (dir === 5) selectAllText(); return; }
       if (key === 'hash') { if (dir === 3) { digitMode = !digitMode; if (digitMode) clearWord(); flashToast(digitMode ? 'Mode angka 123' : 'Mode huruf'); render(); } return; }
       if (key === 'backspace') { if (dir === 1) backspaceWord(); else if (dir === 2) backspaceForward(); else if (dir === 3) deleteAllTextPreview(); else if (dir === 4) restoreDeletedAllPreview(); return; }
       var map = LETTERS[key]; if (!map) return;
@@ -2555,11 +2508,8 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         var key = btn.getAttribute('data-k');
         if (key === 'fn') { haptic(false); clickSound(false); togglePanel('emoji'); return; }
         voiceCancelAuto();
-        gesture = { key: key, btn: btn, dir: 0, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, navAcc: 0, swiping: false, path: null, lastLetter: null, t0: Date.now() };
+        gesture = { key: key, btn: btn, dir: 0, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, navAcc: 0, t0: Date.now() };
         if (layoutMode === 1 && /^[a-z]$/.test(key)) {
-          swipeRects = [];
-          var lkeys = kbd.querySelectorAll('#gtaQwertyLetters .gta-key-letter');
-          for (var qi = 0; qi < lkeys.length; qi++) { var qr = lkeys[qi].getBoundingClientRect(); swipeRects.push({ l: qr.left, t: qr.top, r: qr.right, b: qr.bottom, ch: lkeys[qi].getAttribute('data-k') }); }
         }
         try { btn.setPointerCapture(e.pointerId); } catch (err) {}
         if (key !== 'fn') armHold(key, btn);
@@ -2569,23 +2519,13 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         if (!gesture || gesture.btn !== btn) return;
         if (layoutMode === 1 && /^[a-z]$/.test(gesture.key)) {
           var qdx = e.clientX - gesture.startX, qdy = e.clientY - gesture.startY;
-          if (gesture.dir === 0 && !gesture.swiping) {
-            if (Math.abs(qdx) > slopPx || Math.abs(qdy) > slopPx) {
-              if (Math.abs(qdy) > Math.abs(qdx) * 1.4 && qdy < 0) {
-                gesture.dir = 3;
-                haptic(false); clickSound(true);
-                var c0 = popupCandidate(gesture.key, gesture.dir); if (c0) showPopup(btn, c0);
-              } else {
-                gesture.swiping = true;
-                gesture.path = [gesture.key];
-                gesture.lastLetter = gesture.key;
-                haptic(false); clickSound(true);
-              }
+          if (gesture.dir === 0) {
+            if (Math.abs(qdy) > Math.abs(qdx) * 1.4 && qdy < 0 && Math.abs(qdy) > slopPx) {
+              gesture.dir = 3; // gesek atas = simbol sudut kanan atas
+              haptic(false); clickSound(true);
+              var c0 = popupCandidate(gesture.key, gesture.dir); if (c0) showPopup(btn, c0);
             }
-          } else if (gesture.swiping) {
-            var hit = nearestLetter(e.clientX, e.clientY);
-            if (hit && hit !== gesture.lastLetter) { gesture.path.push(hit); gesture.lastLetter = hit; }
-          } else if (gesture.dir !== 0) {
+          } else {
             var c1 = popupCandidate(gesture.key, gesture.dir); if (c1) showPopup(btn, c1);
           }
           gesture.lastX = e.clientX; gesture.lastY = e.clientY;
@@ -2593,7 +2533,12 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         }
         var dx = e.clientX - gesture.startX, dy = e.clientY - gesture.startY;
         if (gesture.dir === 0) {
-          if (Math.abs(dx) > slopPx || Math.abs(dy) > slopPx) {
+          var isStar = gesture.key === 'star';
+          if (isStar && Math.abs(dx) > slopPx && Math.abs(dy) > slopPx) {
+            gesture.dir = (dx < 0 && dy < 0) ? 5 : (dx >= 0 && dy < 0) ? 6 : (dx < 0 && dy >= 0) ? 7 : 8;
+            haptic(false); clickSound(true);
+            var cs = popupCandidate(gesture.key, gesture.dir); if (cs) showPopup(btn, cs);
+          } else if (Math.abs(dx) > slopPx || Math.abs(dy) > slopPx) {
             gesture.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 4);
             haptic(false); clickSound(true);
             if (gesture.key === 'nav' && !selectionMode && (gesture.dir === 1 || gesture.dir === 2)) {
@@ -2627,8 +2572,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
         var wasHold = holdFired; holdFired = false;
         if (layoutMode === 1 && /^[a-z]$/.test(key)) {
           if (!wasHold) {
-            if (gesture.swiping) finishSwipeWord(gesture.path);
-            else if (dir !== 0) performDirectional(key, dir);
+            if (dir !== 0) performDirectional(key, dir);
             else { haptic(false); clickSound(false); typeQwertyLetter(key); }
           }
           hidePopup(); gesture = null; return;
@@ -2745,7 +2689,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       mode = mode ? 1 : 0;
       layoutMode = mode;
       kbd.classList.toggle('layout-qwerty', mode === 1);
-      digits = ''; literal = ''; candidateIndex = 0; candidateList = []; gestureWordMatches = null; caps = 0; digitMode = false;
+      digits = ''; literal = ''; candidateIndex = 0; candidateList = []; caps = 0; digitMode = false;
       try { localStorage.setItem('gt9_layout', String(mode)); } catch (e) {}
       refreshLayoutChips();
       render();

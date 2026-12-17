@@ -142,12 +142,7 @@ class T9InputMethodService : InputMethodService() {
 
     private val handler = Handler(Looper.getMainLooper())
 
-    // state gestur-kata (swipe huruf, khusus mode QWERTY)
-    private var gestureWordMatches: List<String>? = null
-    private val swipeLetters = StringBuilder()
-    private var swipeLastLetter: Char? = null
-    private var swipeTyping = false
-    private var swipeRects: List<IntArray> = emptyList()
+    // state input huruf QWERTY
     private var letterKeyViews: List<Pair<View, Char>> = emptyList()
     private var letterLabelViews: List<TextView> = emptyList()
 
@@ -487,7 +482,14 @@ class T9InputMethodService : InputMethodService() {
                     if (gestureDir == 0) {
                         val dx = ev.rawX - downX
                         val dy = ev.rawY - downY
-                        if (abs(dx) > slop || abs(dy) > slop) {
+                        if (key == "STAR" && abs(dx) > slop && abs(dy) > slop) {
+                            gestureDir = when {
+                                dx < 0 && dy < 0 -> 5 // ↖ kiri-atas = pilih semua
+                                dx >= 0 && dy < 0 -> 6 // ↗ kanan-atas = salin
+                                dx < 0 && dy >= 0 -> 7 // ↙ kiri-bawah = potong
+                                else -> 8 // ↘ kanan-bawah = tempel
+                            }
+                        } else if (abs(dx) > slop || abs(dy) > slop) {
                             gestureDir = when {
                                 abs(dx) >= abs(dy) -> if (dx < 0) 1 else 2
                                 else -> if (dy < 0) 3 else 4
@@ -561,7 +563,7 @@ class T9InputMethodService : InputMethodService() {
         }
     }
 
-    // ================= mode QWERTY: wiring tuts & gestur-kata =================
+    // ================= mode QWERTY: wiring tuts & gesek atas = simbol =================
 
     /** Hubungkan semua tuts mode QWERTY (huruf = handler swipe-typing, sisanya handler bersama). */
     private fun wireQwertyKeys(root: View) {
@@ -633,8 +635,8 @@ class T9InputMethodService : InputMethodService() {
     }
 
     /**
-     * Tuts huruf QWERTY: ketuk = ketik huruf; gesek antar tuts = gestur-kata
-     * (swipe) yang dicocokkan ke kamus Bahasa Indonesia.
+     * Tuts huruf QWERTY: ketuk = ketik huruf; gesek atas = simbol sudut kanan
+     * atas tuts. (Glide typing / gestur-kata dihapus atas permintaan user.)
      */
     private fun setupQwertyLetterKey(root: View, id: Int, letter: Char) {
         root.findViewById<View>(id).setOnTouchListener { v, ev ->
@@ -650,40 +652,20 @@ class T9InputMethodService : InputMethodService() {
                     navAccY = 0f
                     holdFired = false
                     cancelVoiceAutoCommit()
-                    swipeLetters.setLength(0)
-                    swipeLastLetter = letter
-                    swipeTyping = false
-                    swipeRects = computeLetterRects()
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val slop = swipeSlopPx()
-                    if (!swipeTyping && gestureDir == 0) {
+                    if (gestureDir == 0) {
                         val dx = ev.rawX - downX
                         val dy = ev.rawY - downY
-                        if (abs(dx) > slop || abs(dy) > slop) {
-                            if (abs(dy) > abs(dx) * 1.4f && dy < 0) {
-                                gestureDir = 3 // gesek atas = simbol sudut kanan atas
-                                tick(v)
-                                playTone(swipe = true)
-                                updatePopup(v, letter.toString(), gestureDir)
-                            } else {
-                                swipeTyping = true
-                                swipeLetters.setLength(0)
-                                swipeLetters.append(letter)
-                                swipeLastLetter = letter
-                                tick(v)
-                                playTone(swipe = true)
-                            }
+                        if (abs(dy) > abs(dx) * 1.4f && dy < 0 && abs(dy) > slop) {
+                            gestureDir = 3 // gesek atas = simbol sudut kanan atas
+                            tick(v)
+                            playTone(swipe = true)
+                            updatePopup(v, letter.toString(), gestureDir)
                         }
-                    }
-                    if (swipeTyping) {
-                        val hit = nearestLetterAt(ev.rawX, ev.rawY)
-                        if (hit != null && hit != swipeLastLetter) {
-                            swipeLetters.append(hit)
-                            swipeLastLetter = hit
-                        }
-                    } else if (gestureDir != 0) {
+                    } else {
                         updatePopup(v, letter.toString(), gestureDir)
                     }
                     lastMoveX = ev.rawX
@@ -693,16 +675,13 @@ class T9InputMethodService : InputMethodService() {
                 MotionEvent.ACTION_UP -> {
                     v.isPressed = false
                     handler.removeCallbacks(holdRunnable)
-                    if (swipeTyping) {
-                        finishSwipeWord()
-                    } else if (gestureDir != 0) {
+                    if (gestureDir != 0) {
                         performDirectional(letter.toString(), gestureDir)
                     } else {
                         playTone(swipe = false)
                         tick(v)
                         typeQwertyLetter(letter)
                     }
-                    swipeTyping = false
                     gestureDir = 0
                     hidePopup()
                     true
@@ -710,8 +689,6 @@ class T9InputMethodService : InputMethodService() {
                 MotionEvent.ACTION_CANCEL -> {
                     v.isPressed = false
                     handler.removeCallbacks(holdRunnable)
-                    swipeTyping = false
-                    swipeLetters.setLength(0)
                     gestureDir = 0
                     hidePopup()
                     true
@@ -721,44 +698,9 @@ class T9InputMethodService : InputMethodService() {
         }
     }
 
-    private fun computeLetterRects(): List<IntArray> = letterKeyViews.map { (view, _) ->
-        val loc = IntArray(2)
-        view.getLocationOnScreen(loc)
-        intArrayOf(loc[0], loc[1], loc[0] + view.width, loc[1] + view.height)
-    }
-
-    private fun nearestLetterAt(x: Float, y: Float): Char? {
-        for ((index, rect) in swipeRects.withIndex()) {
-            if (x >= rect[0] && x <= rect[2] && y >= rect[1] && y <= rect[3]) {
-                return letterKeyViews.getOrNull(index)?.second
-            }
-        }
-        return null
-    }
-
-    /** Gestur-kata selesai: cocokkan jalur ke kamus, tampilkan kandidat di strip. */
-    private fun finishSwipeWord() {
-        val raw = swipeLetters.toString()
-        swipeLetters.setLength(0)
-        swipeLastLetter = null
-        val path = T9Dictionary.compressConsecutive(raw.lowercase())
-        if (path.length < 2) {
-            if (path.isNotEmpty()) typeQwertyLetter(path[0])
-            return
-        }
-        val matches = T9Dictionary.gestureCandidates(path, CANDIDATE_COUNT)
-        gestureWordMatches = matches.takeIf { it.isNotEmpty() }
-        candidateIndex = 0
-        literal.clear()
-        if (matches.isNotEmpty()) literal.append(matches[0])
-        refreshSuggestions(resetIndex = true)
-        if (matches.isEmpty()) showTempMessage("Gestur tidak dikenali — coba lagi")
-    }
-
     private fun typeQwertyLetter(letter: Char) {
         val out = casedChar(letter)
         literal.append(out)
-        gestureWordMatches = null
         if (capsState == 1) capsState = 0
         updateQwertyLetterLabels()
         refreshSuggestions(resetIndex = true)
@@ -796,6 +738,10 @@ class T9InputMethodService : InputMethodService() {
                 2 -> copySelectedText()
                 3 -> pasteFromClipboard()
                 4 -> cycleCandidate(1)
+                5 -> selectAllText()
+                6 -> copySelectedText()
+                7 -> cutSelectedText()
+                8 -> pasteFromClipboard()
                 else -> Unit
             }
             "BACKSPACE" -> when (dir) {
@@ -825,7 +771,7 @@ class T9InputMethodService : InputMethodService() {
 
     private fun qwertyPopupCandidate(key: String, dir: Int): String? {
         return when (key) {
-            "STAR" -> when (dir) { 1 -> "Potong"; 2 -> "Salin"; 3 -> "Tempel"; 4 -> "Kandidat"; else -> null }
+            "STAR" -> when (dir) { 1 -> "Potong"; 2 -> "Salin"; 3 -> "Tempel"; 4 -> "Kandidat"; 5 -> "Pilih semua"; 6 -> "Salin"; 7 -> "Potong"; 8 -> "Tempel"; else -> null }
             "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; 2 -> "⌫ kanan"; 3 -> "⌫ semua"; 4 -> "↩ kembalikan"; else -> null }
             "SHIFT" -> if (dir == 3) (if (capsState == 2) "Abc" else "⇪ caps") else null
             "SPACE" -> if (dir == 3) "↵ Enter" else null
@@ -925,7 +871,7 @@ class T9InputMethodService : InputMethodService() {
         return when (key) {
         "1" -> when (dir) { 1 -> "."; 2 -> "!"; 3 -> "1"; else -> null }
         "0" -> when (dir) { 1 -> "+"; 2 -> "+"; 3 -> "0"; else -> null }
-        "STAR" -> when (dir) { 1 -> "Potong"; 2 -> "Salin"; 3 -> "Tempel"; 4 -> "Kandidat"; else -> null }
+        "STAR" -> when (dir) { 1 -> "Potong"; 2 -> "Salin"; 3 -> "Tempel"; 4 -> "Kandidat"; 5 -> "Pilih semua"; 6 -> "Salin"; 7 -> "Potong"; 8 -> "Tempel"; else -> null }
         "HASH" -> when (dir) { 3 -> if (digitMode) "abc" else "123"; else -> null }
         "BACKSPACE" -> when (dir) { 1 -> "⌫ kata"; 2 -> "⌫ kanan"; 3 -> "⌫ semua"; 4 -> "↩ kembalikan"; else -> null }
             "NAV" -> null
@@ -1031,6 +977,10 @@ class T9InputMethodService : InputMethodService() {
                 2 -> copySelectedText()
                 3 -> pasteFromClipboard()
                 4 -> cycleCandidate(1)
+                5 -> selectAllText()
+                6 -> copySelectedText()
+                7 -> cutSelectedText()
+                8 -> pasteFromClipboard()
                 else -> Unit
             }
             "HASH" -> if (dir == 3) toggleDigitMode()
@@ -1128,7 +1078,6 @@ class T9InputMethodService : InputMethodService() {
         literal.clear()
         candidateIndex = 0
         candidateList = emptyList()
-        gestureWordMatches = null
     }
 
     private fun clearComposing() {
@@ -1136,7 +1085,6 @@ class T9InputMethodService : InputMethodService() {
         literal.clear()
         candidateIndex = 0
         candidateList = emptyList()
-        gestureWordMatches = null
         try { currentInputConnection?.setComposingText("", 1) } catch (_: Exception) {}
         refreshSuggestions(resetIndex = true)
     }
@@ -1206,12 +1154,11 @@ class T9InputMethodService : InputMethodService() {
         if (resetIndex) candidateIndex = 0
         candidateList = if (suggestionsEnabled() && !digitMode) {
             if (isQwertyMode()) {
-                val gesture = gestureWordMatches
                 val lit = literal.toString().lowercase()
-                when {
-                    gesture != null -> rankCandidates(gesture)
-                    lit.isNotEmpty() -> rankCandidates(T9Dictionary.prefixWords(lit, CANDIDATE_COUNT * 6, scanCap = 400))
-                    else -> emptyList()
+                if (lit.isNotEmpty()) {
+                    rankCandidates(T9Dictionary.prefixWords(lit, CANDIDATE_COUNT * 6, scanCap = 400))
+                } else {
+                    emptyList()
                 }
             } else if (digits.isNotEmpty()) {
                 rankCandidates(T9Dictionary.prefixSuggestions(digits.toString(), CANDIDATE_COUNT * 6))
@@ -1258,7 +1205,6 @@ class T9InputMethodService : InputMethodService() {
         candidateIndex = 0
         candidateList = emptyList()
         lastTypedDefault = null
-        gestureWordMatches = null
         try { currentInputConnection?.commitText(out, 1) } catch (_: Exception) {}
         if (capsState == 1) capsState = 0
         updateQwertyLetterLabels()
@@ -1294,7 +1240,6 @@ class T9InputMethodService : InputMethodService() {
 
     private fun performBackspaceDelete() {
         if (literal.isNotEmpty()) {
-            gestureWordMatches = null // edit manual membatalkan "kandidat gestur" — kembali ke mode prefix
             literal.deleteCharAt(literal.length - 1)
             if (digits.isNotEmpty()) digits.deleteCharAt(digits.length - 1)
             lastTypedDefault = null
@@ -1798,25 +1743,27 @@ class T9InputMethodService : InputMethodService() {
         showTempMessage(if (selectionMode) "Mode pilih — NAV: gesek kiri/kanan = pilih kata, atas = pilih semua, bawah = pilih kalimat" else "Mode pilih nonaktif")
     }
 
-    /** Mode pilih: HANYA glyph '*' yang oranye; bodi, wajah lingkaran, dan ikon cut/copy/paste tetap normal. */
+    /** Mode pilih: HANYA ikon tengah ('*' T9 / glyph pilih QWERTY) yang oranye; bodi dan ikon sudut tetap normal. */
     private fun updateStarSelectionStyle() {
         val root: View = try { contentRoot } catch (_: Exception) { return }
         try {
-            val key = root.findViewById<View>(R.id.kbdKeyStar) ?: return
-            key.setBackgroundResource(R.drawable.gta_key_func_bg)
-            val glyph = findFirstTextView(key) ?: return
+            val glyph = root.findViewById<android.widget.ImageView>(R.id.kbdStarGlyph)
+            if (glyph != null) {
+                // QWERTY: ikon tengah di-tint oranye
+                if (selectionMode) glyph.setColorFilter(0xFFC2410C.toInt()) else glyph.clearColorFilter()
+                return
+            }
+            // T9: teks '*' di wajah lingkaran
+            val face = root.findViewById<View>(R.id.kbdStarFace) ?: return
+            val tv = findFirstTextView(face) ?: return
             if (selectionMode) {
-                glyph.setTextColor(0xFFC2410C.toInt())
-                glyph.setShadowLayer(0f, 0f, 0f, 0)
+                tv.setTextColor(0xFFC2410C.toInt())
+                tv.setShadowLayer(0f, 0f, 0f, 0)
             } else {
-                glyph.setTextColor(0xFF8B94B4.toInt())
-                glyph.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
+                tv.setTextColor(0xFF8B94B4.toInt())
+                tv.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
             }
-            root.findViewById<View>(R.id.kbdStarFace)?.setBackgroundResource(R.drawable.gta_circle)
-            for (iconId in intArrayOf(R.id.kbdStarIconCut, R.id.kbdStarIconCopy, R.id.kbdStarIconPaste)) {
-                val icon = root.findViewById<android.widget.ImageView>(iconId) ?: continue
-                icon.clearColorFilter()
-            }
+            face.setBackgroundResource(R.drawable.gta_circle)
         } catch (_: Exception) {
         }
     }

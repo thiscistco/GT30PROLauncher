@@ -3566,8 +3566,8 @@ Launcher v1.292 (VC294) — GTboard: mode QWERTY (mode tata letak 2, selain T9)
   QWERTY penuh 3 baris 10-9-7 + Shift/⌫/SPASI/Enter + halaman simbol/angka
   (?123), dipilih di Setelan GTboard (chip "Tata letak keyboard" T9|QWERTY;
   di APK berlaku saat keyboard dibuka ulang). Fitur paritas penuh: ketik
-  dasar + kamus ID (±31 ribu kata) + voice typing + NAV + gestur-kata
-  (swipe antar tuts).
+  dasar + kamus ID (±31 ribu kata) + voice typing + NAV + gesek atas
+  huruf = simbol (glide typing dihapus atas permintaan user).
 - Android (app/src/main/res/layout/ime_qwerty.xml BARU; gaya identik
   ime_t9.xml: baki hitam, layar hitam + koin saran 2×3, bezel, tuts ukir
   #EBECF0/#8B94B4):
