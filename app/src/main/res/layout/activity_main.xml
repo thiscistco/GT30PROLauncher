@@ -230,7 +230,7 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:paddingTop="30dp"
-            android:paddingHorizontal="26dp"
+            android:paddingHorizontal="24dp"
             android:paddingBottom="28dp"
             android:clipChildren="false"
             android:clipToPadding="false">
@@ -1057,7 +1057,7 @@ Ketuk + untuk menambah"
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:paddingTop="28dp"
-            android:paddingHorizontal="18dp"
+            android:paddingHorizontal="24dp"
             android:paddingBottom="16dp">
 
             <!-- Baris kepala: chevron ganti bulan + pil bulan & pil tahun (ketuk = daftar) -->
