@@ -3065,9 +3065,9 @@ class MainActivity : Activity() {
         }
         if (!message.isNullOrBlank()) {
             if (message.length > 400) {
-                card.addView(neoLongMessage(message).apply {
-                    (layoutParams as? LinearLayout.LayoutParams)?.topMargin = mm(0.9f)
-                })
+                val longMsg = neoLongMessage(message)
+                (longMsg.layoutParams as? LinearLayout.LayoutParams)?.topMargin = mm(0.9f)
+                card.addView(longMsg)
             } else {
                 card.addView(TextView(this).apply {
                     text = message
@@ -3085,7 +3085,8 @@ class MainActivity : Activity() {
             } else {
                 card.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             }
-            (view.layoutParams as? LinearLayout.LayoutParams)?.topMargin = mm(1.2f)
+            val lp = view.layoutParams as? LinearLayout.LayoutParams
+            if (lp != null) lp.topMargin = mm(1.2f)
         }
         val hasButtons = !positiveText.isNullOrBlank() || !negativeText.isNullOrBlank() || !neutralText.isNullOrBlank()
         if (hasButtons) {
