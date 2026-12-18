@@ -5026,7 +5026,6 @@ class MainActivity : Activity() {
                         if (col < 3) marginEnd = dp(8)
                     }
                     background = getDrawable(R.drawable.jw_pill_raised_selector)
-                    setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                     setTextColor(if (idx == calShownMonth) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
                     textSize = 12.5f
                     setTypeface(nunitoBold())
@@ -5072,7 +5071,6 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).apply { if (year > thisYear - 60) topMargin = dp(6) }
                 background = getDrawable(R.drawable.jw_pill_raised_selector)
-                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setTextColor(if (year == calShownYear) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
                 textSize = 13.5f
                 setTypeface(nunitoBold())
@@ -5825,7 +5823,6 @@ class MainActivity : Activity() {
                 setImageResource(R.drawable.ic_trash)
                 setColorFilter(Color.parseColor("#FF9AA0AD"), android.graphics.PorterDuff.Mode.SRC_IN)
                 setBackgroundResource(R.drawable.jw_circle_raised_selector)
-                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setPadding(dp(8), dp(8), dp(8), dp(8))
                 layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
                     marginStart = dp(8)
@@ -5851,7 +5848,6 @@ class MainActivity : Activity() {
     private fun setupAlarmPanel() {
         findViewById<ImageView>(R.id.jamAlarmAdd)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             setOnClickListener { Haptics.tap(this);  openAlarmEditor(null) }
         }
         findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { Haptics.tap(this);  closeAlarmEditor() }
@@ -6048,7 +6044,6 @@ class MainActivity : Activity() {
         }
         findViewById<ImageView>(R.id.jamTimerReset)?.apply {
             setBackgroundResource(R.drawable.jw_pill_raised_selector)
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
         }
@@ -6362,13 +6357,11 @@ class MainActivity : Activity() {
         }
         findViewById<ImageView>(R.id.jamStopwatchReset)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  stopwatchResetPressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchLap)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  stopwatchLapPressed() }
         }

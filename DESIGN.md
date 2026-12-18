@@ -3768,7 +3768,26 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
-## Semua aplikasi bawaan — blur Gaussian sejati (seperti IKON) & perbaikan swipe modul (2026-12-18, v1.320)
+## Semua aplikasi bawaan — v1.320 GAGAL START (crash) → diperbaiki (2026-12-18, v1.321)
+- v1.320 (VC322) crash saat membuka MainActivity: `InflateException` di `activity_main.xml` baris #510
+  (ImageView `jamTimerReset`, background `@drawable/jw_pill_raised_selector`) → ditelusuri ke
+  `@drawable/jw_pill_raised` = `<com.gt30pro.launcher.RaisedHaloDrawable>` (drawable kustom). Framework
+  gagal memuat drawable kustom (muncul sebagai `Resources$NotFoundException` "File res/vX.xml from
+  drawable resource ID"; penyebab detail berada di bawah lipatan dialog "Terjadi kesalahan" yang tidak
+  terlihat utuh). Semua selector yang mengarah ke drawable kustom ikut gagal → crash saat start.
+- Perbaikan v1.321: **custom drawable DIBATI seluruhnya** — kembali ke latar drawable klasik v1.319
+  (3-langkah alpha Shadow 1 ala resep ikon, kondisi yang SUDAH TERBUKTI jalan di perangkat pengguna),
+  `RaisedHaloDrawable.kt` & `values/attrs.xml` dihapus, `layerType="software"` dicabut dari layout & kode.
+- **Bug swipe modul bawaan menggeser Super App TETAP DIPERBAIKI** (independen dari drawable):
+  `HorizontalPagerView.gestureEnabled=false` selama Jam/GTCal/GTcon/Pengaturan terbuka
+  (`syncPagerGestureEnabled()` dipanggil di semua jalur buka/tutup modul).
+- Pelajaran: jangan mengganti latar view yang dipakai layout inti dengan drawable kustom tanpa uji
+  perangkat — CI hanya kompilasi. Bila blur Gaussian sejati di kartu/tombol benar-benar diinginkan lagi,
+  lakukan bertahap (satu drawable + satu view uji) dengan verifikasi perangkat sebelum dilempar ke semua permukaan.
+- index.html dikembalikan ke cermin v1.319.
+- LauncherGT 1.320 -> 1.321 (VC322 -> 323). BELUM di-verifikasi di perangkat fisik.
+
+## Semua aplikasi bawaan — blur Gaussian sejati (seperti IKON) & perbaikan swipe modul (2026-12-18, v1.320, CRASH saat start — lihat v1.321)
 - Umpan balik pengguna: "Masih belum sama." — 3-langkah alpha di drawable klasik memang tidak bisa meniru blur Gaussian ikon.
 - **Latar timbul kini memakai blur Gaussian SEJATI**: drawable kustom `RaisedHaloDrawable` (`app/src/main/java/com/gt30pro/launcher/RaisedHaloDrawable.kt`)
   menggambar bayangan diagonal dengan `BlurMaskFilter` NORMAL persis seperti `SoftTileView` — gelap kanan-bawah `#505664 @50%`
