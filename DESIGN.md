@@ -3746,6 +3746,12 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html) ikut dicerminkan (flex 1 / 0.7, today cell cekung).
 - LauncherGT 1.315 -> 1.316 (VC317 -> 318). BELUM di-verifikasi di perangkat fisik.
 
+## GTCal — halo gelap konsisten & baris tanggal di atas kalender (2026-12-18, v1.317)
+- **Arah cahaya diperketat**: halo gelap "dekat" pada `cal_card_bg`, `cal_mini_card_bg`, `jw_circle_raised`, `jw_pill_raised` sebelumnya ternyata menonjol tipis di sisi KIRI (arah highlight) — kini hanya menonjol kanan-bawah (kiri/atas > 3dp, kanan/bawah < surface). Sudut kiri-atas sepenuhnya halo putih; sudut kanan-bawah sepenuhnya halo gelap — sesuai permintaan pengguna ("untuk drop shadow sudut kanan bawah bukankah gelap?").
+- **Baris tanggal dipindah ke ATAS kalender** (permintaan pengguna): `calAgendaTitle` — "Jumat, 18 Desember 2026" (hari, tanggal, bulan, tahun; `EEEE, d MMMM yyyy`) — kini berdiri sendiri di antara baris kepala dan kartu kalender, rata tengah, nunito_bold 13sp, #FF6F747E — meniru `dateText` GTclock di atas wajah jam. Isi TETAP tanggal terpilih (diperbarui di `refreshCalAgenda()`). Blok agenda di bawah tidak punya judul lagi (hanya daftar); margin kartu kalender 18→8dp.
+- Pratinjau (index.html) ikut dicerminkan (`.cal-dateline`).
+- LauncherGT 1.316 -> 1.317 (VC318 -> 319). BELUM di-verifikasi di perangkat fisik.
+
 ## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
 - Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
 - **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.

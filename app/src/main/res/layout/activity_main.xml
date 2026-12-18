@@ -1193,12 +1193,25 @@ Ketuk + untuk menambah"
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Hari, tanggal, bulan, tahun di ATAS kalender (gaya GTclock di atas wajah jam) -->
+            <TextView
+                android:id="@+id/calAgendaTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:includeFontPadding="false"
+                android:gravity="center"
+                android:text="—"
+                android:fontFamily="@font/nunito_bold"
+                android:textColor="#FF6F747E"
+                android:textSize="13sp" />
+
             <!-- Kartu putih kalender -->
             <LinearLayout
                 android:id="@+id/calCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical"
                 android:paddingTop="18dp"
                 android:paddingBottom="16dp"
@@ -1483,16 +1496,6 @@ Ketuk + untuk menambah"
                 android:layout_marginTop="14dp"
                 android:clipChildren="false"
                 android:clipToPadding="false">
-
-                <TextView
-                    android:id="@+id/calAgendaTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="—"
-                    android:fontFamily="@font/nunito_bold"
-                    android:textColor="#FF3A3F4A"
-                    android:textSize="13.5sp" />
 
                 <ScrollView
                     android:layout_width="match_parent"

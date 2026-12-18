@@ -7,7 +7,7 @@
             <solid android:color="#1A9AA5B1" />
         </shape>
     </item>
-    <item android:left="2.2dp" android:top="2.7dp" android:right="2.6dp" android:bottom="2.7dp">
+    <item android:left="2.9dp" android:top="2.9dp" android:right="1.9dp" android:bottom="1.6dp">
         <shape android:shape="rectangle">
             <corners android:radius="20dp" />
             <solid android:color="#2E9AA5B1" />
