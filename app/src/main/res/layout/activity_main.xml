@@ -1201,7 +1201,68 @@ Ketuk + untuk menambah"
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- Agenda tanggal terpilih -->
+            <!-- Dua kartu ringkas di bawah kalender (berdampingan): Acara Terdekat | ToDo -->
+            <LinearLayout
+                android:id="@+id/calMiniRow"
+                android:layout_width="match_parent"
+                android:layout_height="170dp"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/calEventsCard"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="7dp"
+                    android:paddingHorizontal="10dp"
+                    android:background="@drawable/cal_mini_card_bg"
+                    android:elevation="3dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="Acara Terdekat"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF3A3F4A"
+                            android:textSize="11sp" />
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+                        <LinearLayout
+                            android:id="@+id/calUpcomingFilter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="4dp"
+                            android:paddingVertical="2dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:contentDescription="Rentang acara terdekat">
+                            <TextView
+                                android:id="@+id/calUpcomingFilterText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="Minggu Ini"
+                                android:fontFamily="@font/nunito_bold"
+                                android:textColor="#FF8B909E"
+                                android:textSize="8.5sp" />
+                            <ImageView
+                                android:layout_width="9dp"
+                                android:layout_height="9dp"
+                                android:layout_marginStart="2dp"
+                                android:src="@drawable/ic_chevron_down"
+                                android:contentDescription="" />
+                            <!-- Agenda tanggal terpilih -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -1278,6 +1339,180 @@ Ketuk + untuk menambah"
                         android:background="@drawable/bg_apply_pill"
                         android:clickable="true"
                         android:focusable="true" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+                    </LinearLayout>
+
+                    <ScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginTop="6dp"
+                        android:scrollbars="none">
+                        <LinearLayout
+                            android:id="@+id/calUpcomingList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+
+                    <TextView
+                        android:id="@+id/calUpcomingEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="Tidak ada acara terdekat"
+                        android:fontFamily="@font/nunito_regular"
+                        android:textColor="#FFB9BDC9"
+                        android:textSize="10sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/calUpcomingAdd"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Tambah acara baru di kalender">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="+"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF8B909E"
+                            android:textSize="12sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:includeFontPadding="false"
+                            android:text="Tambah Acara"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF8B909E"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="8dp"
+                    android:layout_height="0dp" />
+
+                <LinearLayout
+                    android:id="@+id/calTodoCard"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="7dp"
+                    android:paddingHorizontal="10dp"
+                    android:background="@drawable/cal_mini_card_bg"
+                    android:elevation="3dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="ToDo"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF3A3F4A"
+                            android:textSize="11sp" />
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+                        <LinearLayout
+                            android:id="@+id/calTodoFilter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="4dp"
+                            android:paddingVertical="2dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:contentDescription="Tampilan ToDo">
+                            <TextView
+                                android:id="@+id/calTodoFilterText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="false"
+                                android:text="Aktif"
+                                android:fontFamily="@font/nunito_bold"
+                                android:textColor="#FF8B909E"
+                                android:textSize="8.5sp" />
+                            <ImageView
+                                android:layout_width="9dp"
+                                android:layout_height="9dp"
+                                android:layout_marginStart="2dp"
+                                android:src="@drawable/ic_chevron_down"
+                                android:contentDescription="" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <ScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginTop="6dp"
+                        android:scrollbars="none">
+                        <LinearLayout
+                            android:id="@+id/calTodoList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+
+                    <TextView
+                        android:id="@+id/calTodoEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="Belum ada tugas"
+                        android:fontFamily="@font/nunito_regular"
+                        android:textColor="#FFB9BDC9"
+                        android:textSize="10sp"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/calTodoAdd"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Tambah tugas">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="+"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF8B909E"
+                            android:textSize="12sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:includeFontPadding="false"
+                            android:text="Tambah Tugas"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF8B909E"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

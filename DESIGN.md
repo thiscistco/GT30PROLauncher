@@ -3711,6 +3711,14 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
   gt30prolauncher; rilis rolling "latest".
 
+## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
+- Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
+- **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.
+- **ToDo**: LOKAL di perangkat — `filesDir/todo.json` (JSON array, maks. 200 item, judul maks. 120 char). Panjang-tekan baris = hapus (dialog konfirmasi). Ketuk baris/checkbox = toggle selesai (coret + abu). Filter "Aktif" ↔ "Semua" (ketuk label). "+ Tambah Tugas" = dialog input (AlertDialog + EditText, kapital di awal kalimat). Tidak ada akun/internet/sync.
+- ToDo sengaja TANPA tanggal jatuh tempo (lingkup sederhana; "Hari Ini" tidak diterapkan — gantinya filter Aktif/Semua).
+- Pratinjau (index.html): kartu mini ikut dicerminkan dengan data mock (3 acara contoh + 3 tugas contoh); hapus tugas di preview lewat tombol × (preview saja; APK = ketuk lama), tambah acara di preview = toast "Membuka editor kalender…".
+- Verifikasi: bracket-balance Kotlin OK, XML valid, JS/HTML parse OK; BELUM build/uji perangkat.
+
 ## Aplikasi bawaan — GTCal (kalender) — modul bawaan LauncherGT
 - Permintaan pengguna: aplikasi kalender bernama **GTCal**, gaya gambar referensi (kartu putih membulat di latar #EBECF0, chevron `<` `>` lingkaran raised, pil bulan + pil tahun seperti gambar), nama mengikuti konvensi GT*.
 - Keputusan desain (tanya jawab langsung):

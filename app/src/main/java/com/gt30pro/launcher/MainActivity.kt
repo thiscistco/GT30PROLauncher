@@ -96,6 +96,10 @@ class MainActivity : Activity() {
     private var calHolidaysLoaded = false
     private val calMonthEvents = HashMap<String, MutableList<CalEventItem>>()
     private var calHasCalendarPermission = false
+    private val calTodos = mutableListOf<CalTodo>()
+    private var calTodosLoaded = false
+    private var calUpcomingDays = 7
+    private var calTodoShowAll = false
     /** Mode "pilih ikon" (dipicu dari hold ikon aplikasi): GTcon page menerapkan ikon ke aplikasi ini. */
     private var pendingIconChangePkg: String? = null
     private var pendingIconChangeLabel: String? = null
@@ -374,6 +378,21 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.calPermAction).setOnClickListener {
             Haptics.tap(this)
             requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR), REQ_READ_CALENDAR)
+        }
+        findViewById<View>(R.id.calUpcomingFilter).setOnClickListener {
+            Haptics.tap(this)
+            calUpcomingDays = if (calUpcomingDays == 7) 30 else 7
+            refreshCalUpcoming()
+        }
+        findViewById<View>(R.id.calTodoFilter).setOnClickListener {
+            Haptics.tap(this)
+            calTodoShowAll = !calTodoShowAll
+            refreshCalTodo()
+        }
+        findViewById<View>(R.id.calUpcomingAdd).setOnClickListener { insertCalEvent() }
+        findViewById<View>(R.id.calTodoAdd).setOnClickListener {
+            Haptics.tap(this)
+            showCalTodoAddDialog()
         }
         installCalSwipe()
         dateText = findViewById(R.id.dateText)
@@ -1082,6 +1101,7 @@ class MainActivity : Activity() {
         val calendarName: String,
         val color: Int,
     )
+    private data class CalTodo(val id: Long, var title: String, var done: Boolean)
 
     private fun superAppItems(): List<SuperAppItem> {
         val items = listOf(
@@ -3309,10 +3329,10 @@ class MainActivity : Activity() {
         if (requestCode == REQ_POST_NOTIFICATIONS) return
         if (requestCode == REQ_READ_CALENDAR) {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-                if (calOpen) buildCalGrid()
+                if (calOpen) { buildCalGrid(); refreshCalUpcoming() }
             } else {
                 Toast.makeText(this, "Izin kalender tidak diberikan — agenda & titik acara tidak tampil", Toast.LENGTH_LONG).show()
-                if (calOpen) { calHasCalendarPermission = false; refreshCalAgenda() }
+                if (calOpen) { calHasCalendarPermission = false; refreshCalAgenda(); refreshCalUpcoming() }
             }
             return
         }
@@ -4631,6 +4651,281 @@ class MainActivity : Activity() {
         empty.visibility = if (rows == 0 && calHasCalendarPermission) View.VISIBLE else View.GONE
     }
 
+    // ===== GTCal: kartu mini "Acara Terdekat" & "ToDo" =====
+    private fun calTodoFile() = java.io.File(filesDir, "todo.json")
+
+    private fun loadCalTodos() {
+        if (calTodosLoaded) return
+        calTodosLoaded = true
+        try {
+            val f = calTodoFile()
+            if (!f.exists()) return
+            val arr = org.json.JSONObject(f.readText()).optJSONArray("items") ?: return
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val title = o.optString("title").trim()
+                if (title.isEmpty()) continue
+                calTodos.add(CalTodo(o.optLong("id", i.toLong()), title, o.optBoolean("done", false)))
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun saveCalTodos() {
+        try {
+            val arr = org.json.JSONArray()
+            for (t in calTodos.take(200)) {
+                arr.put(org.json.JSONObject().apply {
+                    put("id", t.id); put("title", t.title); put("done", t.done)
+                })
+            }
+            calTodoFile().writeText(org.json.JSONObject().put("items", arr).toString())
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Label hari untuk baris acara terdekat ("Hari ini"/"Besok"/"Jum 19 Des"). */
+    private fun calUpcomingDayLabel(beginMillis: Long): String {
+        val todayKey = calKeyOf(System.currentTimeMillis())
+        val beginKey = calKeyOf(beginMillis)
+        if (beginKey == todayKey) return "Hari ini"
+        val t = GregorianCalendar().apply { timeInMillis = System.currentTimeMillis() }
+        t.add(Calendar.DAY_OF_MONTH, 1)
+        if (beginKey == calKeyOf(t.timeInMillis)) return "Besok"
+        return SimpleDateFormat("EEE d MMM", Locale("in", "ID")).format(Date(beginMillis))
+    }
+
+    private fun buildCalUpcomingRow(meta: String, title: String, color: Int): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(7), dp(6), dp(7), dp(6))
+            background = getDrawable(R.drawable.cal_mini_row_bg)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(5) }
+        }
+        val dot = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(7), dp(7))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(if (color != 0) color else 0xFFF97316.toInt())
+            }
+        }
+        row.addView(dot)
+        val texts = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setPadding(dp(6), 0, 0, 0)
+        }
+        texts.addView(TextView(this).apply {
+            text = meta
+            textSize = 8f
+            setTypeface(nunitoMedium())
+            setTextColor(Color.parseColor("#FF8B909E"))
+            includeFontPadding = false
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
+        texts.addView(TextView(this).apply {
+            text = title
+            textSize = 9.5f
+            setTypeface(nunitoMedium())
+            setTextColor(Color.parseColor("#FF2B2F36"))
+            includeFontPadding = false
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
+        row.addView(texts)
+        return row
+    }
+
+    private fun refreshCalUpcoming() {
+        val list = findViewById<LinearLayout>(R.id.calUpcomingList) ?: return
+        val empty = findViewById<TextView>(R.id.calUpcomingEmpty)
+        val filterText = findViewById<TextView>(R.id.calUpcomingFilterText)
+        filterText?.text = if (calUpcomingDays == 7) "Minggu Ini" else "Bulan Ini"
+        list.removeAllViews()
+        empty.visibility = View.GONE
+        if (!calHasCalendarPermission) {
+            val grant = TextView(this).apply {
+                text = "Berikan izin Kalender untuk melihat acara terdekat"
+                textSize = 9f
+                setTypeface(nunitoMedium())
+                setTextColor(Color.parseColor("#FF6F747E"))
+                gravity = Gravity.CENTER
+                setPadding(dp(6), dp(10), dp(6), dp(10))
+                isClickable = true
+                setOnClickListener {
+                    Haptics.tap(this@MainActivity)
+                    requestPermissions(arrayOf(android.Manifest.permission.READ_CALENDAR), REQ_READ_CALENDAR)
+                }
+            }
+            list.addView(grant)
+            return
+        }
+        val start = GregorianCalendar().apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val end = start + (calUpcomingDays * 86_400_000L)
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            .appendPath(start.toString())
+            .appendPath(end.toString())
+            .build()
+        val proj = arrayOf(
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.CALENDAR_COLOR,
+        )
+        var rows = 0
+        try {
+            contentResolver.query(uri, proj, null, null, CalendarContract.Instances.BEGIN + " ASC")?.use { c ->
+                val iTitle = c.getColumnIndex(CalendarContract.Instances.TITLE)
+                val iBegin = c.getColumnIndex(CalendarContract.Instances.BEGIN)
+                val iEnd = c.getColumnIndex(CalendarContract.Instances.END)
+                val iAllDay = c.getColumnIndex(CalendarContract.Instances.ALL_DAY)
+                val iColor = c.getColumnIndex(CalendarContract.Instances.CALENDAR_COLOR)
+                while (c.moveToNext() && rows < 8) {
+                    val begin = c.getLong(iBegin)
+                    val endMs = c.getLong(iEnd)
+                    val allDay = iAllDay >= 0 && c.getInt(iAllDay) != 0
+                    val title = (if (iTitle >= 0) c.getString(iTitle) else null)?.takeIf { it.isNotBlank() } ?: "(tanpa judul)"
+                    val color = if (iColor >= 0) c.getInt(iColor) else 0xFFF97316.toInt()
+                    val meta = calUpcomingDayLabel(begin) + " · " + calFormatRange(begin, endMs, allDay)
+                    list.addView(buildCalUpcomingRow(meta, title, color))
+                    rows += 1
+                }
+            }
+        } catch (_: SecurityException) {
+            calHasCalendarPermission = false
+        } catch (_: Exception) {
+        }
+        if (rows == 0 && calHasCalendarPermission) {
+            empty.text = "Tidak ada acara terdekat"
+            empty.visibility = View.VISIBLE
+        }
+    }
+
+    private fun buildCalTodoRow(task: CalTodo): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(6), dp(5), dp(6), dp(5))
+            background = getDrawable(R.drawable.cal_mini_row_bg)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(5) }
+            isClickable = true
+            setOnClickListener {
+                Haptics.tap(this@MainActivity)
+                task.done = !task.done
+                saveCalTodos()
+                refreshCalTodo()
+            }
+            setOnLongClickListener {
+                Haptics.hold(this@MainActivity)
+                confirmDeleteCalTodo(task)
+                true
+            }
+        }
+        val box = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(16), dp(16))
+            background = getDrawable(if (task.done) R.drawable.cal_check_on else R.drawable.cal_check_off)
+            text = if (task.done) "✓" else ""
+            textSize = 9f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+        }
+        val titleView = TextView(this).apply {
+            text = task.title
+            textSize = 9.5f
+            setTypeface(nunitoMedium())
+            setTextColor(if (task.done) Color.parseColor("#FFB9BDC9") else Color.parseColor("#FF2B2F36"))
+            includeFontPadding = false
+            maxLines = 2
+            setPadding(dp(6), 0, 0, 0)
+            if (task.done) paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        row.addView(box)
+        row.addView(titleView)
+        return row
+    }
+
+    private fun refreshCalTodo() {
+        loadCalTodos()
+        val list = findViewById<LinearLayout>(R.id.calTodoList) ?: return
+        val empty = findViewById<TextView>(R.id.calTodoEmpty)
+        val filterText = findViewById<TextView>(R.id.calTodoFilterText)
+        filterText?.text = if (calTodoShowAll) "Semua" else "Aktif"
+        list.removeAllViews()
+        val visible = calTodos.filter { calTodoShowAll || !it.done }
+        for (task in visible) list.addView(buildCalTodoRow(task))
+        empty.text = when {
+            calTodoShowAll && calTodos.isEmpty() -> "Belum ada tugas"
+            calTodos.isEmpty() -> "Belum ada tugas"
+            else -> "Semua tugas selesai"
+        }
+        empty.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun showCalTodoAddDialog() {
+        val input = EditText(this).apply {
+            hint = "Tulis tugas…"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            maxLines = 2
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Tugas baru")
+            .setView(input)
+            .setPositiveButton("Tambah") { _, _ ->
+                val title = input.text?.toString()?.trim().orEmpty()
+                if (title.isNotEmpty()) {
+                    loadCalTodos()
+                    calTodos.add(0, CalTodo(System.currentTimeMillis(), title.take(120), false))
+                    saveCalTodos()
+                    refreshCalTodo()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun confirmDeleteCalTodo(task: CalTodo) {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Hapus tugas?")
+            .setMessage(task.title)
+            .setPositiveButton("Hapus") { _, _ ->
+                calTodos.remove(task)
+                saveCalTodos()
+                refreshCalTodo()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    /** "+ Tambah Acara": buka editor kalender sistem (launcher tidak menulis langsung). */
+    private fun insertCalEvent() {
+        Haptics.tap(this)
+        val begin = System.currentTimeMillis()
+        val intent = Intent(Intent.ACTION_INSERT).apply {
+            data = CalendarContract.Events.CONTENT_URI
+            putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+            putExtra(CalendarContract.EXTRA_EVENT_END_TIME, begin + 3_600_000L)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Tidak ada aplikasi kalender untuk membuat acara", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun installCalSwipe() {
         val card = findViewById<View>(R.id.calCard)
         card.setOnTouchListener { _, ev ->
@@ -4747,6 +5042,8 @@ class MainActivity : Activity() {
         recordAppOpen("cal")
         calOpen = true
         positionCalTop()
+        refreshCalUpcoming()
+        refreshCalTodo()
         if (calSelectedKey.isEmpty()) calSelectedKey = calKeyOf(System.currentTimeMillis())
         buildCalGrid()
         calScreen.visibility = View.VISIBLE

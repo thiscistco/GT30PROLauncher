@@ -1142,6 +1142,39 @@
   .cal-cell.today .cal-num, .cal-cell.selected .cal-num { background: #ffffff; box-shadow: 0 4px 10px rgba(112, 122, 148, .35), inset 0 0 0 1px #edeff4; font-weight: 800; color: #383d47; }
   .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #f97316; visibility: hidden; }
   .cal-cell.has-event .cal-dot { visibility: visible; }
+  .cal-mini-row { display: flex; gap: 8px; margin-top: 10px; height: calc(26 * var(--mm)); flex: none; }
+  .cal-mini-card { flex: 1; min-width: 0; background: #ffffff; border-radius: calc(3.4 * var(--mm));
+    padding: calc(1.5 * var(--mm)) calc(1.6 * var(--mm)) calc(1 * var(--mm)); box-shadow: 0 5px 14px rgba(112, 122, 148, .20);
+    display: flex; flex-direction: column; }
+  .cal-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: none; }
+  .cal-mini-title { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; color: #3a3f4a; letter-spacing: .01em; white-space: nowrap; }
+  .cal-mini-pill { display: flex; align-items: center; gap: 2px; font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 7.5px; color: #8b909e; background: none; border: 0; padding: 2px 1px; cursor: pointer; white-space: nowrap; }
+  .cal-mini-pill svg { width: 8px; height: 8px; }
+  .cal-mini-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 6px; display: flex; flex-direction: column; gap: 4px; scrollbar-width: none; }
+  .cal-mini-list::-webkit-scrollbar { display: none; }
+  .cal-mini-item { display: flex; align-items: center; gap: 6px; background: #f1f1f7; border-radius: 9px; padding: 4px 7px; flex: none; }
+  .cal-mini-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .cal-mini-texts { min-width: 0; }
+  .cal-mini-meta { display: block; font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 7px; color: #8b909e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-mini-name { display: block; font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 8.5px; color: #2b2f36; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-check { width: 13px; height: 13px; border-radius: 50%; border: 1.4px solid #c9cad4; flex: none; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 8px; line-height: 1; background: transparent; cursor: pointer; padding: 0; }
+  .cal-check.on { background: #f97316; border-color: #f97316; }
+  .cal-task { font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 8.5px; color: #2b2f36; line-height: 1.3; flex: 1; min-width: 0; }
+  .cal-task.done { color: #b9bdc9; text-decoration: line-through; }
+  .cal-todo-del { border: 0; background: none; color: #c9cad4; font-size: 13px; line-height: 1; cursor: pointer; padding: 0 2px; flex: none; }
+  .cal-todo-del:hover, .cal-todo-del:focus-visible { color: #d64545; }
+  .cal-mini-add { display: flex; align-items: center; gap: 5px; color: #8b909e; font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 8.5px;
+    background: none; border: 0; padding: 5px 2px 1px; cursor: pointer; text-align: left; flex: none; }
+  .cal-mini-add:hover { color: #3a3f4a; }
+  .cal-mini-empty { color: #c2c3cc; font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: 9px; text-align: center; margin: auto; }
+  .cal-todo-input-row { display: flex; gap: 4px; margin-top: 4px; flex: none; }
+  .cal-todo-input-row[hidden] { display: none; }
+  .cal-todo-input { flex: 1; min-width: 0; font-family: 'Nunito Sans', sans-serif; font-weight: 500; font-size: 9px; padding: 5px 7px;
+    border-radius: 8px; border: 1px solid #e3e4ea; background: #fafafc; color: #2b2f36; outline: none; }
+  .cal-todo-input:focus { border-color: #f97316; }
+  .cal-todo-ok { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 8px; border: 0; border-radius: 8px; padding: 0 9px;
+    background: #f97316; color: #fff; cursor: pointer; }
   .cal-agenda { margin-top: 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .cal-agenda-title { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 12.5px; color: #3a3f4a; margin: 2px 2px 6px; }
   .cal-agenda-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
@@ -1711,6 +1744,30 @@
             <div class="cal-week"><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span class="sun">MIN</span></div>
             <div class="cal-grid" id="calGrid" role="grid" aria-label="Kisi kalender"></div>
           </div>
+          <div class="cal-mini-row">
+            <div class="cal-mini-card" aria-label="Acara terdekat">
+              <div class="cal-mini-head">
+                <span class="cal-mini-title">Acara Terdekat</span>
+                <button class="cal-mini-pill" id="calUpcomingFilter" type="button" aria-label="Rentang acara terdekat"><span id="calUpcomingFilterText">Minggu Ini</span><svg viewBox="0 0 24 24" fill="none" stroke="#8b909e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
+              </div>
+              <div class="cal-mini-list" id="calUpcomingList"></div>
+              <div class="cal-mini-empty" id="calUpcomingEmpty" hidden>Tidak ada acara terdekat</div>
+              <button class="cal-mini-add" id="calUpcomingAdd" type="button">+ Tambah Acara</button>
+            </div>
+            <div class="cal-mini-card" aria-label="ToDo">
+              <div class="cal-mini-head">
+                <span class="cal-mini-title">ToDo</span>
+                <button class="cal-mini-pill" id="calTodoFilter" type="button" aria-label="Tampilan ToDo"><span id="calTodoFilterText">Aktif</span><svg viewBox="0 0 24 24" fill="none" stroke="#8b909e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
+              </div>
+              <div class="cal-mini-list" id="calTodoList"></div>
+              <div class="cal-mini-empty" id="calTodoEmpty" hidden>Belum ada tugas</div>
+              <div class="cal-todo-input-row" id="calTodoInputRow" hidden>
+                <input class="cal-todo-input" id="calTodoInput" type="text" maxlength="120" placeholder="Tulis tugas…" aria-label="Tulis tugas baru" />
+                <button class="cal-todo-ok" id="calTodoOk" type="button">Tambah</button>
+              </div>
+              <button class="cal-mini-add" id="calTodoAdd" type="button">+ Tambah Tugas</button>
+            </div>
+          </div>
           <div class="cal-agenda">
             <div class="cal-agenda-title" id="calAgendaTitle">—</div>
             <div class="cal-agenda-list" id="calAgendaList"></div>
@@ -2196,6 +2253,86 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     document.getElementById('calMonthLabel').textContent = GTCAL_MONTHS[calViewM];
     document.getElementById('calYearLabel').textContent = String(calViewY);
   }
+  /* Acara terdekat & ToDo (mock pratinjau; APK: kalender perangkat + simpan lokal) */
+  var GTCAL_UPCOMING = [
+    { meta: 'Hari ini · 09.00–10.00', name: 'Standup tim', color: '#2563eb' },
+    { meta: 'Besok · 13.30–14.30', name: 'Review desain GTCal', color: '#16a34a' },
+    { meta: '27 Des · Sepanjang hari', name: 'Ulang tahun Sinta', color: '#f97316' }
+  ];
+  var GTCAL_UPCOMING_30 = GTCAL_UPCOMING.concat([
+    { meta: '3 Jan · 19.00–20.00', name: 'Futsal', color: '#f97316' },
+    { meta: '12 Jan · Sepanjang hari', name: 'Imlek — libur nasional', color: '#d64545' }
+  ]);
+  var calTodos = [
+    { id: 1, title: 'Bayar tagihan kartu kredit', done: false },
+    { id: 2, title: 'Selesaikan UI kalender', done: true },
+    { id: 3, title: 'Integrasi backend', done: false }
+  ];
+  var calUpcomingDays = 7, calTodoShowAll = false;
+  function calRenderUpcoming() {
+    var list = document.getElementById('calUpcomingList');
+    var empty = document.getElementById('calUpcomingEmpty');
+    var ft = document.getElementById('calUpcomingFilterText');
+    if (!list) return;
+    if (ft) ft.textContent = calUpcomingDays === 7 ? 'Minggu Ini' : 'Bulan Ini';
+    var items = calUpcomingDays === 7 ? GTCAL_UPCOMING : GTCAL_UPCOMING_30;
+    list.innerHTML = items.map(function (ev) {
+      return '<div class="cal-mini-item"><span class="cal-mini-dot" style="background:' + ev.color + '"></span>'
+        + '<span class="cal-mini-texts"><span class="cal-mini-meta">' + ev.meta + '</span>'
+        + '<span class="cal-mini-name">' + ev.name + '</span></span></div>';
+    }).join('');
+    if (empty) empty.hidden = items.length !== 0;
+  }
+  function calRenderTodo() {
+    var list = document.getElementById('calTodoList');
+    var empty = document.getElementById('calTodoEmpty');
+    var ft = document.getElementById('calTodoFilterText');
+    if (!list) return;
+    if (ft) ft.textContent = calTodoShowAll ? 'Semua' : 'Aktif';
+    var visible = calTodos.filter(function (t) { return calTodoShowAll || !t.done; });
+    list.innerHTML = '';
+    visible.forEach(function (t) {
+      var row = document.createElement('div');
+      row.className = 'cal-mini-item';
+      var check = document.createElement('button');
+      check.type = 'button';
+      check.className = 'cal-check' + (t.done ? ' on' : '');
+      check.setAttribute('aria-label', t.done ? 'Tandai belum selesai' : 'Tandai selesai');
+      check.textContent = t.done ? '✓' : '';
+      check.addEventListener('click', function () { t.done = !t.done; calRenderTodo(); });
+      var span = document.createElement('span');
+      span.className = 'cal-task' + (t.done ? ' done' : '');
+      span.textContent = t.title;
+      span.addEventListener('click', function () { t.done = !t.done; calRenderTodo(); });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'cal-todo-del';
+      del.setAttribute('aria-label', 'Hapus tugas');
+      del.textContent = '×';
+      del.addEventListener('click', function () {
+        calTodos = calTodos.filter(function (x) { return x.id !== t.id; });
+        calRenderTodo();
+      });
+      row.appendChild(check); row.appendChild(span); row.appendChild(del);
+      list.appendChild(row);
+    });
+    if (empty) {
+      empty.hidden = visible.length !== 0;
+      empty.textContent = calTodos.length === 0 ? 'Belum ada tugas' : 'Semua tugas selesai';
+    }
+  }
+  function calAddTodoFromInput() {
+    var inp = document.getElementById('calTodoInput');
+    var row = document.getElementById('calTodoInputRow');
+    if (!inp) return;
+    var title = inp.value.trim();
+    if (title) {
+      calTodos.unshift({ id: Date.now(), title: title.slice(0, 120), done: false });
+      inp.value = '';
+      calRenderTodo();
+    }
+    if (row) row.hidden = true;
+  }
   function calRenderAgenda() {
     var t = new Date(calSel + 'T00:00:00');
     document.getElementById('calAgendaTitle').textContent = GTCAL_DAYS_LONG[t.getDay()] + ', ' + t.getDate() + ' ' + GTCAL_MONTHS[t.getMonth()] + ' ' + t.getFullYear();
@@ -2238,7 +2375,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     calOpen = open;
     calScr.classList.toggle('open', open);
     calScr.setAttribute('aria-hidden', String(!open));
-    if (open) { calBuildGrid(); calRenderAgenda(); }
+    if (open) { calBuildGrid(); calRenderAgenda(); calRenderUpcoming(); calRenderTodo(); }
   }
   function calClosePickers() {
     document.getElementById('calMonthPick').hidden = true;
@@ -2303,7 +2440,34 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5) calShift(dx < 0 ? 1 : -1);
     });
   })();
+  /* Wiring kartu mini GTCal */
+  var _cuF = document.getElementById('calUpcomingFilter');
+  if (_cuF) _cuF.addEventListener('click', function () {
+    calUpcomingDays = calUpcomingDays === 7 ? 30 : 7;
+    calRenderUpcoming();
+  });
+  var _cuA = document.getElementById('calUpcomingAdd');
+  if (_cuA) _cuA.addEventListener('click', function () { flashToast('Membuka editor kalender…'); });
+  var _ctF = document.getElementById('calTodoFilter');
+  if (_ctF) _ctF.addEventListener('click', function () {
+    calTodoShowAll = !calTodoShowAll;
+    calRenderTodo();
+  });
+  var _ctA = document.getElementById('calTodoAdd');
+  if (_ctA) _ctA.addEventListener('click', function () {
+    var row = document.getElementById('calTodoInputRow');
+    var inp = document.getElementById('calTodoInput');
+    if (row) row.hidden = !row.hidden;
+    if (inp && row && !row.hidden) inp.focus();
+  });
+  var _ctOk = document.getElementById('calTodoOk');
+  if (_ctOk) _ctOk.addEventListener('click', calAddTodoFromInput);
+  var _ctIn = document.getElementById('calTodoInput');
+  if (_ctIn) _ctIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') calAddTodoFromInput(); });
+
   positionModuleTops();
+  calRenderUpcoming();
+  calRenderTodo();
 
   /* Tab Kelola | Coba keyboard */
   var gtkTabManage = document.getElementById('gtkTabManage');
