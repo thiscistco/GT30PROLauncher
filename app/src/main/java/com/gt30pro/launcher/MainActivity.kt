@@ -5478,7 +5478,7 @@ class MainActivity : Activity() {
         val values = ContentValues().apply {
             put(CalendarContract.Events.CALENDAR_ID, calId)
             put(CalendarContract.Events.TITLE, subject)
-            if (room.isNotBlank()) put(CalendarContract.Events.LOCATION, room)
+            if (room.isNotBlank()) put(CalendarContract.Events.EVENT_LOCATION, room)
             put(CalendarContract.Events.DESCRIPTION, "Jadwal mengajar")
             put(CalendarContract.Events.DTSTART, startMs)
             put(CalendarContract.Events.DTEND, startMs + durationMs)
