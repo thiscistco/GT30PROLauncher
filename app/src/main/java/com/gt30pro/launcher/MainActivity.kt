@@ -465,6 +465,7 @@ class MainActivity : Activity() {
         findViewById<HorizontalPagerView>(R.id.superAppPager).setOnDoubleTapListener {
             if (superAppOpen) lockScreen()
         }
+        applyAllRaisedHalos()
         // tombol cari kini di dalam searchbar (ikon magnifier, ketuk = cari aplikasi)
         buildPagerPages()
         wireSwitchAndPager()
@@ -2853,6 +2854,45 @@ class MainActivity : Activity() {
             !(jamOpen || iconsOpen || calOpen || settingsOpen)
     }
 
+    /** Terapkan latar timbul gaya IKON (squircle SoftTileView) ke view — blur Gaussian sejati.
+     *  Bila gagal di perangkat mana pun: latar bawaan (v1.319) dibiarkan. */
+    private fun applyRaisedHalo(viewId: Int, radiusDp: Float, round: Boolean, padDp: Float, fillTop: Int = 0xFFFFFFFF.toInt(), fillBottom: Int = 0xFFEDEEF3.toInt()) {
+        try {
+            val v = findViewById<View>(viewId) ?: return
+            v.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+            v.background = RaisedHaloDrawable(this, radiusDp, round, padDp, fillTop, fillBottom)
+        } catch (_: Throwable) {
+            // latar bawaan tetap dipakai — tidak boleh mengganggu layout inti
+        }
+    }
+
+    /** Ganti seluruh latar "timbul" modul bawaan sekaligus (dipanggil sekali di onCreate). */
+    private fun applyAllRaisedHalos() {
+        applyRaisedHalo(R.id.jamTimerReset, 21.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        applyRaisedHalo(R.id.jamAlarmAdd, 0f, true, 6f)
+        applyRaisedHalo(R.id.jamAlarmBack, 0f, true, 6f)
+        applyRaisedHalo(R.id.jamAlarmDelete, 0f, true, 6f)
+        applyRaisedHalo(R.id.jamStopwatchReset, 0f, true, 6f)
+        applyRaisedHalo(R.id.jamStopwatchLap, 0f, true, 6f)
+        applyRaisedHalo(R.id.calTodayButton, 21.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        applyRaisedHalo(R.id.calPrevMonth, 0f, true, 6f)
+        applyRaisedHalo(R.id.calNextMonth, 0f, true, 6f)
+        applyRaisedHalo(R.id.calMonthPill, 21.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        applyRaisedHalo(R.id.calYearPill, 21.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        applyRaisedHalo(R.id.calCard, 27f, false, 9f, 0xFFFFFFFF.toInt(), 0xFFF6F6F9.toInt())
+        applyRaisedHalo(R.id.calEventsCard, 17.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFF6F6F9.toInt())
+        applyRaisedHalo(R.id.calTodoCard, 17.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFF6F6F9.toInt())
+    }
+
+    /** Latar timbul gaya IKON untuk view yang dibuat programatik (pil bulan/tahun, tombol alarm). */
+    private fun raisedHaloOrFallback(radiusDp: Float, round: Boolean, padDp: Float, fallback: Int): android.graphics.drawable.Drawable {
+        return try {
+            RaisedHaloDrawable(this, radiusDp, round, padDp, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        } catch (_: Throwable) {
+            getDrawable(fallback)!!
+        }
+    }
+
     // ===== Popup aksi aplikasi (neumorphism) =====
 
     private fun showAppPopup(app: DrawerApp) {
@@ -5025,7 +5065,8 @@ class MainActivity : Activity() {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                         if (col < 3) marginEnd = dp(8)
                     }
-                    background = getDrawable(R.drawable.jw_pill_raised_selector)
+                    background = raisedHaloOrFallback(21.6f, false, 6f, R.drawable.jw_pill_raised_selector)
+                    setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                     setTextColor(if (idx == calShownMonth) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
                     textSize = 12.5f
                     setTypeface(nunitoBold())
@@ -5070,7 +5111,8 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).apply { if (year > thisYear - 60) topMargin = dp(6) }
-                background = getDrawable(R.drawable.jw_pill_raised_selector)
+                background = raisedHaloOrFallback(21.6f, false, 6f, R.drawable.jw_pill_raised_selector)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setTextColor(if (year == calShownYear) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
                 textSize = 13.5f
                 setTypeface(nunitoBold())
@@ -5822,7 +5864,8 @@ class MainActivity : Activity() {
             val delete = ImageView(this).apply {
                 setImageResource(R.drawable.ic_trash)
                 setColorFilter(Color.parseColor("#FF9AA0AD"), android.graphics.PorterDuff.Mode.SRC_IN)
-                setBackgroundResource(R.drawable.jw_circle_raised_selector)
+                background = raisedHaloOrFallback(0f, true, 6f, R.drawable.jw_circle_raised_selector)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setPadding(dp(8), dp(8), dp(8), dp(8))
                 layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
                     marginStart = dp(8)
@@ -5847,7 +5890,8 @@ class MainActivity : Activity() {
     /** Wiring panel alarm (dipanggil sekali di onCreate). */
     private fun setupAlarmPanel() {
         findViewById<ImageView>(R.id.jamAlarmAdd)?.apply {
-            setBackgroundResource(R.drawable.jw_circle_raised_selector)
+            background = raisedHaloOrFallback(0f, true, 6f, R.drawable.jw_circle_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             setOnClickListener { Haptics.tap(this);  openAlarmEditor(null) }
         }
         findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { Haptics.tap(this);  closeAlarmEditor() }
@@ -6043,7 +6087,8 @@ class MainActivity : Activity() {
             setDragStepListener(v) { delta -> adjustJamTimerFromDrag(delta, 0) }
         }
         findViewById<ImageView>(R.id.jamTimerReset)?.apply {
-            setBackgroundResource(R.drawable.jw_pill_raised_selector)
+            background = raisedHaloOrFallback(21.6f, false, 6f, R.drawable.jw_pill_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
         }
@@ -6356,12 +6401,14 @@ class MainActivity : Activity() {
             setOnClickListener { Haptics.tap(this);  stopwatchTogglePressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchReset)?.apply {
-            setBackgroundResource(R.drawable.jw_circle_raised_selector)
+            background = raisedHaloOrFallback(0f, true, 6f, R.drawable.jw_circle_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  stopwatchResetPressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchLap)?.apply {
-            setBackgroundResource(R.drawable.jw_circle_raised_selector)
+            background = raisedHaloOrFallback(0f, true, 6f, R.drawable.jw_circle_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  stopwatchLapPressed() }
         }
