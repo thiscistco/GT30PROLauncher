@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTCal: lingkaran tanggal terpilih / hari ini — putih raised lembut di atas kartu putih (gaya gambar referensi) -->
+<!-- GTCal: lingkaran tanggal terpilih/hari ini — halo putih kiri-atas + halo gelap kanan-bawah -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:left="1dp" android:top="2dp" android:right="1dp" android:bottom="0dp">
-        <shape android:shape="oval"><solid android:color="#FFD2D7E2" /></shape>
+    <item android:left="1.2dp" android:top="1.7dp" android:right="0.7dp" android:bottom="0.5dp">
+        <shape android:shape="oval">
+            <solid android:color="#1F9AA5B1" />
+        </shape>
     </item>
-    <item android:left="1dp" android:top="0dp" android:right="1dp" android:bottom="2dp">
-        <shape android:shape="oval"><solid android:color="#FFFFFF" /></shape>
+    <item android:left="0.7dp" android:top="0.7dp" android:right="1.2dp" android:bottom="1.7dp">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+    <item android:left="1.1dp" android:top="1.1dp" android:right="1.1dp" android:bottom="1.2dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="19dp"
+                android:centerY="0.4"
+                android:startColor="#FFFFFFFF"
+                android:endColor="#F2F3F7" />
+        </shape>
     </item>
 </layer-list>

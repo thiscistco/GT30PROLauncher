@@ -1,33 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTCal/Jam: tombol lingkaran timbul (neumorphism) — rim gelap kanan-bawah + highlight kiri-atas diperkuat agar kecembungan jelas -->
+<!-- GTCal/Jam: tombol lingkaran timbul — halo putih kiri-atas + halo gelap kanan-bawah (bukan elevasi uniform) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
+    <item android:left="2.4dp" android:top="3dp" android:right="1.2dp" android:bottom="1.2dp">
         <shape android:shape="oval">
-            <solid android:color="#3D9AA5B1" />
+            <solid android:color="#1F9AA5B1" />
         </shape>
     </item>
-    <item android:left="1dp" android:right="1dp" android:top="1.3dp" android:bottom="1.9dp">
+    <item android:left="1.2dp" android:top="1.5dp" android:right="2.4dp" android:bottom="2.7dp">
         <shape android:shape="oval">
             <solid android:color="#559AA5B1" />
         </shape>
     </item>
-    <item android:left="2.1dp" android:right="2.1dp" android:top="2.7dp" android:bottom="3.8dp">
+    <item android:left="1.3dp" android:top="0.9dp" android:right="2.3dp" android:bottom="3.3dp">
         <shape android:shape="oval">
-            <solid android:color="#739AA5B1" />
+            <solid android:color="#B3FFFFFF" />
         </shape>
     </item>
-    <item android:left="1.1dp" android:right="3.2dp" android:top="0.8dp" android:bottom="2.8dp">
+    <item android:left="0.6dp" android:top="0.3dp" android:right="3dp" android:bottom="3.9dp">
         <shape android:shape="oval">
-            <solid android:color="#F2FFFFFF" />
+            <solid android:color="#FFFFFF" />
         </shape>
     </item>
-    <item android:left="2.5dp" android:right="2.5dp" android:top="1.9dp" android:bottom="3.1dp">
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2.1dp">
         <shape android:shape="oval">
             <gradient
                 android:type="radial"
-                android:gradientRadius="30dp"
+                android:gradientRadius="26dp"
+                android:centerY="0.38"
                 android:startColor="#FFFFFFFF"
-                android:endColor="#ECEDF2" />
+                android:endColor="#EDEEF3" />
         </shape>
     </item>
 </layer-list>

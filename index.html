@@ -1120,18 +1120,18 @@
   .cal-header { display: flex; align-items: center; gap: 10px; }
   .cal-nav { width: calc(9.45 * var(--mm)); height: calc(9.45 * var(--mm)); border: 0; border-radius: 50%;
     background: radial-gradient(circle at 38% 32%, #ffffff 0%, #eceef3 62%, #e2e4eb 100%);
-    box-shadow: 6px 7px 13px #cfd1da, -4px -5px 10px #ffffff, inset 0 -2px 3px rgba(154,165,177,.45), inset 0 1px 1.5px rgba(255,255,255,.95);
+    box-shadow: -5px -5px 10px #ffffff, 6px 7px 13px #c9cbd4, inset 0 1px 1px rgba(255,255,255,.9);
     display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .cal-nav svg { width: 45%; height: 45%; }
   .cal-spacer { flex: 1; }
   .cal-pill { display: flex; align-items: center; gap: 6px; height: calc(9.45 * var(--mm)); padding: 0 12px; border: 0; border-radius: 999px;
     background: radial-gradient(120% 150% at 38% 25%, #ffffff 0%, #eceef3 62%, #e2e4eb 100%);
-    box-shadow: 6px 7px 13px #cfd1da, -4px -5px 10px #ffffff, inset 0 -2px 3px rgba(154,165,177,.45), inset 0 1px 1.5px rgba(255,255,255,.95);
+    box-shadow: -5px -5px 10px #ffffff, 6px 7px 13px #c9cbd4, inset 0 1px 1px rgba(255,255,255,.9);
     font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 14px; color: #3a3f4a; cursor: pointer; }
   .cal-today { padding: 0 14px; font-size: 13px; }
   .cal-pill svg { width: 11px; height: 11px; }
   .cal-card { margin-top: 14px; background: #ffffff; border-radius: 30px; padding: 16px 14px 14px;
-    box-shadow: 0 20px 44px rgba(112, 122, 148, .34), 0 4px 10px rgba(112, 122, 148, .18); touch-action: pan-y; }
+    box-shadow: -16px -12px 28px #ffffff, 18px 20px 38px rgba(112, 122, 148, .38); touch-action: pan-y; }
   .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
     font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: .09em; color: #a3a4ae; margin-bottom: 8px; }
   .cal-week .sun { color: #d64545; }
@@ -1142,12 +1142,12 @@
   .cal-cell.dim .cal-num { color: #c9cad4; }
   .cal-cell.sun .cal-num, .cal-cell.holiday .cal-num { color: #d64545; }
   .cal-cell.dim.sun .cal-num, .cal-cell.dim.holiday .cal-num { color: #e3b9b9; }
-  .cal-cell.today .cal-num, .cal-cell.selected .cal-num { background: #ffffff; box-shadow: 0 4px 10px rgba(112, 122, 148, .35), inset 0 0 0 1px #edeff4; font-weight: 800; color: #383d47; }
+  .cal-cell.today .cal-num, .cal-cell.selected .cal-num { background: #ffffff; box-shadow: -3px -3px 6px #ffffff, 3px 4px 9px rgba(112, 122, 148, .4); font-weight: 800; color: #383d47; }
   .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #f97316; visibility: hidden; }
   .cal-cell.has-event .cal-dot { visibility: visible; }
   .cal-mini-row { display: flex; gap: 8px; margin-top: 10px; height: calc(26 * var(--mm)); flex: none; }
   .cal-mini-card { flex: 1; min-width: 0; background: #ffffff; border-radius: calc(3.4 * var(--mm));
-    padding: calc(1.5 * var(--mm)) calc(1.6 * var(--mm)) calc(1 * var(--mm)); box-shadow: 0 12px 26px rgba(112, 122, 148, .34), 0 2px 6px rgba(112, 122, 148, .18);
+    padding: calc(1.5 * var(--mm)) calc(1.6 * var(--mm)) calc(1 * var(--mm)); box-shadow: -7px -6px 15px #ffffff, 9px 11px 22px rgba(112, 122, 148, .36);
     display: flex; flex-direction: column; }
   .cal-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: none; }
   .cal-mini-title { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; color: #3a3f4a; letter-spacing: .01em; white-space: nowrap; }

@@ -3731,6 +3731,14 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html) ikut dicerminkan (dua `.cal-spacer` + padding kartu 14px).
 - LauncherGT 1.313 -> 1.314 (VC315 -> 316).
 
+## GTCal — arah cahaya neumorphic dibenarkan (2026-12-18, v1.315)
+- Umpan balik pengguna + gambar referensi: dengan sumber cahaya dari kiri-atas, **sisi kiri-atas yang menghadap cahaya harus PUTIH**, bayangan gelap jatuh kanan-bawah. Implementasi lama memakai `android:elevation` → bayangan gelap material **uniform ke semua sisi termasuk kiri-atas** (tidak sesuai arah cahaya).
+- Semua latar timbul dibangun ulang jadi layer-list "halo": halo putih kiri-atas (tebal, putih solid + langkah #B3FFFFFF) + halo gelap kanan-bawah (langkah #1F9AA5B1/#2E9AA5B1) + permukaan dengan gradient (radial untuk tombol/lingkaran, linear 45° untuk kartu). `cal_card_bg`, `cal_mini_card_bg`, `jw_circle_raised`, `jw_pill_raised`, `cal_day_today`.
+- `android:elevation` DIBUANG dari kartu kalender & kartu mini (tidak ada lagi bayangan material; halo sepenuhnya di dalam batas drawable → tidak bisa terpotong).
+- `jw_*_raised_pressed` tetap versi cekungan (inset) — sesuai gaya neumorphic (ditekan = tenggelam).
+- Pratinjau (index.html): `.cal-nav`/`.cal-pill`/`.cal-card`/`.cal-mini-card`/`.cal-num(.today)` box-shadow diubah: putih di kiri-atas, gelap di kanan-bawah (bukan bayangan ke segala arah).
+- LauncherGT 1.314 -> 1.315 (VC316 -> 317).
+
 ## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
 - Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
 - **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.

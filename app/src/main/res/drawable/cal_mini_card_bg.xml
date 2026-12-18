@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTCal: kartu mini (Acara Terdekat / ToDo) — putih membulat radius 20dp di atas latar #EBECF0 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FFFFFF" />
-    <corners android:radius="20dp" />
-</shape>
+<!-- GTCal: kartu mini timbul — halo putih kiri-atas + halo gelap kanan-bawah; TANPA bayangan material -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="3.2dp" android:top="4dp" android:right="1.6dp" android:bottom="1.6dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#1A9AA5B1" />
+        </shape>
+    </item>
+    <item android:left="2.2dp" android:top="2.7dp" android:right="2.6dp" android:bottom="2.7dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#2E9AA5B1" />
+        </shape>
+    </item>
+    <item android:left="1.8dp" android:top="1.2dp" android:right="2.9dp" android:bottom="4.8dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#B3FFFFFF" />
+        </shape>
+    </item>
+    <item android:left="1.2dp" android:top="0.6dp" android:right="3.5dp" android:bottom="5.4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+    <item android:left="2.4dp" android:top="2.4dp" android:right="2.4dp" android:bottom="2.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="17.6dp" />
+            <gradient
+                android:type="linear"
+                android:angle="45"
+                android:startColor="#FFFFFF"
+                android:endColor="#F6F6F9" />
+        </shape>
+    </item>
+</layer-list>
