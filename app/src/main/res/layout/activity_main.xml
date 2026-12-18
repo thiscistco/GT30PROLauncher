@@ -1091,8 +1091,9 @@ Ketuk + untuk menambah"
                 </LinearLayout>
 
                 <Space
-                    android:layout_width="8dp"
-                    android:layout_height="0dp" />
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
 
                 <ImageView
                     android:id="@+id/calPrevMonth"
@@ -1206,11 +1207,12 @@ Ketuk + untuk menambah"
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
-                <!-- Label hari: SEN..SAB abu, MIN merah (Senin = kolom pertama) -->
+                <!-- Label hari: SEN..SAB abu, MIN merah (Senin = kolom pertama); padding 14dp = rata dengan grid -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp">
 
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEN" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="SEL" android:fontFamily="@font/nunito_bold" android:textColor="#FFA3A4AE" android:textSize="11.5sp" android:letterSpacing="0.08" />
@@ -1227,7 +1229,8 @@ Ketuk + untuk menambah"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:orientation="vertical" />
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp" />
             </LinearLayout>
 
             <!-- Dua kartu ringkas di bawah kalender (berdampingan): Acara Terdekat | ToDo -->

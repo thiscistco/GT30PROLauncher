@@ -1130,7 +1130,7 @@
     font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 14px; color: #3a3f4a; cursor: pointer; }
   .cal-today { padding: 0 14px; font-size: 13px; }
   .cal-pill svg { width: 11px; height: 11px; }
-  .cal-card { margin-top: 14px; background: #ffffff; border-radius: 30px; padding: 16px 10px 14px;
+  .cal-card { margin-top: 14px; background: #ffffff; border-radius: 30px; padding: 16px 14px 14px;
     box-shadow: 0 20px 44px rgba(112, 122, 148, .34), 0 4px 10px rgba(112, 122, 148, .18); touch-action: pan-y; }
   .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
     font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: .09em; color: #a3a4ae; margin-bottom: 8px; }
@@ -1738,8 +1738,10 @@
         <section class="cal-screen" id="calScreen" aria-hidden="true" aria-label="GTCal">
           <div class="cal-header">
             <button class="cal-pill cal-today" id="calToday" type="button" aria-label="Kembali ke hari ini">Hari Ini</button>
+            <div class="cal-spacer"></div>
             <button class="cal-nav" id="calPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
             <button class="cal-nav" id="calNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            <div class="cal-spacer"></div>
             <div class="cal-spacer"></div>
             <button class="cal-pill" id="calMonthPill" type="button" aria-label="Pilih bulan"><span id="calMonthLabel">Desember</span><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>
             <button class="cal-pill" id="calYearPill" type="button" aria-label="Pilih tahun"><span id="calYearLabel">2026</span><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5"/></svg></button>

@@ -3725,6 +3725,12 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Jawaban pertanyaan margin label hari (SEN..MIN): **tidak ada margin** — label membagi lebar kolom via `layout_weight="1"` + `gravity="center"`, kartu kalender tanpa padding horizontal; kartu hanya ber-padding atas 18dp & bawah 16dp. Judul agenda `layout_marginTop` kontainer 14dp, title 13.5sp tanpa margin.
 - LauncherGT 1.312 -> 1.313 (VC314 -> 315).
 
+## GTCal — jarak tombol panah & padding label (2026-12-18, v1.314)
+- Baris kepala: kolom fleksibel SAMA di kiri pasangan panah dan di kanannya (`Space layout_weight="1"` dua sisi) — jarak `Hari Ini→◀` selalu sama dengan `▶→pil bulan` di lebar layar mana pun; ◀↔▶ tetap 8dp. Pesan pengguna: "sesuaikan jarak 2 tombol panah agar jaraknya dengan tombol hari ini dan tombol bulan sama".
+- Kartu kalender: baris label SEN..MIN & grid tanggal (`calDayGrid`) diberi `paddingHorizontal="14dp"` (saran yang disetujui pengguna) — label tidak lagi menempel tepi membulat kartu, tetap rata kolom dengan tanggal; gaya neumorphic dipertahankan.
+- Pratinjau (index.html) ikut dicerminkan (dua `.cal-spacer` + padding kartu 14px).
+- LauncherGT 1.313 -> 1.314 (VC315 -> 316).
+
 ## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
 - Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
 - **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.
