@@ -2,7 +2,6 @@ package com.gt30pro.launcher
 
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -575,23 +574,26 @@ class MainActivity : Activity() {
     /** Tampilkan crash yang tercatat sebelumnya (bila ada), lalu hapus catatannya. */
     private fun showPreviousCrashDialog(text: String) {
         try {
-            AlertDialog.Builder(this)
-                .setTitle("Crash terakhir tercatat")
-                .setMessage(text.take(4000))
-                .setPositiveButton("Salin & tutup") { _, _ ->
+            showNeoDialog(
+                title = "Crash terakhir tercatat",
+                message = text.take(4000),
+                positiveText = "Salin & tutup",
+                onPositive = {
                     try {
                         val clip = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
                         clip.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
                     } catch (_: Exception) {
                     }
-                }
-                .setOnDismissListener {
+                    true
+                },
+                negativeText = null,
+                onDismiss = {
                     try {
                         File(filesDir, "crash.txt").delete()
                     } catch (_: Exception) {
                     }
-                }
-                .show()
+                },
+            )
         } catch (_: Exception) {
         }
     }
@@ -599,12 +601,14 @@ class MainActivity : Activity() {
     /** Tampilkan kesalahan fatal di layar alih-alih menutup diam-diam. */
     private fun showFatalError(t: Throwable) {
         try {
-            AlertDialog.Builder(this)
-                .setTitle("Terjadi kesalahan")
-                .setMessage(t.stackTraceToString().take(4000))
-                .setPositiveButton("Tutup") { _, _ -> finish() }
-                .setOnCancelListener { finish() }
-                .show()
+            showNeoDialog(
+                title = "Terjadi kesalahan",
+                message = t.stackTraceToString().take(4000),
+                positiveText = "Tutup",
+                onPositive = { finish(); true },
+                negativeText = null,
+                onDismiss = { finish() },
+            )
         } catch (_: Exception) {
             finish()
         }
@@ -2796,12 +2800,13 @@ class MainActivity : Activity() {
         vmToggle.setSwitchState(voiceMatchEnabled(), animate = false)
         findViewById<TextView>(R.id.voiceMatchTrain).setOnClickListener { Haptics.tap(this);  openVoiceMatchTraining() }
         findViewById<TextView>(R.id.voiceMatchClear).setOnClickListener { Haptics.tap(this); 
-            AlertDialog.Builder(this)
-                .setTitle("Hapus template suara?")
-                .setMessage("Perintah suara tidak lagi memfilter suara Anda. Lanjutkan?")
-                .setPositiveButton("Hapus") { _, _ -> VoiceMatch.clear(this); refreshVoiceMatchSection() }
-                .setNegativeButton("Batal", null)
-                .show()
+            showNeoDialog(
+                title = "Hapus template suara?",
+                message = "Perintah suara tidak lagi memfilter suara Anda. Lanjutkan?",
+                positiveText = "Hapus",
+                destructive = true,
+                onPositive = { VoiceMatch.clear(this); refreshVoiceMatchSection(); true },
+            )
         }
         // Asisten digital
         findViewById<TextView>(R.id.assistantAction).setOnClickListener { Haptics.tap(this);  requestAssistantRole() }
@@ -2809,10 +2814,12 @@ class MainActivity : Activity() {
         refreshVoiceMatchSection()
         // reset ikon kustom
         findViewById<TextView>(R.id.resetIconsButton).setOnClickListener { Haptics.tap(this); 
-            AlertDialog.Builder(this)
-                .setTitle("Reset ikon kustom")
-                .setMessage("Semua ikon aplikasi yang diganti akan kembali ke ikon bawaan. Lanjutkan?")
-                .setPositiveButton("Reset") { _, _ ->
+            showNeoDialog(
+                title = "Reset ikon kustom",
+                message = "Semua ikon aplikasi yang diganti akan kembali ke ikon bawaan. Lanjutkan?",
+                positiveText = "Reset",
+                destructive = true,
+                onPositive = {
                     try {
                         iconDir.listFiles()?.forEach { f -> runCatching { f.delete() } }
                         rebuildDrawer()
@@ -2820,9 +2827,9 @@ class MainActivity : Activity() {
                     } catch (_: Exception) {
                         Toast.makeText(this, "Gagal mereset ikon", Toast.LENGTH_SHORT).show()
                     }
-                }
-                .setNegativeButton("Batal", null)
-                .show()
+                    true
+                },
+            )
         }
     }
 
@@ -2902,6 +2909,233 @@ class MainActivity : Activity() {
         }
     }
 
+    // ===== Dialog neumorphic launcher (v1.327) =====
+
+    private fun nunitoRegular(): android.graphics.Typeface = resources.getFont(R.font.nunito_regular)
+
+    /** Kartu dialog timbul Gaussian (resep ikon), fallback jw_card. Perlu software layer. */
+    private fun neoCard(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = raisedHaloOrFallback(25f, false, 6f, R.drawable.jw_card)
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+        setPadding(mm(2.4f), mm(2.1f), mm(2.4f), mm(1.5f))
+        clipChildren = false
+        clipToPadding = false
+    }
+
+    /** Latar field cekung (inset) ala launcher: fill #E4E6EC, sudut membulat, tanpa garis bawah material. */
+    private fun neoFieldBackground(radiusMm: Float = 2.2f): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(Color.parseColor("#E4E6EC"))
+        cornerRadius = mm(radiusMm).toFloat()
+    }
+
+    /** Field teks inset gaya launcher (Nunito Regular, warna teks & hint launcher). */
+    private fun neoEditText(hintText: String, maxLines: Int = 1, prefill: String? = null): EditText = EditText(this).apply {
+        hint = hintText
+        prefill?.let { setText(it); setSelection(it.length) }
+        inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        setPadding(mm(1.7f), mm(1.15f), mm(1.7f), mm(1.15f))
+        this.maxLines = maxLines
+        background = neoFieldBackground()
+        typeface = nunitoRegular()
+        textSize = 15f
+        setTextColor(Color.parseColor("#2B2F36"))
+        setHintTextColor(Color.parseColor("#A3A8B2"))
+    }
+
+    /** Pesan panjang (crash/log) digulir di dalam dialog. */
+    private fun neoLongMessage(text: String): View {
+        val tv = TextView(this).apply {
+            this.text = text
+            setTextColor(Color.parseColor("#6F747E"))
+            textSize = 11.5f
+            typeface = nunitoRegular()
+            setPadding(mm(0.6f), mm(0.8f), mm(0.6f), mm(0.8f))
+            setTextIsSelectable(true)
+        }
+        return ScrollView(this).apply {
+            isVerticalScrollBarEnabled = true
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(280))
+            addView(tv)
+        }
+    }
+
+    private fun setNeoBadge(tv: TextView, on: Boolean) {
+        tv.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            if (on) {
+                setColor(Color.parseColor("#B5765F"))
+            } else {
+                setColor(Color.TRANSPARENT)
+                setStroke(dp(2), Color.parseColor("#C7C8D2"))
+            }
+        }
+        tv.text = if (on) "✓" else ""
+        tv.setTextColor(Color.WHITE)
+    }
+
+    private fun buildNeoChoiceRow(label: String, selected: Boolean): Pair<LinearLayout, TextView> {
+        val badge = TextView(this).apply {
+            gravity = Gravity.CENTER
+            textSize = 12f
+            typeface = nunitoBold()
+            layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
+        }
+        setNeoBadge(badge, selected)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            background = rippleBackground()
+            setPadding(mm(0.5f), mm(0.8f), mm(0.2f), mm(0.8f))
+        }
+        row.addView(TextView(this).apply {
+            text = label
+            setTextColor(Color.parseColor("#2B2F36"))
+            textSize = 14f
+            typeface = nunitoRegular()
+            maxLines = 2
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        row.addView(badge)
+        return row to badge
+    }
+
+    /** Daftar pilihan tunggal bergaya launcher: label Nunito + lingkaran cek terracotta. */
+    private fun neoSingleChoiceList(items: List<String>, selectedIndex: Int, onPick: (Int) -> Unit): View {
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, mm(0.8f), 0, 0) }
+        items.forEachIndexed { i, label ->
+            val (row, _) = buildNeoChoiceRow(label, i == selectedIndex)
+            row.setOnClickListener { Haptics.tap(this); onPick(i) }
+            col.addView(row)
+        }
+        return col
+    }
+
+    /** Daftar centang multi-pilihan (scroll, maks ±9 baris) — circle check terracotta/teroutline. */
+    private fun neoMultiChoiceList(items: List<String>, checked: BooleanArray, onToggle: (Int, Boolean) -> Unit): View {
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, mm(0.8f), 0, 0) }
+        items.forEachIndexed { i, label ->
+            val (row, badge) = buildNeoChoiceRow(label, checked[i])
+            row.setOnClickListener {
+                Haptics.tap(this)
+                checked[i] = !checked[i]
+                setNeoBadge(badge, checked[i])
+                onToggle(i, checked[i])
+            }
+            col.addView(row)
+        }
+        return ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, minOf(items.size, 9) * dp(46))
+            addView(col)
+        }
+    }
+
+    /**
+     * Dialog neumorphic launcher: kartu timbul Gaussian + Nunito + tombol teks (periwinkle #8B94B4 untuk
+     * Batal/netral, terracotta #B5765F untuk aksi utama; destruktif = merah bata #B3402F).
+     * onPositive mengembalikan Boolean: true = tutup dialog; false = tetap terbuka (validasi form).
+     * positiveText/negativeText/neutralText null = tombol tidak ditampilkan.
+     */
+    private fun showNeoDialog(
+        title: String?,
+        message: String? = null,
+        view: View? = null,
+        positiveText: String? = null,
+        destructive: Boolean = false,
+        onPositive: (() -> Boolean)? = null,
+        negativeText: String? = "Batal",
+        onNegative: (() -> Unit)? = null,
+        neutralText: String? = null,
+        onNeutral: (() -> Unit)? = null,
+        onDismiss: (() -> Unit)? = null,
+    ): android.app.Dialog {
+        val card = neoCard()
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Translucent_NoTitleBar)
+        if (!title.isNullOrBlank()) {
+            card.addView(TextView(this).apply {
+                text = title
+                setTextColor(Color.parseColor("#2B2F36"))
+                textSize = 17f
+                typeface = nunitoBold()
+            })
+        }
+        if (!message.isNullOrBlank()) {
+            if (message.length > 400) {
+                card.addView(neoLongMessage(message).apply {
+                    (layoutParams as? LinearLayout.LayoutParams)?.topMargin = mm(0.9f)
+                })
+            } else {
+                card.addView(TextView(this).apply {
+                    text = message
+                    setTextColor(Color.parseColor("#6F747E"))
+                    textSize = 13.5f
+                    typeface = nunitoRegular()
+                    lineSpacingMultiplier = 1.18f
+                    if (!title.isNullOrBlank()) setPadding(0, mm(0.9f), 0, 0)
+                })
+            }
+        }
+        if (view != null) {
+            if (view.layoutParams is LinearLayout.LayoutParams) {
+                card.addView(view)
+            } else {
+                card.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            }
+            (view.layoutParams as? LinearLayout.LayoutParams)?.topMargin = mm(1.2f)
+        }
+        val hasButtons = !positiveText.isNullOrBlank() || !negativeText.isNullOrBlank() || !neutralText.isNullOrBlank()
+        if (hasButtons) {
+            card.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, mm(1.5f), 0, 0)
+                if (!neutralText.isNullOrBlank()) {
+                    addView(dialogButton(neutralText!!, "#8B94B4", bold = false) {
+                        onNeutral?.invoke()
+                        dialog.dismiss()
+                    })
+                }
+                addView(View(this@MainActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                })
+                if (!negativeText.isNullOrBlank()) {
+                    addView(dialogButton(negativeText!!, "#8B94B4") {
+                        onNegative?.invoke()
+                        dialog.dismiss()
+                    })
+                }
+                if (!positiveText.isNullOrBlank()) {
+                    addView(dialogButton(positiveText!!, if (destructive) "#B3402F" else "#B5765F") {
+                        val close = onPositive?.invoke() ?: true
+                        if (close) dialog.dismiss()
+                    })
+                }
+            })
+        }
+        try {
+            dialog.setContentView(card)
+            dialog.window?.apply {
+                setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                setFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND, WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                setDimAmount(0.45f)
+                setGravity(Gravity.CENTER)
+                setLayout(
+                    resources.displayMetrics.widthPixels - 2 * mm(3.5f),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            dialog.setOnDismissListener { onDismiss?.invoke() }
+            dialog.setCancelable(true)
+            dialog.show()
+        } catch (_: Exception) {
+        }
+        return dialog
+    }
+
     // ===== Popup aksi aplikasi (neumorphism) =====
 
     private fun showAppPopup(app: DrawerApp) {
@@ -2914,15 +3148,9 @@ class MainActivity : Activity() {
         dim.setBackgroundColor(Color.argb(70, 20, 22, 30))
         dim.setOnClickListener { Haptics.tap(this);  hideAppPopup() }
         root.addView(dim)
-        // kartu raised (rounded, #F2F3F7, elevation) — lebar tetap ringkas, tengah
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = android.graphics.drawable.GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(Color.parseColor("#F2F3F7"))
-                cornerRadius = mm(3.2f).toFloat()
-            }
-            elevation = dp(16).toFloat()
+        // kartu raised Gaussian (resep ikon) — latar popup aksi aplikasi
+        val card = neoCard().apply {
+            background = raisedHaloOrFallback(14f, false, 5f, R.drawable.jw_card)
             layoutParams = FrameLayout.LayoutParams(
                 mm(54f),
                 FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -3079,12 +3307,9 @@ class MainActivity : Activity() {
             maxLines = 1
             setTextColor(Color.parseColor("#2B2F36"))
             textSize = 16f
+            typeface = nunitoRegular()
             // field cekung: fill gelap-lembut rounded, tanpa garis bawah material
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(Color.parseColor("#E4E6EC"))
-                cornerRadius = mm(2.2f).toFloat()
-            }
+            background = neoFieldBackground()
             setPadding(mm(1.7f), mm(1.2f), mm(1.7f), mm(1.2f))
             imeOptions = EditorInfo.IME_ACTION_DONE
         }
@@ -3104,15 +3329,7 @@ class MainActivity : Activity() {
             if (actionId == EditorInfo.IME_ACTION_DONE) { doSave(); true } else false
         }
 
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(Color.parseColor("#F2F3F7"))
-                cornerRadius = mm(4f).toFloat()
-            }
-            setPadding(mm(2.4f), mm(2.3f), mm(2.4f), mm(1.5f))
-        }
+        val card = neoCard()
         card.addView(TextView(this).apply {
             text = "Edit aplikasi"
             setTextColor(Color.parseColor("#2B2F36"))
@@ -3218,12 +3435,9 @@ class MainActivity : Activity() {
             maxLines = 1
             setTextColor(Color.parseColor("#2B2F36"))
             textSize = 16f
+            typeface = nunitoRegular()
             // field cekung: fill gelap-lembut rounded, tanpa garis bawah material
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(Color.parseColor("#E4E6EC"))
-                cornerRadius = mm(2.2f).toFloat()
-            }
+            background = neoFieldBackground()
             setPadding(mm(1.7f), mm(1.2f), mm(1.7f), mm(1.2f))
             imeOptions = EditorInfo.IME_ACTION_DONE
         }
@@ -3243,15 +3457,7 @@ class MainActivity : Activity() {
             if (actionId == EditorInfo.IME_ACTION_DONE) { doSave(null); true } else false
         }
 
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(Color.parseColor("#F2F3F7"))
-                cornerRadius = mm(4f).toFloat()
-            }
-            setPadding(mm(2.4f), mm(2.3f), mm(2.4f), mm(1.5f))
-        }
+        val card = neoCard()
         card.addView(TextView(this).apply {
             text = "Ubah nama aplikasi"
             setTextColor(Color.parseColor("#2B2F36"))
@@ -3749,17 +3955,18 @@ class MainActivity : Activity() {
             values += pack.pkg
         }
         val checked = values.indexOfFirst { it == current }.takeIf { it >= 0 } ?: 0
-        AlertDialog.Builder(this)
-            .setTitle("Paket ikon")
-            .setSingleChoiceItems(labels.toTypedArray(), checked) { dialog, which ->
+        val holder = arrayOfNulls<android.app.Dialog>(1)
+        holder[0] = showNeoDialog(
+            title = "Paket ikon",
+            view = neoSingleChoiceList(labels, checked) { which ->
                 setIconPackPkg(values[which])
                 updateIconPackDisplay()
                 rebuildDrawer()
-                dialog.dismiss()
+                holder[0]?.dismiss()
                 Toast.makeText(this, if (values[which] == null) "Ikon bawaan dipakai" else "Paket ikon diterapkan: ${labels[which]}", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Tutup", null)
-            .show()
+            },
+            negativeText = "Tutup",
+        )
     }
 
     /** Tombol Apply di bar bawah halaman GTcon: terapkan GTcon (paket ikon bawaan) ke aplikasi di app drawer. */
@@ -4147,16 +4354,18 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Handle dikembalikan ke tengah", Toast.LENGTH_SHORT).show()
         }
         findViewById<View>(R.id.smartEdgeResetGestures)?.setOnClickListener { Haptics.tap(this); 
-            AlertDialog.Builder(this)
-                .setTitle("Reset gesture?")
-                .setMessage("Semua aksi gesture GTedge dikembalikan ke bawaan.")
-                .setPositiveButton("Reset") { _, _ ->
+            showNeoDialog(
+                title = "Reset gesture?",
+                message = "Semua aksi gesture GTedge dikembalikan ke bawaan.",
+                positiveText = "Reset",
+                destructive = true,
+                onPositive = {
                     SmartEdgeController.resetGestures(gridPrefs)
                     refreshEdgeGestureLabels()
                     Toast.makeText(this, "Gesture dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Batal", null)
-                .show()
+                    true
+                },
+            )
         }
     }
 
@@ -4356,41 +4565,44 @@ class MainActivity : Activity() {
         }
         val allowed = (gridPrefs.getStringSet(IslandController.PREF_ALLOW, emptySet()) ?: emptySet()).toMutableSet()
         val checked = BooleanArray(apps.size) { allowed.contains(apps[it].pkg) }
-        AlertDialog.Builder(this)
-            .setTitle("Aplikasi yang boleh tampil")
-            .setMultiChoiceItems(apps.map { it.label }.toTypedArray(), checked) { _, which, isChecked ->
-                if (isChecked) allowed.add(apps[which].pkg) else allowed.remove(apps[which].pkg)
-            }
-            .setPositiveButton("Simpan") { _, _ ->
+        showNeoDialog(
+            title = "Aplikasi yang boleh tampil",
+            view = neoMultiChoiceList(apps.map { it.label }, checked) { i, on ->
+                if (on) allowed.add(apps[i].pkg) else allowed.remove(apps[i].pkg)
+            },
+            positiveText = "Simpan",
+            onPositive = {
                 gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, allowed).apply()
                 refreshIslandAllowlistSummary()
                 Toast.makeText(this, "Daftar aplikasi GTland disimpan", Toast.LENGTH_SHORT).show()
-            }
-            .setNeutralButton("Kosongkan") { _, _ ->
+                true
+            },
+            neutralText = "Kosongkan",
+            onNeutral = {
                 gridPrefs.edit().putStringSet(IslandController.PREF_ALLOW, emptySet()).apply()
                 refreshIslandAllowlistSummary()
                 Toast.makeText(this, "Daftar aplikasi GTland dikosongkan", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+            },
+        )
     }
 
     private fun showEdgeGestureDialog(gestureKey: String) {
         val label = SmartEdgeController.GESTURES.firstOrNull { it.first == gestureKey }?.second ?: gestureKey
         val keys = SmartEdgeController.ACTION_KEYS
         val current = SmartEdgeController.gestureAction(gridPrefs, gestureKey)
-        AlertDialog.Builder(this)
-            .setTitle("Aksi — $label")
-            .setSingleChoiceItems(
-                keys.map { SmartEdgeController.ACTION_LABELS[it] ?: it }.toTypedArray(),
+        val holder = arrayOfNulls<android.app.Dialog>(1)
+        holder[0] = showNeoDialog(
+            title = "Aksi — $label",
+            view = neoSingleChoiceList(
+                keys.map { SmartEdgeController.ACTION_LABELS[it] ?: it },
                 keys.indexOf(current).coerceAtLeast(0),
-            ) { dialog, which ->
+            ) { which ->
                 gridPrefs.edit().putString("smart_edge_gesture_$gestureKey", keys[which]).apply()
                 refreshEdgeGestureLabels()
-                dialog.dismiss()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+                holder[0]?.dismiss()
+            },
+            negativeText = "Batal",
+        )
     }
     private fun openJam() {
         if (jamOpen) return
@@ -4994,16 +5206,12 @@ class MainActivity : Activity() {
     }
 
     private fun showCalTodoAddDialog() {
-        val input = EditText(this).apply {
-            hint = "Tulis tugas…"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            maxLines = 2
-        }
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Tugas baru")
-            .setView(input)
-            .setPositiveButton("Tambah") { _, _ ->
+        val input = neoEditText("Tulis tugas…", maxLines = 2)
+        showNeoDialog(
+            title = "Tugas baru",
+            view = input,
+            positiveText = "Tambah",
+            onPositive = {
                 val title = input.text?.toString()?.trim().orEmpty()
                 if (title.isNotEmpty()) {
                     loadCalTodos()
@@ -5011,22 +5219,24 @@ class MainActivity : Activity() {
                     saveCalTodos()
                     refreshCalTodo()
                 }
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+                true
+            },
+        )
     }
 
     private fun confirmDeleteCalTodo(task: CalTodo) {
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Hapus tugas?")
-            .setMessage(task.title)
-            .setPositiveButton("Hapus") { _, _ ->
+        showNeoDialog(
+            title = "Hapus tugas?",
+            message = task.title,
+            positiveText = "Hapus",
+            destructive = true,
+            onPositive = {
                 calTodos.remove(task)
                 saveCalTodos()
                 refreshCalTodo()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+                true
+            },
+        )
     }
 
     /** "+ Tambah Acara": buat acara LANGSUNG di aplikasi (tanpa membuka kalender sistem). */
@@ -5085,12 +5295,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(14), dp(18), dp(10))
         }
-        val titleInput = EditText(this).apply {
-            hint = "Judul acara…"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            maxLines = 1
-        }
+        val titleInput = neoEditText("Judul acara…")
         container.addView(titleInput)
 
         fun timeRow(label: String): Pair<LinearLayout, TextView> {
@@ -5111,7 +5316,7 @@ class MainActivity : Activity() {
                 text = "Ubah"
                 textSize = 12f
                 setTypeface(nunitoBold())
-                setTextColor(Color.parseColor("#FF8B909E"))
+                setTextColor(Color.parseColor("#FF8B94B4"))
                 isClickable = true
                 setPadding(dp(10), dp(10), dp(10), dp(10))
             }
@@ -5144,7 +5349,7 @@ class MainActivity : Activity() {
             (row.getChildAt(1) as? TextView)?.setOnClickListener { Haptics.tap(this); onPick() }
         }
         bindRow(container.getChildAt(1) as LinearLayout) {
-            android.app.DatePickerDialog(this, { _, y, m, d ->
+            android.app.DatePickerDialog(this, R.style.Theme_NeoDialogPicker, { _, y, m, d ->
                 sel.set(Calendar.YEAR, y); sel.set(Calendar.MONTH, m); sel.set(Calendar.DAY_OF_MONTH, d)
                 startCal.set(Calendar.YEAR, y); startCal.set(Calendar.MONTH, m); startCal.set(Calendar.DAY_OF_MONTH, d)
                 endCal.set(Calendar.YEAR, y); endCal.set(Calendar.MONTH, m); endCal.set(Calendar.DAY_OF_MONTH, d)
@@ -5152,14 +5357,14 @@ class MainActivity : Activity() {
             }, sel.get(Calendar.YEAR), sel.get(Calendar.MONTH), sel.get(Calendar.DAY_OF_MONTH)).show()
         }
         bindRow(container.getChildAt(2) as LinearLayout) {
-            android.app.TimePickerDialog(this, { _, h, min ->
+            android.app.TimePickerDialog(this, R.style.Theme_NeoDialogPicker, { _, h, min ->
                 startCal.set(Calendar.HOUR_OF_DAY, h); startCal.set(Calendar.MINUTE, min); startCal.set(Calendar.SECOND, 0); startCal.set(Calendar.MILLISECOND, 0)
                 if (!endCal.after(startCal)) endCal.timeInMillis = startCal.timeInMillis + 3_600_000L
                 refreshPickerLabels()
             }, startCal.get(Calendar.HOUR_OF_DAY), startCal.get(Calendar.MINUTE), true).show()
         }
         bindRow(container.getChildAt(3) as LinearLayout) {
-            android.app.TimePickerDialog(this, { _, h, min ->
+            android.app.TimePickerDialog(this, R.style.Theme_NeoDialogPicker, { _, h, min ->
                 endCal.set(Calendar.HOUR_OF_DAY, h); endCal.set(Calendar.MINUTE, min); endCal.set(Calendar.SECOND, 0); endCal.set(Calendar.MILLISECOND, 0)
                 refreshPickerLabels()
             }, endCal.get(Calendar.HOUR_OF_DAY), endCal.get(Calendar.MINUTE), true).show()
@@ -5170,23 +5375,24 @@ class MainActivity : Activity() {
             endRow.visibility = if (checked) View.GONE else View.VISIBLE
         }
 
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Acara baru")
-            .setView(container)
-            .setPositiveButton("Simpan") { _, _ ->
+        showNeoDialog(
+            title = "Acara baru",
+            view = container,
+            positiveText = "Simpan",
+            onPositive = {
                 val title = titleInput.text?.toString()?.trim().orEmpty()
                 if (title.isEmpty()) {
                     Toast.makeText(this, "Judul acara tidak boleh kosong", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                    return@showNeoDialog false
                 }
                 if (!allDay.isChecked && !endCal.after(startCal)) {
                     Toast.makeText(this, "Jam selesai harus setelah jam mulai", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                    return@showNeoDialog false
                 }
                 calSaveEvent(title.take(120), sel, startCal, endCal, allDay.isChecked)
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+                true
+            },
+        )
     }
 
     /** Simpan acara ke kalender perangkat (langsung, tanpa membuka kalender sistem). */
@@ -5256,19 +5462,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(14), dp(18), dp(10))
         }
-        val subjectInput = EditText(this).apply {
-            hint = "Mata pelajaran…"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            maxLines = 1
-        }
+        val subjectInput = neoEditText("Mata pelajaran…")
         container.addView(subjectInput)
-        val roomInput = EditText(this).apply {
-            hint = "Ruang / kelas (opsional)…"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            maxLines = 1
-        }
+        val roomInput = neoEditText("Ruang / kelas (opsional)…")
         container.addView(roomInput)
 
         // --- pemilih hari (SEN..MIN), bisa beberapa ---
@@ -5336,7 +5532,7 @@ class MainActivity : Activity() {
                 text = "Ubah"
                 textSize = 12f
                 setTypeface(nunitoBold())
-                setTextColor(Color.parseColor("#FF8B909E"))
+                setTextColor(Color.parseColor("#FF8B94B4"))
                 isClickable = true
                 setPadding(dp(10), dp(9), dp(10), dp(9))
             }
@@ -5364,19 +5560,19 @@ class MainActivity : Activity() {
             (row.getChildAt(1) as? TextView)?.setOnClickListener { Haptics.tap(this); onPick() }
         }
         bindRow(startRowT) {
-            android.app.TimePickerDialog(this, { _, h, min ->
+            android.app.TimePickerDialog(this, R.style.Theme_NeoDialogPicker, { _, h, min ->
                 startHour = h; startMinute = min
                 startValue.text = String.format(java.util.Locale("id", "ID"), "Mulai: %02d.%02d", h, min)
             }, startHour, startMinute, true).show()
         }
         bindRow(endRowT) {
-            android.app.TimePickerDialog(this, { _, h, min ->
+            android.app.TimePickerDialog(this, R.style.Theme_NeoDialogPicker, { _, h, min ->
                 endHour = h; endMinute = min
                 endValue.text = String.format(java.util.Locale("id", "ID"), "Selesai: %02d.%02d", h, min)
             }, endHour, endMinute, true).show()
         }
         bindRow(startRowD) {
-            android.app.DatePickerDialog(this, { _, y, m, d ->
+            android.app.DatePickerDialog(this, R.style.Theme_NeoDialogPicker, { _, y, m, d ->
                 sel.set(Calendar.YEAR, y); sel.set(Calendar.MONTH, m); sel.set(Calendar.DAY_OF_MONTH, d)
                 if (endSel.before(sel)) { endSel.timeInMillis = sel.timeInMillis }
                 startValueD.text = "Mulai: " + fmtDate.format(sel.time)
@@ -5384,38 +5580,39 @@ class MainActivity : Activity() {
             }, sel.get(Calendar.YEAR), sel.get(Calendar.MONTH), sel.get(Calendar.DAY_OF_MONTH)).show()
         }
         bindRow(endRowD) {
-            android.app.DatePickerDialog(this, { _, y, m, d ->
+            android.app.DatePickerDialog(this, R.style.Theme_NeoDialogPicker, { _, y, m, d ->
                 endSel.set(Calendar.YEAR, y); endSel.set(Calendar.MONTH, m); endSel.set(Calendar.DAY_OF_MONTH, d)
                 endValueD.text = "Sampai: " + fmtDate.format(endSel.time)
             }, endSel.get(Calendar.YEAR), endSel.get(Calendar.MONTH), endSel.get(Calendar.DAY_OF_MONTH)).show()
         }
 
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Jadwal Mengajar")
-            .setView(container)
-            .setPositiveButton("Simpan") { _, _ ->
+        showNeoDialog(
+            title = "Jadwal Mengajar",
+            view = container,
+            positiveText = "Simpan",
+            onPositive = {
                 val subject = subjectInput.text?.toString()?.trim().orEmpty()
                 val room = roomInput.text?.toString()?.trim().orEmpty()
                 if (subject.isEmpty()) {
                     Toast.makeText(this, "Mata pelajaran tidak boleh kosong", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                    return@showNeoDialog false
                 }
                 if (selectedDays.isEmpty()) {
                     Toast.makeText(this, "Pilih minimal satu hari", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                    return@showNeoDialog false
                 }
                 if (endHour * 60 + endMinute <= startHour * 60 + startMinute) {
                     Toast.makeText(this, "Jam selesai harus setelah jam mulai", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                    return@showNeoDialog false
                 }
                 if (endSel.before(sel)) {
                     Toast.makeText(this, "Tanggal akhir tidak boleh sebelum tanggal mulai", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
+                    return@showNeoDialog false
                 }
                 calSaveTeachingSchedule(subject.take(120), room.take(60), selectedDays, sel, endSel, startHour, startMinute, endHour, endMinute, reminder.isChecked, dayDefs.associate { it.second to it.third })
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+                true
+            },
+        )
     }
 
     /** Simpan jadwal mengajar sebagai SATU acara berulang mingguan (RRULE) + reminder opsional. */
@@ -5540,7 +5737,7 @@ class MainActivity : Activity() {
             setTextColor(Color.parseColor("#2B2F36"))
             setPadding(dp(2), 0, 0, dp(10))
         })
-        val dialogRef = arrayOfNulls<AlertDialog>(1)
+        val dialogRef = arrayOfNulls<android.app.Dialog>(1)
         for (rowIdx in 0 until 3) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -5574,8 +5771,7 @@ class MainActivity : Activity() {
             }
             container.addView(row)
         }
-        dialogRef[0] = android.app.AlertDialog.Builder(this).setView(container).create()
-        dialogRef[0]?.show()
+        dialogRef[0] = showNeoDialog(null, view = container, positiveText = null, negativeText = null)
     }
 
     private fun showCalYearPicker() {
@@ -5592,7 +5788,7 @@ class MainActivity : Activity() {
         })
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
         val listCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val dialogRef = arrayOfNulls<AlertDialog>(1)
+        val dialogRef = arrayOfNulls<android.app.Dialog>(1)
         val thisYear = Calendar.getInstance().get(Calendar.YEAR)
         for (year in (thisYear - 60)..(thisYear + 20)) {
             val rowYear = year
@@ -5620,8 +5816,7 @@ class MainActivity : Activity() {
         }
         scroll.addView(listCol)
         container.addView(scroll)
-        dialogRef[0] = android.app.AlertDialog.Builder(this).setView(container).create()
-        dialogRef[0]?.show()
+        dialogRef[0] = showNeoDialog(null, view = container, positiveText = null, negativeText = null)
     }
 
     private fun openCal() {

@@ -4,4 +4,14 @@
     <style name="Theme.GT30ProLauncher" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">@font/nunito_sans</item>
     </style>
+
+    <!-- Dialog DatePicker/TimePicker bergaya neumorphic launcher: Nunito + aksen terracotta, kartu membulat. -->
+    <style name="Theme.NeoDialogPicker" parent="@android:style/Theme.Material.Light.Dialog">
+        <item name="android:fontFamily">@font/nunito_sans</item>
+        <item name="android:colorPrimary">#FFB5765F</item>
+        <item name="android:colorAccent">#FFB5765F</item>
+        <item name="android:textColorPrimary">#FF2B2F36</item>
+        <item name="android:windowBackground">@drawable/neo_dialog_bg</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+    </style>
 </resources>

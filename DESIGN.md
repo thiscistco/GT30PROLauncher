@@ -3768,6 +3768,24 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## Aplikasi bawaan — Pop-up & form seragam gaya neumorphic launcher (2026-12-18, v1.327)
+- Permintaan pengguna: desain ulang pop-up dan form di SEMUA aplikasi bawaan agar sesuai gaya neumorphic launcher, termasuk font.
+- **Sistem dialog neumorphic** (semua di MainActivity.kt, dipakai lintas modul GTCal/GTclock/Pengaturan/GTcon):
+  - `showNeoDialog(title, message?, view?, positiveText?/destructive?/negativeText?/neutralText?/onPositive/onDismiss)` → `android.app.Dialog` transparan + dim 0.45; kartu **timbul Gaussian** (`neoCard()` = RaisedHaloDrawable radius 25dp, putih→#EDEEF3, fallback `jw_card`; software layer), radius 25dp, padding launcher.
+  - Font **Nunito** di seluruh dialog (`nunito_bold` judul 17sp #2B2F36 · `nunito_regular` pesan 13.5sp #6F747E, lineSpacing 1.18; pesan >400 char digulir via `neoLongMessage()` dengan teks selectable).
+  - Tombol teks: **periwinkle** `#8B94B4` = Batal/netral (Bold) & aksi netral (Medium), **terracotta** `#B5765F` = aksi utama, **merah bata** `#B3402F` = destruktif. Ripple borderless (`dialogButton()`), haptics tetap.
+  - `onPositive` mengembalikan Boolean: `false` = dialog tetap terbuka (validasi form), `true`/null = tutup.
+  - Field form: `neoEditText()`/`neoFieldBackground()` — inset #E4E6EC, sudut 2.2mm, tanpa garis bawah material, Nunito Regular 15sp #2B2F36, hint #A3A8B2.
+  - Daftar pilihan: `neoSingleChoiceList` / `neoMultiChoiceList` (scroll maks ±9 baris) — baris label Nunito + **lingkaran cek terracotta** (terpilih: isi #B5765F + ✓ putih; kosong: outline #C7C8D2), pengganti single/multi choice AlertDialog.
+- **Semua AlertDialog material bawaan dihapus** (14×). Yang dikonversi: crash terakhir, kesalahan fatal, hapus template Voice Match, reset ikon kustom, paket ikon (single choice), reset gesture GTedge, allowlist aplikasi GTland (multi choice), aksi gesture GTedge (single choice), Tugas baru, Hapus tugas?, Acara baru, Jadwal Mengajar, pilih bulan GTCal, pilih tahun GTCal.
+- **DatePickerDialog/TimePickerDialog** diberi `Theme.NeoDialogPicker` (styles.xml): Nunito Sans, `colorPrimary`/`colorAccent` = terracotta #B5765F, kartu membulat 27dp (`neo_dialog_bg.xml`, putih→#EDEEF3 315°), dim 0.45.
+- **Popup aksi aplikasi** (`showAppPopup`, long-press) & **dialog Edit/Ubah nama aplikasi** dinormalkan: kartu GradientDrawable+elevation → `neoCard()` Gaussian (popup radius 14dp); field #E4E6EC via `neoFieldBackground()`; input Nunito Regular.
+- Tombol "Ubah" di dialog GTCal: #FF8B909E → #FF8B94B4 (periwinkle launcher).
+- Toast tetap memakai Toast sistem (tidak bisa/tidak layak ditembalkan gaya kustom) — di luar scope.
+- Pratinjau index.html tidak diubah: dialog tidak pernah ditampilkan di pratinjau web (hanya popup aksi aplikasi yang sudah neumorphic di sana); semua dialog adalah UI APK.
+- Section "Pola aplikasi bawaan launcher" mendapat poin 8 (dialog WAJIB pakai sistem ini).
+- LauncherGT 1.326 -> 1.327 (VC328 -> 329). BELUM di-verifikasi di perangkat fisik (terutama: RaisedHaloDrawable di dalam Dialog, ScrollView multi-choice, & tema picker di Material.Light.Dialog).
+
 ## GTCal — "+ Jadwal Mengajar" (acara berulang mingguan, in-app) (2026-12-18, v1.326)
 - Permintaan pengguna (lanjutan v1.325): menambahkan **jadwal mengajar** ke kalender secara in-app, dengan acara **berulang mingguan** (bukan input satu-per-satu).
 - Tombol baru **"+ Jadwal Mengajar"** di kartu mini "Acara Terdekat" (di bawah "+ Tambah Acara"); pratinjau index.html ikut dicerminkan (toast "Jadwal mengajar tersimpan (pratinjau)").
@@ -3895,3 +3913,4 @@ Checklist konsisten yang dipakai GTCal/GTclock dan HARUS diikuti aplikasi bawaan
 5. Ikon tile Super App & pratinjau web (index.html) ikut di-mirror saat aset berubah; DESIGN.md wajib di-update tiap perubahan; versionCode+1 tiap rilis; commit → push → CI → `gh release view latest` (rilis = `latest`).
 6. Kalender: READ_CALENDAR read-only untuk tampilan; WRITE_CALENDAR hanya saat pengguna eksplisit menambah acara.
 7. Belum ada verifikasi perangkat fisik — setiap rilis diperbaiki lewat masukan pengguna; jaga perubahan kecil & terukur.
+8. Pop-up & form WAJIB memakai sistem dialog neumorphic (v1.327): `showNeoDialog` (kartu Gaussian `neoCard()` + Nunito + tombol periwinkle `#8B94B4` / terracotta `#B5765F`; destruktif `#B3402F`), field inset `neoEditText()`/`neoFieldBackground()`, daftar pilihan `neoSingleChoiceList`/`neoMultiChoiceList`, DatePicker/TimePicker diberi tema `Theme.NeoDialogPicker`. JANGAN pakai `AlertDialog` material bawaan.
