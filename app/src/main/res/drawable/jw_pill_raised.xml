@@ -1,33 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTCal/Jam: pil timbul — spec Shadow 1 referensi: halo putih kiri-atas (#FFFFFF) + halo gelap kanan-bawah (#0D2750 @18%) -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:left="2.9dp" android:top="3.8dp" android:right="0.9dp" android:bottom="0.9dp">
-        <shape android:shape="rectangle"><corners android:radius="23.6dp" /><solid android:color="#14505664" /></shape>
-    </item>
-    <item android:left="2.7dp" android:top="3.1dp" android:right="1.3dp" android:bottom="1.2dp">
-        <shape android:shape="rectangle"><corners android:radius="23.6dp" /><solid android:color="#3D505664" /></shape>
-    </item>
-    <item android:left="2.5dp" android:top="2.5dp" android:right="1.6dp" android:bottom="1.4dp">
-        <shape android:shape="rectangle"><corners android:radius="23.6dp" /><solid android:color="#80505664" /></shape>
-    </item>
-    <item android:left="0.3dp" android:top="0.0dp" android:right="3.5dp" android:bottom="4.6dp">
-        <shape android:shape="rectangle"><corners android:radius="23.6dp" /><solid android:color="#33FFFFFF" /></shape>
-    </item>
-    <item android:left="0.6dp" android:top="0.3dp" android:right="3.1dp" android:bottom="4.3dp">
-        <shape android:shape="rectangle"><corners android:radius="23.6dp" /><solid android:color="#80FFFFFF" /></shape>
-    </item>
-    <item android:left="1.0dp" android:top="0.7dp" android:right="2.8dp" android:bottom="3.9dp">
-        <shape android:shape="rectangle"><corners android:radius="23.6dp" /><solid android:color="#F2FFFFFF" /></shape>
-    </item>
-    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2.1dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="21.6dp" />
-            <gradient
-                android:type="radial"
-                android:gradientRadius="60dp"
-                android:centerY="0.32"
-                android:startColor="#FFFFFFFF"
-                android:endColor="#EDEEF3" />
-        </shape>
-    </item>
-</layer-list>
+<!-- GTCal/Jam: pil timbul — blur Gaussian sejati ala ikon -->
+<com.gt30pro.launcher.RaisedHaloDrawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:raisedRadius="21.6dp"
+    app:raisedPad="5.5dp"
+    app:raisedFill="#FFFFFF"
+    app:raisedFillEnd="#EDEEF3" />

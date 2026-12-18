@@ -2843,6 +2843,16 @@ class MainActivity : Activity() {
         if (handled) Haptics.tap(this)
     }
 
+    /** Pager Super App hanya boleh menerima gestur bila TIDAK ada modul bawaan yang terbuka.
+     *  Modul (Jam/GTCal/GTcon/Pengaturan) adalah overlay penuh di atas pager; aliran sentuh
+     *  yang tidak dikonsumsi modul (area kosong) jatuh ke cabang paling bawah — pager —
+     *  sehingga swipe di dalam modul dulu membalik halaman Super App. Nonaktifkan pager
+     *  selama modul terbuka; swipe-bawah/tutup modul tetap ditangani listener root. */
+    private fun syncPagerGestureEnabled() {
+        findViewById<HorizontalPagerView>(R.id.superAppPager)?.gestureEnabled =
+            !(jamOpen || iconsOpen || calOpen || settingsOpen)
+    }
+
     // ===== Popup aksi aplikasi (neumorphism) =====
 
     private fun showAppPopup(app: DrawerApp) {
@@ -3712,6 +3722,7 @@ class MainActivity : Activity() {
     private fun openSettings(tab: String = "launcher") {
         if (settingsOpen) { selectSettingsTab(tab); return }
         settingsOpen = true
+        syncPagerGestureEnabled()
         refreshPermissionsSection()
         updateGridDisplay()
         val lockToggle = findViewById<ToggleView>(R.id.lockToggle)
@@ -3743,6 +3754,7 @@ class MainActivity : Activity() {
     private fun closeSettings() {
         if (!settingsOpen) return
         settingsOpen = false
+        syncPagerGestureEnabled()
         islandController?.setPreview(false)
         dismissVoiceMatchTraining()
         val settingsScreen = findViewById<View>(R.id.settingsScreen)
@@ -4317,6 +4329,7 @@ class MainActivity : Activity() {
         if (jamOpen) return
         recordAppOpen("jam")
         jamOpen = true
+        syncPagerGestureEnabled()
         positionJamClock()
         updateDigitalTime()
         refreshWorldClock()
@@ -4338,6 +4351,7 @@ class MainActivity : Activity() {
     private fun closeJam() {
         if (!jamOpen) return
         jamOpen = false
+        syncPagerGestureEnabled()
         worldClockHandler.removeCallbacks(worldClockTick)
         jamScreen.animate()
             .translationY(jamScreen.height.toFloat())
@@ -5012,6 +5026,7 @@ class MainActivity : Activity() {
                         if (col < 3) marginEnd = dp(8)
                     }
                     background = getDrawable(R.drawable.jw_pill_raised_selector)
+                    setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                     setTextColor(if (idx == calShownMonth) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
                     textSize = 12.5f
                     setTypeface(nunitoBold())
@@ -5057,6 +5072,7 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).apply { if (year > thisYear - 60) topMargin = dp(6) }
                 background = getDrawable(R.drawable.jw_pill_raised_selector)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setTextColor(if (year == calShownYear) 0xFFF97316.toInt() else 0xFF3A3F4A.toInt())
                 textSize = 13.5f
                 setTypeface(nunitoBold())
@@ -5079,6 +5095,7 @@ class MainActivity : Activity() {
         if (calOpen) return
         recordAppOpen("cal")
         calOpen = true
+        syncPagerGestureEnabled()
         positionCalTop()
         refreshCalUpcoming()
         refreshCalTodo()
@@ -5100,6 +5117,7 @@ class MainActivity : Activity() {
     private fun closeCal() {
         if (!calOpen) return
         calOpen = false
+        syncPagerGestureEnabled()
         calScreen.animate()
             .translationY(calScreen.height.toFloat())
             .alpha(0.9f)
@@ -5305,6 +5323,7 @@ class MainActivity : Activity() {
         buildIconsModuleGrid()
         updateIconsPickHint()
         iconsOpen = true
+        syncPagerGestureEnabled()
         iconsScreen.visibility = View.VISIBLE
         iconsScreen.post {
             iconsScreen.translationY = iconsScreen.height.toFloat()
@@ -5321,6 +5340,7 @@ class MainActivity : Activity() {
     private fun closeIconsApp() {
         if (!iconsOpen) return
         iconsOpen = false
+        syncPagerGestureEnabled()
         pendingIconChangePkg = null
         pendingIconChangeLabel = null
         updateIconsPickHint()
@@ -5805,6 +5825,7 @@ class MainActivity : Activity() {
                 setImageResource(R.drawable.ic_trash)
                 setColorFilter(Color.parseColor("#FF9AA0AD"), android.graphics.PorterDuff.Mode.SRC_IN)
                 setBackgroundResource(R.drawable.jw_circle_raised_selector)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setPadding(dp(8), dp(8), dp(8), dp(8))
                 layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
                     marginStart = dp(8)
@@ -5830,6 +5851,7 @@ class MainActivity : Activity() {
     private fun setupAlarmPanel() {
         findViewById<ImageView>(R.id.jamAlarmAdd)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             setOnClickListener { Haptics.tap(this);  openAlarmEditor(null) }
         }
         findViewById<ImageView>(R.id.jamAlarmBack)?.setOnClickListener { Haptics.tap(this);  closeAlarmEditor() }
@@ -6026,6 +6048,7 @@ class MainActivity : Activity() {
         }
         findViewById<ImageView>(R.id.jamTimerReset)?.apply {
             setBackgroundResource(R.drawable.jw_pill_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  JamScheduler.resetTimer(this@MainActivity); jamTimerDoneBuzzed = false; refreshJamTimerUi() }
         }
@@ -6339,11 +6362,13 @@ class MainActivity : Activity() {
         }
         findViewById<ImageView>(R.id.jamStopwatchReset)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  stopwatchResetPressed() }
         }
         findViewById<ImageView>(R.id.jamStopwatchLap)?.apply {
             setBackgroundResource(R.drawable.jw_circle_raised_selector)
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             installCtaPress(this)
             setOnClickListener { Haptics.tap(this);  stopwatchLapPressed() }
         }

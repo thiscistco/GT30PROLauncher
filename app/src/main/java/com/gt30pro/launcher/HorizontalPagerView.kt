@@ -70,6 +70,12 @@ class HorizontalPagerView @JvmOverloads constructor(
     /** Saat true, pager TIDAK mencuri gestur (dipakai drag & drop ikon). */
     var lockTouch: Boolean = false
 
+    /** Saat false, pager tidak menerima gestur sama sekali (dipakai saat modul bawaan
+     *  — Jam/GTCal/GTcon/Pengaturan — sedang terbuka di atas pager: swipe di dalam modul
+     *  tidak boleh menggeser halaman Super App). Aliran sentuh tidak dikonsumsi,
+     *  sehingga jatuh ke listener root (mis. swipe-bawah tutup modul). */
+    var gestureEnabled: Boolean = true
+
     private var downX = 0f
     private var downY = 0f
     private var startOffset = 0f
@@ -190,7 +196,7 @@ class HorizontalPagerView @JvmOverloads constructor(
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-        if (lockTouch) return false
+        if (lockTouch || !gestureEnabled) return false
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 settleOnTouchDown()
@@ -219,7 +225,7 @@ class HorizontalPagerView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(ev: MotionEvent): Boolean {
-        if (lockTouch) return false
+        if (lockTouch || !gestureEnabled) return false
         val w = width
         if (w <= 0 || childCount == 0) return false
         when (ev.actionMasked) {

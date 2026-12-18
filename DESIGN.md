@@ -3768,6 +3768,26 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## Semua aplikasi bawaan — blur Gaussian sejati (seperti IKON) & perbaikan swipe modul (2026-12-18, v1.320)
+- Umpan balik pengguna: "Masih belum sama." — 3-langkah alpha di drawable klasik memang tidak bisa meniru blur Gaussian ikon.
+- **Latar timbul kini memakai blur Gaussian SEJATI**: drawable kustom `RaisedHaloDrawable` (`app/src/main/java/com/gt30pro/launcher/RaisedHaloDrawable.kt`)
+  menggambar bayangan diagonal dengan `BlurMaskFilter` NORMAL persis seperti `SoftTileView` — gelap kanan-bawah `#505664 @50%`
+  (offset 0,5× radius blur), putih ke kiri-atas `#F2FFFFFF @95%` (offset 0,4× radius blur), permukaan gradasi 45° #FFFFFF → #F6F6F9/#EDEEF3/#F0F1F6.
+  Radius blur mengikuti ruang (`raisedPad`): memakai resep ikon utuh (blur .9mm, offset .45mm; putih blur .5mm/offset .2mm) bila ruang cukup —
+  kartu kalender (pad 9dp) mendapat resep ikon penuh — diperkecil sebanding untuk tombol/pil/chip (pad 5–6dp) agar tidak terpotong bounds view.
+  Semua view pemakai latar ini diberi `android:layerType="software"` (drawable butuh software rendering).
+- `cal_card_bg`, `cal_mini_card_bg`, `jw_circle_raised`, `jw_pill_raised`, `jw_chip` kini `RaisedHaloDrawable` (radius & fill dipertahankan).
+  Drawable klasik lama dihapus isinya (diganti penuh); `jw_*_raised_pressed` tidak diubah.
+- **Bug: swipe di aplikasi bawaan menggeser halaman Super App — DIPERBAIKI.** Penyebab: halaman modul (Jam/GTCal/GTcon/Pengaturan)
+  adalah overlay transparan terhad sentuhan di area kosong — aliran sentuh yang tidak dikonsumsi modul jatuh ke cabang paling bawah
+  (pager `superAppPager`), sehingga swipe horizontal di dalam modul flip halaman Super App. Perbaikan: `HorizontalPagerView` kini
+  punya `gestureEnabled` (default true); `onInterceptTouchEvent`/`onTouchEvent` mengembalikan false bila nonaktif, dan
+  `syncPagerGestureEnabled()` mem-nonaktifkan pager selama salah satu modul bawaan terbuka (dibuka/ditutup di semua jalur
+  openJam/closeJam/openCal/closeCal/openIconsApp/closeIconsApp/openSettings/closeSettings). Swipe-bawah tutup modul tetap bekerja
+  (listener root menangani).
+- Pratinjau (index.html): seluruh box-shadow neumorphic diubah ke blur kecil sejati ala resep ikon (mis. kartu `-1.3px -1.3px 3.2px rgba(255,255,255,.95) + 2.9px 2.9px 5.7px rgba(80,86,100,.5)`).
+- LauncherGT 1.319 -> 1.320 (VC321 -> 322). BELUM di-verifikasi di perangkat fisik.
+
 ## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
 - Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
 - **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.

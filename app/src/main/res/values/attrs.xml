@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="RaisedHaloDrawable">
+        <attr name="raisedRadius" format="dimension" />
+        <attr name="raisedRound" format="boolean" />
+        <attr name="raisedPad" format="dimension" />
+        <attr name="raisedFill" format="color" />
+        <attr name="raisedFillEnd" format="color" />
+    </declare-styleable>
+</resources>
