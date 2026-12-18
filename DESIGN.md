@@ -3768,6 +3768,17 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## GTCal — "+ Tambah Acara" LANGSUNG di aplikasi (bukan kalender sistem) (2026-12-18, v1.325)
+- Permintaan pengguna: "Tambahkan acara pada kalender bisa langsung tanpa membuka kalender sistem" — dan GTCal dijadikan dasar pola aplikasi bawaan berikutnya.
+- Sebelumnya tombol "+ Tambah Acara" memicu ACTION_INSERT ke editor kalender sistem. Kini membuka dialog "Acara baru" di dalam GTCal:
+  judul (kapital di awal kalimat), Tanggal (date picker, default = tanggal terpilih), Mulai & Selesai (time picker, default sekarang+1 jam, durasi 1 jam; jam selesai otomatis ≥ mulai+1 jam), checkbox "Sepanjang hari" (menyembunyikan baris jam).
+- Disimpan LANGSUNG ke kalender perangkat via ContentResolver ke CalendarContract.Events — memilih kalender yang bisa ditulisi (utama: IS_PRIMARY; selain itu kalender VISIBLE pertama). All-day: DTSTART = UTC midnight + ALL_DAY=1 + EVENT_TIMEZONE=UTC; terjadwal: DTSTART/DTEND lokal + EVENT_TIMEZONE = zona lokal. Setelah simpan: grid titik, agenda & daftar Acara Terdekat di-refresh.
+- Izin baru: **WRITE_CALENDAR** (manifest). Diminta hanya saat mengetuk "+ Tambah Acara" (bukan saat startup). Bila ditolak: toast menjelaskan; dialog tidak dibuka. REQ_WRITE_CALENDAR=7707; setelah granted, dialog dibuka otomatis (pendingCalAddEvent).
+- Judul kosong → ditolak; jam selesai ≤ mulai → ditolak; kalender non-writable → toast.
+- Perubahan sikap desain: fitur inti aplikasi bawaan TIDAK boleh lagi hanya "membuka aplikasi sistem lewat intent" — untuk aksi yang bisa dilakukan in-app, buat in-app flow (konsisten dengan ToDo GTCal yang sudah in-app). ACTION_* tetap dipakai hanya bila tidak bisa in-app (mis. kamera, browser).
+- index.html: toast "+ Tambah Acara" diubah menjadi "Acara ditambahkan (pratinjau)".
+- LauncherGT 1.324 -> 1.325 (VC326 -> 327). BELUM di-verifikasi di perangkat fisik. READ_CALENDAR tetap dipakai untuk tampilan; WRITE_CALENDAR hanya untuk penulisan acara.
+
 ## GTclock — shadow element disamakan dengan squircle ikon (2026-12-18, v1.324)
 - Permintaan pengguna: "Samakan juga untuk gtclock."
 - Dikonversi ke RaisedHaloDrawable (Gaussian sejati ala SoftTileView):
@@ -3861,3 +3872,13 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Kelengkapan: tile Super App "GTCal" (ikon `ic_sa_cal.png` — lingkaran periwinkle + glif kalender putih ala ikon GTclock/GTcon), mode tahan-ikon GTcon TIDAK berubah, voice "buka GTCal"/"kalender"/"calendar" + alias pencarian suara. Urutan Super App APK: GTclock lalu GTCal (chip saran pencarian ikut otomatis dari data-name).
 - Catatan teknik: rute buka/tutup memakai pola `openJam()/closeJam()` (animasi geser+fade, `translationY`), integrasi back/swipe-up/goHomeFromAnywhere/globalBackCommand ikut; `moduleVoiceCal` sejajar tombol voice modul lain; `recordAppOpen("cal")`.
 - Belum diverifikasi di perangkat; perilaku izin kalender (denial/permanent denial) belum diuji — bila ditolak permanen, tombol izin mengarah ke requestPermissions (mungkin perlu ACTION_APPLICATION_DETAILS_SETTINGS).
+
+## Pola aplikasi bawaan launcher (dasar untuk aplikasi berikutnya) — 2026-12-18
+Checklist konsisten yang dipakai GTCal/GTclock dan HARUS diikuti aplikasi bawaan berikutnya:
+1. Modul bawaan = overlay penuh (FrameLayout `xxxScreen`, background #EBECF0, visibility gone) di atas `superAppPager`; dibuka lewat pattern `openX()/closeX()` (translationY+alpha, `DecelerateInterpolator`), `recordAppOpen("key")`, tile di Super App (ikon PNG 432×432, cakram 360px ala GTclock/GTCal, gradien horizontal gelap-kiri→terang-kanan).
+2. `syncPagerGestureEnabled()` saat modul terbuka/tutup (pager tidak boleh mencuri swipe di dalam modul); swipe-bawah menutup modul (installSwipeGestures menangani); `goHomeFromAnywhere()` & `globalBackCommand()` menutup semua modul; `handleBackPressed` ikut.
+3. Permukaan timbul pakai gaya IKON (squircle SoftTileView): Gaussian sejati via `RaisedHaloDrawable` (gelap #505664@50% kanan-bawah, putih #F2FFFFFF@95% kiri-atas, offset 0,5/0,4×blur, blur diskala ruang), dipasang lewat kode (`applyRaisedHalo`/`raisedHaloOrFallback`) + `layerType=software`; **jangan** rujuk kelas drawable kustom dari XML (crash v1.320). Terpilih/aktif = CEKUNG + oranye; CTA utama = oranye; shadow = diagonal kiri-atas→kanan-bawah (bukan uniform).
+4. Fitur inti in-app (hindari ACTION_* ke aplikasi sistem): contoh acuan = ToDo GTCal & "+ Tambah Acara" (dialog in-app, ContentResolver). ACTION_* hanya bila terpaksa.
+5. Ikon tile Super App & pratinjau web (index.html) ikut di-mirror saat aset berubah; DESIGN.md wajib di-update tiap perubahan; versionCode+1 tiap rilis; commit → push → CI → `gh release view latest` (rilis = `latest`).
+6. Kalender: READ_CALENDAR read-only untuk tampilan; WRITE_CALENDAR hanya saat pengguna eksplisit menambah acara.
+7. Belum ada verifikasi perangkat fisik — setiap rilis diperbaiki lewat masukan pengguna; jaga perubahan kecil & terukur.

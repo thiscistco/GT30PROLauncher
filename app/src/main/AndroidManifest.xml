@@ -45,6 +45,7 @@
     <!-- GTCal: membaca acara dari kalender perangkat (Google dll. — read-only)
          untuk titik penanda di grid + panel agenda. Tidak pernah menulis ke kalender. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
     <!-- A launcher declares itself with CATEGORY_HOME; it replaces the stock home screen. -->
     <application

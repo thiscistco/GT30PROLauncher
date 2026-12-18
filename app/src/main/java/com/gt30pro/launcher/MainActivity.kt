@@ -56,6 +56,7 @@ import java.util.GregorianCalendar
 import java.util.Locale
 import java.util.TimeZone
 import android.provider.CalendarContract
+import android.content.ContentValues
 import java.io.File
 import kotlin.math.abs
 import com.gt30pro.icons.IconsCatalog
@@ -89,6 +90,7 @@ class MainActivity : Activity() {
     private var calShownYear = Calendar.getInstance().get(Calendar.YEAR)
     private var calShownMonth = Calendar.getInstance().get(Calendar.MONTH)
     private var calSelectedKey = ""
+    private var pendingCalAddEvent = false
     private var calSwipeDownX = 0f
     private var calSwipeDownY = 0f
     private val calLiburNasional = HashMap<String, String>()
@@ -3418,6 +3420,19 @@ class MainActivity : Activity() {
             }
             return
         }
+        if (requestCode == REQ_WRITE_CALENDAR) {
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                if (pendingCalAddEvent) {
+                    pendingCalAddEvent = false
+                    if (calOpen) showCalAddEventDialog()
+                }
+                if (calOpen) { buildCalGrid(); refreshCalUpcoming() }
+            } else {
+                pendingCalAddEvent = false
+                Toast.makeText(this, "Izin menulis kalender tidak diberikan — acara tidak bisa ditambahkan", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
         if (requestCode == REQ_T9_MIC) {
             refreshKeyboardTabStatus()
             return
@@ -5007,19 +5022,201 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** "+ Tambah Acara": buka editor kalender sistem (launcher tidak menulis langsung). */
+    /** "+ Tambah Acara": buat acara LANGSUNG di aplikasi (tanpa membuka kalender sistem). */
     private fun insertCalEvent() {
         Haptics.tap(this)
-        val begin = System.currentTimeMillis()
-        val intent = Intent(Intent.ACTION_INSERT).apply {
-            data = CalendarContract.Events.CONTENT_URI
-            putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
-            putExtra(CalendarContract.EXTRA_EVENT_END_TIME, begin + 3_600_000L)
+        if (checkSelfPermission(android.Manifest.permission.WRITE_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pendingCalAddEvent = true
+            requestPermissions(arrayOf(android.Manifest.permission.WRITE_CALENDAR), REQ_WRITE_CALENDAR)
+            return
+        }
+        showCalAddEventDialog()
+    }
+
+    /** Kalender yang bisa ditulisi: utamakan kalender utama (IS_PRIMARY), selain itu kalender terlihat pertama. */
+    private fun calWritableCalendarId(): Long? {
+        val proj = arrayOf(
+            CalendarContract.Calendars._ID,
+            CalendarContract.Calendars.IS_PRIMARY,
+        )
+        return try {
+            contentResolver.query(
+                CalendarContract.Calendars.CONTENT_URI,
+                proj,
+                "${CalendarContract.Calendars.VISIBLE}=?",
+                arrayOf("1"),
+                null,
+            )?.use { c ->
+                var first: Long? = null
+                while (c.moveToNext()) {
+                    val id = c.getLong(0)
+                    if (first == null) first = id
+                    if (c.getInt(1) == 1) return@use id
+                }
+                first
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Dialog "Acara baru" — judul, tanggal, jam mulai/selesai atau sepanjang hari. Menyimpan langsung ke kalender perangkat. */
+    private fun showCalAddEventDialog() {
+        val base = if (calSelectedKey.isBlank()) calKeyOf(System.currentTimeMillis()) else calSelectedKey
+        val sel = calParseKey(base)
+        val now = GregorianCalendar()
+        val startCal = GregorianCalendar().apply {
+            set(Calendar.YEAR, sel.get(Calendar.YEAR)); set(Calendar.MONTH, sel.get(Calendar.MONTH)); set(Calendar.DAY_OF_MONTH, sel.get(Calendar.DAY_OF_MONTH))
+            set(Calendar.HOUR_OF_DAY, now.get(Calendar.HOUR_OF_DAY) + 1); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        val endCal = GregorianCalendar().apply { timeInMillis = startCal.timeInMillis + 3_600_000L }
+
+        val fmtDate = java.text.SimpleDateFormat("EEEE, d MMMM yyyy", java.util.Locale("id", "ID"))
+        val fmtTime = java.text.SimpleDateFormat("HH.mm", java.util.Locale("id", "ID"))
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(10))
+        }
+        val titleInput = EditText(this).apply {
+            hint = "Judul acara…"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            maxLines = 1
+        }
+        container.addView(titleInput)
+
+        fun timeRow(label: String): Pair<LinearLayout, TextView> {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(2), dp(2), dp(2), dp(2))
+            }
+            val value = TextView(this).apply {
+                text = label
+                textSize = 13f
+                setTypeface(nunitoBold())
+                setTextColor(Color.parseColor("#2B2F36"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setPadding(0, dp(10), 0, dp(10))
+            }
+            val btn = TextView(this).apply {
+                text = "Ubah"
+                textSize = 12f
+                setTypeface(nunitoBold())
+                setTextColor(Color.parseColor("#FF8B909E"))
+                isClickable = true
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+            }
+            row.addView(value)
+            row.addView(btn)
+            container.addView(row)
+            return row to value
+        }
+
+        val (_, dateValue) = timeRow("Tanggal: " + fmtDate.format(sel.time))
+        val (startRow, startValue) = timeRow("Mulai: " + fmtTime.format(startCal.time))
+        val (endRow, endValue) = timeRow("Selesai: " + fmtTime.format(endCal.time))
+
+        val allDay = android.widget.CheckBox(this).apply {
+            text = "Sepanjang hari"
+            textSize = 13f
+            setTextColor(Color.parseColor("#FF6F747E"))
+            setPadding(dp(2), dp(6), dp(2), dp(2))
+        }
+        container.addView(allDay)
+
+        fun refreshPickerLabels() {
+            dateValue.text = "Tanggal: " + fmtDate.format(sel.time)
+            startValue.text = "Mulai: " + fmtTime.format(startCal.time)
+            endValue.text = "Selesai: " + fmtTime.format(endCal.time)
+        }
+
+        // tombol "Ubah" di baris tanggal/jam — dicari dari baris terakhir yang ditambahkan
+        fun bindRow(row: LinearLayout, onPick: () -> Unit) {
+            (row.getChildAt(1) as? TextView)?.setOnClickListener { Haptics.tap(this); onPick() }
+        }
+        bindRow(container.getChildAt(1) as LinearLayout) {
+            android.app.DatePickerDialog(this, { _, y, m, d ->
+                sel.set(Calendar.YEAR, y); sel.set(Calendar.MONTH, m); sel.set(Calendar.DAY_OF_MONTH, d)
+                startCal.set(Calendar.YEAR, y); startCal.set(Calendar.MONTH, m); startCal.set(Calendar.DAY_OF_MONTH, d)
+                endCal.set(Calendar.YEAR, y); endCal.set(Calendar.MONTH, m); endCal.set(Calendar.DAY_OF_MONTH, d)
+                refreshPickerLabels()
+            }, sel.get(Calendar.YEAR), sel.get(Calendar.MONTH), sel.get(Calendar.DAY_OF_MONTH)).show()
+        }
+        bindRow(container.getChildAt(2) as LinearLayout) {
+            android.app.TimePickerDialog(this, { _, h, min ->
+                startCal.set(Calendar.HOUR_OF_DAY, h); startCal.set(Calendar.MINUTE, min); startCal.set(Calendar.SECOND, 0); startCal.set(Calendar.MILLISECOND, 0)
+                if (!endCal.after(startCal)) endCal.timeInMillis = startCal.timeInMillis + 3_600_000L
+                refreshPickerLabels()
+            }, startCal.get(Calendar.HOUR_OF_DAY), startCal.get(Calendar.MINUTE), true).show()
+        }
+        bindRow(container.getChildAt(3) as LinearLayout) {
+            android.app.TimePickerDialog(this, { _, h, min ->
+                endCal.set(Calendar.HOUR_OF_DAY, h); endCal.set(Calendar.MINUTE, min); endCal.set(Calendar.SECOND, 0); endCal.set(Calendar.MILLISECOND, 0)
+                refreshPickerLabels()
+            }, endCal.get(Calendar.HOUR_OF_DAY), endCal.get(Calendar.MINUTE), true).show()
+        }
+
+        allDay.setOnCheckedChangeListener { _, checked ->
+            startRow.visibility = if (checked) View.GONE else View.VISIBLE
+            endRow.visibility = if (checked) View.GONE else View.VISIBLE
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Acara baru")
+            .setView(container)
+            .setPositiveButton("Simpan") { _, _ ->
+                val title = titleInput.text?.toString()?.trim().orEmpty()
+                if (title.isEmpty()) {
+                    Toast.makeText(this, "Judul acara tidak boleh kosong", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                if (!allDay.isChecked && !endCal.after(startCal)) {
+                    Toast.makeText(this, "Jam selesai harus setelah jam mulai", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                calSaveEvent(title.take(120), sel, startCal, endCal, allDay.isChecked)
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    /** Simpan acara ke kalender perangkat (langsung, tanpa membuka kalender sistem). */
+    private fun calSaveEvent(title: String, sel: GregorianCalendar, startCal: GregorianCalendar, endCal: GregorianCalendar, allDay: Boolean) {
+        val calId = calWritableCalendarId()
+        if (calId == null) {
+            Toast.makeText(this, "Tidak ada kalender yang bisa ditulisi di perangkat ini", Toast.LENGTH_LONG).show()
+            return
+        }
+        val values = ContentValues().apply {
+            put(CalendarContract.Events.CALENDAR_ID, calId)
+            put(CalendarContract.Events.TITLE, title)
+            if (allDay) {
+                val utc = GregorianCalendar(TimeZone.getTimeZone("UTC")).apply {
+                    clear()
+                    set(sel.get(Calendar.YEAR), sel.get(Calendar.MONTH), sel.get(Calendar.DAY_OF_MONTH))
+                }
+                put(CalendarContract.Events.ALL_DAY, 1)
+                put(CalendarContract.Events.DTSTART, utc.timeInMillis)
+                put(CalendarContract.Events.DTEND, utc.timeInMillis + 86_400_000L)
+                put(CalendarContract.Events.EVENT_TIMEZONE, "UTC")
+            } else {
+                put(CalendarContract.Events.DTSTART, startCal.timeInMillis)
+                put(CalendarContract.Events.DTEND, endCal.timeInMillis)
+                put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+            }
         }
         try {
-            startActivity(intent)
+            contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
+            Toast.makeText(this, "Acara ditambahkan", Toast.LENGTH_SHORT).show()
+            buildCalGrid()
+            refreshCalAgenda()
+            refreshCalUpcoming()
+        } catch (_: SecurityException) {
+            Toast.makeText(this, "Izin menulis kalender tidak diberikan", Toast.LENGTH_LONG).show()
         } catch (_: Exception) {
-            Toast.makeText(this, "Tidak ada aplikasi kalender untuk membuat acara", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Gagal menambahkan acara", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -6514,6 +6711,7 @@ class MainActivity : Activity() {
         const val REQ_T9_MIC = 7704
         const val REQ_POST_NOTIFICATIONS = 7705
         const val REQ_READ_CALENDAR = 7706
+        const val REQ_WRITE_CALENDAR = 7707
         private const val VM_RECORD_MS = 2300L
     }
 
