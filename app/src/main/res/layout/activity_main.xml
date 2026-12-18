@@ -1262,87 +1262,7 @@ Ketuk + untuk menambah"
                                 android:layout_marginStart="2dp"
                                 android:src="@drawable/ic_chevron_down"
                                 android:contentDescription="" />
-                            <!-- Agenda tanggal terpilih -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginTop="14dp">
-
-                <TextView
-                    android:id="@+id/calAgendaTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="—"
-                    android:fontFamily="@font/nunito_bold"
-                    android:textColor="#FF3A3F4A"
-                    android:textSize="13.5sp" />
-
-                <ScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:layout_marginTop="6dp"
-                    android:scrollbars="none">
-                    <LinearLayout
-                        android:id="@+id/calAgendaList"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical" />
-                </ScrollView>
-
-                <TextView
-                    android:id="@+id/calAgendaEmpty"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="Tidak ada acara — hari libur tetap ditampilkan merah di grid"
-                    android:fontFamily="@font/nunito_regular"
-                    android:textColor="#FF8B909E"
-                    android:textSize="12.5sp"
-                    android:visibility="gone" />
-
-                <!-- Izin baca kalender belum diberikan -->
-                <LinearLayout
-                    android:id="@+id/calPermBlock"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginTop="18dp"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="Izin kalender belum diberikan — titik acara dan agenda tidak tampil. GTCal hanya membaca, tidak pernah menulis."
-                        android:fontFamily="@font/nunito_regular"
-                        android:textColor="#FF6F747E"
-                        android:textSize="12.5sp" />
-
-                    <TextView
-                        android:id="@+id/calPermAction"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginTop="14dp"
-                        android:gravity="center"
-                        android:paddingHorizontal="26dp"
-                        android:includeFontPadding="false"
-                        android:text="Berikan izin Kalender"
-                        android:fontFamily="@font/nunito_bold"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="13.5sp"
-                        android:background="@drawable/bg_apply_pill"
-                        android:clickable="true"
-                        android:focusable="true" />
-                </LinearLayout>
-            </LinearLayout>
-
-        </LinearLayout>
+                        </LinearLayout>
                     </LinearLayout>
 
                     <ScrollView
@@ -1513,6 +1433,86 @@ Ketuk + untuk menambah"
                             android:textColor="#FF8B909E"
                             android:textSize="9.5sp" />
                     </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Agenda tanggal terpilih -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginTop="14dp">
+
+                <TextView
+                    android:id="@+id/calAgendaTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="—"
+                    android:fontFamily="@font/nunito_bold"
+                    android:textColor="#FF3A3F4A"
+                    android:textSize="13.5sp" />
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginTop="6dp"
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:id="@+id/calAgendaList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+
+                <TextView
+                    android:id="@+id/calAgendaEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Tidak ada acara — hari libur tetap ditampilkan merah di grid"
+                    android:fontFamily="@font/nunito_regular"
+                    android:textColor="#FF8B909E"
+                    android:textSize="12.5sp"
+                    android:visibility="gone" />
+
+                <!-- Izin baca kalender belum diberikan -->
+                <LinearLayout
+                    android:id="@+id/calPermBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginTop="18dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="Izin kalender belum diberikan — titik acara dan agenda tidak tampil. GTCal hanya membaca, tidak pernah menulis."
+                        android:fontFamily="@font/nunito_regular"
+                        android:textColor="#FF6F747E"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/calPermAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="26dp"
+                        android:includeFontPadding="false"
+                        android:text="Berikan izin Kalender"
+                        android:fontFamily="@font/nunito_bold"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="13.5sp"
+                        android:background="@drawable/bg_apply_pill"
+                        android:clickable="true"
+                        android:focusable="true" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
