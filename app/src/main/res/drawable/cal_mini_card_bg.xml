@@ -2,22 +2,22 @@
 <!-- GTCal: kartu mini timbul — spec Shadow 1 referensi: halo putih kiri-atas (#FFFFFF) + halo gelap kanan-bawah (#0D2750 @18%); tanpa bayangan material -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:left="3.3dp" android:top="4.4dp" android:right="1.1dp" android:bottom="1.1dp">
-        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#100D2750" /></shape>
+        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#14505664" /></shape>
     </item>
     <item android:left="3.0dp" android:top="3.6dp" android:right="1.6dp" android:bottom="1.3dp">
-        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#1C0D2750" /></shape>
+        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#3D505664" /></shape>
     </item>
     <item android:left="2.8dp" android:top="2.8dp" android:right="2.0dp" android:bottom="1.6dp">
-        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#2E0D2750" /></shape>
+        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#80505664" /></shape>
     </item>
     <item android:left="0.6dp" android:top="0.1dp" android:right="4.2dp" android:bottom="6.0dp">
-        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#2EFFFFFF" /></shape>
+        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#33FFFFFF" /></shape>
     </item>
     <item android:left="0.9dp" android:top="0.5dp" android:right="3.8dp" android:bottom="5.5dp">
-        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#99FFFFFF" /></shape>
+        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#80FFFFFF" /></shape>
     </item>
     <item android:left="1.3dp" android:top="0.9dp" android:right="3.3dp" android:bottom="5.0dp">
-        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#FFFFFFFF" /></shape>
+        <shape android:shape="rectangle"><corners android:radius="20dp" /><solid android:color="#F2FFFFFF" /></shape>
     </item>
     <item android:left="2.4dp" android:top="2.4dp" android:right="2.4dp" android:bottom="2.5dp">
         <shape android:shape="rectangle">
