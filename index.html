@@ -1119,16 +1119,19 @@
   .cal-screen.open { transform: translateY(0); pointer-events: auto; visibility: visible; }
   .cal-header { display: flex; align-items: center; gap: 10px; }
   .cal-nav { width: calc(9.45 * var(--mm)); height: calc(9.45 * var(--mm)); border: 0; border-radius: 50%;
-    background: #f2f3f7; box-shadow: 5px 5px 10px #d3d5dd, -5px -5px 10px #ffffff;
+    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #eceef3 62%, #e2e4eb 100%);
+    box-shadow: 6px 7px 13px #cfd1da, -4px -5px 10px #ffffff, inset 0 -2px 3px rgba(154,165,177,.45), inset 0 1px 1.5px rgba(255,255,255,.95);
     display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .cal-nav svg { width: 45%; height: 45%; }
   .cal-spacer { flex: 1; }
   .cal-pill { display: flex; align-items: center; gap: 6px; height: calc(9.45 * var(--mm)); padding: 0 12px; border: 0; border-radius: 999px;
-    background: #f2f3f7; box-shadow: 4px 4px 9px #d3d5dd, -4px -4px 9px #ffffff;
+    background: radial-gradient(120% 150% at 38% 25%, #ffffff 0%, #eceef3 62%, #e2e4eb 100%);
+    box-shadow: 6px 7px 13px #cfd1da, -4px -5px 10px #ffffff, inset 0 -2px 3px rgba(154,165,177,.45), inset 0 1px 1.5px rgba(255,255,255,.95);
     font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 14px; color: #3a3f4a; cursor: pointer; }
+  .cal-today { padding: 0 14px; font-size: 13px; }
   .cal-pill svg { width: 11px; height: 11px; }
   .cal-card { margin-top: 14px; background: #ffffff; border-radius: 30px; padding: 16px 10px 14px;
-    box-shadow: 0 14px 34px rgba(112, 122, 148, .22); touch-action: pan-y; }
+    box-shadow: 0 20px 44px rgba(112, 122, 148, .34), 0 4px 10px rgba(112, 122, 148, .18); touch-action: pan-y; }
   .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
     font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; letter-spacing: .09em; color: #a3a4ae; margin-bottom: 8px; }
   .cal-week .sun { color: #d64545; }
@@ -1144,7 +1147,7 @@
   .cal-cell.has-event .cal-dot { visibility: visible; }
   .cal-mini-row { display: flex; gap: 8px; margin-top: 10px; height: calc(26 * var(--mm)); flex: none; }
   .cal-mini-card { flex: 1; min-width: 0; background: #ffffff; border-radius: calc(3.4 * var(--mm));
-    padding: calc(1.5 * var(--mm)) calc(1.6 * var(--mm)) calc(1 * var(--mm)); box-shadow: 0 5px 14px rgba(112, 122, 148, .20);
+    padding: calc(1.5 * var(--mm)) calc(1.6 * var(--mm)) calc(1 * var(--mm)); box-shadow: 0 12px 26px rgba(112, 122, 148, .34), 0 2px 6px rgba(112, 122, 148, .18);
     display: flex; flex-direction: column; }
   .cal-mini-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex: none; }
   .cal-mini-title { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 10.5px; color: #3a3f4a; letter-spacing: .01em; white-space: nowrap; }
@@ -1734,6 +1737,7 @@
         </section>
         <section class="cal-screen" id="calScreen" aria-hidden="true" aria-label="GTCal">
           <div class="cal-header">
+            <button class="cal-pill cal-today" id="calToday" type="button" aria-label="Kembali ke hari ini">Hari Ini</button>
             <button class="cal-nav" id="calPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
             <button class="cal-nav" id="calNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="#3a3f4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
             <div class="cal-spacer"></div>
@@ -2250,7 +2254,7 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
       })(key));
       grid.appendChild(btn);
     }
-    document.getElementById('calMonthLabel').textContent = GTCAL_MONTHS[calViewM];
+    document.getElementById('calMonthLabel').textContent = GTCAL_MONTHS_SHORT[calViewM];
     document.getElementById('calYearLabel').textContent = String(calViewY);
   }
   /* Acara terdekat & ToDo (mock pratinjau; APK: kalender perangkat + simpan lokal) */
@@ -2276,6 +2280,8 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     if (!list) return;
     if (ft) ft.textContent = calUpcomingDays === 7 ? 'Minggu Ini' : 'Bulan Ini';
     var items = calUpcomingDays === 7 ? GTCAL_UPCOMING : GTCAL_UPCOMING_30;
+    var seen = {};
+    items = items.filter(function (ev) { var k = ev.meta + '|' + ev.name; if (seen[k]) return false; seen[k] = true; return true; });
     list.innerHTML = items.map(function (ev) {
       return '<div class="cal-mini-item"><span class="cal-mini-dot" style="background:' + ev.color + '"></span>'
         + '<span class="cal-mini-texts"><span class="cal-mini-meta">' + ev.meta + '</span>'
@@ -2423,6 +2429,11 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
     }
     backdrop.hidden = false;
   }
+  document.getElementById('calToday').addEventListener('click', function () {
+    calViewY = _calNow.getFullYear(); calViewM = _calNow.getMonth();
+    calSel = calTodayKey;
+    calBuildGrid(); calRenderAgenda();
+  });
   document.getElementById('calPrev').addEventListener('click', function () { calShift(-1); });
   document.getElementById('calNext').addEventListener('click', function () { calShift(1); });
   document.getElementById('calMonthPill').addEventListener('click', function () { calTogglePick('month'); });

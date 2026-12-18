@@ -3711,6 +3711,15 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-
   gt30prolauncher; rilis rolling "latest".
 
+## GTCal — tombol Hari Ini, label bulan singkat, shadow timbul, anti-duplikat (2026-12-18, v1.312)
+- **Tombol "Hari Ini"**: pil `jw_pill_raised_selector` + teks nunito_bold 13sp, ditempatkan di KIRI tombol panah ◀ di baris kepala GTCal (`@+id/calTodayButton`); ketuk = kembali ke bulan berjalan & memilih tanggal hari ini (`goCalToday()` → `buildCalGrid()`).
+- **Label bulan disingkat**: pil bulan menampilkan `calMonthShort` (Jan..Des), bukan `calMonthNames` (daftar penuh dihapus); daftar pilih bulan & grid tanggal (aria) tetap nama penuh di pemilih.
+- **Shadow tombol & kartu dipertegas + anti-terpotong**: `jw_circle_raised` / `jw_pill_raised` (tombol ◀ ▶, pil bulan/tahun, tombol Hari Ini) kini rim gelap kanan-bawah & highlight kiri-atas lebih pekat + pusat radial putih→#ECEDF2 (kecembungan jelas). Kartu kalender `calCard` elevation 6→9dp, kartu mini Acara/ToDo elevation 3→7dp; `calContentColumn`, `calCard`, `calMiniRow`, kartu mini, dan kontainer agenda diberi `clipChildren="false" clipToPadding="false"` agar bayangan tidak lagi terpotong.
+- **Acara Terdekat tanpa duplikat**: `calLoadMonthEvents` (grid/agenda) & `refreshCalUpcoming` (daftar Acara Terdekat) memfilter instance kembar (kunci `judul|begin|end`) yang muncul saat acara yang sama terdaftar di beberapa kalender langganan.
+- **Hari Ini juga di cermin web** (index.html): tombol `.cal-today` di kiri ◀, label bulan `GTCAL_MONTHS_SHORT`, shadow `.cal-nav`/`.cal-pill`/`.cal-card`/`.cal-mini-card` dipertegas (radial putih + inset highlight + drop shadow lebih dalam), dedup acara mock.
+- LauncherGT 1.311 -> 1.312 (VC313 -> 314). IkonGT tidak berubah.
+- BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-gt30prolauncher; rilis rolling "latest".
+
 ## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
 - Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
 - **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.

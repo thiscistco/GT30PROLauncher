@@ -1058,7 +1058,9 @@ Ketuk + untuk menambah"
             android:orientation="vertical"
             android:paddingTop="28dp"
             android:paddingHorizontal="24dp"
-            android:paddingBottom="16dp">
+            android:paddingBottom="16dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
             <!-- Baris kepala: chevron ganti bulan + pil bulan & pil tahun (ketuk = daftar) -->
             <LinearLayout
@@ -1066,6 +1068,31 @@ Ketuk + untuk menambah"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:id="@+id/calTodayButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="47.25dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="17dp"
+                    android:background="@drawable/jw_pill_raised_selector"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Kembali ke hari ini">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="Hari Ini"
+                        android:fontFamily="@font/nunito_bold"
+                        android:textColor="#FF3A3F4A"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="12dp"
+                    android:layout_height="0dp" />
 
                 <ImageView
                     android:id="@+id/calPrevMonth"
@@ -1175,7 +1202,9 @@ Ketuk + untuk menambah"
                 android:paddingTop="18dp"
                 android:paddingBottom="16dp"
                 android:background="@drawable/cal_card_bg"
-                android:elevation="6dp">
+                android:elevation="9dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
                 <!-- Label hari: SEN..SAB abu, MIN merah (Senin = kolom pertama) -->
                 <LinearLayout
@@ -1207,7 +1236,9 @@ Ketuk + untuk menambah"
                 android:layout_width="match_parent"
                 android:layout_height="170dp"
                 android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
                 <LinearLayout
                     android:id="@+id/calEventsCard"
@@ -1219,7 +1250,9 @@ Ketuk + untuk menambah"
                     android:paddingBottom="7dp"
                     android:paddingHorizontal="10dp"
                     android:background="@drawable/cal_mini_card_bg"
-                    android:elevation="3dp">
+                    android:elevation="7dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -1335,7 +1368,9 @@ Ketuk + untuk menambah"
                     android:paddingBottom="7dp"
                     android:paddingHorizontal="10dp"
                     android:background="@drawable/cal_mini_card_bg"
-                    android:elevation="3dp">
+                    android:elevation="7dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -1444,7 +1479,9 @@ Ketuk + untuk menambah"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginTop="14dp">
+                android:layout_marginTop="14dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
                 <TextView
                     android:id="@+id/calAgendaTitle"

@@ -371,6 +371,7 @@ class MainActivity : Activity() {
         iconsScreen = findViewById(R.id.iconsScreen)
         calScreen = findViewById(R.id.calScreen)
         if (calSelectedKey.isEmpty()) calSelectedKey = calKeyOf(System.currentTimeMillis())
+        findViewById<View>(R.id.calTodayButton).setOnClickListener { Haptics.tap(this);  goCalToday() }
         findViewById<View>(R.id.calPrevMonth).setOnClickListener { Haptics.tap(this);  shiftCalMonth(-1) }
         findViewById<View>(R.id.calNextMonth).setOnClickListener { Haptics.tap(this);  shiftCalMonth(1) }
         findViewById<View>(R.id.calMonthPill).setOnClickListener { Haptics.tap(this);  showCalMonthPicker() }
@@ -4322,10 +4323,6 @@ class MainActivity : Activity() {
     }
 
     // ===== GTCal (aplikasi bawaan) =====
-    private val calMonthNames = listOf(
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-    )
     private val calMonthShort = listOf(
         "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
         "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
@@ -4401,6 +4398,8 @@ class MainActivity : Activity() {
             CalendarContract.Instances.END,
             CalendarContract.Instances.ALL_DAY,
         )
+        // dedup: acara yang sama (judul+begin+end) bisa muncul dari beberapa kalender langganan
+        val seenEventKeys = HashSet<String>()
         try {
             var cursor: android.database.Cursor? = try {
                 contentResolver.query(uri, fullProj, null, null, CalendarContract.Instances.BEGIN + " ASC")
@@ -4424,6 +4423,7 @@ class MainActivity : Activity() {
                     val end = c.getLong(iEnd)
                     val allDay = iAllDay >= 0 && c.getInt(iAllDay) != 0
                     val title = (if (iTitle >= 0) c.getString(iTitle) else null)?.takeIf { it.isNotBlank() } ?: "(tanpa judul)"
+                    if (!seenEventKeys.add("$title|$begin|$end")) continue
                     val calName = if (iCal >= 0) c.getString(iCal).orEmpty() else ""
                     val color = if (iColor >= 0) c.getInt(iColor) else 0xFFF97316.toInt()
                     val item = CalEventItem(title, begin, end, allDay, calName, color)
@@ -4491,7 +4491,7 @@ class MainActivity : Activity() {
             }
             grid.addView(row)
         }
-        findViewById<TextView>(R.id.calMonthLabel).text = calMonthNames[calShownMonth]
+        findViewById<TextView>(R.id.calMonthLabel).text = calMonthShort[calShownMonth]
         findViewById<TextView>(R.id.calYearLabel).text = calShownYear.toString()
         refreshCalAgenda()
     }
@@ -4548,6 +4548,15 @@ class MainActivity : Activity() {
         cell.addView(num)
         cell.addView(dot)
         return cell
+    }
+
+    /** Kembali ke bulan berjalan & pilih hari ini. */
+    private fun goCalToday() {
+        val now = GregorianCalendar()
+        calShownYear = now.get(Calendar.YEAR)
+        calShownMonth = now.get(Calendar.MONTH)
+        calSelectedKey = calKeyOf(now.timeInMillis)
+        buildCalGrid()
     }
 
     private fun shiftCalMonth(delta: Int) {
@@ -4773,6 +4782,8 @@ class MainActivity : Activity() {
             .appendPath(start.toString())
             .appendPath(end.toString())
             .build()
+        // dedup acara kembar dari kalender langganan yang berbeda
+        val seenUpcomingKeys = HashSet<String>()
         val proj = arrayOf(
             CalendarContract.Instances.TITLE,
             CalendarContract.Instances.BEGIN,
@@ -4793,6 +4804,7 @@ class MainActivity : Activity() {
                     val endMs = c.getLong(iEnd)
                     val allDay = iAllDay >= 0 && c.getInt(iAllDay) != 0
                     val title = (if (iTitle >= 0) c.getString(iTitle) else null)?.takeIf { it.isNotBlank() } ?: "(tanpa judul)"
+                    if (!seenUpcomingKeys.add("$title|$begin|$endMs")) continue
                     val color = if (iColor >= 0) c.getInt(iColor) else 0xFFF97316.toInt()
                     val meta = calUpcomingDayLabel(begin) + " · " + calFormatRange(begin, endMs, allDay)
                     list.addView(buildCalUpcomingRow(meta, title, color))
