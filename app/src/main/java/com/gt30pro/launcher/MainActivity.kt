@@ -3074,7 +3074,7 @@ class MainActivity : Activity() {
                     setTextColor(Color.parseColor("#6F747E"))
                     textSize = 13.5f
                     typeface = nunitoRegular()
-                    lineSpacingMultiplier = 1.18f
+                    setLineSpacing(0f, 1.18f)
                     if (!title.isNullOrBlank()) setPadding(0, mm(0.9f), 0, 0)
                 })
             }
