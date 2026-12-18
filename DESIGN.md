@@ -3768,6 +3768,16 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## GTclock — shadow element disamakan dengan squircle ikon (2026-12-18, v1.324)
+- Permintaan pengguna: "Samakan juga untuk gtclock."
+- Dikonversi ke RaisedHaloDrawable (Gaussian sejati ala SoftTileView):
+  - 4 bingkai panel besar: jamWorldList, jamTimerPanel, jamAlarmPanel, jamStopwatchPanel (radius 31.5dp, pad 6dp, gradasi putih→#EDEEF3) — dulu jw_frame 3-langkah alpha palet lama.
+  - Chip preset timer (jw_circle, saat tidak terpilih), chip hari alarm (jw_day_off, saat tidak terpilih) — Gaussian round halo pad 5dp.
+  - Kartu baris alarm & putaran stopwatch (R.drawable.jw_card, putih + stroke 1dp) — Gaussian radius 21.4dp pad 6dp ala kartu mini GTCal.
+- TIDAK diubah (sesuai bahasa desain): chip TERPILIH/aktif tetap cekung (jw_circle_on / jw_day_on + teks oranye), channel cekung (jw_time_channel/jw_tool_channel), tombol CTA oranye, GTboard, wajah jam analog (sudah Gaussian).
+- Kode: raisedHaloOrFallback dipakai untuk semua view programatik (fallback jw_* klasik bila gagal); frame XML diganti lewat applyRaisedHalo (fallback jw_frame utuh).
+- LauncherGT 1.323 -> 1.324 (VC325 -> 326). BELUM di-verifikasi di perangkat fisik.
+
 ## Semua aplikasi bawaan — shadow element = shadow squircle ikon (Gaussian sejati) (2026-12-18, v1.323)
 - Permintaan pengguna: "Shadow pada element di aplikasi samakan dengan shadow pada squircle ikon aplikasi."
 - Implementasi TANPA DrawableInflater: `RaisedHaloDrawable` hanya dibuat dari KODE (app module) —

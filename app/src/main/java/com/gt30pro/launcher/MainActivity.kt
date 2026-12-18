@@ -2882,6 +2882,11 @@ class MainActivity : Activity() {
         applyRaisedHalo(R.id.calCard, 27f, false, 9f, 0xFFFFFFFF.toInt(), 0xFFF6F6F9.toInt())
         applyRaisedHalo(R.id.calEventsCard, 17.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFF6F6F9.toInt())
         applyRaisedHalo(R.id.calTodoCard, 17.6f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFF6F6F9.toInt())
+        // GTclock: bingkai panel besar (gaya squircle ikon)
+        applyRaisedHalo(R.id.jamWorldList, 31.5f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        applyRaisedHalo(R.id.jamTimerPanel, 31.5f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        applyRaisedHalo(R.id.jamAlarmPanel, 31.5f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
+        applyRaisedHalo(R.id.jamStopwatchPanel, 31.5f, false, 6f, 0xFFFFFFFF.toInt(), 0xFFEDEEF3.toInt())
     }
 
     /** Latar timbul gaya IKON untuk view yang dibuat programatik (pil bulan/tahun, tombol alarm). */
@@ -5698,7 +5703,12 @@ class MainActivity : Activity() {
         for ((viewId, calDay) in alarmDayChips) {
             val on = repeatMask and dayBit(calDay) != 0
             findViewById<TextView>(viewId)?.apply {
-                setBackgroundResource(if (on) R.drawable.jw_day_on else R.drawable.jw_day_off)
+                if (on) {
+                    setBackgroundResource(R.drawable.jw_day_on) // aktif = cekung + teks oranye
+                } else {
+                    background = raisedHaloOrFallback(0f, true, 5f, R.drawable.jw_day_off)
+                    setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                }
                 setTextColor(Color.parseColor(if (on) "#F97316" else "#6F747E"))
             }
         }
@@ -5813,7 +5823,8 @@ class MainActivity : Activity() {
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 clipChildren = false
                 clipToPadding = false
-                setBackgroundResource(R.drawable.jw_card) // kartu putih di atas bingkai panel
+                background = raisedHaloOrFallback(21.4f, false, 6f, R.drawable.jw_card)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setPadding(dp(13), dp(10), dp(13), dp(10))
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -6074,7 +6085,8 @@ class MainActivity : Activity() {
                 typeface = nunitoBold()
                 paint.isFakeBoldText = true // label lebih tebal dari nunitoBold biasa
                 letterSpacing = 0.02f
-                setBackgroundResource(R.drawable.jw_circle)
+                background = raisedHaloOrFallback(0f, true, 5f, R.drawable.jw_circle)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setOnClickListener { Haptics.tap(this);  jamTimerPresetPressed(jamTimerPresetMin[i]) }
             }
         }
@@ -6145,7 +6157,12 @@ class MainActivity : Activity() {
                 val chip = findViewById<TextView>(id) ?: return@forEachIndexed
                 val presetMs = jamTimerPresetMin[i] * 60_000L
                 val selected = editable && total == presetMs
-                chip.setBackgroundResource(if (selected) R.drawable.jw_circle_on else R.drawable.jw_circle)
+                if (selected) {
+                    chip.setBackgroundResource(R.drawable.jw_circle_on) // terpilih = cekung + teks oranye
+                } else {
+                    chip.background = raisedHaloOrFallback(0f, true, 5f, R.drawable.jw_circle)
+                    chip.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                }
                 chip.typeface = nunitoBold()
                 chip.setTextColor(if (selected) Color.parseColor("#F97316") else Color.parseColor("#2B2F36"))
                 chip.alpha = if (editable) 1f else 0.55f
@@ -6319,7 +6336,8 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.jw_card)
+                background = raisedHaloOrFallback(21.4f, false, 6f, R.drawable.jw_card)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                 setPadding(dp(10), dp(8), dp(10), dp(8))
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
