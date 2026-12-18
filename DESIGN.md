@@ -3720,6 +3720,11 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - LauncherGT 1.311 -> 1.312 (VC313 -> 314). IkonGT tidak berubah.
 - BELUM di-verifikasi di perangkat fisik. CI branch arena/f57090c0-gt30prolauncher; rilis rolling "latest".
 
+## GTCal — perapihan jarak tombol kepala (2026-12-18, v1.313)
+- Jarak antar-tombol kepala GTCal diseragamkan **8dp** (sebelumnya 12dp & tidak konsisten) — baris menjadi lebih ringkas agar muat di lebar layar kecil; tombol "Hari Ini" padding 17→12dp (teks 12sp), pil bulan/tahun paddingHorizontal 20/18→12dp, label bulan/tahun 15→14sp, chevron pil marginStart 8→6dp, label bawaan pil bulan = "Des".
+- Jawaban pertanyaan margin label hari (SEN..MIN): **tidak ada margin** — label membagi lebar kolom via `layout_weight="1"` + `gravity="center"`, kartu kalender tanpa padding horizontal; kartu hanya ber-padding atas 18dp & bawah 16dp. Judul agenda `layout_marginTop` kontainer 14dp, title 13.5sp tanpa margin.
+- LauncherGT 1.312 -> 1.313 (VC314 -> 315).
+
 ## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
 - Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
 - **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.

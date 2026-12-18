@@ -1074,7 +1074,7 @@ Ketuk + untuk menambah"
                     android:layout_width="wrap_content"
                     android:layout_height="47.25dp"
                     android:gravity="center"
-                    android:paddingHorizontal="17dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/jw_pill_raised_selector"
                     android:clickable="true"
                     android:focusable="true"
@@ -1087,11 +1087,11 @@ Ketuk + untuk menambah"
                         android:text="Hari Ini"
                         android:fontFamily="@font/nunito_bold"
                         android:textColor="#FF3A3F4A"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <Space
-                    android:layout_width="12dp"
+                    android:layout_width="8dp"
                     android:layout_height="0dp" />
 
                 <ImageView
@@ -1111,7 +1111,7 @@ Ketuk + untuk menambah"
                     android:id="@+id/calNextMonth"
                     android:layout_width="47.25dp"
                     android:layout_height="47.25dp"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="8dp"
                     android:padding="15dp"
                     android:src="@drawable/ic_chevron_left"
                     android:scaleType="centerInside"
@@ -1133,7 +1133,7 @@ Ketuk + untuk menambah"
                     android:layout_height="47.25dp"
                     android:orientation="horizontal"
                     android:gravity="center"
-                    android:paddingHorizontal="20dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/jw_pill_raised_selector"
                     android:clickable="true"
                     android:focusable="true"
@@ -1144,21 +1144,21 @@ Ketuk + untuk menambah"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
-                        android:text="Desember"
+                        android:text="Des"
                         android:fontFamily="@font/nunito_bold"
                         android:textColor="#FF3A3F4A"
-                        android:textSize="15sp" />
+                        android:textSize="14sp" />
 
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
                         android:src="@drawable/ic_chevron_down"
                         android:contentDescription="Buka daftar bulan" />
                 </LinearLayout>
 
                 <Space
-                    android:layout_width="12dp"
+                    android:layout_width="8dp"
                     android:layout_height="0dp" />
 
                 <LinearLayout
@@ -1167,7 +1167,7 @@ Ketuk + untuk menambah"
                     android:layout_height="47.25dp"
                     android:orientation="horizontal"
                     android:gravity="center"
-                    android:paddingHorizontal="18dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/jw_pill_raised_selector"
                     android:clickable="true"
                     android:focusable="true"
@@ -1181,12 +1181,12 @@ Ketuk + untuk menambah"
                         android:text="2026"
                         android:fontFamily="@font/nunito_bold"
                         android:textColor="#FF3A3F4A"
-                        android:textSize="15sp" />
+                        android:textSize="14sp" />
 
                     <ImageView
                         android:layout_width="14dp"
                         android:layout_height="14dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
                         android:src="@drawable/ic_chevron_down"
                         android:contentDescription="Buka daftar tahun" />
                 </LinearLayout>
