@@ -1142,10 +1142,10 @@
   .cal-cell.dim .cal-num { color: #c9cad4; }
   .cal-cell.sun .cal-num, .cal-cell.holiday .cal-num { color: #d64545; }
   .cal-cell.dim.sun .cal-num, .cal-cell.dim.holiday .cal-num { color: #e3b9b9; }
-  .cal-cell.today .cal-num, .cal-cell.selected .cal-num { background: #ffffff; box-shadow: -3px -3px 6px #ffffff, 3px 4px 9px rgba(112, 122, 148, .4); font-weight: 800; color: #383d47; }
+  .cal-cell.today .cal-num, .cal-cell.selected .cal-num { background: linear-gradient(180deg, #cdd3e0 0%, #dde1ea 55%, #e4e7ee 100%); box-shadow: inset 1.6px 2.4px 3.6px rgba(143, 151, 171, .8), inset -1.2px -1.6px 2.6px rgba(255, 255, 255, .92); font-weight: 800; color: #3a3f4a; }
   .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #f97316; visibility: hidden; }
   .cal-cell.has-event .cal-dot { visibility: visible; }
-  .cal-mini-row { display: flex; gap: 8px; margin-top: 10px; height: calc(26 * var(--mm)); flex: none; }
+  .cal-mini-row { display: flex; gap: 8px; margin-top: 10px; flex: 1 1 0; min-height: calc(34 * var(--mm)); }
   .cal-mini-card { flex: 1; min-width: 0; background: #ffffff; border-radius: calc(3.4 * var(--mm));
     padding: calc(1.5 * var(--mm)) calc(1.6 * var(--mm)) calc(1 * var(--mm)); box-shadow: -7px -6px 15px #ffffff, 9px 11px 22px rgba(112, 122, 148, .36);
     display: flex; flex-direction: column; }
@@ -1178,7 +1178,7 @@
   .cal-todo-input:focus { border-color: #f97316; }
   .cal-todo-ok { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 8px; border: 0; border-radius: 8px; padding: 0 9px;
     background: #f97316; color: #fff; cursor: pointer; }
-  .cal-agenda { margin-top: 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cal-agenda { margin-top: 12px; flex: 0.7; min-height: 0; display: flex; flex-direction: column; }
   .cal-agenda-title { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: 12.5px; color: #3a3f4a; margin: 2px 2px 6px; }
   .cal-agenda-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
   .cal-row { background: #ffffff; border-radius: 14px; padding: 8px 12px; box-shadow: 0 2px 6px rgba(112, 122, 148, .12); }

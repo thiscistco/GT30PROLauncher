@@ -1,24 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTCal: lingkaran tanggal terpilih/hari ini — halo putih kiri-atas + halo gelap kanan-bawah -->
+<!-- GTCal: lingkaran tanggal terpilih/hari ini — CEKUNG (inset channel) ala tanda alat terpilih di GTclock (jw_tool_channel) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:left="1.2dp" android:top="1.7dp" android:right="0.7dp" android:bottom="0.5dp">
-        <shape android:shape="oval">
-            <solid android:color="#1F9AA5B1" />
-        </shape>
-    </item>
-    <item android:left="0.7dp" android:top="0.7dp" android:right="1.2dp" android:bottom="1.7dp">
-        <shape android:shape="oval">
-            <solid android:color="#FFFFFF" />
-        </shape>
-    </item>
-    <item android:left="1.1dp" android:top="1.1dp" android:right="1.1dp" android:bottom="1.2dp">
+    <item>
         <shape android:shape="oval">
             <gradient
-                android:type="radial"
-                android:gradientRadius="19dp"
-                android:centerY="0.4"
-                android:startColor="#FFFFFFFF"
-                android:endColor="#F2F3F7" />
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#FFC7CDDB"
+                android:centerColor="#FFDDE0EA"
+                android:endColor="#FFE5E7EF" />
+        </shape>
+    </item>
+    <item android:left="1.4dp" android:top="1.4dp" android:right="1.4dp" android:bottom="1.4dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#FF8F97AB"
+                android:endColor="#FFF5F6FA" />
+        </shape>
+    </item>
+    <item android:left="2.8dp" android:top="2.8dp" android:right="2.8dp" android:bottom="2.8dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="#FFCDD3E0"
+                android:centerColor="#FFDDE1EA"
+                android:endColor="#FFE4E7EE" />
         </shape>
     </item>
 </layer-list>

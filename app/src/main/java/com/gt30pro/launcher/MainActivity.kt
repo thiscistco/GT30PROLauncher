@@ -371,6 +371,32 @@ class MainActivity : Activity() {
         iconsScreen = findViewById(R.id.iconsScreen)
         calScreen = findViewById(R.id.calScreen)
         if (calSelectedKey.isEmpty()) calSelectedKey = calKeyOf(System.currentTimeMillis())
+        // Geser kartu kalender horizontal = pindah bulan (ketukan sel tetap berfungsi)
+        val calCardSwipe = object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: android.view.MotionEvent): Boolean = true
+            override fun onFling(
+                e1: android.view.MotionEvent?,
+                e2: android.view.MotionEvent,
+                velocityX: Float,
+                velocityY: Float,
+            ): Boolean {
+                val downX = e1?.x ?: return false
+                val downY = e1?.y ?: return false
+                val dx = e2.x - downX
+                val dy = e2.y - downY
+                if (kotlin.math.abs(dx) > 96 && kotlin.math.abs(dx) > 1.5f * kotlin.math.abs(dy) && kotlin.math.abs(velocityX) > 120f) {
+                    Haptics.tap(this@MainActivity)
+                    shiftCalMonth(if (dx < 0) 1 else -1)
+                    return true
+                }
+                return false
+            }
+        }
+        val calCardDetector = android.view.GestureDetector(this, calCardSwipe)
+        findViewById<View>(R.id.calCard).setOnTouchListener { _, ev ->
+            calCardDetector.onTouchEvent(ev)
+            false // jangan konsumsi — ketukan tanggal & tombol tetap hidup
+        }
         findViewById<View>(R.id.calTodayButton).setOnClickListener { Haptics.tap(this);  goCalToday() }
         findViewById<View>(R.id.calPrevMonth).setOnClickListener { Haptics.tap(this);  shiftCalMonth(-1) }
         findViewById<View>(R.id.calNextMonth).setOnClickListener { Haptics.tap(this);  shiftCalMonth(1) }
