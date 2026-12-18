@@ -3768,6 +3768,12 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## Ikon GTCal — lingkaran disamakan dengan ikon GTclock (2026-12-18, v1.322)
+- Ketidaksesuaian ikon: lingkaran GTCal penuh ke tepi kanvas (432px, bbox 6..426, gradien VERTIKAL terang-atas → gelap-bawah); ikon GTclock memakai cakram lebih kecil (bbox 36..395, gradien HORIZONTAL gelap kiri → terang kanan (120,129,157)→(160,168,193)) dengan margin transparan ~36px.
+- Perbaikan: `ic_sa_cal.png` digambar ulang — cakram persis geometri & gradien GTclock (pad 36.5px dari tepi 432, r≈180, gradien horizontal), glyph kalender dipertahankan bentuknya tapi diskala ×(360/421) (rasio cakram baru) dan diberi bayangan lembut di bawah seperti glyph GTclock. Ukuran berkas tetap 432×432 nodpi.
+- Hanya ikon Super App GTCal yang diubah; GTclock tidak disentuh.
+- LauncherGT 1.321 -> 1.322 (VC323 -> 324). BELUM di-verifikasi di perangkat fisik.
+
 ## Semua aplikasi bawaan — v1.320 GAGAL START (crash) → diperbaiki (2026-12-18, v1.321)
 - v1.320 (VC322) crash saat membuka MainActivity: `InflateException` di `activity_main.xml` baris #510
   (ImageView `jamTimerReset`, background `@drawable/jw_pill_raised_selector`) → ditelusuri ke
