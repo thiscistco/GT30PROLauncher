@@ -1,25 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GTCal/Jam: tombol lingkaran timbul — halo putih kiri-atas + halo gelap kanan-bawah (bukan elevasi uniform) -->
+<!-- GTCal/Jam: tombol lingkaran timbul — spec Shadow 1 referensi: halo putih kiri-atas (-20, blur 28, #FFFFFF) + halo gelap kanan-bawah (+20, blur 28, #0D2750 @18%) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:left="2.4dp" android:top="3dp" android:right="1.2dp" android:bottom="1.2dp">
-        <shape android:shape="oval">
-            <solid android:color="#1F9AA5B1" />
-        </shape>
+    <item android:left="2.9dp" android:top="3.8dp" android:right="0.9dp" android:bottom="0.9dp">
+        <shape android:shape="oval"><solid android:color="#100D2750" /></shape>
+    </item>
+    <item android:left="2.7dp" android:top="3.1dp" android:right="1.3dp" android:bottom="1.2dp">
+        <shape android:shape="oval"><solid android:color="#1C0D2750" /></shape>
     </item>
     <item android:left="2.5dp" android:top="2.5dp" android:right="1.6dp" android:bottom="1.4dp">
-        <shape android:shape="oval">
-            <solid android:color="#559AA5B1" />
-        </shape>
+        <shape android:shape="oval"><solid android:color="#2E0D2750" /></shape>
     </item>
-    <item android:left="1.3dp" android:top="0.9dp" android:right="2.3dp" android:bottom="3.3dp">
-        <shape android:shape="oval">
-            <solid android:color="#B3FFFFFF" />
-        </shape>
+    <item android:left="0.3dp" android:top="0.0dp" android:right="3.5dp" android:bottom="4.6dp">
+        <shape android:shape="oval"><solid android:color="#2EFFFFFF" /></shape>
     </item>
-    <item android:left="0.6dp" android:top="0.3dp" android:right="3dp" android:bottom="3.9dp">
-        <shape android:shape="oval">
-            <solid android:color="#FFFFFF" />
-        </shape>
+    <item android:left="0.6dp" android:top="0.3dp" android:right="3.1dp" android:bottom="4.3dp">
+        <shape android:shape="oval"><solid android:color="#99FFFFFF" /></shape>
+    </item>
+    <item android:left="1.0dp" android:top="0.7dp" android:right="2.8dp" android:bottom="3.9dp">
+        <shape android:shape="oval"><solid android:color="#FFFFFFFF" /></shape>
     </item>
     <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2.1dp">
         <shape android:shape="oval">

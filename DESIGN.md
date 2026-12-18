@@ -3752,6 +3752,14 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html) ikut dicerminkan (`.cal-dateline`).
 - LauncherGT 1.316 -> 1.317 (VC318 -> 319). BELUM di-verifikasi di perangkat fisik.
 
+## Semua aplikasi bawaan — Shadow 1 dari referensi gambar diterapkan (2026-12-18, v1.318)
+- Referensi pengguna (Shadow 1, "Drop Shadow"): halo **putih #FFFFFF offset (-20,-20) blur 28 opacity 100%** di kiri-atas + halo **gelap #0D2750 offset (+20,+20) blur 28 opacity 18%** di kanan-bawah.
+- Diterapkan apa adanya (skala lapisan) pada seluruh latar timbul gaya neumorphic yang dipakai modul bawaan: `cal_card_bg`, `cal_mini_card_bg` (GTCal), `jw_circle_raised`, `jw_pill_raised` (tombol/pil GTCal/GTclock/Pengaturan/chip Setelan), `jw_chip` (chip/tab). Tiap halo digambar 3 langkah alpha (#2EFFFFFF/#99FFFFFF/#FFFFFF dan #100D2750/#1C0D2750/#2E0D2750) — pengganti blur karena drawable klasik tidak bisa blur Gaussian; tepi terluar paling transparan.
+- Elevasi material TETAP dihapus; sudut kiri-atas murni putih, kanan-bawah murni #0D2750@18%.
+- Tombol saat ditekan tetap cekung; tanda "hari ini" di GTCal tetap cekung ala alat terpilih GTclock. Tombol CTA oranye (timer/start/stop) & GTboard keys TIDAK diubah (identitas warna, bukan permukaan neumorphic).
+- Pratinjau (index.html): `.cal-card` memakai persis offset 20/blur 28; `.cal-nav`/`.cal-pill`/`.cal-mini-card` skala lebih kecil; seluruh pasangan neumorphic lama (80,86,100/255,255,255 & 139,148,180/255,255,255) diganti `#FFFFFF` kiri-atas + `rgba(13,39,80,.18)` kanan-bawah; chip pemilih bulan/tahun ikut.
+- LauncherGT 1.317 -> 1.318 (VC319 -> 320). BELUM di-verifikasi di perangkat fisik.
+
 ## GTCal — kartu mini "Acara Terdekat" & "ToDo" (2026-12-18, diminta pengguna)
 - Dua kartu putih kecil berdampingan HORIZONTAL tepat di bawah kartu kalender (keputusan pengguna: 2 kolom; referensi gambar = kartu Upcoming Events + ToDo List). Agenda tanggal terpilih TETAP ada di bawahnya (tidak dihapus).
 - **Acara Terdekat**: dari `CalendarContract.Instances` (read-only, permission READ_CALENDAR yang sama; bila izin belum diberikan menampilkan tombol "Berikan izin Kalender"). Rentang: 7 hari (label "Minggu Ini") ↔ 30 hari ("Bulan Ini"), ketuk label untuk berganti. Maks. 8 baris; baris = dot warna kalender + meta ("Hari ini/Besok/Jum 19 Des · jam–jam / Sepanjang hari") + judul. Tombol **"+ Tambah Acara"** membuka editor kalender SISTEM via `Intent(ACTION_INSERT)` ke `CalendarContract.Events` (launcher tidak pernah menulis langsung ke kalender); bila tak ada aplikasi kalender → toast.
