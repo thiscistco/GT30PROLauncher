@@ -91,6 +91,7 @@ class MainActivity : Activity() {
     private var calShownMonth = Calendar.getInstance().get(Calendar.MONTH)
     private var calSelectedKey = ""
     private var pendingCalAddEvent = false
+    private var pendingCalTeach = false
     private var calSwipeDownX = 0f
     private var calSwipeDownY = 0f
     private val calLiburNasional = HashMap<String, String>()
@@ -419,6 +420,7 @@ class MainActivity : Activity() {
             refreshCalTodo()
         }
         findViewById<View>(R.id.calUpcomingAdd).setOnClickListener { insertCalEvent() }
+        findViewById<View>(R.id.calTeachAdd).setOnClickListener { insertCalTeaching() }
         findViewById<View>(R.id.calTodoAdd).setOnClickListener {
             Haptics.tap(this)
             showCalTodoAddDialog()
@@ -3426,9 +3428,14 @@ class MainActivity : Activity() {
                     pendingCalAddEvent = false
                     if (calOpen) showCalAddEventDialog()
                 }
+                if (pendingCalTeach) {
+                    pendingCalTeach = false
+                    if (calOpen) showCalTeachDialog()
+                }
                 if (calOpen) { buildCalGrid(); refreshCalUpcoming() }
             } else {
                 pendingCalAddEvent = false
+                pendingCalTeach = false
                 Toast.makeText(this, "Izin menulis kalender tidak diberikan — acara tidak bisa ditambahkan", Toast.LENGTH_LONG).show()
             }
             return
@@ -5217,6 +5224,290 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Izin menulis kalender tidak diberikan", Toast.LENGTH_LONG).show()
         } catch (_: Exception) {
             Toast.makeText(this, "Gagal menambahkan acara", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** "+ Jadwal Mengajar": buat acara BERULANG mingguan langsung di aplikasi (RRULE ke kalender perangkat). */
+    private fun insertCalTeaching() {
+        Haptics.tap(this)
+        if (checkSelfPermission(android.Manifest.permission.WRITE_CALENDAR) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pendingCalTeach = true
+            requestPermissions(arrayOf(android.Manifest.permission.WRITE_CALENDAR), REQ_WRITE_CALENDAR)
+            return
+        }
+        showCalTeachDialog()
+    }
+
+    /** Dialog "Jadwal Mengajar" — mapel, ruang, hari, jam, rentang tanggal, reminder. Disimpan sebagai satu acara berulang (RRULE mingguan). */
+    private fun showCalTeachDialog() {
+        val base = if (calSelectedKey.isBlank()) calKeyOf(System.currentTimeMillis()) else calSelectedKey
+        val sel = calParseKey(base)
+        val endSel = GregorianCalendar().apply {
+            timeInMillis = sel.timeInMillis
+            add(Calendar.MONTH, 6) // default: satu semester
+        }
+        var startHour = 7; var startMinute = 0
+        var endHour = 8; var endMinute = 30
+        val selectedDays = mutableSetOf<Int>()
+
+        val fmtDate = java.text.SimpleDateFormat("EEEE, d MMMM yyyy", java.util.Locale("id", "ID"))
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(10))
+        }
+        val subjectInput = EditText(this).apply {
+            hint = "Mata pelajaran…"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            maxLines = 1
+        }
+        container.addView(subjectInput)
+        val roomInput = EditText(this).apply {
+            hint = "Ruang / kelas (opsional)…"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            maxLines = 1
+        }
+        container.addView(roomInput)
+
+        // --- pemilih hari (SEN..MIN), bisa beberapa ---
+        container.addView(TextView(this).apply {
+            text = "Hari"
+            textSize = 11f
+            setTypeface(nunitoBold())
+            setTextColor(Color.parseColor("#FF8B909E"))
+            setPadding(dp(2), dp(10), dp(2), dp(4))
+        })
+        val dayRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val dayDefs = listOf(
+            Triple("SEN", Calendar.MONDAY, "MO"),
+            Triple("SEL", Calendar.TUESDAY, "TU"),
+            Triple("RAB", Calendar.WEDNESDAY, "WE"),
+            Triple("KAM", Calendar.THURSDAY, "TH"),
+            Triple("JUM", Calendar.FRIDAY, "FR"),
+            Triple("SAB", Calendar.SATURDAY, "SA"),
+            Triple("MIN", Calendar.SUNDAY, "SU"),
+        )
+        val dayChips = HashMap<Int, TextView>()
+        dayDefs.forEachIndexed { idx, (label, dayOfWeek, _) ->
+            val chip = TextView(this).apply {
+                text = label
+                gravity = Gravity.CENTER
+                textSize = 11f
+                setTypeface(nunitoBold())
+                setTextColor(Color.parseColor("#FF8B909E"))
+                background = raisedHaloOrFallback(14f, false, 4f, R.drawable.jw_pill_raised_selector)
+                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                setPadding(0, dp(8), 0, dp(8))
+                isClickable = true
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (idx < dayDefs.lastIndex) marginEnd = dp(5)
+                }
+            }
+            chip.setOnClickListener {
+                Haptics.tap(this)
+                if (!selectedDays.add(dayOfWeek)) selectedDays.remove(dayOfWeek)
+                val on = selectedDays.contains(dayOfWeek)
+                chip.setTextColor(if (on) 0xFFF97316.toInt() else 0xFF8B909E.toInt())
+            }
+            dayChips[dayOfWeek] = chip
+            dayRow.addView(chip)
+        }
+        container.addView(dayRow)
+
+        fun timeRow(label: String): Pair<LinearLayout, TextView> {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(2), dp(2), dp(2), dp(2))
+            }
+            val value = TextView(this).apply {
+                text = label
+                textSize = 13f
+                setTypeface(nunitoBold())
+                setTextColor(Color.parseColor("#2B2F36"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setPadding(0, dp(9), 0, dp(9))
+            }
+            val btn = TextView(this).apply {
+                text = "Ubah"
+                textSize = 12f
+                setTypeface(nunitoBold())
+                setTextColor(Color.parseColor("#FF8B909E"))
+                isClickable = true
+                setPadding(dp(10), dp(9), dp(10), dp(9))
+            }
+            row.addView(value)
+            row.addView(btn)
+            container.addView(row)
+            return row to value
+        }
+
+        val (startRowT, startValue) = timeRow(String.format(java.util.Locale("id", "ID"), "Mulai: %02d.%02d", startHour, startMinute))
+        val (endRowT, endValue) = timeRow(String.format(java.util.Locale("id", "ID"), "Selesai: %02d.%02d", endHour, endMinute))
+        val (startRowD, startValueD) = timeRow("Mulai: " + fmtDate.format(sel.time))
+        val (endRowD, endValueD) = timeRow("Sampai: " + fmtDate.format(endSel.time))
+
+        val reminder = android.widget.CheckBox(this).apply {
+            text = "Ingatkan 10 menit sebelum"
+            textSize = 13f
+            setTextColor(Color.parseColor("#FF6F747E"))
+            setPadding(dp(2), dp(6), dp(2), dp(2))
+            isChecked = true
+        }
+        container.addView(reminder)
+
+        fun bindRow(row: LinearLayout, onPick: () -> Unit) {
+            (row.getChildAt(1) as? TextView)?.setOnClickListener { Haptics.tap(this); onPick() }
+        }
+        bindRow(startRowT) {
+            android.app.TimePickerDialog(this, { _, h, min ->
+                startHour = h; startMinute = min
+                startValue.text = String.format(java.util.Locale("id", "ID"), "Mulai: %02d.%02d", h, min)
+            }, startHour, startMinute, true).show()
+        }
+        bindRow(endRowT) {
+            android.app.TimePickerDialog(this, { _, h, min ->
+                endHour = h; endMinute = min
+                endValue.text = String.format(java.util.Locale("id", "ID"), "Selesai: %02d.%02d", h, min)
+            }, endHour, endMinute, true).show()
+        }
+        bindRow(startRowD) {
+            android.app.DatePickerDialog(this, { _, y, m, d ->
+                sel.set(Calendar.YEAR, y); sel.set(Calendar.MONTH, m); sel.set(Calendar.DAY_OF_MONTH, d)
+                if (endSel.before(sel)) { endSel.timeInMillis = sel.timeInMillis }
+                startValueD.text = "Mulai: " + fmtDate.format(sel.time)
+                endValueD.text = "Sampai: " + fmtDate.format(endSel.time)
+            }, sel.get(Calendar.YEAR), sel.get(Calendar.MONTH), sel.get(Calendar.DAY_OF_MONTH)).show()
+        }
+        bindRow(endRowD) {
+            android.app.DatePickerDialog(this, { _, y, m, d ->
+                endSel.set(Calendar.YEAR, y); endSel.set(Calendar.MONTH, m); endSel.set(Calendar.DAY_OF_MONTH, d)
+                endValueD.text = "Sampai: " + fmtDate.format(endSel.time)
+            }, endSel.get(Calendar.YEAR), endSel.get(Calendar.MONTH), endSel.get(Calendar.DAY_OF_MONTH)).show()
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Jadwal Mengajar")
+            .setView(container)
+            .setPositiveButton("Simpan") { _, _ ->
+                val subject = subjectInput.text?.toString()?.trim().orEmpty()
+                val room = roomInput.text?.toString()?.trim().orEmpty()
+                if (subject.isEmpty()) {
+                    Toast.makeText(this, "Mata pelajaran tidak boleh kosong", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                if (selectedDays.isEmpty()) {
+                    Toast.makeText(this, "Pilih minimal satu hari", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                if (endHour * 60 + endMinute <= startHour * 60 + startMinute) {
+                    Toast.makeText(this, "Jam selesai harus setelah jam mulai", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                if (endSel.before(sel)) {
+                    Toast.makeText(this, "Tanggal akhir tidak boleh sebelum tanggal mulai", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                calSaveTeachingSchedule(subject.take(120), room.take(60), selectedDays, sel, endSel, startHour, startMinute, endHour, endMinute, reminder.isChecked, dayDefs.associate { it.second to it.third })
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    /** Simpan jadwal mengajar sebagai SATU acara berulang mingguan (RRULE) + reminder opsional. */
+    private fun calSaveTeachingSchedule(
+        subject: String,
+        room: String,
+        selectedDays: Set<Int>,
+        startSel: GregorianCalendar,
+        endSel: GregorianCalendar,
+        startHour: Int,
+        startMinute: Int,
+        endHour: Int,
+        endMinute: Int,
+        withReminder: Boolean,
+        rruleDayCodes: Map<Int, String>,
+    ) {
+        val calId = calWritableCalendarId()
+        if (calId == null) {
+            Toast.makeText(this, "Tidak ada kalender yang bisa ditulisi di perangkat ini", Toast.LENGTH_LONG).show()
+            return
+        }
+        // DTSTART harus hari pertama yang cocok dengan hari terpilih (≥ tanggal mulai), dengan jam mengajar
+        val first = startSel.clone() as GregorianCalendar
+        first.set(Calendar.HOUR_OF_DAY, startHour); first.set(Calendar.MINUTE, startMinute)
+        first.set(Calendar.SECOND, 0); first.set(Calendar.MILLISECOND, 0)
+        var guard = 0
+        while (!selectedDays.contains(first.get(Calendar.DAY_OF_WEEK)) && guard < 14) {
+            first.add(Calendar.DAY_OF_MONTH, 1); guard++
+        }
+        if (first.after(GregorianCalendar().apply {
+                set(endSel.get(Calendar.YEAR), endSel.get(Calendar.MONTH), endSel.get(Calendar.DAY_OF_MONTH), 23, 59, 59)
+            })
+        ) {
+            Toast.makeText(this, "Tidak ada pertemuan pada rentang & hari yang dipilih", Toast.LENGTH_LONG).show()
+            return
+        }
+        val startMs = first.timeInMillis
+        val durationMs = ((endHour * 60 + endMinute) - (startHour * 60 + startMinute)) * 60_000L
+        val untilCal = GregorianCalendar().apply {
+            set(endSel.get(Calendar.YEAR), endSel.get(Calendar.MONTH), endSel.get(Calendar.DAY_OF_MONTH), 23, 59, 59)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val fmtUntil = java.text.SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'", java.util.Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
+        val byday = rruleDayCodes.filterKeys { selectedDays.contains(it) }.values.joinToString(",")
+        val rrule = "FREQ=WEEKLY;BYDAY=$byday;UNTIL=${fmtUntil.format(untilCal.time)}"
+
+        val firstDay = GregorianCalendar(first.get(Calendar.YEAR), first.get(Calendar.MONTH), first.get(Calendar.DAY_OF_MONTH))
+        var count = 0
+        val it = startSel.clone() as GregorianCalendar
+        it.set(Calendar.HOUR_OF_DAY, 0); it.set(Calendar.MINUTE, 0); it.set(Calendar.SECOND, 0); it.set(Calendar.MILLISECOND, 0)
+        val untilDay = GregorianCalendar().apply { timeInMillis = untilCal.timeInMillis }
+        guard = 0
+        while (!it.after(untilDay) && guard < 800) {
+            if (selectedDays.contains(it.get(Calendar.DAY_OF_WEEK)) && !it.before(firstDay)) count++
+            it.add(Calendar.DAY_OF_MONTH, 1); guard++
+        }
+
+        val values = ContentValues().apply {
+            put(CalendarContract.Events.CALENDAR_ID, calId)
+            put(CalendarContract.Events.TITLE, subject)
+            if (room.isNotBlank()) put(CalendarContract.Events.LOCATION, room)
+            put(CalendarContract.Events.DESCRIPTION, "Jadwal mengajar")
+            put(CalendarContract.Events.DTSTART, startMs)
+            put(CalendarContract.Events.DTEND, startMs + durationMs)
+            put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+            put(CalendarContract.Events.RRULE, rrule)
+        }
+        try {
+            val inserted = contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
+            val eventId = inserted?.lastPathSegment?.toLongOrNull()
+            if (withReminder && eventId != null) {
+                try {
+                    val reminderValues = ContentValues().apply {
+                        put(CalendarContract.Reminders.EVENT_ID, eventId)
+                        put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
+                        put(CalendarContract.Reminders.MINUTES, 10)
+                    }
+                    contentResolver.insert(CalendarContract.Reminders.CONTENT_URI, reminderValues)
+                } catch (_: Exception) {
+                    // reminder gagal tidak menggagalkan penyimpanan acara
+                }
+            }
+            Toast.makeText(this, "Jadwal mengajar tersimpan · $count pertemuan", Toast.LENGTH_LONG).show()
+            buildCalGrid()
+            refreshCalAgenda()
+            refreshCalUpcoming()
+        } catch (_: SecurityException) {
+            Toast.makeText(this, "Izin menulis kalender tidak diberikan", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Gagal menyimpan jadwal mengajar", Toast.LENGTH_LONG).show()
         }
     }
 

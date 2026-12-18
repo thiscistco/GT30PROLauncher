@@ -1761,6 +1761,7 @@
               <div class="cal-mini-list" id="calUpcomingList"></div>
               <div class="cal-mini-empty" id="calUpcomingEmpty" hidden>Tidak ada acara terdekat</div>
               <button class="cal-mini-add" id="calUpcomingAdd" type="button">+ Tambah Acara</button>
+              <button class="cal-mini-add" id="calTeachAdd" type="button">+ Jadwal Mengajar</button>
             </div>
             <div class="cal-mini-card" aria-label="ToDo">
               <div class="cal-mini-head">
@@ -2462,6 +2463,8 @@ M55.31,26.04 L53.34,26.21 L50.14,26.78 L46.94,27.77 L44.80,28.67 L42.34,29.98 L4
   });
   var _cuA = document.getElementById('calUpcomingAdd');
   if (_cuA) _cuA.addEventListener('click', function () { flashToast('Acara ditambahkan (pratinjau)'); });
+  var _teA = document.getElementById('calTeachAdd');
+  if (_teA) _teA.addEventListener('click', function () { flashToast('Jadwal mengajar tersimpan (pratinjau)'); });
   var _ctF = document.getElementById('calTodoFilter');
   if (_ctF) _ctF.addEventListener('click', function () {
     calTodoShowAll = !calTodoShowAll;

@@ -3768,6 +3768,19 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## GTCal — "+ Jadwal Mengajar" (acara berulang mingguan, in-app) (2026-12-18, v1.326)
+- Permintaan pengguna (lanjutan v1.325): menambahkan **jadwal mengajar** ke kalender secara in-app, dengan acara **berulang mingguan** (bukan input satu-per-satu).
+- Tombol baru **"+ Jadwal Mengajar"** di kartu mini "Acara Terdekat" (di bawah "+ Tambah Acara"); pratinjau index.html ikut dicerminkan (toast "Jadwal mengajar tersimpan (pratinjau)").
+- Dialog "Jadwal Mengajar": Mata pelajaran (wajib), Ruang/kelas (opsional → kolom LOCATION), pemilih **Hari** SEN..MIN (chip, multi-pilih, oranye = terpilih), Jam Mulai/Selesai (default 07.00–08.30; selesai harus > mulai), Mulai & Sampai (date picker; default = tanggal terpilih → +6 bulan / satu semester; Sampai otomatis ≥ Mulai), checkbox "Ingatkan 10 menit sebelum" (default aktif).
+- Disimpan sebagai **SATU acara berulang** via CalendarContract.Events dengan **RRULE:FREQ=WEEKLY;BYDAY=…;UNTIL=…** (UNTIL dalam UTC sesuai RFC 5545 saat DTSTART memakai TZID lokal; format yyyyMMdd'T'HHmmss'Z'). DTSTART = hari pertama ≥ tanggal Mulai yang cocok dengan hari terpilih (dengan jam mengajar) — mencegah pertemuan pertama jatuh di hari non-mengajar. DTEND = DTSTART + durasi. Ruangan disimpan di LOCATION, deskripsi "Jadwal mengajar".
+- Reminder (bila dicentang) ditulis ke CalendarContract.Reminders (METHOD_ALERT, 10 menit) — dibungkus try/catch sendiri sehingga kegagalan reminder tidak menggagalkan acara.
+- Toast konfirmasi menyebut **jumlah pertemuan** yang dihitung dari rentang tanggal × hari terpilih.
+- Izin tetap memakai alur REQ_WRITE_CALENDAR (diminta hanya saat tombol ditekan): `pendingCalTeach` → dialog terbuka otomatis setelah granted; penolakan → toast + flag direset. READ_CALENDAR tetap untuk tampilan.
+- Setelah simpan: grid titik, agenda & Acara Terdekat di-refresh. Acara berulang tampil otomatis lewat query CalendarContract.Instances yang sudah ada (grid, agenda, upcoming) — tidak ada jalur data baru.
+- Batasan yang disadari: hari libur/akhir semester TIDAK dikecualikan otomatis (RRULE murni; hapus manual pertemuan libur di kalender) — EXDATE/impor CSV dipertimbangkan terpisah bila dibutuhkan. Kalender tujuan = kalender writable yang sama dengan "+ Tambah Acara" (utama IS_PRIMARY, selain itu VISIBLE pertama) — belum ada pemilih kalender khusus "Mengajar". Lihat section "Pola aplikasi bawaan launcher".
+- index.html: tombol "+ Jadwal Mengajar" dicerminkan + wiring toast pratinjau.
+- LauncherGT 1.325 -> 1.326 (VC327 -> 328). BELUM di-verifikasi di perangkat fisik (termasuk ekspansi RRULE di Instances pada vendor kalender yang berbeda).
+
 ## GTCal — "+ Tambah Acara" LANGSUNG di aplikasi (bukan kalender sistem) (2026-12-18, v1.325)
 - Permintaan pengguna: "Tambahkan acara pada kalender bisa langsung tanpa membuka kalender sistem" — dan GTCal dijadikan dasar pola aplikasi bawaan berikutnya.
 - Sebelumnya tombol "+ Tambah Acara" memicu ACTION_INSERT ke editor kalender sistem. Kini membuka dialog "Acara baru" di dalam GTCal:

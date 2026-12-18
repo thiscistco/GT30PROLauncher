@@ -1367,6 +1367,35 @@ Ketuk + untuk menambah"
                             android:textColor="#FF8B909E"
                             android:textSize="9.5sp" />
                     </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/calTeachAdd"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Tambah jadwal mengajar berulang di kalender">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="+"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF8B909E"
+                            android:textSize="12sp" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:includeFontPadding="false"
+                            android:text="Jadwal Mengajar"
+                            android:fontFamily="@font/nunito_bold"
+                            android:textColor="#FF8B909E"
+                            android:textSize="9.5sp" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <Space
