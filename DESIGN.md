@@ -3768,6 +3768,21 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## GTclock — dock alat pindah ke bawah sejajar tombol voice; shortcut "Perintah suara" untuk GT Trigger (2026-12-19, v1.329)
+- Permintaan pengguna: (1) "Untuk daftar 4 fitur apakah bisa dipindahkan ke bawah sejajar dengan tombol voice command?" (2) "Apakah tombol voice command bisa diakses dengan gt trigger pada infinix gt30 pro?"
+- **Dock alat GTclock (jamToolsPill) dipindah ke bawah** (bukan permintaan eksplisit tetapi ditanyakan sebagai "apakah BISA" — diimplementasikan karena diminta untuk memperbaiki desain):
+  - `jamToolsPill` (4 glyph: Jam Dunia / Alarm / Timer / Stopwatch di dalam 1 bingkai toggle identik jendela jam digital) dihapus dari posisi antara wajah jam dan panel alat.
+  - `jamClockColumn`: `paddingBottom="28dp"` → **0dp**; sebelum `jamToolsPill` ditambahkan `Space` dengan `weight=1` → pill terdorong ke tepi bawah kolom; `jamToolsPill` diberi `layout_marginBottom="39.4dp"` = **persis margin bawah `moduleVoiceJam`** (tombol voice command) dan tinggi pill 47.25dp = tinggi tombol voice → keduanya sesumbu horizontal (pill rata tengah, tombol voice kanan; sejajar vertikal persis).
+  - `knobTranslationFor()` tidak berubah (berbasis `left/width`, agnostik posisi vertikal) — knob tetap sesumbu dengan glyph alat aktif saat pindah alat.
+  - Web mirror index.html: `.jam-tools` → `margin-top: auto`, `.jam-wrap` padding-bottom → `calc(6.25mm)` (bottom voice button = 6.25mm) — sejajar persis dengan `.module-voice`.
+- **GT Trigger (Infinix GT30 Pro) → perintah suara:**
+  - Mencari referensi: GT Trigger GT30 Pro = 2 tombol bahu kapasitatif (sisi kanan), bisa dikustomisasi di XOS lewat **Settings → GT Trigger** (single/double/long-press) — fungsi sistem + **satu slot "shortcut aplikasi pihak ketiga"** (di luar game; di game hanya pemetaan layar L/R via XBOOST/XArena). Tidak ada API publik untuk aplikasi pihak ketiga menerima event mentah GT Trigger; semua pemetaan dilakukan XOS.
+  - Solusi: LauncherGT kini mempublikasikan **static shortcut "Perintah suara"** (`res/xml/shortcuts.xml`, meta-data `android.app.shortcuts` di MainActivity, ikon `ic_voice`, id `voice_command`) yang menembak `MainActivity` dengan `EXTRA_START_VOICE="extra_start_voice"` → diproses jalur voice yang sudah ada (`onCreate`/`onNewIntent`: `uiHandler.postDelayed({ if (!voiceActive) onVoiceButtonTapped() }, 350)`).
+  - Dengan begini, di **XOS → Settings → GT Trigger**, user dapat memetakan GT Trigger (mis. **double-press**) ke shortcut "Perintah suara — dengarkan & jalankan" (long-press ikon LauncherGT juga menampilkannya). Setelah map: tekan trigger di mana pun → LauncherGT terbuka → langsung mendengar.
+  - Keterbatasan yang diketahui: tidak bisa mendeteksi event GT Trigger langsung dari dalam aplikasi; saat di game, trigger hanya memetakan posisi layar; nama menu XOS bisa berbeda (GT Trigger / "GT Trigger shortcuts" / slot shortcut pihak ketiga); bila shortcut tidak muncul di daftar, tombol trigger tetap bisa dilempar ke "buka LauncherGT" (tanpa auto-voice) atau pakai asisten suara bawaan (tahan Home, VoiceInteractionService yang sudah ada).
+- index.html: hanya perataan dock (di atas) — tidak ada fitur baru.
+- LauncherGT 1.328 -> 1.329 (VC330 -> 331). BELUM di-verifikasi di perangkat fisik (terutama posisi dock vs tombol voice, dan apakah XOS menampilkan static shortcut "Perintah suara" di daftar slot shortcut pihak ketiga GT Trigger).
+
 ## GTclock — margin label seragam; GTboard — optimasi performa respons/gesit (2026-12-19, v1.328)
 - Permintaan pengguna: "Bisa perbaiki margin label pada semua fitur gtclock?" + "Kenapa terlihat gtboard kurang responsive?" + "Perbaiki semua walaupun nanti file size lebih besar."
 - **GTclock — margin & metrik label dirapikan lintas fitur (World Clock, Timer, Alarm, Stopwatch):**

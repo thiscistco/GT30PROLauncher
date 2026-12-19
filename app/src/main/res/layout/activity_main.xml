@@ -231,7 +231,7 @@
             android:orientation="vertical"
             android:paddingTop="30dp"
             android:paddingHorizontal="24dp"
-            android:paddingBottom="28dp"
+            android:paddingBottom="0dp"
             android:clipChildren="false"
             android:clipToPadding="false">
 
@@ -261,93 +261,6 @@
                 android:layout_marginTop="0dp"
                 android:layout_gravity="center_horizontal" />
 
-            <!-- 4 glyph alat dalam 1 bingkai toggle (ring + channel, identik bingkai
-                 jendela jam digital): glyph terkecil, flat monochrome #8B94B4 ala Pengaturan.
-                 Lebar = 264dp (sisi kiri-kanan sejajar sisi samping wajah jam 0.44R). Knob putih ala
-                 toggle di posisi jam dunia (alat aktif). -->
-            <FrameLayout
-                android:id="@+id/jamToolsPill"
-                android:layout_width="264dp"
-                android:layout_height="47.25dp"
-                android:layout_marginTop="30dp"
-                android:layout_gravity="center_horizontal"
-                android:clipChildren="false"
-                android:clipToPadding="false">
-
-                <!-- Kanvas lebih besar (276 x 59dp) dengan ring digambar di inset 6dp,
-                     supaya shadow blur ToggleFrameView tidak terpotong tepi view -->
-                <com.gt30pro.launcher.ToggleFrameView
-                    android:layout_width="276dp"
-                    android:layout_height="59.25dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="-6dp" />
-
-                <!-- knob alat AKTIF: channel CEKUNG ala referensi tab bar;
-                     selalu sesumbu dengan glyph alat aktif, bergeser saat ganti alat -->
-                <View
-                    android:id="@+id/jamToolKnob"
-                    android:layout_width="54dp"
-                    android:layout_height="34dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/jw_tool_channel"
-                    android:elevation="0dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:id="@+id/jamToolWorld"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:src="@drawable/ic_world_clock"
-                        android:padding="13.5dp"
-                        android:background="?android:attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="Jam dunia" />
-
-                    <ImageView
-                        android:id="@+id/jamToolAlarm"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:src="@drawable/ic_alarm"
-                        android:padding="13.5dp"
-                        android:background="?android:attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="Alarm" />
-
-                    <ImageView
-                        android:id="@+id/jamToolTimer"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:src="@drawable/ic_timer"
-                        android:padding="13.5dp"
-                        android:background="?android:attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="Timer" />
-
-                    <ImageView
-                        android:id="@+id/jamToolStopwatch"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:src="@drawable/ic_stopwatch"
-                        android:padding="13.5dp"
-                        android:background="?android:attr/selectableItemBackgroundBorderless"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:contentDescription="Stopwatch" />
-
-                </LinearLayout>
-            </FrameLayout>
 
             <!-- Daftar kota jam dunia: kartu cembung (raised) selebar wajah jam —
                  bingkai neumorphism ala ring alat; diisi programatik -->
@@ -1020,6 +933,98 @@ Ketuk + untuk menambah"
                         android:orientation="vertical" />
                 </ScrollView>
             </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Dock alat (4 glyph dalam 1 bingkai toggle) — kini di BAWAH, sejajar tombol
+                 voice command (bottom|end, marginBottom 39.4dp; tinggi 47.25dp sama persis):
+                 vertikal sesumbu, rata tengah horizontal. Identik ring + channel jam digital. -->
+            <FrameLayout
+                android:id="@+id/jamToolsPill"
+                android:layout_width="264dp"
+                android:layout_height="47.25dp"
+                android:layout_marginBottom="39.4dp"
+                android:layout_gravity="center_horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <!-- Kanvas lebih besar (276 x 59dp) dengan ring digambar di inset 6dp,
+                     supaya shadow blur ToggleFrameView tidak terpotong tepi view -->
+                <com.gt30pro.launcher.ToggleFrameView
+                    android:layout_width="276dp"
+                    android:layout_height="59.25dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="-6dp" />
+
+                <!-- knob alat AKTIF: channel CEKUNG ala referensi tab bar;
+                     selalu sesumbu dengan glyph alat aktif, bergeser saat ganti alat -->
+                <View
+                    android:id="@+id/jamToolKnob"
+                    android:layout_width="54dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/jw_tool_channel"
+                    android:elevation="0dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/jamToolWorld"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:src="@drawable/ic_world_clock"
+                        android:padding="13.5dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Jam dunia" />
+
+                    <ImageView
+                        android:id="@+id/jamToolAlarm"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:src="@drawable/ic_alarm"
+                        android:padding="13.5dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Alarm" />
+
+                    <ImageView
+                        android:id="@+id/jamToolTimer"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:src="@drawable/ic_timer"
+                        android:padding="13.5dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Timer" />
+
+                    <ImageView
+                        android:id="@+id/jamToolStopwatch"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:src="@drawable/ic_stopwatch"
+                        android:padding="13.5dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Stopwatch" />
+
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
 
         <!-- Tombol voice command: kanan-bawah, posisi & gaya identik tombol voice di bar Super App -->

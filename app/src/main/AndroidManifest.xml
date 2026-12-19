@@ -76,6 +76,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Static shortcut "Perintah suara" (res/xml/shortcuts.xml) — muncul di long-press
+                 ikon LauncherGT & bisa dipetakan ke GT Trigger (XOS) lewat slot shortcut pihak ketiga. -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
         <!-- Bukan aplikasi: trampoline untuk roda gigi IME (Pengaturan -> Keyboard -> gear).
              Langsung membuka MainActivity tab GTboard lalu selesai — tidak tampil di

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static shortcut "Perintah suara" — dipakai juga oleh slot shortcut aplikasi pihak ketiga
+     (mis. GT Trigger di Infinix). Membuka LauncherGT lalu langsung memulai sesi
+     perintah suara (EXTRA_START_VOICE = "extra_start_voice"). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_voice"
+        android:shortcutId="voice_command"
+        android:shortcutShortLabel="@string/shortcut_voice_short"
+        android:shortcutLongLabel="@string/shortcut_voice_long"
+        android:shortcutDisabledMessage="@string/shortcut_voice_disabled">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.gt30pro.launcher"
+            android:targetClass="com.gt30pro.launcher.MainActivity">
+            <extra android:name="extra_start_voice" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>
