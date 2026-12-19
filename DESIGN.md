@@ -3768,6 +3768,27 @@ tombol emoji (ketuk buka/tutup panel emoji), ukuran huruf 11sp + simbol 7sp.
 - Pratinjau (index.html): seluruh box-shadow neumorphic memakai rgba(80,86,100,.5) kanan-bawah + #F2FFFFFF kiri-atas.
 - LauncherGT 1.318 -> 1.319 (VC320 -> 321). BELUM di-verifikasi di perangkat fisik.
 
+## GTclock — margin label seragam; GTboard — optimasi performa respons/gesit (2026-12-19, v1.328)
+- Permintaan pengguna: "Bisa perbaiki margin label pada semua fitur gtclock?" + "Kenapa terlihat gtboard kurang responsive?" + "Perbaiki semua walaupun nanti file size lebih besar."
+- **GTclock — margin & metrik label dirapikan lintas fitur (World Clock, Timer, Alarm, Stopwatch):**
+  - Semua TextView dalam blok jamScreen (activity_main.xml, ~31 buah) diberi `android:includeFontPadding="false"` — tinggi baris diukur riil, teks tidak lagi "mengambang".
+  - Sejumlah label & kode-built baris menuai masalah yang sama lalu diperbaiki: `jamStopwatchLapsLabel` (PUTARAN) — `layout_marginStart="2dp"` dihapus (panel sudah berpadding 10dp → label rata kiri persis), letterSpacing 0.22 → **0.2** (standar caption launcher); `jamToolPlaceholder` ("Segera hadir") — teks hitam default → `sa_muted` + Nunito Medium; row "Alarm aktif" → Nunito Medium; `PENGULANGAN` — marginTop 4dp → **10dp** (grup caption+hint: caption 10dp/hint 4dp konsisten dengan seksi lain); huruf hari Senin..Minggu di chip alarm — **5sp → 8sp** (sebelumnya nyaris tak terbaca); `jamWorldList` — paddingHorizontal 25dp → **14dp** (selaras inset GTCal/label).
+  - Baris dibangun kode (MainActivity.kt): world-clock rows & label GMT/gmt (`minHeight=dp(13)`, `setIncludeFontPadding(false)`), divider dunia — marginStart/End 3dp → **0** (baris sudah inset); baris alarm — waktu & summary diberi includeFontPadding(false); baris lap stopwatch — padding `dp(10),dp(8)` → **`dp(13),dp(9)`** dan bottomMargin 6 → **10dp** (disamakan dengan kartu alarm: satu gaya kartu).
+  - Web mirror index.html dicerminkan minimal: `.sw-lapslabel` (margin-left .3mm dihapus; letter-spacing .2em) dan `.jam-world` (padding horizontal 4mm → 2.3mm, selaras 25→14dp). Tidak menyentuh gaya lain.
+- **GTboard — akar sebab "kurang responsive" (lag/respons/gesit) dan perbaikannya** (semua titik ditambal, bukan satu patch):
+  1. **Kamus fuzzy-scan seluruh fail untuk typo/ koreksi** (T9Dictionary.fuzzyWords/fuzzySignature: Levenshtein atas ~30rb kata/signature tanpa cap) → kini memakai **index bucket per panjang (byWordLen/bySigLen)** + **freqRank** untuk tiebreak: hanya kandidat dengan panjang relevan yang diuji (±5–15% kamus). Tetap akurat, jauh lebih sedikit kerja per keystroke.
+  2. **prefixWords / prefixSuggestions full-scan** (QWERTY & T9) → kini lewat **index prefix 1–2 karakter** (`byWordFirst`/`byWordFirst2`/`bySigFirst`/`bySigFirst2`) yang mempertahankan urutan frekuensi kamus; `scanCap=400` tetap.
+  3. **user_dict (kata yang dipelajari) tidak ikut terindeks** → `addUserWord()` ikut memasukkan ke semua bucket + freqRank (kata terpelajari tampil di prediksi & fuzzy typo).
+  4. **applyUniformSuggestionTextSize()** — loop ukur ulang font 12.5→8sp per refresh (±9 iterasi × 6 slot measureText) → kini **di-memoize** (`lastUniformKey` = kata+lebar sel+caps): tidak ada pengukuran ulang bila strip saran tidak berubah; di-reset saat view baru dibuat.
+  5. **Global layout listener yang terus-menerus memicu re-measure** → diubah menjadi **self-removing one-shot** (pass pertama saja).
+  6. **updateHashCapsStyle()/updateQwertyLetterLabels()** — findViewById + findFirstTextView (rekursi) & set teks 26 label per ketukan → kini **view di-cache** + **skip bila state caps tidak berubah**.
+  7. **Haptics.tap()** membuat Vibrator lookup & VibrationEffect baru SETIAP ketuk (dan `Haptics` dipakai semua tombol) → Vibrator & VibrationEffect **di-cache** (sekali proses; fallback view bila gagal).
+  8. **ToneGenerator baru/latensi tone** → tuts pakai **SoundPool + sampel WAV bawaan** (`res/raw/key_click.wav` 2100Hz, `res/raw/key_swipe.wav` 1350Hz — delta pendek, halus): `playTone()` memutar SoundPool bila termuat, fallback ToneGenerator (dibuat sekali) bila tidak; SoundPool dilepas di onDestroy. Ukuran APK hanya +±3.4KB.
+  9. **swipeSlopPx()/doubleTapMs()** membaca SharedPreferences pada setiap MOVE/keystroke → kini **di-cache** (invalidate hanya saat pref berubah).
+  10. Frekuensi/rancangan: `rankCandidates`, `containsWord` tidak diubah (cukup murah).
+- Catatan aset & lisensi: kedua WAV dibuat sintetis di repo (bukan aset pihak ketiga); CC0 secara praktis (produksi sendiri). INDEX.html tidak disentuh untuk hal APK-only (poin 10 di checklist tetap berlaku).
+- LauncherGT 1.327 -> 1.328 (VC329 -> 330). BELUM di-verifikasi di perangkat fisik (terutama: nuansa SoundPool/haptik, ukuran teks saran seragam, & latensi ketukan di GTboard).
+
 ## Aplikasi bawaan — Pop-up & form seragam gaya neumorphic launcher (2026-12-18, v1.327)
 - Permintaan pengguna: desain ulang pop-up dan form di SEMUA aplikasi bawaan agar sesuai gaya neumorphic launcher, termasuk font.
 - **Sistem dialog neumorphic** (semua di MainActivity.kt, dipakai lintas modul GTCal/GTclock/Pengaturan/GTcon):

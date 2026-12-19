@@ -35,6 +35,18 @@ object T9Dictionary {
     /** (sig, kata) dalam urutan frekuensi kamus (urutan baris file). */
     private val wordsInOrder = ArrayList<Pair<String, String>>()
 
+    /** Urutan frekuensi kamus (0 = paling sering) — dipakai tiebreak koreksi typo. */
+    private val freqRank = HashMap<String, Int>()
+
+    /** Index prefix & panjang (dibangun sekali pada load) — menghilangkan scan seluruh kamus
+     *  untuk setiap ketukan tombol. Semua bucket mempertahankan urutan frekuensi kamus. */
+    private val byWordFirst = HashMap<Char, List<Pair<String, String>>>()
+    private val byWordFirst2 = HashMap<String, List<Pair<String, String>>>()
+    private val byWordLen = HashMap<Int, List<Pair<String, String>>>()
+    private val bySigFirst = HashMap<Char, List<Pair<String, String>>>()
+    private val bySigFirst2 = HashMap<String, List<Pair<String, String>>>()
+    private val bySigLen = HashMap<Int, List<Pair<String, String>>>()
+
     /** Signature digit untuk sebuah kata (hanya huruf a-z yang bermakna). */
     fun signatureOf(word: String): String =
         word.lowercase().map { LETTER_DIGIT[it] ?: it }.joinToString("")
@@ -45,8 +57,17 @@ object T9Dictionary {
         if (!w.all { it in 'a'..'z' || it == '\'' || it == '-' }) return
         if (!userWordSet.add(w)) return
         val sig = signatureOf(w)
-        wordsInOrder.add(sig to w)
+        val entry = sig to w
+        wordsInOrder.add(entry)
         sigToWords[sig] = (sigToWords[sig] ?: emptyList()) + w
+        // kata baru harus ikut terindeks (dipakai oleh prediksi & fuzzy typo)
+        freqRank[w] = wordsInOrder.size - 1
+        byWordFirst[w[0]] = (byWordFirst[w[0]] ?: emptyList()) + entry
+        if (w.length >= 2) byWordFirst2[w.substring(0, 2)] = (byWordFirst2[w.substring(0, 2)] ?: emptyList()) + entry
+        byWordLen[w.length] = (byWordLen[w.length] ?: emptyList()) + entry
+        bySigFirst[sig[0]] = (bySigFirst[sig[0]] ?: emptyList()) + entry
+        if (sig.length >= 2) bySigFirst2[sig.substring(0, 2)] = (bySigFirst2[sig.substring(0, 2)] ?: emptyList()) + entry
+        bySigLen[sig.length] = (bySigLen[sig.length] ?: emptyList()) + entry
     }
 
     /**
@@ -84,8 +105,39 @@ object T9Dictionary {
                     }
                 }
                 sigToWords.clear()
-                // wordsInOrder TIDAK dikosongkan: dipakai prefixSuggestions() untuk prediksi/strip/hantu.
                 for ((sig, words) in acc) sigToWords[sig] = words.toList()
+                // bangun index sekali di sini (urutan frekuensi dipertahankan di setiap bucket)
+                freqRank.clear()
+                wordsInOrder.forEachIndexed { i, (_, w) -> if (!freqRank.containsKey(w)) freqRank[w] = i }
+                byWordFirst.clear(); byWordFirst2.clear(); byWordLen.clear()
+                bySigFirst.clear(); bySigFirst2.clear(); bySigLen.clear()
+                run {
+                    val w1 = HashMap<Char, MutableList<Pair<String, String>>>()
+                    val w2 = HashMap<String, MutableList<Pair<String, String>>>()
+                    val wl = HashMap<Int, MutableList<Pair<String, String>>>()
+                    val s1 = HashMap<Char, MutableList<Pair<String, String>>>()
+                    val s2 = HashMap<String, MutableList<Pair<String, String>>>()
+                    val sl = HashMap<Int, MutableList<Pair<String, String>>>()
+                    for (entry in wordsInOrder) {
+                        val (sig, w) = entry
+                        if (w.isNotEmpty()) {
+                            w1.getOrPut(w[0]) { ArrayList() }.add(entry)
+                            if (w.length >= 2) w2.getOrPut(w.substring(0, 2)) { ArrayList() }.add(entry)
+                            wl.getOrPut(w.length) { ArrayList() }.add(entry)
+                        }
+                        if (sig.isNotEmpty()) {
+                            s1.getOrPut(sig[0]) { ArrayList() }.add(entry)
+                            if (sig.length >= 2) s2.getOrPut(sig.substring(0, 2)) { ArrayList() }.add(entry)
+                            sl.getOrPut(sig.length) { ArrayList() }.add(entry)
+                        }
+                    }
+                    for ((k, v) in w1) byWordFirst[k] = v
+                    for ((k, v) in w2) byWordFirst2[k] = v
+                    for ((k, v) in wl) byWordLen[k] = v
+                    for ((k, v) in s1) bySigFirst[k] = v
+                    for ((k, v) in s2) bySigFirst2[k] = v
+                    for ((k, v) in sl) bySigLen[k] = v
+                }
                 // kamus pengguna (kata yang pernah diketik) ikut dimuat
                 try {
                     val f = java.io.File(context.filesDir, USER_DICT)
@@ -124,7 +176,10 @@ object T9Dictionary {
         if (prefix.isEmpty()) return emptyList()
         val p = prefix.lowercase()
         val out = ArrayList<String>(minOf(limit, 64))
-        for ((_, w) in wordsInOrder) {
+        val src: List<Pair<String, String>>? =
+            if (p.length >= 2) byWordFirst2[p.substring(0, 2)] else byWordFirst[p[0]]
+        if (src == null) return emptyList()
+        for ((_, w) in src) {
             if (w.startsWith(p)) {
                 out.add(w)
                 if (out.size >= scanCap) break
@@ -173,12 +228,13 @@ object T9Dictionary {
         val maxLen = t.length + maxDist
         data class Hit(val word: String, val dist: Int, val index: Int)
         val hits = ArrayList<Hit>()
-        var i = 0
-        for ((_, w) in wordsInOrder) {
-            i += 1
-            if (w.length < minLen || w.length > maxLen) continue
-            val d = editDistanceAtMost(t, w, maxDist)
-            if (d <= maxDist) hits.add(Hit(w, d, i))
+        // hanya bucket panjang yang relevan — bukan seluruh kamus
+        for (len in minLen..maxLen) {
+            val bucket = byWordLen[len] ?: continue
+            for ((_, w) in bucket) {
+                val d = editDistanceAtMost(t, w, maxDist)
+                if (d <= maxDist) hits.add(Hit(w, d, freqRank[w] ?: Int.MAX_VALUE))
+            }
         }
         return hits
             .sortedWith(compareBy({ it.dist }, { it.index }))
@@ -193,12 +249,14 @@ object T9Dictionary {
         if (digits.length < 2) return emptyList()
         data class Hit(val word: String, val dist: Int, val index: Int)
         val hits = ArrayList<Hit>()
-        var i = 0
-        for ((sig, w) in wordsInOrder) {
-            i += 1
-            if (kotlin.math.abs(sig.length - digits.length) > maxDist) continue
-            val d = editDistanceAtMost(digits, sig, maxDist)
-            if (d <= maxDist) hits.add(Hit(w, d, i))
+        val minLen = maxOf(1, digits.length - maxDist)
+        val maxLen = digits.length + maxDist
+        for (len in minLen..maxLen) {
+            val bucket = bySigLen[len] ?: continue
+            for ((sig, w) in bucket) {
+                val d = editDistanceAtMost(digits, sig, maxDist)
+                if (d <= maxDist) hits.add(Hit(w, d, freqRank[w] ?: Int.MAX_VALUE))
+            }
         }
         return hits
             .sortedWith(compareBy({ it.dist }, { it.index }))
@@ -216,10 +274,14 @@ object T9Dictionary {
         if (digits.isEmpty()) return emptyList()
         val cap = maxOf(limit * 6, 48) // calon cukup untuk boost frekuensi belajar
         val acc = ArrayList<String>(minOf(cap, 64))
-        for ((sig, w) in wordsInOrder) {
-            if (sig.startsWith(digits)) {
-                acc.add(w)
-                if (acc.size >= cap) break
+        val src: List<Pair<String, String>>? =
+            if (digits.length >= 2) bySigFirst2[digits.substring(0, 2)] else bySigFirst[digits[0]]
+        if (src != null) {
+            for ((sig, w) in src) {
+                if (sig.startsWith(digits)) {
+                    acc.add(w)
+                    if (acc.size >= cap) break
+                }
             }
         }
         return acc

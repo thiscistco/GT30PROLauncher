@@ -6170,12 +6170,14 @@ class MainActivity : Activity() {
             }
             val city = TextView(this).apply {
                 text = name
+                setIncludeFontPadding(false)
                 setTextColor(Color.parseColor("#2B2F36"))
                 textSize = 13.5f
                 typeface = nunitoBold()
                 letterSpacing = 0.01f
             }
             val gmt = TextView(this).apply {
+                setIncludeFontPadding(false)
                 textSize = 9f
                 typeface = nunitoMedium()
                 letterSpacing = 0.04f
@@ -6189,12 +6191,14 @@ class MainActivity : Activity() {
                 gravity = Gravity.END
             }
             val time = TextView(this).apply {
+                setIncludeFontPadding(false)
                 setTextColor(Color.parseColor("#2B2F36"))
                 textSize = 15f
                 typeface = nunitoBold()
                 letterSpacing = 0.02f
             }
             val day = TextView(this).apply {
+                setIncludeFontPadding(false)
                 textSize = 9f
                 typeface = nunitoMedium()
                 letterSpacing = 0.04f
@@ -6213,15 +6217,15 @@ class MainActivity : Activity() {
                 // Divider terukir: garis gelap di atas garis putih
                 container.addView(View(this).apply {
                     layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
-                        marginStart = dp(3)
-                        marginEnd = dp(3)
+                        marginStart = dp(0)
+                        marginEnd = dp(0)
                     }
                     setBackgroundColor(Color.argb(26, 43, 47, 54))
                 })
                 container.addView(View(this).apply {
                     layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
-                        marginStart = dp(3)
-                        marginEnd = dp(3)
+                        marginStart = dp(0)
+                        marginEnd = dp(0)
                     }
                     setBackgroundColor(Color.argb(140, 255, 255, 255))
                 })
@@ -6527,12 +6531,14 @@ class MainActivity : Activity() {
             }
             texts.addView(TextView(this).apply {
                 text = item.timeLabel()
+                setIncludeFontPadding(false)
                 setTextColor(Color.parseColor("#2B2F36"))
                 textSize = 31.5f
                 typeface = nunitoBold()
                 letterSpacing = 0.02f
             })
             val summary = TextView(this).apply {
+                setIncludeFontPadding(false)
                 text = item.repeatSummary() + if (item.enabled) "" else " · mati"
                 setTextColor(Color.parseColor(if (item.enabled) "#8B909E" else "#B9BCC6"))
                 textSize = 10f
@@ -7022,16 +7028,17 @@ class MainActivity : Activity() {
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 background = raisedHaloOrFallback(21.4f, false, 6f, R.drawable.jw_card)
                 setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setPadding(dp(13), dp(9), dp(13), dp(9))
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 )
-                lp.bottomMargin = dp(6)
+                lp.bottomMargin = dp(10)
                 layoutParams = lp
                 contentDescription = "Putaran ${lap.n}, ${formatStopwatch(lap.lapMs)}"
             }
             row.addView(TextView(this).apply {
+                setIncludeFontPadding(false)
                 text = "PUTARAN ${lap.n}"
                 setTextColor(Color.parseColor("#8B909E"))
                 textSize = 9f
@@ -7040,6 +7047,7 @@ class MainActivity : Activity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             row.addView(TextView(this).apply {
+                setIncludeFontPadding(false)
                 text = formatStopwatch(lap.lapMs)
                 setTextColor(Color.parseColor(lapColor))
                 textSize = 13.5f
@@ -7047,6 +7055,7 @@ class MainActivity : Activity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
             })
             row.addView(TextView(this).apply {
+                setIncludeFontPadding(false)
                 text = formatStopwatch(lap.totalMs)
                 setTextColor(Color.parseColor("#8B909E"))
                 textSize = 10f

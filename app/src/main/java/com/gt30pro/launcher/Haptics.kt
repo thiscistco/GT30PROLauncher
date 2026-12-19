@@ -11,17 +11,42 @@ import android.view.HapticFeedbackConstants
  *
  * Tidak bergantung setelan haptik keyboard (itu milik GTboard, key `haptic` di prefs keyboard);
  * di sini selalu aktif sesuai permintaan "tiap tombol yang disentuh bergetar".
+ *
+ * v1.328: Vibrator & VibrationEffect di-cache (dibuat sekali) — sebelumnya setiap ketukan
+ * alokasi Vibrator lookup + VibrationEffect baru di main thread (terasa lag di GTboard).
  */
 object Haptics {
-    private fun vibrator(context: Context): android.os.Vibrator? = try {
-        if (Build.VERSION.SDK_INT >= 31) {
-            (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+
+    /** Vibrator default proses — dibuat sekali (aman untuk dipakai lintas pemanggilan). */
+    @Volatile
+    private var cachedVibrator: android.os.Vibrator? = null
+
+    /** Effect konstan untuk tap/hold (satu alokasi, dipakai berulang). */
+    private val tapEffect: android.os.VibrationEffect? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        if (Build.VERSION.SDK_INT >= 26) runCatching {
+            android.os.VibrationEffect.createOneShot(32L, 140)
+        }.getOrNull() else null
+    }
+    private val holdEffect: android.os.VibrationEffect? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        if (Build.VERSION.SDK_INT >= 26) runCatching {
+            android.os.VibrationEffect.createOneShot(55L, 255)
+        }.getOrNull() else null
+    }
+
+    private fun vibrator(context: Context): android.os.Vibrator? {
+        cachedVibrator?.let { return it }
+        return try {
+            val v: android.os.Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
+                (context.applicationContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.applicationContext.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            }
+            if (v != null) cachedVibrator = v
+            v
+        } catch (_: Exception) {
+            null
         }
-    } catch (_: Exception) {
-        null
     }
 
     private fun fallbackView(context: Context): android.view.View? =
@@ -52,18 +77,16 @@ object Haptics {
             val vib = vibrator(context)
             if (vib != null && vib.hasVibrator()) {
                 if (Build.VERSION.SDK_INT >= 26) {
-                    // Amplitudo eksplisit (bukan predefined) — lebih konsisten terasa di semua perangkat
-                    vib.vibrate(
-                        android.os.VibrationEffect.createOneShot(
-                            if (tapLevel) 32L else 55L,
-                            if (tapLevel) 140 else 255,
-                        ),
-                    )
+                    val effect = if (tapLevel) tapEffect else holdEffect
+                    if (effect != null) {
+                        vib.vibrate(effect)
+                        return
+                    }
                 } else {
                     @Suppress("DEPRECATION")
                     vib.vibrate(if (tapLevel) 32L else 55L)
+                    return
                 }
-                return
             }
         } catch (_: Exception) {
         }

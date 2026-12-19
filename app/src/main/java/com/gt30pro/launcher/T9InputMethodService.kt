@@ -259,6 +259,20 @@ class T9InputMethodService : InputMethodService() {
 
     private var toneGen: ToneGenerator? = null
 
+    /** SoundPool + sampel klik bawaan (res/raw/key_click.wav, key_swipe.wav) — feedback tuts instan
+     *  tanpa latensi pembuatan ToneGenerator; fallback ToneGenerator bila SoundPool gagal. */
+    private var soundPool: android.media.SoundPool? = null
+    private var clickSoundId = 0
+    private var swipeSoundId = 0
+    @Volatile
+    private var soundsLoaded = 0
+    @Volatile
+    private var cachedShiftIcon: android.widget.ImageView? = null
+    private var cachedHashGlyph: TextView? = null
+    private var lastLettersCaps = -1
+    private var lastHashCaps = -1
+    private var lastUniformKey = ""
+
     private fun prefs() = applicationContext.getSharedPreferences(T9_PREFS, Context.MODE_PRIVATE)
     private fun suggestionsEnabled() = prefs().getBoolean(KEY_SUGGESTIONS, true)
     private fun freqKey(word: String) = "freq_" + word.lowercase()
@@ -277,10 +291,29 @@ class T9InputMethodService : InputMethodService() {
     private fun voiceButtonEnabled() = prefs().getBoolean(KEY_VOICE_BUTTON, true)
     private fun autoCapsEnabled() = prefs().getBoolean(KEY_AUTO_CAPS, true)
     private fun keyClickEnabled() = prefs().getBoolean(KEY_KEYCLICK, false)
-    private fun swipeSlopPx() =
-        prefs().getInt(KEY_SWIPE_SLOP_DP, DEFAULT_SLOP_DP).coerceIn(12, 30) * resources.displayMetrics.density
-    private fun doubleTapMs() =
-        prefs().getInt(KEY_DOUBLE_TAP_MS, DEFAULT_DOUBLE_TAP_MS).toLong().coerceIn(180L, 500L)
+    private var cachedSwipeSlopDp = -1
+    private var cachedSwipeSlopPx = -1f
+    private var cachedDoubleTapPref = -1
+    private var cachedDoubleTapMs = -1L
+
+    /** prefs dibaca sekali lalu di-cache — tidak dipanggil pada setiap MOVE/keystroke. */
+    private fun swipeSlopPx(): Float {
+        val pref = prefs().getInt(KEY_SWIPE_SLOP_DP, DEFAULT_SLOP_DP).coerceIn(12, 30)
+        if (pref != cachedSwipeSlopDp) {
+            cachedSwipeSlopDp = pref
+            cachedSwipeSlopPx = pref * resources.displayMetrics.density
+        }
+        return cachedSwipeSlopPx
+    }
+
+    private fun doubleTapMs(): Long {
+        val pref = prefs().getInt(KEY_DOUBLE_TAP_MS, DEFAULT_DOUBLE_TAP_MS).coerceIn(180, 500)
+        if (pref != cachedDoubleTapPref) {
+            cachedDoubleTapPref = pref
+            cachedDoubleTapMs = pref.toLong()
+        }
+        return cachedDoubleTapMs
+    }
     private fun dictationLang() = prefs().getString(KEY_DICTATION_LANG, "id-ID") ?: "id-ID"
     private fun oneHandMode() = prefs().getInt(KEY_ONE_HAND, 0).coerceIn(0, 2)
     private fun layoutMode() = prefs().getInt(KEY_LAYOUT_MODE, 0).coerceIn(0, 1)
@@ -291,6 +324,19 @@ class T9InputMethodService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         T9Dictionary.ensureLoaded(applicationContext ?: this)
+        try {
+            val attrs = android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val pool = android.media.SoundPool.Builder().setMaxStreams(4).setAudioAttributes(attrs).build()
+            clickSoundId = pool.load(this, R.raw.key_click, 1)
+            swipeSoundId = pool.load(this, R.raw.key_swipe, 1)
+            pool.setOnLoadCompleteListener { _, _, status -> if (status == 0) soundsLoaded += 1 }
+            soundPool = pool
+        } catch (_: Exception) {
+            soundPool = null
+        }
     }
 
     override fun onCreateInputView(): View {
@@ -303,6 +349,12 @@ class T9InputMethodService : InputMethodService() {
         } catch (_: Exception) {
         }
         contentRoot = root
+        // view baru dibuat — reset cache tampilan yang melekat pada view lama
+        cachedShiftIcon = null
+        cachedHashGlyph = null
+        lastLettersCaps = -1
+        lastHashCaps = -1
+        lastUniformKey = ""
 
         suggestViews = listOf(
             root.findViewById(R.id.kbdSug1),
@@ -312,7 +364,14 @@ class T9InputMethodService : InputMethodService() {
             root.findViewById(R.id.kbdSug5),
             root.findViewById(R.id.kbdSug6),
         )
-        root.viewTreeObserver.addOnGlobalLayoutListener { applyUniformSuggestionTextSize() }
+        // papan ketik melayang: tinggi tidak berubah → global layout listener hanya butuh pass pertama
+        root.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                val observer = root.viewTreeObserver
+                if (observer.isAlive) observer.removeOnGlobalLayoutListener(this)
+                applyUniformSuggestionTextSize()
+            }
+        })
         micStatusView = root.findViewById(R.id.kbdMicStatus)
         voiceWave = root.findViewById(R.id.kbdVoiceWave)
         voiceCaption = root.findViewById(R.id.kbdVoiceCaption)
@@ -454,6 +513,8 @@ class T9InputMethodService : InputMethodService() {
         dictation = null
         try { toneGen?.release() } catch (_: Exception) {}
         toneGen = null
+        try { soundPool?.release() } catch (_: Exception) {}
+        soundPool = null
         super.onDestroy()
     }
 
@@ -632,11 +693,14 @@ class T9InputMethodService : InputMethodService() {
 
     /** Huruf tuts QWERTY ikut caps (kecil default; kapital saat Shift/Caps). Simbol sudut kanan atas statis (gesek atas). */
     private fun updateQwertyLetterLabels() {
+        val state = if (capsState > 0) 1 else 0
+        if (lastLettersCaps == state) return
         val shiftOn = capsState > 0
         for ((index, pair) in letterKeyViews.withIndex()) {
             val tv = letterLabelViews.getOrNull(index) ?: continue
             tv.text = (if (shiftOn) pair.second.uppercaseChar() else pair.second).toString()
         }
+        lastLettersCaps = state
     }
 
     /**
@@ -1099,23 +1163,28 @@ class T9InputMethodService : InputMethodService() {
     private fun wordForDisplay(word: String): String =
         if (capsState > 0) word.replaceFirstChar { it.uppercase()[0] } else word
 
-    /** Glyph '#' / panah Shift oranye saat kapital (shift/caps lock) aktif. */
+    /** Glyph '#' / panah Shift oranye saat kapital (shift/caps lock) aktif.
+     *  v1.328: view hasil findViewById di-cache; tidak melakukan lookup bila state tidak berubah. */
     private fun updateHashCapsStyle() {
+        val state = if (capsState > 0) 1 else 0
+        if (lastHashCaps == state && cachedShiftIcon != null && cachedHashGlyph != null) return
         val root: View = try { contentRoot } catch (_: Exception) { return }
         try {
-            val shiftIcon = root.findViewById<android.widget.ImageView>(R.id.kbdShiftIcon)
+            val shiftIcon = cachedShiftIcon ?: root.findViewById<android.widget.ImageView>(R.id.kbdShiftIcon)?.also { cachedShiftIcon = it }
             if (shiftIcon != null) {
                 shiftIcon.setColorFilter(if (capsState > 0) 0xFFC2410C.toInt() else 0xFF8B94B4.toInt())
             }
-            val key = root.findViewById<View>(R.id.kbdKeyHash) ?: return
-            val glyph = findFirstTextView(key) ?: return
-            if (capsState > 0) {
-                glyph.setTextColor(0xFFC2410C.toInt())
-                glyph.setShadowLayer(0f, 0f, 0f, 0)
-            } else {
-                glyph.setTextColor(0xFF8B94B4.toInt())
-                glyph.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
+            val glyph = cachedHashGlyph ?: findFirstTextView(root.findViewById(R.id.kbdKeyHash) ?: return)?.also { cachedHashGlyph = it }
+            if (glyph != null) {
+                if (capsState > 0) {
+                    glyph.setTextColor(0xFFC2410C.toInt())
+                    glyph.setShadowLayer(0f, 0f, 0f, 0)
+                } else {
+                    glyph.setTextColor(0xFF8B94B4.toInt())
+                    glyph.setShadowLayer(0.9f, 0f, 1.1f, 0xA6FFFFFF.toInt())
+                }
             }
+            lastHashCaps = state
         } catch (_: Exception) {
         }
     }
@@ -1135,6 +1204,8 @@ class T9InputMethodService : InputMethodService() {
             candidateList.getOrNull(i)?.let { wordForDisplay(it) }.orEmpty()
         }
         val cellW = (suggestViews.firstOrNull()?.width ?: 0) - dp(6)
+        val wordsKey = words.joinToString("|") + "#" + cellW + "#" + capsState
+        if (wordsKey == lastUniformKey) return
         var size = 12.5f
         if (cellW > 0) {
             if (nunitoMediumTypeface == null) {
@@ -1154,6 +1225,7 @@ class T9InputMethodService : InputMethodService() {
                 sv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
             }
         }
+        lastUniformKey = wordsKey
         } finally { inUniformSizing = false }
     }
 
@@ -2008,6 +2080,11 @@ class T9InputMethodService : InputMethodService() {
     private fun playTone(swipe: Boolean) {
         if (!keyClickEnabled()) return
         try {
+            val pool = soundPool
+            if (pool != null && soundsLoaded >= 2) {
+                pool.play(if (swipe) swipeSoundId else clickSoundId, 1f, 1f, 1, 0, 1f)
+                return
+            }
             val tg = toneGen ?: ToneGenerator(AudioManager.STREAM_MUSIC, 55).also { toneGen = it }
             tg.startTone(if (swipe) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_BEEP, 22)
         } catch (_: Exception) {

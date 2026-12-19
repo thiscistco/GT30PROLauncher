@@ -360,14 +360,14 @@
                 android:orientation="vertical"
                 android:gravity="center_vertical"
                 android:background="@drawable/jw_frame"
-                android:paddingStart="25dp"
-                android:paddingEnd="25dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp"
                 android:clipToPadding="false" />
 
             <!-- Placeholder alat belum tersedia (jam dunia menampilkan daftar kota; lainnya segera) -->
-            <TextView
+            <TextView android:includeFontPadding="false"
                 android:id="@+id/jamToolPlaceholder"
                 android:layout_width="264dp"
                 android:layout_height="304dp"
@@ -376,6 +376,8 @@
                 android:gravity="center"
                 android:visibility="gone"
                 android:text="Segera hadir"
+                android:fontFamily="@font/nunito_medium"
+                android:textColor="@color/sa_muted"
                 android:textSize="14sp" />
 
             <!-- Panel kontrol timer (menggantikan daftar kota saat alat timer aktif):
@@ -408,16 +410,16 @@
                         android:layout_height="41dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical" clipChildren="false" clipToPadding="false">
-                        <TextView android:id="@+id/jamTimerPreset1" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="1" android:textSize="12.5sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset1" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="1" android:textSize="12.5sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 1 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset5" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="5" android:textSize="12.5sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset5" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="5" android:textSize="12.5sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 5 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset15" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="15" android:textSize="12.5sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset15" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="15" android:textSize="12.5sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 15 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset30" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="30" android:textSize="12.5sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset30" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="30" android:textSize="12.5sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 30 menit" />
                     </LinearLayout>
                     <View android:layout_width="1dp" android:layout_height="8dp" />
@@ -426,16 +428,16 @@
                         android:layout_height="41dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical" clipChildren="false" clipToPadding="false">
-                        <TextView android:id="@+id/jamTimerPreset45" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="45" android:textSize="12.5sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset45" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="45" android:textSize="12.5sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 45 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset60" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="60" android:textSize="12.5sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset60" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="60" android:textSize="12.5sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 60 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset90" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="90" android:textSize="12.5sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset90" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="90" android:textSize="12.5sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 90 menit" />
                         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                        <TextView android:id="@+id/jamTimerPreset120" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="120" android:textSize="11sp"
+                        <TextView android:includeFontPadding="false" android:id="@+id/jamTimerPreset120" android:layout_width="41dp" android:layout_height="41dp" android:gravity="center" android:text="120" android:textSize="11sp"
                         android:clickable="true" android:focusable="true" android:contentDescription="Timer 120 menit (2 jam)" />
                     </LinearLayout>
                 </LinearLayout>
@@ -455,7 +457,7 @@
                     android:paddingTop="4dp"
                     android:paddingBottom="4dp"
                     android:contentDescription="Durasi timer — jam dan menit; geser vertikal angka untuk mengubah" clipChildren="false" clipToPadding="false">
-                    <TextView
+                    <TextView android:includeFontPadding="false"
                         android:id="@+id/jamTimerHour"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -473,14 +475,14 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:contentDescription="Jam timer — geser vertikal untuk mengubah; ketuk untuk menambah satu" />
-                    <TextView
+                    <TextView android:includeFontPadding="false"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text=":"
                         android:textColor="@color/sa_muted"
                         android:textSize="33sp"
                         android:textStyle="bold" />
-                    <TextView
+                    <TextView android:includeFontPadding="false"
                         android:id="@+id/jamTimerMinute"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -543,7 +545,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:layout_marginBottom="6dp" clipChildren="false" clipToPadding="false">
-                        <TextView
+                        <TextView android:includeFontPadding="false"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -565,7 +567,7 @@
                             android:contentDescription="Tambah alarm" />
                     </LinearLayout>
 
-                    <TextView
+                    <TextView android:includeFontPadding="false"
                         android:id="@+id/jamAlarmEmpty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -689,7 +691,7 @@ Ketuk + untuk menambah"
                                     android:paddingTop="4dp"
                                     android:paddingBottom="4dp"
                                     android:contentDescription="Waktu alarm — geser vertikal angka untuk mengubah" clipChildren="false" clipToPadding="false">
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmHour"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
@@ -707,14 +709,14 @@ Ketuk + untuk menambah"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Jam alarm — geser vertikal untuk mengubah; ketuk untuk menambah satu" />
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text=":"
                                         android:textColor="@color/sa_muted"
                                         android:textSize="33sp"
                                         android:textStyle="bold" />
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmMinute"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
@@ -736,10 +738,10 @@ Ketuk + untuk menambah"
                             </LinearLayout>
 
                             <!-- pengulangan -->
-                            <TextView
+                            <TextView android:includeFontPadding="false"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="10dp"
                                 android:text="PENGULANGAN"
                                 android:textColor="@color/sa_muted"
                                 android:textSize="10sp"
@@ -755,7 +757,7 @@ Ketuk + untuk menambah"
                                     android:layout_height="wrap_content"
                                     android:orientation="horizontal"
                                     android:gravity="center_horizontal" clipChildren="false" clipToPadding="false">
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmDayMon"
                                         android:layout_width="31dp"
                                         android:layout_height="31dp"
@@ -763,13 +765,13 @@ Ketuk + untuk menambah"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
                                         android:text="SEN"
-                                        android:textSize="5sp"
+                                        android:textSize="8sp"
                                         android:textStyle="bold" android:fontFamily="@font/nunito_bold"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Senin"
                                         android:background="@drawable/jw_day_off" />
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmDayTue"
                                         android:layout_width="31dp"
                                         android:layout_height="31dp"
@@ -777,13 +779,13 @@ Ketuk + untuk menambah"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
                                         android:text="SEL"
-                                        android:textSize="5sp"
+                                        android:textSize="8sp"
                                         android:textStyle="bold" android:fontFamily="@font/nunito_bold"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Selasa"
                                         android:background="@drawable/jw_day_off" />
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmDayWed"
                                         android:layout_width="31dp"
                                         android:layout_height="31dp"
@@ -791,13 +793,13 @@ Ketuk + untuk menambah"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
                                         android:text="RAB"
-                                        android:textSize="5sp"
+                                        android:textSize="8sp"
                                         android:textStyle="bold" android:fontFamily="@font/nunito_bold"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Rabu"
                                         android:background="@drawable/jw_day_off" />
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmDayThu"
                                         android:layout_width="31dp"
                                         android:layout_height="31dp"
@@ -805,7 +807,7 @@ Ketuk + untuk menambah"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
                                         android:text="KAM"
-                                        android:textSize="5sp"
+                                        android:textSize="8sp"
                                         android:textStyle="bold" android:fontFamily="@font/nunito_bold"
                                         android:clickable="true"
                                         android:focusable="true"
@@ -818,7 +820,7 @@ Ketuk + untuk menambah"
                                     android:layout_marginTop="6dp"
                                     android:orientation="horizontal"
                                     android:gravity="center_horizontal" clipChildren="false" clipToPadding="false">
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmDayFri"
                                         android:layout_width="31dp"
                                         android:layout_height="31dp"
@@ -826,13 +828,13 @@ Ketuk + untuk menambah"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
                                         android:text="JUM"
-                                        android:textSize="5sp"
+                                        android:textSize="8sp"
                                         android:textStyle="bold" android:fontFamily="@font/nunito_bold"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Jumat"
                                         android:background="@drawable/jw_day_off" />
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmDaySat"
                                         android:layout_width="31dp"
                                         android:layout_height="31dp"
@@ -840,13 +842,13 @@ Ketuk + untuk menambah"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
                                         android:text="SAB"
-                                        android:textSize="5sp"
+                                        android:textSize="8sp"
                                         android:textStyle="bold" android:fontFamily="@font/nunito_bold"
                                         android:clickable="true"
                                         android:focusable="true"
                                         android:contentDescription="Sabtu"
                                         android:background="@drawable/jw_day_off" />
-                                    <TextView
+                                    <TextView android:includeFontPadding="false"
                                         android:id="@+id/jamAlarmDaySun"
                                         android:layout_width="31dp"
                                         android:layout_height="31dp"
@@ -854,7 +856,7 @@ Ketuk + untuk menambah"
                                         android:layout_marginEnd="2dp"
                                         android:gravity="center"
                                         android:text="MIN"
-                                        android:textSize="5sp"
+                                        android:textSize="8sp"
                                         android:textStyle="bold" android:fontFamily="@font/nunito_bold"
                                         android:clickable="true"
                                         android:focusable="true"
@@ -863,7 +865,7 @@ Ketuk + untuk menambah"
                                 </LinearLayout>
                             </LinearLayout>
 
-                            <TextView
+                            <TextView android:includeFontPadding="false"
                                 android:id="@+id/jamAlarmRepeatHint"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -880,11 +882,12 @@ Ketuk + untuk menambah"
                                 android:layout_marginTop="2dp"
                                 android:orientation="horizontal"
                                 android:gravity="center_vertical" clipChildren="false" clipToPadding="false">
-                                <TextView
+                                <TextView android:includeFontPadding="false"
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:text="Alarm aktif"
+                                    android:fontFamily="@font/nunito_medium"
                                     android:textColor="@color/sa_text"
                                     android:textSize="15sp" />
                                 <com.gt30pro.launcher.ToggleView
@@ -918,7 +921,7 @@ Ketuk + untuk menambah"
                 android:visibility="gone"                android:clipChildren="false"
                 android:clipToPadding="false">
 
-                <TextView
+                <TextView android:includeFontPadding="false"
                     android:id="@+id/jamStopwatchTime"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -931,7 +934,7 @@ Ketuk + untuk menambah"
                     android:fontFamily="@font/nunito_bold"
                     android:letterSpacing="0.01"
                     android:contentDescription="Waktu stopwatch" />
-                <TextView
+                <TextView android:includeFontPadding="false"
                     android:id="@+id/jamStopwatchState"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -987,17 +990,16 @@ Ketuk + untuk menambah"
                         android:contentDescription="Catat putaran" />
                 </LinearLayout>
 
-                <TextView
+                <TextView android:includeFontPadding="false"
                     android:id="@+id/jamStopwatchLapsLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:layout_marginStart="2dp"
                     android:text="PUTARAN"
                     android:textColor="@color/sa_muted"
                     android:textSize="8.5sp"
                     android:textStyle="bold"
-                    android:letterSpacing="0.22"
+                    android:letterSpacing="0.2"
                     android:visibility="gone" />
                 <Space
                     android:layout_width="match_parent"
